@@ -1,0 +1,108 @@
+{
+  "paperId": "cs3004-2023-t3-quiz2-na",
+  "questions": {
+    "cs3004-2023-t3-quiz2-na-q49": {
+      "steps": [
+        "The data has no noise and the true degree p is below 80. Compare what happens when d is less than p, about equal to p, and much larger than p.",
+        "If d >= p and there are enough training points, g can match f exactly. Then training error and test error are both zero, and so are the bias and the variance, because every training sample gives the same fit.",
+        "If d is less than p, the model is too simple, so the bias is not zero. The fitted curve still changes with the training sample, so the variance is also not zero.",
+        "For zero bias with non-zero variance, the course picture is a very flexible polynomial (d near 100) that fits every training set exactly but changes from sample to sample. Note: the official key marks this as true as well, but strictly it is not guaranteed here, since with noise-free data and enough points the variance is also zero."
+      ]
+    },
+    "cs3004-2023-t3-quiz2-na-q50": {
+      "steps": [
+        "The gradient flows back from the output through the sigmoid layer h3. Check how large a3 is and what the sigmoid derivative becomes there.",
+        "All weights are 1, so each a3 = 3 + 2 + 0 + 1 + 6 = 12. sigmoid(12) = 0.99999, which we treat as 1 by the note.",
+        "The sigmoid derivative is h3 * (1 - h3) = 1 * 0 = 0. So no gradient passes back through the third hidden layer, and W3, W2 and W1 get zero gradient.",
+        "W4 comes after this layer. Its gradient is (y_hat - y) times h3 transposed, with y_hat = [0.5, 0.5] and h3 all 1, so it is non-zero. Only W4 receives a non-zero gradient."
+      ]
+    },
+    "cs3004-2023-t3-quiz2-na-q54": {
+      "steps": [
+        "Write both gradients with the chain rule and compare them. The gradient for w has one extra factor compared to the gradient for b.",
+        "Let delta be the derivative of the loss with respect to (wx + b). Then grad b = delta and grad w = delta * x.",
+        "Here x is positive, so multiplying by x does not change the sign. grad w and grad b always have the same sign.",
+        "So both can be positive or both can be negative, depending on the label. One positive and one negative is not possible, and the starting values -1 and 1 do not change this."
+      ]
+    },
+    "cs3004-2023-t3-quiz2-na-q55": {
+      "steps": [
+        "In AdaGrad the effective learning rate is eta_0 / sqrt(v_t + eps), where v_t adds up squared gradients. So a lower learning rate curve means larger past gradients.",
+        "In the plot the blue curve (weight) stays above the red curve (bias). So the weight has collected smaller gradients and the bias has collected larger gradients.",
+        "This means the loss surface is gentle along the w direction and steep along the b direction. The contours are stretched along the weight axis.",
+        "Moving parallel to the weight axis is moving along the gentle direction, where the gradient of w changes slowly compared to that of b. So the statement is true."
+      ]
+    },
+    "cs3004-2023-t3-quiz2-na-q56": {
+      "steps": [
+        "In AdaGrad the effective learning rate is eta_0 / sqrt(v_t + eps), where v_t adds up squared gradients. So a lower learning rate curve means larger past gradients.",
+        "The red curve (bias) drops to almost 0 much faster than the blue curve (weight). So the squared gradients of the bias add up much faster.",
+        "Perpendicular to the weight axis is the direction of the bias axis. The large bias gradients show that the loss surface is steep in this direction.",
+        "On a steep side the contours are close together and the gradient changes quickly. So the bias gradient changes rapidly compared to the weight gradient, and the statement is true."
+      ]
+    },
+    "cs3004-2023-t3-quiz2-na-q57": {
+      "steps": [
+        "Look at the right end of both curves. Then see what a constant learning rate says about v_t = v_(t-1) + gradient^2.",
+        "After about 200 to 300 iterations both curves become flat. The effective learning rate eta_0 / sqrt(v_t + eps) changes only if v_t changes.",
+        "A flat curve means v_t is no longer growing, so the squared gradients being added are almost zero for both w and b.",
+        "Near-zero gradients mean the parameters have settled at a minimum, local or global. So the statement is true."
+      ]
+    },
+    "cs3004-2023-t3-quiz2-na-q58": {
+      "steps": [
+        "Each kernel must cover the full depth of its input. The input to convolution layer 2 is P1, so first find how many channels P1 has.",
+        "Pooling reduces height and width but keeps the depth. C1 is 101 x 101 x 100, so P1 has 100 channels.",
+        "One kernel therefore has 3 * 3 * 100 = 900 weights.",
+        "25 kernels give 25 * 900 = 22500 parameters without bias. Ignoring the depth would wrongly give only 225."
+      ]
+    },
+    "cs3004-2023-t3-quiz2-na-q59": {
+      "steps": [
+        "Track the size layer by layer from C1 = 101 x 101 x 100, using floor((n - k)/s) + 1. Layer C2 uses 25 kernels of 3 x 3 with stride 1 and no padding, as given in the previous part.",
+        "P1 (2 x 2, stride 2): floor(99/2) + 1 = 50, so P1 is 50 x 50 x 100. C2: 50 - 3 + 1 = 48, so C2 is 48 x 48 x 25.",
+        "P2 (2 x 2, stride 2): 46/2 + 1 = 24, so P2 is 24 x 24 x 25.",
+        "Flattening gives N = 24 * 24 * 25 = 14400."
+      ]
+    },
+    "cs3004-2023-t3-quiz2-na-q60": {
+      "steps": [
+        "A fully connected layer has one weight for every (input, neuron) pair. So we need N, the length of the flattened layer F.",
+        "From the earlier parts: C1 = 101 x 101 x 100, P1 = 50 x 50 x 100, C2 = 48 x 48 x 25, P2 = 24 x 24 x 25. So N = 24 * 24 * 25 = 14400.",
+        "With 4 neurons and no bias, the added parameters are 14400 * 4 = 57600. Softmax has no learnable parameters."
+      ]
+    },
+    "cs3004-2023-t3-quiz2-na-q61": {
+      "steps": [
+        "Slide K = [1, -1] over X one step at a time. Each output is (current element) - (next element).",
+        "X has 8 elements and K has 2, so there are 8 - 2 + 1 = 7 outputs.",
+        "The pair (1, 0) gives 1 and the pair (0, 1) gives -1. So a = [1, -1, 1, -1, 1, -1, 1].",
+        "There are four 1s and three -1s, so the sum is 4 - 3 = 1."
+      ]
+    },
+    "cs3004-2023-t3-quiz2-na-q62": {
+      "steps": [
+        "First find a by sliding K = [1, -1] over X with stride 1. Then replace every negative value with 0.",
+        "The convolution gives a = [1, -1, 1, -1, 1, -1, 1].",
+        "After ReLU, h = [1, 0, 1, 0, 1, 0, 1].",
+        "The sum is 4. It is larger than the sum of a, which is 1, because the three -1 values are removed."
+      ]
+    },
+    "cs3004-2023-t3-quiz2-na-q63": {
+      "steps": [
+        "y_hat is the average over all elements of h, including the zeros. So first find h and its length.",
+        "From the earlier parts, a = [1, -1, 1, -1, 1, -1, 1] and h = ReLU(a) = [1, 0, 1, 0, 1, 0, 1], which has 7 elements.",
+        "So y_hat = 4/7 = 0.571.",
+        "Loss = 0.5 * (0.571 - 1)^2 = 0.5 * 0.1837 = 0.0918, which is about 0.09."
+      ]
+    },
+    "cs3004-2023-t3-quiz2-na-q64": {
+      "steps": [
+        "Use the chain rule: loss to y_hat, y_hat to h (average), h to a (ReLU), a to K. Only the positions where a is positive pass the gradient.",
+        "With h = [1, 0, 1, 0, 1, 0, 1], y_hat = 4/7. So dL/dy_hat = 4/7 - 1 = -3/7, and each element of h gets -3/7 * 1/7 = -3/49.",
+        "The four active positions all see the input patch [1, 0]. So the gradient for the first kernel value is 4 * (-3/49) * 1 = -12/49, and for the second it is 0.",
+        "The sum is -12/49 + 0 = -0.245, which matches -0.24 when truncated to two decimals."
+      ]
+    }
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "paperId": "cs3004-2025-t3-quiz2-na",
+  "questions": {
+    "cs3004-2025-t3-quiz2-na-q75": {
+      "steps": [
+        "Lambda is a hyperparameter. Think about which loss, training or validation, tells you how the model will do on unseen images.",
+        "Training loss always falls as lambda gets smaller, because the model is freer to fit the training data. So the low training loss at 0.001 may only mean overfitting.",
+        "The validation loss is lowest at lambda = 0.1. So choose lambda = 0.1, which gives the best bias-variance trade-off; lambda = 1 regularizes more but has higher validation loss, a sign of underfitting."
+      ]
+    },
+    "cs3004-2025-t3-quiz2-na-q76": {
+      "steps": [
+        "At test time no neuron is dropped. Instead each hidden output is multiplied by the keep probability, 1 - 0.5 = 0.5.",
+        "With x = [2, 1]: h11 = ReLU(1*2 + 0.5*1) = 2.5 and h12 = ReLU(-1*2 + 1*1) = ReLU(-1) = 0.",
+        "After scaling, the output pre-activation is 0.5*(1*2.5 + 1*0) = 1.25.",
+        "The output neuron is sigmoid, so y = sigmoid(1.25) = 0.777, which is the option 0.77. The value 0.92 comes from sigmoid(2.5), which forgets the dropout scaling."
+      ]
+    },
+    "cs3004-2025-t3-quiz2-na-q81": {
+      "steps": [
+        "The model is underfitting a non-linear pattern. Look for changes that let the model represent a curve, not only a straight line or plane.",
+        "A 2-hidden layer network with ReLU can represent non-linear functions. Polynomial features of degree k > 1 also let a linear model fit curves in the original input.",
+        "Regularization reduces capacity, so it can worsen underfitting. Standardizing only shifts and scales the inputs, so the model stays linear.",
+        "So the ReLU network and the polynomial features are correct. The 5-hidden layer network without non-linear activations is a trap: a product of linear layers is still one linear layer."
+      ]
+    },
+    "cs3004-2025-t3-quiz2-na-q82": {
+      "steps": [
+        "Parameters of a convolution without bias = kernel height * kernel width * input channels * number of filters. The input has 192 channels, and max pooling has no parameters.",
+        "Branch 1: 1*1*192*64 = 12288. Branch 2: 192*96 + 3*3*96*128 = 18432 + 110592 = 129024.",
+        "Branch 3: 192*16 + 5*5*16*32 = 3072 + 12800 = 15872. Branch 4: pooling keeps 192 channels, so 192*32 = 6144.",
+        "Total = 12288 + 129024 + 15872 + 6144 = 163328. The 28 x 28 size does not affect the count."
+      ]
+    },
+    "cs3004-2025-t3-quiz2-na-q83": {
+      "steps": [
+        "The loss is (y - y_hat)^2, and the output neuron uses ReLU. So write y_hat in terms of a2 for the two cases.",
+        "If a2 < 0, ReLU gives y_hat = 0, so the loss is (y - 0)^2.",
+        "If a2 > 0, ReLU passes the value unchanged, so y_hat = a2 and the loss is (y - a2)^2.",
+        "Both of these forms are correct. (y - 1)^2 for a2 > 0 is wrong because ReLU outputs a2 itself, not 1; the value 1 is its slope."
+      ]
+    },
+    "cs3004-2025-t3-quiz2-na-q84": {
+      "steps": [
+        "Trace the path from w12 to the loss: w12 -> a12 -> h12 -> a2 -> y_hat -> L. Multiply the derivative of each link.",
+        "dL/dy_hat = -2(y - y_hat). The output ReLU gives 1(a2 > 0), and da2/dh12 = w22.",
+        "The hidden ReLU gives 1(a12 > 0), and da12/dw12 = x.",
+        "The product is -2(y - y_hat) * 1(a2 > 0) * w22 * 1(a12 > 0) * x. The option -2(y - y_hat)*w22*x is wrong because it drops both ReLU derivatives."
+      ]
+    },
+    "cs3004-2025-t3-quiz2-na-q85": {
+      "steps": [
+        "Do a forward pass with x = 1, then use the chain rule for w12. Note that a12 is exactly 0, so check which branch of ELU applies there.",
+        "a11 = 1 so h11 = 1. a12 = 0*1 = 0 so h12 = e^0 - 1 = 0. Then a2 = 1*1 + 1*0 = 1 and y_hat = ReLU(1) = 1.",
+        "The ELU slope at 0 from the x <= 0 branch is a*e^0 = 1. So dL/dw12 = 2(y_hat - y) * 1 * w22 * 1 * x = 2*1*1*1*1 = 2.",
+        "New w12 = 0 - 0.2*2 = -0.4. With a hidden ReLU whose slope at 0 is taken as 0, this weight would not have moved."
+      ]
+    },
+    "cs3004-2025-t3-quiz2-na-q86": {
+      "steps": [
+        "See the block diagram: the pooling layer gets the convolution output after ReLU. A 4x4 image with a 3x3 kernel, stride 1 and no padding gives a 2x2 map.",
+        "The kernel picks 5 cells of each window: top-left, top-middle, centre, bottom-left and bottom-right. Top row: 2 + 0 - 1 + 0 + 2 = 3, and 0 + 1 - 2 + 1 - 1 = -1.",
+        "Bottom row: 1 - 1 + 1 + 3 + 1 = 5, and -1 - 2 + 2 + 0 + 2 = 1. So the convolution gives [[3, -1], [5, 1]].",
+        "ReLU changes -1 to 0, so the pooling input is [[3, 0], [5, 1]]. The matrix that still has -1 is the output before ReLU."
+      ]
+    },
+    "cs3004-2025-t3-quiz2-na-q87": {
+      "steps": [
+        "Average pooling with a 2x2 filter on a 2x2 map gives one number: the mean of the four values. First get the map after convolution and ReLU.",
+        "The convolution of X with K gives [[3, -1], [5, 1]]. ReLU turns -1 into 0, giving [[3, 0], [5, 1]].",
+        "Average = (3 + 0 + 5 + 1)/4 = 9/4 = 2.25. If you skip ReLU you get 8/4 = 2, which is wrong."
+      ]
+    },
+    "cs3004-2025-t3-quiz2-na-q88": {
+      "steps": [
+        "The prediction y_hat is the output of the average pooling layer, and the label is y = 1/4 = 0.25.",
+        "Convolution gives [[3, -1], [5, 1]], ReLU gives [[3, 0], [5, 1]], and the average is 9/4 = 2.25. So y_hat = 2.25.",
+        "L = (2.25 - 0.25)^2 = 2^2 = 4."
+      ]
+    }
+  }
+}

@@ -1,0 +1,167 @@
+<!-- Sources: transcripts 41 and 42, slides week 9, LaTeX notes w09.tex and pyq.tex, Seek practice assignment 9.
+d-order: Shapley values 25, -17.5, 12.5 checked with shap 0.4x KernelExplainer on 2026-12-23. d-short: exact formula in explain.js, sign with strength 1.6: alone 0.788, with a marker that fits in 90%: 0.915 at home, 0.634 elsewhere. LIME: lime 0.2 on a steeper version of the curve of d-lime, at 0.85, slope -0.51, -1.08, -0.47, -0.12, -0.03 for widths 0.1, 0.3, 0.75, 1.5, 3 (mean of 8 seeds).
+Cases. Pneumonia and asthma: Caruana et al., KDD 2015, and AAAS 2017 abstract. X-ray: Zech et al., PLOS Medicine 15, 2018 (158323 pictures, 3 of 5 comparisons significantly worse outside, hospital recognised in 99.95 and 99.98 per cent). Credit: Court of Justice of the EU, C-203/22, Dun & Bradstreet Austria, 27 February 2025; C-634/21 SCHUFA, 7 December 2023.
+Project example: own week 9 results (KernelExplainer, 50 background rows, mean absolute values for virginica 0.275, 0.149, 0, 0). -->
+
+<section id="why">
+<h2>Why explanations</h2>
+<h3 id="reasons">Four reasons</h3>
+<p>A model says: this person is ill, this loan is refused, this payment is fraud. The first question is always "why?". An answer helps in four ways.</p>
+<ul>
+<li>Trust. Doctors and customers use only what they can follow.</li>
+<li>Finding mistakes. A model can be right for a foolish reason.</li>
+<li>Better decisions. If an X-ray program marks the spot, the doctor can look there.</li>
+<li>Law. Some decisions about people must be explained.</li>
+</ul>
+<h3 id="words">Two pairs of words</h3>
+<p>A model is interpretable if you can read its calculation directly, as with a small decision tree. A model is explainable if a second tool afterwards describes how the inputs influence the result. The tool makes a simplified picture of the model. It is not the model.</p>
+<p>A local explanation belongs to one case: why was this customer refused? A global explanation belongs to the whole model: what does it generally pay attention to?</p>
+{{M:why}}
+{{Q:local}}
+</section>
+
+<section id="glass">
+<h2>Models you can read</h2>
+<h3 id="simple">Trees and sums</h3>
+<p>A small tree explains itself: "income under 2000 and more than two open loans, so refused". A linear model is just as clear. Each feature has a weight, and the parts are added.</p>
+<div class="key">$$f(x)=b+w_1x_1+w_2x_2+\dots$$</div>
+<p>For one case, compare each feature with the average customer. Its part is weight times distance from the average, $w_i(x_i-\bar x_i)$. All parts together lead exactly from the average result to this result.</p>
+<h3 id="first-simple">Try the simple one first</h3>
+<p>With tables of some dozen columns, a simple model is often nearly as good as a complicated one. Then take the simple one, and you need no extra tool. With pictures, sound and text this does not work, because a single pixel means nothing. There you need tools for black boxes.</p>
+{{Q:part}}
+</section>
+
+<section id="shap">
+<h2>SHAP: a fair share for each feature</h2>
+<h3 id="game">A game with a prize</h3>
+<p>Three people win a prize together. How do you divide it fairly, if some work well together and others get in each other's way? The mathematician Lloyd Shapley answered this in 1953. Let the people enter the room one after the other, and note how much the prize grows with each. This depends on the order. So go through all orders and take the average.</p>
+<p>With SHAP, the features are the players, and the prize is the distance between the average prediction and this prediction. A feature that has "not entered" is replaced by typical values.</p>
+<div class="demo" id="d-order"><h4>Three features enter</h4><p class="hint">The chance for a loan is 20% if nothing is known. Click the features in any order and note their parts. Then try another order.</p><div class="body"></div></div>
+<h3 id="sum">How SHAP values reconstruct a prediction</h3>
+<div class="key">$$f(x)=\phi_0+\phi_1+\phi_2+\dots+\phi_n$$</div>
+<p>$\phi_0$ is the average prediction, and $\phi_i$ is the part of feature $i$ in this one case. The parts always add up to the output that is explained. That is the great strength of the method. Look at which output this is: for classifiers, tools often explain the log-odds and not the probability. The example uses probabilities.</p>
+<div class="ex"><h4>Example: the risk of one patient</h4>
+<p>On average, a model predicts a risk of 0.1. For one patient the parts are: age 65 $+0.4$, female $-0.3$, blood pressure 180 $+0.1$, weight index 40 $+0.1$.</p>
+<p>$0.1+0.4-0.3+0.1+0.1=0.4$. So the model gives this patient a risk of 0.4.</p>
+<p>The $+0.4$ is not a weight. For a patient aged 30, the part of the age may be negative.</p></div>
+<div class="demo" id="d-water"><h4>From the average to this customer</h4><p class="hint">Exact parts for a small loan model. High debts hurt more if the income is low. Change the customer.</p><div class="body"></div></div>
+<h3 id="global">From one case to the whole model</h3>
+<p>Calculate the parts for many cases, and take the mean of their absolute values for each feature. That gives a ranking of what the model pays attention to. Without the absolute value, large positive and negative parts would cancel, and an important feature would look unimportant.</p>
+<p>A beeswarm plot shows more. Each case is a point, its place shows the part, its colour the value of the feature. So you can see not only that age matters, but also whether a high age raises the result or lowers it.</p>
+<h3 id="cost">The price</h3>
+<p>With $n$ features there are $2^n$ combinations, for 20 features already more than a million. So the tools take shortcuts. TreeSHAP calculates trees exactly and quickly. KernelSHAP works with any model, but takes samples and is slower.</p>
+{{M:shap}}
+{{Q:orders}}
+</section>
+
+<section id="lime">
+<h2>LIME: a straight line close by</h2>
+<h3 id="idea">The idea</h3>
+<p>A winding border looks almost straight if you go close enough. LIME uses this for a single case.</p>
+<ol>
+<li>Make many slightly changed copies of the case.</li>
+<li>Ask the black box about each copy.</li>
+<li>Give near copies a large weight and distant ones a small one.</li>
+<li>Fit a simple linear model to them. Its weights are the explanation.</li>
+</ol>
+<div class="demo" id="d-lime"><h4>The line and the neighbourhood</h4><p class="hint">The curve is the black box, the large point is our case. How near must a copy be to count?</p><div class="body"></div></div>
+<p>With text, a changed copy means leaving out some words. With pictures, it means covering some areas. That is why LIME can also show which part of a picture led to the answer.</p>
+<h3 id="limits">Limits</h3>
+<ul>
+<li>The explanation holds only near this case. For the neighbour it may look different.</li>
+<li>It depends on what "near" means. A different width gives a different answer.</li>
+<li>The copies are random. Two runs can give different results, especially with few copies.</li>
+<li>If the border is strongly curved near the case, a straight line does not fit at all.</li>
+</ul>
+<h3 id="compare">SHAP or LIME</h3>
+<div class="scroll"><table><thead><tr><th></th><th>SHAP</th><th>LIME</th></tr></thead><tbody>
+<tr><td>Basis</td><td>Fair division from game theory</td><td>A simple model near the case</td></tr>
+<tr><td>Parts add up to the prediction</td><td>Yes</td><td>Not guaranteed</td></tr>
+<tr><td>Range</td><td>One case and the whole model</td><td>One case</td></tr>
+<tr><td>Same result each time</td><td>Yes for trees, nearly for samples</td><td>Varies with the random copies</td></tr>
+<tr><td>Speed</td><td>Fast for trees, otherwise slow</td><td>Mostly fast</td></tr>
+</tbody></table></div>
+{{M:lime}}
+{{Q:runs}}
+</section>
+
+<section id="trust">
+<h2>What an explanation does not say</h2>
+<h3 id="cause">The model, not the world</h3>
+<p>"The part of the income is $+0.3$" describes the calculation of the model. It does not mean that a pay rise will make the customer pay back more reliably. For causes you need experiments or additional knowledge.</p>
+<p>If two features say almost the same, for example age and years at work, they share the credit. Each looks half as important. So leaving out one of them may hardly change the result.</p>
+<h3 id="wrong">Right for the wrong reason</h3>
+<p>This is where explanations are most useful. A model can have excellent results and look at something that has nothing to do with the matter. In the usual test nobody notices, because the test data contains the same trap.</p>
+<div class="demo" id="d-short"><h4>A convenient trap</h4><p class="hint">A program looks for an illness in X-rays. It sees a real but weak sign, and the mark of the ward. In our hospital, ill people often lie in the same ward.</p><div class="body"></div></div>
+<h3 id="audience">For whom?</h3>
+<div class="scroll"><table><thead><tr><th>Who asks</th><th>What helps</th></tr></thead><tbody>
+<tr><td>Customer</td><td>One or two reasons and what they could change: "With 3000 euros less debt, the answer would be yes"</td></tr>
+<tr><td>Specialist, for example a doctor</td><td>The marked spot, similar cases, the certainty</td></tr>
+<tr><td>Developer</td><td>SHAP for many cases, especially for wrong ones</td></tr>
+<tr><td>Auditor</td><td>Global ranking, results for each group, model card</td></tr>
+</tbody></table></div>
+<p>The first kind, "what would have to be different?", is called a counterfactual explanation. People often find it the most useful, because they can act on it.</p>
+{{M:trust}}
+{{Q:cause1}}
+</section>
+
+<section id="cases">
+<h2>What happened in real companies</h2>
+<h3 id="asthma">Pneumonia: asthma as protection</h3>
+<p>In the 1990s, researchers trained models to estimate the risk of dying from pneumonia. Patients at low risk could then be treated at home. The neural network was the most accurate model. But a readable model on the same data had learned a strange rule: whoever has asthma has a lower risk.</p>
+<p>The pattern was really in the data. Patients with asthma had been treated immediately and intensively, and so they died less often. A program that sends them home would have been dangerous. The team did not use the neural network, because nobody knew what else was hidden in it. Years later they built readable models that were almost as accurate, and in which such a rule can be seen and removed.</p>
+{{Q:asthmaq}}
+<h3 id="xray">X-rays: which hospital is this?</h3>
+<p>In 2018 researchers tested networks that detect pneumonia on 158323 X-rays from three hospital systems. In three of five comparisons, they were clearly worse on pictures from other hospitals than at home.</p>
+<p>The networks could tell from a picture almost always which hospital it came from. If one hospital has many more cases, this alone helps to guess, without looking at the lungs. A test with pictures from one's own hospital does not reveal this.</p>
+<h3 id="credit">A phone contract for ten euros</h3>
+<p>A phone company in Austria refused a customer a contract for 10 euros a month, because a computer had rated her as a bad payer. The credit agency did not want to explain the rating and pointed to its business secrets. In February 2025 the highest court of the European Union decided: she has a right to an explanation.</p>
+<p>It must be understandable, and must show which of her data was used and how. A bare formula is not enough. If there are real secrets, a court or an authority weighs them up. So a company that uses such scores needs explanations that a layperson understands.</p>
+{{M:cases}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Explain SHAP to somebody without mathematics.</summary>
+<p>"Imagine that several people earn money together. SHAP asks how much each one adds, in every possible order, and takes the average. The people are the properties of the customer, the money is the distance from the average result. In the end I can say: your income has raised the score by 25 points, your debts have lowered it by 17.5."</p></details>
+<details class="more"><summary>When do you take LIME, and when SHAP?</summary>
+<p>"For models with trees I take SHAP, because it is exact, fast and adds up. For a single text or picture, LIME gives a quick impression. If the explanation is important, I run LIME several times and see whether it stays the same. And first I ask whether a readable model would do."</p></details>
+<details class="more"><summary>The most important feature in SHAP is the customer number. What does that mean?</summary>
+<p>"It is a warning. The number should have no meaning. Perhaps it grows with time, and old customers were treated differently, or it reveals the answer through the way the data was collected. I would remove it, train again and check with data from a later period."</p></details>
+<details class="more"><summary>A doctor says: I only trust the model if it explains itself. Is that enough?</summary>
+<p>"Not alone. An explanation can sound convincing although the answer is wrong. I would show the marked area, the certainty and similar cases, and measure whether doctors with the tool really decide better, also in the cases where the model is wrong."</p></details>
+<details class="more"><summary>Does a high SHAP value mean that the feature is the cause?</summary>
+<p>"No. It describes how the model calculates. An example is asthma in pneumonia data: in the model it lowered the risk, but in reality the intensive treatment did. To speak of a cause, I need an experiment or a careful study."</p></details>
+<details class="more"><summary>Would you use a less accurate but readable model?</summary>
+<p>"That depends on the difference and the damage. First I measure whether there is a difference at all. For loans or medicine I accept a small loss, because errors can be found and decisions explained. For product suggestions, the accuracy counts more."</p></details>
+<h3 id="project">Talking about your project</h3>
+<div class="ex"><h4>An example with SHAP</h4>
+<p>"I explained a small decision tree for flowers with SHAP. For one species, the width of the petals had a mean part of 0.275 and their length 0.149. The two other features had exactly 0.</p>
+<p>A zero can also be an error in the tool. So I compared it with the tree itself: it never asks about these two features. The zeros were right, and I had a check that the tool was working properly.</p>
+<p>One thing I say carefully: the zeros mean that this model does not use the features. They do not mean that the features are useless for telling flowers apart. Length and width of the petals are closely related, and another tree could have divided the credit differently."</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each line from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Choose an answer and press Check. If it is wrong, the page tells you which mistake you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

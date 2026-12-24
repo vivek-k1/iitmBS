@@ -1,0 +1,132 @@
+{
+  "paperId": "se2001-2026-t2-quiz1-na",
+  "questions": {
+    "se2001-2026-t2-quiz1-na-q2": {
+      "steps": [
+        "Count how many new inodes each action uses. A hard link is only another name for an existing inode, while a symbolic link is a separate small file.",
+        "The directory /projects takes 1 inode and dataset.bin takes 1 inode. The 1,500 hard links take 0, and the 500 symbolic links take 500.",
+        "Total used = 1 + 1 + 0 + 500 = 502.",
+        "Free inodes = 10000 - 502 = 9498. The trap is counting the 1,500 hard links or forgetting the inode of the directory itself."
+      ]
+    },
+    "se2001-2026-t2-quiz1-na-q3": {
+      "steps": [
+        "In ls -l the first character is the type (- for a file, d for a directory). Then come three groups of rwx: owner, group, others.",
+        "archive.tar: owner read and write is rw-, group read is r--, others nothing is ---. So it must be -rw-r-----.",
+        "deploy.sh: everyone reads and executes but only the owner writes, so -rwxr-xr-x. logs: a directory with rwx for owner and group and only execute for others, so drwxrwx--x.",
+        "The lines with these three permission strings are correct. drwxrwxr-x is wrong because r lets others list the directory, and -rw-r--r-- is wrong because it lets others read archive.tar."
+      ]
+    },
+    "se2001-2026-t2-quiz1-na-q4": {
+      "steps": [
+        "Plain grep uses basic regular expressions, where ( ) and | are ordinary characters unless you put a backslash before them. egrep treats them as special directly.",
+        "So grep \"error_(404|500)\" searches for the literal text error_(404|500), which is in no line, and prints nothing. After adding a backslash before each of (, | and ), GNU grep prints the same three lines as egrep: system_error_404, system_error_4040 and error_404.",
+        "The word boundary after error_404 needs a non-word character or the end of the line. system_error_404 and error_404 end there, but in system_error_4040 another digit 0 follows, so that line is excluded.",
+        "So the true statements are the one with the escaped grep pattern and the one saying the egrep word boundary excludes system_error_4040. The claim that plain grep outputs nothing with a word boundary is false, because GNU grep supports it in basic mode too."
+      ]
+    },
+    "se2001-2026-t2-quiz1-na-q5": {
+      "steps": [
+        "You need exactly one digit, 1 or 2, between file and .txt. Check whether each pattern fixes both the start (^) and the end ($) around that digit.",
+        "file(1|2) and file[12] both mean file followed by a single 1 or 2. Then an escaped dot, txt and $ must come immediately, so file10.txt and file20.txt cannot match.",
+        "The pattern ^file1|^file2 has no ending part, so it prints all four lines. In ^file1|2 followed by .txt$, the | splits the whole pattern into '^file1' or '2.txt at the end', so file10.txt is also printed.",
+        "Only the two commands with (1|2) and [12] between ^file and .txt$ print just file1.txt and file2.txt."
+      ]
+    },
+    "se2001-2026-t2-quiz1-na-q6": {
+      "steps": [
+        "This is a shell glob, not a regular expression. In a glob, [0-9] is exactly one digit and * is any run of characters, including none.",
+        "So the name must be backup_, then two digits, then anything, and it must end in .tar.",
+        "backup_2025.tar fits with * = 25, and backup_26.tar fits with * empty. backup_2026.log ends in .log, backup_v2.tar has v right after the underscore, and backup_a.log fails both checks.",
+        "So it matches backup_2025.tar and backup_26.tar, because * covers any sequence after the first two digits. Reading * as a quantifier for 'exactly two digits' is the regex-style mistake."
+      ]
+    },
+    "se2001-2026-t2-quiz1-na-q7": {
+      "steps": [
+        "Think about which half of an SSH key pair can be shared safely and which half proves your identity.",
+        "The server only needs the public key, stored in ~/.ssh/authorized_keys, to check a signature made by the client.",
+        "The private key signs the challenge on the workstation, so it must never be copied to the server. ssh-copy-id only appends the public key and does not delete anything locally.",
+        "So the correct statement is: public key appended to ~/.ssh/authorized_keys on the server, private key stays only on the local workstation."
+      ]
+    },
+    "se2001-2026-t2-quiz1-na-q8": {
+      "steps": [
+        "Start with the ones you know well: dd and u in Vim, and C-x C-s in Emacs. These alone remove some options.",
+        "Vim: dd deletes the current line (1-C), u undoes the last change (2-D), p pastes from the buffer (3-B), and / searches forward (4-A).",
+        "Emacs: C-x C-s saves the file (1-B), C-s is incremental forward search (2-D), C-w kills the selected region (3-A), and C-y yanks it back (4-C).",
+        "The correct combination is Vi: 1-C, 2-D, 3-B, 4-A and Emacs: 1-B, 2-D, 3-A, 4-C. Do not mix C-s (search) with C-x C-s (save)."
+      ]
+    },
+    "se2001-2026-t2-quiz1-na-q9": {
+      "steps": [
+        "Look at how many times the shell opens debug.log. Here 2> debug.log and > debug.log are two separate redirections.",
+        "Each > opens the file by itself and truncates it, so stderr and stdout get two independent file descriptors, each with its own write position starting at 0.",
+        "Since the positions are not shared, text from one stream can be written over text from the other, and the order is not predictable.",
+        "So both streams go to debug.log but may interleave or overwrite each other. It is not an append (that needs >>), and the shell does not convert it to > debug.log 2>&1, which would share one descriptor."
+      ]
+    },
+    "se2001-2026-t2-quiz1-na-q10": {
+      "steps": [
+        "Match each requirement to an operator: 'only if it fails' needs a conditional operator, 'only lines with DROP' needs a filter, and 'save to a file' needs a redirection.",
+        "cmd1 || cmd2 runs cmd2 only when cmd1 exits with a non-zero status. && would do the opposite and run the trace when the ping succeeds.",
+        "The output of trace_route.sh must be piped to grep \"DROP\", and the result of grep must go to network_errors.log with >.",
+        "So the answer is ./ping_server.sh || { ./trace_route.sh | grep \"DROP\" > network_errors.log; }. The other two || versions miss either the grep filter or the redirection to the file."
+      ]
+    },
+    "se2001-2026-t2-quiz1-na-q11": {
+      "steps": [
+        "First cut the file at the last line you need, then keep only the required number of lines from the end of that piece.",
+        "Lines 8 to 15 inclusive are 15 - 8 + 1 = 8 lines.",
+        "head -15 gives lines 1 to 15, and tail -8 of that gives lines 8 to 15.",
+        "So cat system.log | head -15 | tail -8 is correct. tail -15 | head -8 counts from the bottom of the file, and head -8 | tail -15 just prints lines 1 to 8."
+      ]
+    },
+    "se2001-2026-t2-quiz1-na-q12": {
+      "steps": [
+        "Split the command name: ns stands for name server. Think about what a name server stores for google.com.",
+        "nslookup sends a DNS query for the domain. Its output shows the DNS server that replied and the IP address(es) of google.com.",
+        "So it is used to retrieve information about a domain name, such as its server and IP address. It does not count pings (ping is a separate command), and it does not look something up 'on' google.com; google.com is the name being looked up."
+      ]
+    },
+    "se2001-2026-t2-quiz1-na-q13": {
+      "steps": [
+        "Recall short-circuiting: A && B runs B only if A succeeds (exit 0), and A || B runs B only if A fails (non-zero exit).",
+        "Command 1 is ./verify_env.sh && ./run_update.sh. run_update.sh did not execute, so verify_env.sh must have failed.",
+        "Command 2 is ./check_disk.sh || ./clean_tmp.sh. clean_tmp.sh did execute, so check_disk.sh must also have failed.",
+        "So both verify_env.sh and check_disk.sh exited with a failure status (non-zero). If check_disk.sh had succeeded, || would have skipped clean_tmp.sh."
+      ]
+    },
+    "se2001-2026-t2-quiz1-na-q14": {
+      "steps": [
+        "The required lines are node_port=8080, node_port=8085 and node_port=8081. The pattern must force exactly two digits after 80 and then the end of the line.",
+        "^node_port=80[0-9][0-9]$ does exactly this. With -E, [0-9]{2} means the same two digits, so both commands print only those three lines.",
+        "The pattern 80.*$ allows anything after 80, so it also prints node_port=80, 808, 80802 and 80a0. Adding -i ignores case, so NODE_PORT=8080 is also printed.",
+        "So the correct commands are the -E one with [0-9]{2}$ and the plain grep with [0-9][0-9]$ without -i."
+      ]
+    },
+    "se2001-2026-t2-quiz1-na-q15": {
+      "steps": [
+        "A regex works on characters, not number values. So break the range 128 to 191 into digit patterns.",
+        "128-129 is 12[8-9], 130-189 is 1[3-8][0-9], and 190-191 is 19[0-1]. Join them with | and put ^ before and an escaped dot after.",
+        "(128|191) matches only the two end values. [128-191] is a character class for a single character, not a numeric range.",
+        "So the pattern 12[8-9]|1[3-8][0-9]|19[0-1] is correct. The version with [1-3][0-8][0-9] also accepts first octets like 100 and 200, which are not Class B."
+      ]
+    },
+    "se2001-2026-t2-quiz1-na-q16": {
+      "steps": [
+        "Check three things: does mkdir create the missing parent folder utils, does the path go back to test correctly, and does the last line really expand to nine names?",
+        "src/utils does not exist, so plain mkdir src/utils/helpers fails with 'No such file or directory'. The -p flag creates utils and helpers together.",
+        "touch test_{1..9}.py expands to nine files, and so does the comma list in braces. Without braces, test/test_1..9.py is just one file with that odd name.",
+        "The two correct sets use mkdir -p with a brace form: one does cd into helpers, then cd ../../../test (three levels up from src/utils/helpers), and the other uses paths from the home folder with the full comma list."
+      ]
+    },
+    "se2001-2026-t2-quiz1-na-q17": {
+      "steps": [
+        "Two facts decide this: cp copies and does not move, and rmdir removes only empty directories.",
+        "cp test/test_core.py build/ puts a copy in build. The original test_core.py is still inside test.",
+        "So rmdir test fails with 'Directory not empty'. ls build still runs next and shows test_core.py.",
+        "The result is: a copy exists in build/, but rmdir fails because test still contains the original file. Removing test with its contents would need rm -r."
+      ]
+    }
+  }
+}

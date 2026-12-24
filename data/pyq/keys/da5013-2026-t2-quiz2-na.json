@@ -1,0 +1,53 @@
+{
+  "paperId": "da5013-2026-t2-quiz2-na",
+  "questions": {
+    "da5013-2026-t2-quiz2-na-q5": {
+      "steps": [
+        "Remember what a data collator does: it pads and stacks examples that are already processed. Resampling and feature extraction happen before this stage.",
+        "Cross-entropy in PyTorch ignores label -100 by default, so padded label IDs are replaced by -100. Dynamic padding pads only up to the longest item in the current batch, which saves memory.",
+        "The SpeechT5 decoder predicts r spectrogram frames per step, so the target length is made a multiple of the reduction factor r.",
+        "So the statements on -100 labels, dynamic padding and the reduction factor are correct. Resampling 44.1 kHz to 16 kHz and computing log-Mel features are done earlier in dataset preprocessing, so the other two are false."
+      ]
+    },
+    "da5013-2026-t2-quiz2-na-q9": {
+      "steps": [
+        "last_hidden_state has shape (batch, time, hidden). The call uses dim=1, so think about how to combine all time frames into one vector.",
+        "Clips have different numbers of frames, so we need an operation that removes the time axis and leaves a (batch, hidden) embedding.",
+        "Averaging over dim=1 uses every frame equally, and its scale does not depend on the clip length. This is mean pooling, the standard choice.",
+        "So the blank is mean. sum grows with clip length, flatten(dim=1) returns the variable length vector joined together, and max returns a (values, indices) pair instead of a tensor."
+      ]
+    },
+    "da5013-2026-t2-quiz2-na-q11": {
+      "steps": [
+        "The extra arguments to from_pretrained override fields of the model config. So the keyword names must match real config field names, and the values must have the right type.",
+        "The config fields are vocab_size, which sets the size of the CTC output layer, and pad_token_id, which is used as the CTC blank token.",
+        "pad_token_id needs an integer, so use tokenizer.pad_token_id and not tokenizer.pad_token, which is a string. The vocabulary size is len(tokenizer).",
+        "So the correct line is pad_token_id=tokenizer.pad_token_id, vocab_size=len(tokenizer). Names such as padding_id, vocabulary, size and vocab_len are not config fields."
+      ]
+    },
+    "da5013-2026-t2-quiz2-na-q14": {
+      "steps": [
+        "The input of conv2 is the output of conv1 after ReLU and pooling. Check how many channels conv1 produces and whether the data is 1D or 2D.",
+        "conv1 has out_channels=128, and ReLU and max_pool1d do not change the channel count. So conv2 needs in_channels=128.",
+        "The tensor has shape (batch, channels, length) and the code uses max_pool1d, so the layer must be Conv1d and not Conv2d.",
+        "Hence nn.Conv1d(in_channels=128, out_channels=256, kernel_size=3, stride=1, padding=1) is correct. Using in_channels=input_dim would expect 1 channel and fail."
+      ]
+    },
+    "da5013-2026-t2-quiz2-na-q15": {
+      "steps": [
+        "fc1 receives the flattened tensor, so in_features = channels * length after the second pooling. Track the length starting from 768.",
+        "Both conv layers use kernel 3, stride 1, padding 1, so they keep the length. Each max pool halves it: 768 -> 384 -> 192.",
+        "From the previous part, conv2 outputs 256 channels, so the tensor before flattening is (100, 256, 192).",
+        "in_features = 256 * 192 = 49152. The batch size of 100 is not included, because view keeps it as the first dimension."
+      ]
+    },
+    "da5013-2026-t2-quiz2-na-q16": {
+      "steps": [
+        "Speech embedding models take a batch of waveforms. Compare the stereo shape [2, num_samples] with a batch shape of [batch, time].",
+        "SpeechBrain's ECAPA-TDNN encoder reads a 2D tensor as [batch, time]. It has no way to know that the first dimension means left and right channels.",
+        "So the 2 channels look like 2 separate mono recordings, and the output has two embeddings, one per channel. It does not average them or double the feature size.",
+        "Note: the official key assumes this [batch, time] behaviour, but the PretrainedSpeakerEmbedding wrapper from pyannote expects a 3D tensor [batch, 1, num_samples] and would raise a ValueError for this 2D input."
+      ]
+    }
+  }
+}

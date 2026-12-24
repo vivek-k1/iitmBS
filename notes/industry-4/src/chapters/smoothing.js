@@ -1,0 +1,23 @@
+/* F[t] is the forecast for D[t]; the last entry is the forecast for the next period */
+const smSes=(D,a,f=D[0])=>{const F=[f];D.forEach((d,t)=>F.push(a*d+(1-a)*F[t]));return F};
+const smHolt=(D,a,b,l=D[0],t0=0)=>{const F=[l+t0],L=[l],B=[t0];for(let t=1;t<D.length;t++){const f=L[t-1]+B[t-1];F[t]=f;L[t]=a*D[t]+(1-a)*f;B[t]=b*(L[t]-L[t-1])+(1-b)*B[t-1]}F.push(L.at(-1)+B.at(-1));return{F,L,B}};
+/* multiplicative season of length p; start from the first two seasons */
+const smWin=(D,p,a,b,g)=>{const m=k=>D.slice(k*p,k*p+p).reduce((x,y)=>x+y,0)/p,m0=m(0);let B=(m(1)-m0)/p,L=m0+B*(p-1)/2;const C=D.slice(0,p).map((d,i)=>d/(m0+B*(i-(p-1)/2))),F=Array(p).fill(null);for(let t=p;t<D.length;t++){const f=(L+B)*C[t-p];F.push(f);const l=a*D[t]/C[t-p]+(1-a)*(L+B);B=b*(l-L)+(1-b)*B;L=l;C[t]=g*D[t]/L+(1-g)*C[t-p]}return{F,L,B,C,next:k=>(L+k*B)*C[D.length-p+(k-1)%p]}};
+const smMae=(D,F,k=1)=>{let s=0,n=0;for(let t=k;t<D.length;t++){s+=Math.abs(D[t]-F[t]);n++}return s/n};
+const smNorm=R=>Math.sqrt(-2*Math.log(R()+1e-12))*Math.cos(2*Math.PI*R());
+if(typeof document!=='undefined'){
+const plot=(pic,A,lo,hi,w=14)=>{const n=Math.max(...A.map(a=>a[0].length)),X=t=>w+t/(n-1)*(430-w),Y=v=>172-(v-lo)/(hi-lo)*158;pic.replaceChildren(S('path',{d:`M${w} 178H434`,class:'axis'}),...A.map(([d,c,s])=>{let p='',up=1;d.forEach((v,t)=>{if(v===null||v===undefined){up=1;return}p+=(up?'M':'L')+X(t).toFixed(1)+' '+Math.max(4,Math.min(176,Y(v))).toFixed(1);up=0});return S('path',{d:p,class:c,style:'fill:none;'+(s||'')})}))};
+(()=>{let tr=1,se=1,no=1;const m=say(),pic=svg(440,190,'A series made of trend, season and chance');
+  function draw(){const R=rnd(4),D=Array.from({length:60},(_,t)=>50+tr*t*.5+se*12*Math.sin(2*Math.PI*t/12)+no*5*smNorm(R));plot(pic,[[D,'c-b']],10,130);const w=[tr&&'a trend',se&&'a season of 12 months',no&&'chance'].filter(Boolean);m.textContent=w.length?`You see ${w.length>1?w.slice(0,-1).join(', ')+' and '+w.at(-1):w[0]}. ${no>=3?'With so much chance the rest is hard to see.':''}`:'Only the level is left.'}
+  body('d-parts').append(pic,m,slider('Trend',0,2,.5,tr,String,v=>{tr=v;draw()}),slider('Season',0,2,.5,se,String,v=>{se=v;draw()}),slider('Chance',0,4,.5,no,String,v=>{no=v;draw()}));draw()})();
+(()=>{let a=.2,k='calm';const m=say(),pic=svg(440,190,'Data and smoothed forecast');const mk=k=>{const R=rnd(9);return Array.from({length:60},(_,t)=>50+(k==='jump'&&t>29?25:0)+(k==='calm'?7:3)*smNorm(R))};
+  function draw(){const D=mk(k),F=smSes(D,a,50);plot(pic,[[D,'c-b','stroke-width:1.5;stroke-opacity:.6'],[F,'c-o']],25,95);let b=.05,e=1/0;for(let x=.05;x<1;x+=.05){const z=smMae(D,smSes(D,x,50));if(z<e){e=z;b=x}}const c=smMae(D,F);m.textContent=`On average the forecast is wrong by ${c.toFixed(2)}. `+(c-e<.02?'This is about the best possible.':`With ${b.toFixed(2)} it would be ${e.toFixed(2)}.`)}
+  body('d-ses').append(row(choice('Data',[['only noise','calm'],['a jump','jump']],k,v=>{k=v;draw()})),pic,m,slider('Weight of the new',.05,.95,.05,a,v=>v.toFixed(2),v=>{a=v;draw()}));draw()})();
+(()=>{let a=.2,h=0,b=1;const m=say(),pic=svg(440,190,'A growing series and its forecast');
+  function draw(){const R=rnd(6),D=Array.from({length:40},(_,t)=>20+b*t+2*smNorm(R)),F=h?smHolt(D,a,.2).F:smSes(D,a);plot(pic,[[D,'c-b','stroke-width:1.5;stroke-opacity:.7'],[F,'c-o']],5,105);let e=0;for(let t=20;t<40;t++)e+=D[t]-F[t];m.textContent=`At the end the forecast is ${Math.abs(e/20).toFixed(1)} too ${e>0?'low':'high'} on average. `+(h?'It follows the slope.':`The formula says ${(b/a).toFixed(1)} too low.`)}
+  body('d-lag').append(row(choice('Method',[['simple',0],['with trend (Holt)',1]],h,v=>{h=v;draw()})),pic,m,slider('Weight of the new',.05,.9,.05,a,v=>v.toFixed(2),v=>{a=v;draw()}),slider('Slope',0,2,.25,b,String,v=>{b=v;draw()}));draw()})();
+(()=>{let w=0;const R=rnd(12),s=[.7,.75,.9,1,1.15,1.3,1.35,1.25,1.05,.9,.8,.85],A=Array.from({length:60},(_,t)=>(60+.8*t)*s[t%12]*(1+.05*smNorm(R))),D=A.slice(0,48),m=say(),pic=svg(440,190,'Four years of data and a forecast for the fifth');
+  function draw(){const W=smWin(D,12,.3,.1,.2),H=smHolt(D,.3,.1),n=Array.from({length:12},(_,i)=>w?W.next(i+1):H.L.at(-1)+(i+1)*H.B.at(-1));plot(pic,[[A.map((v,t)=>t<48?v:null),'c-b'],[A.map((v,t)=>t<47?null:v),'c-b','stroke-width:2;stroke-opacity:.75;stroke-dasharray:3 4'],[Array(48).fill(null).concat(n),'c-o']],20,160);const e=n.reduce((x,v,i)=>x+Math.abs(v-A[48+i])/A[48+i],0)/12;m.textContent=`The forecast for the fifth year is wrong by ${(100*e).toFixed(0)} % on average. The dotted line is what really happened.`}
+  body('d-season').append(row(choice('Method',[['level and trend',0],['with season',1]],w,v=>{w=v;draw()})),pic,m);draw()})();
+}
+if(typeof module!=='undefined')module.exports={smSes,smHolt,smWin,smMae};

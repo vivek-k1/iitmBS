@@ -1,0 +1,164 @@
+{
+  "paperId": "cs3003-2025-t3-endterm-fn",
+  "questions": {
+    "cs3003-2025-t3-endterm-fn-q3": {
+      "steps": [
+        "Best First Search looks only at h, the Manhattan distance to G, and ignores edge costs. Count horizontal plus vertical tiles from each node to G.",
+        "h values: A = 4, B = 2, C = 4, D = 2, E = 2, F = 2, G = 0. From S the choices are A (4) and B (2), so B is picked even though its edge costs 4.",
+        "B adds D and E, both with h = 2. The label tie-breaker picks D, and D leads to G with h = 0.",
+        "The path is S,B,D,G. The key also accepts S,B,E,G, because D and E are tied on h."
+      ]
+    },
+    "cs3003-2025-t3-endterm-fn-q4": {
+      "steps": [
+        "A* picks the node with the smallest f = g + h, where h is the Manhattan distance to G. Here h is A = 4, B = 2, C = 4, D = 2, E = 2, F = 2.",
+        "From S: f(A) = 1+4 = 5 and f(B) = 4+2 = 6, so A is expanded.",
+        "A gives f(C) = 2+4 = 6 and f(D) = 3+2 = 5. D is expanded next and gives f(G) = 5+0 = 5 and f(F) = 5+2 = 7.",
+        "G now has the smallest f (B and C are at 6), so the path found is S,A,D,G with cost 5."
+      ]
+    },
+    "cs3003-2025-t3-endterm-fn-q5": {
+      "steps": [
+        "Branch and Bound extends the cheapest partial path by g alone and does not use the heuristic. Track the cost from S to each node.",
+        "From S: A = 1, B = 4. Through A, C = 2 and D = 3. Through C, F = 3.",
+        "From F (cost 3), G costs 3+1 = 4. Through D, G costs 3+2 = 5.",
+        "The cheapest complete path costs 4, so the path found is S,A,C,F,G."
+      ]
+    },
+    "cs3003-2025-t3-endterm-fn-q6": {
+      "steps": [
+        "First find the true shortest path from S to G. Then see which algorithm returns it.",
+        "S,A,C,F,G costs 1+1+1+1 = 4, while S,A,D,G costs 1+2+2 = 5 and S,B,E,G costs 4+2+1 = 7. So the shortest path costs 4.",
+        "A* with Manhattan distance returns S,A,D,G at cost 5. It is misled because h(C) = 4 is more than the true cost 2, so f(C) = 6 keeps C waiting behind G with f = 5.",
+        "Branch and Bound uses only actual path costs and returns the cost 4 path. So only Branch-and-Bound finds the shortest path."
+      ]
+    },
+    "cs3003-2025-t3-endterm-fn-q7": {
+      "steps": [
+        "An admissible heuristic never overestimates the true cost to G. Compare the Manhattan distance with the actual cheapest cost for the nodes on the left side.",
+        "For C, the Manhattan distance is 3 + 1 = 4. The actual cost is C-F-G = 1+1 = 2.",
+        "Also h(F) = 2 while the edge F-G costs only 1, and h(A) = 4 while A-C-F-G costs 3.",
+        "Even one overestimate breaks admissibility, so the heuristic is not admissible. Being fine at some nodes, such as D, does not make it partly admissible."
+      ]
+    },
+    "cs3003-2025-t3-endterm-fn-q10": {
+      "steps": [
+        "In SSS* squares are MAX nodes and circles are MIN nodes. A MAX node adds all its children to the queue, while a MIN node adds only its leftmost child.",
+        "The root adds both circles, and each lower square adds both of its circles. Every bottom circle has just one leaf, so all four leaves A, B, C, D enter the queue with bound infinity.",
+        "LIVE nodes with bound infinity are picked before any solved node with a finite value. So all four leaves are evaluated: A = 11, B = 70, C = 48, D = 54.",
+        "Each becomes SOLVED with its own value, so the answer is A,B,C,D. Low values like 11 are also evaluated, because their value is not known before that."
+      ]
+    },
+    "cs3003-2025-t3-endterm-fn-q11": {
+      "steps": [
+        "In SSS* squares are MAX nodes and circles are MIN nodes. When a MAX node is solved, all its descendants still in the queue are removed. This is the pruning asked about.",
+        "All four leaves are in the queue as SOLVED: A = 11, B = 70, C = 48, D = 54. The largest, B = 70, is picked first.",
+        "B solves its circle and then the left square (MAX) with 70, which removes A from the queue. The left circle under the root has no other child, so it is solved with 70 as well.",
+        "That solves the root (also MAX), which removes C and D. So the pruned nodes are A,C,D and the game value is 70."
+      ]
+    },
+    "cs3003-2025-t3-endterm-fn-q12": {
+      "steps": [
+        "AO* expands a node on the currently marked best option and then propagates the revised cost up. Remember to add 2 for every edge.",
+        "Expand S: through A it costs 30+2 = 32; through B and C together it costs (6+2)+(12+2) = 22. The B and C pair is marked, and C (12) goes before B (6) by the highest-cost rule.",
+        "C needs both K and L: (8+2)+(2+2) = 14, solved. Then B is expanded: F and G together cost (1+2)+(3+2) = 8, while K costs 8+2 = 10, so F and G are marked.",
+        "G (3) is expanded before F (1) and becomes (6+2)+(8+2) = 18. B then switches to the solved node K at cost 10, and S is solved, so the order is S,C,B,G."
+      ]
+    },
+    "cs3003-2025-t3-endterm-fn-q13": {
+      "steps": [
+        "The nodes expanded are S, C, B, G in that order. After each one, recompute the cost at S, adding 2 per edge.",
+        "After S: min(30+2, (6+2)+(12+2)) = min(32, 22) = 22. After C: C = (8+2)+(2+2) = 14, so S = 8+16 = 24.",
+        "After B: B = min((1+2)+(3+2), 8+2) = 8, so S = 10+16 = 26.",
+        "After G: G = (6+2)+(8+2) = 18, so B = min(3+20, 10) = 10 and S = 12+16 = 28. This is below 32 through A, so the list is 22,24,26,28."
+      ]
+    },
+    "cs3003-2025-t3-endterm-fn-q14": {
+      "steps": [
+        "The heuristic is admissible only if no node's estimate is more than its true solving cost. Work out true costs from the primitive nodes, adding 2 per edge.",
+        "Take A: solving it through I costs just 4+2 = 6, but its estimate is 30. For D, the true cost is 2+2 = 4 but the estimate is 10.",
+        "So the heuristic overestimates at A and D and is inadmissible. Some nodes, like F and G, are underestimated, but admissibility must hold at every node.",
+        "The effect is visible: AO* returns cost 28 through B and C, although going through A costs only 6+2 = 8."
+      ]
+    },
+    "cs3003-2025-t3-endterm-fn-q15": {
+      "steps": [
+        "For each vehicle number (vin), collect its WMEs and see whether they satisfy all the inputs of B1, B2 or B3. All WMEs in one tuple must have the same vin.",
+        "C3 has limit 2 (104) and hp 900 (107), which matches Luxury-Car (limit = 2, hp >= 700). B2 has limit 8 (103) and hp 250 (106), which matches Minivan (limit = 8, hp from 100 to 300).",
+        "A1 has a flat bed (101), limit 2 (102) and hp 400 (105, between 300 and 500), which matches Truck.",
+        "So Luxury-Car,104,107, Minivan,103,106 and Truck,101,102,105 are in the conflict set. Minivan,103,106,108 is not: this net has no node for CLASS = Wheel, so 108 is never matched."
+      ]
+    },
+    "cs3003-2025-t3-endterm-fn-q16": {
+      "steps": [
+        "Specificity prefers the rule with the most conditions or tests. Count the attribute tests that feed B1, B2 and B3.",
+        "Luxury-Car has two tests: limit = 2 and hp >= 700. Minivan has three: limit = 8, hp >= 100 and hp <= 300.",
+        "Truck has four: limit = 2, hp >= 300, hp <= 500 and a bed. It also matches three WMEs while the others match two.",
+        "So Truck is the most specific and Truck,101,102,105 fires. The tuple Minivan,103,106,108 has three WMEs but is not valid, as no rule here uses Wheel data."
+      ]
+    },
+    "cs3003-2025-t3-endterm-fn-q17": {
+      "steps": [
+        "Recency prefers the tuple that uses the newest WMEs. A larger timestamp means a newer WME, but only tuples in the conflict set count.",
+        "The conflict set is Luxury-Car,104,107, Minivan,103,106 and Truck,101,102,105.",
+        "Their newest timestamps are 107, 106 and 105. The largest is 107, so Luxury-Car,104,107 fires first.",
+        "Minivan,103,106,108 looks more recent, but WME 108 is of class Wheel, which this net does not match, so that tuple is not in the conflict set."
+      ]
+    },
+    "cs3003-2025-t3-endterm-fn-q21": {
+      "steps": [
+        "Look at the red mutex links in layer k. Think about whether propositions in a real start state can contradict each other.",
+        "The start layer of a planning graph lists facts that are all true together, so it has no mutex pairs.",
+        "Layer k contains mutex pairs such as armEmpty with holding(A), and on(A,B) with clear(B). These cannot be true at the same time.",
+        "So layer k cannot describe the start state; it must be a later layer."
+      ]
+    },
+    "cs3003-2025-t3-endterm-fn-q22": {
+      "steps": [
+        "An action can be added if all its preconditions are present in layer k and no two of them are mutex. List the preconditions of each action.",
+        "Putdown(A) needs holding(A), which is present. Stack(A,B) needs holding(A) and clear(B), which are present and not mutex with each other.",
+        "Unstack(A,B) needs armEmpty, clear(A) and on(A,B). All are present and no two are mutex, so these three actions are applicable.",
+        "Unstack(B,C) needs armEmpty and clear(B) together, but that pair is mutex in layer k, so it is not applicable."
+      ]
+    },
+    "cs3003-2025-t3-endterm-fn-q23": {
+      "steps": [
+        "Two actions are mutex if their preconditions are mutex, or if one deletes a precondition or an add effect of the other. Test each pair with both rules.",
+        "Putdown(A) and Stack(A,B) both need holding(A) and both delete it, so each destroys the other's precondition. They are mutex.",
+        "Stack(A,B) needs holding(A) and Unstack(A,B) needs armEmpty, and these are mutex in layer k. So this pair is mutex.",
+        "nop-3 needs armEmpty and nop-4 needs clear(B), which are also mutex in layer k. So all three listed pairs are mutex."
+      ]
+    },
+    "cs3003-2025-t3-endterm-fn-q24": {
+      "steps": [
+        "Two propositions are non mutex in layer k+1 if at least one pair of actions producing them is non mutex. List the producers of armEmpty and of clear(B).",
+        "armEmpty comes from nop-3, Putdown(A) and Stack(A,B). clear(B) comes from nop-4 and Unstack(A,B).",
+        "nop-3 and nop-4 do not help: armEmpty and clear(B) are mutex in layer k, so these two are mutex.",
+        "Putdown(A) needs holding(A), which is not mutex with clear(B), and it does not delete clear(B). So Putdown(A) and nop-4 are non mutex, and that is the reason."
+      ]
+    },
+    "cs3003-2025-t3-endterm-fn-q25": {
+      "steps": [
+        "Arc consistency means every value in a variable's domain has at least one matching value in each other variable. Look for a value of A that appears in one relation but not in the other.",
+        "In R_AB, A can be 2 or 3. In R_AC, A can only be 2.",
+        "So A = 3 has a partner B = 5 but no partner in C. Similarly B = 4 appears in R_BC but has no partner in A, and values like 1 have no partner at all.",
+        "Since some domain values have no support, the CSP is not arc consistent."
+      ]
+    },
+    "cs3003-2025-t3-endterm-fn-q26": {
+      "steps": [
+        "First remove unsupported values. Start with A: only 2 has a partner in both R_AB and R_AC.",
+        "With A = 2, R_AB leaves only B = 6. With B = 6, R_BC leaves only C = 8, so the domains become A = {2}, B = {6}, C = {8}.",
+        "Now check each remaining pair: (2,6) extends to C = 8, (2,8) extends to B = 6, and (6,8) extends to A = 2.",
+        "Every allowed pair extends to the third variable, so it is path consistent. A cyclic constraint graph does not stop us from checking this."
+      ]
+    },
+    "cs3003-2025-t3-endterm-fn-q27": {
+      "steps": [
+        "Start with A, which must have a partner in both R_AB and R_AC. See which value of A survives.",
+        "A = 3 is not in R_AC, so A = 2. R_AB then forces B = 6, and R_AC allows C = 7 or C = 8.",
+        "R_BC has (6,8) but not (6,7), so C = 8. The only solution is 2,6,8."
+      ]
+    }
+  }
+}

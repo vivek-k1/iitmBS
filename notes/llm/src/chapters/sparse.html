@@ -1,0 +1,159 @@
+<!-- Sources: own chapter notes ch09.tex (first half), slides 8-fast-attention-mechanisms, graded assignment 11, second quizzes and end-term papers. Counts of the local window checked by counting cells (c=5: T=16 gives 74, T=32 gives 154; one official key says 164, see CLAUDE.md, section 6).
+BigBird: Zaheer et al. 2020, arXiv 2007.14062 (bits for each letter 1.23 at length 512, 1.12 at 4096; promoter F1 95.6 to 99.9; tasks that need many more layers without full attention). DeepSeek-V3.2: arXiv 2512.02556 and api-docs.deepseek.com, 29 Sept 2025 (indexer, top-k with k = 2048, prices cut by more than half, results on par with V3.1); 2048 of 128K is 1.6 %. Opened 2026-12-24.
+In d-hash the scheme argmax([xR; -xR]) runs with two real random directions. -->
+
+<section id="cost">
+<h2>What long texts cost</h2>
+<h3 id="square">Twice as long, four times the work</h3>
+<p>A book has about 100000 tokens, a large program more. In <a href="attention.html#matrix">attention</a> every token looks at every other one. How much work is that? Let $T$ be the length and $d$ the width of queries and keys.</p>
+<ul>
+<li>One score is a product of two vectors: $d$ multiplications and $d-1$ additions, together $2d-1$.</li>
+<li>There are $T^2$ scores. So the table $QK^\top$ needs $T^2(2d-1)$ operations.</li>
+<li>The softmax needs about $T^2$, and multiplying by $V$ again about $T^2d$.</li>
+</ul>
+<div class="key">$$\text{time } O(T^2d),\qquad \text{memory of the table } O(T^2)$$</div>
+<div class="ex"><h4>Example: one head</h4>
+<p>$T=1024$, $d=512$. The table has $1024^2=1048576$ cells and needs $1048576\cdot1023=1072693248$ operations, about 1073 million.</p>
+<p>With a causal mask only $1024\cdot1025/2=524800$ cells are needed. With 2 bytes for each, that is $2\cdot524800=1049600$ bytes, about 1.05 MB.</p></div>
+<h3 id="layers">Not everything is square</h3>
+<p>Only the attention grows with the square. The feed-forward network works on each token alone. If you double the length, attention costs four times as much and the feed-forward network only twice as much.</p>
+<p>The table is needed for each head, each layer and each text of a batch. So its memory doubles with the number of heads, but it becomes four times as large with twice the length.</p>
+<div class="demo" id="d-cost"><h4>How large is the table?</h4><p class="hint">With 12 heads and 4 bytes for each number: at which length is a card with 80 GB full?</p><div class="body"></div></div>
+{{M:cost}}
+{{Q:ops}}
+{{Q:double}}
+</section>
+
+<section id="local">
+<h2>Look only at the neighbours</h2>
+<h3 id="window">A window</h3>
+<p>Studies of trained models showed that most attention goes to nearby words. So let each word look only at a window of $c$ words around it, half on each side. The work falls from $O(T^2d)$ to $O(cTd)$ and grows only in proportion to the length.</p>
+<p>At the edges, a part of the window sticks out beyond the text. With $w=\lfloor c/2\rfloor$ on each side, the exact number of cells for an odd $c$ and a text longer than $w$ is:</p>
+<div class="key">$$c\,T-w(w+1)$$</div>
+<div class="ex"><h4>Example: count it once by hand</h4>
+<p>$c=5$ and $T=16$, so $w=2$. The first word lacks 2 neighbours on the left and the second lacks 1, the same on the right. Together $2\cdot(2+1)=6$ are missing. $5\cdot16-6=74$.</p>
+<p>For $T=32$ it is $5\cdot32-6=154$.</p></div>
+<h3 id="far">And distant words?</h3>
+<p>They are reached over several layers, like a message passed from neighbour to neighbour. There are three ways to shorten the path:</p>
+<ul>
+<li>Dilated: skip words in the window. It reaches further for the same work.</li>
+<li>Global tokens: a few chosen tokens see everything and are seen by all. With $g$ of them, the work is $O((c+g)Td)$. Longformer works like this.</li>
+<li>Random links in addition: this is BigBird.</li>
+</ul>
+<div class="demo" id="d-pattern"><h4>Five patterns</h4><p class="hint">Which pattern connects distant words most quickly for the least work?</p><div class="body"></div></div>
+{{M:local}}
+{{Q:cells}}
+{{Q:window}}
+</section>
+
+<section id="block">
+<h2>Blocks</h2>
+<h3 id="cut">Cut the text into pieces</h3>
+<p>Divide the text into $n$ blocks of $T/n$ words. The large table then falls into $n^2$ small ones. Block attention computes only $n$ of them, one for each block of queries. Each costs $(T/n)^2$, so together:</p>
+<div class="key">$$n\cdot\left(\frac Tn\right)^2=\frac{T^2}{n}$$</div>
+<p>For a fixed number of blocks this is $n$ times cheaper, but it is still quadratic. Only when the blocks keep a fixed size, and so their number grows with the text, does the work grow in proportion to the length.</p>
+<h3 id="order">Which block looks at which?</h3>
+<p>That is given by an order $\pi$. With $\pi=(2,0,3,1)$, block 0 looks at block 2, block 1 at block 0, and so on. There are $n!$ orders. Each head can take a different one, so together they connect distant blocks as well. The most important one is the simplest: each block looks at itself.</p>
+<div class="ex"><h4>Example: 32 words, 4 blocks</h4><p>Each block has 8 words. $4\cdot8^2=256$ of $32^2=1024$ cells are computed, a quarter. This is true for every order.</p></div>
+<div class="demo" id="d-block"><h4>Move the blocks</h4><p class="hint">Does the number of cells change when you shuffle the blocks?</p><div class="body"></div></div>
+{{M:block}}
+{{Q:blocks}}
+{{Q:extra}}
+</section>
+
+<section id="hash">
+<h2>Look for what fits</h2>
+<h3 id="reformer">Drawers for words</h3>
+<p>A fixed pattern does not know the content. But the large scores belong to queries and keys that point in the same direction. The Reformer finds them with <a href="datasets.html#lsh">locality-sensitive hashing</a>. Similar vectors go into the same drawer, and attention is computed only within a drawer.</p>
+<p>For $b$ drawers you draw a random table $R$ with $b/2$ columns and look which entry is the largest:</p>
+<div class="key">$$h(x)=\operatorname{argmax}\big([\,xR;\ -xR\,]\big)$$</div>
+<div class="ex"><h4>Example: four drawers</h4><p>$xR=(0.5,\ 0.25)$. With the negatives this gives $(0.5,\ 0.25,\ -0.5,\ -0.25)$. The first is the largest, so drawer 0.</p><p>$xR=(-0.25,\ -0.5)$ gives $(-0.25,\ -0.5,\ 0.25,\ 0.5)$, so drawer 3.</p></div>
+<div class="demo" id="d-hash"><h4>Two random lines</h4><p class="hint">Do similar words always land in the same drawer? Draw several times.</p><div class="body"></div></div>
+<p>One draw can be unlucky and separate two neighbours. So the procedure is repeated with several random tables. For the same hash to fit queries and keys, both are made with the same table, $Q=K$. The work is $O(T\log T)$.</p>
+{{M:hash}}
+{{Q:drawer}}
+</section>
+
+<section id="lowrank">
+<h2>Summarise the keys</h2>
+<h3 id="linformer">Linformer: k instead of T</h3>
+<p>In trained models, the large table of weights contains less than it seems. A few patterns explain almost everything. One says it has a low rank. So the $T$ keys and values can be compressed into $k$ summaries, for example 256, with two learned tables $E$ and $F$:</p>
+<div class="key">$$\text{softmax}\!\left(\frac{Q\,(EK)^\top}{\sqrt d}\right)(FV)$$</div>
+<p>The table now has $T$ rows and only $k$ columns. The work is $O(kTd)$. The softmax stays, but each word now looks at $k$ summaries instead of $T$ words.</p>
+<h3 id="performer">Performer: multiply in another order</h3>
+<p>Without the softmax you could change the order. $(QK^\top)V$ first builds a table of $T\times T$. $Q(K^\top V)$ first builds one of $d\times d$. The result is the same, the work is not: $O(T^2d)$ or $O(Td^2)$.</p>
+<p>The softmax stands in the way. Performer replaces it with random features $\phi$ of width $r$, whose product is on average equal to the exponential. With $Q'=\phi(Q)$ and $K'=\phi(K)$:</p>
+<div class="key">$$\frac{Q'\,(K'^\top V)}{Q'\,(K'^\top\mathbf 1)}\qquad O(r\,T\,d)$$</div>
+<p>$\mathbf 1$ is a column of ones, and each row above is divided by its number below. This does what the softmax does at the end: it makes the weights of a row add up to 1. Without it, two values of 2 with two weights of 1 would give 4 instead of 2.</p>
+<p>This is called linear attention.</p>
+<div class="demo" id="d-order"><h4>The brackets decide</h4><p class="hint">For which lengths is the second order worth it?</p><div class="body"></div></div>
+<div class="warn"><p>Equal cost does not mean equal result. A window with $c=1$ and a summary with $k=1$ both need about $T\,d$. But with the window each word sees only itself, and with the summary each one sees the same average of all.</p></div>
+{{M:lowrank}}
+{{Q:which}}
+</section>
+
+<section id="overview">
+<h2>Side by side</h2>
+<h3 id="table">What each one gives up</h3>
+<div class="scroll"><table><thead><tr><th>Method</th><th>Time</th><th>What it gives up</th></tr></thead><tbody>
+<tr><td>Full</td><td>$O(T^2d)$</td><td>Nothing</td></tr><tr><td>Window, dilated</td><td>$O(cTd)$</td><td>Distant words in one layer</td></tr><tr><td>Window and global</td><td>$O((c+g)Td)$</td><td>Most distant pairs</td></tr><tr><td>Blocks</td><td>$O(T^2d/n)$</td><td>All other blocks</td></tr><tr><td>Reformer</td><td>$O(T\log T)$</td><td>Pairs in different drawers</td></tr><tr><td>Linformer</td><td>$O(kTd)$</td><td>Details, only summaries</td></tr><tr><td>Performer</td><td>$O(rTd)$</td><td>The exact softmax</td></tr></tbody></table></div>
+<p>All of them compute something else than full attention. The <a href="flash.html">next chapter</a> shows a method that gives up nothing and is still faster.</p>
+{{M:overview}}
+</section>
+
+<section id="cases">
+<h2>Where it is worth it</h2>
+<h3 id="dna">Reading genes</h3>
+<p>DNA is a text with four letters. What a section does often depends on signals far away. In 2020 the authors of BigBird trained their model on sections of 4096 pieces instead of 512. It guessed hidden letters better: 1.12 instead of 1.23 bits of uncertainty for each letter.</p>
+<p>In one task, the model has to say whether a section contains a promoter, that is a place where the reading of a gene starts. The score rose from 95.6 to 99.9 of 100. In another task, a method made only for this purpose stayed a little ahead. Longer context helps where the signal really lies far away.</p>
+<p>The authors also proved the price. There are tasks that full attention solves in one layer and for which a sparse one needs very many.</p>
+<h3 id="deepseek">Half the price in one night</h3>
+<p>For years, large models hardly used such tricks, because quality suffered. In September 2025 the company DeepSeek showed a version in which a small auxiliary network first estimates which earlier tokens are important for the current one. Only the best 2048 of them then enter the real attention.</p>
+<div class="ex"><h4>Example: how sparse is that?</h4><p>In a text of 131072 tokens these are $2048/131072=0.0156$, so 1.6 per cent of the full row at the end of the text.</p></div>
+<p>It is the idea of the Reformer, sorting by content, but learned instead of drawn at random. According to the company, the results were on a level with the previous model, and it cut its prices by more than half on the same day. The auxiliary network itself still looks at all tokens. But it is so small that this hardly counts.</p>
+{{M:cases}}
+{{Q:share}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Why is attention quadratic, and in what exactly?</summary>
+<p>"In the sequence length, for time and for the memory of the score matrix, because each token is compared with each one. In the width it is linear. The feed-forward part is linear in the length, so for short sequences it dominates, and for long ones attention does."</p></details>
+<details class="more"><summary>How does a model with sliding windows still see distant tokens?</summary>
+<p>"Through depth, as in a convolution. With a window that reaches back w tokens, L layers reach back L times w. In addition many models mix layers: most with a window, some with full attention, or a few global tokens."</p></details>
+<details class="more"><summary>What is the trick of linear attention?</summary>
+<p>"Changing the brackets. If the softmax is replaced by feature maps, you can compute K transposed times V first, a small matrix that does not depend on the length. Then the cost is linear. The price is that sharp attention on a single token is hard to express."</p></details>
+<details class="more"><summary>Block attention with four blocks: is that linear?</summary>
+<p>"No. It is T²/4, a constant factor. It only becomes linear if the block size is fixed and the number of blocks grows with the length."</p></details>
+<details class="more"><summary>We need to answer questions about contracts of 300 pages. Which attention do you choose?</summary>
+<p>"I would first ask whether the whole contract has to go in. Often searching for the relevant passages and reading only those is cheaper and easier to check. If the task needs the whole, such as finding contradictions, I take a model with a long window and test with facts placed at the beginning, middle and end."</p></details>
+<details class="more"><summary>Why did approximate attention not catch on for years?</summary>
+<p>"Because fewer operations did not mean less time. The patterns fit badly to the hardware, and an exact, well-programmed attention was often faster up to several thousand tokens. In addition, the quality fell a little. With contexts of 100000 tokens and learned selection, this has changed."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Take a small trained GPT-2 and 50 texts. Set all scores outside a window of $c$ tokens to minus infinity and measure the perplexity for $c=8,\ 32,\ 128$ and for full attention. Then do the same only in the lower half of the layers. Draw both curves. You get your own answer to the question of how much distant words really matter, and at which depth.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

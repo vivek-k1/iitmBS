@@ -1,0 +1,88 @@
+{
+  "paperId": "da5006-2025-t3-endterm-fn",
+  "questions": {
+    "da5006-2025-t3-endterm-fn-q2": {
+      "steps": [
+        "Use the convolution output size formula, and be careful about the rounding when the stride does not divide evenly.",
+        "N = floor((W + 2P - K) / S) + 1 with W = 128, P = 1, K = 7, S = 2. The bracket is 128 + 2 - 7 = 123.",
+        "123 / 2 = 61.5, which is rounded down to 61. So N = 61 + 1 = 62."
+      ]
+    },
+    "da5006-2025-t3-endterm-fn-q3": {
+      "steps": [
+        "Find the smallest and largest pixels of the image. The stretch maps them to 0 and 255.",
+        "Minimum = 12, maximum = 240, and the central pixel is 95. The formula is (I - 12) / (240 - 12) * 255.",
+        "(95 - 12) / 228 * 255 = 83 / 228 * 255 = 92.83, which rounds to 93."
+      ]
+    },
+    "da5006-2025-t3-endterm-fn-q4": {
+      "steps": [
+        "Recall the order of operations at the ViT input, before the Transformer encoder starts.",
+        "The image is cut into patches, each patch is flattened, and a linear projection turns each one into an embedding. In the original ViT a learnable class token is then prepended.",
+        "After that the positional embeddings are added: z0 = [x_class; x_p1*E; ...; x_pN*E] + E_pos. Layer normalization and the encoder come later, so those options are wrong.",
+        "Note: the official key is linear projection of flattened patches, which is correct only if the class token step is ignored; in the original ViT, adding the class token is the step immediately before."
+      ]
+    },
+    "da5006-2025-t3-endterm-fn-q5": {
+      "steps": [
+        "In CLIP the similarities are divided by tau before the softmax. Think about what dividing by a smaller number does to the gaps between them.",
+        "Take similarities 0.9 and 0.8. With tau = 1 the gap is 0.1, but with tau = 0.1 the gap becomes 1, so the softmax favours the larger one much more.",
+        "So a smaller tau sharpens the distribution. Among the wrong pairs, those most similar to the anchor (hard negatives) take most of the probability and of the gradient.",
+        "Hence smaller tau sharpens the softmax and puts more emphasis on hard negatives. Flattening is what a larger tau does."
+      ]
+    },
+    "da5006-2025-t3-endterm-fn-q7": {
+      "steps": [
+        "Check what dim=1 means for a 2x3 tensor: softmax is applied across the columns, so each row sums to 1. y[0] needs only the first row [1, 2, 3].",
+        "e^1 = 2.718, e^2 = 7.389, e^3 = 20.086, and the sum is 30.193.",
+        "Dividing gives 0.0900, 0.2447, 0.6652. Rounded to 2 decimals these are 0.09, 0.24, 0.67.",
+        "So the printed values are 0.09, 0.24, 0.67. The option ending in 0.66 cuts off 0.6652 instead of rounding it."
+      ]
+    },
+    "da5006-2025-t3-endterm-fn-q8": {
+      "steps": [
+        "Two needs are in play: a reliable estimate from few samples, and a final test score that is not biased by the tuning.",
+        "With a small dataset, one validation split is tiny and noisy. k-fold cross-validation lets every training sample be used for validation once, and averages the k scores.",
+        "Choosing hyperparameters on the test set leaks information and makes the final score too optimistic. Training loss alone rewards overfitting, and settings copied from a paper may not suit your data.",
+        "So use k-fold cross-validation on the training data and keep the test set untouched for final reporting."
+      ]
+    },
+    "da5006-2025-t3-endterm-fn-q13": {
+      "steps": [
+        "II(r, c) is the sum of all original pixels above and to the left of (r, c), inclusive. Any rectangle sum can be found from just four entries of II.",
+        "Start with the total II(3, 3) = 50. Remove row 1 using II(1, 3) = 12, and remove column 1 using II(3, 1) = 15.",
+        "The corner II(1, 1) = 4 has been removed twice, so add it back once.",
+        "Sum = 50 - 12 - 15 + 4 = 27."
+      ]
+    },
+    "da5006-2025-t3-endterm-fn-q14": {
+      "steps": [
+        "The output size of a 1D convolution uses the same formula as one side of a 2D convolution. Remember the rounding down.",
+        "W_out = floor((W_in + 2P - K) / S) + 1 = floor((100 + 2 - 3) / 2) + 1.",
+        "99 / 2 = 49.5, which becomes 49 after rounding down. So W_out = 49 + 1 = 50."
+      ]
+    },
+    "da5006-2025-t3-endterm-fn-q15": {
+      "steps": [
+        "One iteration processes one batch, and one epoch goes over the dataset once. So count the batches, and note what the question says about the last one.",
+        "10000 / 64 = 156.25, which means 156 full batches (156 * 64 = 9984 images) and 16 images left over.",
+        "The incomplete batch of 16 is dropped, so there are 156 updates. The answer would be 157 only if that last batch were kept."
+      ]
+    },
+    "da5006-2025-t3-endterm-fn-q17": {
+      "steps": [
+        "Softmax turns logits into probabilities: exponentiate each logit, then divide by the sum of all the exponentials.",
+        "e^2.0 = 7.389, e^1.0 = 2.718, e^0.1 = 1.105. The sum is 11.212.",
+        "P(first class) = 7.389 / 11.212 = 0.659, which is 0.66 to 2 decimals. This is inside the accepted range 0.60 to 0.69."
+      ]
+    },
+    "da5006-2025-t3-endterm-fn-q20": {
+      "steps": [
+        "Use the chain rule: L depends on y_hat, and y_hat depends on w. Do the forward pass first.",
+        "y_hat = w*x + b = 2*3 + 1 = 7, so the error y_hat - y = 7 - 5 = 2.",
+        "dL/dy_hat = y_hat - y = 2 (the 1/2 cancels the power 2), and dy_hat/dw = x = 3.",
+        "dL/dw = 2 * 3 = 6."
+      ]
+    }
+  }
+}

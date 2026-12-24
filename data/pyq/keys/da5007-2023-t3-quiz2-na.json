@@ -1,0 +1,117 @@
+{
+  "paperId": "da5007-2023-t3-quiz2-na",
+  "questions": {
+    "da5007-2023-t3-quiz2-na-q92": {
+      "steps": [
+        "In k-step SARSA, the reward at the goal updates only the last k state-action pairs before the goal. So look at how many arrows are marked in the right grid.",
+        "Follow the arrows along the path to G: 2 right, 2 down, 1 right, 2 down, 2 left, 1 up.",
+        "Total = 2 + 2 + 1 + 2 + 2 + 1 = 10 updated pairs, so k = 10. One-step SARSA would have marked only the final up arrow."
+      ]
+    },
+    "da5007-2023-t3-quiz2-na-q93": {
+      "steps": [
+        "First-visit MC averages the return that follows the first visit to B, one return per episode. Check how much reward comes after B in each episode.",
+        "B is always the last state before termination, so its return is just the reward after it. The 8 returns are 0, 1, 0, 0, 1, 0, 1, 1.",
+        "The sum is 4 over 8 episodes, so V(B) = 4/8 = 0.5."
+      ]
+    },
+    "da5007-2023-t3-quiz2-na-q94": {
+      "steps": [
+        "Only the four episodes that contain A matter. The return from A is (reward after A) + 0.9 * (reward after B).",
+        "Episode A,1,B,0 gives 1 + 0.9*0 = 1, and it occurs three times. Episode A,0,B,1 gives 0 + 0.9*1 = 0.9.",
+        "V(A) = (1 + 0.9 + 1 + 1)/4 = 3.9/4 = 0.975. Do not divide by 8, because A does not appear in the other four episodes."
+      ]
+    },
+    "da5007-2023-t3-quiz2-na-q95": {
+      "steps": [
+        "Batch TD(0) converges to the values of the best-fit (maximum likelihood) model of the data. Ask what that model says happens after B.",
+        "In all 8 visits, B goes straight to the terminal state, whose value is 0. The rewards are 0, 1, 0, 0, 1, 0, 1, 1.",
+        "So V(B) = average reward + 0.9*0 = 4/8 = 0.5. It equals the MC estimate because nothing is bootstrapped after B."
+      ]
+    },
+    "da5007-2023-t3-quiz2-na-q96": {
+      "steps": [
+        "Batch TD(0) uses the model fitted from the data: V(A) = average reward from A + 0.9 * V(next state). Do not use the actual episode returns here.",
+        "A always moves to B, and its rewards are 1, 0, 1, 1, so the average reward is 3/4 = 0.75.",
+        "V(B) uses all 8 visits to B: 4/8 = 0.5.",
+        "V(A) = 0.75 + 0.9*0.5 = 1.2. This differs from the MC value 0.975 because TD also uses the B-only episodes through V(B)."
+      ]
+    },
+    "da5007-2023-t3-quiz2-na-q97": {
+      "steps": [
+        "Write the SARSA target: r + gamma * Q(s', a'). See which quantities must be known before the update can be calculated.",
+        "The target contains a', so the next action has to be picked from the current policy at s' first. Then Q(s,a) is updated, and the same a' is executed next.",
+        "So a' is sampled before updating Q(s,a). Choosing the action after the update is what Q-learning does, because its target uses a max and does not need a sampled a'."
+      ]
+    },
+    "da5007-2023-t3-quiz2-na-q98": {
+      "steps": [
+        "Expected SARSA does not use one sampled next action. It replaces Q(s',a') by its average over the policy at s'.",
+        "That average is sum over a' of pi(a'|s') * Q(s',a'), and this is exactly the state value v_pi(s').",
+        "So the target is r + gamma*v_pi(s'), and the update is Q(s,a) + alpha*[r + gamma*v_pi(s') - Q(s,a)]. The version with Q_pi(s',a') is ordinary SARSA, as it uses a single sampled a'."
+      ]
+    },
+    "da5007-2023-t3-quiz2-na-q100": {
+      "steps": [
+        "Judge the two statements separately. For the Reason, recall which table picks the best next action and which table gives its value when Q1 is updated.",
+        "Maximization bias appears when the same noisy estimates both select and evaluate the max action. Double Q-learning splits these two jobs, so the Assertion is true.",
+        "The Q1 update uses r + gamma*Q2(s', argmax over a of Q1(s',a)). The action is chosen from Q1 itself, and Q2 only evaluates it.",
+        "The Reason says the action is chosen from Q2, which swaps the roles, so it is false. Hence the Assertion is true and the Reason is false."
+      ]
+    },
+    "da5007-2023-t3-quiz2-na-q101": {
+      "steps": [
+        "Dueling DQN has two streams, V(s) and A(s,a). Recall how it combines them so that V and A can be identified uniquely.",
+        "The standard form is Q(s,a) = V(s) + (A(s,a) - (1/|A|) * sum over a' of A(s,a')). The advantage is added, and its mean is subtracted.",
+        "Move the mean term to the left: Q(s,a) + (1/|A|) * sum of A(s,a') = V(s) + A(s,a). This rearranged equation is the correct option.",
+        "The other formulas all put a minus sign before the A(s,a) term, which would lower Q for better actions."
+      ]
+    },
+    "da5007-2023-t3-quiz2-na-q102": {
+      "steps": [
+        "Compare the targets: 1-step is r + gamma*V(s'), while n-step uses n real rewards and then gamma^n * V(state after n steps).",
+        "Early in training V is mostly wrong. In the n-step target this wrong value is multiplied by gamma^n, which is smaller than gamma, so it does less harm.",
+        "More of the target is made of real rewards, so it has less bias from bad estimates. This is the sense in which it is more accurate.",
+        "It does not need less computation, as n rewards must be stored and summed. So the smaller gamma^n weight and better accuracy are the two advantages."
+      ]
+    },
+    "da5007-2023-t3-quiz2-na-q104": {
+      "steps": [
+        "Q(s,a) is the dot product of the feature vector and the weights. First see from the figure which circles contain s1.",
+        "s1 = (2,4) lies only in C1, so phi(s1,a) = [1, 2, 4, 1, 0, 0, a].",
+        "With weights [1, 2, -1, 1, 1, -1, 3]: Q(s1,a) = 1 + 4 - 4 + 1 + 0 + 0 + 3a = 2 + 3a.",
+        "For left=0, up=1, right=2, down=3 this gives [2, 5, 8, 11]."
+      ]
+    },
+    "da5007-2023-t3-quiz2-na-q105": {
+      "steps": [
+        "The Q-learning target is r + gamma * max over a of Q(s2,a), with r = 4 and gamma = 1. You need the Q values at s2, not at s1.",
+        "s2 = (3,4) lies inside all three circles, so phi(s2,a) = [1, 3, 4, 1, 1, 1, a].",
+        "Q(s2,a) = 1 + 6 - 4 + 1 + 1 - 1 + 3a = 4 + 3a, giving 4, 7, 10, 13. The maximum is 13, for down.",
+        "Target = 4 + 1*13 = 17."
+      ]
+    },
+    "da5007-2023-t3-quiz2-na-q106": {
+      "steps": [
+        "The semi-gradient update is w_new = w + alpha * (target - Q(s1,right)) * phi(s1,right). Then take the dot product of w_new with phi(s2,left).",
+        "Q(s1,right) = 8 and the Q-learning target is 4 + 13 = 17, so the TD error is 9 and alpha*error = 4.5.",
+        "phi(s1,right) = [1,2,4,1,0,0,2], so w_new = [1,2,-1,1,1,-1,3] + 4.5*[1,2,4,1,0,0,2] = [5.5, 11, 17, 5.5, 1, -1, 12].",
+        "With phi(s2,left) = [1,3,4,1,1,1,0], the result is 5.5 + 33 + 68 + 5.5 + 1 - 1 = 112. Note: the official key is 8, which differs from this result; 8 is the old value of Q(s1,right) before the update."
+      ]
+    },
+    "da5007-2023-t3-quiz2-na-q111": {
+      "steps": [
+        "A valid policy must give non-negative probabilities that sum to 1 over actions, even when theta is any real number, including negative.",
+        "Exponentials are always positive. Dividing e^(theta for a,s) by the sum of e^(theta for i,s) over all actions makes the values add to 1. This is softmax.",
+        "So the option with exponentials in both numerator and denominator, with theta depending on both state and action, is correct. Using theta only on top or only at the bottom does not sum to 1, and theta^e fails for negative theta."
+      ]
+    },
+    "da5007-2023-t3-quiz2-na-q112": {
+      "steps": [
+        "Here the probabilities rho are used directly as the policy parameters. Recall the two conditions every probability distribution must satisfy.",
+        "Each rho_i must lie between 0 and 1, and all the rho_i together must add up to exactly 1.",
+        "So the correct form has sum of rho_i = 1 with 1 >= rho_i >= 0. A sum allowed to be >= 1 or <= 1 is not a distribution, and an upper limit of 2 is not a valid bound for a probability."
+      ]
+    }
+  }
+}

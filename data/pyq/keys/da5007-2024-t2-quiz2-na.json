@@ -1,0 +1,65 @@
+{
+  "paperId": "da5007-2024-t2-quiz2-na",
+  "questions": {
+    "da5007-2024-t2-quiz2-na-q206": {
+      "steps": [
+        "First-visit MC takes only one return per episode: the one from the first time s appears. Check which episode visits s twice.",
+        "Episode 1 visits s twice with returns 4 and 1, so keep only the first one, 4. The other episodes give 2, 3 and 5.",
+        "V(s) = (4 + 2 + 3 + 5)/4 = 14/4 = 3.5."
+      ]
+    },
+    "da5007-2024-t2-quiz2-na-q207": {
+      "steps": [
+        "Every-visit MC averages the returns from all visits to s, including repeated visits within one episode.",
+        "Episode 1 has two visits with returns 4 and 1. The other episodes give 2, 3 and 5, so there are 5 returns in total.",
+        "V(s) = (4 + 1 + 2 + 3 + 5)/5 = 15/5 = 3. Dividing by 4 episodes would be wrong here, as we count visits."
+      ]
+    },
+    "da5007-2024-t2-quiz2-na-q208": {
+      "steps": [
+        "Monte Carlo averages the discounted return from (1,1) over the episodes that visit it. Check which episodes do, and how many moves remain.",
+        "Episodes 1 and 2 visit (1,1); episode 3 does not. In both, the agent makes 2 moves to the goal, with rewards 0 and then 10.",
+        "The return is G = 0 + 0.9*10 = 9 in both episodes, so the average is 9.",
+        "Note: the official key is 8.1, which differs from this result; 8.1 = 0.9^2 * 10 discounts the goal reward by both moves, while the usual definition does not discount the first reward after (1,1)."
+      ]
+    },
+    "da5007-2024-t2-quiz2-na-q209": {
+      "steps": [
+        "TD(0) updates after each move: V(s) = V(s) + 0.1*[r + 0.9*V(s') - V(s)]. Take all values as 0 at the start and follow the episodes in order.",
+        "Episode 1: when (1,1) is updated, V(2,1) is still 0 and the reward is 0, so V(1,1) stays 0. Then V(2,1) becomes 0.1*10 = 1.",
+        "Episode 2: (1,1) moves to (1,2), whose value is still 0, so V(1,1) stays 0 again. Then V(1,2) becomes 1. Episode 3 never visits (1,1).",
+        "So ordinary online TD(0) gives V(1,1) = 0. Note: the official key is about 0.145, which differs from this result, and the question does not state any other update order or starting values that would explain it."
+      ]
+    },
+    "da5007-2024-t2-quiz2-na-q210": {
+      "steps": [
+        "TD(0) moves V(s) a fraction alpha towards the target r + gamma*V(s').",
+        "Target = 4 + 0.9*7 = 10.3, so the TD error is 10.3 - 5 = 5.3.",
+        "V(s) = 5 + 0.1*5.3 = 5.53, which is within the accepted range."
+      ]
+    },
+    "da5007-2024-t2-quiz2-na-q211": {
+      "steps": [
+        "The Q-learning target uses the largest Q-value in the next state s', whichever action is taken later. Read that from the s' rows.",
+        "The s' values are 5, 9 and 4, so the max is 9. Target = 3 + 0.95*9 = 11.55.",
+        "Q(s,a2) = 8 + 0.1*(11.55 - 8) = 8 + 0.355 = 8.355, about 8.36."
+      ]
+    },
+    "da5007-2024-t2-quiz2-na-q212": {
+      "steps": [
+        "Lambda controls how much weight longer returns get. Put the extreme value 0 into the lambda-return and see what is left.",
+        "The lambda-return is (1 - lambda) * sum of lambda^(n-1) * G(n-step). With lambda = 0, only the 1-step return r + gamma*V(s') survives.",
+        "So lambda = 0 reduces to one-step TD learning, which is why it is called TD(0). Lambda = 1 can still be updated online with traces, and no lambda value is always faster.",
+        "Note: the official key accepts only the lambda = 0 statement, but the statement about a weighted average of n-step returns is also true in the forward view."
+      ]
+    },
+    "da5007-2024-t2-quiz2-na-q213": {
+      "steps": [
+        "Think about what happens when a TD error occurs: which earlier states or state-action pairs should share the credit, and by how much?",
+        "Each pair has a trace that rises when it is visited and then decays by gamma*lambda at every step. It is a number showing how recent and frequent the visits were.",
+        "Each update is alpha * TD error * trace, so pairs with a larger trace are more eligible for the update.",
+        "So the trace helps decide which state-action pairs are eligible for updates. It does not store the past observations or rewards, and the learning rate is still alpha."
+      ]
+    }
+  }
+}

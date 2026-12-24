@@ -1,0 +1,89 @@
+{
+  "paperId": "da5007-2023-t2-quiz2-na",
+  "questions": {
+    "da5007-2023-t2-quiz2-na-q194": {
+      "steps": [
+        "In each target, check which network selects the next action and which network evaluates it: the online one (theta_t) or the frozen target one (theta_t minus).",
+        "delta_1 takes the max of Q(S_(t+1), a) using the target network, so the same frozen network both selects and evaluates. This is the DQN target.",
+        "delta_2 selects the action by argmax with the online network, but evaluates it with the target network. This separation reduces the over-estimation bias and is double-DQN.",
+        "So delta_1 is DQN and delta_2 is double-DQN. delta_3 uses only the online network with no frozen target, so it is plain Q-learning with function approximation."
+      ]
+    },
+    "da5007-2023-t2-quiz2-na-q195": {
+      "steps": [
+        "Off-policy MC weights returns by the ratio pi(a|s)/mu(a|s). Think about which values of mu make this possible, and remember that the coverage rule applies to every action pi can take.",
+        "Coverage: if pi(a|s) > 0 then mu(a|s) must be > 0. Since pi(a_i|s_j) = 0.3, we need mu(a_i|s_j) > 0.",
+        "The other actions together have probability 0.7 under pi, so at least one more action has pi > 0. It also needs mu > 0, so mu(a_i|s_j) cannot be 1.",
+        "So 0 < mu(a_i|s_j) < 1. Allowing the value 1 would leave zero probability for the other actions of pi, and there is no need for mu to be at least 0.3."
+      ]
+    },
+    "da5007-2023-t2-quiz2-na-q196": {
+      "steps": [
+        "The aim is the gradient of performance J with respect to theta. Ask which quantity in the sum depends directly on theta, and so must carry the gradient sign.",
+        "The theorem weights states by the on-policy distribution mu(s), and for each action multiplies the value q_pi(s, a) by the gradient of pi(a | s; theta).",
+        "So grad J is proportional to sum over s of mu(s) * sum over a of q_pi(s, a) * grad pi(a | s; theta). No gradient of mu(s) or q_pi is needed.",
+        "The versions with plain pi or ln pi have no gradient on the right side. The version with v_pi(s) taken outside is always 0, because the sum over a of grad pi(a|s) = grad(1) = 0."
+      ]
+    },
+    "da5007-2023-t2-quiz2-na-q197": {
+      "steps": [
+        "For a softmax policy the update is delta theta_i = alpha*(r_t - r_bar)*(1 - pi(a_i)) for the chosen action, and alpha*(r_t - r_bar)*(-pi(a_i)) for the others. Now look at the sign of (r_t - r_bar).",
+        "The reward is less than the baseline, so (r_t - r_bar) < 0. For the chosen a1, (1 - pi(a1)) > 0, so delta theta_1 is negative.",
+        "For a2 and a3, the factor -pi(a_i) is negative, and negative times negative is positive. So delta theta_2 > 0 and delta theta_3 > 0.",
+        "Result: theta_1 decreases while theta_2 and theta_3 increase. It makes sense, because a1 did worse than average and should become less likely."
+      ]
+    },
+    "da5007-2023-t2-quiz2-na-q199": {
+      "steps": [
+        "Two things to check: does the target use Q(S', A') for the action actually chosen, or a max over actions? And is Q(S, A) updated before or after S and A are overwritten?",
+        "Algorithm-1 picks A' from S' by epsilon-greedy, updates Q(S, A) with R + gamma*Q(S', A'), and only then moves S to S' and A to A'. This is exactly SARSA.",
+        "Algorithm-2 first sets S to S' and A to A', and then updates. Now Q(S, A) is the same entry as Q(S', A'), so the wrong state-action pair gets updated, and it is not SARSA.",
+        "So only Algorithm-1 is SARSA. Neither one is Q-learning, because that needs the max over a of Q(S', a) in the target."
+      ]
+    },
+    "da5007-2023-t2-quiz2-na-q200": {
+      "steps": [
+        "The certainty equivalence estimate builds the maximum-likelihood MDP from the data. Count the transitions out of B and out of A, and average the rewards on each transition.",
+        "B appears 4 times. It goes to A twice with rewards 1 and 0, so p = 0.5 and r = 0.5. It goes to terminal twice with rewards 0 and 1, so p = 0.5 and r = 0.5.",
+        "A appears twice and always goes to terminal, with rewards 1 and 0. So p = 1 and r = 0.5.",
+        "Graph 1 matches these numbers. Graph 2 has expected rewards of 1, and graph 3 has A and B swapped (all episodes start in B)."
+      ]
+    },
+    "da5007-2023-t2-quiz2-na-q201": {
+      "steps": [
+        "Characteristic eligibility is the derivative of ln pi(theta, a) with respect to theta, which equals (d pi / d theta) / pi.",
+        "For a = 1, pi = theta, so ln pi = ln(theta) and its derivative is 1/theta.",
+        "At theta = 0.2 this is 1/0.2 = 5. For a = 0 the expression would be -1/(1 - theta) instead, so use the correct branch."
+      ]
+    },
+    "da5007-2023-t2-quiz2-na-q202": {
+      "steps": [
+        "The lambda return is G = (1 - lambda) * sum over n of lambda^(n-1) * G^(n). From n = 3 onwards the returns are all 3, so sum their weights together.",
+        "With lambda = 0.2, the weight of n = 1 is 0.8 and of n = 2 is 0.8*0.2 = 0.16. The total weight of all n >= 3 is lambda^2 = 0.04.",
+        "G = 0.8*1 + 0.16*2 + 0.04*3 = 0.8 + 0.32 + 0.12 = 1.24."
+      ]
+    },
+    "da5007-2023-t2-quiz2-na-q203": {
+      "steps": [
+        "With a linear approximator, Q(S_t, a_i) is the dot product of row i of W_t with phi(S_t). All three together are the product W_t * phi(S_t), with phi(S_t) = [1, 2, 3].",
+        "a1: 1*1 + (-1)*2 + 2*3 = 5. a2: 0*1 + 2*2 + 1*3 = 7.",
+        "a3: 2*1 + (-2)*2 + 0*3 = -2. So q = [5, 7, -2]^T. Keep the order a1, a2, a3; the reversed vector is a trap."
+      ]
+    },
+    "da5007-2023-t2-quiz2-na-q204": {
+      "steps": [
+        "The Q-learning target is R_(t+1) + gamma * max over a of Q(S_(t+1), a). So you need the Q values of the NEXT state, with phi(S_(t+1)) = [1, 2, 0].",
+        "Multiply W_t by [1, 2, 0]: a1 gives 1 - 2 = -1, a2 gives 0 + 4 = 4, and a3 gives 2 - 4 = -2. The maximum is 4.",
+        "Target = 3 + 1*4 = 7. Do not use the value of A_t = a1 at the next state (-1); Q-learning uses the max."
+      ]
+    },
+    "da5007-2023-t2-quiz2-na-q205": {
+      "steps": [
+        "Semi-gradient TD changes only the weights of the action taken, a1 (the first row): w1 = w1 + alpha * delta * phi(S_t). First find the TD error delta.",
+        "Target = 3 + max(-1, 4, -2) = 7, using phi(S_(t+1)) = [1, 2, 0]. Current value Q(S_t, a1) = 1 - 2 + 6 = 5. So delta = 7 - 5 = 2.",
+        "Change = 0.1 * 2 * [1, 2, 3] = [0.2, 0.4, 0.6]. New first row = [1, -1, 2] + [0.2, 0.4, 0.6] = [1.2, -0.6, 2.6].",
+        "Rows 2 and 3 stay [0, 2, 1] and [2, -2, 0], because a2 and a3 were not taken. So the right matrix has first row [1.2, -0.6, 2.6]."
+      ]
+    }
+  }
+}

@@ -1,0 +1,122 @@
+<!-- Sources: Week 4 notes, transcripts (association rules, Apriori for supplier segmentation). Table of ten suppliers with five traits invented; support, confidence and lift computed by apriori.js. At smallest support 0.4: 13 frequent sets, 17 of 31 counted.
+Pure chance: 10 suppliers, six traits with three grades each, 2000 throws: 12.3 pairs with support 0.3 or more on average; 20 suppliers 2.4; 50 suppliers 0.03.
+Beer and nappies: Forbes, April 1998 (Thomas Blischok, study for Osco Drug, 1992). Walmart: New York Times, 14 November 2004 (strawberry Pop-Tarts about seven times the normal rate before a hurricane; beer the best seller). Opened 2026-12-24. -->
+
+<section id="table">
+<h2>What belongs together?</h2>
+<h3 id="items">A table full of ticks</h3>
+<p>A company has rated ten suppliers. For each trait there is a tick or none. The question: which traits appear together again and again? If skilled staff and good quality always come together, you can look for one and find the other.</p>
+<p>The same question is asked by a supermarket. There the rows are receipts and the columns are products. That is why it is called market basket analysis.</p>
+<h3 id="support">Support: how often?</h3>
+<p>The support of a set of traits is the share of all rows that have all of them.</p>
+<div class="demo" id="d-table"><h4>Ten suppliers</h4><p class="hint">Which two traits appear together most often, apart from being on time? What happens if you add a third?</p><div class="body"></div></div>
+<p>More traits can never give more support. Whoever has three traits also has each pair of them.</p>
+<h3 id="grades">Grades instead of ticks</h3>
+<p>Often there are grades: staff 1, 2 or 3. Then each grade becomes a column of its own. Six traits with three grades are $6\cdot3=18$ columns, and each supplier has exactly six ticks. There are $\binom{18}{3}=816$ sets of three columns. But two grades of the same trait never appear together, so many of these sets are empty from the start.</p>
+{{M:table}}
+{{Q:supq}}
+</section>
+
+<section id="search">
+<h2>Finding frequent sets quickly</h2>
+<h3 id="prune">A simple idea saves nearly all the work</h3>
+<p>With 100 products there are about $10^{30}$ possible sets. No computer can count them all. Apriori uses the sentence from above, turned round:</p>
+<div class="key"><p>If a set is rare, each larger set that contains it is rare too. So you need not count it.</p></div>
+<ol>
+<li>Choose a smallest support $t$.</li>
+<li>Count the single items, and keep the frequent ones.</li>
+<li>Build pairs only from these. Count, keep the frequent ones. Then sets of three, and so on.</li>
+</ol>
+<div class="demo" id="d-prune"><h4>What need not be counted</h4><p class="hint">Five traits, 31 sets. S staff, Q quality, P price, M management, T on time. Move the limit. How many are skipped?</p><div class="body"></div></div>
+<h3 id="threshold">How high should the limit be?</h3>
+<p>Too high, and you find only what everybody knew. Too low, and you drown in sets, many of which are chance. One usually starts high and lowers it slowly.</p>
+{{M:search}}
+{{Q:pruneq}}
+</section>
+
+<section id="rules">
+<h2>From sets to rules</h2>
+<h3 id="confidence">If this, then that?</h3>
+<p>A frequent set $\{A,B\}$ gives two rules: "if A, then B" and "if B, then A". The confidence says how often the rule is right:</p>
+<div class="key">$$\text{confidence}(A\Rightarrow B)=\frac{\text{support}(A\text{ and }B)}{\text{support}(A)}$$</div>
+<p>Support is the same in both directions, confidence is not. A set of $m$ items gives $2^m-2$ rules, because each item goes to the left or to the right, and neither side may be empty.</p>
+<h3 id="lift">Lift: more than usual?</h3>
+<p>A high confidence can be worthless. Nine of ten suppliers are on time anyway. So nearly every rule that ends in "then on time" looks good. Compare with what is usual:</p>
+<div class="key">$$\text{lift}(A\Rightarrow B)=\frac{\text{confidence}(A\Rightarrow B)}{\text{support}(B)}$$</div>
+<p>Lift above 1 means the observed joint support exceeds the product of the observed individual supports. At 1, the two quantities are equal. Below 1, the joint support is lower. These are sample quantities. Use another sample or a permutation check to assess whether a pattern persists.</p>
+<div class="demo" id="d-rule"><h4>Test a rule</h4><p class="hint">Find a rule with confidence 1 that is hardly worth anything. And one with less confidence that says more.</p><div class="body"></div></div>
+<div class="ex"><h4>Example: two rules</h4><p>Skilled staff, then on time: support 0.5, confidence $0.5/0.5=1$, lift $1/0.9=1.11$. Skilled staff, then good quality: support 0.4, confidence $0.4/0.5=0.8$, lift $0.8/0.5=1.6$. The second rule is wrong more often, and still it is the interesting one.</p></div>
+{{M:rules}}
+{{Q:confq}}
+{{Q:liftq}}
+</section>
+
+<section id="chance">
+<h2>Patterns that occur by chance</h2>
+<h3 id="dice">Ten suppliers are few</h3>
+<p>Let us throw dice for each grade of ten suppliers. There can be no connection. Do we still find pairs that appear three times out of ten?</p>
+<div class="demo" id="d-dice"><h4>Suppliers from the dice cup</h4><p class="hint">How many frequent pairs do you expect? Then take more suppliers.</p><div class="body"></div></div>
+<p>With ten suppliers there are about twelve such pairs on average, and the best of them has a lift above 2. Pure chance. With 50 suppliers they have practically disappeared. The reason is the number of attempts: 135 pairs are tested, and some of them are lucky.</p>
+<h3 id="guard">How to protect yourself</h3>
+<ul>
+<li>Look at the number of rows, not only at the share. Three of ten is a very different thing from 300 of 1000.</li>
+<li>Find rules in one half of the data, and test them on the other.</li>
+<li>Throw dice yourself, or shuffle each trait among the suppliers. Move its three columns together, so that everybody still has exactly one grade. What still appears is chance.</li>
+<li>A rule says what appears together, not what causes what.</li>
+</ul>
+{{M:chance}}
+{{Q:diceq}}
+</section>
+
+<section id="cases">
+<h2>A famous legend and a real discovery</h2>
+<h3 id="beer">Beer and nappies</h3>
+<p>The most famous rule of all: on Friday evening, fathers buy nappies and beer. A supermarket is said to have put both side by side, and sales rose. The story goes back to a consultant who examined receipts of an American chain of chemists in 1992. As far as is known, the chain did not rearrange its shelves. The rest was added in telling.</p>
+<div class="ex"><h4>What to take from it</h4><p>A good story is not proof. If someone tells it in an interview, you can add how it really was. With a rule, ask: how many receipts, what lift, and what was done with it?</p></div>
+<h3 id="storm">Walmart before the storm</h3>
+<p>In 2004 a hurricane was heading for Florida. Walmart looked at what had been bought before the last one, a few weeks earlier. Torches and water, of course. But also strawberry Pop-Tarts, about seven times as many as usual. Lorries full of them were sent to the coast.</p>
+<div class="ex"><h4>What to take from it</h4><p>"Seven times as many as usual" is a lift of 7. The best seller before the storm was beer, but a best seller alone is no news. The lift showed the surprise, and it led to an action: send more there.</p></div>
+{{M:cases}}
+{{Q:stormq}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Explain support, confidence and lift in simple words.</summary>
+<p>"Support: how often do both appear, among all? Confidence: if the first is there, how often is the second? Lift: how much more often than usual is that? I need support so that it is worth doing something, and lift so that it is worth knowing."</p></details>
+<details class="more"><summary>Why is Apriori fast?</summary>
+<p>"Because it uses that a larger set cannot be more frequent than its parts. As soon as a pair is rare, it skips all sets with this pair. It passes through the data once for each size, which is its weak point. FP-growth needs only two passes."</p></details>
+<details class="more"><summary>A rule has a confidence of 95 %. Do you use it?</summary>
+<p>"First I look at how frequent the right side is anyway. If 95 % of all customers buy a bag, the rule says nothing. Then I look at the support, that is, the number of cases. And then at what we would do differently because of it."</p></details>
+<details class="more"><summary>How would you group suppliers with this method?</summary>
+<p>"I turn each grade of each trait into a yes-or-no column and look for frequent sets. A set such as skilled staff, good quality and high price describes a type of supplier. With only a few dozen suppliers I would be careful and test against shuffled data, because chance alone produces patterns."</p></details>
+<details class="more"><summary>Does a high lift mean that A causes B?</summary>
+<p>"No. It only says that they appear together. Both can have the same cause, such as good management. If I want to know whether changing A changes B, I need a test: some shops with the change, some without."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Collect 30 to 50 receipts from your family, or take a free data set of groceries. Write Apriori yourself in 30 lines of Python, only for sets of up to three. Then sort the rules once by confidence and once by lift, and compare the first ten. Finally shuffle each column and count how many "rules" remain. This last step is what hardly anybody shows.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

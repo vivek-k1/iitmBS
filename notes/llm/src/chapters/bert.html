@@ -1,0 +1,165 @@
+<!-- Sources: own chapter notes ch04.tex, slides 3-BERT and Week 4, graded assignment 4, quizzes. BERT: Devlin et al. 2019.
+The bars of d-sides are illustrative. Next sentence prediction dropped: RoBERTa (Liu et al. 2019, lecture) and ModernBERT.
+Google Search: P. Nayak, blog.google, 25 October 2019 (one in ten English searches in the US, examples visa, medicine, parking; "what state is south of Nebraska" still wrong; featured snippets in about two dozen countries, gains in Hindi, Korean, Portuguese).
+ModernBERT: Warner et al. 2024, arXiv 2412.13663 (2 trillion tokens, 8192 tokens, RoPE, pre-norm, no next sentence prediction, 30% masked, English and code only; more than half of the 100 most downloaded models on Hugging Face were encoder-based retrieval models at the time of writing; 149 and 395 million weights).
+Opened 2026-12-24. -->
+
+<section id="both">
+<h2>Reading in both directions</h2>
+<h3 id="right">The clue may come later</h3>
+<p>GPT sees only what stands before a word. For writing this is exactly right. For understanding a finished text it is a handicap.</p>
+<div class="ex"><h4>Who is "Nothing"?</h4><p>"Nothing has shipped its new system to Phone 2." Only after a few words do you notice that "Nothing" is a company here. If you read the first word alone, you cannot know.</p></div>
+<p>An encoder has no causal mask. Every word sees every other one. But what should it learn from? It cannot predict the next word, since it can already see it.</p>
+<h3 id="gap">Fill the gap</h3>
+<p>So we hide some words and let the model guess them from everything around. BERT does this. The name stands for Bidirectional Encoder Representations from Transformers.</p>
+<div class="demo" id="d-sides"><h4>Left, or left and right?</h4><p class="hint">A gap in a sentence. First look only at the left side and think of a word. Then look at both.</p><div class="body"></div></div>
+{{M:both}}
+{{Q:whyenc}}
+</section>
+
+<section id="mlm">
+<h2>Masked language modelling</h2>
+<h3 id="objective">The task</h3>
+<p>Choose some places at random, the set $M$. Replace their tokens by a special token, <code>[MASK]</code>. The model gets the damaged text ($\tilde x$) and has to name the original tokens:</p>
+<div class="key">$$\mathcal L=-\frac{1}{|M|}\sum_{i\in M}\ln P(x_i\mid\tilde x)$$</div>
+<p>Only the chosen places count. What the model says at the others does not enter the loss.</p>
+<div class="ex"><h4>Example: two gaps</h4><p>"astronomy is a [MASK] building [MASK]". The hidden words are "character" and "experience". The model gives them the probabilities 0.14 and 0.23.</p>
+<p>$-\ln0.14=1.966$ and $-\ln0.23=1.470$. The average is $(1.966+1.470)/2=1.718$. Some books give the sum, 3.436.</p></div>
+<h3 id="howmany">Fifteen per cent</h3>
+<p>BERT chooses 15 per cent of the tokens. With more, too little remains to guess from. With less, each text gives few exercises and the training becomes slow. Later work found more to be better: ModernBERT hides 30 per cent.</p>
+<h3 id="eighty">Not always a mask</h3>
+<p>In real use there is no <code>[MASK]</code> in the text. A model that has only learned to work next to masks would be surprised. So the chosen tokens are treated in three ways:</p>
+<div class="scroll"><table><thead><tr><th>Share of the chosen</th><th>Becomes</th><th>Example for "film"</th></tr></thead><tbody>
+<tr><td>80 per cent</td><td>[MASK]</td><td>I enjoyed the [MASK]</td></tr><tr><td>10 per cent</td><td>A random token</td><td>I enjoyed the apple</td></tr><tr><td>10 per cent</td><td>The same token</td><td>I enjoyed the film</td></tr></tbody></table></div>
+<p>All of them have to be predicted. So no visible word can be fully trusted, and the model has to think about every place.</p>
+<div class="demo" id="d-eighty"><h4>Damage a text</h4><p class="hint">40 tokens. How many do you expect to be chosen, and how many of them to look unchanged?</p><div class="body"></div></div>
+<h3 id="notmask">A gap is not a causal mask</h3>
+<p>Why not simply set the scores of the hidden words to $-\infty$, as in the decoder? Because the gap itself must be able to look around, and the others may know that something is missing there. The place stays in the text, only its content is gone.</p>
+{{M:mlm}}
+{{Q:split}}
+{{Q:lossq}}
+</section>
+
+<section id="pairs">
+<h2>Two sentences at once</h2>
+<h3 id="nsp">Does it follow?</h3>
+<p>Many tasks are about two texts: a question and a paragraph, two statements. So BERT got a second exercise, next sentence prediction (NSP). It receives two pieces A and B. In half of the cases B really follows A, in the other half B comes from somewhere else.</p>
+<p>At the front stands a special token, <code>[CLS]</code>. It looks at everything, and a small classifier reads the answer from its vector. <code>[SEP]</code> marks the borders.</p>
+<h3 id="input">Three vectors are added</h3>
+<div class="scroll"><table><tbody>
+<tr><td>Token</td><td>[CLS]</td><td>my</td><td>dog</td><td>[SEP]</td><td>he</td><td>barks</td><td>[SEP]</td></tr>
+<tr><td>Segment</td><td>A</td><td>A</td><td>A</td><td>A</td><td>B</td><td>B</td><td>B</td></tr>
+<tr><td>Position</td><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr></tbody></table></div>
+<p>At each position, BERT adds three learned vectors: one for the token, one for the segment (text A or text B), and one for the position. If there is only one text, all tokens get the vector of segment A.</p>
+<p>The loss of both exercises is added. Later the second exercise turned out to be hardly useful. RoBERTa dropped it, and most successors did too.</p>
+{{M:pairs}}
+{{Q:tokens}}
+</section>
+
+<section id="size">
+<h2>The model</h2>
+<h3 id="config">Two sizes</h3>
+<div class="scroll"><table><thead><tr><th></th><th>Base</th><th>Large</th></tr></thead><tbody>
+<tr><td>Layers</td><td>12</td><td>24</td></tr><tr><td>Width</td><td>768</td><td>1024</td></tr><tr><td>Heads</td><td>12</td><td>16</td></tr><tr><td>Weights</td><td>110 million</td><td>340 million</td></tr></tbody></table></div>
+<p>It read the same kind of books as GPT-1 plus the English Wikipedia, 3.3 billion words in total. A text may have at most 512 tokens, and the vocabulary has 30522 entries.</p>
+<div class="ex"><h4>Example: counting BERT-base</h4>
+<p>Embeddings: $(30522+2+512)\cdot768=23835648$.</p>
+<p>One layer: $4\cdot768\cdot768+2\cdot768\cdot3072+3072+768=7081728$. Twelve layers: $12\cdot7081728=84980736$.</p>
+<p>Together $23835648+84980736=108816384$, about 109 million. The rest up to 110 are normalisations and small parts.</p></div>
+{{M:size}}
+{{Q:emb}}
+</section>
+
+<section id="use">
+<h2>Putting it to work</h2>
+<h3 id="frozen">Frozen or adjusted</h3>
+<p>BERT turns a text into vectors. A small additional part, the head, turns these into an answer. There are two ways to train it:</p>
+<div class="scroll"><table><thead><tr><th></th><th>Frozen</th><th>Fine-tuning</th></tr></thead><tbody>
+<tr><td>What changes?</td><td>Only the head</td><td>Everything</td></tr><tr><td>Cost</td><td>Small, vectors can be stored</td><td>Larger, needs a graphics card</td></tr><tr><td>Quality</td><td>Good</td><td>Usually better</td></tr></tbody></table></div>
+<p>Nothing is masked any more in this stage.</p>
+<h3 id="heads">Which vector for which task?</h3>
+<ul>
+<li>One answer for the whole text, such as the mood: the vector of <code>[CLS]</code> and a softmax over the classes.</li>
+<li>Several answers at once, such as "heart" and "urgent": one sigmoid for each label, so that they do not compete.</li>
+<li>One answer for each word, such as names of people and places: the vector of each token.</li>
+<li>Two texts: both in one row with <code>[SEP]</code> between them.</li>
+</ul>
+<h3 id="span">Find the answer in a text</h3>
+<p>For a question about a paragraph, the answer is often a piece of the paragraph. Fine-tuning learns only two new vectors, $S$ for the start and $E$ for the end. For each token $i$ with the vector $h_i$:</p>
+<div class="key">$$s_i=\text{softmax}_i(S\cdot h_i),\qquad e_i=\text{softmax}_i(E\cdot h_i)$$</div>
+<p>The best piece from $i$ to $j$ has the largest product $s_i\cdot e_j$, where $j$ must not lie before $i$.</p>
+<div class="demo" id="d-span"><h4>Start and end</h4><p class="hint">Scores for six words. Click a start and an end. Can you find a better pair than the page?</p><div class="body"></div></div>
+{{M:use}}
+{{Q:spanq}}
+{{Q:sigmoid}}
+</section>
+
+<section id="versus">
+<h2>BERT or GPT?</h2>
+<h3 id="side">Side by side</h3>
+<div class="scroll"><table><thead><tr><th></th><th>GPT</th><th>BERT</th></tr></thead><tbody>
+<tr><td>Part of the Transformer</td><td>Decoder</td><td>Encoder</td></tr><tr><td>Sees</td><td>What came before</td><td>Everything</td></tr><tr><td>Exercises in a text</td><td>Every token</td><td>About 15 per cent of the tokens</td></tr><tr><td>Vector for the whole text</td><td>Last token</td><td>[CLS]</td></tr><tr><td>Writes</td><td>Yes</td><td>Not directly</td></tr><tr><td>Good at</td><td>Writing, chatting, many tasks by prompt</td><td>Sorting, searching, marking</td></tr></tbody></table></div>
+<h3 id="limits">What BERT cannot do</h3>
+<ul>
+<li>It does not write. It gives one vector for each place and has no way to make a text longer.</li>
+<li>It guesses gaps independently. In "The [MASK] bird catches the [MASK]", the guess for one gap does not know the guess for the other.</li>
+<li>It learns from fewer places in each text than GPT.</li>
+</ul>
+{{M:versus}}
+{{Q:choice}}
+</section>
+
+<section id="cases">
+<h2>Where it works today</h2>
+<h3 id="google">Google Search: the little word "to"</h3>
+<p>In October 2019 Google began to use BERT to rank search results, at first for one in ten English searches in the USA. One example was "2019 brazil traveler to usa need a visa". Before, the results were about Americans travelling to Brazil, because the small word "to" had hardly counted. BERT sees the words on both sides and understands who travels where.</p>
+<p>For short answers above the results, it was used in about two dozen countries, with clear gains in Hindi, for example. Google also showed a failure. Asked which state lies south of Nebraska, BERT suggested a place called South Nebraska. It had understood the words but did not know the map.</p>
+<h3 id="modern">Old, small and everywhere</h3>
+<p>You may think that large chat models have replaced BERT. In December 2024 a group of researchers counted: more than half of the 100 most downloaded models on Hugging Face were encoders for search. When a chat model looks something up in documents, an encoder has often found the passage.</p>
+<p>The reason is price. If you have to sort ten million texts, a model with 100 million weights that reads each text once is enough. The same group published ModernBERT with newer building blocks: it reads 8192 tokens instead of 512 and was trained on 2 trillion tokens. It knows only English and code, though. For Hindi you need a multilingual encoder.</p>
+{{M:cases}}
+{{Q:tenmillion}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>What is the difference between BERT and GPT?</summary>
+<p>"BERT is an encoder that sees the whole text and is trained to fill gaps. GPT is a decoder that sees only the past and is trained to continue. So BERT is good at representing a finished text, for search and classification, and GPT at generating. Both can do classification, but a small encoder is usually much cheaper there."</p></details>
+<details class="more"><summary>Explain the 80, 10, 10 rule.</summary>
+<p>"15 per cent of the tokens are selected. Of these, 80 per cent become the mask token, 10 per cent a random token, and 10 per cent stay. All are predicted. The mask never appears in real use, so the model must also learn to represent ordinary tokens well, and it cannot rely on what it sees."</p></details>
+<details class="more"><summary>Would you still use BERT in 2026?</summary>
+<p>"Yes, for high-volume tasks with a fixed set of answers, for embeddings in search, and for ranking the results. It is small, fast and easy to host. I would take a newer encoder with a longer context, not the original. For tasks with few labels or open answers, I would start with a prompt to a large model and perhaps use it to create labels for the small one."</p></details>
+<details class="more"><summary>Your documents have 3000 tokens, the model takes 512. What do you do?</summary>
+<p>"I first check how much the beginning alone achieves, because that is a cheap baseline. Then I split into overlapping pieces and combine the results, for example the maximum for 'does it contain' questions. Or I take an encoder with a longer context, such as ModernBERT with 8192 tokens, if the language fits. I compare on the same test set."</p></details>
+<details class="more"><summary>What is the [CLS] token good for?</summary>
+<p>"It is a place without a word of its own that attends to everything, so its vector can summarise the text. After fine-tuning it works well for classification. Without fine-tuning it is a poor sentence embedding. For search I would take a model trained for similarity, often with the average of the token vectors."</p></details>
+<details class="more"><summary>Why can BERT not simply generate text by masking the end?</summary>
+<p>"One can add a mask at the end and fill it repeatedly, but it was never trained for a right side that does not exist, so the quality is poor, and each step recomputes everything. Encoder-decoder models such as BART and T5 solve this properly. There are also models that fill masks in several rounds, but these are trained for it."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Take a set of film reviews and 200 labels. Compute the vectors of a frozen small encoder once, store them, and train a logistic regression on top. Then fine-tune the same encoder with the same 200 labels. Compare accuracy, time and size, and repeat with 2000 labels. The table with your four results is a good basis for talking about cost and benefit.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

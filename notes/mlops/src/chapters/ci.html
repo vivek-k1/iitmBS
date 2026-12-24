@@ -1,0 +1,201 @@
+<!-- Sources: transcripts 12 and 15, transcript 14 (Actions), slides week 4, LaTeX notes w04.tex and pyq.tex, Seek practice assignment 4 and the end-term mock (worked out, no official key). d-gate: exact binomial probabilities. The test with a depth 1 tree was run with pytest 9.2 and scikit-learn 1.10 on 2026-12-23 (accuracy 0.658 against a limit of 0.9).
+Runner facts: docs.github.com, read December 2026 (ubuntu-latest has 4 cores and 16 GB in public repositories, 2 cores and 8 GB in private ones; free in public repositories, 2000 Linux minutes a month in private ones on the free plan; a job may run 6 hours).
+Cases. CrowdStrike: root cause analysis of 6 August 2024 and its summary (21 input fields against 20, validator accepted the file, staged deployment added afterwards), 8.5 million Windows devices (Microsoft), live from 04:09 to 05:27 UTC (Computer Weekly). tj-actions/changed-files: Unit 42, StepSecurity through BleepingComputer, socket.dev, CVE-2025-30066 (March 2025, more than 23000 repositories, tags moved to a malicious commit, secrets printed in logs), GitHub advice to pin a full commit hash (The Register). GPT-4: Chen, Zaharia and Zou, arXiv 2307.09009v3 (84% in March, 51% in June 2023 on prime against composite numbers). Project example: own weekly pipeline, plan and tests of the CI week (18 tests, depth 1 tree accuracy 0.68 fails 3 tests, held-out accuracy 1.0 because added rows are noisy copies). -->
+
+<section id="why">
+<h2>Why test every change</h2>
+<h3 id="idea">Small steps, checked by a machine</h3>
+<p>Continuous integration (CI) means that everybody merges small changes often, and that a machine checks each one. Pull request in, checks run, result out within minutes. If something is broken, the change is still fresh in your mind, and nobody else has built on it.</p>
+<p>Without it, a team meets its problems late. Two branches that worked alone fail together. A test exists, but nobody ran it. The code runs on one laptop, because a package was installed there months ago.</p>
+<h3 id="ml">What is special about models</h3>
+<p>Ordinary software fails loudly. A model that has become worse still returns an answer to every question. So for models it is not enough to check that the code runs. You also check the data that goes in and the quality that comes out. A new model must not lose what the old one could do.</p>
+<div class="key">$$\text{change}\ \to\ \text{test data, code and model}\ \to\ \text{report}\ \to\ \text{merge or repair}$$</div>
+{{M:idea}}
+<h3 id="names">Three similar names</h3>
+<ul>
+<li>Continuous integration checks each change.</li>
+<li>Continuous delivery brings each checked change to the point where one approval releases it. Continuous deployment releases it without that approval.</li>
+<li>Continuous training starts a new training run when new data or a drop in quality calls for it.</li>
+</ul>
+<p>Together they are the vehicle for everything else in MLOps. A rule such as "no model below 90 per cent goes live" is only a wish until a machine enforces it.</p>
+{{Q:why}}
+</section>
+
+<section id="tests">
+<h2>What to test</h2>
+<h3 id="three">Data, code, model</h3>
+<div class="scroll"><table><thead><tr><th>Test</th><th>Question</th><th>Example</th></tr></thead><tbody>
+<tr><td>Data</td><td>Is this the data we expect?</td><td>Columns, types, no empty values, sensible ranges, enough rows per class</td></tr>
+<tr><td>Code</td><td>Does each function do its job?</td><td>The cleaning step turns "1,200" into 1200</td></tr>
+<tr><td>Model quality</td><td>Is it good enough?</td><td>Accuracy at least 0.9 on a fixed test set</td></tr>
+<tr><td>Regression</td><td>Is it at least as good as the live one?</td><td>Not more than one point below the champion, also for small groups</td></tr>
+<tr><td>Sanity</td><td>Are the easy cases right?</td><td>One clear example of each class</td></tr>
+</tbody></table></div>
+<p>A regression test asks whether something got worse that used to work. It matters for models, because a higher average can hide a loss in one group of users.</p>
+{{M:three}}
+<h3 id="pytest">Tests in code</h3>
+<p>The usual tool in Python is pytest. It finds files that start with <code>test_</code> and runs every function whose name starts with <code>test_</code>. A test fails when an <code>assert</code> is not true.</p>
+<pre><code>def test_no_missing_values(df):
+    assert df.isna().sum().sum() == 0
+
+def test_petal_length_range(df):
+    assert df["petal_length"].between(0.5, 7.5).all()
+
+def test_accuracy(model, X_test, y_test):
+    assert model.score(X_test, y_test) >= 0.90
+
+def test_easy_example(model):
+    assert model.predict([[5.1, 3.5, 1.4, 0.2]])[0] == "setosa"</code></pre>
+<p>Try your tests with a bad model as well. If you train a tree with a single split and the tests still pass, they protect you from nothing.</p>
+<h3 id="gate">How reliable is a threshold?</h3>
+<p>A test set is a sample. A model that is truly right in 90 per cent of all cases may score 87 or 93 on 200 examples. So a threshold at 90 stops some good models and lets some weak ones pass. A larger test set makes the decision sharper.</p>
+{{M:gate}}
+<div class="demo" id="d-gate"><h4>How reliable is a threshold?</h4><p class="hint">The rule says: at least 90 per cent on the test set. How often does a model pass that is truly right in only 88 per cent of cases?</p><div class="body"></div></div>
+<h3 id="flaky">Tests that fail by chance</h3>
+<p>A flaky test passes and fails without any change. The cause is often randomness in training, a network call or a time limit. People then learn to press "run again" and stop reading failures. Fix the random seed, use a fixed small dataset, and put tests that need the outside world into a separate job.</p>
+{{Q:gate}}
+</section>
+
+<section id="actions">
+<h2>GitHub Actions</h2>
+<h3 id="parts">Event, workflow, job, step</h3>
+<p>GitHub Actions runs your checks. You describe them in a file in the folder <code>.github/workflows</code>.</p>
+<pre><code>name: CI
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - run: dvc pull
+      - run: pytest</code></pre>
+<ul>
+<li>An event starts the workflow, here a pull request into main.</li>
+<li>A workflow has one or more jobs. Jobs run side by side unless one <code>needs</code> another.</li>
+<li>Each job runs on a fresh machine, the runner.</li>
+<li>A job is a list of steps. A step either runs a command (<code>run</code>) or uses a ready-made block, an action (<code>uses</code>).</li>
+</ul>
+<p>The runner starts empty. It has neither your code nor your data. That is why the first step is almost always a checkout, and why data must be pulled. It is also why passing here means more than passing on your laptop.</p>
+{{M:parts}}
+<h3 id="events">When does it run?</h3>
+<div class="scroll"><table><thead><tr><th>Event</th><th>Starts</th></tr></thead><tbody>
+<tr><td><code>push</code></td><td>Whenever commits are pushed. Without a filter, on every branch</td></tr>
+<tr><td><code>pull_request</code></td><td>When a request is opened or updated</td></tr>
+<tr><td><code>schedule</code></td><td>At fixed times, for example each night</td></tr>
+<tr><td><code>workflow_dispatch</code></td><td>By a button, useful while you write the workflow</td></tr>
+</tbody></table></div>
+<p>Filters narrow this down. With <code>branches</code> you choose branches, with <code>paths</code> only changes in certain folders count. A change in the README does not need a training run.</p>
+<div class="demo" id="d-trigger"><h4>What starts this workflow?</h4><p class="hint">Read the first lines of the workflow, then decide for each action whether it runs.</p><div class="body"></div></div>
+<h3 id="fast">Fail fast</h3>
+<p>Put quick checks first. If a typing error stops the run after 30 seconds, nobody waits 40 minutes for a training that was bound to fail. The cache action keeps installed packages between runs. With <code>concurrency</code>, a new push cancels the run of the previous one.</p>
+{{M:fast}}
+<div class="demo" id="d-fast"><h4>Fail fast</h4><p class="hint">Four checks, each with a duration and a chance to fail. Click them in the order in which they should run. Can you reach the shortest average time?</p><div class="body"></div></div>
+</section>
+
+<section id="report">
+<h2>Results where the decision is made</h2>
+<h3 id="cml">A comment in the pull request</h3>
+<p>A green tick says that the limits were met. A reviewer wants more: did the accuracy rise or fall, and how does the confusion matrix look? CML (continuous machine learning), from the makers of DVC, writes such a report as a comment into the pull request.</p>
+<pre><code>permissions:
+  contents: read
+  pull-requests: write
+steps:
+  # ... tests as before
+  - uses: iterative/setup-cml@v2
+  - env:
+      REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    run: |
+      cat metrics.md >> report.md
+      cml comment create report.md</code></pre>
+<p>Three things are easy to forget. CML needs a token to write the comment. The job needs the permission to write to pull requests. And the last command really has to send the report. A file on the runner disappears with the runner.</p>
+{{M:cml}}
+<h3 id="secrets">Secrets in a pipeline</h3>
+<p>Passwords and keys are stored in the settings of the repository and read as shown above. GitHub hides them in the log. Better still is no permanent key at all: the cloud trusts the workflow of one repository for a few minutes, as in the <a href="git.html#project">project story about Git</a>.</p>
+<h3 id="glue">Git, DVC and CML together</h3>
+<p>Git brings the code to the runner, DVC brings the data that belongs to exactly this commit, the tests decide, and CML tells the reviewer. A person then approves or refuses. Automation prepares the decision, it does not replace it.</p>
+{{Q:report}}
+</section>
+
+<section id="runners">
+<h2>The machine behind it</h2>
+<h3 id="hosted">Hosted runners are small</h3>
+<p>The standard Linux machine of GitHub has 4 cores and 16 gigabytes of memory for public repositories, 2 cores and 8 gigabytes for private ones, and no graphics card. A job may run for at most 6 hours. Public projects use it for free. Private ones on the free plan have about 2000 minutes a month.</p>
+<p>This is plenty for tests and a small tree. It is hopeless for training a language model on a million documents. For such work a team connects its own machine as a self-hosted runner, or the workflow only starts the training in the cloud and waits for the result.</p>
+{{M:runner}}
+{{Q:minutes}}
+<h3 id="self">Your own runner</h3>
+<p>A self-hosted runner can have a graphics card and can reach a database inside the company network. The price is care: you update it, and it is not empty after each job. Never connect one to a public repository. A stranger could open a pull request whose code then runs on your machine.</p>
+<h3 id="review">Reading a workflow with a critical eye</h3>
+<p>The operating system of the server where your data lies does not matter to the runner. What matters is whether the data, the rights and the computing power arrive there.</p>
+<div class="demo" id="d-review"><h4>Review five workflows</h4><p class="hint">Each short workflow has one serious problem. Find it before you read the options.</p><div class="body"></div></div>
+</section>
+
+<section id="cases">
+<h2>What happened in real companies</h2>
+<h3 id="crowdstrike">CrowdStrike: the check itself was wrong</h3>
+<p>In July 2024 the security company CrowdStrike sent a small content file to computers running Windows. The new content used 21 input fields, but the program on the computers supplied only 20. It read past the end of its memory, and Windows crashed. About 8.5 million devices were hit, and airlines and hospitals stood still. The file was withdrawn after 78 minutes, too late for the machines that had already loaded it.</p>
+<p>There had been an automatic validator, and it let the file pass, because it also assumed 21 fields. The file went to everyone at once. Afterwards the company added tests that run the real program with the new content, and a rollout in stages.</p>
+<p>Two lessons for models follow. Test the real thing, not a description of it: load the model file in the real serving container and ask it something. And release to a few users first.</p>
+<h3 id="tj">A trusted building block turned bad</h3>
+<p>In March 2025 attackers took over a popular action called changed-files, used in more than 23000 repositories. They moved its version tags to a new commit that wrote the secrets of the pipeline into the log. In public repositories anybody could read them. Nobody had changed a single line in the affected projects.</p>
+<p>A tag such as <code>@v4</code> can be moved. The full commit hash cannot. So pin actions from strangers to a hash, give the token only the rights it needs, and keep secrets out of jobs that do not use them.</p>
+{{Q:pin}}
+<h3 id="gpt">The model behind the interface changed</h3>
+<p>Researchers asked GPT-4 the same questions in March and in June 2023, among them whether a number is prime. The share of right answers fell from 84 to 51 per cent. Other tasks improved. Companies that had built on the service had not changed anything.</p>
+<p>If you depend on a model that someone else updates, keep a fixed set of your own questions and run it every night. That is a regression test for a supplier.</p>
+{{M:cases}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>How does CI for machine learning differ from ordinary CI?</summary>
+<p>"Ordinary CI checks code. For a model I also check data and quality: the schema and the ranges of the data, a minimum score on a fixed test set, a comparison with the live model, and a few easy examples that must be right. The reason is that a bad model does not crash. It answers wrongly with full confidence."</p>
+<p>They may ask next: do you train the model in CI? Only on a small sample, to prove that the code runs. The full training belongs into a separate pipeline.</p></details>
+<details class="more"><summary>Your pipeline takes 50 minutes, and the team has begun to skip it. What do you do?</summary>
+<p>"I look at where the time goes. Usually it is installing packages, loading data and full training. I cache the packages, use a small fixed sample, order the checks from quick to slow, and run independent jobs side by side. The full training moves to the night or to the merge into main. My goal is an answer within ten minutes for each pull request."</p></details>
+<details class="more"><summary>A test fails about once in ten runs without a change. How do you handle it?</summary>
+<p>"I do not just run it again, because then people stop trusting red. I look for the source of chance: a random seed, the network, a time limit, or a threshold that sits too close to the true value. A model with a true accuracy of 90 per cent fails a limit of 90 almost half the time. I fix the cause, or move the test into a separate job until I have."</p></details>
+<details class="more"><summary>Which checks would stop a model from being merged?</summary>
+<p>"Broken data rules, a score below the agreed limit, a clear loss against the champion in total or for an important group, a failed easy example, and an answer that takes too long. I want the limits to be agreed with the product owner before the first run, otherwise people argue about the limit when their model fails it."</p></details>
+<details class="more"><summary>How do you keep a pipeline secure?</summary>
+<p>"I pin foreign actions to a commit hash, give the token the smallest rights, and use short-lived access to the cloud instead of stored keys. Pull requests from strangers never get secrets and never run on our own machines. In 2025 a popular action was taken over, and it printed the secrets of thousands of projects, so this is not theory."</p></details>
+<details class="more"><summary>Can CI fine-tune a large language model for every commit?</summary>
+<p>"Not on the standard machines. They have two to four cores and no graphics card, and a job ends after six hours. I would test the code with a tiny model and a few examples, check the data, and start the real training by hand or on merge on a machine with graphics cards. The evaluation of the result then comes back as a report."</p></details>
+<h3 id="project">Talking about your project</h3>
+<div class="ex"><h4>Sample interview answer about a test gate</h4>
+<p>The figures below illustrate a test-gate investigation. In an interview, substitute figures from a run you can reproduce and explain.</p>
+<p>"I built a pipeline that ran on every push and pull request. It pulled the data and the model that belong to the commit, ran 18 tests and wrote a comment with the results.</p>
+<p>To see whether the tests really protect anything, I trained a tree with only one split. Its accuracy was 68 per cent, and three tests failed, as they should.</p>
+<p>My good model scored 100 per cent, and I did not trust that. The reason was the data. I had enlarged it with slightly changed copies of old rows, so some test rows were almost the same as training rows. I wrote that down next to the number. Next time I would split the original rows first and add copies only to the training part."</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each line from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Choose an answer and press Check. If it is wrong, the page tells you which mistake you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

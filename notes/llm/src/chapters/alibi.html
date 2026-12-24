@@ -1,0 +1,145 @@
+<!-- Sources: own chapter notes ch10.tex (second half), graded assignment 12, end-term papers. Press et al. 2022, arXiv 2108.12409 (tables 2, 3, 11: WikiText-103, trained with 512: sine 20.05 at 512, 406.01 at 15512; RoPE 20.07, 39.15 at 4512; T5 19.65, 25.91 at 4512; ALiBi 19.73, 18.31 at 15512; 1.3B model 8.92 against 9.01).
+Kazemnejad et al. 2023, arXiv 2305.19466 (NoPE, decoders of about 100M weights trained from scratch, reasoning and maths tasks; ALiBi, RoPE and absolute not well suited). Haviv et al. 2022, arXiv 2203.16634.
+BLOOM: arXiv 2211.05100 and "What language model to train if you have one million GPU hours?" 2210.15424 (ALiBi clearly better). Falcon: answer of the team at huggingface.co/tiiuae/falcon-40b/discussions/17 (rotary consistently better in downstream tasks and loss, a bit slower, gap closed by an own kernel) and arXiv 2311.16867.
+Lost in the middle: arXiv 2307.03172 (GPT-3.5-Turbo, 20 documents: 75.8, 53.8, 63.2; without documents 56.1). Context rot: Chroma, 14 July 2025, 18 models. Chroma sells a search database. Kimi K3 and Nemotron 3 Nano without position encoding in attention: gallery of S. Raschka, NVIDIA report.
+Reach of the heads (5, 10, 19, 37, 74, 148, 295, 589) computed here with alReach. Opened 2026-12-24. -->
+
+<section id="limit">
+<h2>Trained short, used long</h2>
+<h3 id="why">Why not simply train with long texts?</h3>
+<p>The cost of attention grows with the square of the length. Whoever trains with 8000 tokens instead of 1000 pays 64 times as much for each text. It would be handy to train with short texts and still read long ones later. This is called extrapolation.</p>
+<h3 id="test">A simple test</h3>
+<p>Take the same Transformer several times and change only the position method. Train each with 512 tokens. Then measure the <a href="gpt.html">perplexity</a> on longer and longer texts. Lower is better. With more context, it should really fall, because the model knows more.</p>
+<div class="demo" id="d-far"><h4>Beyond 512</h4><p class="hint">Which of the four do you expect to hold out longest? Then click through them.</p><div class="body"></div></div>
+<p>All four are equally good at the length they know. After that, they behave quite differently. Being able to compute a position is not the same as knowing what to do with it.</p>
+{{M:limit}}
+{{Q:computable}}
+</section>
+
+<section id="penalty">
+<h2>A penalty for distance</h2>
+<h3 id="rule">The rule</h3>
+<p>ALiBi (attention with linear biases) adjusts the attention logit for query token $i$ and key token $j\le i$. The penalty grows with the distance between their positions:</p>
+<div class="key">$$e_{ij}=\frac{q_i\cdot k_j}{\sqrt{d_k}}-m\,(i-j)$$</div>
+<p>The slope $m$ is a fixed number, not a learned one. The query token has distance 0 from itself and receives no penalty.</p>
+<div class="ex"><h4>Example: six tokens</h4>
+<p>"The cat from next door sleeps". The query token “sleeps” has these logits: 1, 1.2, 0.8, 1.1, 0.9, 1. Without a penalty, the weights are 0.17, 0.20, 0.14, 0.18, 0.15 and 0.17. Hardly any difference.</p>
+<p>With $m=\frac12$, the penalties are 2.5, 2, 1.5, 1, 0.5 and 0. The weights become 0.03, 0.07, 0.08, 0.17, 0.23 and 0.42.</p></div>
+<div class="demo" id="d-penalty"><h4>Tax on distance</h4><p class="hint">Which slope lets "sleeps" still see "cat"?</p><div class="body"></div></div>
+<h3 id="factor">What it does to the weight</h3>
+<p>The penalty is subtracted from the score, so it becomes a factor after the exponential. Each step further away multiplies the raw weight, before everything is divided by the sum, by $e^{-m}$:</p>
+<div class="key">$$e^{-m(i-j)}$$</div>
+<p>With $m=\frac14$, a key token four positions away keeps $e^{-1}\approx0.37$ of its raw weight. Relative to a key token without a penalty, its odds fall by the same factor.</p>
+<div class="ex"><h4>Example: the final weight</h4><p>Two key tokens have equal logits, so each has the weight 0.5. Now the distant one gets a penalty of 1. The raw weights are 1 and 0.3679, the sum is 1.3679, and the final weight is $0.3679/1.3679=0.269$. It is not $0.5\cdot0.3679=0.184$, because the sum has changed too.</p></div>
+<p>This is a soft window: nothing is forbidden, but distant tokens need a higher logit to receive the same weight.</p>
+<div class="warn"><p>You will see three ways to write the same thing: $-m(i-j)$, $+m(j-i)$ and $-m\,|i-j|$. Check the sign using a distant key token. Its logit should decrease.</p></div>
+{{M:penalty}}
+{{Q:score}}
+{{Q:factorq}}
+</section>
+
+<section id="heads">
+<h2>Every head has its own range</h2>
+<h3 id="slopes">The slopes</h3>
+<p>If all heads were short-sighted, nobody would see the beginning of a sentence. So each head gets a different slope. If the number of heads $n$ is a power of two, head $k$ has</p>
+<div class="key">$$m_k=2^{-8k/n}$$</div>
+<p>For 8 heads these are $\frac12,\frac14,\frac18,\dots,\frac1{256}$. The first head sees only its neighbours, the last one almost everything. For other numbers of heads, such as 12, the authors take the slopes of the next smaller power of two and add some that lie between them.</p>
+<div class="demo" id="d-slopes"><h4>How far eight heads look</h4><p class="hint">How many tokens does head 8 cover, if head 1 covers 5?</p><div class="body"></div></div>
+<p>As a rule of thumb, 90 % of the weight lies within the last $2.3/m$ tokens, provided the scores are equal.</p>
+<h3 id="works">Why it holds out so long</h3>
+<p>For a head with a steep slope, a text of 16000 tokens looks like one of 500: the additional ones have almost no weight. The model is rarely in a situation that it does not know. That is the strength, and also the weakness. Good perplexity on long texts does not prove that distant facts are used.</p>
+<ul>
+<li>No learned numbers, whatever the length.</li>
+<li>Applied in every layer, on the score.</li>
+<li>Nothing is added to the words.</li>
+</ul>
+{{M:heads}}
+{{Q:slope}}
+{{Q:reach}}
+</section>
+
+<section id="nope">
+<h2>No positions at all</h2>
+<h3 id="leak">The mask gives it away</h3>
+<p>Without positions, attention sees a bag of words. That is true for an encoder. In a decoder there is the mask: the first word sees one word, the fifth sees five. The number of visible words is a hint about the position, and a model can learn to use it. Decoders without any position encoding (NoPE) therefore work surprisingly well.</p>
+<div class="ex"><h4>Example: counting by averaging</h4><p>Suppose the first word carries a 1 and all others a 0. A head that looks at everything equally returns the average. At position 1 this is $1/1=1$, at position 4 it is $1/4=0.25$, at position 10 only $1/10=0.1$. The model can read off its place.</p></div>
+<h3 id="sums">Longer sums</h3>
+<p>Train small decoders on sums with few digits and test them with more. In one careful study of such tasks, the models without positions generalised best, ahead of RoPE and ALiBi. The models were small, about 100 million weights, so do not carry this over to every size without checking.</p>
+<div class="warn"><p>You must not remove the positions from a finished model. It was trained with them and expects them. Leaving them out only works from the beginning.</p></div>
+{{M:nope}}
+{{Q:bag}}
+{{Q:average}}
+</section>
+
+<section id="compare">
+<h2>All methods side by side</h2>
+<h3 id="sidebyside">Where, what and how far</h3>
+<div class="scroll"><table><thead><tr><th>Method</th><th>Acts on</th><th>Learned</th><th>Beyond the training length</th></tr></thead><tbody>
+<tr><td>Learned table</td><td>Input, once</td><td>$T_{\max}\cdot d$</td><td>Impossible, the row is missing</td></tr>
+<tr><td><a href="stack.html#position">Sine and cosine</a></td><td>Input, once</td><td>0</td><td>Computable, but breaks down</td></tr>
+<tr><td>T5</td><td>Score</td><td>A few dozen for each head</td><td>Fairly well</td></tr>
+<tr><td><a href="rope.html">RoPE</a></td><td>Query and key, every layer</td><td>0</td><td>Moderately, well after adjusting</td></tr>
+<tr><td>ALiBi</td><td>Score, every layer</td><td>0</td><td>Well in perplexity</td></tr>
+<tr><td>None</td><td>Nothing</td><td>0</td><td>Often well on small tasks</td></tr></tbody></table></div>
+<h3 id="now">What is used today</h3>
+<p>ALiBi was in BLOOM and MPT. Most open models chose RoPE, because its range can be extended <a href="rope.html#squeeze">afterwards</a>. In models that mix attention with <a href="today.html">layers that read in order</a>, those layers already know the order. Some of them, such as Nemotron 3, leave out the position encoding altogether.</p>
+{{M:compare}}
+{{Q:which}}
+</section>
+
+<section id="cases">
+<h2>Two tests, two winners</h2>
+<h3 id="twoteams">BLOOM and Falcon</h3>
+<p>Before the training of BLOOM with 176 billion weights, the team tried position methods on small models. ALiBi was clearly ahead of learned positions and RoPE. So BLOOM was built with ALiBi.</p>
+<p>The Falcon team also tested both, on other data and with other tasks. There RoPE was ahead, consistently. It was slower at first. Then they wrote their own fast kernel for it, and the disadvantage was almost gone. Falcon uses RoPE.</p>
+<div class="ex"><h4>What to take from it</h4><p>Nobody was careless. The differences between good methods are small and depend on data, size and task. If a paper says "A beats B", ask: under which conditions, and is it true for mine? And speed is often a question of the kernel, not of the idea.</p></div>
+<h3 id="middle">Lost in the middle</h3>
+<p>A group from Stanford and elsewhere gave models a question with 20 documents, one of which contained the answer. Then they moved this document. GPT-3.5 was right in 75.8 % of the cases when it was first, in 63.2 % when it was last, and in 53.8 % when it was tenth. Without any documents, it reached 56.1 %. So the answer lay in front of it, and it did worse than without.</p>
+<p>That was 2023, and models have become better. But in 2025 a company tested 18 newer ones and found again that they become less reliable with longer input, even in simple tasks. It sells search software, so it has an interest in this result, but the test is open and can be repeated.</p>
+<div class="ex"><h4>What to take from it</h4><p>"It fits in" and "it is used" are two things. Put the important part at the beginning or the end, leave out what does not matter, and test with the fact at different places.</p></div>
+{{M:cases}}
+{{Q:place}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Explain ALiBi in three sentences.</summary>
+<p>"There is no position embedding. From each attention score I subtract a slope times the distance between query and key, before the softmax. The slopes are fixed and differ between heads, from one half to 1/256 with eight heads, so some heads look locally and others far."</p></details>
+<details class="more"><summary>Why does it extrapolate better than sine and cosine?</summary>
+<p>"With sine and cosine, a new position gives an input vector the model has never seen. With ALiBi, the additional tokens are so far away that they get very little weight in most heads. So the situation stays similar to training. I would add that this is measured in perplexity, which mostly rewards local context."</p></details>
+<details class="more"><summary>Then why does almost everyone use RoPE?</summary>
+<p>"RoPE does not force a decay with distance, so a distant fact can get full weight. Its range can be extended by interpolation and a short fine-tuning, and fast kernels support it. Comparisons at the training length also gave mixed results. ALiBi was better for BLOOM and RoPE for Falcon."</p></details>
+<details class="more"><summary>Can a Transformer work without any position encoding?</summary>
+<p>"An encoder cannot, it would see a bag of words. A decoder can, because the causal mask leaks the position. Token five sees exactly five tokens. But it has to be trained that way from the beginning."</p></details>
+<details class="more"><summary>A vendor offers a context of one million tokens. How do you test it?</summary>
+<p>"I hide facts from our own documents at different depths and lengths and ask for them. Then harder questions that need two distant places. I plot accuracy against length and position, compare with a version that searches first and sends only a few pages, and look at price and waiting time too."</p></details>
+<details class="more"><summary>Your assistant ignores a rule from the system prompt in long chats. What could it be?</summary>
+<p>"First I check whether the rule is still in the input at all, or was cut off. If it is there, it now lies far away in a long context. I would repeat it close to the question, shorten the history, and measure at which length the rule starts to be broken."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Write a test for lost facts. Take 30 pages of any text, insert the sentence "The code for the door is 4711" at eleven depths from 0 to 100 %, and ask a model for the code. Repeat with 5, 10 and 30 pages and draw a grid of depth and length. Then make it harder: ask in other words, or insert a second, false code for another door. The simple version is often perfect, the harder one is not.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

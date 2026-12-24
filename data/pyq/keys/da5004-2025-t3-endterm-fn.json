@@ -1,0 +1,125 @@
+{
+  "paperId": "da5004-2025-t3-endterm-fn",
+  "questions": {
+    "da5004-2025-t3-endterm-fn-q25": {
+      "steps": [
+        "Write the cost of each part in terms of sequence length L, with d_model fixed. Check whether tokens interact with each other in that part.",
+        "Self-attention compares every token with every token, so its main cost is about L^2 x d_model. Replacing L by 2L gives (2L)^2 = 4L^2, a factor of 4.",
+        "The FFN processes each token separately, so its cost is about L x d_model x d_ff. Replacing L by 2L gives a factor of 2.",
+        "So self-attention grows 4 times and the FFN grows 2 times. (The Q, K, V projections inside attention grow only 2 times, but the usual L^2 term is what is being asked.)"
+      ]
+    },
+    "da5004-2025-t3-endterm-fn-q4": {
+      "steps": [
+        "Top-P picks the smallest set of most probable tokens whose total probability reaches at least p = 0.8. Go from the highest probability downwards.",
+        "Running total: A gives 0.5, A and B give 0.7, and A, B and C give 0.85.",
+        "0.7 is still below 0.8, and 0.85 crosses it, so stop at C. The nucleus is A, B, C; adding D would make the set bigger than needed."
+      ]
+    },
+    "da5004-2025-t3-endterm-fn-q5": {
+      "steps": [
+        "WordPiece uses the score count(pair) / (count(first) x count(second)), not the raw pair frequency. List which of these counts are given.",
+        "The pair counts are 120 for un + happy and 8 for un + helpful. The count of un cancels out, so we must compare 120 / count(happy) with 8 / count(helpful).",
+        "The total counts of happy and helpful are not given, and both exist as standalone tokens that may occur in other places in the corpus.",
+        "So the information is insufficient. Choosing un + happy because 120 > 8 is the BPE rule; if only these two words existed, both scores would be 1/128, a tie."
+      ]
+    },
+    "da5004-2025-t3-endterm-fn-q8": {
+      "steps": [
+        "Look for the step that creates a T x T matrix by comparing every token with every other token, and where each comparison costs d.",
+        "Q and K are both T x d. The product Q K^T has T x T entries, and each entry is a dot product of length d, so the cost is T^2 d.",
+        "Softmax over T rows of length T costs only T^2, without the factor d, and layer normalization costs T d.",
+        "So computing Q K^T is the step responsible. Multiplying A by V also costs T^2 d, but the T x T attention matrix the question asks about is itself created by Q K^T."
+      ]
+    },
+    "da5004-2025-t3-endterm-fn-q10": {
+      "steps": [
+        "Find the cost of attention inside one block of B tokens, then multiply by the number of blocks.",
+        "One block has B x B scores, each a dot product of length d, so it costs B^2 d.",
+        "There are T/B blocks, so the total is (T/B) x B^2 x d = T x B x d.",
+        "So the complexity is O(T B d), which is linear in T for fixed B. T^2 d / B would be right only if B were the number of blocks, but here B is the block size."
+      ]
+    },
+    "da5004-2025-t3-endterm-fn-q11": {
+      "steps": [
+        "RoPE uses the ordinary 2D rotation: [x cos t - y sin t, x sin t + y cos t]. Think about where a half turn sends a vector.",
+        "For t = 180 degrees, cos t = -1 and sin t = 0. With x = 3 and y = 4, the new x is 3 x (-1) - 0 = -3 and the new y is 0 + 4 x (-1) = -4.",
+        "The result is [-3, -4], with the length still 5. Changing only one sign, as in [3, -4] or [-3, 4], is a reflection and not a 180 degree rotation."
+      ]
+    },
+    "da5004-2025-t3-endterm-fn-q13": {
+      "steps": [
+        "The distance is j - i, with positions from 1 to 8. Count the pairs where j is exactly 2 ahead of i.",
+        "The pairs are (1,3), (2,4), (3,5), (4,6), (5,7) and (6,8). Positions 7 and 8 have no token two places ahead.",
+        "That gives T - 2 = 8 - 2 = 6 pairs. The count 7 is for distance +1."
+      ]
+    },
+    "da5004-2025-t3-endterm-fn-q14": {
+      "steps": [
+        "For each method, ask what is learned: one vector per position, one per distance, or nothing at all.",
+        "APE learns one vector per position, so 10. RPE learns one per signed distance from -9 to +9, which is 2T - 1 = 19.",
+        "ALiBi uses a fixed slope times the distance, so it has 0 learned vectors. NoPE adds nothing, so 0.",
+        "So APE = 10, RPE = 19, ALiBi = 0, NoPE = 0. The value 2T = 20 for RPE is wrong because distance 0 is counted only once."
+      ]
+    },
+    "da5004-2025-t3-endterm-fn-q17": {
+      "steps": [
+        "Recall the ALiBi bias: -(slope) x distance. Ask which part of it, if any, is learned or stored for each position.",
+        "The slope is a fixed constant for each head, and the distance is just calculated from positions. A longer context only means calculating bigger distances with the same formula.",
+        "So going from 1K to 8K adds 0 parameters. The count would depend on the number of distances for relative encoding, and 7000 new vectors is what learned absolute encoding would need."
+      ]
+    },
+    "da5004-2025-t3-endterm-fn-q18": {
+      "steps": [
+        "Find the size of the score matrix for one sentence, then multiply by the number of sentences.",
+        "Each of the 100 tokens is scored against all 100 tokens, so one matrix has 100 x 100 = 10,000 scores. Padding tokens are included because every sentence is padded to 100.",
+        "For 10 sentences and one head, the total is 10 x 10,000 = 100,000."
+      ]
+    },
+    "da5004-2025-t3-endterm-fn-q19": {
+      "steps": [
+        "In a prefix LM, prefix tokens can see the whole prefix in both directions, while the remaining tokens follow the usual causal rule. Count the allowed cells in the 15 x 15 mask.",
+        "A purely causal mask allows 1 + 2 + ... + 15 = 15 x 16 / 2 = 120 cells.",
+        "The 2 x 2 prefix block is fully open. The causal mask already allows 3 of its 4 cells, so only one extra cell opens: token 1 attending to token 2.",
+        "Total = 120 + 1 = 121. Row by row, it is 2 + 2 + 3 + 4 + ... + 15 = 121."
+      ]
+    },
+    "da5004-2025-t3-endterm-fn-q20": {
+      "steps": [
+        "Each attended token needs one score computation. So count how many tokens one token attends to under all three patterns.",
+        "There are 10 tokens from the local window, 5 random tokens and 15 global tokens, assuming that these sets do not overlap.",
+        "Total per token = 10 + 5 + 15 = 30. The three sets are added, not multiplied, and the count does not depend on the sequence length."
+      ]
+    },
+    "da5004-2025-t3-endterm-fn-q21": {
+      "steps": [
+        "For each token, every head in every block stores one key vector and one value vector of size d_head.",
+        "Numbers stored per token = 2 x 24 x 12 x 96 = 55296, where the 2 is for K and V.",
+        "FP16 uses 2 bytes per number, so memory = 55296 x 2 = 110592 bytes (108 KB) per token."
+      ]
+    },
+    "da5004-2025-t3-endterm-fn-q22": {
+      "steps": [
+        "Find the number of block-rows first. Then count the blocks computed in each block-row.",
+        "Number of block-rows = T / B = 1024 / 32 = 32.",
+        "Each block-row has 1 diagonal block and 1 random off-diagonal block, so 2 blocks. Total = 32 x 2 = 64, compared with 32 x 32 = 1024 blocks in full attention."
+      ]
+    },
+    "da5004-2025-t3-endterm-fn-q23": {
+      "steps": [
+        "Test each statement against how masked self-attention works: what the mask hides, what the output depends on, where word order comes from, and how big the score matrix is.",
+        "The mask makes the attention weight for positions after t zero, so future tokens cannot be used: true. The network is a fixed function of its input embeddings, so identical prefixes give identical next-token distributions: true.",
+        "The linear cost statement is false: masking hides about half of the T x T scores, but the count T(T+1)/2 still grows as T^2.",
+        "The key also marks the statement on removing positional encodings as true, since attention alone treats its context as an unordered set. Note: the official key is not exact here; with a causal mask and two or more layers, earlier tokens see different prefixes, so some order information still leaks in."
+      ]
+    },
+    "da5004-2025-t3-endterm-fn-q24": {
+      "steps": [
+        "Look for settings that really draw a random token from more than one candidate. A temperature alone does not create randomness if the token is then chosen by argmax.",
+        "Top-K with K = 1 keeps only one token, and T = 0 is also argmax, so the output is fixed. Greedy decoding at T = 2 is fixed too, because dividing the logits by 2 does not change which one is largest.",
+        "Beam search with width 5 keeps the 5 best scoring sequences without any sampling, so it is deterministic.",
+        "Top-K with K = 50 at T = 1 and Top-p with p = 0.9 at T = 0.7 both sample from several tokens, so their outputs can change from run to run."
+      ]
+    }
+  }
+}

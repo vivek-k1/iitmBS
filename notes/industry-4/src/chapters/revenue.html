@@ -1,0 +1,126 @@
+<!-- Sources: Week 11 and 12 notes. Several printed keys mix up protection level (kept for the expensive class) and booking limit (sold cheaply at most): they add to the capacity. Page keeps them apart. A wider spread raises the protection only if the ratio is above one half.
+Flight game: 10 seats, 100 and 250, late demand 0 to 10 equally likely; best early 4, 1422.7 on average; all early 1000, none 1250.
+Protection demo: normal 40, 12; ratio 0.6, z 0.253, 43 seats; earnings 14,842 against 10,000 without.
+Overbooking demo: 100 paid when they come; 90 % come, left behind costs 400: 108 bookings, 9583 against 9000; 0.27 people left behind on average.
+Three classes 300, 200, 100: normal (20, 6) and (35, any): 17.4; 22.6 + 35 = 57.6 (sum of pairs, EMSR-a).
+Price demo: demand 200 - 2p, cost 20: 60, 80 sold, 3200; 50 seats: 75, 2750.
+Littlewood 1972, reprinted J. Revenue and Pricing Management 4(2) 2005. Belobaba 1987 (dspace.mit.edu 1721.1/68077). American: Interfaces 22(1) 1992, 1.4 billion dollars in three years; Ultimate Super Savers 17 January 1985 (Cross, Higbie, Cross 2011); Burr quoted in MIT 15.071; People Express taken over by Texas Air, agreed September 1986. Marriott: 150 to 200 million a year by the mid-1990s (Wikipedia and PhocusWire, both after Cross); fences Hanks, Cross, Noland 1992. Opened 2026-12-24. -->
+
+<section id="perish">
+<h2>A seat that flies away</h2>
+<h3 id="empty">Tomorrow it is worth nothing</h3>
+<p>A plane takes off with ten empty seats. These seats can never be sold again. Hotel rooms, cinema seats and lorry space are the same: their number is fixed, they spoil on a certain day, and one more customer costs almost nothing.</p>
+<p>So one fills them with cheap tickets. But then, on the last day, the business traveller comes and would pay 250. The seat has gone for 100. This is the whole problem: there are two ways to lose money.</p>
+<ul>
+<li>Kept back too many: seats fly empty.</li>
+<li>Kept back too few: expensive customers are sent away.</li>
+</ul>
+<div class="demo" id="d-fly"><h4>Ten seats</h4><p class="hint">First the cheap customers come, as many as you like. Then the late ones. How many seats do you sell early? Beat the rule.</p><div class="body"></div></div>
+<h3 id="fences">Why airlines restrict their lowest fares</h3>
+<p>Airlines use fare restrictions, also called fare fences, to separate customer groups. A low fare might require advance booking, a weekend stay or a non-refundable ticket. Travellers who need flexibility can choose a higher fare.</p>
+{{M:perish}}
+{{Q:emptyq}}
+</section>
+
+<section id="protect">
+<h2>How many to keep back?</h2>
+<h3 id="littlewood">One seat at a time</h3>
+<p>Consider protecting seat number $y$ for a late customer. Selling it early brings $p_e$ for certain if there is early demand. Protecting it brings $p_b$ if late demand $D_b$ is at least $y$. Protect the seat if</p>
+<p>$$p_b\cdot P(D_b\ge y)&gt;p_e$$</p>
+<p>This is Littlewood’s rule. It assumes the lower-fare customers book first and rejected customers do not switch to the higher fare. With a continuous approximation for late demand, the protection level satisfies</p>
+<div class="key">$$P(D_b\le y^*)=1-\frac{p_e}{p_b}$$</div>
+<p>Do you recognise it? It is the <a href="newsvendor.html#critical">newsvendor</a>. One seat too few costs $p_b-p_e$, one too many $p_e$.</p>
+<p>For whole seats, start with zero protected. Protect each next seat whose expected late-fare revenue exceeds $p_e$, up to the aircraft’s capacity. At equality either decision gives the same expected revenue. You can leave that seat available for early booking.</p>
+<div class="demo" id="d-protect"><h4>The best protection</h4><p class="hint">100 seats, the late price is 250, and about 40 late customers come. Find the top. Then change the cheap price.</p><div class="body"></div></div>
+<h3 id="limit">Two words for two numbers</h3>
+<div class="scroll"><table><thead><tr><th>Word</th><th>Meaning</th><th>Example</th></tr></thead><tbody>
+<tr><td>Protection level $y$</td><td>Kept back for the expensive class</td><td>43</td></tr>
+<tr><td>Booking limit $C-y$</td><td>Sold cheaply at most</td><td>57</td></tr></tbody></table></div>
+<div class="warn"><h4>Easily mixed up</h4><p>The formula gives the seats that are kept back. Who takes the result for the cheap seats does exactly the opposite. Test: if the cheap price is almost as high as the expensive one, hardly anything should be kept back.</p></div>
+<div class="ex"><h4>Example</h4><p>Prices 100 and 250: $1-100/250=0.6$. The late demand is normal with 40 and 12, and to 0.6 belongs $z\approx0.25$. The continuous protection level is about $40+0.25\cdot12=43$ seats. If it is evenly spread between 20 and 60, it is $20+0.6\cdot40=44$.</p></div>
+{{M:protect}}
+{{Q:protectq}}
+</section>
+
+<section id="more">
+<h2>More classes, more bookings</h2>
+<h3 id="classes">Three prices and more</h3>
+<p>Real flights have ten or more prices. For the exact answer one needs <a href="dp.html">dynamic programming</a>. A simple way comes from 1987, and refined forms of it are still in use: compare the class that is asking with each better class, one after the other, and add up the seats.</p>
+<div class="ex"><h4>Example: 300, 200 and 100</h4><p>About 20 customers would pay 300 (usual deviation 6) and about 35 would pay 200. Against 200, about 17 seats are kept for the 300 class. Against 100, it is 23 for the 300 class and 35 for the 200 class, together 58. Of 100 seats, at most 42 are sold for 100.</p></div>
+<p>It is a rule of thumb. It treats each pair alone and keeps back slightly too much or too little.</p>
+<h3 id="overbooking">Selling more than there is</h3>
+<p>Some people book and do not come. So airlines sell more tickets than there are seats. If too many come, somebody has to stay behind, and this is expensive: money, hotel, anger.</p>
+<div class="demo" id="d-over"><h4>How many too many?</h4><p class="hint">Each traveller who comes pays 100. What happens if staying behind becomes more expensive, or if more people come?</p><div class="body"></div></div>
+<p>Again the same thought: one more booking, two possible mistakes. And the calculation knows nothing of the video of the angry passenger.</p>
+{{M:more}}
+{{Q:overq}}
+</section>
+
+<section id="price">
+<h2>What should it cost?</h2>
+<h3 id="curve">Higher price, fewer customers</h3>
+<p>Until now the prices were given. If you can choose one, two things happen: each sale brings more, and there are fewer. If $a-bp$ people want it at the price $p$, and each costs you $c$, the best price is</p>
+<div class="key">$$p^*=\frac{a+b\,c}{2b}$$</div>
+<div class="demo" id="d-price"><h4>Find the top</h4><p class="hint">200 − 2p people want one, each costs 20. Then offer only 50 seats.</p><div class="body"></div></div>
+<div class="ex"><h4>Example</h4><p>$a=200$, $b=2$, $c=20$: $p^*=(200+40)/4=60$. Then $200-120=80$ want one, and the profit is $80\cdot40=3200$.</p></div>
+<p>If there are only 50 seats, 60 is too low: 30 people go home without. Then take the price at which exactly 50 want one, which is 75. This is why the last seats become more expensive.</p>
+<h3 id="fair">Not everything that pays is fair</h3>
+<p>A higher price for water after a flood would follow the formula, and nobody would forgive it. Customers accept that early is cheaper. They do not accept that they pay more because of who they are, or because they are in need. In many countries some of this is also forbidden.</p>
+{{M:price}}
+{{Q:priceq}}
+</section>
+
+<section id="cases">
+<h2>A price war, and a hotel on Wednesday</h2>
+<h3 id="american">American Airlines against the cheapest</h3>
+<p>In the early 1980s People Express flew at prices that old airlines could not match. In January 1985 American Airlines answered with tickets that were just as cheap. But only a limited number on each flight, bought early and not refundable. The other seats were kept for those who booked late and paid in full.</p>
+<p>People Express had one low price for all and could not see which flights would be full anyway. According to its founder it went from profit to a loss of 50 million dollars a month. In 1986 it was sold. American Airlines estimated 1.4 billion US dollars in incremental revenue over three years from its full yield-management programme. Protected seats were only one of three parts. The others were overbooking and the control of connecting flights.</p>
+<div class="ex"><h4>What to take from it</h4><p>American did not have lower costs. It had better information about each single flight. The tickets sold cheaply were those that would have flown empty. But do not tell it as a story about software only: People Express had also grown very fast and bought other airlines.</p></div>
+<h3 id="marriott">Marriott learns from an airline</h3>
+<p>The head of American told the head of Marriott about it. Hotels have the same problem: a room that is empty tonight is lost. So Marriott began to forecast for each house and each day, and to give discounts only to those who booked early and could not cancel.</p>
+<p>Hotels have one thing that a single flight does not: guests stay for several nights. Wednesday is sold out, Tuesday and Thursday are not. Then it can be right to refuse someone who wants only Wednesday, because a guest for three nights is still to come. By the middle of the 1990s this brought 150 to 200 million dollars a year.</p>
+<div class="ex"><h4>What to take from it</h4><p>The question is always the same: what is lost if I say yes now? For a hotel the answer contains the neighbouring nights too. Carry an idea from one trade into another, but look for what is different there.</p></div>
+{{M:cases}}
+{{Q:hotelq}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>What is revenue management, in one minute?</summary>
+<p>"Selling a fixed number of things that spoil on a certain day to customers who would pay different amounts. One decides how many to give away cheaply and how many to keep. It works if capacity is fixed, demand is uncertain, and customers can be told apart by conditions such as early booking."</p></details>
+<details class="more"><summary>Explain Littlewood's rule without a formula.</summary>
+<p>"I sell cheaply only as long as the certain low price is more than the high price times the chance that a late customer still wants this seat. With 100 against 250, I keep a seat as long as this chance is above 40 %."</p></details>
+<details class="more"><summary>Where does it fail?</summary>
+<p>"If the cheap customers would also have paid more: then the low price only teaches them to wait. The model assumes that the classes are separate and that cheap ones come first. And past data show only what was sold, not who was refused, so demand is underestimated."</p></details>
+<details class="more"><summary>How would you set prices for a parking garage?</summary>
+<p>"The spaces are fixed and an empty hour is lost. I would look at how full it is by hour and day. Then a lower price for early or long parking, booked in advance, and space kept for short visits in the evening. I start with one garage and compare it with a similar one."</p></details>
+<details class="more"><summary>Would you use a customer's data to set his personal price?</summary>
+<p>"I would be careful. Conditions that everybody can choose, such as early or late, are accepted. A price that depends on who somebody is destroys trust and may be illegal. I would use the data to forecast demand, not to find out who cannot defend himself."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Take a free data set of hotel bookings with cancellations. For one hotel, compute how many bookings really arrive, by the time they were made. Then simulate 100 rooms with 100 to 120 bookings and find the best number for three costs of sending a guest away. Show the curve and say which cost you believe. This last sentence is what they will talk about.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

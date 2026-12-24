@@ -1,0 +1,135 @@
+{
+  "paperId": "da5007-2024-t2-quiz1-na",
+  "questions": {
+    "da5007-2024-t2-quiz1-na-q211": {
+      "steps": [
+        "Find the greedy arm first by averaging the rewards of each arm over t = 0 to 5. Then ask how a non-greedy arm can still get picked.",
+        "Averages: A1 = (2+2)/2 = 2, A2 = (1+2)/2 = 1.5, A3 = (4+2)/2 = 3. So A3 is the greedy arm.",
+        "A1 can be chosen only during random exploration, which has probability 0.3 shared equally by all 3 arms.",
+        "P(A1) = 0.3/3 = 0.1."
+      ]
+    },
+    "da5007-2024-t2-quiz1-na-q212": {
+      "steps": [
+        "Average the rewards of each arm to see which one is greedy at t = 6. The greedy arm can be picked in two ways: by exploitation or by random exploration.",
+        "Averages: A1 = 2, A2 = 1.5, A3 = 3, so A3 is the greedy arm.",
+        "P(A3) = (1 - 0.3) + 0.3/3 = 0.7 + 0.1 = 0.8. Answering 0.7 misses the chance that A3 is also picked while exploring."
+      ]
+    },
+    "da5007-2024-t2-quiz1-na-q213": {
+      "steps": [
+        "First find which arm has the lowest average after t = 5. That is the arm that receives the reward of 3.",
+        "Averages so far: A1 = 2, A2 = (1+2)/2 = 1.5, A3 = 3. The lowest is A2, so A2 is pulled.",
+        "New average of A2 = (1 + 2 + 3)/3 = 2. A1 stays at 2 and A3 stays at 3.",
+        "A3 still has the highest estimate, so arm A3 is the optimal arm. The tie between A1 and A2 at 2 is not for the top place."
+      ]
+    },
+    "da5007-2024-t2-quiz1-na-q214": {
+      "steps": [
+        "Use the state after t = 6, where the lowest arm A2 was pulled and gave 3. An arm becomes optimal only if its new average crosses the current best average.",
+        "Now A1 has total 4 from 2 pulls (average 2), A2 has total 6 from 3 pulls (average 2), and A3 has average 3.",
+        "For A2 we need (6 + r)/4 > 3, so r > 6. This matches the option that says arm A2 needs a reward strictly more than 6.",
+        "For A1 we need (4 + r)/3 > 3, so r > 5, and 4 is not enough. A3 is already the best, so it does not need a reward below 0."
+      ]
+    },
+    "da5007-2024-t2-quiz1-na-q215": {
+      "steps": [
+        "Write the return as G0 = R1 + gamma*R2 + gamma^2*R3 + ... and put in R_t = 2t.",
+        "G0 = 2*(1 + 2*0.2 + 3*0.2^2 + 4*0.2^3 + ...). The standard sum 1 + 2x + 3x^2 + ... equals 1/(1 - x)^2.",
+        "G0 = 2/(1 - 0.2)^2 = 2/0.64 = 3.125."
+      ]
+    },
+    "da5007-2024-t2-quiz1-na-q216": {
+      "steps": [
+        "There is only one action, so just solve v(s) = expected reward + gamma * expected v(s'). Start from the states nearest to T and work backwards.",
+        "With gamma = 1: v(s3) = 1. For s1, v(s1) = 0 + 0.5*v(s1) + 0.5*1, which gives v(s1) = 1.",
+        "v(s2) = 1 + 0.5*v(s3) + 0.5*0 = 1.5.",
+        "v(s0) = 2 + 0.5*1 + 0.5*1.5 = 3.25."
+      ]
+    },
+    "da5007-2024-t2-quiz1-na-q217": {
+      "steps": [
+        "From s2, the table shows two possible next states, s3 and T, each with probability 0.5 and reward 1. You need v(s3) first.",
+        "s3 goes to T with reward 1, so v(s3) = 1. The terminal state has value 0.",
+        "v(s2) = 1 + 0.8*(0.5*1 + 0.5*0) = 1 + 0.4 = 1.4."
+      ]
+    },
+    "da5007-2024-t2-quiz1-na-q218": {
+      "steps": [
+        "State s1 can loop back to itself, so v(s1) appears on both sides of its Bellman equation. Write that equation and solve it.",
+        "v(s3) = 1, because it goes to T with reward 1. Both transitions out of s1 give reward 0.",
+        "v(s1) = 0 + 0.8*(0.5*v(s1) + 0.5*1) = 0.4*v(s1) + 0.4.",
+        "So 0.6*v(s1) = 0.4 and v(s1) = 2/3 = 0.666..., which is within the accepted range."
+      ]
+    },
+    "da5007-2024-t2-quiz1-na-q219": {
+      "steps": [
+        "s0 gives reward 2 and then goes to s1 or s2 with probability 0.5 each. So first find v(s1) and v(s2) with gamma = 0.8.",
+        "v(s3) = 1. For s1: v(s1) = 0.4*v(s1) + 0.4, so v(s1) = 0.6667.",
+        "v(s2) = 1 + 0.8*0.5*1 = 1.4.",
+        "v(s0) = 2 + 0.8*(0.5*0.6667 + 0.5*1.4) = 2 + 0.8267 = 2.8267, which is within the accepted range."
+      ]
+    },
+    "da5007-2024-t2-quiz1-na-q220": {
+      "steps": [
+        "There are three sources of randomness here: the action, the next state and the reward. The correct equation must average over all three.",
+        "A stochastic policy needs sum over a of pi(a|s). Stochastic transitions and rewards need sums over s' and r, weighted by p(s',r|s,a).",
+        "So v_pi(s) = sum_a pi(a|s) * sum_s' sum_r p(s',r|s,a) * [r + gamma*v_pi(s')].",
+        "The equation without pi(a|s) ignores the random policy, and those without p(s',r|s,a) ignore the random transitions and rewards."
+      ]
+    },
+    "da5007-2024-t2-quiz1-na-q221": {
+      "steps": [
+        "Each move costs -1 and gamma = 1, so the optimal value is minus the length of the shortest path to the gray cell. Find the shortest route from cell 4.",
+        "The cell to the right of 4 is an obstacle. Going up gives the route 4 -> 1 -> 2 -> 3 -> terminal.",
+        "This is 4 moves, so the optimal value of state 4 is -4. No route can be shorter, because the terminal cell is 1 row up and 3 columns right."
+      ]
+    },
+    "da5007-2024-t2-quiz1-na-q222": {
+      "steps": [
+        "q*(7, down) means: take 'down' once from cell 7, then act optimally. So it equals -1 + v*(cell where you land).",
+        "Down from 7 leads to cell 11. The only useful exit from 11 is back up to 7, because its right side is an obstacle.",
+        "From 7 the shortest path has 5 moves, for example 7 -> 8 -> 9 -> 10 -> 6 -> terminal. So v*(7) = -5 and v*(11) = -6.",
+        "q*(7, down) = -1 + (-6) = -7."
+      ]
+    },
+    "da5007-2024-t2-quiz1-na-q223": {
+      "steps": [
+        "Each move costs -1 and gamma = 1, so v* of a cell is minus its shortest distance to the top right cell. Two states match when these distances are equal.",
+        "Distances in the top part: cell 3 is 1, cell 2 is 2, cell 1 is 3, cell 4 is 4, cell 5 is 2.",
+        "Distances lower down: cell 9 is 3, cell 13 is 3 (13 -> 10 -> 6 -> terminal), and cell 8 is 4 (8 -> 9 -> 10 -> 6 -> terminal).",
+        "So the matching pairs are 2 and 5 (value -2), 13 and 9 (value -3), and 4 and 8 (value -4). Cells 1, 2 and 3 have values -3, -2 and -1, so no two of them match."
+      ]
+    },
+    "da5007-2024-t2-quiz1-na-q224": {
+      "steps": [
+        "Value iteration: v_new(s) = max over actions of [r + 0.8 * expected old v(s')]. Both old values start at 0.",
+        "In the first round the future term is 0, so only immediate rewards matter. For energetic: relax gives 6 and hike gives 10.",
+        "v(energetic) = max(6, 10) = 10, reached by hiking."
+      ]
+    },
+    "da5007-2024-t2-quiz1-na-q225": {
+      "steps": [
+        "In round one, v_new(s) = max over actions of [r + 0.8 * expected old v(s')], and all old values are 0.",
+        "So just compare the immediate rewards in the tired state: relax gives 0 and hike gives 2.",
+        "v(tired) = max(0, 2) = 2, reached by hiking."
+      ]
+    },
+    "da5007-2024-t2-quiz1-na-q226": {
+      "steps": [
+        "Run round one first, then use those results as the old values in round two. Updates are synchronous, so both states use round-one values.",
+        "After round one: v(energetic) = max(6, 10) = 10 and v(tired) = max(0, 2) = 2.",
+        "Round two for energetic: hike = 10 + 0.8*(0.7*10 + 0.3*2) = 10 + 6.08 = 16.08. Relax = 6 + 0.8*(0.9*10 + 0.1*2) = 13.36.",
+        "The maximum is 16.08, so v(energetic) = 16.08 after two rounds."
+      ]
+    },
+    "da5007-2024-t2-quiz1-na-q227": {
+      "steps": [
+        "Use the round-one values as the old values: v(energetic) = 10 and v(tired) = 2. Then compare both actions in the tired state.",
+        "Relax: 0 + 0.8*(0.5*10 + 0.5*2) = 0.8*6 = 4.8.",
+        "Hike: 2 + 0.8*(0.1*10 + 0.9*2) = 2 + 0.8*2.8 = 4.24.",
+        "The maximum is 4.8, so v(tired) = 4.8 after two rounds, by relaxing. Note: the official key is 12.24, which differs from this result; it equals 10 + 0.8*2.8, so it seems to use the energetic hike reward 10 instead of the tired hike reward 2."
+      ]
+    }
+  }
+}

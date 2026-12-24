@@ -1,0 +1,138 @@
+<!-- Sources: Week 10 notes and transcripts. Digital twin 2002 Grieves; Kritzinger et al. 2018, doi 10.1016/j.ifacol.2018.08.474 (literature on real twins is scarce, more on models and shadows). BMW: nvidia.com case study ("projected 30% savings", "expected efficiency gains"); 2.5 million cars a year, 99 % customised, same source. Tesla: fortune.com 13 April 2018 and CBS (excessive automation was a mistake, conveyor network removed); target 5000 a week by the end of 2017, about 2000 in April 2018 (Quartz).
+Line of two machines with exponential times and b places: (b+2)/(b+3), checked here with 200000 simulated parts (0.667, 0.751, 0.834, 0.925). Pump of d-sync is invented. Opened 2026-12-24. -->
+
+<section id="words">
+<h2>Three words that sound the same</h2>
+<h3 id="three">Document, process, business</h3>
+<p>These words are used as if they meant the same. They stand for three steps, and each needs the one before.</p>
+<div class="scroll"><table><thead><tr><th></th><th>Digitization</th><th>Digitalization</th><th>Digital transformation</th></tr></thead><tbody>
+<tr><td>Changes</td><td>A document</td><td>A process</td><td>The business</td></tr>
+<tr><td>Means</td><td>From paper to data</td><td>Work runs differently, thanks to data</td><td>The company earns its money differently</td></tr>
+<tr><td>Decided by</td><td>The office</td><td>The head of a department</td><td>The management</td></tr>
+<tr><td>Example</td><td>Drawing becomes a CAD file</td><td>A fault writes its own repair order</td><td>Selling running hours instead of engines</td></tr></tbody></table></div>
+<p>A test: you digitize a form, and you digitalize a factory. If the data were digital before, it cannot be digitization. An automatic report from existing sales data is therefore digitalization.</p>
+<h3 id="auto">And automation?</h3>
+<p>A machine that always does the same is automated. It needs no data about what is in front of it. A car wash on a belt is the classic example. It becomes digital only when it recognises the car and adapts.</p>
+<div class="demo" id="d-words"><h4>Which word fits?</h4><p class="hint">Eight examples. The last two of them are easily mixed up.</p><div class="body"></div></div>
+<div class="demo" id="d-paint"><h4>When the plan changes</h4><p class="hint">Twelve cars wait for paint. What happens if the order on the belt changes after the list was printed?</p><div class="body"></div></div>
+{{M:words}}
+{{Q:report}}
+{{Q:wash}}
+</section>
+
+<section id="tools">
+<h2>The programs behind a product</h2>
+<h3 id="cax">From the shape to the chip</h3>
+<p>Take a bracket that must be drilled, milled and turned. Three programs work one after the other:</p>
+<ul>
+<li>CAD (design) says what it looks like. CAE tests on the screen whether it holds.</li>
+<li>CAPP (process planning) says in which order and on which machines it is made. The result is the route sheet.</li>
+<li>CAM (manufacturing) writes the commands for each machine, the G-code: how deep, how fast.</li>
+</ul>
+<p>All of them together, connected with the factory, were called computer-integrated manufacturing (CIM) in the 1970s. The idea of the connected factory is older than the number 4.0.</p>
+<h3 id="plm">How PDM, PLM and ERP manage product data</h3>
+<div class="scroll"><table><thead><tr><th>Name</th><th>Holds</th><th>Used by</th></tr></thead><tbody>
+<tr><td>PDM</td><td>Drawings, versions, parts lists</td><td>Engineers</td></tr>
+<tr><td>PIM</td><td>Texts, prices, pictures for the shops</td><td>Marketing</td></tr>
+<tr><td>PLM</td><td>Everything about the product, from the idea to the scrapyard. PDM is a part of it</td><td>The whole company</td></tr>
+<tr><td>ERP</td><td>Orders, stock, money, people</td><td>The whole company</td></tr></tbody></table></div>
+<p>If sensors in the sold product report back how it is really used, the loop is closed. Then the next version is built for real use and not for guesses.</p>
+<h3 id="mrp">What do we have to order?</h3>
+<p>The oldest of these programs, MRP from the 1970s, answers a simple question. It takes the parts list, multiplies and subtracts the stock:</p>
+<div class="key">$$\text{order}=\max(0,\ \text{products}\cdot\text{parts for each}-\text{stock})$$</div>
+<div class="demo" id="d-mrp"><h4>How many bicycles?</h4><p class="hint">Which part runs out first when more bicycles are ordered?</p><div class="body"></div></div>
+<p>With capacity, purchasing and accounting it became MRP II, and with all other departments ERP.</p>
+{{M:tools}}
+{{Q:route}}
+{{Q:net}}
+</section>
+
+<section id="simulate">
+<h2>Trying it out without breaking anything</h2>
+<h3 id="dmu">Two kinds of simulation</h3>
+<p>A digital mock-up shows the whole hall in three dimensions. Does the forklift get round the corner? A discrete event simulation looks at single stations: parts arrive, wait, are worked on. It answers questions about waiting and throughput.</p>
+<p>With virtual reality you stand inside the planned hall. With augmented reality you stand in the real one and see additional information.</p>
+<h3 id="buffer">Why a line is slower than its machines</h3>
+<p>Consider two identical machines in series, with independent exponential processing times averaging one minute, unlimited input, no breakdowns and $b$ waiting places between the machines. The first machine holds a finished part if it cannot transfer it downstream. The second machine waits when no part is available. Under these assumptions, the long-run throughput as a fraction of one machine’s nominal capacity is</p>
+<div class="key">$$\frac{b+2}{b+3}$$</div>
+<div class="demo" id="d-buffer"><h4>Room to breathe</h4><p class="hint">How much does the first place bring, and how much the tenth? Then check the formula with a simulation.</p><div class="body"></div></div>
+<p>The first places bring most. After that, the parts only lie around and cost money. Real lines have many machines and other times. Then there is no short formula, and you simulate. If both machines always took exactly one minute, no place in between would be needed.</p>
+{{M:simulate}}
+{{Q:bufferq}}
+</section>
+
+<section id="sync">
+<h2>The digital twin</h2>
+<h3 id="tiers">Model, shadow, twin</h3>
+<p>What makes the difference is not how good the picture looks, but how the data flow.</p>
+<div class="scroll"><table><thead><tr><th></th><th>Machine to computer</th><th>Computer to machine</th></tr></thead><tbody>
+<tr><td>Digital model</td><td>By hand</td><td>By hand</td></tr>
+<tr><td>Digital shadow</td><td>By itself</td><td>By hand</td></tr>
+<tr><td>Digital twin</td><td>By itself</td><td>By itself</td></tr></tbody></table></div>
+<div class="demo" id="d-sync"><h4>A pump with a clogging filter</h4><p class="hint">Blue is the real wear, orange dashed is what the computer believes. Which kind keeps the pump below the limit?</p><div class="body"></div></div>
+<h3 id="parts">What a twin needs</h3>
+<ol>
+<li>Live data from sensors.</li>
+<li>Knowledge about the surroundings: which liquid, which temperature. The same pump wears differently with crude oil and with water.</li>
+<li>Laws of physics, so that it can say something about cases nobody has seen.</li>
+<li>A procedure that keeps correcting the model.</li>
+<li>The history of the machine: drawings, repairs, orders.</li>
+</ol>
+<p>Only then can it answer "what would happen if". Live numbers on a screen alone are a dashboard. And because all measurements are noisy, a good twin gives probabilities, not certainties.</p>
+{{M:sync}}
+{{Q:tierq}}
+</section>
+
+<section id="cases">
+<h2>Thirty per cent and too many robots</h2>
+<h3 id="bmw">BMW's virtual factories</h3>
+<p>BMW builds about 2.5 million cars a year, and nearly every one is different. Planners now try out new halls in a shared virtual factory before anything is built. This is reported everywhere with the number 30 %.</p>
+<p>Read the source closely. It is the company that sells the software, and it says "projected" savings. It is an expectation for planning, not a result measured in production. The project can be excellent all the same.</p>
+<div class="ex"><h4>What to take from it</h4><p>With each success story ask: measured or expected, by whom, compared to what, and of which cost? A review of the research on digital twins in 2018 came to a similar result. Most of what was called a twin was a model or a shadow.</p></div>
+<h3 id="tesla">Tesla, spring 2018</h3>
+<p>Tesla wanted to build the Model 3 with as few people as possible. The goal was 5000 cars a week by the end of 2017. In April 2018 it was about 2000. A complicated network of conveyor belts did not work and was thrown out. Elon Musk wrote that the excessive automation had been a mistake, his own, and that people were underrated.</p>
+<div class="ex"><h4>What to take from it</h4><p>Automate what is understood and stable. While a product and its process still change every week, people are the more flexible machine. First get the process right, then make it digital, then automatic.</p></div>
+{{M:cases}}
+{{Q:thirty}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Digitization, digitalization, digital transformation: give one example for each.</summary>
+<p>"In a hospital: scanning old files is digitization. A lab result that goes straight to the doctor's phone is digitalization, because the process changes. If the hospital then looks after patients at home with sensors and is paid for that, it is transformation. Each step needs the one before."</p></details>
+<details class="more"><summary>What is a digital twin, and what is not?</summary>
+<p>"A virtual copy that is connected with the real machine in both directions, without anybody typing. If data flow only from the machine to the computer, it is a shadow. If a person enters them, it is a model. A 3D picture alone is none of these. I would add that a shadow is often enough, and much safer to begin with."</p></details>
+<details class="more"><summary>When would you simulate instead of calculate?</summary>
+<p>"When times vary and stations influence each other. For one machine I can use a formula. For ten machines with buffers, breakdowns and several products I simulate. I check the simulation first against a simple case where I know the answer, and then against last month's real numbers."</p></details>
+<details class="more"><summary>What is the difference between PDM, PLM and ERP?</summary>
+<p>"PDM keeps the engineering data and their versions. PLM contains that and covers the whole life of the product. ERP runs the business: orders, stock, money. The parts list goes from PLM to ERP, and if the two disagree, the wrong part is bought."</p></details>
+<details class="more"><summary>A manager wants to automate a process that nobody can describe. What do you say?</summary>
+<p>"Then the machine will not be able to do it either. I would first watch and write down the process with the people who do it, remove what is superfluous, and measure it. Tesla had to take out conveyors again for a similar reason. Automation comes last."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Simulate the line with two machines in Python, 20 lines are enough: draw random times, compute when each part leaves. Check that you get 0.75 with one place in between. Then change one thing that the formula cannot do: machine two breaks down now and then for ten minutes. How many places do you need now to reach 90 %? This is exactly the question a factory planner is paid for.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

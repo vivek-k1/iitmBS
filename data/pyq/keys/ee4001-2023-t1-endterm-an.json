@@ -1,0 +1,37 @@
+{
+  "paperId": "ee4001-2023-t1-endterm-an",
+  "questions": {
+    "ee4001-2023-t1-endterm-an-q237": {
+      "steps": [
+        "Four ideas are needed: log of a product becomes a sum, probabilities over all outcomes add to 1, the standard derivative of tanh, and what repeated multiplication does to RNN gradients.",
+        "Q1: the data points are independent, so the likelihood is a product over j of the mixture sum over i. Taking the log turns the product into a sum, so both given forms are equal: the answer is both A and B.",
+        "Q2: in each state j, the M symbol probabilities must add to 1, and the N initial probabilities must also add to 1. So sum over k=1..M of b_j(k) = 1 for all j, and sum of pi_j = 1 (the usual meaning of b_j(k): symbol k in state j).",
+        "Q3: d/dz tanh(z) = 1 - tanh^2(z) = 1 - f^2(z). Q4: basic RNN cells multiply the same weight matrix again and again during backpropagation, so gradients can vanish or explode: both problems. On the exam portal this item only records that you wrote your answers on the answer sheet, so that is the option marked correct."
+      ]
+    },
+    "ee4001-2023-t1-endterm-an-q238": {
+      "steps": [
+        "Think of these ideas: how an LSTM controls its memory, whether self-attention needs the previous step's output, the definition of conditional probability, and max versus sum over paths in Viterbi.",
+        "Q5: LSTM uses gates (forget, input, output) to control what the cell state keeps, which helps it remember over long ranges. Q6: True: self-attention processes all time steps together as matrix products, unlike an RNN which must go step by step.",
+        "Q7: P(A|B) = P(A and B) / P(B), as we restrict to the cases where B happened. Dividing by P(A) would give P(B|A) instead.",
+        "Q8: Use the Viterbi recursion gamma_2(2) = max over i of gamma_i(1) * a_i2. The products are 0.2*0.4 = 0.08, 0.7*0.126 = 0.0882 and 0.1*0.6 = 0.06. The maximum is 0.0882; 0.2282 is the sum used in the forward algorithm. On the exam portal this item only records that you wrote your answers on the answer sheet, so that is the option marked correct."
+      ]
+    },
+    "ee4001-2023-t1-endterm-an-q239": {
+      "steps": [
+        "For the activations, check two things: is it non-linear, and does it have a useful gradient? For the attention question, think of a penalty when a source word gets too little total attention.",
+        "Q1: a CNN slides small shared filters over the input to build feature maps, then uses a non-linearity, pooling to reduce size, and dense layers to classify. Weight sharing keeps parameters few. Q2: max(0, x) is ReLU and valid; 0.2x + 1 is only affine, so stacked layers collapse; the last one is non-linear with slope 1 above 0.5, so it can train, but it is a poor choice due to the jump at 0.5 and zero slope below it.",
+        "Q3: a local minimum is lowest only in its neighbourhood, while the global minimum is lowest over the whole loss surface. To escape local minima use momentum or Adam, mini-batch SGD noise, random restarts, better initialisation, or learning rate schedules.",
+        "Q4: a language model gives P(w1..wn) by the chain rule; an N-gram model keeps only the last N-1 words, e.g. bigram P(w2|w1) = count(w1 w2)/count(w1), with smoothing for unseen pairs. Q5: add a coverage penalty to the loss: Loss = cross-entropy + lambda * sum over encoder states i of (1 - sum over decoder steps t of alpha_it)^2. It forces every source word to get a total attention close to 1. On the exam portal this item only records that you wrote your answers on the answer sheet, so that is the option marked correct."
+      ]
+    },
+    "ee4001-2023-t1-endterm-an-q240": {
+      "steps": [
+        "For Q8, start from Rainy and at each day keep, for every state, the maximum of (previous value * transition) times the emission probability. For Q6 and Q7, think about how output symbols are matched to input frames.",
+        "Q6: alignment tells which audio frames belong to which symbol. CTC needs no frame labels: it adds a blank, sums the probability of all frame paths, and collapses repeats and blanks. Q7: attention gives the decoder a new weighted sum of all encoder states at each step instead of one fixed vector; LSTM models attend from decoder to encoder states, while the Transformer also uses scaled dot-product self-attention with many heads and no recurrence.",
+        "Q8: day 1 (Soggy): Sunny 0.25*0.05 = 0.0125, Cloudy 0.075*0.25 = 0.01875, Rainy 0.675*0.50 = 0.3375. Day 2 (Dry), all best from Rainy: Sunny 0.3375*0.25*0.60 = 0.050625, Cloudy 0.3375*0.075*0.25 = 0.00633, Rainy 0.3375*0.675*0.05 = 0.01139. The best sequence is Rainy, then Sunny.",
+        "Q9: BERT is trained with masked language modelling (predict about 15% hidden tokens using both sides) and next sentence prediction. It gives a context-dependent vector for each word, while Word2Vec predicts words in a small window with a shallow network and gives one fixed vector per word. On the exam portal this item only records that you wrote your answers on the answer sheet, so that is the option marked correct."
+      ]
+    }
+  }
+}

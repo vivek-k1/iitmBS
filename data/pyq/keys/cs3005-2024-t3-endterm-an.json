@@ -1,0 +1,137 @@
+{
+  "paperId": "cs3005-2024-t3-endterm-an",
+  "questions": {
+    "cs3005-2024-t3-endterm-an-q108": {
+      "steps": [
+        "Split 0x12345678 into bytes: 12, 34, 56, 78. Decide which one is the most significant byte (MSB) and which is the least significant byte (LSB).",
+        "The MSB is 0x12 and the LSB is 0x78. Little-endian puts the LSB (little end) at the lowest address, and big-endian puts the MSB (big end) at the lowest address.",
+        "Big-endian memory is 12 34 56 78 from low to high address, and little-endian memory is 78 56 34 12.",
+        "So the correct statement is that in big-endian format the most significant byte is at the lowest address. Both little-endian statements describe the reverse of what really happens."
+      ]
+    },
+    "cs3005-2024-t3-endterm-an-q110": {
+      "steps": [
+        "The ternary operator cond ? X : Y gives X when cond is true and Y when it is false. First check a < b with a = 15, b = 25.",
+        "15 < 25 is true, so the part before the colon is used: b - a.",
+        "max = 25 - 15 = 10, so the program prints 10. The name max is misleading: the code finds the absolute difference, not the larger number."
+      ]
+    },
+    "cs3005-2024-t3-endterm-an-q111": {
+      "steps": [
+        "Look at how a is passed to func: as a plain int, not as a pointer. What does the function actually receive?",
+        "C passes arguments by value, so func gets its own copy of a. The statement a += 5 makes that copy 15, and the copy is lost when func returns.",
+        "The variable a in main is still 10, so the output is 10. It would be 15 only if func took int * and was called with &a."
+      ]
+    },
+    "cs3005-2024-t3-endterm-an-q112": {
+      "steps": [
+        "bar() doubles whatever int its pointer points to. For each call, check whether that pointer is the address of num or not.",
+        "bar(ptr) gets &num, so num becomes 5 * 2 = 10 and the first printf prints 10.",
+        "bar(ptr + 1) gets the address one int after num, so it touches some other memory and not num itself.",
+        "num is still 10, so the second printf also prints 10, giving 10 10. Writing to ptr + 1 is really undefined behaviour in C, but the expected output is based on num being unchanged."
+      ]
+    },
+    "cs3005-2024-t3-endterm-an-q113": {
+      "steps": [
+        "An array name used as a value gives the address of its first element, so chPtr starts at 'A' (index 0).",
+        "chPtr += 1 moves the pointer forward by one char, so it now points to index 1.",
+        "*chPtr reads chars[1], which is 'B', so the program prints B. The pointer moved; the character 'A' was not changed."
+      ]
+    },
+    "cs3005-2024-t3-endterm-an-q114": {
+      "steps": [
+        "Use the rule *(numbers + i) is the same as numbers[i].",
+        "Here i = 2, so *(numbers + 2) is numbers[2]. Indexing starts from 0: numbers[0] = 10, numbers[1] = 20, numbers[2] = 30.",
+        "The program prints 30. Choosing 20 comes from counting positions from 1 instead of 0."
+      ]
+    },
+    "cs3005-2024-t3-endterm-an-q115": {
+      "steps": [
+        "ptr holds the address of p1. Think about whether ptr->x is a copy or the actual member of p1.",
+        "ptr->x means (*ptr).x, which is p1.x itself. So ptr->x = 50 changes p1.x from 10 to 50.",
+        "p1.y is never touched and stays 20, so the output is x: 50, y: 20."
+      ]
+    },
+    "cs3005-2024-t3-endterm-an-q117": {
+      "steps": [
+        "Test each statement against what the preprocessor does: #define creates a macro, #undef removes it, and #if / #ifdef / #else choose which code is kept.",
+        "A macro made by #define can control #ifdef, and the #else part is used only when its #if or #ifdef condition is false. So these two statements are true.",
+        "#define by itself never includes a header; #include does that, and #ifdef or #if makes it conditional. Read strictly, the statement that #define can conditionally include header files is false.",
+        "Note: the official key marks only this header file statement as false, but the statement that #undef prevents further conditional checks is also false in C, since #ifdef on an undefined macro is legal and simply evaluates to false."
+      ]
+    },
+    "cs3005-2024-t3-endterm-an-q118": {
+      "steps": [
+        "Compare the two operators in z = ++x + y--: the pre-increment changes the value before use, and the post-decrement changes it after use.",
+        "++x makes x = 5 and gives 5. y-- gives the old value 3, and only then y becomes 2.",
+        "z = 5 + 3 = 8, so 8 is printed. Getting 7 means you wrongly used the reduced value y = 2."
+      ]
+    },
+    "cs3005-2024-t3-endterm-an-q119": {
+      "steps": [
+        "Look closely at the loop condition i*i < n. Think about which kind of number has its only divisor exactly at i*i = n.",
+        "The divisor sqrt(n) is never tested because the condition uses < instead of <=. This matters when n is the square of a prime.",
+        "For n = 25: i = 2, 3, 4 do not divide 25, and at i = 5 the check 25 < 25 is false, so the loop stops with res = 1 and prints Prime.",
+        "25 is not prime, so 25 gives the incorrect output. The others are right: 7 gives Prime, 12 is caught at i = 2 and 27 at i = 3. Using i*i <= n fixes the bug."
+      ]
+    },
+    "cs3005-2024-t3-endterm-an-q120": {
+      "steps": [
+        "See when the function adds 1 and when it just passes the call to n - 1 without adding anything.",
+        "For even n it returns recursiveFun(n - 1) and adds nothing. For odd n it adds 1, and the base case n = 1 (also odd) returns 1.",
+        "Try n = 5: 5 adds 1, 4 adds 0, 3 adds 1, 2 adds 0, 1 gives 1, total 3. The odd numbers 1, 3, 5 are also 3 in number.",
+        "So it counts the odd numbers from 1 to n. It is not their sum, because it adds 1 each time and not n (the sum would be 9)."
+      ]
+    },
+    "cs3005-2024-t3-endterm-an-q121": {
+      "steps": [
+        "To use arr[i][j] with int **arr, arr must point to an array of row pointers, and each row pointer must point to its own block of ints.",
+        "There are m rows, so the first malloc needs m * sizeof(int *) bytes.",
+        "Each row holds n columns, so a loop from i = 0 to m - 1 must do arr[i] = malloc(n * sizeof(int)).",
+        "The code that allocates m row pointers and then n ints per row is correct. The version with m and n swapped builds n rows of m columns, and a single malloc of m * n ints gives one flat block with no row pointers, so arr[i][j] will not work."
+      ]
+    },
+    "cs3005-2024-t3-endterm-an-q122": {
+      "steps": [
+        "Write m and n in binary and work bit by bit: 10 = 1010 and 6 = 0110.",
+        "m ^ n (XOR) = 1100 = 12, and m & n (AND) = 0010 = 2.",
+        "12 | 2 = 1100 | 0010 = 1110 = 14, so 14 is printed. In fact (m ^ n) | (m & n) is always equal to m | n."
+      ]
+    },
+    "cs3005-2024-t3-endterm-an-q123": {
+      "steps": [
+        "A macro is replaced as text before compilation. Notice that this macro has brackets around each x.",
+        "SQUARE(a + 1) becomes (a + 1) * (a + 1).",
+        "With a = 5 this is 6 * 6 = 36, so the output is 36. The answer 11 would come only if the macro was written as x * x without brackets."
+      ]
+    },
+    "cs3005-2024-t3-endterm-an-q127": {
+      "steps": [
+        "ptrX points to x and ptrY points to y, so *ptrX is another name for x and *ptrY is another name for y.",
+        "So *ptrX += *ptrY means x = x + y.",
+        "x = 7 + 12 = 19, and printf prints x, so the output is 19."
+      ]
+    },
+    "cs3005-2024-t3-endterm-an-q128": {
+      "steps": [
+        "In an enum, a name without a value gets the previous name's value plus 1. An explicit value restarts the counting from there.",
+        "RED = 3, BLUE = 4, GREEN = 5. Then YELLOW = 1 is explicit, so the counting restarts from 1.",
+        "ORANGE comes just after YELLOW, so ORANGE = 1 + 1 = 2 and the output is 2. It is not 6, because YELLOW broke the earlier sequence."
+      ]
+    },
+    "cs3005-2024-t3-endterm-an-q129": {
+      "steps": [
+        "In matrix[1][2] the first index is the row and the second is the column, and both start from 0.",
+        "Row 1 is the second row: {40, 50, 60}.",
+        "Column 2 is the third element of that row, so matrix[1][2] = 60."
+      ]
+    },
+    "cs3005-2024-t3-endterm-an-q130": {
+      "steps": [
+        "fgetc() reads one character each time, and count goes up by 1 for each character until EOF.",
+        "So count is the number of characters in the file. Count the letters: G, o, o, d, B, y, e.",
+        "That is 7 characters, so count = 7. A text file has no null character at the end, and EOF ends the loop without being counted."
+      ]
+    }
+  }
+}

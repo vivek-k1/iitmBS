@@ -1,0 +1,196 @@
+<!-- Sources: own chapter notes ch02.tex, slides Week 2 and 1-Transformers, graded assignment 2, first quizzes. Gradient table: Raschka, Build a Large Language Model, section 4.4.
+Measured 2026-12-24: distances of sinusoidal encodings for d=512, offsets 1 to 8: 3.71, 6.97, 9.41, 10.89, 11.52, 11.64, 11.67, 11.92; 100: 16.97. For d=64 the distance does not grow at every single step. Random tanh networks of width 32, weights with standard deviation 0.8/sqrt(32), 100 networks, mean length of the gradient at the input for a gradient of length 1 at the output: without shortcuts 0.13 (6 layers), 0.033 (12), 0.0019 (24), 0.00003 (42), with shortcuts 2.0, 3.4, 6.6, 14.9.
+Learned against sinusoidal positions: Vaswani et al. 2017, table 3: BLEU 25.7 against 25.8. Pre-norm and post-norm: Xiong et al., ICML 2020, arXiv 2002.04745.
+OPT-175B: Zhang et al. 2022, arXiv 2205.01068, section 2.5 (992 GPUs, about two months, at least 35 manual restarts, over 100 hosts cycled, loss divergence together with growing activation norms of the last layer, lower learning rate and earlier checkpoint, clipping from 1.0 to 0.3).
+Word order: Sinha et al., EMNLP 2021, arXiv 2104.06644, table 1 (normal, shuffled, without positions: QQP 91.25, 91.01, 87.78; PAWS 94.49, 89.69, 57.22; CoLA 52.45, 31.08, 2.37; RTE 73.62, 68.48, 54.78). -->
+
+<section id="position">
+<h2>Telling the model where words stand</h2>
+<h3 id="need">Something must be added</h3>
+<p>Attention gives "dog bites man" and "man bites dog" <a href="encoder.html#noorder">the same vectors</a>. A recurrent network knew the order without being told, because it read the words one by one. The Transformer needs help. To each word vector ($x_j$) we add a vector ($p_j$) that depends only on the position $j$:</p>
+<div class="key">$$h_j=x_j+p_j$$</div>
+<p>It is added, not attached. So the width stays the same.</p>
+<h3 id="candidates">Which vector?</h3>
+<div class="scroll"><table><thead><tr><th>Idea</th><th>Problem</th></tr></thead><tbody>
+<tr><td>The number of the position in every entry: $(j,j,\dots,j)$</td><td>The numbers become huge and drown the word</td></tr>
+<tr><td>A single 1 at place $j$, otherwise 0</td><td>The length is limited, and all positions are equally far apart. Near and far look the same</td></tr>
+<tr><td>A learned vector for each position</td><td>Works, for example in BERT and GPT-2. But it costs weights and says nothing about positions that never occurred in training</td></tr>
+<tr><td>Waves of different length</td><td>The original solution, see below</td></tr>
+</tbody></table></div>
+{{M:position}}
+{{Q:onehot}}
+</section>
+
+<section id="sines">
+<h2>Sine and cosine</h2>
+<h3 id="formula">The formula</h3>
+<p>The entries of $p_j$ come in pairs, numbered $i=0,1,2,\dots$ Each pair has its own speed ($\omega_i$):</p>
+<div class="key">$$p_{j,2i}=\sin(\omega_i\,j),\qquad p_{j,2i+1}=\cos(\omega_i\,j),\qquad \omega_i=\frac{1}{10000^{2i/d}}$$</div>
+<p>Even places hold a sine, odd places a cosine. Here $d$ is the width of the model, and the angle is measured in radians.</p>
+<h3 id="clock">Like the hands of a clock</h3>
+<p>The first pair turns fast, the last one hardly moves. The second hand tells near times apart, the hour hand far ones. Together, all hands show a pattern that belongs to one position.</p>
+<div class="demo" id="d-clocks"><h4>Clocks of different speed</h4><p class="hint">Width 8, so four pairs. Go one position further. Which clock moves clearly, and which hardly at all?</p><div class="body"></div></div>
+<div class="ex"><h4>Example: width 4, position 3</h4>
+<p>There are two speeds: $\omega_0=1$ and $\omega_1=1/10000^{2/4}=0.01$.</p>
+<p>$\sin3=0.141$, $\cos3=-0.990$, $\sin0.03=0.030$ and $\cos0.03=1.000$. So $p_3=(0.141,\ -0.990,\ 0.030,\ 1.000)$.</p>
+<p>The word vector is $(0.5,\ -0.4,\ 0.3,\ -0.2)$. The sum is $(0.641,\ -1.390,\ 0.330,\ 0.800)$.</p></div>
+<p>Position 0 always gets $(0,1,0,1,\dots)$.</p>
+{{M:sines}}
+{{Q:pe1}}
+</section>
+
+<section id="offset">
+<h2>Only the distance counts</h2>
+<h3 id="dist">Near and far</h3>
+<p>How far apart are the vectors of two positions $j$ and $k$? Since $\sin^2+\cos^2=1$, each pair gives $2-2\cos\omega_i(j-k)$. So</p>
+<div class="key">$$\|p_j-p_k\|^2=\sum_i\big(2-2\cos\omega_i(j-k)\big)$$</div>
+<p>Only the difference $j-k$ appears. Positions 2 and 5 are as far apart as positions 102 and 105. And neighbours are close together:</p>
+<div class="scroll"><table class="nums"><thead><tr><th>Difference</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>100</th></tr></thead><tbody>
+<tr><td>Distance, width 512</td><td>3.71</td><td>6.97</td><td>9.41</td><td>10.89</td><td>11.52</td><td>16.97</td></tr></tbody></table></div>
+<div class="demo" id="d-dist"><h4>How far apart?</h4><p class="hint">Compare the waves with the two simple ideas. Which one tells near from far and still does not explode?</p><div class="body"></div></div>
+<h3 id="rotate">A step is a turn</h3>
+<p>Think of one pair as a point on a circle at the angle $\omega j$. Going $k$ positions further turns it by $\omega k$, wherever it started:</p>
+<div class="key">$$\begin{bmatrix}\sin\omega(j+k)\\\cos\omega(j+k)\end{bmatrix}=\begin{bmatrix}\cos\omega k&\sin\omega k\\-\sin\omega k&\cos\omega k\end{bmatrix}\begin{bmatrix}\sin\omega j\\\cos\omega j\end{bmatrix}$$</div>
+<p>The matrix knows only $k$. The authors hoped that this would make it easy to learn relations such as "three words back". In their tests, learned positions were just as good for the lengths seen in training. The idea of turning comes back in RoPE, which today's models use.</p>
+{{M:offset}}
+</section>
+
+<section id="residual">
+<h2>Shortcuts</h2>
+<h3 id="fade">Corrections fade on the way down</h3>
+<p>In training, a correction, the gradient, travels from the top through all layers to the bottom. Each layer multiplies it by something. If that is usually less than 1, hardly anything arrives after many layers.</p>
+<h3 id="plus">Add the input</h3>
+<p>A residual connection lets the input pass by the layer ($F$) and adds it again:</p>
+<div class="key">$$y=x+F(x),\qquad \frac{\partial y}{\partial x}=I+\frac{\partial F}{\partial x}$$</div>
+<p>$I$ is the matrix that changes nothing. Even if the layer lets almost nothing through, the correction still arrives by way of the shortcut. The layer only has to learn what should change.</p>
+<div class="demo" id="d-depth"><h4>A gradient on its way down</h4><p class="hint">Random networks, not trained. A correction of size 1 starts at the top. How much of it reaches the bottom?</p><div class="body"></div></div>
+<p>This also explains why every part of the Transformer keeps the width: $x$ and $F(x)$ must have the same shape to be added. And it shows the next problem. With shortcuts, the numbers may grow from layer to layer. Something has to keep them in order.</p>
+{{M:residual}}
+{{Q:grad}}
+</section>
+
+<section id="norm">
+<h2>Normalising</h2>
+<h3 id="what">Mean 0, variance 1</h3>
+<p>Normalising means: subtract the mean ($\mu$), divide by the standard deviation ($\sigma$). Then two learned numbers, $\gamma$ and $\beta$, allow the network to choose another scale if it needs one.</p>
+<div class="key">$$\hat x=\frac{x-\mu}{\sqrt{\sigma^2+\epsilon}},\qquad y=\gamma\,\hat x+\beta$$</div>
+<p>The tiny $\epsilon$ prevents a division by 0. The question is over which numbers you take the mean.</p>
+<h3 id="bnln">Batch or layer</h3>
+<div class="scroll"><table><thead><tr><th></th><th>Batch normalisation</th><th>Layer normalisation</th></tr></thead><tbody>
+<tr><td>Mean over</td><td>All examples of the batch, for each feature</td><td>All features of one example</td></tr>
+<tr><td>Does it depend on the others in the batch?</td><td>Yes</td><td>No</td></tr>
+<tr><td>Batch of size 1 in training</td><td>Useless, every value becomes 0</td><td>No problem</td></tr>
+<tr><td>Training and use</td><td>Differ, stored averages are needed</td><td>The same</td></tr>
+<tr><td>Usual for</td><td>Pictures</td><td>Text</td></tr>
+</tbody></table></div>
+<p>Sentences have different lengths and are filled up with padding. An average over the batch would then mix real words and padding. Layer normalisation looks at each token alone.</p>
+<div class="demo" id="d-norm"><h4>Along which direction?</h4><p class="hint">Three features, three examples. Then change one number in the third example. Which results of the first example change?</p><div class="body"></div></div>
+<div class="ex"><h4>Example: the same table, twice</h4>
+<p>Rows are features, columns are examples. The first row is 1, 2, 6, the first column is 1, 0, −4.</p>
+<p>Batch: the row has the mean 3 and the variance $(4+1+9)/3=4.667$, so $\sigma=2.160$. The 1 becomes $(1-3)/2.160=-0.926$.</p>
+<p>Layer: the column has the mean $(1+0-4)/3=-1$ and also $\sigma=2.160$. The 1 becomes $(1+1)/2.160=0.926$.</p></div>
+<div class="warn"><p>Look at the table first: are the examples in the rows or in the columns? If you mix them up, you compute the other method. And some courses divide the variance by $n-1$ instead of $n$.</p></div>
+{{M:norm}}
+{{Q:ln1}}
+{{Q:axis}}
+</section>
+
+<section id="place">
+<h2>Before or after?</h2>
+<h3 id="postpre">Two orders</h3>
+<p>The original adds first and then normalises. Most later models, GPT-2 among the first, normalise the input of each part instead:</p>
+<div class="key">$$\text{post-norm: }\text{LN}(x+F(x)),\qquad \text{pre-norm: }x+F(\text{LN}(x))$$</div>
+<p>With pre-norm, there is a path from the bottom to the top that nothing interrupts. With post-norm, each layer puts a normalisation on the main road.</p>
+<h3 id="warmup">Why it matters</h3>
+<p>Researchers showed that with post-norm the gradients near the output are large at the beginning. Large steps would then ruin the training. That is why the original starts with tiny steps and makes them larger during the first 4000. This is called warm-up. With pre-norm, the gradients are well-behaved from the start, and training is less delicate. The price: a last normalisation is needed at the very top.</p>
+{{M:place}}
+{{Q:prepost}}
+</section>
+
+<section id="whole">
+<h2>The complete Transformer</h2>
+<h3 id="path">One example, from input to loss</h3>
+<ol>
+<li>The words of the original become vectors, and positions are added.</li>
+<li>Six encoder layers: attention, shortcut, normalisation, feed-forward network, shortcut, normalisation.</li>
+<li>The correct translation, moved one place to the right, becomes vectors with positions too.</li>
+<li>Six decoder layers: masked attention, cross-attention, feed-forward network, each with shortcut and normalisation.</li>
+<li>The output matrix and the softmax give probabilities for each place.</li>
+<li>The loss is large where the correct word had a small probability. The correction goes back through everything.</li>
+</ol>
+<figure class="fig slim"><svg viewBox="0 0 440 438" role="img" aria-label="Encoder on the left, decoder on the right, joined by cross-attention">
+<rect x="5" y="345" width="165" height="36" class="g0"/><text x="87.5" y="368" class="lab" text-anchor="middle">original + positions</text><rect x="5" y="265" width="165" height="36" class="g0"/><text x="87.5" y="288" class="lab" text-anchor="middle">self-attention</text><rect x="5" y="195" width="165" height="36" class="g0"/><text x="87.5" y="218" class="lab" text-anchor="middle">feed-forward</text><rect x="255" y="345" width="180" height="36" class="g0"/><text x="345" y="368" class="lab" text-anchor="middle">translation + positions</text><rect x="255" y="265" width="180" height="36" class="g0"/><text x="345" y="288" class="lab" text-anchor="middle">masked attention</text><rect x="255" y="195" width="180" height="36" class="g0"/><text x="345" y="218" class="lab" text-anchor="middle">cross-attention</text><rect x="255" y="125" width="180" height="36" class="g0"/><text x="345" y="148" class="lab" text-anchor="middle">feed-forward</text><rect x="255" y="40" width="180" height="36" class="g0"/><text x="345" y="63" class="lab" text-anchor="middle">matrix and softmax</text>
+<path d="M87 344V305" class="ln" marker-end="url(#ah)"/><path d="M87 264V235" class="ln" marker-end="url(#ah)"/><path d="M345 344V305" class="ln" marker-end="url(#ah)"/><path d="M345 264V235" class="ln" marker-end="url(#ah)"/><path d="M345 194V165" class="ln" marker-end="url(#ah)"/><path d="M345 124V80" class="ln" marker-end="url(#ah)"/><path d="M345 39V12" class="ln" marker-end="url(#ah)"/><text x="87" y="180" class="lab" text-anchor="middle">6 layers</text><text x="425" y="110" class="lab" text-anchor="end">6 layers</text>
+<path d="M171 213H250" class="ln-b" marker-end="url(#ahb)"/><text x="211" y="190" class="cb" text-anchor="middle">keys,</text><text x="211" y="206" class="cb" text-anchor="middle">values</text>
+<text x="220" y="410" class="lab" text-anchor="middle">Attention and feed-forward boxes also have</text><text x="220" y="428" class="lab" text-anchor="middle">a shortcut and a normalisation.</text>
+</svg></figure>
+<h3 id="learned">Learned, chosen, or neither</h3>
+<div class="scroll"><table><tbody>
+<tr><td>Learned</td><td>Embeddings, all $W$ matrices, feed-forward networks, $\gamma$ and $\beta$</td></tr>
+<tr><td>Chosen by people</td><td>Width, number of heads and layers, inner width, vocabulary size, warm-up</td></tr>
+<tr><td>Neither</td><td>The mask. It follows from the length and the task</td></tr>
+</tbody></table></div>
+{{M:whole}}
+{{Q:learned}}
+</section>
+
+<section id="cases">
+<h2>What happened in practice</h2>
+<h3 id="opt">Meta: two months on the edge</h3>
+<p>In late 2021 Meta trained the language model OPT-175B on 992 graphics cards for about two months. The team published its diary, which is rare. More than 100 computers had to be replaced or repaired, and people restarted the training by hand at least 35 times.</p>
+<p>Not all of it was hardware. Several times the loss suddenly shot up. Such moments came together with growing activations in the last layer. The team went back to an earlier saved state where these numbers were still falling, lowered the learning rate and continued. Early on, they also limited the size of the corrections more strictly, from 1.0 to 0.3.</p>
+<p>So normalisation and shortcuts make a deep stack trainable, but not safe. If you train a large model, watch the size of activations and gradients as well as the loss, and save often.</p>
+<h3 id="shuffled">How much does word order matter?</h3>
+<p>In 2021 researchers trained a model of the BERT kind on sentences with shuffled words. Afterwards it was fine-tuned on normal sentences. The results are the correct answers in per cent:</p>
+<div class="scroll"><table class="nums"><thead><tr><th>Task</th><th>Normal</th><th>Shuffled</th><th>No positions</th></tr></thead><tbody>
+<tr><td>Same question? (QQP)</td><td>91.3</td><td>91.0</td><td>87.8</td></tr>
+<tr><td>Does it follow? (RTE)</td><td>73.6</td><td>68.5</td><td>54.8</td></tr>
+<tr><td>Same meaning, tricky pairs (PAWS)</td><td>94.5</td><td>89.7</td><td>57.2</td></tr>
+</tbody></table></div>
+<p>For some tasks the words alone are almost enough. A model without any positions falls close to guessing exactly where sentences share their words and differ only in the order. The lesson is about tests too. If your test can be solved without word order, it cannot tell you whether the model understands it.</p>
+{{M:cases}}
+{{Q:testorder}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Why do Transformers need positional information?</summary>
+<p>"Because attention treats its input as a set. If I permute the tokens, the outputs are permuted in the same way, so the order is invisible. The original adds sine and cosine vectors to the embeddings. Many later models learned the position vectors, and today most rotate queries and keys instead, which is RoPE."</p></details>
+<details class="more"><summary>Why layer normalisation and not batch normalisation?</summary>
+<p>"Batch statistics are poor for small batches, mix real tokens with padding, and differ between training and use. Layer normalisation uses only the features of the token itself, so it works with any batch size and any length, also when I generate a single token."</p></details>
+<details class="more"><summary>What is the difference between pre-norm and post-norm?</summary>
+<p>"Post-norm normalises after the addition, so each layer sits on the main path. Pre-norm normalises the input of each sub-layer and leaves the residual path free. Pre-norm trains more stably and depends less on warm-up, which is why most large models use it or something similar. It needs one more normalisation before the output."</p></details>
+<details class="more"><summary>Explain residual connections with one formula.</summary>
+<p>"The output is $x+F(x)$, so its derivative is the identity plus the derivative of $F$. Even if $F$ passes on almost nothing, the gradient flows through the identity. A second view: each layer only learns a correction, and an unnecessary layer can simply learn to add nothing."</p></details>
+<details class="more"><summary>Your loss suddenly jumps after two weeks of training. What do you do?</summary>
+<p>"First I stop and look, before I overwrite good states. I check gradient norms, activation norms and the last batches of data, and whether a machine has failed. Then I go back to a state before the first warning signs, lower the learning rate or clip the gradients more strictly, and continue. I also write down what I changed. Meta described this procedure for OPT-175B."</p></details>
+<details class="more"><summary>Why are positions added and not attached to the embedding?</summary>
+<p>"Attaching them would make every vector and every matrix larger. Adding costs nothing, and in a space with hundreds of dimensions the model can learn to keep word and position apart. There is no proof that adding is best. It worked well, and RoPE avoids the question by not touching the embedding at all."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Build a network of 40 small tanh layers in PyTorch, once with and once without shortcuts. Send a random batch through, call <code>backward()</code> and print the size of the gradient for each layer. Then add <code>nn.LayerNorm</code>, first after the addition and then before the layer. You will have a table of four variants that you measured yourself, and you can explain each row.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

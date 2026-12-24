@@ -1,0 +1,128 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { loadPaper, MIX_SIZE, readBookmarks, readMistakes, sourcePaperId } from "@/lib/pyq/collect";
+import { examLabel, type CatalogPaper, type PyqPaper } from "@/lib/pyq/types";
+import { PYQ_SYNC_EVENT } from "@/lib/pyq/sync";
+
+const CARD = "relative flex h-full flex-col rounded-xl border border-line bg-surface px-3 py-2.5 hover:border-accent hover:bg-hover";
+
+function plain(html: string) {
+  if (typeof document === "undefined") return html;
+  const node = document.createElement("div");
+  node.innerHTML = html;
+  return (node.textContent || "").replace(/\s+/g, " ").trim();
+}
+
+/** Mixed practice, mistakes review and question search for one course. */
+export function PracticeTools({ code, exam, papers, keyedCount }: { code: string; exam: string; papers: CatalogPaper[]; keyedCount: number }) {
+  const [review, setReview] = useState(0);
+  useEffect(() => {
+    const prefix = `${code.toLowerCase()}-`;
+    const read = () => setReview(new Set([...readMistakes(), ...readBookmarks()].filter((id) => id.startsWith(prefix))).size);
+    read();
+    window.addEventListener(PYQ_SYNC_EVENT, read);
+    return () => window.removeEventListener(PYQ_SYNC_EVENT, read);
+  }, [code]);
+  const lower = code.toLowerCase();
+  const mixSize = Math.min(MIX_SIZE, keyedCount);
+  return (
+    <section aria-labelledby="pyq-more" className="mt-6">
+      <h2 id="pyq-more" className="font-sans text-base font-semibold text-heading">More ways to practise · {code}</h2>
+      <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+        {exam && mixSize > 0 && (
+          <li className={CARD}>
+            <Link href={`/practice/session/?paper=mix-${lower}-${exam}`} className="text-sm font-medium text-ink after:absolute after:inset-0 after:content-['']">Mixed {examLabel(exam)} practice</Link>
+            <span className="mt-0.5 text-xs text-muted">{mixSize} {mixSize === 1 ? "question" : "questions"} with answer keys from past {examLabel(exam)} papers. {keyedCount > MIX_SIZE && "Start again for a new set."}</span>
+          </li>
+        )}
+        <li className={CARD}>
+          {review > 0 ? (
+            <Link href={`/practice/session/?paper=review-${lower}`} className="text-sm font-medium text-ink after:absolute after:inset-0 after:content-['']">Review your mistakes</Link>
+          ) : <span className="text-sm font-medium text-muted">Review your mistakes</span>}
+          <span className="mt-0.5 text-xs text-muted">{review > 0
+            ? "Questions you got wrong in submitted papers, plus your bookmarks. A question leaves the list once you answer it correctly."
+            : "Nothing here yet. Wrong answers from submitted papers and your bookmarks collect here."}</span>
+        </li>
+      </ul>
+      <QuestionSearch code={code} papers={papers} />
+    </section>
+  );
+}
+
+type Hit = { id: string; paper: PyqPaper; n: string; text: string };
+
+function QuestionSearch({ code, papers }: { code: string; papers: CatalogPaper[] }) {
+  const [query, setQuery] = useState("");
+  const [requested, setRequested] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const [result, setResult] = useState<{ papers: PyqPaper[]; incomplete: boolean } | null>(null);
+  const term = query.trim().toLowerCase();
+
+  useEffect(() => {
+    if (!requested) return;
+    let active = true;
+    const ready = papers.filter((paper) => paper.parseStatus === "ok");
+    void Promise.all(ready.map((paper) => loadPaper(paper.id))).then((downloads) => {
+      if (!active) return;
+      const loaded = downloads.filter((paper): paper is PyqPaper => paper !== null);
+      loaded.sort((x, y) => y.term.localeCompare(x.term) || x.slot.localeCompare(y.slot));
+      setResult({ papers: loaded, incomplete: loaded.length < ready.length });
+    });
+    return () => { active = false; };
+  }, [papers, requested, retry]);
+
+  const words = term.split(/\s+/).filter(Boolean);
+  const hits: Hit[] = term.length >= 3 && result ? result.papers.flatMap((paper) => paper.questions
+    .filter((q) => !q.skipFromScore)
+    .map((q) => {
+      const passage = q.parentId ? paper.passages.find((p) => p.id === q.parentId) : null;
+      const text = plain(`${passage?.html || passage?.stemHtml || ""} ${q.stemHtml} ${q.options.map((o) => o.html).join(" ")}`);
+      return { id: q.questionId, paper, n: q.paperQNumber, text };
+    })
+    .filter((hit) => words.every((w) => hit.text.toLowerCase().includes(w))))
+    .slice(0, 30) : [];
+
+  function snippet(text: string) {
+    const at = Math.max(0, text.toLowerCase().indexOf(words[0] || "") - 60);
+    return `${at > 0 ? "…" : ""}${text.slice(at, at + 220)}${text.length > at + 220 ? "…" : ""}`;
+  }
+
+  return (
+    <div className="mt-4">
+      <label htmlFor="pyq-search" className="text-sm font-medium">Search past questions</label>
+      <input id="pyq-search" type="search" value={query} onChange={(event) => {
+        const value = event.target.value;
+        setQuery(value);
+        if (value.trim().length >= 3) setRequested(true);
+      }} placeholder={`Words from a ${code} question, e.g. a topic or keyword`}
+        className="mt-1 block h-11 w-full rounded-lg border border-line bg-surface px-3 text-base sm:text-sm" />
+      {term.length > 0 && term.length < 3 && <p className="mt-2 text-xs text-muted">Type at least 3 letters.</p>}
+      {term.length >= 3 && !result && <p role="status" className="mt-2 text-sm text-muted">Loading questions…</p>}
+      {term.length >= 3 && result?.incomplete && (
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <p role="status" className="text-sm text-muted">{result.papers.length ? "Some papers couldn’t load. Search results may be incomplete." : "Couldn’t load the questions."}</p>
+          <button type="button" className="min-h-11 rounded-full border border-line px-3 text-sm text-accent hover:bg-hover" onClick={() => {
+            setResult(null);
+            setRetry((current) => current + 1);
+          }}>Retry downloads</button>
+        </div>
+      )}
+      {term.length >= 3 && result && (
+        hits.length ? (
+          <ul aria-label="Matching questions" className="mt-2 divide-y divide-line rounded-xl border border-line bg-surface">
+            {hits.map((hit) => (
+              <li key={hit.id} className="relative px-3 py-2.5 hover:bg-hover">
+                <Link href={`/practice/session/?${new URLSearchParams({ paper: sourcePaperId(hit.id), q: hit.id })}`} className="text-sm font-medium text-ink after:absolute after:inset-0 after:content-['']">
+                  {examLabel(hit.paper.examType)} · {hit.paper.term}{hit.paper.slot && hit.paper.slot !== "NA" ? ` ${hit.paper.slot}` : ""} · Question {hit.n}
+                </Link>
+                <p className="mt-0.5 text-xs leading-relaxed text-muted [overflow-wrap:anywhere]">{snippet(hit.text)}</p>
+              </li>
+            ))}
+          </ul>
+        ) : !result.incomplete && <p className="mt-2 text-sm text-muted">No {code} questions match “{query.trim()}”.</p>
+      )}
+    </div>
+  );
+}

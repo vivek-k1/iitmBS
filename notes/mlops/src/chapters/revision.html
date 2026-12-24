@@ -1,0 +1,237 @@
+<!-- Sources: all chapters, slide "Course recap" of week 12, LaTeX notes pyq.tex and w12.tex. No new facts except the design example, which only combines the chapters. d-chance: difference of two shares against its typical scatter, sqrt(p(1-p)(1/n+1/n)). -->
+
+<section id="thread">
+<h2>One model, from the first idea to the next version</h2>
+<h3 id="way">The way</h3>
+<div class="scroll"><table><thead><tr><th>Step</th><th>Question</th><th>Answer</th><th>Tools</th></tr></thead><tbody>
+<tr><td><a href="data.html">Get data</a></td><td>Where does it come from, and is it complete?</td><td>Count rows, check the schema, never change raw data</td><td>Kafka, Spark, SQL</td></tr>
+<tr><td><a href="dvc.html">Fix it</a></td><td>Which data belongs to which model?</td><td>Pointer in Git, files in storage</td><td>Git, DVC</td></tr>
+<tr><td><a href="features.html">Features</a></td><td>Is training computed like live operation?</td><td>One definition, no look into the future</td><td>Feast</td></tr>
+<tr><td><a href="tuning.html">Try</a></td><td>Which settings are really better?</td><td>Record every run, touch the test set once</td><td>MLflow, Optuna</td></tr>
+<tr><td><a href="ci.html">Test</a></td><td>May this change come in?</td><td>Tests of data, code and model for each pull request</td><td>GitHub Actions, CML</td></tr>
+<tr><td><a href="serving.html">Serve</a></td><td>Who waits for the answer?</td><td>Batch, real time or stream, packed in an image</td><td>FastAPI, Docker</td></tr>
+<tr><td><a href="k8s.html">Release</a></td><td>What if it is bad?</td><td>In stages, with a way back</td><td>Kubernetes</td></tr>
+<tr><td><a href="monitoring.html">Watch</a></td><td>Is it healthy, and is it right?</td><td>Service, inputs, decisions, truth</td><td>Prometheus, Grafana</td></tr>
+<tr><td><a href="drift.html">Renew</a></td><td>Has the world moved?</td><td>Broken, harmful, lasting? Then retrain</td><td>Evidently</td></tr>
+</tbody></table></div>
+<p>Around all of this lie <a href="security.html">security</a>, <a href="fairness.html">fairness and law</a> and <a href="explain.html">explanations</a>. They are not a step at the end but questions at every step.</p>
+<div class="demo" id="d-order"><h4>Put the way in order</h4><p class="hint">Ten steps of one release. Click them in the right order.</p><div class="body"></div></div>
+{{M:thread}}
+{{Q:gap}}
+</section>
+
+<section id="patterns">
+<h2>Six ideas that come back everywhere</h2>
+<h3 id="pointer">Large things get a label</h3>
+<p>Git keeps a small pointer, and the large file lies elsewhere. You have seen this with <a href="dvc.html#file">data</a>, with <a href="lifecycle.html#alias">models in the registry</a>, with <a href="serving.html#works">images</a> and with <a href="llm-build.html#lineage">fine-tuned language models</a>. Whoever knows the label can find everything again.</p>
+<h3 id="stages">Small first, then everybody</h3>
+<p>A new version first meets few. This is called <a href="k8s.html#ways">canary</a> for services, <a href="mlops.html#split">challenger</a> for models and <a href="beyond.html#updates">release in stages</a> for devices. Even <a href="tuning.html#halving">successive halving</a> follows it: many short tries, and only the good ones continue.</p>
+<h3 id="back">Always keep a way back</h3>
+<p>The label "champion" jumps back to the old version, <code>git revert</code> undoes a commit, the device keeps the old model. A way back counts only if you have <a href="dvc.html#gitlab">tried it once</a>. And it helps against a bad version, not against a <a href="drift.html#steps">changed world</a>.</p>
+<h3 id="compare">Compare with a reference</h3>
+<p>One number alone says little. Compare training with live operation and you find <a href="features.html#skew">skew</a>. Compare last month with today and you find <a href="drift.html#three">drift</a>. Compare the old model with the new one and you find a step backwards. Compare one group with another and you find <a href="fairness.html#table">unfairness</a>.</p>
+<h3 id="chance">How many cases are behind it?</h3>
+<p>A share $p$ from $n$ cases scatters by about $\sqrt{p(1-p)/n}$. This decides whether a <a href="ci.html#gate">quality gate</a> is a lottery, whether <a href="tuning.html#lucky">the best of many runs</a> was only lucky, and whether a <a href="fairness.html#few">gap between two groups</a> means anything.</p>
+<div class="demo" id="d-chance"><h4>Better, or only lucky?</h4><p class="hint">Two models were tested on the same number of cases, each on its own sample. Is the difference larger than chance?</p><div class="body"></div></div>
+<h3 id="largest">The largest part first</h3>
+<p>Measure, repair the largest part, and measure again. This holds for <a href="optimisation.html#guess">slow services</a>, for <a href="llm-prod.html#levers">the token bill</a> and for <a href="ci.html#fast">slow tests</a>. Whoever repairs a part that takes 5 per cent of the time wins at most 5 per cent.</p>
+{{M:patterns}}
+{{Q:scatter}}
+</section>
+
+<section id="which">
+<h2>What to take when</h2>
+<h3 id="build">Building and releasing</h3>
+<div class="scroll"><table><thead><tr><th>Situation</th><th>Take</th><th>Because</th></tr></thead><tbody>
+<tr><td>Nobody waits for the answer</td><td><a href="serving.html#three">Batch</a></td><td>Cheap and simple</td></tr>
+<tr><td>Somebody waits</td><td>Real time, API</td><td>Answer at once</td></tr>
+<tr><td>Events never stop</td><td>Stream</td><td>Each event counts immediately</td></tr>
+<tr><td>Training is cheap</td><td><a href="lifecycle.html#two">Deploy code</a></td><td>Each environment proves that training works</td></tr>
+<tr><td>Training is very expensive</td><td>Deploy model</td><td>Train once, test the file</td></tr>
+<tr><td>Customer number is known</td><td><a href="features.html#vdb">Feature store</a></td><td>Exact key</td></tr>
+<tr><td>Something similar is wanted</td><td>Vector database</td><td>Nearest meaning</td></tr>
+<tr><td>Few expensive runs</td><td><a href="tuning.html#informed">Bayesian search</a></td><td>Learns from earlier runs</td></tr>
+<tr><td>Many machines at once</td><td>Random search</td><td>No run waits for another</td></tr>
+<tr><td>New model, real traffic, no risk</td><td><a href="k8s.html#ways">Shadow</a></td><td>Nobody sees its answers</td></tr>
+<tr><td>New model, small risk</td><td>Canary</td><td>Few users notice a mistake</td></tr>
+</tbody></table></div>
+<h3 id="run">Operating and explaining</h3>
+<div class="scroll"><table><thead><tr><th>Situation</th><th>Take</th><th>Because</th></tr></thead><tbody>
+<tr><td>How often, since when?</td><td><a href="monitoring.html#which">Metrics</a></td><td>Small, complete</td></tr>
+<tr><td>What exactly happened?</td><td>Logs</td><td>One line for each event</td></tr>
+<tr><td>Where was the time lost?</td><td>Traces</td><td>The way of one request</td></tr>
+<tr><td>How large is the shift?</td><td><a href="drift.html#formula">PSI</a></td><td>Size, and which group</td></tr>
+<tr><td>Is there a shift at all?</td><td><a href="drift.html#ks">KS test</a></td><td>No groups needed</td></tr>
+<tr><td>Trees, exact reasons</td><td><a href="explain.html#sum">SHAP</a></td><td>Parts add up</td></tr>
+<tr><td>One text or picture, quick</td><td><a href="explain.html#idea">LIME</a></td><td>Works with any model</td></tr>
+<tr><td>LLM lacks knowledge</td><td><a href="llm-build.html#need">Look up, RAG</a></td><td>Facts stay fresh</td></tr>
+<tr><td>LLM behaves wrongly</td><td>Prompt, then fine-tuning</td><td>Manner, not facts</td></tr>
+<tr><td>Data may not leave its place</td><td><a href="beyond.html#idea">Federated learning</a></td><td>Only weights travel</td></tr>
+</tbody></table></div>
+{{M:which}}
+{{Q:mode}}
+</section>
+
+<section id="pairs">
+<h2>Easily confused</h2>
+<h3 id="table">Two words, one difference</h3>
+<div class="scroll"><table><thead><tr><th>Pair</th><th>The difference</th></tr></thead><tbody>
+<tr><td>Parameter, hyperparameter</td><td>Learned by training, chosen by you</td></tr>
+<tr><td>Skew, drift</td><td>Our own code disagrees with itself, the world has changed</td></tr>
+<tr><td>Input drift, concept drift</td><td>Other cases arrive, the same case means something else</td></tr>
+<tr><td>Monitoring, observability</td><td>That something is wrong, why it is wrong</td></tr>
+<tr><td>Authentication, authorisation</td><td>Who are you, what may you do</td></tr>
+<tr><td>Poisoning, evasion</td><td>During training, during use</td></tr>
+<tr><td>Inversion, membership inference</td><td>What does the training data look like, was this person in it</td></tr>
+<tr><td>Image, container</td><td>The finished package, a running copy</td></tr>
+<tr><td>Liveness, readiness</td><td>Restart it, send it no requests yet</td></tr>
+<tr><td>Fact, dimension</td><td>Something that happened, something that is described</td></tr>
+<tr><td><code>git fetch</code>, <code>git pull</code></td><td>Only get, get and merge</td></tr>
+<tr><td><code>git revert</code>, <code>git reset</code></td><td>New commit against the old one, move the branch back</td></tr>
+<tr><td>Quantisation, pruning, distillation</td><td>Fewer bits, fewer weights, a smaller student</td></tr>
+<tr><td>Checkpoint, gradient checkpointing</td><td>Saved state against failures, less memory within one step</td></tr>
+<tr><td>SFT, DPO</td><td>The ideal answer, the better of two</td></tr>
+<tr><td>Demographic parity, equal opportunity</td><td>Equal share of yes, equal chance for those who deserve it</td></tr>
+</tbody></table></div>
+<div class="demo" id="d-pairs"><h4>Which of the two?</h4><p class="hint">Twelve short descriptions. Decide quickly.</p><div class="body"></div></div>
+{{M:pairs}}
+</section>
+
+<section id="commands">
+<h2>Commands worth knowing</h2>
+<h3 id="list">What does it do?</h3>
+<div class="scroll"><table><thead><tr><th>Command</th><th>Effect</th></tr></thead><tbody>
+<tr><td><code>git checkout -b feature/x</code></td><td>New branch, and switch to it</td></tr>
+<tr><td><code>git push -u origin feature/x</code></td><td>Branch to the server, then a pull request is possible</td></tr>
+<tr><td><code>dvc add data.csv</code></td><td>File into the cache, pointer beside it</td></tr>
+<tr><td><code>git checkout v1</code>, then <code>dvc checkout</code></td><td>Old pointer, then the matching data</td></tr>
+<tr><td><code>dvc repro</code></td><td>Run only the steps whose inputs have changed</td></tr>
+<tr><td><code>feast materialize-incremental</code></td><td>New values into the online store</td></tr>
+<tr><td><code>docker build -t api:1 .</code></td><td>Dockerfile becomes an image</td></tr>
+<tr><td><code>docker run -p 80:8000 api:1</code></td><td>Start it, outside 80, inside 8000</td></tr>
+<tr><td><code>kubectl apply -f k8s/</code></td><td>Tell the cluster what you want</td></tr>
+<tr><td><code>kubectl rollout undo</code></td><td>Back to the previous version</td></tr>
+<tr><td><code>cml comment create report.md</code></td><td>Report into the pull request</td></tr>
+</tbody></table></div>
+{{M:commands}}
+{{Q:back1}}
+</section>
+
+<section id="design">
+<h2>Designing a whole system</h2>
+<h3 id="steps">Eight questions in this order</h3>
+<p>In interviews you are often asked to design a system from nothing. Do not begin with the model. Begin with the decision that it should improve.</p>
+<ol>
+<li>Which decision, and what does a mistake cost? Is a simple rule enough?</li>
+<li>How fast, how many, how often? This gives batch, real time or stream.</li>
+<li>Which data is there at the moment of the decision, and when do we learn the truth?</li>
+<li>Which features, and how do we avoid skew and leakage?</li>
+<li>Which simple model first, and which measure on which test set?</li>
+<li>How does it get into operation: tests, stages, way back?</li>
+<li>What do we watch, and who is called at night?</li>
+<li>What can be misused, who can be treated unfairly, and which law applies?</li>
+</ol>
+<h3 id="example">An example, thought through</h3>
+<div class="ex"><h4>False offers on a marketplace</h4>
+<p>"False offers should disappear within five minutes. There are 200000 new ones a day. A wrong deletion annoys a real seller, so uncertain cases go to people.</p>
+<p>On average that is $200000/86400\approx2.31$ offers a second, in the evening perhaps ten times as many. Five minutes are enough for a stream, and nobody waits in front of a page. So: events into Kafka, a consumer computes features and asks the model service, which runs with several copies.</p>
+<p>The truth comes from complaints and from checks, days later. I begin with rules and a simple model on text, price and age of the account. I measure how many false offers are found when at most 1 per cent of the real ones are blocked.</p>
+<p>A new model first runs as a shadow, then for 5 per cent. I watch the delay in the queue, the share of blocked offers, and a random sample checked by hand. Fraudsters adapt, so I expect concept drift and retrain often, but through the same tests. I also check whether new sellers or certain regions are blocked more often without reason."</p></div>
+{{M:design}}
+<h3 id="night">When something goes wrong</h3>
+<p>Who is affected, which version is running, what has changed, what is the safest action now, how do we prevent it in future? This order fits nearly every incident.</p>
+<div class="demo" id="d-first"><h4>What comes first?</h4><p class="hint">Eight messages from operation. Choose the best first step.</p><div class="body"></div></div>
+{{Q:order1}}
+</section>
+
+<section id="stories">
+<h2>Cases to remember</h2>
+<h3 id="sentences">One sentence each</h3>
+<p>A real case makes an answer credible. For each topic, one is enough.</p>
+<div class="scroll"><table><thead><tr><th>Topic</th><th>Case</th><th>Lesson</th></tr></thead><tbody>
+<tr><td>Release</td><td><a href="mlops.html#knight">Knight Capital</a></td><td>One of eight servers kept the old code. More than 460 million dollars were lost in 45 minutes</td></tr>
+<tr><td>Data</td><td><a href="data.html#phe">Covid cases in a spreadsheet</a></td><td>Count the rows after every transfer</td></tr>
+<tr><td>Copies</td><td><a href="dvc.html#gitlab">GitLab</a></td><td>A backup counts only after you have restored it</td></tr>
+<tr><td>Testing</td><td><a href="ci.html#crowdstrike">CrowdStrike</a></td><td>Test the real file, release in stages</td></tr>
+<tr><td>Serving</td><td><a href="serving.html#booking">Booking.com</a></td><td>A slow page can lose more than a better model gains</td></tr>
+<tr><td>Security</td><td><a href="security.html#deepseek">DeepSeek</a></td><td>The open door comes before the clever attack</td></tr>
+<tr><td>Drift</td><td><a href="drift.html#instacart">Instacart</a></td><td>After a break, a short window learns faster</td></tr>
+<tr><td>Fairness</td><td><a href="fairness.html#health">Health costs</a></td><td>Ask what the label really measures</td></tr>
+<tr><td>Explaining</td><td><a href="explain.html#asthma">Pneumonia and asthma</a></td><td>Right for the wrong reason</td></tr>
+<tr><td>LLM</td><td><a href="llm-prod.html#aircanada">Air Canada</a></td><td>A tribunal held the company responsible for what its bot said</td></tr>
+<tr><td>Cloud</td><td><a href="beyond.html#unisuper">UniSuper</a></td><td>Copies that one mistake can delete are one copy</td></tr>
+</tbody></table></div>
+<p>Say what happened, what the technical cause was, and what you would do differently. Three sentences are enough. Then connect it to your own project.</p>
+{{M:stories}}
+{{Q:lesson}}
+</section>
+
+<section id="course-review">
+<h2>Short questions by topic</h2>
+<h3 id="ponder">Answer first, then open</h3>
+<p>Three questions for each topic, with short answers.</p>
+<details class="more"><summary>What changes when you operate an ML system?</summary>
+<dl>
+<dt>Why do ordinary software releases leave gaps for ML?</dt><dd>A model depends on data and training settings as well as code. Track those inputs, evaluate the resulting artefact and monitor the decisions after release.</dd>
+<dt>Where does a learnt transform such as PCA belong?</dt><dd>Fit it on the training split, save it with the classifier and apply that same fitted transform at inference.</dd>
+<dt>What does a reproducible training run need?</dt><dd>Record the dataset version, code revision, environment, parameters, evaluation split and model artefact. Practise this in the <a href="mlops.html#workbench">first lab</a>.</dd>
+</dl></details>
+<details class="more"><summary>Data management and versioning</summary>
+<dl>
+<dt>Why protect raw inputs from updates by training jobs?</dt><dd>Immutable inputs let you trace and reproduce results. Put cleaned or enriched data into derived datasets with recorded lineage.</dd>
+<dt>How do facts and dimensions change?</dt><dd>Transactions usually arrive as new factual events. Dimensional attributes such as a customer’s address change over time, and a Type 2 history retains the earlier versions.</dd>
+<dt>Which workload belongs in OLTP, and which belongs in OLAP?</dt><dd>Use transactional storage for many small updates and lookups. Use analytical storage for queries that scan or aggregate many rows. See <a href="data.html">data management</a> and <a href="dvc.html">data versioning</a>.</dd>
+</dl></details>
+<details class="more"><summary>Feature stores and point-in-time joins</summary>
+<dl>
+<dt>What belongs in the offline store and the online store?</dt><dd>The offline store provides historical feature values for training and evaluation. The online store provides recent values by entity for low-latency inference.</dd>
+<dt>Why use a point-in-time join?</dt><dd>Choose only features available at the time of each historical decision. This prevents later data from leaking into the training examples.</dd>
+<dt>How does a feature store help several teams?</dt><dd>A shared catalogue records definitions, transformations and lineage. Teams can reuse compatible features and check their freshness. See <a href="features.html">feature stores</a>.</dd>
+</dl></details>
+<details class="more"><summary>Git, tests and CI/CD</summary>
+<dl>
+<dt>What separates staging a change from committing it?</dt><dd>Staging chooses the changes for the next snapshot. A commit records that snapshot locally, and a push sends it to the remote.</dd>
+<dt>Which checks belong in a model pull request?</dt><dd>Test the data schema, code and model behaviour, and evaluate against a versioned validation set. Make failures actionable and retain the results.</dd>
+<dt>What must a rollback restore?</dt><dd>Restore a compatible set of code, model, configuration and dependencies. See <a href="git.html">Git workflows</a> and <a href="ci.html">CI/CD</a>.</dd>
+</dl></details>
+<details class="more"><summary>Lifecycle and experimentation</summary>
+<dl>
+<dt>What can staging reveal before a production rollout?</dt><dd>Check integrations, validation, security and performance under realistic conditions. Use authorised or representative data if production records are restricted.</dd>
+<dt>How do you compare hyperparameter trials?</dt><dd>Use comparable evaluation splits and log the configuration, validation metric and artefact for each run. Keep the final test set for the selected model.</dd>
+<dt>Why use a model registry as well as experiment tracking?</dt><dd>Tracking explains how candidates were trained. The registry identifies model versions available for release and the version that a deployment should load. See <a href="lifecycle.html">model lifecycle</a> and <a href="tuning.html">tuning</a>.</dd>
+</dl></details>
+<details class="more"><summary>Containers, serving and Kubernetes</summary>
+<dl>
+<dt>When should a prediction service load the model?</dt><dd>Load it once when each serving process starts. Make readiness depend on the artefact and its prerequisites being available.</dd>
+<dt>What do a Deployment and a Service do?</dt><dd>A Deployment manages the replicas and rollout. A Service gives clients a stable endpoint for matching Pods.</dd>
+<dt>When does horizontal scaling help?</dt><dd>Adding replicas helps when work is distributed to them and shared resources have capacity. Measure requests per replica as well as the replica count. See <a href="serving.html">model serving</a> and <a href="k8s.html">Kubernetes</a>.</dd>
+</dl></details>
+<details class="more"><summary>Monitoring and performance</summary>
+<dl>
+<dt>How do metrics, logs and traces work together?</dt><dd>Metrics expose trends and alert conditions. Logs record events. Traces follow a single request across components and show where it spent time.</dd>
+<dt>Which measurements describe serving performance?</dt><dd>Track end-to-end latency percentiles, successful throughput, errors and resource utilisation at the same load. For streamed LLMs, measure time to first token and generation rate.</dd>
+<dt>How do you distinguish concurrency from parallelism?</dt><dd>Concurrency permits several tasks to be in progress. Parallelism runs computations at the same instant. Async I/O and additional worker processes solve different bottlenecks. See <a href="monitoring.html">monitoring</a> and <a href="optimisation.html">optimisation</a>.</dd>
+</dl></details>
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each line from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Choose an answer and press Check. If it is wrong, the page tells you which mistake you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

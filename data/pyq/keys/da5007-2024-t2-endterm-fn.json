@@ -1,0 +1,74 @@
+{
+  "paperId": "da5007-2024-t2-endterm-fn",
+  "questions": {
+    "da5007-2024-t2-endterm-fn-q164": {
+      "steps": [
+        "Read q_pi(s,a) carefully: it is an expected return, and both s and a are fixed at the start.",
+        "By definition q_pi(s,a) = E[G_t | S_t = s, A_t = a], where the policy pi is followed after the first action.",
+        "So the statement about starting in s, taking action a and then following pi has expected return 1.5. Without fixing a, it would describe v_pi(s).",
+        "An average of 1.5 does not mean any single episode returns 1.5. For example, returns of 1 and 2 with equal chance average 1.5 without ever being 1.5."
+      ]
+    },
+    "da5007-2024-t2-endterm-fn-q168": {
+      "steps": [
+        "Double Q-learning keeps two tables so that one selects the best next action and the other evaluates it. Decide which table does which job when Q_A is being updated.",
+        "In the standard algorithm, the table being updated selects the action: a* = argmax over a' of Q_A(s',a').",
+        "The other table evaluates it, so the target is r + gamma*Q_B(s', a*). This gives Q_A(s,a) + alpha*[r + gamma*Q_B(s', argmax Q_A(s',a')) - Q_A(s,a)].",
+        "Note: the official key differs, as it marks the rule with the roles swapped, Q_A(s', argmax Q_B(s',a')). That also separates selection from evaluation, but it is not the standard textbook update."
+      ]
+    },
+    "da5007-2024-t2-endterm-fn-q169": {
+      "steps": [
+        "The dueling network outputs V(s) and A(s,a) separately. Think about why simply adding them is a problem.",
+        "With plain V + A, you can add a constant to V and subtract it from every A without changing Q. So V and A cannot be recovered uniquely.",
+        "To fix this, the network subtracts the average advantage over all actions, (1/|A|) * sum over a' of A(s,a').",
+        "So Q(s,a) = V(s) + A(s,a) - mean of A(s,a'). Subtracting the max was also proposed, but the mean version is the one used in practice because it is more stable."
+      ]
+    },
+    "da5007-2024-t2-endterm-fn-q177": {
+      "steps": [
+        "q_pi(s,a) fixes the first action a and then follows pi. So take one step with p(s',r|s,a), then see what must come after s'.",
+        "After landing in s', the expected future return under pi is v_pi(s'). This gives q_pi(s,a) = sum over s',r of p(s',r|s,a)*[r + gamma*v_pi(s')].",
+        "Also v_pi(s') = sum over a' of pi(a'|s')*q_pi(s',a'). Substituting this gives the second valid equation.",
+        "Using q_pi(s',a) is wrong because it repeats the same action a in s'. And pi(a|s)*v_pi(s) is wrong because v_pi(s) is an average of q-values, not something to scale by a probability."
+      ]
+    },
+    "da5007-2024-t2-endterm-fn-q180": {
+      "steps": [
+        "Q-learning update: new Q = Q + alpha*[R + gamma*max Q(s',a') - Q]. Build the target first.",
+        "Target = 5 + 0.9*12 = 15.8, so the TD error is 15.8 - 10 = 5.8.",
+        "New Q = 10 + 0.1*5.8 = 10.58."
+      ]
+    },
+    "da5007-2024-t2-endterm-fn-q181": {
+      "steps": [
+        "Use the REINFORCE form for the observed action: gradient = R(a) * derivative of log pi(a). The derivative is with respect to p, the probability of a = 1.",
+        "For a = 1, log pi = log p, whose derivative is 1/p = 1/0.7 = 1.4286.",
+        "Gradient = 5 * 1.4286 = 7.14. R(a=0) = 1 is not used, because the action taken was a = 1."
+      ]
+    },
+    "da5007-2024-t2-endterm-fn-q182": {
+      "steps": [
+        "Find the expected value of the epsilon-greedy choice with the estimated Q-values, then with the true Q-values, and subtract.",
+        "Estimated: 0.9*15 + 0.1*(10+12+15)/3 = 13.5 + 1.233 = 14.733.",
+        "True: 0.9*12 + 0.1*(8+10+12)/3 = 10.8 + 1.0 = 11.8.",
+        "Difference = 14.733 - 11.8 = 2.933, about 2.9. The greedy action is overestimated by 3, but the random part pulls the average gap slightly below 3."
+      ]
+    },
+    "da5007-2024-t2-endterm-fn-q183": {
+      "steps": [
+        "Semi-gradient TD(0): w_new = w + alpha * delta * x(s), where delta = r + gamma*V(s') - V(s). Compute V(s) and V(s') with the current weights.",
+        "V(s) = 0.5*1 - 0.2*2 + 0.3*3 = 1.0 and V(s') = 0.5*2 + 0.3*1 = 1.3. So delta = 4 + 0.9*1.3 - 1.0 = 4.17.",
+        "alpha*delta = 0.417, so w_new = [0.5, -0.2, 0.3] + 0.417*[1, 2, 3] = [0.917, 0.634, 1.551].",
+        "L1 norm = 0.917 + 0.634 + 1.551 = 3.102, about 3.1."
+      ]
+    },
+    "da5007-2024-t2-endterm-fn-q184": {
+      "steps": [
+        "For one sampled action, the policy gradient is R * derivative of log pi(a) with respect to the mean mu.",
+        "For a Gaussian policy, the derivative is (a - mu)/sigma^2 = (4 - 2)/1 = 2.",
+        "Gradient = 2 * 2 = 4, using the reward R = 2 stated in the question. The formula R(a) would give 4 at a = 4, but the question explicitly tells us to take R = 2."
+      ]
+    }
+  }
+}

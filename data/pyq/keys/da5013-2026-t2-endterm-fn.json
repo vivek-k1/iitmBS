@@ -1,0 +1,130 @@
+{
+  "paperId": "da5013-2026-t2-endterm-fn",
+  "questions": {
+    "da5013-2026-t2-endterm-fn-q2": {
+      "steps": [
+        "Track the height and width through each conv and pool layer with out = floor((in + 2*padding - kernel)/stride) + 1. BatchNorm and ReLU do not change the shape.",
+        "Conv1 (kernel 3, padding 1) keeps 128. MaxPool1 halves it to 64. Conv2 (kernel 3, padding 0) gives 64 - 3 + 1 = 62. MaxPool2 gives 31.",
+        "Conv3 has stride 2, kernel 3, padding 1: floor((31 + 2 - 3)/2) + 1 = 16. So self.features outputs 64 channels of size 16x16.",
+        "Flattened size = 64 * 16 * 16 = 16384. The 64 * 14 * 14 = 12544 written in the code is the wrong value."
+      ]
+    },
+    "da5013-2026-t2-endterm-fn-q3": {
+      "steps": [
+        "The error appears when the flattened tensor enters nn.Linear. Compare the size nn.Linear expects with the size self.features really gives.",
+        "The spatial size goes 128 -> 128 (Conv1) -> 64 (MaxPool1) -> 62 (Conv2) -> 31 (MaxPool2) -> 16 (Conv3). The real flattened size is 64 * 16 * 16 = 16384.",
+        "The classifier was declared with 64 * 14 * 14 = 12544 inputs, so multiplying a (8, 16384) tensor by its weights fails with a shape mismatch.",
+        "So the cause is the classifier's declared input size (12544) not matching the actual feature size. Stride 2 with a 3x3 kernel is valid, BatchNorm2d here follows conv layers and not pooling, and batch size has no link with num_classes."
+      ]
+    },
+    "da5013-2026-t2-endterm-fn-q4": {
+      "steps": [
+        "A fully connected layer has one weight for every input-output pair and one bias for every output.",
+        "First get the real flattened size: the feature map is 16x16 with 64 channels, so the inputs are 64 * 16 * 16 = 16384.",
+        "Weights = 16384 * 10 = 163840, and biases = 10.",
+        "Total = 163840 + 10 = 163850. Do not use the 12544 inputs written in the buggy code."
+      ]
+    },
+    "da5013-2026-t2-endterm-fn-q5": {
+      "steps": [
+        "Work out the spatial size after each layer for a 128x128 input, and note the stride and out_channels of Conv3.",
+        "Conv1 keeps 128 and MaxPool1 gives 64. Conv2 has kernel 3 and no padding, so its output is 64 - 3 + 1 = 62.",
+        "MaxPool2 on 62x62 gives 62/2 = 31 exactly, as 62 is even. Conv3 with stride 2 then reduces 31 to 16, so it also downsamples.",
+        "The statements about the 62x62 output, the exact 31x31 pooling and Conv3's stride are true. The claim of 32 final channels is false: 32 is Conv2's output, and Conv3 outputs 64."
+      ]
+    },
+    "da5013-2026-t2-endterm-fn-q6": {
+      "steps": [
+        "Read kernel_size, stride and padding of up1 from the code and put them in the given transpose convolution formula.",
+        "For up1: H_in = 15, stride = 2, padding = 1, kernel_size = 4. So H_out = (15 - 1)*2 - 2*1 + 4.",
+        "This is 28 - 2 + 4 = 30. With these settings the layer exactly doubles the height, from 15 to 30."
+      ]
+    },
+    "da5013-2026-t2-endterm-fn-q7": {
+      "steps": [
+        "The input of up2 is the output of up1, so find the height after up1 first.",
+        "After up1: (15 - 1)*2 - 2 + 4 = 30.",
+        "up2 also has kernel 4, stride 2, padding 1, so H_out = (30 - 1)*2 - 2 + 4 = 58 + 2 = 60.",
+        "The height after up2 is 60, which is 15 doubled twice."
+      ]
+    },
+    "da5013-2026-t2-endterm-fn-q8": {
+      "steps": [
+        "To go from 15 to 120 the size must double three times. Check which layer does not double its input.",
+        "up1 gives 30 and up2 gives 60, using kernel 4, stride 2, padding 1. Both double correctly.",
+        "up3 has stride 1, so its output is (60 - 1)*1 - 2 + 4 = 61. With stride 2 it would be (60 - 1)*2 - 2 + 4 = 120.",
+        "So up3 is at fault because it uses stride=1 instead of stride=2. The channels 256 -> 128 -> 64 -> 1 match, and up1's kernel size 4 is fine."
+      ]
+    },
+    "da5013-2026-t2-endterm-fn-q9": {
+      "steps": [
+        "The correction is to change up3 from stride=1 to stride=2. Then see what each of the three layers does to the height.",
+        "With kernel 4, stride 2, padding 1: H_out = (H - 1)*2 - 2 + 4 = 2H. So every layer now doubles the height.",
+        "Starting from 30: 30 -> 60 -> 120 -> 240.",
+        "The final height is 30 * 8 = 240. Without the fix, up3 would give only 121."
+      ]
+    },
+    "da5013-2026-t2-endterm-fn-q10": {
+      "steps": [
+        "In a standard convolution, every output filter has a full kernel for each input channel. The image size does not affect the parameter count.",
+        "Weights = kernel_h * kernel_w * in_channels * out_channels = 3 * 3 * 32 * 64.",
+        "3 * 3 * 32 = 288 weights per filter, and 288 * 64 = 18432. Bias is ignored, so the answer is 18432; the 32x32 spatial size is not used."
+      ]
+    },
+    "da5013-2026-t2-endterm-fn-q11": {
+      "steps": [
+        "Count the two layers separately: a depthwise 3x3 conv with groups=in_ch, then a pointwise 1x1 conv.",
+        "Depthwise: each of the 32 input channels has only one 3x3 filter, so 3 * 3 * 32 = 288 parameters.",
+        "Pointwise: 1 * 1 * 32 * 64 = 2048 parameters.",
+        "Total = 288 + 2048 = 2336, with no bias because bias=False in both layers."
+      ]
+    },
+    "da5013-2026-t2-endterm-fn-q12": {
+      "steps": [
+        "Find the parameter count of both versions without bias, then divide the standard count by the depthwise-separable count.",
+        "Standard: 3 * 3 * 32 * 64 = 18432. Depthwise-separable: 3 * 3 * 32 + 32 * 64 = 288 + 2048 = 2336.",
+        "Ratio = 18432 / 2336 = 7.89, which lies in the accepted range around 7.9. The separable version uses about 7.9 times fewer parameters."
+      ]
+    },
+    "da5013-2026-t2-endterm-fn-q13": {
+      "steps": [
+        "Look at the role of groups=in_ch in the first layer and the 1x1 kernel in the second. Also be careful with any statement that says \"always\".",
+        "groups=in_ch makes each of the 32 input channels use its own separate 3x3 filter; without it the layer would be a normal convolution. The 1x1 pointwise layer then mixes the 32 channels into 64 outputs.",
+        "Compression ratio = k^2 * out_ch / (k^2 + out_ch). Here it is 9 * 64 / (9 + 64) = 7.89, so it depends on both kernel size and output channels.",
+        "So the statements on groups=in_ch, on 1x1 channel mixing and on the compression ratio are correct. Fewer parameters save cost but may reduce accuracy, so \"always improves model accuracy\" is false."
+      ]
+    },
+    "da5013-2026-t2-endterm-fn-q14": {
+      "steps": [
+        "Check the code in three parts: what is missing in the training loop, what object is saved versus loaded, and on which device the test image sits.",
+        "The loop calls loss.backward() and optimizer.step() but never optimizer.zero_grad(). PyTorch adds new gradients to old ones, so they accumulate across batches.",
+        "torch.save(model, ...) stores the whole model, but load_state_dict() needs a dictionary of weights, so it fails. Also, test_image = torch.randn(1, 3, 128, 128) stays on the CPU while the model is moved to device, which gives a mismatch on a GPU.",
+        "So the zero_grad, save/load and test_image statements are real bugs. nn.CrossEntropyLoss() is the right choice for 10-class classification with raw logits, so that statement is wrong."
+      ]
+    },
+    "da5013-2026-t2-endterm-fn-q15": {
+      "steps": [
+        "Recall which statistics BatchNorm uses to normalise in train mode and which it uses in eval mode. A newly created model is in train mode by default.",
+        "In train mode BatchNorm uses the mean and variance of the current batch. In eval mode it uses the running mean and variance stored during training.",
+        "Without model.eval(), the inference batch supplies its own statistics, so the same image can get a different output when the other images in the batch change.",
+        "Hence BatchNorm keeps using current-batch statistics and predictions may differ from proper evaluation. torch.no_grad() only turns off gradient tracking; it does not switch the model to eval mode."
+      ]
+    },
+    "da5013-2026-t2-endterm-fn-q16": {
+      "steps": [
+        "Decide where optimizer.zero_grad() belongs: once per epoch or once per batch?",
+        "It must be called once for each batch, before loss.backward(), so that gradients of the previous batch are cleared before each update.",
+        "Number of batches processed = 20 batches per epoch * 5 epochs = 100.",
+        "So zero_grad() is called 100 times, the same as the number of optimizer.step() calls. Calling it only 5 times (once per epoch) would still accumulate gradients within an epoch."
+      ]
+    },
+    "da5013-2026-t2-endterm-fn-q21": {
+      "steps": [
+        "The YOLOv1 output has shape S x S x (values per cell). First find how many values one grid cell predicts.",
+        "Each box has 5 values (x, y, w, h, confidence), so 3 boxes need 3 * 5 = 15. The class scores are shared by the cell, so add 25 only once: 15 + 25 = 40.",
+        "The grid has 14 * 14 = 196 cells, so the total is 196 * 40 = 7840.",
+        "The answer is 7840. Counting the 25 class scores separately for every box is the common mistake."
+      ]
+    }
+  }
+}

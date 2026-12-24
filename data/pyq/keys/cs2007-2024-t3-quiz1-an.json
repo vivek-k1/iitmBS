@@ -1,0 +1,105 @@
+{
+  "paperId": "cs2007-2024-t3-quiz1-an",
+  "questions": {
+    "cs2007-2024-t3-quiz1-an-q23": {
+      "steps": [
+        "The Bernoulli likelihood is maximized when p equals the fraction of type-A points.",
+        "That fraction is 0.4, so 40 of the 100 points are type A.",
+        "The other 60 points are type B."
+      ]
+    },
+    "cs2007-2024-t3-quiz1-an-q15": {
+      "steps": [
+        "A valid kernel must be symmetric, k(x,y) = k(y,x), and must be an inner product phi(x)^T phi(y) for some phi. Test both functions for this.",
+        "k1 = x1*y1 + x2*y2 + (x1+x2)*(y1+y2). This equals phi(x)^T phi(y) with phi(x) = [x1, x2, x1+x2], so k1 is valid.",
+        "k2 contains x1^2 + y2^2, which changes when x and y are swapped. For x = (1,0), y = (0,0): k2(x,y) = 1 + 3 = 4 but k2(y,x) = 0 + 3 = 3.",
+        "k2 is not symmetric, so it cannot be a kernel. Only k1 is valid."
+      ]
+    },
+    "cs2007-2024-t3-quiz1-an-q16": {
+      "steps": [
+        "Expand (x^T y)^2 + 1 for 2-D vectors, and then split each term into an x part times a y part.",
+        "(x1*y1 + x2*y2)^2 + 1 = x1^2*y1^2 + 2*x1*x2*y1*y2 + x2^2*y2^2 + 1.",
+        "The middle term is (sqrt(2)*x1*x2) * (sqrt(2)*y1*y2), and the last term is 1*1.",
+        "So phi(x) = [x1^2, sqrt(2)*x1*x2, x2^2, 1]. The other mappings have entries like x1 or x1 + x2, which would create terms not present in this kernel."
+      ]
+    },
+    "cs2007-2024-t3-quiz1-an-q17": {
+      "steps": [
+        "Kernel PCA is normal PCA done in the transformed feature space phi(x), not in the original d-dimensional space.",
+        "The feature space can have a much bigger dimension D than d. The number of components with nonzero variance is limited by min(n, D), because the kernel matrix is n x n.",
+        "For example, with d = 2 and the kernel (1 + x^T y)^2, phi(x) has 6 dimensions, so with enough points k can be 3, 4 or 5.",
+        "So yes, k can be greater than d. The limit k <= d applies only to standard PCA."
+      ]
+    },
+    "cs2007-2024-t3-quiz1-an-q18": {
+      "steps": [
+        "Reconstruction error is the average squared distance between each point and its projection on the line. First write the projection of x_i on the unit vector w.",
+        "The projection is (x_i^T w) w, so the error is (1/n) * sum of ||x_i - (x_i^T w) w||^2. This is one correct form.",
+        "Since ||v||^2 = v^T v, the form (1/n) * sum of [x_i - (x_i^T w) w]^T [x_i - (x_i^T w) w] is the same thing, so it is also correct.",
+        "Expanding with ||w|| = 1 gives x_i^T x_i - (x_i^T w)^2, with a minus sign, so the version that adds the two terms is wrong. The expression -(1/n) * sum (x_i^T w)^2 drops the x_i^T x_i term: it has the same minimiser, but it is not the error itself."
+      ]
+    },
+    "cs2007-2024-t3-quiz1-an-q19": {
+      "steps": [
+        "There are only two candidates, theta = -1 and theta = 1. MLE picks the one with the larger likelihood of the samples.",
+        "For theta = -1 the likelihood is the product of 5*x_i^4. For theta = 1 it is 1*1*...*1 = 1, as all samples are between 0 and 1.",
+        "So just compare the product with 1. If the product of 5*x_i^4 is less than 1, theta = 1 wins; if it is more than 1, theta = -1 wins.",
+        "The two true statements are: product < 1 gives MLE = 1, and product > 1 gives MLE = -1."
+      ]
+    },
+    "cs2007-2024-t3-quiz1-an-q20": {
+      "steps": [
+        "Each eigenvalue of the covariance matrix is the variance along one principal component. The total variance is the sum of all eigenvalues.",
+        "Total variance = 30 + 10 + 10 + 0 + 0 = 50. The top two components capture 30 + 10 = 40.",
+        "Percentage = 40/50 * 100 = 80."
+      ]
+    },
+    "cs2007-2024-t3-quiz1-an-q21": {
+      "steps": [
+        "First assign each point to the closer of (-1,0) and (2,0). Then remember that mu_{z_i} in the objective means the mean of the cluster that x_i now belongs to.",
+        "The three points (-1,0), (-1,1), (-1,-1) go to cluster 1. The four points (2,0), (3,1), (3,-1), (4,0) go to cluster 2.",
+        "The means for this assignment are (-1,0) for cluster 1 and ((2+3+3+4)/4, 0) = (3,0) for cluster 2.",
+        "Cluster 1 gives 0 + 1 + 1 = 2 and cluster 2 gives 1 + 1 + 1 + 1 = 4, so F = 6. Do not simply add the table entries: they use the old mean (2,0), and some of them are also misprinted."
+      ]
+    },
+    "cs2007-2024-t3-quiz1-an-q22": {
+      "steps": [
+        "In the M-step, the new mean of mixture k is a weighted average of the points, with the lambda values as weights: mu_k = sum(lambda_i * x_i) / sum(lambda_i).",
+        "Numerator = 0.3*1 + 0.1*1.2 + 2.5*2 + 0.6*1.5 + 0.8*0.5 = 0.3 + 0.12 + 5 + 0.9 + 0.4 = 6.72.",
+        "Denominator = 0.3 + 0.1 + 2.5 + 0.6 + 0.8 = 4.3.",
+        "mu_k = 6.72/4.3 = 1.56, which is inside the accepted range 1.50 to 1.60. Do not divide by the number of points, 5."
+      ]
+    },
+    "cs2007-2024-t3-quiz1-an-q24": {
+      "steps": [
+        "The length of the projection of x on a line is |x^T w| / ||w||. Note that w = [1, 1] is not a unit vector.",
+        "x^T w = 3*1 + 4*1 = 7 and ||w|| = sqrt(1 + 1) = sqrt(2).",
+        "Length = 7/sqrt(2) = 4.95. If you forget to divide by ||w|| you get 7, which is wrong."
+      ]
+    },
+    "cs2007-2024-t3-quiz1-an-q25": {
+      "steps": [
+        "The reconstruction error vector is x minus its projection on the line. The projection is (x^T w / w^T w) * w.",
+        "x^T w = 7 and w^T w = 2, so the projection is 3.5*[1, 1] = [3.5, 3.5].",
+        "The error vector is [3, 4] - [3.5, 3.5] = [-0.5, 0.5].",
+        "Its norm is sqrt(0.25 + 0.25) = sqrt(0.5) = 0.71, which is inside the accepted range around 0.7. The squared error would be 0.5, but the question asks for the norm."
+      ]
+    },
+    "cs2007-2024-t3-quiz1-an-q26": {
+      "steps": [
+        "In k-means++, the score of a point is its squared distance to the nearest mean already chosen. Only (2,1) is chosen so far.",
+        "Squared distances from (2,1): (0,1) gives 4, (1,0) gives 2, (1,2) gives 2, (2,3) gives 4, (2,4) gives 9, (3,2) gives 2.",
+        "The highest score is 9, for the point (2,4). So the second mean is (2,4)."
+      ]
+    },
+    "cs2007-2024-t3-quiz1-an-q27": {
+      "steps": [
+        "First find the second mean: the point farthest from (2,1) is (2,4), with squared distance 9. Now the score of each point is its squared distance to the nearer of (2,1) and (2,4).",
+        "(1,0): min(2, 17) = 2. (3,2): min(2, 5) = 2. (1,2): min(2, 5) = 2.",
+        "(2,3): min(4, 1) = 1, because it is just one unit below (2,4).",
+        "The probability is proportional to the score, so (2,3) has the lowest chance among the options. It scored 4 in the previous round, but the new mean (2,4) brought it down to 1."
+      ]
+    }
+  }
+}

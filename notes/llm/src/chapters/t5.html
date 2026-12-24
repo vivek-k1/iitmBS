@@ -1,0 +1,164 @@
+<!-- Sources: own chapter notes ch06.tex (second half), slides 5-BART-GPT2-T5, graded assignment 7, second quizzes. T5: Raffel et al. 2020, arXiv 1910.10683, tables 1, 2 and 8 (GLUE 83.28 baseline; shared 82.81; 6 layers 80.88; LM 74.70; prefix LM 81.82; no pre-training 66.22; C4 unfiltered 6.1 TB 81.46; RealNews-like 83.83; WebText-like 84.03; Wikipedia 81.85; Wikipedia + books 83.65).
+C4: Dodge et al. 2021, 2104.08758 (365 M documents, 156 B tokens). Knowledge: Roberts et al. 2020, 2002.08910 (TriviaQA test 29.1, 35.9, 43.4, 50.1; 60.5 after salient span masking; 62 % of 150 checked errors were real). Images: Imagen 2205.11487 (frozen T5-XXL encoder with 4.6 B weights, people preferred it to CLIP on all 11 categories, scaling the text encoder helped more than scaling the image part); 2503.19897 (T5-Base student: about 50 times smaller, FID 24.32 against 22.36, correct sentences in pictures 35.6 against 51.2). Opened 2026-12-24.
+Official key with swapped options for multi-task training: see CLAUDE.md, section 6. -->
+
+<section id="t2t">
+<h2>Everything is text</h2>
+<h3 id="same">One form for all tasks</h3>
+<p>BERT needs a new output layer for each task: two outputs for the mood of a text, one for a similarity score, two positions for an answer. T5, published by Google in 2019, does away with this. Every task gets a text as input and a text as output.</p>
+<div class="scroll"><table><thead><tr><th>Input</th><th>Output</th></tr></thead><tbody>
+<tr><td>translate English to German: That is good.</td><td>Das ist gut.</td></tr><tr><td>summarize: state authorities dispatched emergency crews …</td><td>six people hospitalized after a storm …</td></tr><tr><td>stsb sentence1: The rhino grazed. sentence2: A rhino is grazing.</td><td>3.8</td></tr></tbody></table></div>
+<p>Even the score 3.8 is written as text, character by character. So one model, one loss and one way of <a href="decoding.html">decoding</a> are enough for everything. The short words in front, such as "summarize:", tell it what to do.</p>
+<h3 id="whyfair">Why this is also good science</h3>
+<p>BERT beat GPT. But was it because of the masking, the larger training text, the longer training or the fine-tuning? Everything had been changed at once. If all tasks have the same form, you can change a single thing and leave the rest as it is. T5 is therefore two things: a model, and the largest comparison of its time.</p>
+{{M:t2t}}
+{{Q:label}}
+</section>
+
+<section id="span">
+<h2>Span corruption</h2>
+<h3 id="sentinel">Only the missing parts</h3>
+<p><a href="bart-gpt2.html#every">BART</a> writes the whole text again. That is expensive, because most of it is a copy. T5 writes only what is missing. Each hidden span is replaced by a mark of its own, called a sentinel, and the output lists the spans behind their marks.</p>
+<div class="ex"><h4>Example: two spans</h4>
+<p>Original: Our neighbour feeds three black cats behind the garage.</p>
+<p>Input: Our neighbour feeds <code>&lt;X&gt;</code> cats <code>&lt;Y&gt;</code> the garage.</p>
+<p>Output: <code>&lt;X&gt;</code> three black <code>&lt;Y&gt;</code> behind <code>&lt;Z&gt;</code></p></div>
+<h3 id="rules">The rules</h3>
+<ul>
+<li>Each sentinel occurs only once in the input. Its name does not matter.</li>
+<li>The spans keep their order.</li>
+<li>One further sentinel closes the output.</li>
+<li>Sentinels are entries of the vocabulary with their own rows in the table.</li>
+</ul>
+<div class="demo" id="d-span"><h4>Hide what you like</h4><p class="hint">Click on words to hide them. What happens if you hide two neighbours?</p><div class="body"></div></div>
+<p>In the end, 15 per cent of the tokens were hidden, in spans of three tokens on average.</p>
+{{M:span}}
+{{Q:target}}
+</section>
+
+<section id="budget">
+<h2>One plan, many experiments</h2>
+<h3 id="baseline">The starting point</h3>
+<p>The basic model has 12 encoder and 12 decoder layers, about 220 million weights in all. Its text comes from C4, the <a href="webdata.html">cleaned part of a web crawl</a> with 156 billion tokens.</p>
+<div class="ex"><h4>Example: how much does it read?</h4>
+<p>A step reads 128 texts of 512 tokens: $128\cdot512=65536$ tokens, which is $2^{16}$.</p>
+<p>With $2^{19}=524288$ steps this makes $2^{16+19}=2^{35}$, about 34 billion tokens. So it does not even see a quarter of C4 once, and no text twice.</p></div>
+<p>This is less than BERT saw. It was chosen on purpose, so that dozens of versions could be trained with the same effort.</p>
+<h3 id="adafactor">A small remark on memory</h3>
+<p>T5 was trained with Adafactor instead of Adam. It keeps much less additional information for each weight. More about this in <a href="choices.html#memory">design choices</a>.</p>
+{{M:budget}}
+{{Q:tokens}}
+</section>
+
+<section id="arch">
+<h2>Which architecture?</h2>
+<h3 id="prefix">A third mask</h3>
+<p>You know two <a href="decoder.html#mask">masks</a>. In an encoder, all may see all. In a decoder, nobody sees the future. There is one in between: the first $k$ tokens, the prefix, see each other completely, and everything after them only looks back. So a single stack can read a question like an encoder and write the answer like a decoder.</p>
+<p>How many cells are allowed? The causal mask has $T(T+1)/2$. In the block of the prefix, the upper half is added:</p>
+<div class="key">$$\frac{T(T+1)}2+\frac{k(k-1)}2$$</div>
+<div class="demo" id="d-prefix"><h4>Three masks in one</h4><p class="hint">For which length of the prefix do you get the mask of GPT, for which the mask of BERT?</p><div class="body"></div></div>
+<h3 id="fair">What is a fair comparison?</h3>
+<p>Compare a model with 12 encoder and 12 decoder layers with a single decoder of 12 layers. The first has twice as many weights. But does it compute twice as much? No. In the first, the input runs through 12 layers and the output through 12 layers. In the second, both together run through 12 layers.</p>
+<div class="scroll"><table><thead><tr><th>Model</th><th>Weights</th><th>Work for each text</th></tr></thead><tbody>
+<tr><td>12 + 12 layers</td><td>$2P$</td><td>$M$</td></tr><tr><td>12 + 12, shared weights</td><td>$P$</td><td>$M$</td></tr><tr><td>6 + 6 layers</td><td>$P$</td><td>$M/2$</td></tr><tr><td>One stack of 12</td><td>$P$</td><td>$M$</td></tr></tbody></table></div>
+<p>So you can make two models equal in weights or equal in work, but not in both at the same time. T5 tried both.</p>
+{{M:arch}}
+{{Q:cells}}
+{{Q:share}}
+</section>
+
+<section id="found">
+<h2>What came out</h2>
+<h3 id="guess">Change one thing at a time</h3>
+<div class="demo" id="d-found"><h4>Guess before you look</h4><p class="hint">Choose a question, decide on a winner, then show the results. The numbers are averages over a set of language tests.</p><div class="body"></div></div>
+<h3 id="objective">How to hide hardly matters</h3>
+<p>Repairing a text was better than continuing it. But which words are hidden and how, 10 or 25 per cent, spans of two or five tokens: all this made little difference. Only putting shuffled words in order was clearly worse. So the cheapest method was chosen, the one with the short output.</p>
+<h3 id="data">Clean beats large</h3>
+<p>Eight times as much text without cleaning made the model worse in every test. And small, fitting collections, such as Wikipedia with books, were sometimes better than all of C4, because the tests come from similar texts.</p>
+<h3 id="repeat">Do not repeat yourself</h3>
+<p>What if there is only little text and you read it many times? Up to 64 repetitions the loss was small. From 256 on, the model became clearly worse. The loss on the training text fell far, while the results in the tests got poorer. It had begun to memorise.</p>
+<div class="ex"><h4>Example: the same amount of reading</h4><p>$2^{29}$ tokens read 64 times are $2^{29}\cdot2^6=2^{35}$ tokens. $2^{27}$ tokens would have to be read $2^{35-27}=2^8=256$ times.</p></div>
+{{M:found}}
+{{Q:repeats}}
+</section>
+
+<section id="tune">
+<h2>Training only a part</h2>
+<h3 id="adapter">Adapters</h3>
+<p>Training all 220 million weights again for each task is expensive. An adapter is a small extra network behind the feed-forward part of each layer: from width 768 down to a small width $a$, a ReLU, and back up. Only these small networks and the norms are trained.</p>
+<div class="ex"><h4>Example: how small is small?</h4><p>With $a=64$, an adapter has $2\cdot768\cdot64=98304$ weights. The feed-forward part beside it has $2\cdot768\cdot3072=4718592$. That is $98304/4718592=0.021$, so about 2 per cent.</p></div>
+<h3 id="unfreeze">Gradual unfreezing</h3>
+<p>Here you begin with the uppermost layer and release one more from time to time, in the encoder and the decoder. With $2^{18}$ steps and 12 layers, a new one is released every $2^{18}/12=21845$ steps.</p>
+<p>Both save time and cost a little quality. Training everything stayed the best. Today a relative of the adapters, LoRA, is the usual way for large models. You find it in <a href="assistant.html">from base model to assistant</a>.</p>
+{{M:tune}}
+{{Q:small}}
+</section>
+
+<section id="mix">
+<h2>Many tasks at once</h2>
+<h3 id="rates">Who gets how much?</h3>
+<p>If everything is text, all tasks can be mixed into one training. But a translation set has millions of examples and another one a few thousand. If you draw in proportion to the size, the small ones disappear. So the size is capped at a limit $K$:</p>
+<div class="key">$$r_m=\frac{\min(e_m,K)}{\sum_n\min(e_n,K)}$$</div>
+<p>$e_m$ is the number of examples of task $m$. If this is still too uneven, you raise each rate to the power $1/T$ and divide by the sum again. As in <a href="decoding.html#knobs">decoding</a>, a high temperature makes everything more equal.</p>
+<div class="ex"><h4>Example: three tasks</h4><p>They have 1000000, 100000 and 10000 examples, and $K=500000$. Capped: 500000, 100000, 10000, together 610000.</p><p>The rates are $500000/610000=0.820$, $100000/610000=0.164$ and $10000/610000=0.016$.</p></div>
+<div class="demo" id="d-mix"><h4>Limit and temperature</h4><p class="hint">How do you give the smallest task a tenth of the training?</p><div class="body"></div></div>
+<h3 id="then">First together, then alone</h3>
+<p>Training on the mixture only was worse than the usual way: first pre-training, then fine-tuning. But a mixture followed by fine-tuning for the one task was equally good. It has a practical advantage, too. You can see during the long first phase how well the tasks are going.</p>
+{{M:mix}}
+{{Q:rate}}
+</section>
+
+<section id="cases">
+<h2>What became of T5</h2>
+<h3 id="closed">An exam without books</h3>
+<p>In 2020 the authors asked T5 general knowledge questions, without any text to look things up in. The answers had to come from the weights. On a set of quiz questions, the version with 220 million weights got 29 per cent right, the one with 11 billion 50 per cent. A further training in which names and dates were hidden on purpose brought it to 61 per cent.</p>
+<p>A look at the mistakes was instructive. Of 150 answers counted as wrong, only 62 per cent really were. The others were differently worded, or the question had no fixed answer, such as "Who is the minister?" without a year. That is the weak point of knowledge in weights: it has a date, and nobody sees it.</p>
+<h3 id="images">The half that reads for painters</h3>
+<p>Many image generators contain T5, but only its encoder. It turns the description into vectors, and another network paints from them. In 2022 Google's Imagen used the encoder of the largest T5 with 4.6 billion weights and did not train it any further. In comparisons, people preferred its pictures to those with a text model that had been trained on pairs of pictures and captions. And a larger text model helped more than a larger painter.</p>
+<p>Does it have to be so large? In 2025 researchers squeezed it into a model about 50 times smaller. Pictures looked almost equally good. Only writing inside the pictures suffered: complete sentences were correct in 36 instead of 51 per cent of cases. So the answer depends on what you want to paint.</p>
+{{M:cases}}
+{{Q:knows}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>What is the idea of T5 in two sentences?</summary>
+<p>"Every task is turned into text in and text out, so one encoder-decoder with one loss can do all of them. The paper then used this common form to change one design decision at a time and measure what really matters."</p></details>
+<details class="more"><summary>How does the pre-training of T5 differ from that of BERT and BART?</summary>
+<p>"All three repair damaged text. BERT predicts single masked tokens with an encoder. BART rewrites the whole text. T5 replaces spans with sentinels and writes only the missing spans, so its targets are short and training is cheaper."</p></details>
+<details class="more"><summary>What were the most important results of the comparison?</summary>
+<p>"Repairing beat pure continuation, the details of the damage hardly mattered, clean text beat eight times as much raw text, strong repetition led to memorising, and size helped the most. I like it as an example that many clever details are smaller than the noise, while data and size are not."</p></details>
+<details class="more"><summary>An encoder-decoder with 12 + 12 layers against a decoder with 24: which computes more?</summary>
+<p>"The weights are about the same, but the decoder does about twice the work, because every token of input and output passes through 24 layers instead of 12. For long inputs and short outputs, the encoder-decoder is attractive for this reason."</p></details>
+<details class="more"><summary>We have five tasks with very different amounts of data. How would you mix them?</summary>
+<p>"I would begin with rates in proportion to the size with a cap, and check each task separately on its own validation set. If a small one falls behind, I lower the cap or raise the temperature. Then I would fine-tune for the tasks that matter most. An average over all tasks would hide the losers."</p></details>
+<details class="more"><summary>Would you still use an encoder-decoder today?</summary>
+<p>"For open chat, no, there one decoder stack has become the standard. For speech recognition, translation, or as an encoder for search and image generation, yes. A fixed input that is read once and a separate output fit the two halves well."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Load the small T5 and give it the same sentence with three different words in front, such as "translate English to German:", "summarize:" and an invented one. Then write a function that turns any text into input and target with sentinels, and test it with the rules of this chapter. Finally fine-tune the small T5 on a few hundred of your own examples whose labels are words. Compare the labels "good" and "bad" with "1" and "0".</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

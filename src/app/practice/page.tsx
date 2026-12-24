@@ -1,0 +1,43 @@
+import { PracticeLibrary, type PracticeCourse, type PracticeLevel } from "@/components/pyq/practice-library";
+import { isPyq } from "@/lib/badges";
+import { loadCatalog, loadCourses } from "@/lib/content";
+import { decodeText } from "@/lib/utils";
+
+export const metadata = { title: "PYQ practice" };
+
+const LEVEL_OF: Record<string, [string, string]> = {
+  foundation: ["foundation", "Foundation"],
+  "diploma-p": ["diploma-p", "Diploma in Programming"],
+  "diploma-ds": ["diploma-ds", "Diploma in Data Science"],
+  bsc: ["degree", "Degree"],
+  bs: ["degree", "Degree"],
+  pgd: ["pg", "PG Diploma"],
+  mtech: ["mtech", "MTech"],
+};
+
+export default function PracticePage() {
+  const courses: Record<string, PracticeCourse> = {};
+  for (const course of loadCourses()) {
+    if (course.kind === "project") continue;
+    courses[course.code] = {
+      code: course.code,
+      stem: course.stem,
+      name: decodeText(course.title),
+      links: course.resources.filter(isPyq).map(({ label, url, desc, auth }) => ({ label, url, desc, auth })),
+    };
+  }
+  const levels: PracticeLevel[] = [];
+  for (const section of loadCatalog().sections) {
+    const [id, label] = LEVEL_OF[section.id] || [section.id, section.title];
+    let level = levels.find((item) => item.id === id);
+    if (!level) {
+      level = { id, label, codes: [] };
+      levels.push(level);
+    }
+    for (const group of section.groups) {
+      for (const code of group.codes) if (courses[code] && !level.codes.includes(code)) level.codes.push(code);
+    }
+  }
+  for (const level of levels) level.codes.sort();
+  return <PracticeLibrary courses={courses} levels={levels.filter((level) => level.codes.length)} />;
+}

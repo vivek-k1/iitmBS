@@ -1,0 +1,117 @@
+{
+  "paperId": "se2001-2024-t1-quiz2-an",
+  "questions": {
+    "se2001-2024-t1-quiz2-an-q247": {
+      "steps": [
+        "grep checks if the pattern appears anywhere in the line. Think about whether the pattern for exactly one 1 stops 11 from matching.",
+        "The pattern means a single 1. There are no anchors, so any line that contains at least one 1 matches, including 11.",
+        "From 1 to 50 these are 1, then 10 to 19 (10 numbers), then 21, 31 and 41. That is 1 + 10 + 3.",
+        "wc -l prints 14. The number 11 is counted once, because grep selects lines, not individual matches."
+      ]
+    },
+    "se2001-2024-t1-quiz2-an-q248": {
+      "steps": [
+        "Read the options and the pattern: -i ignores case, -c counts lines, and the pattern means line starts with u OR has a c anywhere.",
+        "Lines starting with u: ut labore et dolore..., and Ut enim ad minim veniam. That is 2 lines, and neither has a c.",
+        "Lines having a c: consectetur, sed eiusmod tempor incidunt, quis nostrum exercitationem, corporis suscipit, nisi ut aliquid ex ea commodi, in voluptate ... cillum, Excepteur, and sunt in culpa. That is 8 lines.",
+        "Total is 2 + 8 = 10. Note that ^ applies only to U, so c can be anywhere in the line."
+      ]
+    },
+    "se2001-2024-t1-quiz2-an-q249": {
+      "steps": [
+        "Focus on ${line##* }. Remember that # removes from the front, and ## removes the longest possible match.",
+        "The pattern is * then a space, so the longest match runs from the start of the line up to its last space.",
+        "For the line one two three, this removes one two and the space, leaving three. The loop does this for every line of file.txt.",
+        "So it prints the last word of each line. With a single #, only the first word would be removed."
+      ]
+    },
+    "se2001-2024-t1-quiz2-an-q250": {
+      "steps": [
+        "The pattern [^ ]+$ needs non-space characters right up to the end of the line. Look for a space just before the $ shown in each line.",
+        "cat -e adds a $ at the end of each line. In most lines there is a space before it, so the only non-space text at the end is the $ itself.",
+        "In the line mollit anim id est laborum.$ there is no space before the $. So the match is laborum.$ as a whole.",
+        "So only laborum.$ appears in the output. The other choices contain a space, which [^ ] can never match, and for those lines grep prints only $."
+      ]
+    },
+    "se2001-2024-t1-quiz2-an-q251": {
+      "steps": [
+        "For each command, write down the exact new name made for 1.txt, and check if the old file is gone.",
+        "for i in {1..100}; do mv $i.txt $i.md; done turns 1.txt into 1.md, and the old name is gone. This is a correct rename.",
+        "The same loop with cp makes 1.md but leaves 1.txt in place, so it is a copy. In the xargs and find commands, {} is the full name 1.txt, so {}.md becomes 1.txt.md.",
+        "By strict checking, only the for loop with mv does the required rename. Note: the official key marks all four commands as correct, which does not match what they actually do."
+      ]
+    },
+    "se2001-2024-t1-quiz2-an-q252": {
+      "steps": [
+        "The needed order 100, 99, ..., 2, 1 is numeric. Check which command compares names as numbers and not as strings.",
+        "In string order, 100.txt comes near 10.txt and 1.txt. So ls -r and sort -r start with 99.txt, not 100.txt.",
+        "sort -n uses the leading number of each name, and -r reverses it. So sort -rn gives 100.txt, 99.txt, 98.txt and so on.",
+        "xargs cat then prints the files in that order. So ls | sort -rn | xargs cat is correct."
+      ]
+    },
+    "se2001-2024-t1-quiz2-an-q253": {
+      "steps": [
+        "For each script, find the exact file name it opens. Check what $i holds: just the number, or the full name with .txt.",
+        "In the {1..100} loop, i is 1, so $i.txt is 1.txt and the comparison is correct. In the ls *.txt | while read i loop, i is already 1.txt and it is used as $i, so this is also correct.",
+        "In for i in *.txt, i is 1.txt, so $i.txt becomes 1.txt.txt. That file does not exist, so cat fails and nothing is printed. The xargs version uses !=, so it looks for files that do not match.",
+        "So the {1..100} loop and the ls | while read loop work. Note: the official key also accepts the for i in *.txt script, but it opens 1.txt.txt and prints nothing when run."
+      ]
+    },
+    "se2001-2024-t1-quiz2-an-q254": {
+      "steps": [
+        "There are 30 files to remove. For each command, list what it matches and check for missing files and for extra files such as 7.txt.",
+        "These remove exactly 70 to 99: {70..99}.txt, the three commands with 7?, 8? and 9?, all four grep commands, and the for loop over {70..99}. In each of them a second digit is needed after 7, 8 or 9.",
+        "The 7*, 8*, 9* version also deletes 7.txt, 8.txt and 9.txt, because * can match nothing. [780]*.txt deletes 7.txt and 8.txt and misses 90 to 99. 7{0..9}.txt removes only 70 to 79.",
+        "In the two ls | while read loops, i is 70.txt, which is not a valid number, so the test gives an error and nothing is removed. Note: the official key also accepts 7{0..9}.txt and these two while loops, but they do not do the full task when run."
+      ]
+    },
+    "se2001-2024-t1-quiz2-an-q255": {
+      "steps": [
+        "Find which column adds up to 211456, then check how each awk command updates its variable.",
+        "The Used column is $3: 2048 + 4096 + 0 + 512 + 102400 + 102400 = 211456. The header word Used counts as 0 in a sum.",
+        "p+=$3 adds to the old value. p=+$3 only assigns +$3, so at the end it holds just the last row, 102400.",
+        "So the plain p+=$3 command and the filtered sum += $3 command are correct. The filter drops only tmpfs, whose value is 0. The first field /dev/cdrom does not match ^(tmpfs|cdrom)$, so its 512 stays in."
+      ]
+    },
+    "se2001-2024-t1-quiz2-an-q256": {
+      "steps": [
+        "The file is separated by colons, UID is field 3, shell is field 7, and only the username (field 1) should be listed.",
+        "For awk, the separator must be a colon: -F \":\" and BEGIN{FS=\":\"} both do this. Plain awk splits on spaces, so $3 and $7 are wrong. Changing : to tab with tr first also lets plain awk split the fields.",
+        "For sed, [[:digit:]]{4,} means a UID of 4 or more digits, that is above 999, and cut -d: -f1 keeps the username. {3} would pick UIDs from 100 to 999, and without cut the whole line is printed.",
+        "So the correct ones are sed with {4,} plus cut, awk with -F \":\", awk with BEGIN{FS=\":\"}, and the tr version. The tr version works only if the description is exactly one word: an empty one or one with spaces shifts field 7."
+      ]
+    },
+    "se2001-2024-t1-quiz2-an-q257": {
+      "steps": [
+        "See where the loop's output goes first. There are two places after done: > file2 and | tee file3.",
+        "The redirection > file2 is applied to the loop after the pipe is set up, so stdout goes to file2 and nothing enters the pipe.",
+        "So file2 gets the lines of file1. tee receives empty input, prints nothing on the terminal and creates file3 with no content.",
+        "So file3 will be empty at the end. If you wanted the lines in both places, you would use tee without the > file2 redirection."
+      ]
+    },
+    "se2001-2024-t1-quiz2-an-q258": {
+      "steps": [
+        "Use the hint: each N adds one more line to the pattern space. Count how many lines should be in each group.",
+        "Merging lines 1-2, 5-6, 9-10 means groups of 4 lines, joining only the first two of each group. One line is read already, so three N commands are needed.",
+        "s without g replaces only the first newline, so only lines 1 and 2 of the group are joined. The file is tab-separated, so the replacement should be a tab, and -i saves the change in the file.",
+        "So sed -i with N;N;N; and a tab replacement is correct. Four N commands make groups of 5 (1-2, 6-7), and the version with a space and no -i neither uses a tab nor cleans the file."
+      ]
+    },
+    "se2001-2024-t1-quiz2-an-q259": {
+      "steps": [
+        "Compare the scripts in two places: the order of newline and tab after [, and whether the last sed has the g flag.",
+        "After [ we need a new line and then a tab, so that 1 is indented on the next line. The order tab then newline puts the tab after [ and leaves 1,2,3,4 with no indent.",
+        "The last sed works on the line that starts with a blank: tab followed by 1,2,3,4. It must replace every comma by comma, newline, tab, so g is needed. Without g only the first comma is split.",
+        "So the script with newline then tab in the first sed and g in the last sed gives the sample output. With tab then newline, the last sed does not even touch the elements line, as it does not start with a blank."
+      ]
+    },
+    "se2001-2024-t1-quiz2-an-q260": {
+      "steps": [
+        "Check two things: which fields match the number regex, and what exit does when a field fails.",
+        "The first four lines have only valid numbers, with an optional sign and decimals. Their sums are 6, 6.3, -1.1+2.1+3.1 = 4.1, and 6.3.",
+        "On line 5, the first field a does not match, so it prints Invalid data. exit 1 then stops the whole script, so no sum is printed for that line and line 6 is never read.",
+        "The output is 6, 6.3, 4.1, 6.3, Invalid data. A result of 2 for line 5 would need the script to skip bad fields, which it does not do."
+      ]
+    }
+  }
+}

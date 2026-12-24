@@ -1,0 +1,102 @@
+{
+  "paperId": "da5004-2025-t3-quiz1-na",
+  "questions": {
+    "da5004-2025-t3-quiz1-na-q173": {
+      "steps": [
+        "Think about how large the dot product of two vectors gets as d_k increases, and what softmax does with very large inputs.",
+        "If the entries of q and k have mean 0 and variance 1, then q.k has variance d_k. So for large d_k the scores become large, and softmax pushes almost all the weight to one position.",
+        "In that saturated region the gradients of softmax are nearly 0. Dividing by sqrt(d_k) brings the variance back to about 1.",
+        "So the purpose is to avoid numerical issues and loss of gradients during training. The weights sum to 1 because of softmax, not because of scaling, and the division adds a small cost instead of reducing it."
+      ]
+    },
+    "da5004-2025-t3-quiz1-na-q175": {
+      "steps": [
+        "In teacher forcing, the decoder input at each step is the previous token from the target sequence, not from the model's own predictions.",
+        "The input is the target shifted right: step 1 gets the start token, and step 2 gets 'je'.",
+        "Step 3 gets the target token of step 2, which is 'suis'. The model's wrong prediction 'content' is used only to calculate the loss and is not fed forward."
+      ]
+    },
+    "da5004-2025-t3-quiz1-na-q176": {
+      "steps": [
+        "In masked self-attention, a token can attend to itself and to earlier tokens only. Decide which entries in the x3 row belong to the future.",
+        "The row [1, 2, 0, 2] has scores for x1, x2, x3 and x4. For x3, only x4 is in the future.",
+        "The masked score must be -infinity, so that softmax gives it a weight of exactly 0. The row becomes [1, 2, 0, -infinity].",
+        "Putting 0 there, as in [1, 2, 0, 0], is wrong: e^0 = 1, so x4 would still get some attention."
+      ]
+    },
+    "da5004-2025-t3-quiz1-na-q178": {
+      "steps": [
+        "'Maximum length 5' means the sequence can have length 1, 2, 3, 4 or 5. Count each length separately and add.",
+        "For length k, each position has V choices, so there are V^k sequences.",
+        "The total is V + V^2 + V^3 + V^4 + V^5, which is the sum of V^k for k = 1 to 5.",
+        "V^5 alone counts only sequences of exactly length 5. (V^5 - 1)/(V - 1) equals 1 + V + ... + V^4, so it misses length 5."
+      ]
+    },
+    "da5004-2025-t3-quiz1-na-q179": {
+      "steps": [
+        "BatchNorm works on each feature across the samples, so take the mean and standard deviation of each column.",
+        "Column 1 is [1, 3]: mean 2 and variance ((1-2)^2 + (3-2)^2)/2 = 1. Column 2 is [2, 4]: mean 3 and variance 1.",
+        "Normalizing gives (1-2)/1 = -1 and (3-2)/1 = 1 for column 1, and the same for column 2. With gamma = 1 and beta = 0 nothing changes further.",
+        "The result is [[-1, -1], [1, 1]]. The 0.707 values come from dividing by n - 1 instead of n in the variance, but BatchNorm uses the mini-batch variance with n."
+      ]
+    },
+    "da5004-2025-t3-quiz1-na-q180": {
+      "steps": [
+        "Count the sequences for length L and for length L + 1, then subtract. 'Additional' asks for the difference, not the new total.",
+        "Each position has V choices, so there are V^L sequences of length L and V^(L+1) of length L + 1.",
+        "Difference = V^(L+1) - V^L = V^L (V - 1).",
+        "So (V - 1) x V^L more sequences are needed. Check with V = 2 and L = 2: from 4 to 8 is 4 more, and (2 - 1) x 4 = 4. For larger V, 'V^L more' would be too small."
+      ]
+    },
+    "da5004-2025-t3-quiz1-na-q185": {
+      "steps": [
+        "Compare the two methods at step 1: which tokens become candidates, and how many tokens continue after the step.",
+        "Beam search with size 2 is deterministic. It keeps the two most probable tokens, A (0.40) and B (0.30), and extends both.",
+        "Top-2 sampling limits the choice to A and B, rescales them to 0.40/0.70 = 0.57 and 0.30/0.70 = 0.43, and then randomly draws one of them.",
+        "So the two correct statements are: beam search keeps both A and B while sampling ends with either A or B, and the general version of the same idea. The statement with the roles swapped is wrong."
+      ]
+    },
+    "da5004-2025-t3-quiz1-na-q186": {
+      "steps": [
+        "Each head makes one T x T score matrix for each sequence. So find T x T, then multiply by the number of heads and sequences.",
+        "One matrix has 12 x 12 = 144 scores.",
+        "Total = 4 sequences x 2 heads x 144 = 1152 scores. The head dimension does not matter, because each score is a single number."
+      ]
+    },
+    "da5004-2025-t3-quiz1-na-q187": {
+      "steps": [
+        "Memory for attention scores = h x T x T x bytes per score. Notice which of these quantities changes between the two models.",
+        "Each float32 score takes 4 bytes. Model A needs 8 x 1000 x 1000 x 4 = 32 x 10^6 bytes = 32 MB, and Model B needs 16 x 1000 x 1000 x 4 = 64 MB.",
+        "Percentage increase = (64 - 32) / 32 x 100 = 100%. Doubling the heads doubles the memory; 200% would be Model B as a percentage of Model A, not the increase."
+      ]
+    },
+    "da5004-2025-t3-quiz1-na-q188": {
+      "steps": [
+        "The query projection for one head maps a vector of size d_model to a vector of size d_k. Its shape gives the number of parameters.",
+        "The matrix is 512 x 64, and the question asks only about one head.",
+        "Parameters = 512 x 64 = 32768 (no bias term). Using all 8 heads would give 262144, but that is not what is asked."
+      ]
+    },
+    "da5004-2025-t3-quiz1-na-q189": {
+      "steps": [
+        "In next-token prediction, each token is used to predict the one after it. Check which token in a sequence never becomes a target when there is no BOS token.",
+        "Without BOS, the first token has nothing before it, so it is not predicted. A sequence of 1024 tokens gives 1024 - 1 = 1023 targets.",
+        "For a batch of 32: 32 x 1023 = 32736. The value 32 x 1024 = 32768 would need a BOS token in front to predict the first token."
+      ]
+    },
+    "da5004-2025-t3-quiz1-na-q190": {
+      "steps": [
+        "With a causal mask, token t can attend to positions 1 to t only. Count the allowed entries row by row.",
+        "Row 1 has 1 entry, row 2 has 2, and so on up to row 1024 with 1024. This is the lower triangle, including the diagonal.",
+        "Total = 1024 x 1025 / 2 = 524800. Using 1024 x 1023 / 2 = 523776 would wrongly leave out the diagonal, where each token attends to itself."
+      ]
+    },
+    "da5004-2025-t3-quiz1-na-q191": {
+      "steps": [
+        "WO takes the concatenated output of all heads as input and returns a vector of size d_model. Find both dimensions.",
+        "Each head gives d_v = 768 / 8 = 96 values, and 8 heads together give 8 x 96 = 768.",
+        "So WO is a 768 x 768 matrix with 768 x 768 = 589824 parameters (no bias). Batch size and sequence length do not matter."
+      ]
+    }
+  }
+}

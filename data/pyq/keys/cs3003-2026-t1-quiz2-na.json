@@ -1,0 +1,164 @@
+{
+  "paperId": "cs3003-2026-t1-quiz2-na",
+  "questions": {
+    "cs3003-2026-t1-quiz2-na-q3": {
+      "steps": [
+        "A* always refines the OPEN node with the smallest f = g + h. First read h as the Manhattan distance to G from the grid.",
+        "Manhattan distances to G read from the grid: S=8, A=7, B=7, C=3, D=6, E=10, F=7, G=0.",
+        "Refine S: B has f = 8+7 = 15 and E has f = 3+10 = 13, so E goes next. Refining E gives F with g = 7, f = 14, while B stays at 15.",
+        "F (14) is next; it gives C with f = 10+3 = 13 and D with f = 11+6 = 17. C is now the smallest, so the 2nd to 4th refined nodes are E,F,C."
+      ]
+    },
+    "cs3003-2026-t1-quiz2-na-q4": {
+      "steps": [
+        "Run A* with f = g + h until G is picked from OPEN, then trace the parent pointers back to S. Manhattan distances to G read from the grid: S=8, A=7, B=7, C=3, D=6, E=10, F=7, G=0.",
+        "S gives B f=15, E f=13. E gives F f=14. F gives C f=10+3=13 and D f=17.",
+        "Refining C gives G with g = 10+4 = 14, f = 14. This is smaller than B's 15, so G is picked before B is ever refined.",
+        "Parents are G from C, C from F, F from E, E from S, so the path is S,E,F,C,G with cost 14. The cheaper route through B and A is missed because h(B) and h(A) are overestimates."
+      ]
+    },
+    "cs3003-2026-t1-quiz2-na-q5": {
+      "steps": [
+        "WA* uses f = g + 2h, so nodes that look close to G are favoured strongly. Manhattan distances to G read from the grid: S=8, A=7, B=7, C=3, D=6, E=10, F=7, G=0.",
+        "S gives B f = 8+14 = 22 and E f = 3+20 = 23, so B is refined first. B gives A f = 10+14 = 24 and D f = 10+12 = 22.",
+        "D (22) is refined: C gets g = 14, f = 14+6 = 20, and F gets f = 14+14 = 28. Then C gives G with g = 18, f = 18.",
+        "G at 18 is the smallest in OPEN, so WA* stops with S,B,D,C,G (cost 18). E and A, waiting at 23 and 24, are never refined."
+      ]
+    },
+    "cs3003-2026-t1-quiz2-na-q6": {
+      "steps": [
+        "Branch-and-Bound ignores h and always extends the cheapest partial path by g. It stops when a complete path to G is the cheapest, so it gives the optimal cost.",
+        "From S: E costs 3 and B costs 8. Through E, F costs 7 and C costs 10, giving G at 14.",
+        "Through B, A costs 8+2 = 10, and A to G costs 2, giving G at 12.",
+        "The G with cost 12 is picked before the G with cost 14, so the path is S,B,A,G and its cost is 12."
+      ]
+    },
+    "cs3003-2026-t1-quiz2-na-q7": {
+      "steps": [
+        "First find the cheapest S to G cost, then compare it with the path each algorithm returns.",
+        "The cheapest path is S,B,A,G = 8+2+2 = 12. Branch and Bound always extends the cheapest partial path, so it finds this one.",
+        "Breadth First Search ignores costs and finds the path with the fewest edges. S,B,A,G has 3 edges and here it is also the cheapest path, so BFS is optimal on this map.",
+        "A* returns S,E,F,C,G with cost 14. WA* (w=2) and Hill Climbing (h goes 8,7,6,3,0) both return S,B,D,C,G with cost 18. So only Branch and Bound and Breadth First Search qualify."
+      ]
+    },
+    "cs3003-2026-t1-quiz2-na-q8": {
+      "steps": [
+        "A heuristic is admissible only if h(n) is never more than the true cheapest cost from n to G, for every node. One violating node is enough.",
+        "Look at A: it is 2 columns and 5 rows away from G, so h(A) = 2+5 = 7.",
+        "The edge A to G costs only 2, so the true cost from A is 2, which is less than 7. The heuristic overestimates, so it is not admissible (answer: No)."
+      ]
+    },
+    "cs3003-2026-t1-quiz2-na-q9": {
+      "steps": [
+        "Think about what A* must do when it reaches an already seen node by a cheaper path.",
+        "Dropping all neighbours in OPEN or CLOSED is the RemoveSeen behaviour of simple DFS, BFS and Best First Search, which do not track g-values.",
+        "A* compares the new g with the stored g for a neighbour in OPEN or CLOSED. If the new path is cheaper it updates g, f and the parent, and for a CLOSED node it also passes the improvement on to its descendants.",
+        "So A* does not simply drop seen neighbours, and the statement is False."
+      ]
+    },
+    "cs3003-2026-t1-quiz2-na-q10": {
+      "steps": [
+        "The segment chosen first is the shortest one in the sorted list. The lower bound is half the sum, over all cities, of the two cheapest allowed segments at each city.",
+        "The first segment is BC (10). In the node that excludes BC, cities B and C cannot use it, so they take their next cheapest segments.",
+        "Sums per city: A = 14+26 = 40, B = 20+26 = 46, C = 24+44 = 68, D = 14+30 = 44, E = 20+24 = 44, F = 32+36 = 68.",
+        "Total = 310, and 310/2 = 155. So the lower bound of (S0, ~BC) is 155."
+      ]
+    },
+    "cs3003-2026-t1-quiz2-na-q11": {
+      "steps": [
+        "Join the included segments into chains and see in how many ways the chains can be closed into one tour of 6 cities.",
+        "BC and BE give the chain C-B-E. AD and AF give the chain D-A-F. These use all six cities, and AB is already impossible.",
+        "The chain ends C, E must connect to the ends D, F. Either C-D with E-F, or C-F with E-D.",
+        "That gives 2 tours: C-B-E-F-A-D-C and C-B-E-D-A-F-C. The answer is 2."
+      ]
+    },
+    "cs3003-2026-t1-quiz2-na-q12": {
+      "steps": [
+        "In a tour each city has exactly two segments, and no small loop may close early. Use both rules to infer exclusions.",
+        "Included: BC, BE, AD, AF. Nothing else is forced, because C can still join either D or F. So 4 segments are included.",
+        "B already has two segments, so AB, BD and BF are out. A already has two, so AC and AE are out too.",
+        "CE would close the loop C-B-E and DF would close D-A-F, so both are out. Excluded: AB, BD, BF, AC, AE, CE, DF = 7, giving 4,7."
+      ]
+    },
+    "cs3003-2026-t1-quiz2-na-q13": {
+      "steps": [
+        "In game trees a strategy for MAX fixes one choice at each MAX node and keeps all of MIN's replies. Ask what makes one such strategy the best.",
+        "By this definition the best strategy is still a strategy for MAX. It is the one whose minimax value, the value guaranteed against a perfect MIN, is highest.",
+        "That value is worked out assuming both sides play perfectly, so the best strategy admits only perfect play.",
+        "It need not win: if every strategy leads to a loss or draw, the best one only gets the best available value. So the claim that it always wins is wrong and the other three statements hold."
+      ]
+    },
+    "cs3003-2026-t1-quiz2-na-q14": {
+      "steps": [
+        "Find the minimax value of the root (squares are MAX, circles are MIN). Then keep one choice at each MAX node and all choices at each MIN node.",
+        "Left MIN: min(max(24,22), 14, 18) = 14. Middle MIN: min(16, max(30,28), 26) = 16. Right MIN: min(10, 20, max(36,32)) = 10.",
+        "The root MAX picks the middle branch with value 16. Under this MIN node keep all three children: E, the inner MAX node, and H.",
+        "The inner MAX node picks F (30) over G (28). So the leaves of the best strategy are E,F,H."
+      ]
+    },
+    "cs3003-2026-t1-quiz2-na-q15": {
+      "steps": [
+        "Go left to right carrying alpha and beta. Cut at a MIN node when its value falls to alpha or below, and at a MAX node when its value reaches beta or above.",
+        "Left MIN node: A, B, C and D are all evaluated and its value is 14. The root now has alpha = 14.",
+        "Middle MIN node: E = 16 makes beta = 16. In the inner MAX node F = 30 >= 16, so G is cut. H = 26 is evaluated, the node returns 16, and alpha becomes 16.",
+        "Right MIN node: I = 10 <= 16, so all remaining children are cut: J, K and L. The pruned leaves are G,J,K,L."
+      ]
+    },
+    "cs3003-2026-t1-quiz2-na-q16": {
+      "steps": [
+        "SSS* starts with one partial strategy per cluster: all children at a MAX node but only the first child at a MIN node. Here the initial cluster is A, B, E, I.",
+        "These leaves are solved first: A = 24, B = 22, E = 16, I = 10. The largest is A, so the first inner MAX node is solved at 24 and its sibling C is added as LIVE with 24.",
+        "C becomes SOLVED with min(24,14) = 14. Now E at 16 is the largest, so its sibling MAX node is opened, adding F and G with bound 16.",
+        "F is SOLVED with min(16,30) = 16, which solves its parent and removes G. Then H is SOLVED with min(16,26) = 16, which solves the middle MIN node and the root. So the leaves solved outside the initial cluster are C,F,H."
+      ]
+    },
+    "cs3003-2026-t1-quiz2-na-q17": {
+      "steps": [
+        "Alpha is the best value MAX has found so far, and beta is the upper limit set by MIN above. Alpha is updated at a MAX node after a child returns.",
+        "If the child's value is <= alpha, it is no better than what MAX already has, so alpha does not change.",
+        "If the child's value is >= beta, a beta cut happens and the search of that node ends, so there is no useful refinement of alpha.",
+        "So alpha is refined only when the value lies strictly inside the window: Alpha < eval(child) < Beta. In this tree the root's alpha rises from 14 to 16 this way."
+      ]
+    },
+    "cs3003-2026-t1-quiz2-na-q18": {
+      "steps": [
+        "An action is applicable if all its preconditions are true in the start state. Check each precondition list against Start.",
+        "The arm is empty in Start, so no holding(X) is true. Every Stack action needs holding(X), so Stack(A,B), Stack(B,C) and Stack(D,E) are not applicable.",
+        "Pickup(E) needs armEmpty, clear(E), onTable(E): all true. Unstack(A,B) needs armEmpty, clear(A), on(A,B): all true. Unstack(D,C) needs armEmpty, clear(D), on(D,C): all true.",
+        "So the applicable actions are Pickup(E), Unstack(A,B) and Unstack(D,C)."
+      ]
+    },
+    "cs3003-2026-t1-quiz2-na-q19": {
+      "steps": [
+        "Relevance looks backward from the goal, not forward from the start. An action is relevant if it adds some goal predicate and deletes none of the goal predicates.",
+        "The goal is { on(B,C), on(D,E), on(A,B) }. Only Stack(X,Y) has on(X,Y) as an add effect.",
+        "Stack(B,C), Stack(D,E) and Stack(A,B) each add one goal predicate, and they only delete holding and clear predicates, which are not in the goal. So these three are relevant.",
+        "Pickup(E) adds only holding(E), and the Unstack actions add clear and holding. They are applicable in the start state but not relevant."
+      ]
+    },
+    "cs3003-2026-t1-quiz2-na-q20": {
+      "steps": [
+        "Goals are pushed left to right, so on(A,B) is on top, then on(D,E), then on(B,C). See which one first needs an action.",
+        "on(A,B) is already true in Start, so it is popped without any action. Next is on(D,E), which is false, so Stack(D,E) is pushed with preconditions holding(D), clear(E).",
+        "clear(E) is true and popped. holding(D) is false and D sits on C, so Unstack(D,C) is pushed with armEmpty, clear(D), on(D,C).",
+        "All three preconditions are true, so Unstack(D,C) is the first action popped. Stack(D,E) was pushed earlier but is popped only after it."
+      ]
+    },
+    "cs3003-2026-t1-quiz2-na-q21": {
+      "steps": [
+        "The compound goal is pushed once at the start. It is pushed again only if, after all subgoals are popped, the full conjunction is found to be false.",
+        "on(A,B) is on top and already true, so it is popped. on(D,E) is then achieved by Unstack(D,C), Stack(D,E).",
+        "For on(B,C), block B must be clear, so A is unstacked from B and put down. Then Pickup(B), Stack(B,C) follow, and on(A,B) is now broken.",
+        "When the compound goal is checked it is false, so it is pushed a second time. Pickup(A), Stack(A,B) then make everything true, so the count is 2."
+      ]
+    },
+    "cs3003-2026-t1-quiz2-na-q22": {
+      "steps": [
+        "Recall why Goal Stack Planning keeps the compound goal on the stack below its individual subgoals.",
+        "After the subgoals are solved one by one, the compound goal is checked against the current state. This check catches any earlier subgoal that was undone.",
+        "If the check fails, the goals are pushed again and planning continues. In this problem on(A,B) is broken while achieving on(B,C), and it is simply achieved again later.",
+        "So the planner does not terminate with failure when a subgoal breaks, and the statement is False."
+      ]
+    }
+  }
+}

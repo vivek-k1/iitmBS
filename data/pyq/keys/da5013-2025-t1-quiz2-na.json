@@ -1,0 +1,115 @@
+{
+  "paperId": "da5013-2025-t1-quiz2-na",
+  "questions": {
+    "da5013-2025-t1-quiz2-na-q181": {
+      "steps": [
+        "The Wav2Vec2 processor works on the raw waveform. Ask whether it changes the number of samples or only normalises the values.",
+        "The audio is torch.randn(12000), a 1D array of 12000 samples. The sampling_rate=16000 argument is only a check on the rate; it does not resample or pad to 16000.",
+        "There is only one clip, so padding=True adds nothing. return_tensors=\"pt\" adds a batch dimension of 1.",
+        "So the shape is (1, 12000). 16000 is the sampling rate in samples per second, not the length of this clip (which is 0.75 s)."
+      ]
+    },
+    "da5013-2025-t1-quiz2-na-q182": {
+      "steps": [
+        "Look at the first argument given to processor(). Is it audio data or something else?",
+        "\"audio.wav\" is just a string with a file name. The feature extractor inside Wav2Vec2Processor needs a float array of audio samples.",
+        "The fix is to load the file first, for example audio, sr = librosa.load(\"audio.wav\", sr=16000), and then call processor(audio, sampling_rate=16000, return_tensors=\"pt\").",
+        "So the mistake is passing a file path. return_tensors=\"pt\" is valid, and sampling_rate is correctly passed in the processor call."
+      ]
+    },
+    "da5013-2025-t1-quiz2-na-q183": {
+      "steps": [
+        "WER = (substitutions + deletions + insertions) / total words in the ground truth. For a list, jiwer adds up errors and words over all sentences.",
+        "\"hello world\" vs \"hello word\": 1 substitution. \"this is a test\" vs \"this test\": 2 deletions (is, a).",
+        "Total errors = 3, and total reference words = 2 + 4 = 6.",
+        "WER = 3 / 6 = 0.50, so it prints WER: 0.50."
+      ]
+    },
+    "da5013-2025-t1-quiz2-na-q186": {
+      "steps": [
+        "The word 'logits' tells you whether softmax has been applied or not. Also think about what the output layer of Wav2Vec2 for CTC predicts.",
+        "Logits are the direct output of the final linear layer. They can be negative and do not sum to 1, so they are not probabilities.",
+        "The linear layer has one output per vocabulary token (characters, plus special tokens such as the CTC blank), for every time frame.",
+        "So they are raw unnormalized scores for each token in the vocabulary. Softmax would turn them into probabilities, and argmax gives the predicted ids."
+      ]
+    },
+    "da5013-2025-t1-quiz2-na-q187": {
+      "steps": [
+        "Recall what Wav2Vec2 takes as input and what labels it learns from. 'End-to-end' means no separate phoneme stage.",
+        "Wav2Vec2 takes the raw waveform as an array of numbers, so no spectrogram or MFCC step is needed.",
+        "The transcripts are tokenized into label ids, and the model is fine-tuned with CTC loss on (speech, text) pairs.",
+        "So the correct flow is: load dataset, convert speech to numerical arrays, tokenize text labels, train on speech-text pairs. The flows with spectrogram CNNs, MFCCs or phonemes describe other pipelines."
+      ]
+    },
+    "da5013-2025-t1-quiz2-na-q190": {
+      "steps": [
+        "Read the code line by line: what WhisperModel(\"large-v2\") loads, and what the function returns.",
+        "WhisperModel(\"large-v2\") loads the pre-trained large-v2 checkpoint. transcribe() gives segments, and the function returns a list with the text of each segment.",
+        "So the statements about loading a large pre-trained model and about splitting into segments and returning text are correct.",
+        "Nothing here labels who is speaking, so there is no diarization. beam_size=3 only keeps 3 candidate sequences during decoding and cannot guarantee 100% accuracy."
+      ]
+    },
+    "da5013-2025-t1-quiz2-na-q192": {
+      "steps": [
+        "The class name says text to speech: text goes in and a speech spectrogram comes out. Then think about what decides whose voice is produced.",
+        "The voice is set by a speaker embedding (a 512-dimensional x-vector), so text and speaker embeddings are both given as inputs.",
+        "The config has reduction_factor = 2. In training, the decoder input keeps only every second spectrogram frame, so it is compressed by 2.",
+        "It does not transcribe speech (that is ASR, the opposite direction). It is also not limited to English, since it can be fine-tuned on other languages."
+      ]
+    },
+    "da5013-2025-t1-quiz2-na-q193": {
+      "steps": [
+        "audio_data is a 1D array, so its length is the number of samples. Use the sampling rate to change samples into seconds.",
+        "librosa.load with sr=16000 gives 16000 samples for each second of audio.",
+        "Duration = 320000 / 16000 = 20 seconds."
+      ]
+    },
+    "da5013-2025-t1-quiz2-na-q194": {
+      "steps": [
+        "Each speaker is stored as one x-vector. Find how many numbers one x-vector has.",
+        "The embedding size is 512, so one speaker needs 512 values.",
+        "For 100 speakers: 100 x 512 = 51,200 values. This counts only the speaker embeddings, not the weights of the network that produces them."
+      ]
+    },
+    "da5013-2025-t1-quiz2-na-q195": {
+      "steps": [
+        "Channels after the conv are given by out_channels, and pooling does not change them. So the only thing to compute is the sequence length.",
+        "Conv length = (100 + 2 x 2 - 5) / 1 + 1 = 99 + 1 = 100. With kernel 5, padding 2 keeps the length the same.",
+        "Pool length = (100 - 2) / 2 + 1 = 49 + 1 = 50, so max pooling halves it.",
+        "So conv_out is (1, 128, 100) and pool_out is (1, 128, 50). A conv length of 96 would come only without padding."
+      ]
+    },
+    "da5013-2025-t1-quiz2-na-q196": {
+      "steps": [
+        "Look at the length formula and see where each setting appears: L_out = floor((L + 2 x padding - kernel) / stride) + 1.",
+        "Padding is added, so a larger padding makes the output longer. The kernel is subtracted, so a larger kernel makes it shorter: kernel 7 gives (100 + 4 - 7) + 1 = 98 instead of 100.",
+        "Stride divides, so stride 2 gives floor(99 / 2) + 1 = 50. A larger maxpool window also shortens the pooled output: size 3 with stride 2 gives floor(97 / 2) + 1 = 49 instead of 50.",
+        "So increasing kernel size, stride or maxpool size reduces the length, and increasing padding does not."
+      ]
+    },
+    "da5013-2025-t1-quiz2-na-q197": {
+      "steps": [
+        "See the model class in the code: SpeechT5ForTextToSpeech. For TTS, decide what the model must know: what to say and in whose voice.",
+        "What to say comes from the text, which the processor turns into input ids. The voice comes from a speaker embedding (x-vector).",
+        "So the input is a combination of text and speaker embeddings. In training, the target speech is given as a log-mel spectrogram in the labels.",
+        "Raw waveforms only or MFCC features would suit a speech input task like ASR, and speaker embeddings alone do not say what to speak."
+      ]
+    },
+    "da5013-2025-t1-quiz2-na-q198": {
+      "steps": [
+        "The pre-trained tokenizer and voices were made mainly from English data. Ask which steps help the data represent the sounds and speakers of a new language.",
+        "The new language may have letters or sounds that the original tokenizer does not cover. Phoneme-based tokenization represents pronunciation directly, so it helps here.",
+        "Low-resource languages often have many dialects and little data, so speaker embeddings covering several dialects help the model generalise.",
+        "Uppercasing gives no pronunciation information. Changing the hidden size is an architecture change, not preprocessing, and it would break the use of the pre-trained weights."
+      ]
+    },
+    "da5013-2025-t1-quiz2-na-q199": {
+      "steps": [
+        "Match each claim with the actual argument values. Be careful with words like 'always' and 'must'.",
+        "With batch size 8 and gradient_accumulation_steps=2, gradients of two batches are added before one update. The effective batch is 16, but only 8 samples are in memory at a time.",
+        "save_strategy=\"epoch\" saves a checkpoint after every epoch, and output_dir is the folder where it goes. So both the accumulation statement and the output_dir statement are true.",
+        "3 epochs cannot guarantee perfect speech. 3e-5 is a normal fine-tuning rate, while a rate above 1e-1 would make training unstable."
+      ]
+    }
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "paperId": "cs3004-2022-t3-quiz1-an",
+  "questions": {
+    "cs3004-2022-t3-quiz1-an-q101": {
+      "steps": [
+        "The line x1 + x2 = 0 splits the plane. With w = [0.5, 0.5], w points to the upper right, so points above the line are predicted positive.",
+        "Look for red points above the line. Only the red point near (0.35, 0.3) is there: 0.5*0.35 + 0.5*0.3 > 0, so it is wrongly predicted positive.",
+        "Look for blue points below the line. Only the blue point near (-0.8, 0.35) is there: its sum is negative, so it is wrongly predicted negative.",
+        "All other points are on their correct side, so 2 points are misclassified."
+      ]
+    },
+    "cs3004-2022-t3-quiz1-an-q103": {
+      "steps": [
+        "The update is w_new = w - 1 * f'(w). Read the derivative from the dotted red curve at the w value of the point, not from the blue curve.",
+        "Point D is at w = -1.5, where the dotted curve is about -2. So w_new = -1.5 + 2 = about 0.5. Minimum A is at about w = -0.55, so the weight jumps past it.",
+        "Point C is at about w = 0.4, where the dotted curve is about 0.4. So w_new = 0.4 - 0.4 = about 0, which is closer to A but still on its right side.",
+        "So starting from D the weight goes past A, and starting from C it moves towards A without crossing it. Starting from D it moves right, from -1.5 to 0.5, so it gets closer to B (near w = 2.2), not away from it."
+      ]
+    },
+    "cs3004-2022-t3-quiz1-an-q104": {
+      "steps": [
+        "Linearly separable means some line keeps C and D (positive) on one side and E (negative) on the other. The arrow w* in the figure is a good candidate to test.",
+        "Read the points: C = (1, -0.5), D = (-0.5, 1), E = (-0.5, -1). Take w* = (1, 1).",
+        "w*^T C = 0.5 >= 0, w*^T D = 0.5 >= 0, and w*^T E = -1.5 < 0. All three match their classes.",
+        "The line x1 + x2 = 0 separates the points, so the answer is Yes."
+      ]
+    },
+    "cs3004-2022-t3-quiz1-an-q105": {
+      "steps": [
+        "The next point checked is D, which is in the positive class. The weight changes only if D is misclassified by the current w = [-1, 0].",
+        "From the figure D = (-0.5, 1). So w^T D = (-1)(-0.5) + (0)(1) = 0.5.",
+        "0.5 >= 0, so the prediction is 1, which is correct. No update is needed and w stays [-1, 0].",
+        "The value [-1.5, 1] is a trap: it comes from adding D to w, but that is done only when a positive point is misclassified."
+      ]
+    },
+    "cs3004-2022-t3-quiz1-an-q106": {
+      "steps": [
+        "The order is D, E, C. The first step checks D and the second step checks E, which is in the negative class.",
+        "D = (-0.5, 1) with w = [-1, 0] gives 0.5 >= 0, which is correct, so w stays [-1, 0].",
+        "E = (-0.5, -1) gives w^T E = (-1)(-0.5) + (0)(-1) = 0.5 >= 0. The prediction is 1 but E is negative, so it is misclassified.",
+        "For a misclassified negative point, subtract it: w = [-1, 0] - [-0.5, -1] = [-0.5, 1]."
+      ]
+    },
+    "cs3004-2022-t3-quiz1-an-q107": {
+      "steps": [
+        "Run three perceptron steps from w = [-1, 0] in the order D, E, C. Add a misclassified positive point, subtract a misclassified negative point.",
+        "D = (-0.5, 1): dot product is 0.5, correct, no change. E = (-0.5, -1): dot product is 0.5, but E is negative, so w = [-1, 0] - [-0.5, -1] = [-0.5, 1].",
+        "C = (1, -0.5): dot product with [-0.5, 1] is -0.5 - 0.5 = -1 < 0, but C is positive, so w = [-0.5, 1] + [1, -0.5] = [0.5, 0.5].",
+        "w* = [1, 1] is just 2 times [0.5, 0.5], so both point in the same direction and the angle is 0."
+      ]
+    },
+    "cs3004-2022-t3-quiz1-an-q108": {
+      "steps": [
+        "The neuron only sees the total number of white squares, since white is 1 and black is 0. Shifting the object does not change this count.",
+        "Count row by row. Class 0: 2 + 1 + 2 + 1 + 1 + 5 + 3 + 3 = 18. Class 1: 2 + 6 + 7 + 7 + 5 + 3 + 1 = 31.",
+        "The output is 1 when the sum > theta. Class 0 must give 0, so 18 <= theta. Class 1 must give 1, so 31 > theta.",
+        "So the working range is 18 <= theta < 31, and theta = 25 lies inside it. theta = 31 fails because 31 > 31 is false, so the range that includes 31 is also wrong."
+      ]
+    },
+    "cs3004-2022-t3-quiz1-an-q109": {
+      "steps": [
+        "Try to find one linear rule on the 81 pixel values that works for every shifted image. Think about what does not change when the object shifts.",
+        "The number of white squares stays the same after a shift. It is always 18 for class 0 and always 31 for class 1.",
+        "Take all 81 weights as 1 and threshold 25: the pixel sum is 18 < 25 for class 0 and 31 > 25 for class 1. This is a hyperplane in R^81 that separates all the points.",
+        "So the points are linearly separable. The statement says they are NOT linearly separable, so it is FALSE."
+      ]
+    },
+    "cs3004-2022-t3-quiz1-an-q110": {
+      "steps": [
+        "Any black and white pattern on the 9 x 9 grid is a valid input. Count the choices for one square, then combine all the squares.",
+        "There are 9 * 9 = 81 squares and each can be 0 (black) or 1 (white), so 2 choices per square.",
+        "The choices are independent, so the total is 2 * 2 * ... (81 times) = 2^81. The value 2^(2^81) is something else: the number of Boolean functions on 81 inputs."
+      ]
+    },
+    "cs3004-2022-t3-quiz1-an-q111": {
+      "steps": [
+        "Check each vector against the range of its layer's activation. Hidden layers h1 and h2 use the logistic function, and the output yhat uses softmax.",
+        "Logistic outputs lie between 0 and 1, so they can never be negative. h2 = [0.25, -0.25, 0] and h1 = [0, -0.9, 0.34] both contain a negative value, so both are inappropriate.",
+        "Softmax outputs must be positive and add up to 1. [0.1, 0.8, 0.1] adds up to 1.0, so it is fine. [0.3, 0.8, 0.1] adds up to 1.2, so it is inappropriate.",
+        "The inappropriate vectors are the h2 and h1 with negative entries, and the yhat that sums to 1.2."
+      ]
+    },
+    "cs3004-2022-t3-quiz1-an-q112": {
+      "steps": [
+        "The pre-activation of the output layer is a3 = W3 * h2 + b3. No softmax is applied yet.",
+        "With h2 = [1, 0, 1], each row of W3 gives its first plus third entry: 0.5 + 0.9 = 1.4, -0.5 + 0.75 = 0.25, 0 + 1 = 1.",
+        "Add the bias b3 = [0, 0, 1]: a3 = [1.4, 0.25, 1] + [0, 0, 1] = [1.4, 0.25, 2].",
+        "Sum = 1.4 + 0.25 + 2 = 3.65. Leaving out the bias would give 2.65."
+      ]
+    },
+    "cs3004-2022-t3-quiz1-an-q113": {
+      "steps": [
+        "yhat = softmax(a3). Use a3 from the previous part, where h2 = [1, 0, 1] and b3 = [0, 0, 1]: a3 = W3 * h2 + b3 = [1.4, 0.25, 2].",
+        "Exponentials: exp(1.4) = 4.05, exp(0.25) = 1.28, exp(2) = 7.38. Their sum is 12.71.",
+        "Divide: 4.05/12.71 = 0.32, 1.28/12.71 = 0.10, 7.38/12.71 = 0.58.",
+        "So yhat = [0.32, 0.10, 0.58]. A quick check: the third score (2) is the largest, so the third probability must be the largest, and only this option has that."
+      ]
+    },
+    "cs3004-2022-t3-quiz1-an-q114": {
+      "steps": [
+        "With a one-hot label, cross entropy keeps only one term: minus the natural log of the probability given to the true class. Here the true class is the third.",
+        "From the earlier parts, a3 = [1.4, 0.25, 2] and yhat = softmax(a3) = [0.32, 0.10, 0.58].",
+        "Loss = -ln(0.58) = 0.54. The other two terms are multiplied by 0 and vanish."
+      ]
+    },
+    "cs3004-2022-t3-quiz1-an-q115": {
+      "steps": [
+        "The loss is L = -sum of y_k * ln(yhat_k). Differentiate directly with respect to yhat_k, not with respect to the scores a3.",
+        "The gradient is dL/dyhat_k = -y_k / yhat_k. With y = [0, 0, 1], only the third entry is non-zero.",
+        "From the earlier parts yhat = [0.32, 0.10, 0.58], so the gradient is [0, 0, -1/0.58] = [0, 0, -1.72].",
+        "The sum is -1.72. The sign is negative because raising the probability of the true class lowers the loss."
+      ]
+    }
+  }
+}

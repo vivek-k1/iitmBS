@@ -1,0 +1,152 @@
+{
+  "paperId": "da5007-2025-t1-quiz2-na",
+  "questions": {
+    "da5007-2025-t1-quiz2-na-q159": {
+      "steps": [
+        "Think about the lambda-return: n-step returns get weights (1-lambda)*lambda^(n-1). See what happens to these weights at the extreme values of lambda.",
+        "Put lambda = 0. The 1-step return gets weight 1 and every longer return gets weight 0, so the target is just r + gamma*V(s').",
+        "That is exactly the one-step TD target, so TD(lambda) with lambda = 0 reduces to one-step TD learning. The claim about lambda = 1 fails because eligibility traces allow online updates during the episode, and no fixed lambda such as 0.5 is always faster than TD(0).",
+        "Note: the official key accepts only the lambda = 0 statement, but the statement about a weighted average of n-step returns is also a correct description of the forward view of TD(lambda)."
+      ]
+    },
+    "da5007-2025-t1-quiz2-na-q160": {
+      "steps": [
+        "Recall the backward view of TD(lambda): V or Q is updated by alpha * delta * e. Ask what the factor e tells you about each state or state-action pair.",
+        "The trace e goes up when a pair is visited and then decays by gamma*lambda at every step. So recently and frequently visited pairs have a large e, and unvisited pairs have e = 0.",
+        "When a TD error delta occurs, only pairs with non-zero trace get changed, in proportion to e. So the trace helps decide which state-action pairs are eligible for updates.",
+        "It does not store observations or rewards, and the learning rate is the separate parameter alpha."
+      ]
+    },
+    "da5007-2025-t1-quiz2-na-q163": {
+      "steps": [
+        "Look at the picture: pipes are far apart and the bird moves slowly. In most frames, how much does the choice between UP, DOWN and nothing really matter?",
+        "When no pipe is near, all three actions lead to almost the same future return. Only close to a pipe does the action make a difference.",
+        "An architecture that learns V(s) separately from the advantage A(s,a) suits this, because it learns the state's value without having to learn the effect of each action in every state.",
+        "That is Dueling DQN. Double DQN only fixes overestimation, and plain DQN or Expected SARSA do not use this structure."
+      ]
+    },
+    "da5007-2025-t1-quiz2-na-q164": {
+      "steps": [
+        "In the linear approximator view, Q(s,a) = w_a . phi(s). Find which layer plays the role of phi(s) and which one does the final linear combination.",
+        "Layer 0 (3 nodes) is just the raw state in R^3. Layer 2 (3 nodes) gives the Q-values, one per action, as a weighted sum of the previous layer's outputs.",
+        "So the 5 outputs of the hidden layer are the learned features phi(s). The features are calculated at layer 1."
+      ]
+    },
+    "da5007-2025-t1-quiz2-na-q165": {
+      "steps": [
+        "First-visit MC averages the return that follows the first visit to B in each episode. Check how many episodes contain B and what comes after it.",
+        "B is always the last state before termination, so its return is just the reward after it. No discounting is needed.",
+        "The returns over the 8 episodes are 0, 1, 0, 0, 1, 0, 1, 3, which add up to 6.",
+        "V(B) = 6/8 = 0.75."
+      ]
+    },
+    "da5007-2025-t1-quiz2-na-q166": {
+      "steps": [
+        "Only the first 4 episodes contain A. For each one, find the discounted return starting from A with gamma = 0.8.",
+        "The return is (reward after A) + 0.8 * (reward after B). For A,2,B,0 it is 2 + 0.8*0 = 2, and this episode occurs 3 times.",
+        "For A,0,B,1 it is 0 + 0.8*1 = 0.8.",
+        "V(A) = (2 + 0.8 + 2 + 2)/4 = 6.8/4 = 1.7."
+      ]
+    },
+    "da5007-2025-t1-quiz2-na-q167": {
+      "steps": [
+        "Batch TD(0) converges to the values of the maximum-likelihood MDP built from the data. So ask what this fitted model says about B.",
+        "In the data, B always goes to the terminal state, whose value is 0. So V(B) is simply the average reward seen after B.",
+        "The rewards after B are 0, 1, 0, 0, 1, 0, 1, 3, with sum 6 over 8 visits.",
+        "V(B) = 6/8 = 0.75. It equals the MC estimate because B is always the last state."
+      ]
+    },
+    "da5007-2025-t1-quiz2-na-q168": {
+      "steps": [
+        "Batch TD(0) gives the values of the maximum-likelihood MDP, so use the Bellman equation for A: V(A) = average reward from A + gamma * V(next state).",
+        "A goes to B in all 4 of its visits. The average reward after A is (2 + 0 + 2 + 2)/4 = 1.5.",
+        "V(B) uses all 8 episodes: (0+1+0+0+1+0+1+3)/8 = 0.75.",
+        "V(A) = 1.5 + 0.8*0.75 = 2.1. First-visit MC gives 1.7 instead, because it uses only the B rewards that occurred in the 4 episodes with A."
+      ]
+    },
+    "da5007-2025-t1-quiz2-na-q169": {
+      "steps": [
+        "A function approximator is called linear when it is linear in the parameters w. It need not be linear in the state s.",
+        "Write V(s;w) = w0*1 + w1*s + w2*s^2 + w3*s^3 as a dot product w . phi(s), with phi(s) = [1, s, s^2, s^3].",
+        "Each weight appears only to the first power, multiplied by a fixed feature. So the statement is TRUE. The s^2 and s^3 terms only make V non-linear in s, not in w."
+      ]
+    },
+    "da5007-2025-t1-quiz2-na-q170": {
+      "steps": [
+        "The word semi-gradient is the clue. Only part of the TD error is differentiated with respect to w.",
+        "The whole target r + gamma*V(S';w) is treated as a fixed number, even though V(S';w) does depend on w.",
+        "So the reward r (term 1) and the bootstrapped term gamma*V(S';w) (term 2) are constants. Only V(S;w) (term 3) is differentiated, giving gradient of delta^2 = -2*delta*grad V(S;w).",
+        "The correct choices are terms 1 and 2. Differentiating term 2 as well would give the full (residual) gradient, not the semi-gradient."
+      ]
+    },
+    "da5007-2025-t1-quiz2-na-q171": {
+      "steps": [
+        "Use the semi-gradient: the update becomes w <- w + alpha * delta * phi(s), where phi(s) = [1, s, s^2, s^3]. First find delta for the move from s1 to s2.",
+        "With w = 0, both V(s1) and V(s2) are 0. So delta = -3 + 0.9*0 - 0 = -3.",
+        "For s1 = 1, phi = [1, 1, 1, 1]. The change is 0.1 * (-3) * [1, 1, 1, 1], so w = [-0.3, -0.3, -0.3, -0.3].",
+        "The sum of components is 4 * (-0.3) = -1.2."
+      ]
+    },
+    "da5007-2025-t1-quiz2-na-q172": {
+      "steps": [
+        "From the previous update, find w first: delta = -3, alpha = 0.1 and phi(s1) = [1,1,1,1] give w = [-0.3, -0.3, -0.3, -0.3].",
+        "Now build the features for s2 = -2: [1, -2, 4, -8].",
+        "All weights are equal, so V(s2;w) = -0.3 * (1 - 2 + 4 - 8) = -0.3 * (-5) = 1.5."
+      ]
+    },
+    "da5007-2025-t1-quiz2-na-q173": {
+      "steps": [
+        "Differentiate pi with respect to theta separately for a = 1 and a = 0, then divide by pi itself. Watch the sign for a = 0.",
+        "For a = 1, pi = theta and the derivative is 1, so the ratio is 1/theta. For a = 0, pi = 1 - theta and the derivative is -1, so the ratio is -1/(1 - theta).",
+        "Try to write both cases in one formula: (a - theta)/(theta*(1 - theta)). At a = 1 it gives 1/theta, and at a = 0 it gives -1/(1 - theta), so it matches.",
+        "So the piecewise form with -1/(1 - theta) and the single formula with a - theta are both correct. The piecewise form with +1/(1 - theta) misses the minus sign, and a + theta gives wrong values in both cases."
+      ]
+    },
+    "da5007-2025-t1-quiz2-na-q174": {
+      "steps": [
+        "The ratio (grad pi)/pi is the gradient of ln pi. Take the log of the softmax before differentiating.",
+        "ln pi(a_i) = theta_i - ln(sum over k of e^theta_k). We need its derivative with respect to theta_j where j is not i.",
+        "The first term theta_i does not depend on theta_j, so it gives 0. The second term gives -e^theta_j / (sum of e^theta_k), which is -pi(a_j).",
+        "So the j-th component is -pi(Theta, a_j). The form 1 - pi(Theta, a_i) is the i-th component, for the action actually taken."
+      ]
+    },
+    "da5007-2025-t1-quiz2-na-q175": {
+      "steps": [
+        "If b is much larger than any reward, look at the sign of (r_t - b). It is negative no matter which arm was pulled.",
+        "For the pulled arm i, the change in theta_i is alpha*(r - b)*(1 - pi_i), which is negative. For every other arm j the change is -alpha*(r - b)*pi_j, which is positive.",
+        "So whichever arm is pulled becomes less likely, and the others become more likely. An arm with high probability is pulled more often, so it is pushed down more often.",
+        "Since r - b is about -b for every arm, reward differences hardly matter. This pushes the preferences to become equal, so the policy tends to the uniform random policy, not the optimal one."
+      ]
+    },
+    "da5007-2025-t1-quiz2-na-q176": {
+      "steps": [
+        "REINFORCE works because its expected update equals the gradient of the expected reward. Check whether this still holds if alpha changes with r_t.",
+        "With alpha(r_t), the update becomes alpha(r_t)*r_t*grad ln pi(a_t). In expectation this is the gradient of E[alpha(r)*r], not of E[r].",
+        "So the algorithm now maximises a distorted reward. Rare high rewards get extra weight, and a risky arm with a lower mean can start to look best.",
+        "So the answer is No. The step size may change with time t, but it should not depend on the sampled reward."
+      ]
+    },
+    "da5007-2025-t1-quiz2-na-q177": {
+      "steps": [
+        "In tile coding, every tile of every tiling gets its own bit in the binary vector. So count all tiles across the three grids.",
+        "Blue has 2 x 2 = 4 tiles, black has 3 x 3 = 9 tiles, and brown has 4 x 4 = 16 tiles.",
+        "d = 4 + 9 + 16 = 29. We add the counts because the bits are placed side by side, not multiplied."
+      ]
+    },
+    "da5007-2025-t1-quiz2-na-q178": {
+      "steps": [
+        "A bit is ON when the state lies inside that tile. Ask how many tiles of a single tiling can contain the same point.",
+        "Tiles in one grid do not overlap, and each grid covers the full state space. So each tiling turns ON exactly one bit.",
+        "There are 3 tilings (blue, black, brown), so exactly 3 bits are ON for every state. The count is constant, so -1 is not the answer."
+      ]
+    },
+    "da5007-2025-t1-quiz2-na-q179": {
+      "steps": [
+        "Both vectors are binary, so the dot product counts the tiles that contain both points. Check the blue, black and brown grids one by one.",
+        "Blue: both points are to the right of the middle vertical line and above the middle horizontal line, so they share the top-right tile. This adds 1.",
+        "Black: point 1 is in the middle column and point 2 is in the right column, so they are in different tiles. Brown: a dashed vertical line passes between them, so again different tiles.",
+        "The dot product is 1 + 0 + 0 = 1."
+      ]
+    }
+  }
+}

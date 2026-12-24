@@ -1,0 +1,137 @@
+{
+  "paperId": "da5006-2024-t2-quiz2-na",
+  "questions": {
+    "da5006-2024-t2-quiz2-na-q119": {
+      "steps": [
+        "Recall what is special about each visualisation method. One item on the right, about strictly negative gradients, is extra and stays unused.",
+        "Backpropagation-to-image starts from an image and updates its pixels to raise a class score. It needs regularization on the image pixels to look natural (ii). CAM uses class weights to give a heatmap for one class, so it is class-discriminative (iii).",
+        "Grad-CAM++ weights the gradients so that objects with small footprints also count, not only large ones (i).",
+        "Guided Grad-CAM multiplies guided backpropagation (fine detail) with Grad-CAM (class-specific), so it is fine-grained and class-discriminative (iv). The matching is 1-ii, 2-iii, 3-i, 4-iv."
+      ]
+    },
+    "da5006-2024-t2-quiz2-na-q121": {
+      "steps": [
+        "Write the posterior needed by the encoder: p(z|x) = p(x|z) p(z) / p(x). Check which term is hard to compute.",
+        "p(x) = integral of p(x|z) p(z) dz over all z. With a neural network decoder and many latent dimensions, this integral cannot be computed.",
+        "Variational inference avoids it by using a simple approximate posterior q(z|x) and maximising a lower bound (ELBO) on log p(x).",
+        "So it solves the intractability of p(x). The prior p(z) is just a chosen N(0, I), so it is easy. The problem of backpropagating through sampling is solved by the reparameterisation trick, not by variational inference."
+      ]
+    },
+    "da5006-2024-t2-quiz2-na-q123": {
+      "steps": [
+        "In classification we finally want P(Label|Image). A generative model does not learn this directly, so think of how Bayes rule gives it.",
+        "A generative model learns how images look for each class, P(Image|Label), along with the class prior P(Label).",
+        "By Bayes rule, P(Label|Image) = P(Image|Label) P(Label) / P(Image). This is the quantity of interest.",
+        "The reversed form P(Label|Image) P(Image) / P(Label) equals P(Image|Label), which is not the label probability. Multiplying the joint probability by another prior has no useful meaning here."
+      ]
+    },
+    "da5006-2024-t2-quiz2-na-q124": {
+      "steps": [
+        "You are given class priors and likelihoods and asked for a posterior. Use Bayes rule, with the total probability of I in the denominator.",
+        "Cat term: P(I|Cat) P(Cat) = 0.06 x 0.6 = 0.036. Dog term: P(I|Dog) P(Dog) = 0.02 x 0.4 = 0.008.",
+        "P(I) = 0.036 + 0.008 = 0.044.",
+        "P(Cat|I) = 0.036 / 0.044 = 0.8181..., so 0.8181 is the match."
+      ]
+    },
+    "da5006-2024-t2-quiz2-na-q125": {
+      "steps": [
+        "The context vector c_t is a weighted average of the encoder states h_j. Think of what properties the weights alpha_tj must have over j = 1 to T.",
+        "First, an alignment score e_tj is computed from decoder state s_(t-1) and encoder state h_j. This score can be any real number.",
+        "The weights should be positive and add up to 1 over all j: alpha_tj = exp(e_tj) / sum over k of exp(e_tk).",
+        "This is the softmax of the alignment scores. Sigmoid or ReLU treats each score separately, so the weights would not add up to 1."
+      ]
+    },
+    "da5006-2024-t2-quiz2-na-q130": {
+      "steps": [
+        "Arrange the tasks by the detail of their output: whole-image label, per-pixel class label, separate objects, and separate objects with exact shape.",
+        "Classification only says that there is a car in the image (iii). Semantic segmentation says which pixels are car, without separating one car from another (i).",
+        "Object detection locates each car separately, so it can say there are 4 cars (ii). Instance segmentation gives the count and also the pixels and shape of each car (iv).",
+        "So the matching is 1-iv, 2-iii, 3-i, 4-ii. The phrase 'shape of each of their occurrence' is the clue for instance segmentation."
+      ]
+    },
+    "da5006-2024-t2-quiz2-na-q131": {
+      "steps": [
+        "Match each attention weight with the feature vector at the same grid position. Then recall: soft attention takes a weighted average, while hard attention picks one location.",
+        "The weights are v1: 0.75, v2: 0, v3: 0, v4: 0.25.",
+        "Soft attention: z = 0.75 v1 + 0.25 v4 = (3 v1 + v4)/4.",
+        "Hard attention selects a single location, here the one with the highest weight 0.75, so z = v1. The answer is (3 v1 + v4)/4 and v1. The option with (v1 + 3 v4)/4 has the weights swapped."
+      ]
+    },
+    "da5006-2024-t2-quiz2-na-q132": {
+      "steps": [
+        "Connect each term with the model or task where it is normally used. Two items on the right will stay unused.",
+        "BLEU score compares generated text with reference text, so it evaluates the output of sequence models such as RNNs (v). Parameter sharing, where one filter slides over the whole image, is a key feature of CNNs (i).",
+        "KL divergence is a term in the VAE loss that keeps q(z|x) close to the prior (vi). StyleNet is a model that generates image captions in different styles (iii).",
+        "So the matching is 1-v, 2-i, 3-vi, 4-iii."
+      ]
+    },
+    "da5006-2024-t2-quiz2-na-q134": {
+      "steps": [
+        "Triplet loss = max(0, d(A, P) - d(A, N) + alpha), where d is the squared Euclidean distance. Find the two distances first.",
+        "d(A, P) = (4-8)^2 + 0 + (3-6)^2 + 0 + 0 = 16 + 9 = 25. d(A, N) = (4-9)^2 + (5-1)^2 + 0 + (7-8)^2 + (1-0)^2 = 25 + 16 + 1 + 1 = 43.",
+        "d(A, P) - d(A, N) + alpha = 25 - 43 + 12 = -6. The negative is already farther than the positive by more than the margin, so the loss is max(0, -6) = 0.",
+        "Note: the official key is -30, which equals 25 - 43 - 12, so it subtracts the margin and skips the max with 0. This differs from the standard triplet loss, which gives 0."
+      ]
+    },
+    "da5006-2024-t2-quiz2-na-q136": {
+      "steps": [
+        "A VAE gets its latent vector by the reparameterisation trick: z = mu + sigma * epsilon, computed element by element.",
+        "For z1 take the first entries: mu1 = 0.3, sigma1 = 0.1, epsilon1 = 0.5.",
+        "z1 = 0.3 + 0.1 x 0.5 = 0.3 + 0.05 = 0.35."
+      ]
+    },
+    "da5006-2024-t2-quiz2-na-q137": {
+      "steps": [
+        "Use the reparameterisation trick z = mu + sigma * epsilon. Each latent dimension uses only its own mu, sigma and epsilon.",
+        "For z2 take the second entries: mu2 = 0.2, sigma2 = 0.2, epsilon2 = 0.2.",
+        "z2 = 0.2 + 0.2 x 0.2 = 0.2 + 0.04 = 0.24."
+      ]
+    },
+    "da5006-2024-t2-quiz2-na-q138": {
+      "steps": [
+        "Use the reparameterisation trick z = mu + sigma * epsilon, multiplying sigma and epsilon element by element.",
+        "For z3 take the third entries: mu3 = 0.1, sigma3 = 0.1, epsilon3 = 0.8.",
+        "z3 = 0.1 + 0.1 x 0.8 = 0.1 + 0.08 = 0.18."
+      ]
+    },
+    "da5006-2024-t2-quiz2-na-q139": {
+      "steps": [
+        "A distance metric must be symmetric: the distance from P to Q must be the same as from Q to P. Check if KL divergence follows this.",
+        "KL(P||Q) = sum of P ln(P/Q), averaged using P. KL(Q||P) = sum of Q ln(Q/P), averaged using Q. These are different sums in general.",
+        "So KL(P||Q) is not equal to KL(Q||P). For Bernoulli(0.8) and Bernoulli(0.2) the two happen to match, but that is a special case because 0.8 and 0.2 are mirror values."
+      ]
+    },
+    "da5006-2024-t2-quiz2-na-q140": {
+      "steps": [
+        "Think of the smallest value KL(P||Q) = sum of P ln(P/Q) can take. Start with the case P = Q.",
+        "If P = Q, every ratio P/Q is 1 and ln(1) = 0, so KL = 0.",
+        "If P and Q differ, Jensen's inequality (Gibbs' inequality) shows that the sum is positive. Single terms can be negative, but the total cannot.",
+        "So KL divergence is always >= 0."
+      ]
+    },
+    "da5006-2024-t2-quiz2-na-q141": {
+      "steps": [
+        "For Bernoulli variables, KL(P||Q) = p ln(p/q) + (1-p) ln((1-p)/(1-q)). Here p = 0.8 and q = 0.2.",
+        "The ratios are 0.8/0.2 = 4 and 0.2/0.8 = 1/4. So KL = 0.8 ln(4) + 0.2 ln(1/4).",
+        "Since ln(1/4) = -ln(4), KL = (0.8 - 0.2) ln(4) = 0.6 x 1.38 = 0.828.",
+        "Rounded to two decimals, KL(P||Q) = 0.83 nats."
+      ]
+    },
+    "da5006-2024-t2-quiz2-na-q142": {
+      "steps": [
+        "Now Q comes first, so the average is taken with Q: KL(Q||P) = q ln(q/p) + (1-q) ln((1-q)/(1-p)), with q = 0.2 and p = 0.8.",
+        "The ratios are 0.2/0.8 = 1/4 and 0.8/0.2 = 4. So KL = 0.2 ln(1/4) + 0.8 ln(4).",
+        "This is (0.8 - 0.2) ln(4) = 0.6 x 1.38 = 0.828, which is 0.83 nats.",
+        "It equals KL(P||Q) only because 0.8 and 0.2 are mirror values (0.2 = 1 - 0.8). In general the two directions give different values."
+      ]
+    },
+    "da5006-2024-t2-quiz2-na-q144": {
+      "steps": [
+        "Look closely at small words: argmin or argmax, averaging over channels or over spatial positions, and forward or backward pass.",
+        "To generate an image of a class, we want its score to be high, so the method uses argmax of S_c(I) - lambda ||I||^2 with gradient ascent. The argmin statement is false.",
+        "Global average pooling averages all spatial positions inside one channel, giving one number per channel. The statement averages across channels at one location, so it is false.",
+        "The maximum of the data gradient across channels gives a saliency map of pixels that affect the class score most, so that is true. CAM only combines the last feature maps with the learned output weights in a forward pass, so no backward pass is needed, and that is also true."
+      ]
+    }
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "paperId": "cs3004-2024-t3-quiz1-na",
+  "questions": {
+    "cs3004-2024-t3-quiz1-na-q26": {
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Each epoch splits 20,000 samples into batches of 500, which is 40 weight updates per epoch.",
+        "Ten epochs therefore update the weights 40 times 10 = 400 times."
+      ]
+    },
+    "cs3004-2024-t3-quiz1-na-q27": {
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Classical momentum evaluates the gradient at the current point and then mixes it with the previous velocity.",
+        "Nesterov accelerated gradient first takes a look-ahead step along the velocity and evaluates the gradient there.",
+        "That look-ahead gradient, not an adaptive step size or a restriction to convex problems, is the difference from momentum."
+      ]
+    },
+    "cs3004-2024-t3-quiz1-na-q28": {
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "Step decay multiplies the learning rate by a constant at scheduled intervals.",
+        "Exponential decay shrinks the learning rate smoothly as training progresses.",
+        "Momentum and stochastic gradient descent are update rules, not schedules for changing the learning rate."
+      ]
+    },
+    "cs3004-2024-t3-quiz1-na-q21": {
+      "steps": [
+        "x1 and x2 are inhibitory: if any of them is 1, the output is directly 0. So the threshold only has to handle x3 and x4.",
+        "When x1 = x2 = 0, the function needs x3 AND x4. The sum x3 + x4 is 2 only when both are 1; otherwise it is 0 or 1.",
+        "The MP neuron fires when the sum >= theta, so theta = 2 fires only when x3 = x4 = 1. Theta = 1 would wrongly fire when only one of them is 1."
+      ]
+    },
+    "cs3004-2024-t3-quiz1-na-q22": {
+      "steps": [
+        "The function is (NOT x1 AND NOT x2) AND (x3 AND x4). Every part of this AND must be true for y = 1.",
+        "NOT x1 and NOT x2 need x1 = 0 and x2 = 0. The other part needs x3 = 1 and x4 = 1.",
+        "So only x1 = 0, x2 = 0, x3 = 1, x4 = 1 gives y = 1. The other three inputs have x2 = 1, which is inhibitory and forces the output to 0."
+      ]
+    },
+    "cs3004-2024-t3-quiz1-na-q23": {
+      "steps": [
+        "Softmax gives one probability per element, so the output has the same shape as a_L, a vector of 3 numbers that add to 1. The matrix options can be ruled out.",
+        "Compute the exponentials: e^1 = 2.718, e^1 = 2.718, e^2 = 7.389. Their sum is 12.825.",
+        "Divide: 2.718 / 12.825 = 0.21 and 7.389 / 12.825 = 0.58.",
+        "So the output is [0.21, 0.21, 0.58]. The largest value must be in the third place, because the third input 2 is the largest."
+      ]
+    },
+    "cs3004-2024-t3-quiz1-na-q24": {
+      "steps": [
+        "Each softmax output depends on every input, so the derivative of a 3-vector with respect to a 3-vector is a 3 x 3 matrix. The entries are p_i*(1 - p_i) on the diagonal and -p_i*p_j elsewhere.",
+        "Softmax of [1, 1, 2] is p = [0.21, 0.21, 0.58].",
+        "Diagonal: 0.21 * 0.79 = 0.16 (twice) and 0.58 * 0.42 = 0.24. Off-diagonal: -0.21 * 0.21 = -0.04 and -0.21 * 0.58 = -0.12.",
+        "So the matrix has rows [0.16, -0.04, -0.12], [-0.04, 0.16, -0.12], [-0.12, -0.12, 0.24]. It is symmetric with positive values only on the diagonal, unlike the other matrix option."
+      ]
+    },
+    "cs3004-2024-t3-quiz1-na-q25": {
+      "steps": [
+        "Put each row of the table in the score w0 + 3*x1 - x2. Rows with y = 1 need score >= 0, and rows with y = 0 need score < 0.",
+        "Rows with y = 0: (0, 0) needs w0 < 0, and (0, 1) needs w0 - 1 < 0, so w0 < 1. Together: w0 < 0.",
+        "Rows with y = 1: (1, 0) needs w0 + 3 >= 0, so w0 >= -3, and (1, 1) needs w0 + 2 >= 0, so w0 >= -2. Together: w0 >= -2.",
+        "So w0 is in [-2, 0). -2 is included because a score of 0 gives output 1, and 0 is excluded because it would classify (0, 0) as 1."
+      ]
+    },
+    "cs3004-2024-t3-quiz1-na-q29": {
+      "steps": [
+        "For L = 0.5*(y - y_hat)^2 with a sigmoid neuron, the gradient at z is (y_hat - y) * y_hat * (1 - y_hat). Multiply it by x for the weights; for the bias it is used as it is.",
+        "z = 0.5 + 0.5 + 0.5 + 1 = 2.5 and y_hat = 0.92. With y = 0, the gradient at z is about 0.92 * 0.92 * 0.08 = 0.065.",
+        "With learning rate 2, w becomes [0.5 - 0.13, 1 - 0.065, 0.5 - 0.13] = [0.37, 0.935, 0.37] and b becomes 1 - 0.13 = 0.87.",
+        "New z = 0.37 + 0.4675 + 0.37 + 0.87 = 2.08, so y_hat = 0.89 and the new loss is 0.5 * 0.89^2 = about 0.39 to 0.40. Updating only the weights and keeping b = 1 gives about 0.41, so the key 0.39 fits updating the bias too."
+      ]
+    },
+    "cs3004-2024-t3-quiz1-na-q30": {
+      "steps": [
+        "Momentum keeps a history: u_t = beta * u_(t-1) + gradient, and w_new = w - eta * u_t. The gradient of (w - 4)^2 is 2*(w - 4), and the history starts at 0.",
+        "Step 1: gradient at w = 0 is -8, so u = -8 and w1 = 0 + 0.1 * 8 = 0.8.",
+        "Step 2: gradient at 0.8 is 2 * (0.8 - 4) = -6.4, so u = 0.9 * (-8) - 6.4 = -13.6.",
+        "w2 = 0.8 + 0.1 * 13.6 = 2.16. Plain gradient descent would reach only 1.44; the extra comes from momentum."
+      ]
+    },
+    "cs3004-2024-t3-quiz1-na-q31": {
+      "steps": [
+        "All weights, the input and the label are given and there is no bias, so a full forward pass is possible. The loss needs only the softmax output of the third class, where y = 1.",
+        "a1 = W1*h0 = [1, 2], so h1 = sigmoid(a1) = [0.73, 0.88]. Then a2 = W2*h1 = [0.73, 1.61], so h2 = [0.675, 0.834].",
+        "a3 = W3*h2 = [0.675, 0.675, 1.509]. The softmax value of the third class is e^1.509 / (e^0.675 + e^0.675 + e^1.509) = 4.52 / 8.45 = 0.535.",
+        "Loss = -ln(0.535) = 0.63, which is inside the accepted range 0.6 plus or minus 0.1."
+      ]
+    },
+    "cs3004-2024-t3-quiz1-na-q32": {
+      "steps": [
+        "For softmax with cross-entropy, the gradient at the output pre-activation is y_hat - y. The weight w311 connects the first neuron of h2 to the first output, so its gradient is (y_hat_1 - y_1) * h2_1.",
+        "a1 = W1*h0 = [1, 2], so h1 = sigmoid(a1) = [0.73, 0.88]. Then a2 = W2*h1 = [0.73, 1.61], so h2 = [0.675, 0.834].",
+        "a3 = W3*h2 = [0.675, 0.675, 1.509], and softmax gives y_hat = [0.232, 0.232, 0.535]. Since y = [0, 0, 1], y_hat_1 - y_1 = 0.232.",
+        "Gradient = 0.232 * 0.675 = 0.157, which is about 0.15 and inside the accepted range."
+      ]
+    }
+  }
+}

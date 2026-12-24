@@ -1,0 +1,98 @@
+{
+  "paperId": "cs3004-2025-t3-endterm-fn",
+  "questions": {
+    "cs3004-2025-t3-endterm-fn-q4": {
+      "steps": [
+        "List the four inputs with their sums: 00 has 0, 01 has 1, 10 has 1, 11 has 2. The OR outputs are 0, 1, 1, 1. Now test each threshold.",
+        "theta = 1: the neuron outputs 0, 1, 1, 1, which matches OR fully, so NCC = 4.",
+        "theta = 2: the neuron outputs 0, 0, 0, 1. Only 00 and 11 are correct, so NCC = 2.",
+        "theta = 0 always outputs 1, so NCC = 3. theta = 3 always outputs 0, so NCC = 1. So only theta = 1 with NCC = 4 and theta = 2 with NCC = 2 are correct."
+      ]
+    },
+    "cs3004-2025-t3-endterm-fn-q8": {
+      "steps": [
+        "In self-attention, every token computes a score with every token in the same sequence. So one head on one sequence gives a T x T score matrix.",
+        "One head, one sequence: 12 * 12 = 144 scores.",
+        "With 2 heads and 4 sequences: 144 * 2 * 4 = 1152. Tokens of different sequences in the batch do not attend to each other."
+      ]
+    },
+    "cs3004-2025-t3-endterm-fn-q9": {
+      "steps": [
+        "The first four equations each have their own W, U and b. Count one set, multiply by 4, then add the output layer.",
+        "One set: W is 4 x 3 = 12, U is 4 x 4 = 16 and b has 4, so the total is 32. Four sets give 128.",
+        "Output layer: V is 3 x 4 = 12 and c has 3, so the total is 15.",
+        "Total = 128 + 15 = 143. The length T = 5 does not matter because the same parameters are used at every time step."
+      ]
+    },
+    "cs3004-2025-t3-endterm-fn-q10": {
+      "steps": [
+        "Use the chain rule: dL/dK11 = dL/dyhat * dyhat/dB * dB/dK11. First check the sign of B, because that decides the ReLU slope.",
+        "The convolution gives A = [[6, 0], [3, 1]], so B = 10/4 = 2.5. This is positive, so the ReLU slope is 1.",
+        "K11 multiplies the middle 2x2 part of X: 2, 1, 0, -1. Their sum is 2, so dB/dK11 = 2/4 = 0.5.",
+        "dL/dK11 = -3 * 1 * 0.5 = -1.5."
+      ]
+    },
+    "cs3004-2025-t3-endterm-fn-q11": {
+      "steps": [
+        "Each word acts as the centre word once and is paired with up to 3 words on its left and 3 on its right. Words near the ends have fewer neighbours.",
+        "The sentence has 7 different words. The neighbours within distance 3 are: deep 3, neural 4, networks 5, learn 6, complex 5, data 4, patterns 3.",
+        "Total = 3 + 4 + 5 + 6 + 5 + 4 + 3 = 30. All the words are different, so all 30 (input, output) pairs are unique."
+      ]
+    },
+    "cs3004-2025-t3-endterm-fn-q12": {
+      "steps": [
+        "The vector x_center is one-hot, so W_in^T * x_center simply selects one row of W_in. Find where the 1 is.",
+        "The 1 is in the sixth position, which is index 5, the key of networks. So take the sixth row of W_in.",
+        "That row is [1, -2], so h = [1, -2] written as a column. The vector [1.5, -0.5] is the row above it, which you get by counting index 5 from 1 instead of 0."
+      ]
+    },
+    "cs3004-2025-t3-endterm-fn-q13": {
+      "steps": [
+        "The score of one word is the dot product of its column in W_out with h. Use the vocabulary key of learn to find the column.",
+        "h is the row of W_in for networks (index 5), so h = [1, -2].",
+        "learn has key 3, which is the fourth column of W_out counting from 0: [2, 3].",
+        "z_learn = 2*1 + 3*(-2) = 2 - 6 = -4.00."
+      ]
+    },
+    "cs3004-2025-t3-endterm-fn-q14": {
+      "steps": [
+        "Softmax keeps the order of the scores, so just find the largest entry of z = W_out^T * h. For networks, h = [1, -2].",
+        "For each column of W_out, the score is (first value) - 2*(second value).",
+        "Scores for keys 0 to 7: -3, 2, -4, -4, 4, 3, 2.5, -5.",
+        "The largest is 4 at key 4, which is the word models. Keys start from 0, so the fifth column has key 4."
+      ]
+    },
+    "cs3004-2025-t3-endterm-fn-q15": {
+      "steps": [
+        "Check which weights get a non-zero gradient for the single centre word networks. Treat W_in and W_out separately.",
+        "W_in: the one-hot input selects only the row of networks, so only k = 2 weights are updated.",
+        "W_out: softmax involves all 8 words, so all 2 x 8 = 16 weights are updated.",
+        "Total = 2 + 16 = 18."
+      ]
+    },
+    "cs3004-2025-t3-endterm-fn-q16": {
+      "steps": [
+        "Uatt and Watt are identity matrices, so the input to tanh is s_(t-1) + h1. Vatt = [1, 1] then adds the two tanh values.",
+        "s_(t-1) + h1 = [2, 1] + [2, 0] = [4, 1].",
+        "tanh(4) = 0.9993 and tanh(1) = 0.7616, so the score = 1.7609, which is 1.76.",
+        "Note: the official key is 1.88 (plus or minus 0.04), which differs from the 1.76 obtained from the values shown."
+      ]
+    },
+    "cs3004-2025-t3-endterm-fn-q17": {
+      "steps": [
+        "Find the scores of all three hidden states, then apply softmax. As Uatt and Watt are identity, each score is the sum of tanh over the entries of s_(t-1) + h_j.",
+        "h1: tanh(4) + tanh(1) = 1.761. h2: tanh(2) + tanh(3) = 1.959. h3: tanh(3) + tanh(4) = 1.994.",
+        "Exponentials: 5.818, 7.093 and 7.348, with sum 20.259. So alpha_t1 = 5.818/20.259 = 0.287, which is 0.29.",
+        "Note: the official key is 0.43 (plus or minus 0.04), which differs from 0.29. Here h1 has the smallest score, so its weight must be below 1/3."
+      ]
+    },
+    "cs3004-2025-t3-endterm-fn-q18": {
+      "steps": [
+        "The context vector is the weighted sum of h1, h2, h3 with the softmax weights. So find the three weights first.",
+        "The scores are 1.761, 1.959 and 1.994, and softmax gives weights 0.287, 0.350 and 0.363.",
+        "c_t = 0.287*[2, 0] + 0.350*[0, 2] + 0.363*[1, 3] = [0.937, 1.788], and the sum of its elements is 2.73.",
+        "Note: the official key is 1.72 (plus or minus 0.04), which differs from 2.73. The entries of h1, h2, h3 add up to 2, 2 and 4, so the sum cannot be below 2."
+      ]
+    }
+  }
+}

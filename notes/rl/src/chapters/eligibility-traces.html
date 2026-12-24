@@ -1,0 +1,159 @@
+<!-- Many-step returns and eligibility traces. Text follows the Week 6 LaTeX notes, parts I and III. Sources: lecture transcript 29 and slides of that week, Sutton & Barto 2nd ed. Ch. 7 and 12. Random walk with 19 states: 300 runs per setting, 10 episodes. Maze: 300 runs per setting. -->
+
+<section id="moresteps">
+<h2>Look further ahead</h2>
+<h3 id="between">Between one step and the whole episode</h3>
+<p>TD uses one real reward and then guesses. Monte Carlo uses all rewards and never guesses. You can also stop anywhere in between. Take $n$ real rewards, then the value of the state you have reached:</p>
+<div class="key">$$G_t^{(n)}=R_{t+1}+\gamma R_{t+2}+\dots+\gamma^{n-1}R_{t+n}+\gamma^n\,V(S_{t+n})$$</div>
+{{M:nstep}}
+<p>This is the $n$-step return. The update is the usual one: $V(S_t)\leftarrow V(S_t)+\alpha\,[\,G_t^{(n)}-V(S_t)\,]$.</p>
+<figure class="fig slim">
+<svg viewBox="0 0 460 196" role="img" aria-label="One-step TD uses one reward and a guess. Two and three steps use more rewards. Monte Carlo uses all rewards up to the end."><text x="8" y="29">one step</text><path class="ln" d="M138 24H184"/><circle cx="138" cy="24" r="9" class="nd"/><text x="138" y="29" class="mid"></text><circle cx="161" cy="24" r="4.5" class="ac"/><circle cx="184" cy="24" r="9" class="f-o"/><text x="8" y="69">two steps</text><path class="ln" d="M138 64H230"/><circle cx="138" cy="64" r="9" class="nd"/><text x="138" y="69" class="mid"></text><circle cx="161" cy="64" r="4.5" class="ac"/><circle cx="207" cy="64" r="4.5" class="ac"/><circle cx="230" cy="64" r="9" class="f-o"/><text x="8" y="109">three steps</text><path class="ln" d="M138 104H276"/><circle cx="138" cy="104" r="9" class="nd"/><text x="138" y="109" class="mid"></text><circle cx="161" cy="104" r="4.5" class="ac"/><circle cx="207" cy="104" r="4.5" class="ac"/><circle cx="253" cy="104" r="4.5" class="ac"/><circle cx="276" cy="104" r="9" class="f-o"/><text x="8" y="149">Monte Carlo</text><path class="ln" d="M138 144H414"/><circle cx="138" cy="144" r="9" class="nd"/><text x="138" y="149" class="mid"></text><circle cx="161" cy="144" r="4.5" class="ac"/><circle cx="207" cy="144" r="4.5" class="ac"/><circle cx="253" cy="144" r="4.5" class="ac"/><circle cx="299" cy="144" r="4.5" class="ac"/><circle cx="345" cy="144" r="4.5" class="ac"/><circle cx="391" cy="144" r="4.5" class="ac"/><rect x="405" y="135" width="18" height="18" class="gg"/><circle cx="34" cy="184" r="4.5" class="ac"/><text x="46" y="189" class="sm">real reward</text><circle cx="160" cy="184" r="8" class="f-o"/><text x="174" y="189" class="sm">guess</text><rect x="246" y="175" width="18" height="18" class="gg"/><text x="272" y="189" class="sm">end of episode</text></svg>
+<figcaption>All of these are estimates of the same return. They differ in where the real rewards stop and the guess takes over.</figcaption></figure>
+<p>With $n=1$ it is one-step TD. If the episode ends before $n$ steps are over, there is nothing left to guess, and the $n$-step return is simply the full return.</p>
+<div class="ex"><h4>Three steps from A</h4><p>An episode goes A, B, C, end, with rewards 1, 0 and 2. Here $\gamma=0.9$, $V(B)=1$ and $V(C)=1$.</p><ul><li>One step: $1+0.9\times1=1.9$</li><li>Two steps: $1+0.9\times0+0.81\times1=1.81$</li><li>Three steps: $1+0.9\times0+0.81\times2=2.62$, the full return</li></ul></div>
+{{Q:nstep}}
+<h3 id="gain">What you gain, what you pay</h3>
+<ul><li>With a discount below 1, the guess counts only $\gamma^n$. A wrong value does less harm.</li><li>A reward reaches $n$ states back in a single episode, not just one.</li><li>But you have to wait $n$ steps before you can update, and remember them.</li><li>More random rewards enter the target, so it is noisier.</li></ul>
+</section>
+
+<section id="howmany">
+<h2>How many steps?</h2>
+<h3 id="middle">The middle wins</h3>
+<p>Take a random walk over 19 states. It starts in the middle, the left end pays −1 and the right end pays +1. Every method gets ten episodes.</p>
+<div class="demo" id="d-nsteps"><h4>Too short, too long</h4><p class="hint">Which number of steps gives the smallest error? Then change the step size. When does looking far ahead need a small step size, and why?</p><div class="body"></div></div>
+<p>Around four steps are best here. One step carries the reward back too slowly. Very many steps are too noisy, and need a tiny step size to stay stable. The best number depends on the problem. If the rewards are close by, fewer steps are enough.</p>
+{{Q:middle}}
+<h3 id="errors">A sum of small errors</h3>
+<p>The $n$-step error is made of the one-step TD errors ($\delta$) on the way, as long as the values do not change meanwhile:</p>
+$$G_t^{(n)}-V(S_t)=\delta_t+\gamma\,\delta_{t+1}+\dots+\gamma^{n-1}\delta_{t+n-1}$$
+<p>One-step TD uses the first of them, Monte Carlo uses them all. Keep this in mind, because traces are built on it.</p>
+</section>
+
+<section id="lambda">
+<h2>Mix them all</h2>
+<h3 id="mix">The lambda return</h3>
+<p>Why choose one $n$? Any average of these returns is also an estimate of the return, as long as the weights add up to 1. A handy choice is to let each weight be $\lambda$ times the one before, with $\lambda$ between 0 and 1:</p>
+<div class="key">$$G_t^{\lambda}=(1-\lambda)\sum_{n=1}^{\infty}\lambda^{n-1}\,G_t^{(n)}$$</div>
+{{M:lambda}}
+<p>The factor $1-\lambda$ is there because $1+\lambda+\lambda^2+\dots=\frac1{1-\lambda}$. It makes the weights add up to 1.</p>
+<h3 id="tail">The end of the episode takes the rest</h3>
+<p>If the episode is over after 3 more steps, then the 3-step, 4-step and 5-step returns are all the same: the full return. It collects all their weights. With $N$ steps left, the full return gets $\lambda^{N-1}$.</p>
+<div class="demo" id="d-weights"><h4>Who gets how much?</h4><p class="hint">Predict the picture for lambda 0 and for lambda 1. Which two methods are these?</p><div class="body"></div></div>
+<p>With $\lambda=0$ only the one-step return is left, so it is TD. With $\lambda=1$ only the full return is left, so it is Monte Carlo.</p>
+<div class="ex"><h4>The same three steps</h4><p>The returns were 1.9, 1.81 and 2.62. With $\lambda=0.5$ the weights are 0.5, 0.25 and 0.25:</p>$$0.5\times1.9+0.25\times1.81+0.25\times2.62=2.0575$$</div>
+{{Q:tail}}
+<h3 id="recursion">Faster from the back</h3>
+$$G_t^{\lambda}=R_{t+1}+\gamma\big[(1-\lambda)\,V(S_{t+1})+\lambda\,G_{t+1}^{\lambda}\big]$$
+<p>After each reward, part of the weight stops and guesses, and the rest goes on. In the example: from C it is 2. From B it is $0+0.9\,(0.5\times1+0.5\times2)=1.35$. From A it is $1+0.9\,(0.5\times1+0.5\times1.35)=2.0575$, as before.</p>
+</section>
+
+<section id="traces">
+<h2>Eligibility traces</h2>
+<h3 id="credit">Who deserves the credit?</h3>
+<p>The lambda return has a drawback: you must wait for the end of the episode. Turn the question round. Do not ask what will follow this state. Ask which earlier states should learn from what has just happened.</p>
+<figure class="fig"><div class="pair"><svg viewBox="0 0 300 142" role="img" aria-label="Forward view: a state looks ahead to all later rewards."><path d="M24 84Q49.0 56 68 82" class="ln-b" opacity="1.00" marker-end="url(#ahb)"/><path d="M24 84Q74.0 28 118 82" class="ln-b" opacity="0.82" marker-end="url(#ahb)"/><path d="M24 84Q99.0 0 168 82" class="ln-b" opacity="0.64" marker-end="url(#ahb)"/><path d="M24 84Q124.0 -28 218 82" class="ln-b" opacity="0.46" marker-end="url(#ahb)"/><path d="M24 84Q149.0 -56 268 82" class="ln-b" opacity="0.28" marker-end="url(#ahb)"/><circle cx="24" cy="96" r="10" class="f-b"/><circle cx="74" cy="96" r="10" class="nd"/><circle cx="124" cy="96" r="10" class="nd"/><circle cx="174" cy="96" r="10" class="nd"/><circle cx="224" cy="96" r="10" class="nd"/><circle cx="274" cy="96" r="10" class="nd"/><text x="150" y="132" class="mid sm">one state, all that follows</text></svg><svg viewBox="0 0 300 142" role="img" aria-label="Backward view: the current error is sent back to the states visited before."><path d="M274 84Q149.0 -56 30 82" class="ln-b" opacity="0.28" marker-end="url(#ahb)"/><path d="M274 84Q174.0 -28 80 82" class="ln-b" opacity="0.46" marker-end="url(#ahb)"/><path d="M274 84Q199.0 0 130 82" class="ln-b" opacity="0.64" marker-end="url(#ahb)"/><path d="M274 84Q224.0 28 180 82" class="ln-b" opacity="0.82" marker-end="url(#ahb)"/><path d="M274 84Q249.0 56 230 82" class="ln-b" opacity="1.00" marker-end="url(#ahb)"/><circle cx="24" cy="96" r="10" class="nd"/><circle cx="74" cy="96" r="10" class="nd"/><circle cx="124" cy="96" r="10" class="nd"/><circle cx="174" cy="96" r="10" class="nd"/><circle cx="224" cy="96" r="10" class="nd"/><circle cx="274" cy="96" r="10" class="f-b"/><text x="150" y="132" class="mid sm">error now, credit for the past</text></svg></div><figcaption>Left, the forward view: a state waits and looks ahead. Right, the backward view: each new error is sent back to the states before it, less and less the longer ago they were visited.</figcaption></figure>
+<p>Every state gets a trace ($e$). It says how much the state shares in the current error. It fades in every step, and it is refreshed by a visit:</p>
+<div class="key">$$e(s)\leftarrow\gamma\lambda\,e(s)\quad\text{for all }s,\qquad\text{then}\quad e(S_t)\leftarrow e(S_t)+1$$</div>
+{{M:trace}}
+<div class="demo" id="d-trace"><h4>Visit and fade</h4><p class="hint">Visit A three times in a row, then B. Whose trace is larger? Will that change with the other kind of trace?</p><div class="body"></div></div>
+<h3 id="kinds">Add or reset</h3>
+<ul><li>An accumulating trace adds 1 at every visit. It can grow above 1. If $\gamma\lambda<1$, it stays below $\frac1{1-\gamma\lambda}$.</li><li>A replacing trace is set back to 1 at every visit. It never gets larger.</li></ul>
+<p>The difference matters if a state is visited many times in a loop. With accumulating traces it can earn more credit than the state right before the reward.</p>
+{{Q:trace}}
+<h3 id="fade">How far back it reaches</h3>
+<p>After $k$ steps without a visit the trace has shrunk to $(\gamma\lambda)^k$. With $\gamma\lambda=0.5$ it halves in one step, with 0.9 in about 7 steps, and with 0.99 in about 69.</p>
+</section>
+
+<section id="tdlambda">
+<h2>TD with traces</h2>
+<h3 id="steps">One error for everybody</h3>
+<ol><li>At the start of every episode set all traces to 0.</li>
+<li>Take a step and compute the ordinary TD error: $\delta=R+\gamma V(S')-V(S)$.</li>
+<li>Refresh the trace of the state you just left.</li>
+<li>Update every state: $V(s)\leftarrow V(s)+\alpha\,\delta\,e(s)$.</li>
+<li>Let every trace fade: $e(s)\leftarrow\gamma\lambda\,e(s)$. Go on.</li></ol>
+{{M:share}}
+<p>This is TD($\lambda$). With $\lambda=0$ all traces of the past are gone at once, and only the current state learns. That is one-step TD.</p>
+<div class="ex"><h4>A, B, A</h4><p>Traces accumulate and $\gamma\lambda=0.5$. After the three visits the trace of A is $0.5\times0.5+1=1.25$ and the trace of B is 0.5. Now the error is 2 and $\alpha=0.1$. A changes by $0.1\times2\times1.25=0.25$, and B by $0.1\times2\times0.5=0.10$.</p></div>
+<h3 id="same">Two views, one result</h3>
+<p>Collect all changes of an episode and apply them at the end. Then the traces give exactly the same result as the lambda return, because</p>
+<div class="key">$$G_t^{\lambda}-V(S_t)=\sum_{k=t}^{T-1}(\gamma\lambda)^{k-t}\,\delta_k$$</div>
+{{M:views}}
+<p>The left side is the forward view. On the right, each later error arrives with weight $(\gamma\lambda)^{k-t}$, and that is just the faded trace.</p>
+<div class="ex"><h4>Check it</h4><p>In the example with A, B, C take $V(A)=0$. The errors are $1.9$, $-0.1$ and $1$, and $\gamma\lambda=0.45$. The sum is $1.9-0.045+0.2025=2.0575$. The lambda return from A was 2.0575 as well.</p></div>
+<p>If the values change after every step, as they do in the algorithm, the two are only nearly equal.</p>
+<h3 id="mconline">Monte Carlo without waiting</h3>
+<p>With $\lambda=1$ the traces fade only with $\gamma$. If you collect the changes and apply them at the end of the episode, this is exactly Monte Carlo. If you apply them at once, it is close to Monte Carlo, but not the same. In both cases you never have to store the episode.</p>
+<div class="ex"><h4>A small difference</h4><p>State A comes twice, then the episode ends. The rewards are 1 and 0, $\gamma=1$, $\alpha=0.5$ and $V(A)=0$.</p><ul><li>At once: the first error is 1, so $V(A)=0.5$. The second error is −0.5 and the trace is 2, so $V(A)$ goes back to 0.</li><li>At the end: the returns are 1 and 0, so $V(A)=0.5\times1+0.5\times0=0.5$.</li></ul></div>
+{{Q:same}}
+</section>
+
+<section id="control">
+<h2>Traces for control</h2>
+<h3 id="sarsal">SARSA with traces</h3>
+<p>Give every pair of state and action a trace, and share the SARSA error:</p>
+$$\delta=R+\gamma\,Q(S',A')-Q(S,A),\qquad Q(s,a)\leftarrow Q(s,a)+\alpha\,\delta\,e(s,a)\ \text{ for all pairs}$$
+<div class="demo" id="d-maze"><h4>One success, how many lessons?</h4><p class="hint">Only the goal pays, with a reward of 1. Both agents take exactly the same first episode. How many cells will each have learned something about after it?</p><div class="body"></div></div>
+<p>After the first success, one-step SARSA has changed a single pair: the last one. It needs many more episodes to carry the news back to the start. With traces, the whole last part of the path learns at once. On average over 3,000 runs, the second episode took about 430 steps with one-step SARSA and 17 with $\lambda=0.9$.</p>
+{{M:maze}}
+{{Q:pairs}}
+<h3 id="qlambda">Q-learning with traces</h3>
+<p>Here you need more care. Q-learning learns about the greedy policy. An exploring action is not something that the greedy policy would do. So what follows it says nothing about the actions before it.</p>
+<p>The solution is simple. As soon as the agent takes an action that is not greedy, all traces are set to 0. An action that ties for the best counts as greedy. This method is called Watkins’s Q($\lambda$).</p>
+{{M:cut}}
+<p>The price: if the agent explores a lot, the traces are cut all the time and do not reach far back.</p>
+{{Q:cut}}
+</section>
+
+<section id="cases">
+<h2>Where it was used</h2>
+<h3 id="story">A program that changed how people play</h3>
+<p>Backgammon is hard for search, because the dice open too many possibilities. At the beginning of the 1990s Gerald Tesauro at IBM took another way with TD-Gammon. A neural network estimates the chance of winning from a position. It plays against itself, and after every move TD($\lambda$) moves the estimates of the earlier positions towards the newer one, the older ones less and less. The only real reward comes at the end of the game.</p>
+<p>At first both sides moved almost at random, and games took very long. After a few thousand games simple ideas appeared. Version 2.1 had played 1.5 million games against itself. In 40 games against Bill Robertie, a former world champion, it ended one point behind.</p>
+<p>And it had its own opinions. With some opening rolls it preferred to split the two back pieces, while experts favoured a riskier move at that time. Careful analysis supported the program, and players changed their habits.</p>
+<div class="ex"><h4>What to take from it</h4><p>The reward came only after dozens of moves. Traces carried each new insight back over many positions at once. That the dice bring chance into the game helped as well: the program saw very different positions without any extra exploring.</p></div>
+{{Q:lesson}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>What is an eligibility trace?</summary>
+<p>"A number for each state or weight that says how much it took part recently. A visit raises it, and with every step it fades by gamma times lambda. When a TD error comes, everything is updated in proportion to its trace. So one surprise teaches a whole path."</p></details>
+<details class="more"><summary>What does lambda do?</summary>
+<p>"It mixes returns of different lengths. With 0 only the next step counts, which is TD. With 1 everything up to the end counts, which is Monte Carlo if the changes are applied at the end. In between I get a compromise between bias and noise. Often a value between 0.8 and 0.95 works well, but I test it."</p></details>
+<details class="more"><summary>Explain the forward and the backward view.</summary>
+<p>"The forward view says what I want: each state moves towards a mixture of all later returns. For that I would have to wait. The backward view says how to do it at once: each new error goes back to earlier states with a fading weight. If all changes are applied at the end of the episode, both give the same result."</p></details>
+<details class="more"><summary>Why does Q-learning have a problem with traces?</summary>
+<p>"It learns about the greedy policy. After an exploring action, what follows no longer belongs to that policy. So Watkins cuts the trace at each exploring step. If the agent explores a lot, the traces stay short, and little is gained."</p></details>
+<details class="more"><summary>Where do you meet these ideas today?</summary>
+<p>"In the estimate of the advantage in PPO, called GAE. It sums TD errors with the factor gamma times lambda, which is the same mixture, computed backwards over a stored piece of an episode. Typical is a lambda of 0.95. The trace itself is rarer today, because networks are trained on batches."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Program SARSA with traces in the maze of this chapter and count the steps of the first 20 episodes for lambda 0, 0.5, 0.9 and 1. Then compute the lambda return of one stored episode in two ways, from the definition and from the back, and show that they agree.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part of the chapter. Hide the leaves to see how much you can recall, then click one to check it.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>These questions cover the whole chapter. Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made. Calculations come back with new numbers when you start again.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>
+

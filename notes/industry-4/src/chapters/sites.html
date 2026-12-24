@@ -1,0 +1,125 @@
+<!-- Sources: Week 3 notes (covering and median models). Ten villages invented; all results by trying all combinations (sites.js). Fewest stations: reach 6 to 8 km 10, 9 km 8, 10 to 12 km 3, 13 to 19 km 2, from 20 km 1. Three stations and 10 km: one after the other G, B, C reaches 63 of 70, best C, D, G reaches 70.
+Dhaka: Boutilier and Chan, Operations Research 2020, doi 10.1287/opre.2019.1969 (one third of the outposts and half of the ambulances would do as well; small ambulances: about three times more demand, median response time minus 10 to 18 %, rush hour minus 24 to 35 %; optimisation and simulation, not a field trial).
+GST: CRISIL Research, 21 December 2017 (consumer durables 25-30 to 10-12, FMCG 45-50 to 30-35, "could reduce"). Opened 2026-12-24. -->
+
+<section id="many">
+<h2>One station is not enough</h2>
+<h3 id="two">Two questions at once</h3>
+<p>With several stations you have to decide two things: where they stand, and which one serves whom. If you move one station, the customers are divided anew. That is why this is so much harder than <a href="onesite.html">one site</a>.</p>
+<p>Usually there is a list of possible places. For each place $j$ you decide yes or no: $y_j=1$ or $y_j=0$. With 20 places there are $2^{20}=1\,048\,576$ possible plans, with 50 about $10^{15}$.</p>
+<h3 id="goals">What do you want?</h3>
+<div class="scroll"><table><thead><tr><th>Question</th><th>Name</th></tr></thead><tbody>
+<tr><td>How few stations reach everybody?</td><td>Set covering</td></tr>
+<tr><td>I can pay for $K$. How many people can I reach?</td><td>Maximal covering</td></tr>
+<tr><td>I can pay for $p$. How do I keep the ways short?</td><td>p-median</td></tr>
+<tr><td>What does a site cost, and what does it save?</td><td>Generalized median</td></tr></tbody></table></div>
+{{M:many}}
+{{Q:which}}
+</section>
+
+<section id="cover">
+<h2>Reach everybody with few stations</h2>
+<h3 id="setcover">Set covering</h3>
+<p>An ambulance may need at most ten minutes. For each village $i$ write down which places $j$ are near enough: $a_{ij}=1$ if so, otherwise 0. Then</p>
+<div class="key">$$\min\sum_j y_j\qquad\text{with}\qquad\sum_j a_{ij}\,y_j\ge1\ \text{ for each village } i$$</div>
+<p>In words: as few stations as possible, but at least one near each village.</p>
+<div class="demo" id="d-cover"><h4>Ten villages</h4><p class="hint">Click villages to build a station. Can you reach all of them with three? How far must a station reach so that two are enough?</p><div class="body"></div></div>
+<h3 id="byhand">How to solve a small one by hand</h3>
+<p>Six districts. A station in a district reaches these:</p>
+<div class="scroll"><table><thead><tr><th>Station in</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead><tbody>
+<tr><td>reaches</td><td>1, 2</td><td>1, 2, 3</td><td>2, 3, 4</td><td>3, 4, 5, 6</td><td>4, 5</td><td>4, 6</td></tr></tbody></table></div>
+<ul>
+<li>District 1 is reached only from 1 or 2. Station 2 reaches all that station 1 does, and more. So take 2.</li>
+<li>District 5 is reached only from 4 or 5. Station 4 is better. So take 4.</li>
+<li>Stations 2 and 4 together reach all six. One alone cannot, because no station reaches both 1 and 5. So two is the best.</li>
+</ul>
+<p>The last step is important: it proves that you cannot do better.</p>
+{{M:cover}}
+{{Q:handq}}
+</section>
+
+<section id="budget">
+<h2>When the money is not enough</h2>
+<h3 id="maxcover">Reach as many as possible</h3>
+<p>Set covering treats a village with five houses like a town. Often you have money for $K$ stations only, and you want to reach as many people as possible. Let $p_i$ be the people in village $i$ and $z_i=1$ if it is reached:</p>
+<div class="key">$$\max\sum_i p_i\,z_i\qquad z_i\le\sum_j a_{ij}\,y_j\qquad\sum_j y_j\le K$$</div>
+<p>Each village counts only once, even if two stations reach it. If all villages are equally large, you simply count villages. This is also called partial covering.</p>
+<h3 id="pmedian">Keep the ways short</h3>
+<p>"Reached" says only yes or no. For parcels, each kilometre counts. The p-median assigns each customer $i$ to one open place, $x_{ij}=1$, and makes the weighted way small:</p>
+<div class="key">$$\min\sum_i\sum_j w_i\,d_{ij}\,x_{ij}\qquad\sum_j x_{ij}=1\qquad x_{ij}\le y_j\qquad\sum_j y_j\le p$$</div>
+<p>The condition $x_{ij}\le y_j$ looks harmless, but holds everything together: nobody can be served from a place that has not been opened.</p>
+<div class="demo" id="d-goal"><h4>Same money, different goals</h4><p class="hint">Do both goals choose the same villages? Look at the longest way as well.</p><div class="body"></div></div>
+<h3 id="backstop">Maximising coverage with a maximum response time</h3>
+<p>Both goals can leave a small village far outside. So one adds a second limit: as many as possible within 5 minutes, but everybody within 15. In the model, this is the condition from set covering again, with the larger time.</p>
+{{M:budget}}
+{{Q:goalq}}
+{{Q:link}}
+</section>
+
+<section id="fixed">
+<h2>What does a site cost?</h2>
+<h3 id="ucurve">More sites, shorter ways</h3>
+<p>Each new warehouse shortens the ways, but the first one much more than the tenth. And each costs rent, staff and stock. So you look for the smallest sum:</p>
+<div class="key">$$\min\sum_j f_j\,y_j+\sum_i\sum_j c_{ij}\,x_{ij}\qquad\sum_j x_{ij}=1\qquad x_{ij}\le y_j$$</div>
+<p>$f_j$ is what it costs to open place $j$, $c_{ij}$ what it costs to serve customer $i$ from there. The two rules are the same as before: every customer is served, and only from an open place. Without them, the cheapest answer would be to open nothing and serve nobody. The number of sites is no longer given. It comes out of the calculation.</p>
+<div class="demo" id="d-fixed"><h4>How many warehouses?</h4><p class="hint">Blue is transport, orange the cost of the sites. What happens if a site becomes cheaper?</p><div class="body"></div></div>
+<h3 id="greedy">Why one after the other can go wrong</h3>
+<p>It is tempting to open the best place first, then the best second one, and so on. With the ten villages, three stations and 10 km, this gives G, then B, then C. They reach 63 of 70. The best three are C, D and G, and they reach all 70. The early choice of B is never corrected.</p>
+<p>Such a quick method is still useful: as a first plan, and for large problems. Then you try swapping one place for another.</p>
+{{M:fixed}}
+{{Q:costq}}
+</section>
+
+<section id="cases">
+<h2>Ambulances in Dhaka, warehouses in India</h2>
+<h3 id="dhaka">Small ambulances for a full city</h3>
+<p>Dhaka has hospitals and private ambulances, but no common system. Two researchers collected travel times there, estimated the demand, and calculated where ambulances should wait. They found that a third of the present places would be enough for the present performance, if they are well chosen.</p>
+<p>The largest gain, however, came from another idea. Small vehicles fit through more streets. They would reach about three times as many people, and arrive 24 to 35 % sooner in the rush hour.</p>
+<div class="ex"><h4>What to take from it</h4><p>A better vehicle changes the travel times, and with them the whole problem. Ask not only "where?", but also "what sets the distance?". And say honestly that this is a calculation with real data, not a trial with patients.</p></div>
+<h3 id="gst">When a tax builds warehouses</h3>
+<p>Before 2017 moving goods from one Indian state to another was taxed. So many companies kept a warehouse in nearly every state, for the tax and not for the customers. The new tax on goods and services removed this reason. The analysts of CRISIL expected that a maker of refrigerators could go from 25 to 30 warehouses down to 10 to 12.</p>
+<div class="ex"><h4>What to take from it</h4><p>In the formula, the tax was a part of $c_{ij}$. When it disappeared, fewer and larger sites became best. A network is only as good as the assumptions behind it, so calculate again when rules, fuel prices or customers change. The numbers were a forecast.</p></div>
+{{M:cases}}
+{{Q:taxq}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>How many warehouses should we have?</summary>
+<p>"I would set up the total cost for one, two, three sites and so on: transport falls, fixed cost and stock rise. For each number I calculate the best places. Then I look at the flat part of the curve and choose there by delivery time. I would not start with a number."</p></details>
+<details class="more"><summary>What is the difference between p-median and maximal covering?</summary>
+<p>"P-median makes the average way short, so each kilometre counts. Maximal covering only asks whether someone is within a limit. For parcels I take the first, for ambulances or pizza the second."</p></details>
+<details class="more"><summary>Explain the condition that links customers and sites.</summary>
+<p>"A customer may only be assigned to a site that is open: x is at most y. If I forget it, the program assigns everybody to the nearest place and opens none, because that is cheapest."</p></details>
+<details class="more"><summary>Would you use a greedy method?</summary>
+<p>"For a first solution, yes. It is quick and easy to explain. For coverage there is even a guarantee: at least about 63 % of the best possible. But then I would try swaps, or give it to a solver, and compare."</p></details>
+<details class="more"><summary>The average delivery time is excellent, but there are complaints. Why?</summary>
+<p>"An average hides the people at the edge. I would look at the longest times and at the share above the promise. Then I would add an upper limit for everybody and show what it costs on average."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Take the 20 largest places of your district with population and coordinates. Compute the distances, and find the best 1 to 5 places for an ambulance by trying all combinations, 25 lines of Python with <code>itertools</code>. Then solve it with a free solver such as PuLP and check that both agree. Draw a map for "most people" and one for "shortest way", and write three sentences on whom each of them forgets.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

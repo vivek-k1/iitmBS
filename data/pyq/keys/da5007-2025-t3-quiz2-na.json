@@ -1,0 +1,102 @@
+{
+  "paperId": "da5007-2025-t3-quiz2-na",
+  "questions": {
+    "da5007-2025-t3-quiz2-na-q183": {
+      "steps": [
+        "A policy must be a valid probability distribution for any real values of theta. So each pi(a|s) must be >= 0 and the values must add up to 1 over the actions.",
+        "theta can be negative or zero. A ratio with plain theta in the numerator can become negative, and a denominator that sums plain theta values can be zero or negative.",
+        "Mixing e^theta on one side and theta on the other also fails, because the probabilities do not add up to 1.",
+        "Only e^theta_(a,s) divided by the sum over i of e^theta_(i,s) is always positive and adds up to 1. It also has separate parameters for each state s, so the policy can depend on the state."
+      ]
+    },
+    "da5007-2025-t3-quiz2-na-q184": {
+      "steps": [
+        "The ratio (grad pi)/pi is the derivative of ln pi with respect to theta. Work it out for a = 1 and a = 0 separately.",
+        "For a = 1: ln(theta) has derivative 1/theta. For a = 0: ln(1 - theta) has derivative -1/(1 - theta).",
+        "Now test (a - theta)/(theta*(1 - theta)). At a = 1 it is (1 - theta)/(theta*(1 - theta)) = 1/theta, and at a = 0 it is -theta/(theta*(1 - theta)) = -1/(1 - theta). Both match.",
+        "So the piecewise form with the minus sign and the form with a - theta are correct. The piecewise form with +1/(1 - theta) forgets the chain-rule minus sign, and a + theta also gives the wrong sign at a = 0."
+      ]
+    },
+    "da5007-2025-t3-quiz2-na-q185": {
+      "steps": [
+        "The Q-learning target is r_(t+1) + gamma * max over a' of Q(s_(t+1), a'). Check the state inside the max and whether a max is used at all.",
+        "The standard form is Q(s_t,a_t) + alpha*[target - Q(s_t,a_t)]. The option with max over Q(s_(t+1), a') in this form is correct.",
+        "Expand it: Q + alpha*target - alpha*Q = alpha*target + (1 - alpha)*Q. So the weighted-average form is the same update and is also correct.",
+        "The version with max over Q(s_t, a') uses the current state instead of the next one. The version with Q(s_(t+1), a_(t+1)) is SARSA, which has no max."
+      ]
+    },
+    "da5007-2025-t3-quiz2-na-q186": {
+      "steps": [
+        "Use the forward view: G_lambda = (1 - lambda) * sum over n of lambda^(n-1) * G^(n). Put in G^(n) = 10*(0.9)^(n-1).",
+        "With lambda = 0.8 this is 0.2 * 10 * sum of (0.8*0.9)^(n-1) = 2 * sum of (0.72)^(n-1).",
+        "The geometric series adds up to 1/(1 - 0.72) = 1/0.28 = 3.5714.",
+        "G_lambda = 2 * 3.5714 = 7.14."
+      ]
+    },
+    "da5007-2025-t3-quiz2-na-q189": {
+      "steps": [
+        "Each row of W holds the weights of one action. So q = W * phi(S_t), with phi(S_t) = [1, 2, 3].",
+        "For a1: 1*1 + (-1)*2 + 2*3 = 5. For a2: 0*1 + 2*2 + 1*3 = 7.",
+        "For a3: 2*1 + (-2)*2 + 0*3 = -2.",
+        "So q = [5, 7, -2]^T. The vector [-2, 7, 5]^T has the same numbers but in the wrong action order."
+      ]
+    },
+    "da5007-2025-t3-quiz2-na-q190": {
+      "steps": [
+        "The SARSA target is R + gamma * Q(S_(t+1), A_(t+1)). First compute the Q-values at S_(t+1), where phi = [1, 2, 0].",
+        "a1: 1 - 2 + 0 = -1. a2: 0 + 4 + 0 = 4. a3: 2 - 4 + 0 = -2.",
+        "The greedy next action is a2 with Q = 4.",
+        "Target = -4 + 1*4 = 0."
+      ]
+    },
+    "da5007-2025-t3-quiz2-na-q191": {
+      "steps": [
+        "In semi-gradient TD, only the weights of the action actually taken change. Here A_t = a2, so only row 2 of W can change.",
+        "The TD target is R + gamma*Q(S_(t+1), a2) = -4 + 1*4 = 0, using gamma = 1 and the greedy next action. The current value is Q(S_t, a2) = 0*1 + 2*2 + 1*3 = 7, so delta = 0 - 7 = -7.",
+        "The change in row 2 is alpha*delta*phi(S_t) = 0.05*(-7)*[1, 2, 3] = [-0.35, -0.70, -1.05].",
+        "New row 2 = [0, 2, 1] + [-0.35, -0.70, -1.05] = [-0.35, 1.30, -0.05], with rows 1 and 3 unchanged. The other changed matrices update row 1 or row 3, which belong to actions not taken."
+      ]
+    },
+    "da5007-2025-t3-quiz2-na-q192": {
+      "steps": [
+        "Look at lines 10-11 and 13-14. Which table picks a*, and which table gives its value?",
+        "Q1 picks a* = argmax Q1(s',a'), but the target uses Q2(s',a*). In the other branch the roles are swapped. This is Double Q-learning.",
+        "Standard Q-learning uses one table for both jobs, so an action whose value is too high by chance is both picked and trusted. This pushes the estimates upward.",
+        "So the algorithm aims to reduce overestimation of action values due to maximisation bias. Epsilon-greedy exploration in lines 5-7 is still used as before, so that is not what it fixes."
+      ]
+    },
+    "da5007-2025-t3-quiz2-na-q193": {
+      "steps": [
+        "Compare lines 10 and 11: one table selects the greedy action a*, and the other table supplies its value.",
+        "Q1 and Q2 are updated on different random halves of the steps, so their errors are largely independent. If Q1 overrates an action by chance, Q2 is unlikely to overrate the same action.",
+        "So the design decorrelates the selection and evaluation of the greedy action, which reduces overestimation bias.",
+        "Using the same table for both jobs is exactly what it avoids. Averaging does not guarantee the true return, and only one table is updated per step, so the learning rate is not doubled."
+      ]
+    },
+    "da5007-2025-t3-quiz2-na-q194": {
+      "steps": [
+        "Put lambda = 0 into the weight of the n-step return, which is (1 - lambda)*lambda^(n-1). Do n = 1 and n > 1 separately.",
+        "For n = 1 the weight is (1 - 0)*0^0 = 1, taking 0^0 as 1. For n = 2, 3, ... the weight is 0.",
+        "So only the 1-step return contributes, with weight 1. This is why TD(0) is the name for one-step TD."
+      ]
+    },
+    "da5007-2025-t3-quiz2-na-q195": {
+      "steps": [
+        "In an episode that ends at time T, every n-step return with n >= T - t is just the full return G_t. Group these terms together in the lambda-return.",
+        "The sum becomes (1 - lambda) * sum for n = 1 to T-t-1 of lambda^(n-1)*G^(n), plus lambda^(T-t-1)*G_t.",
+        "As lambda goes to 1, the factor (1 - lambda) makes the first part 0, while lambda^(T-t-1) goes to 1.",
+        "So the lambda-return approaches G_t, the Monte Carlo return. It does not go to zero, because the weights always add up to 1. The one-step target is the lambda = 0 case."
+      ]
+    },
+    "da5007-2025-t3-quiz2-na-q196": {
+      "value": "1.976",
+      "tolerance": 0.001,
+      "steps": [
+        "Every-visit MC averages the discounted return from every occurrence of the state. Read the data as 8 episodes and list the visits to B and to D, with gamma = 0.8.",
+        "B is always the last state, so its return is just its reward: 1, 1, 0, 0, 0, 1, 1, 0. V(B) = 4/8 = 0.5.",
+        "D appears 4 times. Its returns are 0 + 0 + 0.64*1 + 0.512*1 = 1.152, then 1 + 0.8 + 0.64 = 2.44, then 1 + 0 + 0 + 0.512*1 + 0 = 1.512, and 0 + 0.8*1 = 0.8.",
+        "V(D) = (1.152 + 2.44 + 1.512 + 0.8)/4 = 5.904/4 = 1.476. So V(B) + V(D) = 0.5 + 1.476 = 1.976."
+      ]
+    }
+  }
+}

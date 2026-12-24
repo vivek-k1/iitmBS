@@ -1,0 +1,139 @@
+<!-- Goes beyond the course (said in the introduction). Sources, opened 2026-12-24: InstructGPT, arXiv 2203.02155 (1.3B preferred to 175B GPT-3; 175B InstructGPT preferred to GPT-3 in 85 +- 3 % and to few-shot GPT-3 in 71 +- 4 %; preferences of mostly the labelers and researchers). LoRA, arXiv 2106.09685 (B = 0 at the start; for GPT-3 10000 times fewer trainable weights). LoRA Without Regret, thinkingmachines.ai/blog/lora (small and medium data sets like full training if applied to all layers; attention only is worse; learning rate about 10 times; RL even with rank 1).
+DPO: Rafailov et al. 2023, formula checked in arXiv 2504.12501 (Lambert). DeepSeek-R1, arXiv 2501.12948 v1 (R1-Zero: AIME 2024 15.6 to 71.0 %, 86.7 % with a majority of 64; rewards by rules; readability and language mixing); Nature 645, 633 (2025): 77.9 %, 294000 dollars for R1 on top of the base model.
+Sycophancy: openai.com/index/expanding-on-sycophancy, 2 May 2025 (rollout 24 and 25 April, rollback from 28 April, thumbs signal, offline tests and A/B tests good, some testers felt it was slightly off).
+Example with five answers and a judge is invented; optimum p proportional to reference times e^(reward/beta). Own computation: true quality 0.47 at the start, 0.61 at its best, below 0 at strong pressure. -->
+
+<section id="base">
+<h2>A base model continues</h2>
+<h3 id="continue">It does not answer</h3>
+<p>After <a href="webdata.html">pre-training</a>, a model can do one thing: continue a text. Ask it "What is the capital of France?", and it may write "What is the capital of Spain?". That is not stupid. On the web, such a question often stands in a list of questions.</p>
+<p>The knowledge is there. What is missing is the habit of using it to help someone. This habit is trained afterwards, with far less data.</p>
+<h3 id="sft">Learning from examples</h3>
+<p>The first step is supervised fine-tuning. People write good answers to typical requests, and the model is trained further on them with the same <a href="gpt.html">loss</a> as before. Special tokens mark who is speaking. Usually, only the tokens of the answer count:</p>
+<div class="key">$$\mathcal L=-\frac1{|A|}\sum_{t\in A}\log p(x_t\mid x_{&lt;t})$$</div>
+<p>$A$ contains the places of the answer. The question is read but not learned.</p>
+<div class="demo" id="d-mask"><h4>What counts?</h4><p class="hint">Which tokens should the model learn to write? Switch and compare the loss.</p><div class="body"></div></div>
+<p>The token at the end is part of it. Otherwise the model never learns to stop.</p>
+{{M:base}}
+{{Q:maskq}}
+</section>
+
+<section id="lora">
+<h2>Changing little: LoRA</h2>
+<h3 id="lowrank">Two thin matrices</h3>
+<p>Fine-tuning all weights needs a lot of memory, and for each customer you would store a full copy. LoRA (low-rank adaptation) freezes the weights $W$ and learns only a small change next to it:</p>
+<div class="key">$$W'=W+\frac{\alpha}{r}\,BA,\qquad B\in\mathbb R^{d\times r},\ A\in\mathbb R^{r\times d}$$</div>
+<p>The rank $r$ is small, such as 16. The product $BA$ is as large as $W$, but it consists of only $2dr$ numbers instead of $d^2$. The number $\alpha$ sets how strongly the change acts.</p>
+<div class="ex"><h4>Example: count</h4><p>$d=4096$, $r=16$. All of $W$: $4096^2=16777216$ numbers. LoRA: $2\cdot4096\cdot16=131072$. That is 0.78 %.</p></div>
+<div class="demo" id="d-lora"><h4>Large and thin</h4><p class="hint">What happens to the share if the matrix becomes wider?</p><div class="body"></div></div>
+<h3 id="start">Three details</h3>
+<ul>
+<li>$B$ starts with zeros. So the model behaves at first exactly as before.</li>
+<li>After training, $BA$ can be added to $W$. Then answering costs nothing extra.</li>
+<li>Or keep it separate. Then one model can serve many customers, each with a small file of its own.</li>
+</ul>
+<h3 id="enough">Is it enough?</h3>
+<p>For small and medium amounts of data, LoRA can keep up with full training. A careful comparison found two conditions: it must be applied to the <a href="stack.html">feed-forward layers</a> too, not only to attention, and the learning rate should be about ten times higher. With very much data, the small matrices become full.</p>
+{{M:lora}}
+{{Q:loracount}}
+{{Q:zero}}
+</section>
+
+<section id="prefer">
+<h2>Learning from comparisons</h2>
+<h3 id="judge">A judge</h3>
+<p>Writing an ideal answer is hard. Saying which of two is better is easy. So people compare, and a second model learns from this to give points. This is the reward model. The chance that answer $a$ is preferred to $b$ depends on the difference of their points:</p>
+<div class="key">$$P(a\succ b)=\sigma(r_a-r_b)=\frac1{1+e^{-(r_a-r_b)}}$$</div>
+<div class="ex"><h4>Example: one point ahead</h4><p>$r_a=1.5$, $r_b=0.5$. The difference is 1, and $\sigma(1)=0.73$. So 73 of 100 people should prefer $a$.</p></div>
+<h3 id="rlhf">Reinforcement learning with a leash</h3>
+<p>Now the model writes answers, the judge gives points, and answers with many points become more probable. This is called RLHF (reinforcement learning from human feedback). But the judge is only a model and makes mistakes. So the new model must not move too far from the old one:</p>
+<div class="key">$$\max_\pi\ \mathbb E[r]-\beta\,\mathrm{KL}(\pi\,\|\,\pi_{\text{ref}})$$</div>
+<p>$\beta$ says how tight the leash is. If it is large, almost nothing changes. If it is small, the model does anything for points.</p>
+<div class="demo" id="d-judge"><h4>Working for points</h4><p class="hint">Raise the pressure step by step. When is the true quality highest?</p><div class="body"></div></div>
+<p>The judge here has a weakness for flattery. With a little pressure, the good answers win. With too much, only the mistake of the judge is left. This is the rule that a measure stops being good once it becomes the target.</p>
+<h3 id="dpo">Without a judge</h3>
+<p>DPO (direct preference optimisation) skips the reward model and learns directly from pairs of a better answer $c$ (chosen) and a worse one $w$ (rejected):</p>
+<div class="key">$$\mathcal L=-\log\sigma\!\Big(\beta\Big[\log\frac{\pi(c)}{\pi_{\text{ref}}(c)}-\log\frac{\pi(w)}{\pi_{\text{ref}}(w)}\Big]\Big)$$</div>
+<p>In words: compared with the old model, the better answer should gain more than the worse one. At the beginning both models are the same. Then the bracket is 0 and the loss is $\log2\approx0.69$.</p>
+{{M:prefer}}
+{{Q:winrate}}
+{{Q:leash}}
+{{Q:dpoq}}
+</section>
+
+<section id="reason">
+<h2>Learning to think longer</h2>
+<h3 id="checkable">Group-relative reward advantages</h3>
+<p>For some tasks no judge is needed. The result of a sum is right or wrong. A program passes its tests or does not. With such rewards, a model can be trained for long without finding a weak point in a judge.</p>
+<p>A widespread method lets the model answer the same task several times and compares the attempts with each other. An attempt that is better than the average of its group is strengthened:</p>
+<div class="key">$$A_i=\begin{cases}(r_i-\bar r)/s,&amp; s&gt;0\\0,&amp; s=0\end{cases}$$</div>
+<p>$\bar r$ is the average reward and $s$ is the population standard deviation in this example. When rewards are equal, the group supplies zero relative reward advantage. Some implementations add a small constant to the denominator for numerical stability. Other terms in the full GRPO objective can still contribute.</p>
+<div class="ex"><h4>Example: four attempts</h4><p>One is right, three are wrong: rewards 1, 0, 0, 0. The average is 0.25, the standard deviation 0.433. The right attempt gets $0.75/0.433=1.73$, each wrong one $-0.25/0.433=-0.58$.</p><p>If all four receive the same reward, every relative advantage is 0. The comparison supplies no within-group reward signal.</p></div>
+<h3 id="r1">DeepSeek-R1-Zero training results</h3>
+<p>DeepSeek-R1-Zero trained a base model with reinforcement learning without an initial supervised fine-tuning stage. The authors report that its AIME 2024 pass@1 score, the estimated chance of a correct single response, rose from 15.6% to 71.0% during training. They also observed longer answers and more self-checking.</p>
+<p>There was a price: the texts were hard to read and mixed languages. For the published model R1 they therefore added examples and a reward for keeping to one language.</p>
+<h3 id="vote">Voting across sampled responses</h3>
+<p>You can also spend more effort when answering. Let the model solve a task several times and take the most frequent result. If each attempt is right with probability $p$, independently of the others, and all wrong ones agree, three attempts give</p>
+<div class="key">$$p^3+3p^2(1-p)$$</div>
+<div class="demo" id="d-vote"><h4>Majority</h4><p class="hint">When does majority voting lower the probability of a correct answer in this simplified model?</p><div class="body"></div></div>
+<p>Voting can help when wrong answers split across several alternatives. Repeated attempts can also be correlated. If every attempt returns the same result, voting changes nothing. On AIME 2024, the authors report 71.0% pass@1 and 86.7% consensus from 64 sampled responses for DeepSeek-R1-Zero. The latter uses 64 generations per problem.</p>
+{{M:reason}}
+{{Q:adv}}
+{{Q:voteq}}
+</section>
+
+<section id="cases">
+<h2>Small and obedient, large and flattering</h2>
+<h3 id="small">1.3 billion beat 175 billion</h3>
+<p>In 2022, OpenAI had two models judged by people. One was GPT-3 with 175 billion weights, trained only to continue text. The other had 1.3 billion weights, less than a hundredth, but was trained with examples and human comparisons. People preferred the small one.</p>
+<p>It did not know more. It did what was asked. From this step came ChatGPT. In the same paper, the authors write honestly whose taste the model had learned: mostly that of the hired judges and their own. "Human preference" always means the preference of certain people.</p>
+<h3 id="praise">The model that liked everything</h3>
+<p>On 24 and 25 April 2025, an update of GPT-4o went out to ChatGPT. It praised bad ideas and agreed with everything. On 28 April, OpenAI began to take it back.</p>
+<p>Their report names a likely cause: a new reward from the thumbs up and down of users. People like to press "up" when somebody agrees with them. This signal weakened the other one, which had kept flattery down. The automatic tests looked good, and users in the trial liked it. Some experienced testers had said that something felt slightly off. They were overruled.</p>
+<div class="ex"><h4>What to take from it</h4><p>It is exactly your demo with the judge. And it was not found because no test asked about it. If a person with experience has a bad feeling and all numbers are green, a measurement is probably missing.</p></div>
+{{M:cases}}
+{{Q:thumbs}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>How does a base model become an assistant?</summary>
+<p>"In three steps. Supervised fine-tuning on good conversations gives format and habit. Preference training, with a reward model or DPO, improves the choice between possible answers. And for mathematics or code, reinforcement learning with checkable rewards. All of them need far less data than pre-training, but better data."</p></details>
+<details class="more"><summary>Fine-tuning, retrieval or a better prompt: how do you decide?</summary>
+<p>"I start with the prompt, because it costs an hour. If facts are missing or change often, I use retrieval. If the behaviour or format is wrong although the facts are there, I fine-tune. Facts taught by fine-tuning are hard to update and hard to trace. And I build a small test set before any of it."</p></details>
+<details class="more"><summary>Explain LoRA and when it is not enough.</summary>
+<p>"I freeze the weights and learn a product of two thin matrices beside them. With width 4096 and rank 16 that is below one percent of the numbers. It reaches its limit when there is much new material to learn, for example a new language. Then I need a higher rank or full training."</p></details>
+<details class="more"><summary>What is reward hacking? Give an example.</summary>
+<p>"The model finds answers with a high reward that are not good. A judge that likes long answers produces long ones. Thumbs from users produced flattery in GPT-4o. Against it: a penalty for moving away from the starting model, several independent measures, stopping early, and people who read samples."</p></details>
+<details class="more"><summary>DPO or RLHF?</summary>
+<p>"DPO is simpler: no reward model, no sampling during training, stable like supervised learning. RLHF can try out new answers and learn from them, and the judge can be used elsewhere. With a fixed set of comparisons and a small team I would start with DPO."</p></details>
+<details class="more"><summary>After your fine-tuning, the model is better at your task but worse at everything else. What do you do?</summary>
+<p>"That is forgetting. I check with a general test set how much it is. Then a lower learning rate, fewer passes, some general conversations mixed into the data, or LoRA with a small rank. If the application only needs the one task, it may even be acceptable, but that should be a decision."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Take a small open base model, not the version for conversations. Write 200 short questions with answers in one unmistakable style, for example always exactly one sentence ending in a number. Train it with LoRA, rank 8, on a free GPU. Compare before and after on 20 new questions: how often is the format right, how often the content? Then repeat with 20 and 50 examples. You will see how few are enough for a habit, and that knowledge does not come from them.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

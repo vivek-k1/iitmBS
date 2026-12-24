@@ -1,0 +1,118 @@
+<!-- SARSA. Text follows the Week 5 LaTeX notes, part III. Sources: lecture transcripts and slides of that week, Sutton & Barto 2nd ed. Sec. 6.4. Behaviour on the cliff grid was measured over 200 runs per setting. -->
+
+<section id="idea">
+<h2>From judging to acting</h2>
+<h3 id="qinstead">Values of actions</h3>
+<p>TD(0) tells you how good a state is under a policy. To find a better policy without a model, you need to compare actions. So do the same thing with action values: learn $Q(s,a)$ from one step at a time.</p>
+<h3 id="five">Five letters</h3>
+<figure class="fig slim">
+<svg viewBox="0 0 460 150" role="img" aria-label="State, action, reward, next state, next action."><circle cx="40" cy="56" r="22" class="nd"/><text x="40" y="61" class="mid"><tspan class="mi">S</tspan><tspan dy="5" font-size="11">t</tspan><tspan dy="-5">​</tspan></text><path class="ln" d="M62 56H118"/><circle cx="126" cy="56" r="6.5" class="ac"/><path class="ln" d="M134 56H236" marker-end="url(#ah)"/><circle cx="260" cy="56" r="24" class="nd"/><text x="260" y="61" class="mid"><tspan class="mi">S</tspan><tspan dy="5" font-size="11">t+1</tspan><tspan dy="-5">​</tspan></text><path class="ln" d="M284 56H376"/><circle cx="384" cy="56" r="6.5" class="ac"/><text x="126" y="38" class="mid"><tspan class="mi">A</tspan><tspan dy="5" font-size="11">t</tspan><tspan dy="-5">​</tspan></text><text x="186" y="46" class="mid"><tspan class="mi">R</tspan><tspan dy="5" font-size="11">t+1</tspan><tspan dy="-5">​</tspan></text><text x="384" y="38" class="mid"><tspan class="mi">A</tspan><tspan dy="5" font-size="11">t+1</tspan><tspan dy="-5">​</tspan></text><path class="c-truth" d="M126 70V96H384V70"/><text x="255" y="118" class="mid sm">these two values are compared</text></svg>
+<figcaption>Five things take part in one update: state, action, reward, state, action. That is where the name SARSA comes from.</figcaption></figure>
+<p>The agent is in a state and takes an action. It receives a reward and lands in the next state. There it picks its next action. The value of that next pair is the guess.</p>
+</section>
+
+<section id="update">
+<h2>The SARSA update</h2>
+<h3 id="rule">TD for action values</h3>
+<div class="key">$$Q(S_t,A_t)\leftarrow Q(S_t,A_t)+\alpha\,\big[\,R_{t+1}+\gamma\,Q(S_{t+1},A_{t+1})-Q(S_t,A_t)\,\big]$$</div>
+{{M:rule}}
+<p>If the next state is terminal, there is no next action and the target is just the reward.</p>
+<div class="ex"><h4>One update by hand</h4><p>$Q(s,a)=3$, the reward is 1, $\gamma=0.9$ and $\alpha=0.5$. In the next state the three actions are worth 2, 5 and 1. The agent happens to explore and picks the third. The target is $1+0.9\times1=1.9$, and $Q(s,a)$ becomes $3+0.5\,(1.9-3)=2.45$.</p></div>
+<p>The agent used the action it really picked, even though a better one was available. That is the whole character of SARSA.</p>
+{{Q:rule}}
+<h3 id="commit">Choose, update, then do it</h3>
+<p>The order matters. Pick the next action first, use it in the update, and then really take it. If you picked a new one after the update, you would learn about one policy and follow another.</p>
+{{M:commit}}
+{{Q:commit}}
+</section>
+
+<section id="algorithm">
+<h2>The algorithm</h2>
+<h3 id="loop">Step by step</h3>
+<ol><li>Start in a state and pick an action, epsilon-greedy for $Q$.</li>
+<li>Take it. Observe the reward and the next state.</li>
+<li>Pick the next action there, epsilon-greedy for $Q$.</li>
+<li>Update $Q$ for the pair you came from.</li>
+<li>Move on to the next state with the action you picked. Go to step 2 until the episode ends.</li></ol>
+<p>Every step evaluates a little and improves a little. The policy is never written down: it is epsilon-greedy for the current $Q$, so it changes whenever $Q$ does.</p>
+<div class="demo" id="d-step"><h4>One step at a time</h4><p class="hint">Before each click, predict whether the value will go up or down. The step size is 0.5, the discount 0.9 and epsilon 0.2.</p><div class="body"></div></div>
+<h3 id="during">Learning during the episode</h3>
+<p>In the Monte Carlo chapter, an agent without exploration got stuck: it walked into a wall for ever, so the episode never ended and it never learned from it. SARSA updates after every step. Each useless bump lowers the value of that action, until another action looks better. On the cliff grid this alone is enough to find the goal, because all values start at 0 and every action that has not been tried yet looks better than one that costs something.</p>
+{{M:during}}
+{{Q:during}}
+</section>
+
+<section id="cautious">
+<h2>What SARSA learns</h2>
+<h3 id="onpolicy">Its own policy, mistakes included</h3>
+<p>SARSA is on-policy. It learns the values of the policy it follows, and that policy sometimes takes random steps. Next to a cliff a random step can be a fall. SARSA counts this in, so cells at the edge look worse to it than they would to an agent that never slips up.</p>
+{{M:onpolicy}}
+<div class="demo" id="d-learn"><h4>Learn the cliff grid with SARSA</h4><p class="hint">Which path will it choose if it keeps exploring? And if epsilon shrinks with time? Run 2,000 episodes or more of each.</p><div class="body"></div></div>
+<p>With a constant epsilon of 0.2, SARSA nearly always settles one row away from the edge. It gives up two moves and avoids most falls. For an agent that keeps exploring, that is the better policy.</p>
+{{Q:onpolicy}}
+</section>
+
+<section id="converge">
+<h2>When it finds the best policy</h2>
+<h3 id="fixed">With a fixed epsilon</h3>
+<p>With small steps, SARSA moves towards the best policy among those that explore this much. That is not the optimal policy, as the cliff shows.</p>
+<h3 id="glie">Shrink epsilon, but slowly</h3>
+<p>To reach the optimal policy, two things must hold, together with suitable step sizes:</p>
+<ul><li>every pair of state and action is tried infinitely often;</li><li>the policy becomes greedy in the end.</li></ul>
+{{M:glie}}
+<p>The two pull against each other. If epsilon shrinks too fast, exploration stops too early. With $\varepsilon_t=2^{-t}$ the agent explores only about once in its whole life. With $\varepsilon_t=1/t$ it never quite stops, because the sum of $1/t$ grows without limit.</p>
+<p>Even that may not be enough. If a state can be reached only by two random moves in a row, the chance is about $1/t^2$, and such a state may be visited only a few times. It is safer to let epsilon shrink with the number of visits to each state.</p>
+{{Q:glie}}
+</section>
+
+<section id="cases">
+<h2>Where it was used</h2>
+<h3 id="story">Three keep the ball, two want it</h3>
+<p>In robot football there is a training game called keepaway. Three players try to keep the ball in a small field, two others try to win it. In 2001 Peter Stone and Richard Sutton let simulated players learn this game with SARSA. Whoever has the ball decides again and again: hold it, or pass to one of the others. Every moment of possession is a reward.</p>
+<p>The state has 13 numbers, such as distances and angles between the players. Tile coding turns them into features, and a trace spreads each lesson to the decisions before it. Each player learns on its own. With limited sight and 25 hours of simulated play, the learned teams kept the ball for 9.6 to 11.1 seconds. Rules written by hand reached 8.2, and 9.6 after careful tuning. Players who chose at random reached 6.1.</p>
+<p>Why SARSA and not Q-learning? With approximated values, Q-learning can become unstable. The authors tried it as well. It needed 40 to 50 hours instead of 15 to 20 and varied more from run to run. Its best policies were about as good in the end.</p>
+<div class="ex"><h4>What to take from it</h4><p>Only one decision was learned: hold or pass. Running, passing and catching were ready-made skills. A small, well-chosen question made the problem solvable.</p></div>
+{{Q:lesson}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Explain SARSA.</summary>
+<p>"It is TD learning for action values. The target is the reward plus the discounted value of the next action that I am really going to take. The name lists the five things it needs: state, action, reward, state, action. Because it uses its own next action, it learns the value of its own policy, exploring included."</p></details>
+<details class="more"><summary>What does on-policy mean in practice?</summary>
+<p>"The method learns about the policy that produces the data. If I keep exploring, the values contain the cost of exploring. And I cannot simply reuse old data, because they come from an older policy."</p></details>
+<details class="more"><summary>When is SARSA the better choice than Q-learning?</summary>
+<p>"If the agent keeps exploring while it is in use and mistakes cost something. Next to a cliff SARSA keeps its distance, because it knows its own random steps. With function approximation it is also less at risk of running away, because its data come from its own policy."</p></details>
+<details class="more"><summary>What do you need so that SARSA finds the optimal policy?</summary>
+<p>"Every pair of state and action must be tried again and again, and the policy must become greedy in the end. The two pull in opposite directions, so exploring has to shrink slowly. In addition, the step sizes must shrink in a suitable way. This holds for a table."</p></details>
+<details class="more"><summary>Someone picks the next action, updates, and then picks a new action to execute. What is wrong?</summary>
+<p>"The target then contains an action that is never taken. The method learns about one choice and makes another. Mostly this changes little, but if the update changes which action is best, the two drift apart. The action used in the target is the one that must be executed."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Program the cliff grid with SARSA and draw the path after 500 episodes for epsilon 0.05, 0.1, 0.2 and 0.4. Then let epsilon shrink with one over the episode number. Describe in three sentences when the path moves to the edge.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part of the chapter. Hide the leaves to see how much you can recall, then click one to check it.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>These questions cover the whole chapter. Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made. Calculations come back with new numbers when you start again.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>
+

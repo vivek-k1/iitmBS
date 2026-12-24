@@ -1,0 +1,124 @@
+{
+  "paperId": "cs3004-2023-t3-endterm-an",
+  "questions": {
+    "cs3004-2023-t3-endterm-an-q83": {
+      "steps": [
+        "Write the equation of the decision boundary, w^T x = 0, and think about what it says for any point x lying on the line.",
+        "If x is on the boundary, then w^T x = 0, so the dot product of w and any direction along the line is zero. A zero dot product means the two are perpendicular.",
+        "The perceptron update changes w (for example, to push point F to the correct side), but the new boundary is again defined by new w^T x = 0. The line rotates together with w.",
+        "So the angle between the updated weight vector and its own boundary remains 90 degrees. What changes is the angle between w and the data points, not this one."
+      ]
+    },
+    "cs3004-2023-t3-endterm-an-q84": {
+      "steps": [
+        "Think about how one tower is made from step-like sigmoid neurons, and how the towers are combined at the end.",
+        "One tower is the difference of two shifted sigmoid neurons, so it needs 2 hidden neurons.",
+        "100 towers need 2 * 100 = 200 sigmoid neurons. One output neuron can take their weighted sum, using + and - weights to do both the subtraction and the height scaling.",
+        "The minimum is 200 + 1 = 201. A separate subtracting neuron for each tower would give 301, but those are not needed for the minimum."
+      ]
+    },
+    "cs3004-2023-t3-endterm-an-q85": {
+      "steps": [
+        "Find where the curve crosses 0.5: wx + b = 0, so x = -b/w. Keep in mind that w is negative here.",
+        "With w < 0, x = -b/w = b/|w|. Increasing b makes this larger, so the curve shifts to the right, towards positive infinity.",
+        "The slope at the centre is w/4, so the steepness is |w|/4. Increasing a negative w, say from -3 to -1, brings it closer to 0 and reduces |w|.",
+        "So increasing b shifts the curve right and increasing w decreases the steepness. The opposite statements would be true only for w > 0."
+      ]
+    },
+    "cs3004-2023-t3-endterm-an-q89": {
+      "steps": [
+        "Decide what p means here. In the course's dropout convention, p is the probability that a neuron is kept (retained) during training.",
+        "With p = 0.75, each neuron stays with probability 0.75. So about 25% of neurons are dropped randomly in every iteration.",
+        "At inference no neuron is dropped. Each weight is multiplied by p = 0.75, so that the expected output matches what was seen during training.",
+        "So the correct statements are 25% dropped per iteration and scaling by p at inference. Nothing is removed at inference, and scaling by 1 - p would fit only if p were the drop probability."
+      ]
+    },
+    "cs3004-2023-t3-endterm-an-q90": {
+      "steps": [
+        "Read the numbers written on the contours. Check how they change towards the centre, and which contour each arrow tip lands on.",
+        "The contours are closed ellipses around one centre, and their values fall steadily from 1.8 outside to 0.2 inside. This is a bowl shape, so the surface is convex with a single global minimum at the centre.",
+        "Now follow the arrows from (-2, 0). Each tip lies on or inside a lower contour than the previous one, going from above 1.8 down to below 0.2.",
+        "So the loss decreases consistently. Only w2 zig-zags up and down; the position oscillates, but the loss value does not."
+      ]
+    },
+    "cs3004-2023-t3-endterm-an-q91": {
+      "steps": [
+        "Look at the last part of the plot: w fluctuates for a long time and then becomes a flat line near 0.52. Ask what can make a weight stop changing.",
+        "The weight stops changing when its gradient becomes zero. One possible reason is that the loss has reached a (local) minimum.",
+        "Another possible reason is that the gradient reaching this first-layer weight has vanished, for example when a ReLU neuron outputs 0 and passes back no gradient.",
+        "In both cases the loss itself need not be zero, because a zero gradient does not mean zero loss. So the claim that the loss is definitely zero is wrong, and the other three statements are possible."
+      ]
+    },
+    "cs3004-2023-t3-endterm-an-q92": {
+      "steps": [
+        "By the note, a neuron computes an output from inputs. So the input layer does not count, but the hidden and output layers do.",
+        "The second dimension of each weight matrix gives the size of the next layer: W1 is 20 x 150, W2 is 150 x 100, W3 is 100 x 10, W4 is 10 x 3.",
+        "So the hidden layers have 150, 100 and 10 neurons, and the output layer has 3.",
+        "Total = 150 + 100 + 10 + 3 = 263. The 20 inputs only supply values, so adding them (283) would be wrong."
+      ]
+    },
+    "cs3004-2023-t3-endterm-an-q93": {
+      "steps": [
+        "Count the entries of all four weight matrices, then add one bias for each computing neuron. Also think about whether dropout adds or removes any learnable parameter.",
+        "Weights: 20*150 + 150*100 + 100*10 + 10*3 = 3000 + 15000 + 1000 + 30 = 19030.",
+        "Biases: 150 + 100 + 10 + 3 = 263.",
+        "Total = 19030 + 263 = 19293. Dropout only switches neurons off randomly in an iteration; all parameters are still learned, so the count does not change."
+      ]
+    },
+    "cs3004-2023-t3-endterm-an-q94": {
+      "steps": [
+        "The vocabulary is the set of unique words in the whole corpus. Repeated words are counted only once.",
+        "The first sentence gives 7 unique words: how, much, wood, could, a, woodchuck, chuck.",
+        "The second sentence adds only one new word: if. The third adds only one new word: as (used twice, counted once).",
+        "So |V| = 7 + 1 + 1 = 9. Note that wood, chuck and woodchuck are three different words."
+      ]
+    },
+    "cs3004-2023-t3-endterm-an-q95": {
+      "steps": [
+        "In one-hot encoding each word has a single 1 at its own position. Think about the dot product of two different one-hot vectors.",
+        "wood and woodchuck have their 1s at different positions, so their dot product is 0 and the cosine similarity is 0.",
+        "wood and much also have their 1s at different positions, so their cosine similarity is also 0.",
+        "Both similarities are equal (0 = 0), so one is not greater than the other and the statement is false. One-hot vectors do not capture the shared spelling or meaning of wood and woodchuck."
+      ]
+    },
+    "cs3004-2023-t3-endterm-an-q96": {
+      "steps": [
+        "List the learnable items in the two equations: U, W, b, V and c. Find each shape from x_t (100), s_t (50) and the output (2 classes).",
+        "U is 50 x 100 = 5000, W is 50 x 50 = 2500, and b has 50 values. Together that is 7550.",
+        "V is 2 x 50 = 100 and c has 2 values. Together that is 102.",
+        "Total = 7550 + 102 = 7652. The same parameters are shared at all 10 time steps, so we do not multiply by 10."
+      ]
+    },
+    "cs3004-2023-t3-endterm-an-q97": {
+      "steps": [
+        "Look at the equation for s_t: it needs s_(t-1). See how many words are fed in at one time step.",
+        "One word vector x_t enters at each time step, and s_t can be computed only after s_(t-1) is ready. So the 10 words cannot be processed in parallel.",
+        "The final sentiment is predicted from the last state s_10, which has seen the full sentence. Reaching it takes 10 sequential steps, so the answer is 10."
+      ]
+    },
+    "cs3004-2023-t3-endterm-an-q98": {
+      "steps": [
+        "Separate two things: how many times W is used in the forward pass, and how many times its value is changed.",
+        "W is shared over all 10 time steps. In BPTT the gradient contributions from the 10 steps are added into one total gradient for W.",
+        "After that, W is updated once per iteration using this total gradient.",
+        "So 200 iterations give 200 updates. Multiplying by 10 would be wrong, because the time steps only add to the gradient and do not cause separate updates."
+      ]
+    },
+    "cs3004-2023-t3-endterm-an-q99": {
+      "steps": [
+        "The network has two kinds of weights: W_word from the one-hot input to h, and W_context from h to the outputs. Both have shape k x |V| with k = 5 and |V| = 100.",
+        "W_word has 5 * 100 = 500 parameters. One W_context also has 5 * 100 = 500 parameters.",
+        "In the standard skip-gram model the same W_context is shared by all context positions (he, sat, a, chair). This gives 500 + 500 = 1000 parameters.",
+        "Note: the official key is 2500, which differs because it counts a separate W_context for each of the 4 context words: 500 + 4 * 500 = 2500."
+      ]
+    },
+    "cs3004-2023-t3-endterm-an-q100": {
+      "steps": [
+        "In max pooling, the gradient goes back only to the element that is the maximum of its window. Find the window that contains H10.",
+        "Taking the usual 2 x 2 window with stride 2, the first window has rows 0-1 and columns 0-1: 1, 2, 3, 0. Its maximum is 3, which is exactly H10.",
+        "y_hat is the sum of the elements of Hm, so the derivative of y_hat with respect to this pooled value is 1. The derivative of the maximum with respect to H10 is also 1.",
+        "By the chain rule the gradient is 1.5 * 1 * 1 = 1.5. H10 appears in only one window (rows move in steps of 2), so nothing more is added."
+      ]
+    }
+  }
+}

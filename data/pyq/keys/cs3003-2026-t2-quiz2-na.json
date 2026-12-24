@@ -1,0 +1,53 @@
+{
+  "paperId": "cs3003-2026-t2-quiz2-na",
+  "questions": {
+    "cs3003-2026-t2-quiz2-na-q3": {
+      "steps": [
+        "BnB always refines the open leaf with the smallest g, and stops when that leaf is G. List the open leaves in the given tree.",
+        "Open leaves: B 10, D 22, G 14, A 12, C 22, G 9, D 8, G 24. The smallest is D with 8 (path S,D), so it is refined before G 9 can be picked.",
+        "The tree shows edges D-B = 2, D-C = 16 and D-G = 3. Moves are reversible, so refining D 8 adds B 10, C 24 and G 11. Now G 9 is the smallest and BnB halts.",
+        "Counting all nodes gives S 1, A 2, B 3, C 3, D 3, G 4, that is 1,2,3,3,3,4. Note: the official key differs, it is 1,2,2,3,3,4, which counts B only twice and so leaves out the child B of the last refined D."
+      ]
+    },
+    "cs3003-2026-t2-quiz2-na-q4": {
+      "steps": [
+        "First read the edge costs from the tree: S-A 2, S-B 4, S-D 8, S-G 24, A-B 8, A-C 4, B-D 2, C-D 16, C-G 8, D-G 3. Then run A* with f = g + h.",
+        "From S: A f = 2+2 = 4, B f = 4+4 = 8, D f = 8+5 = 13, G f = 24. Refine A: C gets f = 6+1 = 7. Refine C: G improves to 14.",
+        "Next is B (8): D improves to g = 6, f = 11. Refine D (11): G improves to g = 9, f = 9.",
+        "G at 9 is now the smallest, so A* stops. Its parents are D, B, S, so the path is S,B,D,G with cost 9."
+      ]
+    },
+    "cs3003-2026-t2-quiz2-na-q5": {
+      "steps": [
+        "WA* with w=2 uses f = g + 2h. Read the edge costs from the tree and run it like A*.",
+        "From S: A f = 2+4 = 6, B f = 4+8 = 12, D f = 8+10 = 18, G f = 24. Refine A: C gets f = 6+2 = 8. Refine C: G improves to g = 14, f = 14.",
+        "Next is B (12): D improves to g = 6, so its f = 6+10 = 16.",
+        "G at 14 is now smaller than D at 16, so WA* stops with S,A,C,G, cost 14. The cheaper path S,B,D,G of cost 9 is missed because h(D) = 5 is doubled."
+      ]
+    },
+    "cs3003-2026-t2-quiz2-na-q10": {
+      "steps": [
+        "Squares are MAX and circles are MIN. A beta cut happens below a MAX node, when its value reaches beta or more; cuts below MIN nodes are alpha cuts.",
+        "First MAX node on the left: min(A,B) = 10 gives alpha = 10. Then C = 9 <= 10 cuts D, which is an alpha cut. The node returns 10, so beta = 10 for its sibling MAX node.",
+        "In that sibling, min(E,F) = min(14,15) = 14 >= beta 10. So its second child is skipped, which removes G and H.",
+        "On the right side, J, L and then M to P are cut because values fall below alpha = 10, so these are alpha cuts. The leaves pruned by beta cuts are G,H."
+      ]
+    },
+    "cs3003-2026-t2-quiz2-na-q11": {
+      "steps": [
+        "SSS* prunes when a MAX node gets solved: all other descendants of that node still in the queue are removed. Track which of those were already SOLVED leaves.",
+        "The initial cluster is A, C, I, K, solved at 10, 9, 5, 4. A is the largest, so B is added and SOLVED at min(10,11) = 10, which solves the first MAX node.",
+        "Solving that MAX node removes C (SOLVED at 9) from the queue. Next E and F are solved at 10, which solves the second MAX node; G is removed, but it was only LIVE.",
+        "Now the left MIN node and then the root MAX node are solved at 10. This removes I and K, still waiting as SOLVED at 5 and 4. So the answer is C,I,K."
+      ]
+    },
+    "cs3003-2026-t2-quiz2-na-q12": {
+      "steps": [
+        "A game program can look ahead only to a fixed depth, called the horizon. Think about what happens just beyond that depth.",
+        "The nodes at the horizon are scored by an evaluation function, not by real play. In this tree the leaves A to P are such nodes.",
+        "If a big event such as losing a queen comes one move after the horizon, the score does not show it. The program may even play delaying moves that push the loss out of sight.",
+        "Model answer: the horizon effect is the error caused by searching to a limited depth, where an important or unavoidable event just beyond that depth is not seen, so the program misjudges the position and chooses a poor move. Searching deeper at unstable positions (quiescence search) reduces it."
+      ]
+    }
+  }
+}

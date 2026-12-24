@@ -1,0 +1,163 @@
+{
+  "paperId": "cs3003-2025-t3-endterm-an",
+  "questions": {
+    "cs3003-2025-t3-endterm-an-q3": {
+      "steps": [
+        "Best First Search looks only at h, the Manhattan distance to G, and ignores edge costs. Count horizontal plus vertical tiles from each node to G.",
+        "h values: A = 4, B = 2, C = 2, D = 2, E = 4, F = 2, G = 0. From S the choices are A (4) and B (2), so B is picked.",
+        "B adds C and D, both with h = 2. The label tie-breaker picks C, and C leads to G with h = 0.",
+        "The path is S,B,C,G. The key also accepts S,B,D,G, because C and D are tied on h."
+      ]
+    },
+    "cs3003-2025-t3-endterm-an-q4": {
+      "steps": [
+        "A* picks the node with the smallest f = g + h, where h is the Manhattan distance to G. Here h is A = 4, B = 2, C = 2, D = 2, E = 4, F = 2.",
+        "From S: f(A) = 1+4 = 5 and f(B) = 2+2 = 4. Expanding B gives f(C) = 4+2 = 6 and f(D) = 3+2 = 5.",
+        "A and D tie at 5, so A goes first by label. It gives f(E) = 2+4 = 6 and does not improve D (1+3 = 4 is more than 3).",
+        "Expanding D gives f(G) = 5+0 = 5 and f(F) = 4+2 = 6. G is the smallest, so the path is S,B,D,G with cost 5."
+      ]
+    },
+    "cs3003-2025-t3-endterm-an-q5": {
+      "steps": [
+        "Branch and Bound extends the cheapest partial path by g alone and does not use the heuristic. Track the cost from S to each node.",
+        "From S: A = 1, B = 2. Through A, E = 2; through B, D = 3 and C = 4. Through E, F = 3.",
+        "From F (cost 3), G costs 3+1 = 4. Through D, G costs 3+2 = 5, and through C it costs 4+2 = 6.",
+        "The cheapest complete path costs 4, so the path found is S,A,E,F,G."
+      ]
+    },
+    "cs3003-2025-t3-endterm-an-q6": {
+      "steps": [
+        "First find the true shortest path from S to G. Then see which algorithm returns it.",
+        "S,A,E,F,G costs 1+1+1+1 = 4, while S,B,D,G costs 2+1+2 = 5 and S,B,C,G costs 2+2+2 = 6. So the shortest path costs 4.",
+        "A* with Manhattan distance returns S,B,D,G at cost 5. It is misled because h(E) = 4 is more than the true cost 2, so f(E) = 6 keeps E waiting behind G with f = 5.",
+        "Branch and Bound uses only actual path costs and returns the cost 4 path. So only Branch-and-Bound finds the shortest path."
+      ]
+    },
+    "cs3003-2025-t3-endterm-an-q7": {
+      "steps": [
+        "An admissible heuristic never overestimates the true cost to G. Compare the Manhattan distance with the actual cheapest cost for the nodes on the left side.",
+        "For E, the Manhattan distance is 3 + 1 = 4. The actual cost is E-F-G = 1+1 = 2.",
+        "Also h(F) = 2 while the edge F-G costs only 1, and h(A) = 4 while A-E-F-G costs 3.",
+        "Even one overestimate breaks admissibility, so the heuristic is not admissible. Being fine at some nodes, such as B, does not make it partly admissible."
+      ]
+    },
+    "cs3003-2025-t3-endterm-an-q10": {
+      "steps": [
+        "In SSS* squares are MAX nodes and circles are MIN nodes. A MAX node adds all its children to the queue, while a MIN node adds only its leftmost child and moves to the next one when that is solved.",
+        "The root and both lower squares have a single child each, so there is only one way to go down. A is reached first and is SOLVED with value 11.",
+        "A is a child of a MIN node, so its sibling B is tried next and is SOLVED with min(11, 70) = 11. The left square is then solved, and its sibling on the right is opened with bound 11.",
+        "C becomes SOLVED with min(11, 48) = 11 and D with min(11, 54) = 11. So the answer is A,B,C,D: MAX has no choices here, so every leaf belongs to the one strategy."
+      ]
+    },
+    "cs3003-2025-t3-endterm-an-q11": {
+      "steps": [
+        "In SSS* squares are MAX nodes and circles are MIN nodes. Pruning happens when a MAX node is solved: all its descendants still in the queue are removed.",
+        "The leaves are solved one after another: A (11), then B, C and D, each getting min(11, own value) = 11.",
+        "When the left square is solved, A and B have already been processed and are no longer in the queue. The same holds for C and D when the right square is solved.",
+        "Every MAX node has only one child, so there is never a competing leaf waiting in the queue. No horizon node is pruned and the answer is NIL."
+      ]
+    },
+    "cs3003-2025-t3-endterm-an-q12": {
+      "steps": [
+        "AO* expands a node on the currently marked best option and then propagates the revised cost up. Remember to add 2 for every edge.",
+        "Expand S: through A it costs 8+2 = 10; through B and C together it costs (8+2)+(4+2) = 16. So A is marked and expanded next.",
+        "For A, the D and E pair costs (2+2)+(1+2) = 7, while I costs 8+2 = 10. The pair is marked, and D (2) is expanded before E (1) by the highest-cost rule. D becomes 1+2 = 3.",
+        "The pair now costs 5+3 = 8, still below 10, so E is expanded and becomes (1+2)+(8+2) = 13. A then switches to the solved node I and S is solved, so the order is S,A,D,E."
+      ]
+    },
+    "cs3003-2025-t3-endterm-an-q13": {
+      "steps": [
+        "The nodes expanded are S, A, D, E in that order. After each one, recompute the cost at S, adding 2 per edge.",
+        "After S: min(8+2, (8+2)+(4+2)) = min(10, 16) = 10. After A: A = min((2+2)+(1+2), 8+2) = 7, so S = 7+2 = 9.",
+        "After D: D = 1+2 = 3, so A = min((3+2)+(1+2), 10) = 8 and S = 10.",
+        "After E: E = (1+2)+(8+2) = 13, so A = min((3+2)+(13+2), 10) = 10 and S = 12. The B and C option still costs 16, so the list is 10,9,10,12."
+      ]
+    },
+    "cs3003-2025-t3-endterm-an-q14": {
+      "steps": [
+        "The heuristic is admissible only if no node's estimate is more than its true solving cost. Work out true costs from the primitive nodes, adding 2 per edge.",
+        "Take B: solving it through K costs 1+2 = 3, but its estimate is 8. For F, the true cost is 3+2 = 5 but the estimate is 8.",
+        "C is also overestimated: the true cost is 1+2 = 3 and the estimate is 4.",
+        "So the heuristic is inadmissible. As a result AO* returns cost 12 through A, although solving B and C costs only (3+2)+(3+2) = 10."
+      ]
+    },
+    "cs3003-2025-t3-endterm-an-q15": {
+      "steps": [
+        "For each vehicle number (vin), collect its WMEs and see whether they satisfy all the inputs of B1, B2 or B3. All WMEs in one tuple must have the same vin.",
+        "C3 has limit 1 (104), hp 900 (107) and slick tyre (109). This matches limit = 1, hp >= 700 and slick, so F1-Car,104,107,109 is in.",
+        "B2 has limit 2 (103), hp 800 (106) and regular tyre (108), so Luxury-Car,103,106,108 is in. A1 has a flat bed (101), limit 2 (102) and hp 400 (105, between 300 and 500), so Truck,101,102,105 is in.",
+        "Truck,101,103,106 is not in the set: 101 is about A1 but 103 and 106 are about B2, and hp 800 also fails hp <= 500."
+      ]
+    },
+    "cs3003-2025-t3-endterm-an-q16": {
+      "steps": [
+        "Specificity prefers the rule with the most conditions or tests. Count the attribute tests that feed B1, B2 and B3.",
+        "F1-Car has three tests: tyre = slick, limit = 1, hp >= 700. Luxury-Car also has three: tyre = regular, limit = 2, hp >= 700.",
+        "Truck has four tests: limit = 2, hp >= 300, hp <= 500 and a bed. It is the most specific rule.",
+        "Its matching data is vin A1, that is 101, 102, 105, so Truck,101,102,105 fires. The tuple Truck,101,103,106 mixes two vehicles and is not in the conflict set."
+      ]
+    },
+    "cs3003-2025-t3-endterm-an-q17": {
+      "steps": [
+        "Recency prefers the tuple that uses the newest WMEs. A larger timestamp means a newer WME.",
+        "The conflict set is F1-Car,104,107,109, Luxury-Car,103,106,108 and Truck,101,102,105.",
+        "Their newest timestamps are 109, 108 and 105. The largest is 109, so F1-Car,104,107,109 fires first."
+      ]
+    },
+    "cs3003-2025-t3-endterm-an-q21": {
+      "steps": [
+        "Look at the red mutex links in layer k. Think about whether propositions in a real start state can contradict each other.",
+        "The start layer of a planning graph lists facts that are all true together, so it has no mutex pairs.",
+        "Layer k contains mutex pairs such as holding(A) with armEmpty, and clear(B) with on(A,B). These cannot be true at the same time.",
+        "So layer k cannot describe the start state; it must be a later layer."
+      ]
+    },
+    "cs3003-2025-t3-endterm-an-q22": {
+      "steps": [
+        "An action can be added if all its preconditions are present in layer k and no two of them are mutex. List the preconditions of each action.",
+        "Pickup(B) needs armEmpty, clear(B), onTable(B): all present with no mutex among them. Putdown(A) needs only holding(A), which is present.",
+        "Stack(A,B) needs holding(A) and clear(B), which are present and not mutex. So these three are applicable.",
+        "Unstack(A,B) needs clear(A), and clear(A) is not in layer k, so it is not applicable."
+      ]
+    },
+    "cs3003-2025-t3-endterm-an-q23": {
+      "steps": [
+        "Two actions are mutex if their preconditions are mutex, or if one deletes a precondition or an add effect of the other. Start with the preconditions.",
+        "Layer k has the mutex pair holding(A) and armEmpty. Putdown(A) and Stack(A,B) need holding(A), while Pickup(B) needs armEmpty.",
+        "So Pickup(B) is mutex with both Putdown(A) and Stack(A,B).",
+        "nop-2 carries holding(A) and nop-3 carries armEmpty, so they are mutex for the same reason. All three listed pairs are mutex."
+      ]
+    },
+    "cs3003-2025-t3-endterm-an-q24": {
+      "steps": [
+        "Two propositions are mutex in layer k+1 when every way of producing one is mutex with every way of producing the other. List the producers of holding(A) and of armEmpty.",
+        "holding(A) comes only from nop-2, since Pickup(A) and Unstack(A,B) need clear(A), which is missing. armEmpty comes from nop-3, Putdown(A) and Stack(A,B).",
+        "nop-2 is mutex with nop-3 because holding(A) and armEmpty are mutex in layer k. It is mutex with Putdown(A) and Stack(A,B) because both delete holding(A).",
+        "These three mutex pairs together are the reason. Pickup(B) is also mutex with nop-2, but it does not produce armEmpty (it deletes it), so it is not part of the reason."
+      ]
+    },
+    "cs3003-2025-t3-endterm-an-q25": {
+      "steps": [
+        "Arc consistency means every value in a variable's domain has at least one matching value in each other variable. Check which values actually appear in the relations.",
+        "The values that appear are A in {2,3}, B in {5,6} and C in {7,8}. Each has a partner in both relations it takes part in: for example A = 2 pairs with B = 6 and C = 8, and A = 3 pairs with B = 5 and C = 7.",
+        "But the stated domains are {1,...,9}. A value such as A = 1 has no partner in R_AB, so with these full domains the CSP is not arc consistent until such values are removed.",
+        "Note: the official key says Yes, which differs from this strict check; it holds only if the domains are taken as just the values that appear in the relations, {2,3}, {5,6} and {7,8}."
+      ]
+    },
+    "cs3003-2025-t3-endterm-an-q26": {
+      "steps": [
+        "First reduce the domains to supported values: A in {2,3}, B in {5,6}, C in {7,8}. Path consistency then asks whether every allowed pair can be extended to the third variable.",
+        "Test the pair A = 2, B = 6 from R_AB. R_AC allows only C = 8 with A = 2, so (6,8) would have to be in R_BC.",
+        "R_BC is { (5,7), (5,8), (6,7) }, and (6,8) is missing. So the pair (2,6) cannot be extended to C.",
+        "One failing pair is enough, so it is not path consistent. A cyclic constraint graph does not stop us from checking path consistency."
+      ]
+    },
+    "cs3003-2025-t3-endterm-an-q27": {
+      "steps": [
+        "A has only two possible values, 2 and 3. Try each one and follow what R_AB and R_AC force.",
+        "A = 2 forces B = 6 and C = 8, but (6,8) is not in R_BC, so this fails.",
+        "A = 3 forces B = 5 and C = 7, and (5,7) is in R_BC. So the only solution is 3,5,7."
+      ]
+    }
+  }
+}

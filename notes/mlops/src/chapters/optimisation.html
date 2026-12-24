@@ -1,0 +1,174 @@
+<!-- Sources: transcripts 30 and 31, slides week 7, LaTeX notes w07.tex, Seek practice assignments 6 and 8.
+Measured on 2026-12-23 in the sandbox: MLP with 301066 parameters on the scikit-learn digits (719 test images), accuracy 0.9833 with 32, 8, 6 and 5 bits, 0.9819 with 4 and 3 bits, 0.2434 with 2 bits (symmetric rounding per layer, no training afterwards); pruning by size of the weight: 50% 0.9791, 70% 0.968, 80% 0.9638, 90% 0.8414, 95% 0.3477. ONNX Runtime 1 thread: file 1205554 against 308029 bytes with 8-bit weights, same accuracy; 64 images 0.46 ms against 0.149 ms, one image 0.039 against 0.040 ms; 25769 images/s one by one, 139056 in groups of 64 (float).
+d-batch is a simulation in the page.
+Cases. Llama 3.2 quantized: ai.meta.com, 24 October 2024 (1B and 3B, 56% smaller on average, 41% less memory, 2 to 4 times faster on a OnePlus 12, against BF16). Twitter, 3 May 2018: blog and Krebs on Security, CBS, Fortune (passwords in an internal log before hashing, 330 million users asked to consider a new password, no sign of misuse). Coinbase and Datadog: Pragmatic Engineer, May 2023 (65 million dollars for 2021, confirmed by engineers of Coinbase).
+Project example: own weekly pipeline, plan of the stress test week (1 Pod: 1000 connections 113 requests/s and 7.5 s, 2000 connections 105 requests/s and 17.6 s; time in the handler 2 ms median). -->
+
+<section id="measure">
+<h2>Measure first</h2>
+<h3 id="guess">The wrong repair</h3>
+<p>A team spends two weeks making its model twice as fast. The users notice nothing. The model needed 60 milliseconds of 900, and the rest was spent loading features. Two weeks for 30 milliseconds.</p>
+<p>So first split the time into its parts. Then improve the largest one, and measure again, because now another part is the largest.</p>
+<div class="key">$$\text{new time}=\text{old time}\times\Big((1-p)+\frac{p}{s}\Big)$$</div>
+<p>Here $p$ is the share of the part you improve, and $s$ says how many times faster it gets. Even if a part with a share of 10 per cent takes no time at all, you save only 10 per cent.</p>
+{{M:measure}}
+<div class="demo" id="d-parts"><h4>Three repairs</h4><p class="hint">Each click makes one part twice as fast. You may do this three times. How low can you get the total?</p><div class="body"></div></div>
+<h3 id="where">Where it can get stuck</h3>
+<div class="scroll"><table><thead><tr><th>Bottleneck</th><th>Typical causes</th></tr></thead><tbody>
+<tr><td>Processor, graphics card</td><td>Model too large, requests handled one by one</td></tr>
+<tr><td>Memory</td><td>Large weights, data loaded twice, no groups</td></tr>
+<tr><td>Disk</td><td>The model is read again and again</td></tr>
+<tr><td>Network</td><td>Large pictures, many small questions one after the other</td></tr>
+<tr><td>Own code</td><td>Loops in Python, repeated conversions</td></tr>
+</tbody></table></div>
+{{Q:amdahl}}
+</section>
+
+<section id="smaller">
+<h2>Making the model smaller</h2>
+<h3 id="quant">Quantisation</h3>
+<p>A weight is usually stored as a number with 32 bits. With 8 bits there are only 256 different values, but the file is a quarter of the size. More weights fit into the fast memory of the processor, and calculations with small whole numbers are quicker.</p>
+<div class="key">$$w\approx s\cdot q,\qquad q\in\{-127,\dots,127\},\qquad s=\frac{\max|w|}{127}$$</div>
+<p>You store the whole number $q$ and one scale $s$ for the layer. If 8 bits lose too much accuracy, you can train the model with the rounding switched on, so that it learns to live with it.</p>
+<h3 id="prune">Pruning</h3>
+<p>Many weights are almost zero and have hardly any effect. Pruning removes them. This makes calculations faster only if the hardware and the library can skip the zeros, or if whole neurons are removed.</p>
+<div class="demo" id="d-bits"><h4>How small is too small?</h4><p class="hint">A real network with 301066 weights that reads handwritten digits. The accuracies were measured on 719 test images.</p><div class="body"></div></div>
+<h3 id="distil">Distillation</h3>
+<p>A small model, the student, learns to imitate the answers of a large one, the teacher. The teacher's scores contain more than the right label, for example that a picture is a 3 but looks a little like an 8. So the student often becomes better than if it had learned from the labels alone.</p>
+<h3 id="graph">A better calculation plan</h3>
+<p>Tools such as ONNX Runtime or TensorRT take the finished model, join steps and choose the quickest routines for the hardware. The predictions stay practically the same. This is often the cheapest gain, so try it first.</p>
+{{M:smaller}}
+{{Q:size}}
+</section>
+
+<section id="batching">
+<h2>Doing more at once</h2>
+<h3 id="group">Groups</h3>
+<p>Each call of a graphics card has a fixed cost, no matter how much it calculates. If 16 pictures travel together, they share it. In a small measurement on one processor core, the digit network from above read 26 thousand pictures a second one by one, and 139 thousand in groups of 64.</p>
+<p>The price is waiting. The first request of a group waits until enough others have come. So a server has two settings: the largest group, and the longest time it waits for more.</p>
+<div class="demo" id="d-batch"><h4>Waiting for a group</h4><p class="hint">A graphics card needs 12 milliseconds for each call and 1 more for each request in it. Find a setting that manages 300 requests a second with little waiting.</p><div class="body"></div></div>
+{{M:batch}}
+<h3 id="cache">Not computing at all</h3>
+<p>If the same question comes often, store the answer. A cache needs a rule for when an answer is too old, and the model version belongs into its key. Otherwise the old model lives on in the cache after a release.</p>
+<h3 id="warm">Other levers</h3>
+<ul>
+<li>Load the model at the start and send it a few examples, so that the first user does not pay for the warm-up.</li>
+<li>Use an inference server such as Triton, TorchServe or TensorFlow Serving. It brings groups and several model versions with it.</li>
+<li>Move the work closer to the user, onto the device or to a server nearby.</li>
+<li>Choose the hardware by the cost per thousand predictions, not by the speed.</li>
+</ul>
+{{Q:gpu}}
+</section>
+
+<section id="load">
+<h2>Under load</h2>
+<h3 id="little">Little’s law</h3>
+<p>A service that is tested with one request at a time tells you little. What matters is what happens when many come together.</p>
+<div class="key">$$W=\frac{L}{\lambda}$$</div>
+<p>In a stable system, $L$ is the average number of requests inside the measured boundary, $\lambda$ is the long-run throughput through the same boundary, and $W$ is the mean time per request inside it. With an average of 1,000 requests waiting or in service and 100 completions per second, $W=10$ seconds, including service. For queue-only time, count the average number waiting and use the throughput through that queue.</p>
+<p>If accepted arrivals persistently exceed completions, the backlog grows and this steady-state calculation does not give a fixed mean time.</p>
+<h3 id="curve">Waiting time as utilisation rises</h3>
+<p>In a stable M/M/1 queue, arrivals are Poisson, service times are independent and exponential, and there is one server. If $u$ is utilisation and $S$ is mean service time, mean waiting time before service is $S\,u/(1-u)$ for $0\le u&lt;1$. At 50%, 90% and 95% utilisation, the model gives mean waits of $S$, $9S$ and $19S$. Measure the workload and service times before using this model to plan capacity.</p>
+{{M:queue}}
+<h3 id="test">Load tests</h3>
+<p>Programs such as <code>wrk</code>, Locust or <code>ab</code> send many requests at the same time.</p>
+<p>A prediction needs a POST request with valid data. <code>wrk</code> sends GET by default, so put the request into a small file <code>post.lua</code>:</p>
+<pre><code>wrk.method = "POST"
+wrk.headers["Content-Type"] = "application/json"
+wrk.body = '{"petal_length": 4.7, "petal_width": 1.4}'</code></pre>
+<pre><code>wrk -t4 -c100 -d30s --latency -s post.lua http://localhost:8000/predict</code></pre>
+<p>This command uses four threads and 100 connections for 30 seconds. First send a representative request and confirm the expected response status, JSON shape and prediction. Report the achieved throughput, latency distribution and error rate together. A mix of successes and fast or slow failures can distort the aggregate measurements.</p>
+<p> With Locust you write the behaviour of users in Python. Raise the load step by step, and note the point at which the throughput stops growing. After saturation, check whether queueing, timeouts or rejected requests increase.</p>
+<h3 id="limit">Better to refuse</h3>
+<p>If a stadium is full, you close the gates, so that those inside can see the match. A service does the same: it accepts only as many requests as it can finish, and answers the others at once with code 429 or 503. A quick refusal is better than an answer after 30 seconds, for which nobody waits any more.</p>
+{{Q:little}}
+</section>
+
+<section id="logs">
+<h2>Logging with care</h2>
+<h3 id="line">A good log line</h3>
+<p>A log is read by programs first and by people second. So write one line of JSON for each event, always with the same field names.</p>
+<pre><code>{"severity": "INFO", "event": "prediction",
+ "trace_id": "7f3a", "model_version": "7",
+ "latency_ms": 42, "class": "approved", "score": 0.83}</code></pre>
+<p>Now you can ask: show all predictions of version 7 that took more than 500 milliseconds. Write errors with their complete message, in Python with <code>logging.exception</code>, and use the levels DEBUG, INFO, WARNING and ERROR in the same way everywhere.</p>
+<h3 id="private">What does not belong there</h3>
+<p>Many people can read logs, much more than the database: technicians, service providers, sometimes the whole company. So names, addresses, passwords, keys and complete inputs stay out. If the law requires that you can explain each decision later, store the inputs in a separate, protected audit database, and put only its number into the log.</p>
+<div class="demo" id="d-log"><h4>What goes into the log?</h4><p class="hint">Choose the fields for one line per prediction of a credit model.</p><div class="body"></div></div>
+{{M:log}}
+<h3 id="cost">Logs cost money</h3>
+<p>A service with 1000 requests a second and 2 kilobytes for each writes 173 gigabytes a day. In many companies, observing a system is among the largest items on the cloud bill. Log all errors, but only a sample of the successes, for example one of a hundred. Keep detailed logs for days, and totals for years.</p>
+{{Q:volume}}
+</section>
+
+<section id="debug">
+<h2>Finding errors in production</h2>
+<h3 id="three">Three methods without a risk</h3>
+<ul>
+<li>Shadow: a second copy of the service, or a new version, gets the same requests. Its answers are only stored. If it is quick and the main one is slow, the model is not the cause.</li>
+<li>Sample: record one of a hundred requests in detail, without personal data. For models also the scores of the best classes.</li>
+<li>Replay: send the recorded requests to a test system and watch the error happen again. Now you can try repairs in peace.</li>
+</ul>
+{{M:debug}}
+</section>
+
+<section id="cases">
+<h2>What happened in real companies</h2>
+<h3 id="llama">Meta: a language model on the phone</h3>
+<p>In October 2024 Meta published smaller versions of its models Llama 3.2 with 1 and 3 billion weights. Most weights have only 4 bits. The files shrank by 56 per cent on average, the memory in use by 41 per cent, and on a phone the models answered two to four times as fast.</p>
+<p>The team did not simply round. In one version, the model had practised with rounded weights during training. The numbers also show that a file with a quarter of the bits per weight is not automatically a quarter of the size, because some parts keep more bits.</p>
+<h3 id="twitter">Twitter: passwords in the log</h3>
+<p>On 3 May 2018 Twitter asked its 330 million users to consider a new password. The passwords were stored safely in the database, in a form that cannot be read back. But a mistake had written them into an internal log before this step. The company found it itself and saw no sign of misuse.</p>
+<p>The database was protected, and the log was forgotten. Look into your own logs from time to time and search for things that look like names, keys or passwords.</p>
+{{Q:pii}}
+<h3 id="coinbase">Coinbase: 65 million dollars for watching</h3>
+<p>The crypto exchange Coinbase paid the provider Datadog 65 million dollars for monitoring and logs in 2021. During the boom nobody had asked about the bill. When business got worse, the company looked for cheaper ways and in the end got a better contract.</p>
+<p>Data about a system grows faster than the system, because each new service adds metrics, logs and traces. Set a budget for it, and ask of each stream of data which question it has answered so far.</p>
+{{M:cases}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Your model answers in 800 milliseconds, and 200 are allowed. What do you do?</summary>
+<p>"I measure the parts first: features, queue, model, the rest. If the model is the largest part, I go from cheap to expensive: a better runtime such as ONNX, 8-bit weights, then a distilled smaller model, then other hardware. If it is the features, I load them in one question or from an online store. After each step I check the accuracy, also for small groups, and measure again."</p></details>
+<details class="more"><summary>What is quantisation, and when does it hurt?</summary>
+<p>"Weights are stored with fewer bits, usually 8 instead of 32. The model becomes about four times smaller and often faster. It hurts if a few very large values stretch the scale, if the model is already small, or with very few bits. I compare the accuracy before and after on the same test set and for each group. If too much is lost, I train with the rounding switched on."</p></details>
+<details class="more"><summary>Explain latency and throughput. Can one improve while the other gets worse?</summary>
+<p>"Latency is the time for one request, throughput the number per second. Groups are the typical example: a graphics card finishes far more requests per second, but each one waits for its group. So I set a limit for the waiting, for example ten milliseconds, and choose the largest group that stays within the goal at the 99th percentile."</p></details>
+<details class="more"><summary>What do you log for each prediction, and what not?</summary>
+<p>"Event, trace number, model version, time, class, score, and for features only whether they were missing or out of range. No names, no complete inputs, no keys. Where I must be able to prove a decision, the inputs go into a protected audit database. I keep all errors, but only a sample of the normal cases, because logs are expensive."</p></details>
+<details class="more"><summary>How do you run a load test?</summary>
+<p>"I use realistic requests and raise the number of connections step by step. I note throughput, median, 99th percentile and errors. The throughput rises, then it stays flat, and from there only the latency grows. This is the capacity of one copy. I check that the test tool itself is not the limit, and I repeat the test after each larger change."</p></details>
+<details class="more"><summary>Would you compute the answers in advance?</summary>
+<p>"If there are few possible questions and they change slowly, yes. Then the model runs at night, and the service only looks up the answer. With free text or prices that change by the minute, this does not work. A mixture is common: the frequent questions from the cache, the rare ones live."</p></details>
+<h3 id="project">Talking about your project</h3>
+<div class="ex"><h4>An example with Little's law</h4>
+<p>"I tested one copy of my API with 1000 connections. It finished 113 requests a second, and the average response time was 7.5 seconds. With 2000 connections it finished 105, and the response time rose to 17.6 seconds. Double the users, not one request more, only a longer queue. This fits Little's law: 2000 divided by 105 is 19 seconds.</p>
+<p>The log told me where the time went. Inside the function, a prediction took 2 milliseconds. Nearly everything else was waiting in front of it. A faster model would have changed little on its own. What helped were more copies.</p>
+<p>There were no errors in this test, but only because I had told the tool to wait 30 seconds. A real client would have given up long before."</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each line from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Choose an answer and press Check. If it is wrong, the page tells you which mistake you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

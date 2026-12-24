@@ -1,0 +1,122 @@
+<!-- Sources: Week 9 notes. Differences from printed keys: a tour question with five places has the optimum 30 (35 in the other version), the key takes tied tours of 39; its fleet version needs 4 vehicles in both versions, one key says 5. Not named on the page.
+Town demo: nearest 92.1 km, shortest 79.6 (16 % more). Twelve places: nearest 117.1, two exchanges 105.5 and 101.7 = shortest. 300 random maps of 12 places: nearest 13 % above, after exchanges 0.6 % (large maps about 25 and 5 %, Johnson and McGeoch).
+Loops demo: loose rules 50.2, one round 78.6. Fleet: savings method (Clarke and Wright 1964); holds 15: 4 lorries 149 km; 30: 2 and 107;.
+Table example: depot D and A, B, C; distances DA 6, DB 8, DC 5, AB 4, AC 9, BC 7; rounds 22, 30, 26.
+UPS ORION: Interfaces 47(1) 2017: 55,000 drivers, 100 million miles, 300 to 400 million dollars a year expected, cost over 295 million (earlier press: 250). One mile per driver and day = 50 million dollars a year. Deployment double the effort of building (Levis, esri).
+85,900 places: Applegate et al., Operations Research Letters 2009. Amazon and MIT challenge 2021: news.mit.edu 24 August 2021; the winning team Cook, Held, Helsgaun used optimisation, no machine learning (math.uwaterloo.ca/tsp/amz). Opened 2026-12-24. -->
+
+<section id="tour">
+<h2>One round through all places</h2>
+<h3 id="salesman">The travelling salesman</h3>
+<p>Start at the depot, visit each shop once, come back. Which order is shortest? The question is a hundred years old and sounds like a children's puzzle.</p>
+<div class="demo" id="d-tour"><h4>Find the shortest round</h4><p class="hint">Tap the shops in your order. Then compare with "always the nearest".</p><div class="body"></div></div>
+<p>Always driving to the nearest shop looks sensible. At first the ways are short. But something is left behind, and the last way home is long.</p>
+<h3 id="count">Why not try all?</h3>
+<p>With $n$ places there are so many different rounds:</p>
+<div class="key">$$\frac{(n-1)!}{2}$$</div>
+<p>The start does not matter, so $(n-1)!$. And each round can be driven in both directions, so half of it. This holds if the way back is as long as the way there. With one-way streets, both directions count, and it is $(n-1)!$.</p>
+<div class="demo" id="d-count"><h4>How long would it take?</h4><p class="hint">Guess: how many places can a computer manage in one hour by trying?</p><div class="body"></div></div>
+{{M:tour}}
+{{Q:countq}}
+</section>
+
+<section id="better">
+<h2>Good is often enough</h2>
+<h3 id="exchange">2-opt: untangle the round</h3>
+<p>Take any round. Choose two roads, cut them, and join the ends the other way. If this is shorter, keep it. Repeat until nothing helps. This is called 2-opt.</p>
+<div class="demo" id="d-swap"><h4>From quick to good</h4><p class="hint">The first round goes always to the nearest place. How many exchanges are needed?</p><div class="body"></div></div>
+<p>If the ways are straight lines, a round that crosses itself is never the shortest. The exchange removes such crossings, and often finds shorter rounds without a crossing too. On real roads and with travel times, a crossing on the map proves nothing. There only the calculated length counts.</p>
+<h3 id="howgood">How good is good?</h3>
+<p>On 300 random maps with twelve places, "always the nearest" was on average 13 % too long. After the exchanges it was less than 1 %. On maps with thousands of places it is rather 25 % and 5 %. For most deliveries this is fine, because traffic changes more than that.</p>
+{{M:better}}
+{{Q:swapq}}
+</section>
+
+<section id="exact">
+<h2>The exact answer</h2>
+<h3 id="model">As yes-or-no questions</h3>
+<p>For each pair of places ask: does the lorry drive directly from $i$ to $j$? Then $X_{ij}=1$, otherwise 0. Add up the roads used and make it small. Each place is entered once and left once.</p>
+<h3 id="loops">Subtour elimination</h3>
+<p>These rules sound complete. They are not.</p>
+<div class="demo" id="d-loops"><h4>Two islands</h4><p class="hint">Look at the shortest answer to the simple rules. Would you send this to the driver?</p><div class="body"></div></div>
+<p>The computer has found several small rounds. To forbid them, give each place a number $U$ in the order of the visit. Whoever comes next must have a higher number:</p>
+<div class="key">$$U_i-U_j+n\,X_{ij}\le n-1\qquad\text{for all places except the depot}$$</div>
+<p>If the lorry drives from $i$ to $j$, this says $U_j\ge U_i+1$. In a small round without the depot the numbers would have to rise for ever. So it is impossible. If the lorry does not drive from $i$ to $j$, the line forbids nothing that is not forbidden already.</p>
+<div class="ex"><h4>Exact is possible</h4><p>In 2006 a round through 85,900 points on a computer chip was solved and proved to be the shortest. This took clever programs and a very long computing time. For 20 shops an ordinary laptop needs seconds.</p></div>
+{{M:exact}}
+{{Q:loopq}}
+</section>
+
+<section id="fleet">
+<h2>A whole fleet</h2>
+<h3 id="capacity">The lorry is full</h3>
+<p>Now each customer wants a certain amount, and a lorry holds only so much. So there are two questions at once: who goes into which lorry, and in which order? This is the vehicle routing problem. At least so many are needed:</p>
+<div class="key">$$\left\lceil\frac{\text{all orders together}}{\text{one lorry}}\right\rceil$$</div>
+<p>Often it is more, because the orders do not fit together, as with suitcases in a car.</p>
+<div class="demo" id="d-fleet"><h4>How large should the lorry be?</h4><p class="hint">The numbers are the orders. Watch the kilometres while the lorry grows.</p><div class="body"></div></div>
+<p>Each additional lorry has to drive out and back again. So one large lorry usually drives less than several small vans. Vans can still be better if the streets are narrow or everybody wants delivery at nine.</p>
+<h3 id="savings">Joining rounds</h3>
+<p>The demo begins with one lorry for each customer. Then it joins two rounds where this saves most. For customers $i$ and $j$ one way home and one way out are saved:</p>
+<div class="key">$$s_{ij}=d_{0i}+d_{0j}-d_{ij}$$</div>
+<div class="ex"><h4>Example</h4><p>Two customers are 10 and 12 km from the depot and 3 km from each other. Alone it is $20+24=44$ km, together $10+3+12=25$. Saved: $10+12-3=19$.</p></div>
+<p>So first join customers who live far away and close to each other.</p>
+<h3 id="real">What drivers know</h3>
+<p>In reality more is added: the shop opens at ten, the driver needs a break, the bridge carries only 7 tonnes. Each rule can be written into the program. What nobody wrote down cannot.</p>
+{{M:fleet}}
+{{Q:fleetq}}
+</section>
+
+<section id="cases">
+<h2>55,000 drivers, and the ones who know better</h2>
+<h3 id="orion">UPS saves a few miles a day</h3>
+<p>A driver of the parcel service UPS has more than a hundred stops a day. For ten years a team built a program called ORION that proposes the order. By the end of 2016 the 55,000 American drivers were using it. The company expected 100 million miles less each year, worth 300 to 400 million dollars. Building it had cost almost as much.</p>
+<p>The gain for one driver was small: about six to eight miles a day. But a single mile for every driver makes 50 million dollars a year.</p>
+<div class="ex"><h4>What to take from it</h4><p>First, small savings times many are large. Second, introducing it was about twice as much work as building it, says the man in charge: maps had to be corrected, drivers convinced, exceptions allowed. Whoever plans only the program has planned a third.</p></div>
+<h3 id="amazon">Drivers who leave the plan</h3>
+<p>Amazon noticed that experienced drivers often do not follow the calculated order. They know where one can park, which door is open in the morning, and which stops go well together. In 2021 Amazon and MIT gave researchers thousands of real routes and asked: can a program learn what the drivers do?</p>
+<p>The winners did not use a neural network. They took a very good travelling-salesman program and gave it rules that they had read from the routes, for example: finish one area before going to the next.</p>
+<div class="ex"><h4>What to take from it</h4><p>If good people regularly depart from the plan, the plan is missing something. "Shortest" was the wrong goal. Ask first what good means, then calculate.</p></div>
+{{M:cases}}
+{{Q:driverq}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>What is the difference between the TSP and the VRP?</summary>
+<p>"The TSP has one vehicle and one round through all places. The VRP has several vehicles with limited space, all starting at a depot. So one also decides who serves whom. If one lorry holds everything, the VRP becomes the TSP again."</p></details>
+<details class="more"><summary>How would you solve it for 200 deliveries a day?</summary>
+<p>"With a heuristic: a quick start such as savings, then local improvements for a few minutes. Ready-made tools such as OR-Tools do this. For small cases I also compute the exact answer, to see how far off I am. A proof of the optimum is not worth waiting for when traffic changes hourly."</p></details>
+<details class="more"><summary>Why do we need the constraints against sub-tours?</summary>
+<p>"Because 'enter once, leave once' also allows several separate small rounds. The MTZ constraints give each stop a number that must rise along the route. That is simple to write, but slow for large cases. There one adds the missing rules only when they are broken."</p></details>
+<details class="more"><summary>Your route plan is shorter, but the drivers do not follow it. What now?</summary>
+<p>"I drive along for a day. Then I compare their order with the plan and look for patterns: parking, opening times, areas. What is right goes into the model. I also measure time instead of distance, because drivers care about time."</p></details>
+<details class="more"><summary>One large lorry or three small vans?</summary>
+<p>"I compare fixed costs, kilometres and time. The large one drives fewer kilometres, because the way out and back is paid once. Vans win if everybody wants delivery in the morning, if streets are narrow, or if one round would take longer than a working day."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Take 15 addresses in your town and their distances from a free map service. Write "always the nearest" and the exchange of two roads yourself; each is about ten lines. Then let OR-Tools solve the same. Draw the three rounds on a map with their lengths. Last, give three addresses an opening time and watch what it costs.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

@@ -1,0 +1,167 @@
+<!-- Off-policy learning. Text follows the Week 5 LaTeX notes, part V. Sources: lecture transcript 28 and slides of that week, Sutton & Barto 2nd ed. Sec. 5.5 to 5.7, 6.5, 7.3 and Example 5.5. -->
+
+<section id="policies">
+<h2>Learning from someone else</h2>
+<h3 id="who">Two policies</h3>
+<p>So far the agent mostly learned about the policy it was following. Here the two are separate:</p>
+<ul><li>The behaviour policy ($\mu$) acts and produces the data.</li><li>The target policy ($\pi$) is the one whose values you want.</li></ul>
+{{M:two}}
+<h3 id="reasons">Why bother</h3>
+<ul><li>The best policy usually does not explore. Somebody else has to do that for it.</li><li>You can learn by watching another agent, or a person.</li><li>You can judge a new policy from old records before you let it loose. A hospital would not try an untested treatment rule on patients just to see how it does.</li><li>One stream of data can teach you about many policies.</li></ul>
+<h3 id="cover">What the data must contain</h3>
+<p>Whatever the target policy might do, the behaviour policy must do sometimes:</p>
+<div class="key">$$\pi(a\mid s)>0\quad\Rightarrow\quad\mu(a\mid s)>0$$</div>
+{{M:cover}}
+<p>This is called coverage. The probabilities do not have to be equal, and $\mu$ does not have to be the larger one. Actions that the target never takes may be missing. An epsilon-greedy behaviour covers every target, because it tries everything.</p>
+{{Q:cover}}
+</section>
+
+<section id="reweight">
+<h2>Importance sampling</h2>
+<h3 id="weight">Count some samples more than others</h3>
+<p>A shop asks 100 customers how they like it. Of these, 80 are young and 20 are old, but in the town it is half and half. The plain average is mostly the opinion of the young. To repair it, count every old customer 0.5/0.2 = 2.5 times and every young one 0.5/0.8 = 0.625 times.</p>
+<p>The same works for policies. An action that the target takes more often than the behaviour does gets a weight above 1:</p>
+<div class="key">$$\mathbb E_\pi\big[f(A)\big]=\sum_a\mu(a)\,\frac{\pi(a)}{\mu(a)}\,f(a)=\mathbb E_\mu\Big[\frac{\pi(A)}{\mu(A)}\,f(A)\Big]$$</div>
+{{M:weight}}
+<p>The behaviour probability ($\mu$) appears once above and once below the line, so nothing has changed. The left side needs samples from the target. The right side needs samples from the behaviour, and those you have. The fraction is the importance sampling ratio ($\rho$). Its average under the behaviour policy is exactly 1.</p>
+<div class="demo" id="d-reweight"><h4>Watch one policy, learn about another</h4><p class="hint">Three actions pay 2, 4 and 9. The target takes them with probability 0.1, 0.2 and 0.7. The behaviour does something else. Sample, and compare both averages with the true value. Then move the slider to 0. What will go wrong?</p><div class="body"></div></div>
+{{Q:weight}}
+</section>
+
+<section id="episodes">
+<h2>Whole episodes</h2>
+<h3 id="product">Multiply the ratios</h3>
+<p>A return depends on every action until the end of the episode. So the weight compares how likely the whole episode is under each policy. The transition probabilities $p(s'\mid s,a)$ appear in both, and they cancel:</p>
+<div class="key">$$\rho_{t:T-1}=\prod_{k=t}^{T-1}\frac{\pi(A_k\mid S_k)}{\mu(A_k\mid S_k)}$$</div>
+{{M:product}}
+<p>You need the two policies, but no model of the environment.</p>
+<figure class="fig slim">
+<svg viewBox="0 0 460 122" role="img" aria-label="The first action has ratio 0.6 over 0.3, which is 2. The second has 0.2 over 0.4, which is 0.5. The episode has weight 1."><rect x="6" y="24" width="130" height="70" class="bx"/><text x="71.0" y="50" class="mid">first action</text><text x="71.0" y="78" class="mid strong">0.6 / 0.3 = 2</text><path class="ln" d="M136 59H162" marker-end="url(#ah)"/><rect x="166" y="24" width="130" height="70" class="bx"/><text x="231.0" y="50" class="mid">second action</text><text x="231.0" y="78" class="mid strong">0.2 / 0.4 = 0.5</text><path class="ln" d="M296 59H322" marker-end="url(#ah)"/><rect x="326" y="24" width="128" height="70" class="bx"/><text x="390.0" y="50" class="mid">whole episode</text><text x="390.0" y="78" class="mid strong cb">2 × 0.5 = 1</text><text x="151" y="46" class="mid">×</text><text x="309" y="46" class="mid">=</text></svg>
+<figcaption>Each fraction is target over behaviour, for the action that was really taken. Here the two corrections cancel.</figcaption></figure>
+<h3 id="zero">One wrong action is enough</h3>
+<p>If the target would never take one of the actions, its ratio is 0, and so is the whole product. With a target that always takes the same action, only the episodes that agree with it in every step count at all. Their weights are large. If the behaviour chooses between two actions by a coin, five matching steps give $2^5=32$.</p>
+<p>In long episodes the product becomes tiny or huge. Programs therefore add the logarithms of the ratios instead of multiplying.</p>
+{{Q:product}}
+</section>
+
+<section id="averages">
+<h2>Two ways to average</h2>
+<h3 id="divide">What to divide by</h3>
+<p>You have $n$ returns ($G_i$) from a state and their weights ($\rho_i$). Ordinary importance sampling divides by the number of returns. Weighted importance sampling divides by the sum of the weights:</p>
+<div class="key">$$V_{\text{ordinary}}=\frac{\sum_i\rho_i\,G_i}{n}\qquad\qquad V_{\text{weighted}}=\frac{\sum_i\rho_i\,G_i}{\sum_i\rho_i}$$</div>
+{{M:average}}
+<div class="ex"><h4>Three episodes</h4><p>The behaviour picks one of two actions by a coin. The target is deterministic.</p>
+<div class="scroll"><table class="nums"><thead><tr><th>Episode</th><th>Same action as the target?</th><th>Weight</th><th>Return</th></tr></thead><tbody><tr><td>1</td><td>yes, yes</td><td>4</td><td>10</td></tr><tr><td>2</td><td>yes</td><td>2</td><td>4</td></tr><tr><td>3</td><td>yes, no</td><td>0</td><td>6</td></tr></tbody></table></div>
+<p>The weighted sum is $4\times10+2\times4+0\times6=48$. Ordinary: $48/3=16$. Weighted: $48/6=8$.</p></div>
+<p>The ordinary estimate is 16, although no return was above 10. The weighted estimate can never leave the range of the returns.</p>
+<h3 id="compare">Which one is better</h3>
+<ul><li>Ordinary is right on average, however few returns you have, if they come from separate episodes. But one large weight can throw it far off.</li><li>Weighted is a little wrong on average at first. After one episode with a weight above 0 it simply equals that return, which comes from the behaviour. If all weights are 0, there is no estimate yet. With more data this error disappears.</li></ul>
+<div class="demo" id="d-long"><h4>The price of long episodes</h4><p class="hint">In every step, action A pays 1 and action B pays 0. The target takes A with probability 0.8, the behaviour with the probability you set. Make the episodes longer. Which estimate suffers more? Where should the behaviour be to make both errors small?</p><div class="body"></div></div>
+<p>If the behaviour is close to the target, both do well. The further apart they are and the longer the episodes, the more clearly the weighted estimate wins. That is why it is the usual choice.</p>
+{{Q:average}}
+</section>
+
+<section id="trouble">
+<h2>When it goes really wrong</h2>
+<h3 id="jumps">An average that keeps jumping</h3>
+<figure class="fig slim">
+<svg viewBox="0 0 460 190" role="img" aria-label="One state. Right ends with reward 0. Left returns to the state with probability 0.9 and ends with reward 1 with probability 0.1."><circle cx="230" cy="112" r="26" class="nd"/><text x="230" y="117" class="mid">s</text><rect x="396" y="94" width="56" height="36" class="gg"/><text x="424" y="117" class="mid strong">end</text><rect x="8" y="94" width="56" height="36" class="gg"/><text x="36" y="117" class="mid strong">end</text><path class="ln" d="M256 112H394" marker-end="url(#ah)"/><text x="326" y="102" class="mid">right, 0</text><path class="ln-b" d="M204 112H140"/><circle cx="140" cy="112" r="6.5" class="ac"/><path class="ln-b" d="M134 112H66" marker-end="url(#ahb)"/><text x="100" y="102" class="mid cb">0.1, +1</text><path class="ln-b" d="M140 105C140 20 228 20 230 84" marker-end="url(#ahb)"/><text x="182" y="30" class="mid cb">0.9, 0</text><text x="172" y="132" class="mid cb">left</text></svg>
+<figcaption>Right always ends the episode. Left usually comes back, and once in ten times it ends with reward 1.</figcaption></figure>
+<p>The target always goes left. It reaches the reward sooner or later, so the true value is 1. The behaviour goes left or right by a coin. An episode that goes left $k$ times and ends with the reward has weight $2^k$. Such episodes become rarer as $k$ grows, but their weights grow faster. The variance of the ordinary estimate is infinite.</p>
+<p>In the very long run the average does come to 1. But even after a huge number of episodes, one rare episode can throw it far off again.</p>
+<div class="demo" id="d-jumps"><h4>Six patient learners</h4><p class="hint">Each line is the ordinary estimate of one learner over 100,000 episodes. Will they all have settled at 1 by the end? The scale of the episodes is logarithmic.</p><div class="body"></div></div>
+{{M:wild}}
+<p>The weighted estimate is exactly 1 from the first episode that earns the reward. All episodes that count have the return 1, so any average of them is 1.</p>
+{{Q:jumps}}
+</section>
+
+<section id="algorithm">
+<h2>The algorithm</h2>
+<h3 id="update">Update without storing</h3>
+<p>Keep the sum of the weights so far ($C$). A new return ($G$) with weight ($W$) changes the estimate like this:</p>
+<div class="key">$$C\leftarrow C+W\qquad\qquad Q\leftarrow Q+\frac WC\,\big[\,G-Q\,\big]$$</div>
+<p>It is the running average again, with step size $W/C$ instead of $1/n$. If all weights are 1, the two are the same.</p>
+<h3 id="backwards">Walk back through the episode</h3>
+<ol><li>Play an episode with the behaviour policy. Set $G=0$ and $W=1$.</li>
+<li>Go backwards. In each step set $G\leftarrow\gamma G+R$.</li>
+<li>Add $W$ to $C(s,a)$ and update $Q(s,a)$ as above.</li>
+<li>Only then multiply $W$ by $\pi(a\mid s)/\mu(a\mid s)$. If it is 0, stop.</li></ol>
+{{M:back}}
+<p>The order matters. The value $q(s,a)$ is about what happens after the action $a$ has been taken. So the choice of $a$ itself needs no correction, only the later ones do.</p>
+<div class="demo" id="d-back"><h4>One episode, backwards</h4><p class="hint">The behaviour picks A or B by a coin, and there is no discount. Before every click, predict the return, the weight and the new value. Watch what happens to the steps before an action that the target would not take.</p><div class="body"></div></div>
+<h3 id="control">Finding the best policy</h3>
+<p>For control, the target is greedy for the current $Q$, and the behaviour is any policy that tries everything. A greedy target takes its action with probability 1, so the ratio is $1/\mu(a\mid s)$ if the action was the greedy one, and 0 if not.</p>
+<p>The weight becomes 0 at the last action that was not greedy. Everything before it teaches nothing. If the behaviour explores a lot and the episodes are long, only their last few steps are used, and learning is slow.</p>
+{{Q:back}}
+</section>
+
+<section id="needed">
+<h2>Who needs the ratios?</h2>
+<h3 id="which">Look at the target</h3>
+<p>Ask one question: which actions in the target were sampled from the behaviour? Only these need a ratio.</p>
+{{M:need}}
+<div class="scroll"><table><thead><tr><th>Method</th><th>Ratio</th><th>Because</th></tr></thead><tbody>
+<tr><td>Monte Carlo for $v_\pi(s)$</td><td>all actions until the end</td><td>the return contains all of them</td></tr>
+<tr><td>Monte Carlo for $q_\pi(s,a)$</td><td>all actions after $a$</td><td>$a$ is given</td></tr>
+<tr><td>One-step TD for $v_\pi(s)$</td><td>one, for the action taken in $s$</td><td>it decides the reward and the next state</td></tr>
+<tr><td>SARSA</td><td>one, for the next action</td><td>it was sampled</td></tr>
+<tr><td>Q-learning</td><td>none</td><td>the maximum is computed</td></tr>
+<tr><td>Expected SARSA, average over $\pi$</td><td>none</td><td>the average is computed</td></tr></tbody></table></div>
+<p>For one-step TD the ratio multiplies the update:</p>
+$$V(S_t)\leftarrow V(S_t)+\alpha\,\frac{\pi(A_t\mid S_t)}{\mu(A_t\mid S_t)}\,\big[\,R_{t+1}+\gamma V(S_{t+1})-V(S_t)\,\big]$$
+<p>One ratio varies far less than a product of many. This is a good reason to learn off-policy with one-step methods.</p>
+<div class="warn"><h4>No ratio does not mean no condition</h4><p>Q-learning needs no ratios, but it still needs data. An action that the behaviour never tries is never learned.</p></div>
+{{Q:need}}
+</section>
+
+<section id="cases">
+<h2>What happened in practice</h2>
+<h3 id="story">A treatment nobody had tried</h3>
+<p>In 2018 a team published the “AI Clinician” for sepsis, a dangerous reaction to an infection. From the records of many thousands of intensive care patients it learned when to give fluids and when to give drugs that raise the blood pressure, and how much. Nobody could simply try out the learned policy. So it was judged from the records of the doctors, with weighted importance sampling. The estimate was that the policy would have done better than the doctors on average.</p>
+<p>Other researchers objected. A patient counts only if the doctors happened to decide as the policy would have done, step after step. With many decisions in a row hardly anybody is left, and a few patients carry nearly all the weight. The usable number, called the effective sample size, can be tiny even with thousands of records. There is a second problem: doctors know things that are not in the records. If they treat the sickest patients most strongly, strong treatment looks bad.</p>
+<p>The authors answered that they had not wanted to publish a finished device. In 2019 critics and authors together wrote guidelines for such studies.</p>
+<div class="ex"><h4>What to take from it</h4><p>An estimate from records is a reason for a careful trial, not a replacement for one. Always report the effective sample size, and ask people from the field whether the recommendations make sense.</p></div>
+{{Q:lesson}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>What is importance sampling, in plain words?</summary>
+<p>"I have samples from one policy and want an average for another. So I weight each sample by how much more often the other policy would have produced it. The ratio is target over behaviour. If the behaviour never does something that the target does, no weight can repair that."</p></details>
+<details class="more"><summary>Ordinary or weighted importance sampling?</summary>
+<p>"Ordinary divides by the number of samples. It is right on average, but a single large weight can throw it far off. Weighted divides by the sum of the weights. It has a small bias that fades, and it never leaves the range of the returns that were seen. In practice I usually take the weighted one."</p></details>
+<details class="more"><summary>You have a year of logs of the old recommender. How do you judge a new one before the launch?</summary>
+<p>"I check whether the logs contain the probability with which each item was shown. If so, I can weight. If not, I have to estimate it, which is less reliable. I look at the effective sample size and limit very large weights. The estimate decides which candidates get a small live test. It does not replace the test."</p></details>
+<details class="more"><summary>Why is off-policy evaluation so hard for long episodes?</summary>
+<p>"The weights are products with one factor per step. After many steps nearly all are close to 0 and a few are enormous. So the estimate rests on a few episodes. Helpful are shorter horizons, policies close to the behaviour, or methods that combine a learned value with the weights."</p></details>
+<details class="more"><summary>Why does Q-learning need no ratios?</summary>
+<p>"Its target contains the best next action, which it computes itself. No later action of the behaviour appears. So there is nothing to correct. It still needs coverage: an action that never occurs in the data gets a value that is pure guessing, and the maximum likes to pick just such values."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Let a random policy play 1,000 episodes in a small grid world and estimate from them the value of a much better policy, with both kinds of averages. Compare with the true value, which you get by running the better policy. Plot the effective sample size against the length of the episodes.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part of the chapter. Hide the leaves to see how much you can recall, then click one to check it.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>These questions cover the whole chapter. Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made. Calculations come back with new numbers when you start again.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>
+

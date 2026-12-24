@@ -1,0 +1,140 @@
+{
+  "paperId": "cs3021-2026-t2-quiz1-na",
+  "questions": {
+    "cs3021-2026-t2-quiz1-na-q2": {
+      "steps": [
+        "Two conditions are needed: the language must be regular, and every string in it must have an odd number of 1's.",
+        "Equal number of 0's and 1's needs unlimited counting, and ww needs unlimited memory, so neither is regular. ww also always has an even number of 1's.",
+        "'Ends with 1 and has odd length' is regular, but it contains 011, which has two 1's. So it breaks the odd condition.",
+        "#1(w) = 1 (mod 2) means exactly an odd number of 1's, and a 2-state DFA that tracks parity accepts it. This is the correct language."
+      ]
+    },
+    "cs3021-2026-t2-quiz1-na-q3": {
+      "steps": [
+        "Each DFA state is a subset of the n NFA states. A subset is accepting if it contains the single accepting NFA state f.",
+        "A non-accepting subset must leave out f. So it is any subset of the other n - 1 states.",
+        "The number of such subsets is 2^(n-1), and the empty set is one of them.",
+        "So there are 2^(n-1) non-accepting states. Subtracting 1 would be wrong because the empty set is also reachable and non-accepting."
+      ]
+    },
+    "cs3021-2026-t2-quiz1-na-q4": {
+      "steps": [
+        "A language is regular if finite memory is enough. Find the language that needs counts to be compared without any limit.",
+        "Contains 101: a DFA tracks progress in the pattern. 0^i 1^j with free i and j is just 0*1*. Even number of 0's needs only 2 states. All three are regular.",
+        "For 0^n 1^n 0^n, take 0^p 1^p 0^p in the pumping lemma. The part y lies inside the first block of 0's, so pumping changes that block only and the counts no longer match.",
+        "So {0^n 1^n 0^n | n >= 0} is the language that is not regular. 0^i 1^j looks similar, but its i and j do not have to be equal."
+      ]
+    },
+    "cs3021-2026-t2-quiz1-na-q5": {
+      "steps": [
+        "Read each internal node with its children from left to right. Every such group is one production used in the tree.",
+        "The top S has children a, S, b, and the second S also has children a, S, b. So the rule S -> aSb is used twice.",
+        "The lowest S has the single child epsilon, so S -> epsilon is also needed.",
+        "The grammar is S -> aSb | epsilon, and the tree yields aabb. The other grammars have no rule with a, S, b as the three children."
+      ]
+    },
+    "cs3021-2026-t2-quiz1-na-q6": {
+      "steps": [
+        "Write one regular expression for each part of the path q0 -> q1 -> q2, including the loop at each state.",
+        "At q0 the loop is b*, then a moves to q1. At q1 the loop is a*, then b moves to q2.",
+        "At q2 the loop on a,b gives (a+b)*. Joining in order: b* a a* b (a+b)*.",
+        "So the answer is b*aa*b(a+b)*, which means strings containing ab. (a+b)*ab is tempting, but it accepts only strings ending in ab, while q2 accepts anything after ab."
+      ]
+    },
+    "cs3021-2026-t2-quiz1-na-q7": {
+      "steps": [
+        "Find the smallest number of a's that each expression can produce, by taking every starred part as empty.",
+        "b*ab*ab* always has two fixed a's, so every string has exactly two a's. (a+b)*a(a+b)*a(a+b)* also has two fixed a's, and may have more.",
+        "(a+b)*a(a+b)* can give just a, which has one a. aa* + b* can give a, or even the empty string.",
+        "So only b*ab*ab* and (a+b)*a(a+b)*a(a+b)* generate only strings with at least two a's."
+      ]
+    },
+    "cs3021-2026-t2-quiz1-na-q8": {
+      "steps": [
+        "A grammar is ambiguous if some string has two different parse trees. A rule with the same variable twice on the right, like E + E or SS, is a warning sign.",
+        "In E -> E+E | E*E | id, the string id+id*id has two trees: one with + at the root and one with * at the root. In S -> SS | a, the string aaa can group as (aa)a or a(aa).",
+        "In S -> aSb | epsilon, each a^n b^n has just one derivation. In E -> E+T | T with T -> id, the + always groups to the left, so there is one tree.",
+        "So the ambiguous grammars are E -> E+E | E*E | id and S -> SS | a."
+      ]
+    },
+    "cs3021-2026-t2-quiz1-na-q9": {
+      "steps": [
+        "Compare the two sets: L1 needs an equal number of a's and b's, while L2 = a*b* only needs all a's before all b's.",
+        "Every a^n b^n is of the form a*b*, so L1 is a subset of L2. The reverse fails, since aab is in L2 but not in L1.",
+        "When L1 is inside L2, the intersection is the smaller set, so L1 intersection L2 = L1. The union is the larger set L2 = a*b*, which is regular and so also context-free.",
+        "The true statements are: L1 is a subset of L2, and L1 intersection L2 = L1."
+      ]
+    },
+    "cs3021-2026-t2-quiz1-na-q10": {
+      "steps": [
+        "Trace each string from q0. A 1 moves one step right (staying at q2 if already there) and a 0 moves one step left (staying at q0).",
+        "111: q0 -> q1 -> q2 -> q2, accepted. 0111: q0 -> q0 -> q1 -> q2 -> q2, accepted.",
+        "1010: q0 -> q1 -> q0 -> q1 -> q0, rejected. 1000: q0 -> q1 -> q0 -> q0 -> q0, rejected.",
+        "So 111 and 0111 are accepted, because they end in q2."
+      ]
+    },
+    "cs3021-2026-t2-quiz1-na-q11": {
+      "steps": [
+        "Read R in three parts: (0+1)*, then the fixed symbols 01, then (0+1)* again. Ask what (0+1)* can stand for.",
+        "(0+1)* means any binary string, even the empty one. So anything may come before 01 and anything may come after it.",
+        "For example, 1010 and 0101 both match, so the string need not end with 01, begin with 01, or have 01 only once.",
+        "So R represents all binary strings containing the substring 01."
+      ]
+    },
+    "cs3021-2026-t2-quiz1-na-q12": {
+      "steps": [
+        "Recall the only shapes allowed in CNF: a variable gives exactly two variables, or exactly one terminal.",
+        "S -> aB mixes a terminal with a variable. S -> ABC has three variables. S -> aSb has two terminals and a variable. All three break the rule.",
+        "S -> AB | a has one rule with two variables and one rule with a single terminal, so it is in CNF."
+      ]
+    },
+    "cs3021-2026-t2-quiz1-na-q13": {
+      "steps": [
+        "GNF is made so that each derivation step produces exactly one input symbol. Think what each right side must start with.",
+        "The required shape is A -> a alpha, where a is one terminal and alpha is a string of variables, possibly empty. For example, A -> aBC or A -> a.",
+        "Starting with a variable would allow left recursion, which GNF avoids. Epsilon is not allowed freely, and 'two variables on RHS' is a feature of CNF, not GNF.",
+        "So the correct statement is: every production begins with a terminal followed by zero or more variables."
+      ]
+    },
+    "cs3021-2026-t2-quiz1-na-q14": {
+      "steps": [
+        "Use the pigeonhole idea: how long must a string be before a DFA with n states is forced to repeat a state?",
+        "The theorem says: a DFA with n states has an infinite language if and only if it accepts some string w with n <= |w| < 2n.",
+        "Here n = 8, so we check lengths 8 to 15. A string of length 8 visits 9 states, so some state repeats and that loop can be pumped.",
+        "The minimum length to check is 8. Accepting a string of length 7 or less proves nothing, as it may not use any loop."
+      ]
+    },
+    "cs3021-2026-t2-quiz1-na-q15": {
+      "steps": [
+        "The target aaaabbbb is a^4 b^4. See how many a-b pairs each use of a rule adds.",
+        "S -> aSb adds one pair and keeps S, and S -> ab adds the last pair and stops.",
+        "S => aSb => aaSbb => aaaSbbb => aaaabbbb.",
+        "S -> aSb is used 3 times and S -> ab once, so 4 production applications are needed."
+      ]
+    },
+    "cs3021-2026-t2-quiz1-na-q16": {
+      "steps": [
+        "Pumping changes w = xyz into x y^i z. Only the y part is repeated, and the rest stays the same.",
+        "w has 5 a's and y = a^2, so 3 a's are outside y.",
+        "With i = 3, y^3 has 2 * 3 = 6 a's. Total a's = 3 + 6 = 9.",
+        "The string becomes a^9 b^5, which is not in L. That is the contradiction. Adding 6 to all 5 a's would count the original y twice."
+      ]
+    },
+    "cs3021-2026-t2-quiz1-na-q19": {
+      "steps": [
+        "To reach r, find what is needed: a b takes p to q, and later an a takes q to r. So the string must have a b followed later by an a.",
+        "bba: p -> q -> q -> r, accepted. aaaba: p -> p -> p -> p -> q -> r, accepted.",
+        "bbbb: p -> q -> q -> q -> q, it stops at q, rejected. aaa: it stays at p, rejected.",
+        "So bba and aaaba are accepted."
+      ]
+    },
+    "cs3021-2026-t2-quiz1-na-q20": {
+      "steps": [
+        "The string may contain only 0's, so ignore every arrow labelled 1 and follow only the 0 arrows from A.",
+        "On 0's the path is A -> B -> C -> D, and D is the accepting state.",
+        "The strings 0 and 00 stop at B and C, which are not accepting. The string 000 reaches D.",
+        "So the minimum length is 3. The string 1 is shorter and accepted, but it contains the symbol 1."
+      ]
+    }
+  }
+}

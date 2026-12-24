@@ -1,0 +1,129 @@
+{
+  "paperId": "cs3004-2026-t1-endterm-fn",
+  "questions": {
+    "cs3004-2026-t1-endterm-fn-q2": {
+      "steps": [
+        "Use the output size formula for stride 1: output = L - F + 2P + 1, where P is the padding on each side.",
+        "Set the output equal to the input: L - F + 2P + 1 = L, so 2P = F - 1.",
+        "So P = (F - 1)/2. Quick check: a 3x3 filter needs padding 1, which is right, while (F + 1)/2 would give 2."
+      ]
+    },
+    "cs3004-2026-t1-endterm-fn-q4": {
+      "steps": [
+        "The slope is the derivative at x = 1. Differentiate each of the four functions and put x = 1.",
+        "log10(x) has slope 1/(x*ln 10) = 0.434. ln(x^2) = 2 ln(x) has slope 2/x = 2.",
+        "sqrt(x) has slope 1/(2*sqrt(x)) = 0.5. x^3 has slope 3x^2 = 3.",
+        "The largest value is 3, so x^3 is the steepest at x = 1. The closest rival is ln(x^2) with slope 2."
+      ]
+    },
+    "cs3004-2026-t1-endterm-fn-q5": {
+      "steps": [
+        "Compute y_hat for all four points and compare with 0.5. The hidden outputs are h1 = ReLU(x1 - x2) and h2 = ReLU(x2 - x1), and y_hat = h1 + h2.",
+        "(0,0) gives h = (0, 0) and (1,1) also gives h = (0, 0). So y_hat = 0 for both, which is below 0.5.",
+        "(1,0) gives h = (1, 0) and (0,1) gives h = (0, 1). So y_hat = 1 for both, which is above 0.5.",
+        "The two classes fall on opposite sides of 0.5, so Yes, the network classifies XOR correctly. The ReLU layer makes y_hat = |x1 - x2|, which no single linear layer can do."
+      ]
+    },
+    "cs3004-2026-t1-endterm-fn-q6": {
+      "steps": [
+        "For each block, ask where it sits (encoder or decoder) and where its queries, keys and values come from.",
+        "Encoder multi-head attention lets every source token attend to all source tokens, so P -> 3. Masked self-attention in the decoder hides future target tokens, so Q -> 2.",
+        "Cross attention takes queries from the decoder and keys and values from the encoder, so R -> 1. The feed forward network works on each position separately after attention, so S -> 4.",
+        "The match is P -> 3, Q -> 2, R -> 1, S -> 4. The option with Q -> 1 and R -> 2 mixes up masked attention and cross attention."
+      ]
+    },
+    "cs3004-2026-t1-endterm-fn-q7": {
+      "steps": [
+        "All weights are 0 and there are no biases. So look at what the output neuron receives as its pre-activation.",
+        "The hidden neurons output sigmoid(0) = 0.5 each, but these are multiplied by zero weights. So the output pre-activation is 0, for any x and any number of layers or neurons.",
+        "The output activation is sigmoid, so y_hat = sigmoid(0) = 1/(1 + 1) = 0.5."
+      ]
+    },
+    "cs3004-2026-t1-endterm-fn-q8": {
+      "steps": [
+        "Only the output activation changes; all weights are still 0. Find the pre-activation of the output neuron first.",
+        "Each hidden neuron outputs sigmoid(0) = 0.5, but the output weights are 0. So the weighted sum is 0*0.5 + 0*0.5 + ... = 0.",
+        "A linear activation returns its input unchanged, so y_hat = 0. With sigmoid it was 0.5, because sigmoid(0) = 0.5."
+      ]
+    },
+    "cs3004-2026-t1-endterm-fn-q9": {
+      "steps": [
+        "Use the chain rule for W(1): the error reaches the first hidden layer only after being multiplied by the weights of the layers after it. Check the value of those weights at the start.",
+        "All weights are 0, so the error sent back to the first hidden layer is multiplied by 0. The gradient of W(1) is therefore 0 for every neuron.",
+        "So after the first SGD update W(1) does not change, and all its entries are still 0. In the first step only the output layer weights can change, since their gradient is error * 0.5.",
+        "Note: the official key marks only the statement that entries of W(1) are all positive or all negative, but this working supports the two statements that W(1) stays the same and that all its elements are zero after the first update."
+      ]
+    },
+    "cs3004-2026-t1-endterm-fn-q10": {
+      "steps": [
+        "Only layers with learnable weights count. Check each layer: convolution, ReLU, max-pool.",
+        "The convolution has one 3x3 filter on a single-channel image, so it has 3*3*1 = 9 weights. The bias is ignored.",
+        "ReLU and max-pooling have no parameters, and the pooled value is directly y_hat with no dense layer. So the total is 9."
+      ]
+    },
+    "cs3004-2026-t1-endterm-fn-q11": {
+      "steps": [
+        "In max pooling, the gradient flows only through the cell that is the maximum. So first find the convolution output and see which cell wins.",
+        "The convolution output is [[3, 9, 1], [-3, -1, 3], [-3, -5, -7]], and ReLU makes the negatives 0. A 2x2 pool with stride 2 fits only once, on the top-left block [[3, 9], [0, 0]], so y_hat = 9.",
+        "The 9 comes from the window in rows 1 to 3 and columns 2 to 4 of X. In this window, W12 multiplies the entry in row 1, column 3 of X, which is 0.",
+        "dL/dW12 = (y_hat - y) * 1 * 0 = (9 - 1)*0 = 0. The error is 8, but the input at that position is 0, so the gradient is 0."
+      ]
+    },
+    "cs3004-2026-t1-endterm-fn-q13": {
+      "steps": [
+        "Test each statement using two facts: every head has its own projection matrices, and usually d_k = d/h.",
+        "The dot product of two d_k-long vectors has variance that grows with d_k. Dividing by sqrt(d_k) keeps the scores small so softmax does not saturate, so the scaling statement is true.",
+        "If all heads have the same projections, they all compute the same output, and joining copies adds no new information. So it behaves like single-head attention, and this statement is also true.",
+        "The claim that all heads share projections is false, as each head learns its own. The claim about parameters is false too: with d_k = d/h, h heads of size d x (d/h) still total d x d for each of Q, K and V."
+      ]
+    },
+    "cs3004-2026-t1-endterm-fn-q14": {
+      "steps": [
+        "Remove the stop words first, then look only at the immediate left and right neighbour of the word read.",
+        "Sentence 1 becomes: students read books library. Sentence 2 becomes: teachers read books after class. Sentence 3 becomes: students teachers discuss library.",
+        "In sentences 1 and 2, books is just to the right of read, once in each. Sentence 3 does not contain read.",
+        "So X[read, books] = 1 + 1 = 2."
+      ]
+    },
+    "cs3004-2026-t1-endterm-fn-q15": {
+      "steps": [
+        "PMI(read, books) = ln( X[read, books] * N / (row sum of read * column sum of books) ), where N is the sum of all entries. It is positive when the fraction is above 1.",
+        "After removing stop words, the sentences have 3, 4 and 3 neighbouring pairs. Each pair is counted in both directions, so N = 2*10 = 20.",
+        "X[read, books] = 2. The row sum of read is 4 (students 1, teachers 1, books 2), and the column sum of books is 4 (read 2, library 1, after 1).",
+        "PMI = ln(2*20/(4*4)) = ln(2.5) = 0.92, which is positive. The two words occur together more often than by chance."
+      ]
+    },
+    "cs3004-2026-t1-endterm-fn-q16": {
+      "steps": [
+        "SVD writes the matrix as a product of three matrices and keeps only the top k singular values. Think about what each word's row looks like before and after this.",
+        "Before SVD, each word is a long row (one column per context word) with many zeros. After truncated SVD, each word is a short vector of k mostly non-zero numbers.",
+        "So sparsity is addressed, and we get dense low-dimensional embeddings. Words with similar contexts also come close together, so latent similarity is captured. The vocabulary size does not change.",
+        "Note: the official key leaves out high dimensional representation, but this working supports including it, because reducing the dimension is a main purpose of SVD here."
+      ]
+    },
+    "cs3004-2026-t1-endterm-fn-q17": {
+      "steps": [
+        "Track the shapes in softmax(Q^T K / sqrt(d_k)) V^T. In this setup X is d_model x t, so tokens are columns.",
+        "d_k = 64/2 = 32. So Q and K are 32 x 32 (d_k x t), and Q^T K is t x t = 32 x 32.",
+        "V = W_V X is d_v x t = 16 x 32, so V^T is 32 x 16. The output is (32 x 32)(32 x 16) = 32 x 16.",
+        "Number of elements = 32*16 = 512. This is for one head only, so do not multiply by h = 2."
+      ]
+    },
+    "cs3004-2026-t1-endterm-fn-q18": {
+      "steps": [
+        "Count the weights of W_Q, W_K and W_V for one head, multiply by the number of heads, then add W_o. Here d_k = d_q = 64/2 = 32.",
+        "One head: W_Q = 32*64 = 2048, W_K = 32*64 = 2048 and W_V = 16*64 = 1024. The sum is 5120, so two heads have 10240.",
+        "W_o is d_model x (h*d_v) = 64 x 32 = 2048.",
+        "Total = 10240 + 2048 = 12288. The sequence length t = 32 does not affect the count."
+      ]
+    },
+    "cs3004-2026-t1-endterm-fn-q19": {
+      "steps": [
+        "The FFN has two weight matrices, W1 and W2, and two bias vectors, b1 and b2. The size of each bias equals the output size of its layer.",
+        "First layer: W1 has 64*256 = 16384 weights and b1 has 256, giving 16640.",
+        "Second layer: W2 has 256*64 = 16384 weights and b2 has 64, giving 16448.",
+        "Total = 16640 + 16448 = 33088."
+      ]
+    }
+  }
+}

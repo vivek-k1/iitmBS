@@ -1,0 +1,187 @@
+<!-- Sources: transcript 07 (DVC hands-on), slides week 2, LaTeX notes w02.tex, Seek week 2 practice (official key). All commands and messages were run with DVC 3.67.1 and Git 2.43.0 on 2026-12-23: contents of the .dvc file, cache and remote paths, git checkout without dvc checkout leaves the data, a clone whose version was never pushed fails with "Checkout failed", adding an 11th file to a tracked folder of 10 adds two cache entries (the file and the new list), dvc repro skips train when prepare gives the same output. The hash and size in the example come from that run. The course video shows symbolic links to the cache; the current default is reflink, else copy.
+Cases. Everalbum: ftc.gov press release 2021-05-07 and decision 1923172 (models and algorithms developed with users' photos had to be deleted). GitLab: about.gitlab.com postmortem of 31 January 2017 (removal on the primary server, modifications between 17:20 and 00:00 UTC lost, about 5000 projects, 5000 comments, 700 accounts, repositories not lost); infoq (18 hours, backups did not work). lakeFS and DVC: dvc.org and lakefs.io, November 2025. Project example: own course pipeline (tags v1.0 150 rows, v2.0 200, v3.0 250, remote in Google Cloud Storage; rule not to run dvc gc -c). -->
+
+<section id="why">
+<h2>Why version data</h2>
+<h3 id="worse">The model got worse and nobody knows why</h3>
+<p>You retrain a model with the same code and the same settings, and it is worse than last month. The only thing left is the data. Somebody removed duplicates, or a nightly job added rows. Without versions you cannot compare, and you cannot go back.</p>
+<p>A versioned dataset answers four questions.</p>
+<ul>
+<li>Can I train exactly this model again? (Reproducibility)</li>
+<li>Where did this data come from, and which models used it? (Lineage)</li>
+<li>Can I return to the last good version? (Rollback)</li>
+<li>Can I prove to an auditor what was used? (Compliance)</li>
+</ul>
+<div class="key">$$\text{model}=\text{code version}+\text{data version}+\text{settings}$$</div>
+{{M:why}}
+<h3 id="git">Why not put the data into Git?</h3>
+<p>Git was made for text files that people edit. It stores every version of every file forever, and every clone downloads the whole history. A data file of 2 gigabytes that changes ten times makes a repository that nobody wants to clone. GitHub also refuses files over 100 megabytes.</p>
+<p>DVC (data version control) splits the job. Git keeps a small text file that names the data. The data itself goes to cheap storage such as a cloud bucket.</p>
+</section>
+
+<section id="pointer">
+<h2>How DVC works</h2>
+<h3 id="file">A small file that points to a large one</h3>
+<p>When you run <code>dvc add data/iris.csv</code>, DVC writes a small file next to the data.</p>
+<pre><code># data/iris.csv.dvc
+outs:
+- md5: d37c8fab4cef1dfb475f14474c7c20a7
+  size: 604
+  hash: md5
+  path: iris.csv</code></pre>
+<p>This pointer goes into Git. DVC also adds the data file itself to <code>.gitignore</code>, so Git never tries to store it.</p>
+{{M:pointer}}
+<h3 id="hash">The hash is the version</h3>
+<p>The long number is a hash: a fingerprint computed from the content of the file. The same content always gives the same hash. Change one character and the hash is completely different. So comparing two versions of a huge file means comparing two short strings.</p>
+<div class="demo" id="d-hash"><h4>A fingerprint of the data</h4><p class="hint">Change one digit. How much of the hash do you expect to change? Then change it back.</p><div class="body"></div></div>
+<h3 id="cache">Cache and remote</h3>
+<p>DVC keeps a copy of every version in a hidden folder on your machine, the cache. The file name in the cache is the hash: the first two characters are the folder, the rest is the file. The remote has the same layout, in a bucket or on a server that the team shares.</p>
+<p>Because the name comes from the content, identical files are stored once. If you add one picture to a folder of 1000, DVC stores the new picture and a new list of names, not all 1001 pictures. This works for whole files only. If you append one row to a large CSV, the whole CSV is a new file and is stored again.</p>
+{{M:dedup}}
+{{Q:dedup}}
+</section>
+
+<section id="places">
+<h2>From your disk to your team</h2>
+<h3 id="commands">Two pushes, not one</h3>
+<pre><code>git init
+dvc init
+dvc remote add -d storage gs://my-bucket/dvcstore
+
+dvc add data/iris.csv          # hash it, copy it to the cache
+git add data/iris.csv.dvc data/.gitignore .dvc
+git commit -m "Data: 150 rows"
+git tag v1
+
+dvc push                       # data goes to the bucket
+git push origin main v1        # pointer goes to GitHub</code></pre>
+<div class="scroll"><table><thead><tr><th>Command</th><th>What moves</th><th>From, to</th></tr></thead><tbody>
+<tr><td><code>dvc add</code></td><td>Data and a new pointer</td><td>Folder to cache</td></tr>
+<tr><td><code>git commit</code></td><td>Pointer</td><td>Folder to local history</td></tr>
+<tr><td><code>dvc push</code></td><td>Data</td><td>Cache to remote</td></tr>
+<tr><td><code>git push</code></td><td>Pointer</td><td>Local history to GitHub</td></tr>
+<tr><td><code>dvc pull</code></td><td>Data</td><td>Remote to cache and folder</td></tr>
+<tr><td><code>dvc checkout</code></td><td>Data</td><td>Cache to folder</td></tr>
+</tbody></table></div>
+{{M:push}}
+<h3 id="forgot">The most common mistake</h3>
+<p>You commit the pointer, push to GitHub and forget <code>dvc push</code>. On your machine everything works, because the data is in your cache. A colleague clones the project and runs <code>dvc pull</code>. DVC reads the hash, looks for it in the bucket and finds nothing.</p>
+<pre><code>ERROR: failed to pull data from the cloud -
+Checkout failed for following targets:
+data/iris.csv
+Is your cache up to date?</code></pre>
+<p>The same happens to an automatic test on a fresh machine. That is a good thing, because it tells you before your laptop dies.</p>
+<div class="demo" id="d-places"><h4>Where is my data now?</h4><p class="hint">Run the commands in any order. When will a colleague with a fresh clone get the newest data?</p><div class="body"></div></div>
+</section>
+
+<section id="back">
+<h2>Going back</h2>
+<h3 id="two">Two steps back as well</h3>
+<pre><code>git checkout v1       # old code and old pointer
+dvc checkout          # data that fits the pointer</code></pre>
+<p>Git brings back the old pointer, but it does not touch the data, because it ignores it. Until you run the second command, old code and new data sit in the same folder. Nothing warns you. You train, and the result belongs to no version at all. The command <code>dvc status</code> shows the mismatch, and <code>dvc install</code> sets up a hook that runs the second step for you.</p>
+{{M:back}}
+<div class="demo" id="d-back"><h4>Back to version 1</h4><p class="hint">Version 1 has 150 rows, version 2 has 200. You are on version 2. Which commands bring you back completely?</p><div class="body"></div></div>
+{{Q:back}}
+<h3 id="models">Models and results too</h3>
+<p>A trained model is a large file as well, so DVC can track it in the same way. One commit then holds the code, the pointer to the data and the pointer to the model. A tag such as v1 gives the whole set a name.</p>
+</section>
+
+<section id="pipeline">
+<h2>Pipelines</h2>
+<h3 id="yaml">Say what depends on what</h3>
+<p>Training usually has several steps. In the file <code>dvc.yaml</code> you state for each step the command, what it reads and what it writes.</p>
+<pre><code>stages:
+  prepare:
+    cmd: python prepare.py
+    deps: [prepare.py, data/iris.csv]
+    outs: [clean.csv]
+  train:
+    cmd: python train.py
+    deps: [train.py, clean.csv]
+    params: [max_depth]        # from params.yaml
+    outs: [model.pkl]
+  evaluate:
+    cmd: python evaluate.py
+    deps: [evaluate.py, model.pkl]
+    metrics: [metrics.json]</code></pre>
+<h3 id="repro">Run only what changed</h3>
+<p>The command <code>dvc repro</code> runs the pipeline. It compares the hashes of all inputs with those of the last run, which are kept in <code>dvc.lock</code>, and skips every step whose inputs are the same. After a step has run, its output is hashed too. If the output is the same as before, the next step has nothing new to read and is skipped.</p>
+{{M:repro}}
+<div class="demo" id="d-repro"><h4>What runs again?</h4><p class="hint">Choose a change. Tick the steps that you think will run, then check.</p><div class="body"></div></div>
+<p>The file <code>dvc.lock</code> goes into Git. It is the exact record of which data and which settings gave which model. The command <code>dvc dag</code> draws the steps, and <code>dvc metrics diff</code> compares results between two commits.</p>
+</section>
+
+<section id="limits">
+<h2>Where DVC fits and where it does not</h2>
+<h3 id="big">Small files, big tables</h3>
+<p>DVC is strong when data comes as files and a small team trains on them. It is weak for tables with billions of rows that change all day, because it copies whole files. There the version should live in the storage itself. Table formats such as Delta Lake and Apache Iceberg can show a table as it was at an earlier time. A tool such as lakeFS gives a whole data lake branches and commits. The team behind lakeFS took over DVC in late 2025, and DVC stays open source.</p>
+<div class="scroll"><table><thead><tr><th>Situation</th><th>Sensible choice</th></tr></thead><tbody>
+<tr><td>Files up to many gigabytes, a team with Git</td><td>DVC</td></tr>
+<tr><td>A few large files, no pipelines needed</td><td>Git LFS</td></tr>
+<tr><td>Big tables in a warehouse or lakehouse</td><td>Time travel of the table format</td></tr>
+<tr><td>A whole data lake with many teams</td><td>lakeFS</td></tr>
+</tbody></table></div>
+<h3 id="gc">Cleaning up is dangerous</h3>
+<p>Old versions cost storage. The command <code>dvc gc</code> deletes files that are no longer needed, and you must tell it what "needed" means. With <code>--workspace</code> it keeps only what your current folder uses. With <code>--cloud</code> it deletes in the remote too. Together they can destroy the data of every other branch and tag of the team. Do this only with <code>--all-branches --all-tags</code>, and never as a reflex.</p>
+{{M:gc}}
+<h3 id="embed">Data made by a model</h3>
+<p>Search with embeddings adds one more thing to version. If you change the embedding model, all stored vectors must be computed again, because old and new vectors do not fit together. So the index belongs to a version of the documents and a version of the embedding model.</p>
+</section>
+
+<section id="cases">
+<h2>What happened in real companies</h2>
+<h3 id="everalbum">Delete the data, and every model made from it</h3>
+<p>The photo app Ever used its users' photos to develop face recognition. The regulator in the United States said that users had been misled about this, and that photos were kept although accounts had been closed. In 2021 its final order told the company to delete those photos, and also the models and algorithms built with them.</p>
+<p>Imagine you receive such an order. Which of your models saw this data? With a data version in every training run, it is a search that takes minutes. Without it, you cannot name the affected models, and you may have to delete all of them.</p>
+{{Q:order}}
+<h3 id="gitlab">Backups that nobody had tried</h3>
+<p>In January 2017 an engineer at GitLab wanted to empty a folder on a standby database server. He was logged in to the main one. When the team turned to its backups, it found that they had not been working. A copy made by chance about six hours earlier saved most of the data. Changes to about 5000 projects were lost, along with 5000 comments and 700 new accounts. The code repositories survived.</p>
+<p>A copy that you have never restored is only a hope. The same is true for <code>dvc push</code>. The cheapest test is a fresh clone on another machine, followed by <code>dvc pull</code>. If automatic tests do this for every change, you test your data backup every day.</p>
+{{M:cases}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>How does DVC work together with Git?</summary>
+<p>"DVC stores the data under its hash in a cache and in a remote such as a bucket. Git stores a small pointer file with that hash. So a commit fixes both the code and the data without holding the data. To go back I check out the commit with Git and then run dvc checkout, which puts the matching data in place."</p></details>
+<details class="more"><summary>A colleague cannot reproduce your result from last month. How do you find the reason?</summary>
+<p>"I compare the four things that make a result: code, data, settings and environment. If each run records the commit, the data hash, the parameters and the package versions, I compare the two records line by line. Without a record I start with the data, because it changes without anyone editing the project. Then I check random seeds and library versions."</p>
+<p>They may ask next: what if everything matches and the number still differs a little? Training on a graphics card is often not exactly repeatable. Then agree on a tolerance.</p></details>
+<details class="more"><summary>Bad data went into last night's training. What do you do?</summary>
+<p>"I first put the last good model back, so that users are safe. Then I return the pointer to the last good data version with git revert, and run dvc checkout. I search which models were trained on the bad version. At the end I add a check that would have stopped the data, for example on row counts or value ranges."</p></details>
+<details class="more"><summary>Your data grows by 50 gigabytes a day. Would you use DVC?</summary>
+<p>"Not for the raw data. DVC stores whole files, and nobody wants to pull that to a laptop. I would keep it in a lakehouse table with time travel and record the table version in each training run. DVC can still hold small things: the test set, a sample for automatic tests, the pipeline definition."</p></details>
+<details class="more"><summary>A user asks you to delete his data. What about your old data versions?</summary>
+<p>"That is a real conflict: versions should never change, and the user has a right to deletion. I keep personal data apart from training tables and link it through a key, so that deleting the link makes old versions anonymous. Where that is not enough, I rebuild the affected versions without the person. I also need the lineage, to know which models have seen the data."</p></details>
+<h3 id="project">Talking about your project</h3>
+<div class="ex"><h4>An example with three data versions</h4>
+<p>"I kept three versions of a dataset, with 150, 200 and 250 rows, as tags in Git. The data was in a Google Cloud bucket. For each version I trained the same model and stored the metrics, so I could switch between versions and show that the numbers came back.</p>
+<p>Later my automatic tests pulled the data on a fresh machine. At first they were refused by the bucket, because the test account could read files but not the settings of the bucket. That taught me to give an account exactly the rights it needs, and to test with that account and not with my own.</p>
+<p>I also decided never to run the clean-up command on the shared storage, because other branches still pointed to files in it."</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each line from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Choose an answer and press Check. If it is wrong, the page tells you which mistake you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

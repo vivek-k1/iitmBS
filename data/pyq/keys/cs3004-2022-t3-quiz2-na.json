@@ -1,0 +1,114 @@
+{
+  "paperId": "cs3004-2022-t3-quiz2-na",
+  "questions": {
+    "cs3004-2022-t3-quiz2-na-q159": {
+      "steps": [
+        "A 3 x 3 kernel on a 4 x 4 input with stride 1 gives a 2 x 2 output. F simply means: (sum of the middle row of the patch) minus (sum of its top row). Do not forget the bias.",
+        "Top-left patch: (0+1+1) - (1+0+0) = 1. Top-right patch: (1+1+0) - (0+0+1) = 1.",
+        "Bottom-left patch: (2+0+2) - (0+1+1) = 2. Bottom-right patch: (0+2+0) - (1+1+0) = 0.",
+        "Add b = 0.1 to each: A = [[1.1, 1.1], [2.1, 0.1]]. The sum is 4.4. Without the bias you would get 4."
+      ]
+    },
+    "cs3004-2022-t3-quiz2-na-q160": {
+      "steps": [
+        "A is a 2 x 2 map and the pooling window is also 2 x 2, so max pooling gives one number: the largest entry of A.",
+        "Convolving X with F and adding b = 0.1 gives A = [[1.1, 1.1], [2.1, 0.1]], so max(A) = 2.1.",
+        "y = sigmoid(2.1) = 1 / (1 + exp(-2.1)) = 1 / 1.122 = 0.89."
+      ]
+    },
+    "cs3004-2022-t3-quiz2-na-q161": {
+      "steps": [
+        "Backpropagate through the sigmoid and then max pooling. Max pooling sends the gradient only to the largest entry of A, so only one input patch matters.",
+        "The largest entry is 2.1 and y = 0.89. The gradient there is -1 * 0.89 * (1 - 0.89) = -0.0979, which is -0.09 after truncation.",
+        "That entry came from the bottom-left patch [[0,1,1],[2,0,2],[0,1,1]], whose entries add up to 8. The kernel gradient is -0.09 * patch (sum -0.72) and the bias gradient is -0.09.",
+        "The old kernel sums to 0 and b = 0.1. With learning rate 1, the new sum is 0 + 0.72 + 0.1 + 0.09 = 0.91, which is inside the accepted range 0.88 to 0.93."
+      ]
+    },
+    "cs3004-2022-t3-quiz2-na-q162": {
+      "steps": [
+        "Find the pooled value first, then see which branch of the given ReLU it falls in. Note that this ReLU passes values only when x > 1.",
+        "The feature map is A = [[1.1, 1.1], [2.1, 0.1]], so min pooling gives 0.1.",
+        "0.1 is not greater than 1, so the ReLU output is 0 and its derivative is 0. The gradient reaching the kernel and the bias is 0, so nothing changes.",
+        "The sum of parameters stays (-1-1-1+1+1+1+0+0+0) + 0.1 = 0.1."
+      ]
+    },
+    "cs3004-2022-t3-quiz2-na-q163": {
+      "steps": [
+        "A filter always covers the full depth of its input. The input to convolution layer 2 is P1, so find the depth of P1.",
+        "Pooling reduces height and width but not depth, so P1 still has 100 channels, same as C1. Each filter is then 3 x 3 x 100 = 900 weights.",
+        "Add 1 bias per filter: 901 parameters each. With 30 filters, the total is 30 * 901 = 27030."
+      ]
+    },
+    "cs3004-2022-t3-quiz2-na-q164": {
+      "steps": [
+        "Track the size through each layer with floor((W - F) / S) + 1. From the previous part, C1 is 101 x 101 x 100, and C2 uses 30 filters of 3 x 3 with stride 1.",
+        "P1 (2 x 2, stride 2): floor((101 - 2)/2) + 1 = 49 + 1 = 50. C2: (50 - 3)/1 + 1 = 48, so C2 is 48 x 48 x 30.",
+        "P2 (2 x 2, stride 2): (48 - 2)/2 + 1 = 24, so P2 is 24 x 24 x 30.",
+        "Flattening gives N = 24 * 24 * 30 = 17280."
+      ]
+    },
+    "cs3004-2022-t3-quiz2-na-q165": {
+      "steps": [
+        "Here a 1D kernel means a 1 x 1 convolution. It runs through the full depth at each position, so it keeps height and width but changes the depth.",
+        "From the earlier parts, C1 is 101 x 101 x 100, P1 is 50 x 50 x 100, C2 is 48 x 48 x 30 and P2 is 24 x 24 x 30.",
+        "Each 1 x 1 kernel gives one 24 x 24 map, so three kernels give 24 x 24 x 3.",
+        "N = 24 * 24 * 3 = 1728. This is 10 times smaller than 17280, because the depth drops from 30 to 3."
+      ]
+    },
+    "cs3004-2022-t3-quiz2-na-q166": {
+      "steps": [
+        "Do a forward pass, then multiply along the chain. Each sigmoid adds a factor h * (1 - h) and each weight on the way back adds itself.",
+        "Forward: h1 = sigmoid(1*1) = 0.731, h2 = sigmoid(1*0.731) = 0.675, h3 = sigmoid(2*0.675) = 0.794.",
+        "dL/dw0 = 1 * [h3(1-h3)] * w2 * [h2(1-h2)] * w1 * [h1(1-h1)] * h0 = 0.1635 * 2 * 0.2194 * 1 * 0.1966 * 1.",
+        "This is 0.0141, which truncates to 0.01. Both are inside the accepted range 0.008 to 0.015. The three small sigmoid factors make the gradient tiny."
+      ]
+    },
+    "cs3004-2022-t3-quiz2-na-q167": {
+      "steps": [
+        "Check the sign of the input to each ReLU. For a positive input the derivative is 1, so only the weights and the input remain in the chain.",
+        "Forward: h1 = ReLU(1*1) = 1, h2 = ReLU(1*1) = 1, h3 = ReLU(2*1) = 2. All inputs are positive, so all three derivatives are 1.",
+        "dL/dw0 = 1 * 1 * w2 * 1 * w1 * 1 * h0 = 2 * 1 * 1 = 2. Unlike the sigmoid case, the gradient does not shrink."
+      ]
+    },
+    "cs3004-2022-t3-quiz2-na-q168": {
+      "steps": [
+        "During backpropagation, passing through a neuron multiplies the gradient by the derivative of its activation. So find the largest value that the sigmoid derivative can take.",
+        "The derivative is h * (1 - h) with h between 0 and 1. It is largest at h = 0.5, where it is 0.25.",
+        "The factor is always between 0 and 0.25, so the gradient becomes at most one fourth in size. The statement is TRUE.",
+        "A large weight can still make the gradient bigger again, but that effect comes from the weight, not from the sigmoid neuron itself."
+      ]
+    },
+    "cs3004-2022-t3-quiz2-na-q169": {
+      "steps": [
+        "See along which axis the loss changes slowly. The ellipses are stretched along one of the two weight directions.",
+        "The innermost ellipse runs from about -4 to 4 along w2 but only from about -2 to 2 along w1. So the loss is steep along w1 and nearly flat along w2.",
+        "The gradient for w_j is the average of (yhat - y) * x_j. If x_j is zero for most samples, w_j hardly affects the loss, and the surface is flat along w_j.",
+        "The features are in the same range, so scaling is not the reason. The flat direction w2 means x2 is sparse, and the steep direction w1 means x1 is dense."
+      ]
+    },
+    "cs3004-2022-t3-quiz2-na-q170": {
+      "steps": [
+        "Compare the new rule with the standard m_t = beta * m_(t-1) + (1 - beta) * grad. Find what plays the role of beta.",
+        "(beta1 - alpha1)/beta1 = 1 - alpha1/beta1. So the new rule is the standard one with beta replaced by r = alpha1/beta1.",
+        "The standard correction divides by 1 - beta^t, so here the corrected value is m_t / (1 - (alpha1/beta1)^t).",
+        "Multiply top and bottom by beta1^t: the result is beta1^t * m_t / (beta1^t - alpha1^t). The options with alpha1^t - beta1^t in the denominator have the wrong sign."
+      ]
+    },
+    "cs3004-2022-t3-quiz2-na-q171": {
+      "steps": [
+        "The learning rate can change in two ways: it is scaled by the gradient history (adaptive methods), or a scheduler changes it. Check each method for either one.",
+        "RMSProp divides eta by the square root of a running average of squared gradients. NADAM does the same, with Nesterov momentum added. So the effective rate changes at every step.",
+        "NAG alone keeps eta fixed, but a cyclic learning rate moves eta up and down between two limits. Similarly, plain GD keeps eta fixed, but the exponential decay scheduler reduces it as training goes on.",
+        "So all four change the learning rate. For NAG and GD the change comes from the scheduler named in the option."
+      ]
+    },
+    "cs3004-2022-t3-quiz2-na-q172": {
+      "steps": [
+        "Look at where each family of curves is centred. The L2 term is w1^2 + w2^2, so think about the shape and centre of its contours.",
+        "Contours of w1^2 + w2^2 are circles around the origin, so the dotted circles are the regularization term. The solid ellipses are centred at w*, the minimum of the un-regularized loss, so they are the contours of L.",
+        "alpha is the strength of the penalty. It can be 0 (no regularization) or any positive value, however large, so the range is 0 to infinity and it is not limited to 1.",
+        "The L2 term uses only the weights, not the data, so it is independent of the training samples. The statements that swap the two sets of contours are wrong."
+      ]
+    }
+  }
+}

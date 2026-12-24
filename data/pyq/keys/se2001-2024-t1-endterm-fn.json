@@ -1,0 +1,124 @@
+{
+  "paperId": "se2001-2024-t1-endterm-fn",
+  "questions": {
+    "se2001-2024-t1-endterm-fn-q292": {
+      "steps": [
+        "Look at the ps output: column 1 is the PID and column 2 is %CPU. Decide which awk field must be tested and which field must reach kill.",
+        "The condition is CPU above 90, so the test is $2 > 90. kill needs the process id, so the action is {print $1}, and xargs passes that PID to kill.",
+        "In the sample the highest value is 88.2, so no PID would be selected there. A process at, say, 95.0 would be selected and killed.",
+        "So the right pipeline uses awk '$2 > 90 {print $1}'. Using $2 < 90 would kill the light processes, and $0 is the whole line, not the CPU value."
+      ]
+    },
+    "se2001-2024-t1-endterm-fn-q293": {
+      "steps": [
+        "Check the order of the two lines inside the loop: the EOF test comes first, and echo comes after it.",
+        "Each line is read from file1 and the loop's output goes to file2. When a line equals exactly EOF, the test is true and break leaves the loop at once.",
+        "Because break runs before echo, that EOF line is never written, and nothing after it is read.",
+        "So file1 is copied to file2 up to the first EOF line, and the EOF line itself is not copied. It stops at the first such line, not the last one."
+      ]
+    },
+    "se2001-2024-t1-endterm-fn-q294": {
+      "steps": [
+        "Look at two things: which numbers pass the if condition, and what is added to x each time.",
+        "number % 2 == 0 is true for even numbers. In 10 to 20 (both ends included) these are 10, 12, 14, 16, 18 and 20.",
+        "x=$((x + 1)) adds 1 each time, not the number, so x is a counter.",
+        "The script prints 6, the count of even numbers. A sum would need x + number and would print 90."
+      ]
+    },
+    "se2001-2024-t1-endterm-fn-q295": {
+      "steps": [
+        "Two things decide this: the order of directories in PATH, and whether child processes such as scripts get the new value.",
+        "The shell searches PATH from left to right. So ~/.local/bin must come first, then /opt/extra/bin, then the old $PATH.",
+        "Requirement 3 says it must also work from a script. export makes sure the variable is passed to child processes.",
+        "So the answer is export PATH=~/.local/bin:/opt/extra/bin:$PATH. Putting /opt/extra/bin first reverses the priority, and leaving out export does not by itself mark PATH for child processes."
+      ]
+    },
+    "se2001-2024-t1-endterm-fn-q296": {
+      "steps": [
+        "The key line is the one with mv. Think about whether the old file name still exists after mv runs.",
+        "The loop goes over every name matching *.txt. For notes.txt it runs mv notes.txt backup_notes.txt.",
+        "The target is a new name in the same directory, so mv renames the file. Only backup_notes.txt remains.",
+        "So the script renames all .txt files by adding the prefix backup_. It would make copies only with cp, and no backup directory is used."
+      ]
+    },
+    "se2001-2024-t1-endterm-fn-q297": {
+      "steps": [
+        "Think of the variable whose value is the same place that a plain cd or the ~ shortcut takes you to.",
+        "Its value looks like /home/username, and it does not change when you move to other directories.",
+        "That variable is $HOME. $PWD is the current directory and changes with cd, $PATH lists command directories, and $USER is only the login name."
+      ]
+    },
+    "se2001-2024-t1-endterm-fn-q298": {
+      "steps": [
+        "Two parts are needed: a regex for a line starting with a, and a way to stop sed from printing every line by default.",
+        "/^a/ matches lines whose first character is a. Adding $ as in /^a$/ would match only a line that is exactly the single letter a.",
+        "sed prints all lines by default. -n turns this off, and the p command prints just the matching lines.",
+        "So sed -n '/^a/p' filename is correct. Without -n, all lines are printed and the matching ones appear twice."
+      ]
+    },
+    "se2001-2024-t1-endterm-fn-q299": {
+      "steps": [
+        "Start with the step that gives the script its input. Without the directory path, nothing else can be done.",
+        "First prompt for the path (3), then check that the directory exists (2), and only then run find for .log files (1).",
+        "Next check if any files were found (5), create the tar.gz archive (6), and tell the user it succeeded (7). The error message step (4) is listed at the end.",
+        "This gives 3, 2, 1, 5, 6, 7, 4. All the other orders run find or check the directory before asking the user for the path."
+      ]
+    },
+    "se2001-2024-t1-endterm-fn-q300": {
+      "steps": [
+        "In awk, remember the difference between NF and NR, and check whether the loop reaches the last word of the line.",
+        "NF is the number of fields (words) in the current line. NR is the current line number, so looping up to NR has nothing to do with the number of words.",
+        "Fields run from $1 to $NF, so the loop needs i<=NF. With i<NF the last word of every line is skipped.",
+        "So the script with for (i=1; i<=NF; i++) word_count[$i]++ is correct. Its END block then prints each word with its count."
+      ]
+    },
+    "se2001-2024-t1-endterm-fn-q301": {
+      "steps": [
+        "Check which sleep the loop waits for. The & puts one of them in the background.",
+        "sleep 3 & returns immediately. sleep 1 runs in the foreground, so the loop waits 1 second, and then kill $! stops the background sleep 3.",
+        "So each pass takes about 1 second. The range {1..5} has 5 values.",
+        "Total time is 5 x 1 = 5 seconds. The 3 second sleeps never finish, so they add nothing."
+      ]
+    },
+    "se2001-2024-t1-endterm-fn-q302": {
+      "steps": [
+        "Focus on ${line#* }. The # operator removes the shortest match of a pattern from the START of the value.",
+        "The pattern is * followed by a space, meaning anything up to and including a space. line holds Hello World.",
+        "The matching part at the start is Hello plus the space, so it is removed.",
+        "The output is World. Using % with a space and * would remove from the end and leave Hello."
+      ]
+    },
+    "se2001-2024-t1-endterm-fn-q303": {
+      "steps": [
+        "The task is about the size of a number, so check whether each command compares values or only matches digit patterns.",
+        "$3 >= 10 && $3 <= 20 compares the third field as a number. {print}, {print $0} and no action at all each print the whole line, so these forms are equivalent.",
+        "Adding $3 ~ /[[:digit:]]+/ only checks that the field also has a digit. The range test is still there, so that command works too.",
+        "The other two are wrong. [10-20] is a set of single characters (0, 1, 2), so it accepts 200 but rejects 15. [0-9]{2} accepts any two-digit number, such as 99."
+      ]
+    },
+    "se2001-2024-t1-endterm-fn-q304": {
+      "steps": [
+        "Two checks are needed: the pattern must cover the whole string, and it must need at least one digit.",
+        "^ and $ together force every character to match. [0-9] and [[:digit:]] both mean one digit here.",
+        "+ needs one or more, so 123 passes, while 12a and an empty string fail.",
+        "So ^[0-9]+$ and ^[[:digit:]]+$ are correct. ^[0-9]*$ also accepts an empty string, and ^[[:digit:]]* without $ matches any string at all, even abc."
+      ]
+    },
+    "se2001-2024-t1-endterm-fn-q305": {
+      "steps": [
+        "In ERE, plain ( and ) make a group. To match real brackets in the text you must write them with a backslash before each.",
+        "The first format needs an escaped (, three digits, an escaped ), a space, then 3 digits - 4 digits. The second needs 3 digits - 3 digits - 4 digits. The | joins the two.",
+        "The order around | does not matter, so both patterns that have exactly these two alternatives with escaped brackets are correct.",
+        "The pattern with unescaped brackets matches 123 456-7890 instead of the full (123) 456-7890. The pattern with two optional ? prefixes is too loose, because it also matches just 456-7890."
+      ]
+    },
+    "se2001-2024-t1-endterm-fn-q306": {
+      "steps": [
+        "Work out the print order for each case. If the country is in the family-name-first list, $1 is the family name and $2 is the given name.",
+        "The output must be given name, then family name. So listed countries need print $2, $1 and all others need print $1, $2.",
+        "The version with one FILENAME block and if/else does this. The version with two rules, one for $3 in the array and one for !($3 in the array), does the same thing.",
+        "The block whose condition already has $3 in the array never prints people from other countries, so its else is useless. The version that prints $2, $1 for countries not in the list has the order reversed."
+      ]
+    }
+  }
+}

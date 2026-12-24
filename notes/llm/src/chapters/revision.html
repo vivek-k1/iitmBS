@@ -1,0 +1,189 @@
+<!-- Sources: all chapters, own CLAUDE.md of the course (recurring templates), LaTeX notes. No new facts except the design example, which only combines the chapters. d-model: weights = n(2d^2 + 2d^2 g/h + 8d^2) + 50000 d, without bias, norms and positions, own output matrix shared with the input. -->
+
+<section id="thread">
+<h2>From a sentence to an answer</h2>
+<h3 id="way">The way of one token</h3>
+<div class="scroll"><table><thead><tr><th>Step</th><th>What happens</th><th>Shape</th></tr></thead><tbody>
+<tr><td><a href="bpe.html">Tokens</a></td><td>Text becomes numbers</td><td>$T$</td></tr>
+<tr><td><a href="stack.html#path">Vectors</a></td><td>Each number picks a row of a table</td><td>$T\times d$</td></tr>
+<tr><td><a href="attention.html#three">Three roles</a></td><td>Query, key and value for each head</td><td>$h\times T\times d_k$</td></tr>
+<tr><td><a href="rope.html">Position</a></td><td>Queries and keys are turned</td><td>$h\times T\times d_k$</td></tr>
+<tr><td><a href="attention.html#form">Scores</a></td><td>Every token with every token, <a href="decoder.html#minus">the future hidden</a></td><td>$h\times T\times T$</td></tr>
+<tr><td>Mixing</td><td>Values are mixed and <a href="stack.html#plus">added</a></td><td>$T\times d$</td></tr>
+<tr><td><a href="encoder.html#two">Feed-forward</a></td><td>Each token alone, wide and back</td><td>$T\times 4d$, then $T\times d$</td></tr>
+<tr><td>Again</td><td>For every layer</td><td>$T\times d$</td></tr>
+<tr><td><a href="decoder.html#linear">Output</a></td><td>A score for every token of the vocabulary</td><td>$|V|$</td></tr>
+<tr><td><a href="decoding.html">Choice</a></td><td>One token is taken and appended</td><td>1</td></tr>
+</tbody></table></div>
+<p>The shape between the layers never changes. This is why you can stack as many as you like.</p>
+<div class="demo" id="d-order"><h4>Put the way in order</h4><p class="hint">Eleven steps for one new token. Click them in the right order.</p><div class="body"></div></div>
+<h3 id="life">The life of a model</h3>
+<p>First the <a href="webdata.html">web is cleaned</a> and <a href="datasets.html">copies are removed</a>. The <a href="scaling.html">budget</a> decides about size and amount of text, and a few <a href="choices.html">design choices</a> follow. Then the model learns to <a href="gpt.html">predict the next word</a>. After that it learns <a href="assistant.html">to help</a>. And in use, <a href="flash.html">fast kernels</a> and a <a href="kv.html">cache</a> make it affordable.</p>
+{{M:thread}}
+{{Q:shape}}
+</section>
+
+<section id="patterns">
+<h2>Six ideas that come back everywhere</h2>
+<h3 id="mixidea">Score, softmax, mix</h3>
+<p>Give every candidate a score, turn the scores into shares, take a mixture. This is <a href="attention.html#idea">attention</a>. It is also <a href="decoding.html#temp">the choice of the next word</a>, <a href="t5.html#rates">the mixing of tasks</a>, <a href="today.html#router">the router of the experts</a> and <a href="assistant.html#judge">the judge of two answers</a>. Dividing the scores makes the result flatter, multiplying makes it sharper.</p>
+<h3 id="maskidea">What is hidden decides what is learned</h3>
+<p>Hide the future, and the model learns to <a href="gpt.html#three">write</a>. Hide single words, and it learns to <a href="bert.html#gap">understand</a>. Hide spans, and it learns to <a href="t5.html#sentinel">fill in</a>. The network is almost the same each time.</p>
+<h3 id="road">Keep a road open</h3>
+<p>A sum with the old value lets signals pass through many layers: <a href="stack.html#plus">the residual connection</a>. <a href="assistant.html#start">LoRA</a> adds a change to frozen weights, and an <a href="t5.html#adapter">adapter</a> does the same with a side road. LoRA even starts so that nothing changes at first.</p>
+<h3 id="share">Share or compress</h3>
+<p>Heads <a href="kv.html#mqa">share keys</a>, tokens share <a href="today.html#mla">a short summary</a>, large matrices are replaced by <a href="assistant.html#lowrank">two thin ones</a>, distances beyond a limit <a href="rope.html#clip">share a vector</a>. Each time ask: what can no longer be told apart?</p>
+<h3 id="store">Store or compute again</h3>
+<p>The <a href="kv.html#waste">cache</a> stores, to save computing. <a href="flash.html#back">FlashAttention</a> computes again, to save memory traffic. Which is better depends on what is scarce at the moment.</p>
+<h3 id="unseen">Far from the training text, it gets unreliable</h3>
+<p>A position beyond the <a href="alibi.html#test">training length</a>, an <a href="decoder.html#gap">own mistake in the input</a>, a <a href="bpe.html#glitch">token without training text</a>, a language that the <a href="webdata.html#lost">filter</a> has thrown away. Models do generalise to new texts. But many strange behaviours begin with an input unlike anything in training.</p>
+{{M:patterns}}
+{{Q:hidden}}
+</section>
+
+<section id="counting">
+<h2>Count it yourself</h2>
+<h3 id="blocks">One model, computed through</h3>
+<p>One formula is enough for a model built like GPT-2: four full tables for attention, a feed-forward network four times as wide, and one table shared by input and output. Ignore the small parts, they are below one per cent.</p>
+<div class="key">$$W\approx12\,d^2\,n_{\text{layers}}+|V|\,d$$</div>
+<div class="ex"><h4>Example: the smallest GPT-2</h4><p>12 layers, width 768, 50257 tokens. In the layers $12\cdot768^2\cdot12=84934656$. In the table $50257\cdot768=38597376$. With 1024 positions of width 768 the sum is 124.3 million, and officially it is 124 million.</p></div>
+<p>With <a href="kv.html#mqa">shared keys</a>, a <a href="choices.html">gated feed-forward network</a> or a separate output table, the numbers in the formula change. Then count each table once.</p>
+<div class="demo" id="d-model"><h4>Your own model</h4><p class="hint">Double the width, then double the layers instead. Which one costs more?</p><div class="body"></div></div>
+<h3 id="doubling">What happens if you double it?</h3>
+<p>This question comes in many forms, and the answer is always in the formula: is the quantity there once, squared, or not at all?</p>
+<div class="demo" id="d-double"><h4>Times one, two or four?</h4><p class="hint">Ten short questions. Think of the formula first.</p><div class="body"></div></div>
+<h3 id="maskcount">Four masks</h3>
+<div class="scroll"><table><thead><tr><th>Mask</th><th>Allowed cells</th><th>Used in</th></tr></thead><tbody>
+<tr><td>None</td><td>$T^2$</td><td>Encoder, BERT</td></tr>
+<tr><td><a href="decoder.html#counting">Causal</a></td><td>$T(T+1)/2$</td><td>GPT, decoder</td></tr>
+<tr><td><a href="t5.html#prefix">Prefix of length k</a></td><td>$T(T+1)/2+k(k-1)/2$</td><td>Prefix language model</td></tr>
+<tr><td><a href="sparse.html#window">Causal window</a>, $w$ back</td><td>$(w+1)T-w(w+1)/2$</td><td>Long texts</td></tr>
+</tbody></table></div>
+<p>In the last row, $w$ is at most $T-1$. A wider window is the same as no window.</p>
+<div class="demo" id="d-masks"><h4>Who sees whom?</h4><p class="hint">Say the number of blocked cells before you look.</p><div class="body"></div></div>
+{{M:counting}}
+{{Q:weightsq}}
+{{Q:prefixq}}
+</section>
+
+<section id="which">
+<h2>What to take when</h2>
+<h3 id="building">Building</h3>
+<div class="scroll"><table><thead><tr><th>Situation</th><th>Take</th><th>Because</th></tr></thead><tbody>
+<tr><td>Sort, search, mark words</td><td><a href="bert.html#side">Encoder</a></td><td>Sees both sides, small and fast</td></tr>
+<tr><td>Write freely</td><td>Decoder</td><td>Trained to continue</td></tr>
+<tr><td>Rewrite one text into another</td><td>Encoder and decoder, or a large decoder</td><td>Input is read completely</td></tr>
+<tr><td>One correct answer</td><td><a href="decoding.html#setting">Greedy or beam</a></td><td>The most probable is wanted</td></tr>
+<tr><td>Many good answers</td><td>Top-p with a temperature</td><td>Variety without nonsense</td></tr>
+<tr><td>Fixed budget</td><td><a href="scaling.html#rule">20 tokens for each weight</a></td><td>Smallest loss for this budget</td></tr>
+<tr><td>Used by millions</td><td><a href="scaling.html#llama">Smaller, more text</a></td><td>Each answer is cheaper</td></tr>
+<tr><td>Facts are missing</td><td>Look them up</td><td>Can be changed and proved</td></tr>
+<tr><td>Behaviour is wrong</td><td><a href="assistant.html#sft">Fine-tuning, LoRA</a></td><td>Teaches the how</td></tr></tbody></table></div>
+<h3 id="speeding">Making it longer and faster</h3>
+<div class="scroll"><table><thead><tr><th>Problem</th><th>Take</th><th>Because</th></tr></thead><tbody>
+<tr><td>Attention is slow, result must be the same</td><td><a href="flash.html#same">FlashAttention</a></td><td>Less traffic, exact</td></tr>
+<tr><td>Text far too long</td><td><a href="sparse.html#table">Window and a few global words</a></td><td>Grows only with the length</td></tr>
+<tr><td>Cache too large</td><td><a href="kv.html#mqa">GQA</a> or <a href="today.html#mla">latent attention</a></td><td>Fewer numbers for each token</td></tr>
+<tr><td>Memory lies idle</td><td><a href="kv.html#pages">Pages</a></td><td>Reserve only what is used</td></tr>
+<tr><td>Same beginning for everybody</td><td><a href="kv.html#prefix">Reuse the prefix</a></td><td>Computed only once</td></tr>
+<tr><td>Trained too short</td><td><a href="rope.html#squeeze">Squeeze positions, train a little</a></td><td>Stay in the known range</td></tr>
+<tr><td>Writing is slow for one user</td><td><a href="today.html#draft">Guess and check</a></td><td>Several tokens in one pass</td></tr></tbody></table></div>
+{{M:which}}
+{{Q:choose}}
+</section>
+
+<section id="pairs">
+<h2>Easily confused</h2>
+<h3 id="table">Two words, one difference</h3>
+<div class="scroll"><table><thead><tr><th>Pair</th><th>The difference</th></tr></thead><tbody>
+<tr><td>Self-attention, cross-attention</td><td>All three from one text, or the query from another</td></tr>
+<tr><td>Causal mask, masked word</td><td>Forbids looking ahead, hides a word in the input</td></tr>
+<tr><td>Batch norm, layer norm</td><td>Over the examples, over the entries of one vector</td></tr>
+<tr><td>Post-norm, pre-norm</td><td>After the sum, inside the branch</td></tr>
+<tr><td>Teacher forcing, own output</td><td>True word before, predicted word before</td></tr>
+<tr><td>Loss, perplexity</td><td>Average of minus log, and $e$ to that power</td></tr>
+<tr><td>Top-k, top-p</td><td>The k most probable, the smallest set whose probability reaches p</td></tr>
+<tr><td>BPE, WordPiece</td><td>Most frequent pair, most closely linked pair</td></tr>
+<tr><td>Unigram, BPE</td><td>From large to small, from small to large</td></tr>
+<tr><td>BART, T5</td><td>Writes everything, writes only the gaps</td></tr>
+<tr><td>Zero-shot, few-shot</td><td>Only a description, a few examples in the prompt</td></tr>
+<tr><td>Prompting, fine-tuning</td><td>The weights stay, the weights change</td></tr>
+<tr><td>Kaplan, Chinchilla</td><td>Mostly larger models, model and text equally</td></tr>
+<tr><td>Exact, near duplicate</td><td>Same letters, a high Jaccard index</td></tr>
+<tr><td>Linformer, Performer</td><td>Shorter keys and values, other brackets</td></tr>
+<tr><td>MQA, GQA, MLA</td><td>One set, a few sets, a short summary</td></tr>
+<tr><td>RoPE, ALiBi</td><td>Turns vectors, subtracts from the score</td></tr>
+<tr><td>Total, active weights</td><td>For the memory, for the computing</td></tr>
+</tbody></table></div>
+<div class="demo" id="d-pairs"><h4>Which of the two?</h4><p class="hint">Twelve short descriptions. Decide quickly.</p><div class="body"></div></div>
+{{M:pairs}}
+</section>
+
+<section id="design">
+<h2>Designing with language models</h2>
+<h3 id="steps">Eight questions in this order</h3>
+<ol>
+<li>What is the task, and what does a wrong answer cost?</li>
+<li>Is a language model needed? Would a search or a small classifier do?</li>
+<li>How do I measure whether it is good? First 100 real examples with the right answers.</li>
+<li>Which languages and which texts? Count tokens.</li>
+<li>Prompt, looking things up, or fine-tuning?</li>
+<li>How long are input and output, how many users at once? This gives memory, waiting time and price.</li>
+<li>Does the data have to stay in the house? This decides between a service and an open model.</li>
+<li>What happens when it is wrong, and who notices?</li>
+</ol>
+<h3 id="example">An example, thought through</h3>
+<div class="ex"><h4>Answers from 50000 pages of manuals</h4>
+<p>"A machine builder wants technicians to ask questions about its manuals, in German and Hindi. The pages must not leave the house. A wrong torque can cause damage.</p>
+<p>All pages together have about 25 million tokens. No context holds that, and it would be too expensive. So: a small encoder finds the ten best paragraphs, and an open decoder writes the answer from them and names the page.</p>
+<p>I estimate the memory. A model with 8 billion weights needs 16 GB at 2 bytes. With 32 layers, 8 groups and heads of width 128, the cache takes $2\cdot32\cdot8\cdot128\cdot2=131072$ bytes for each token. With 6000 tokens for each question this is about 0.8 GB, so 40 questions at once fit into 32 GB. One card with 80 GB is enough.</p>
+<p>First I count tokens in Hindi, because they can be several times as many. For the choice of words I use a low temperature. I test with 100 questions from technicians, half of them without an answer in the manual, because it must also say 'I do not know'. Numbers are shown as an excerpt of the page, not retold by the model.</p>
+<p>Fine-tuning comes last, and only if the form of the answers is wrong."</p></div>
+{{M:design}}
+{{Q:memory}}
+</section>
+
+<section id="stories">
+<h2>Cases to remember</h2>
+<h3 id="sentences">One sentence each</h3>
+<div class="scroll"><table><thead><tr><th>Topic</th><th>Case</th><th>Lesson</th></tr></thead><tbody>
+<tr><td>Attention</td><td><a href="encoder.html#alphafold">AlphaFold</a></td><td>It works on everything made of parts that affect each other</td></tr>
+<tr><td>Heads</td><td><a href="encoder.html#sixteen">Pruned heads</a></td><td>Many can go after training, but not before</td></tr>
+<tr><td>Training</td><td><a href="stack.html#opt">Two months on the edge</a></td><td>Watch the numbers inside, not only the loss</td></tr>
+<tr><td>Decoding</td><td><a href="decoding.html#zero">80 answers at temperature 0</a></td><td>The same setting is not the same result</td></tr>
+<tr><td>Encoder</td><td><a href="bert.html#google">Google Search and "to"</a></td><td>Small words carry the sense</td></tr>
+<tr><td>Tokens</td><td><a href="bpe.html#tax">A sentence in Hindi</a></td><td>Count in your own language</td></tr>
+<tr><td>Generation</td><td><a href="bart-gpt2.html#headlines">News nobody wrote</a></td><td>Fluent is not faithful</td></tr>
+<tr><td>Scaling</td><td><a href="scaling.html#chinchilla">Chinchilla</a></td><td>A smaller model with more text won</td></tr>
+<tr><td>Data</td><td><a href="webdata.html#lost">Voices missing from C4</a></td><td>Look at what the filter throws away</td></tr>
+<tr><td>Speed</td><td><a href="flash.html#pytorch">FlashAttention</a></td><td>Time follows the traffic, not the operations</td></tr>
+<tr><td>Serving</td><td><a href="kv.html#lmsys">vLLM</a></td><td>A page table from the sixties saved the memory</td></tr>
+<tr><td>Long texts</td><td><a href="rope.html#forum">A post in a forum</a></td><td>Ask which input has never occurred</td></tr>
+<tr><td>Rewards</td><td><a href="assistant.html#praise">The flattering update</a></td><td>A measure that becomes the target goes bad</td></tr>
+</tbody></table></div>
+<p>Say what happened, what the technical cause was, and what you would do differently. Three sentences are enough.</p>
+{{M:stories}}
+{{Q:lesson}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

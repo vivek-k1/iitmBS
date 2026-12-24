@@ -1,0 +1,123 @@
+{
+  "paperId": "cs3021-2026-t1-quiz2-na",
+  "questions": {
+    "cs3021-2026-t1-quiz2-na-q2": {
+      "steps": [
+        "Find the meaning of each state from the table. Notice that once the DFA enters q2, it only moves between q2 and q3 and never goes back to q0 or q1.",
+        "From q0, a 0 leads to q1 and a second 0 in a row leads to q2. A 1 in between sends it back to q0. So reaching q2 means 00 has been seen.",
+        "After that, a 0 always leads to q2 (accepting) and a 1 always leads to q3 (not accepting). So the last symbol must be 0.",
+        "The language is all strings that contain 00 and end in 0. For example, 0010 is accepted but does not end in 00, so \"ends in 00\" is wrong."
+      ]
+    },
+    "cs3021-2026-t1-quiz2-na-q3": {
+      "steps": [
+        "To count occurrences of 01, a DFA must know whether the count so far is even or odd, and also whether the last symbol was 0.",
+        "The parity has 2 values and \"last symbol is 0 or not\" has 2 values, so 2 * 2 = 4 states are enough. The empty string behaves like \"last symbol is not 0\".",
+        "None of them can be merged. Parity decides acceptance directly, and for the same parity, adding a 1 changes the count only if the last symbol was 0.",
+        "So the minimum number of states is 4."
+      ]
+    },
+    "cs3021-2026-t1-quiz2-na-q4": {
+      "steps": [
+        "aaabbb is three nested pairs of a and b. Each use of S -> aSb gives one pair, and it goes one level deeper.",
+        "The derivation is S => aSb => aaSbb => aaaSbbb => aaabbb. The last S becomes epsilon.",
+        "The longest path is S, S, S, S, epsilon. That is 4 S nodes and 1 epsilon leaf, so 5 nodes.",
+        "Using S -> SS only adds more levels and cannot replace the nesting. So the minimum height is 5. The answer 4 comes from not counting the epsilon leaf."
+      ]
+    },
+    "cs3021-2026-t1-quiz2-na-q5": {
+      "steps": [
+        "The question asks for the FALSE statement. First decide whether a single stack can check w, then its reverse, then w again.",
+        "A stack can match w with w^R, but popping uses up w, so nothing is left to compare with the third part.",
+        "The pumping lemma for CFLs proves this formally: for a suitable long w, pumping inside a short window cannot keep all three parts matched. So L is not context-free.",
+        "A linear bounded automaton can compare the three parts within the input space, so L is context-sensitive. The statement that is not true is \"L is context-free\"."
+      ]
+    },
+    "cs3021-2026-t1-quiz2-na-q7": {
+      "steps": [
+        "Start from {p}. For each new set, take the union of the moves of its members on 0 and on 1, until no new set appears.",
+        "{p}: on 0 goes to {p,q}, on 1 goes to {p}. {p,q}: on 0 goes to {p,q,r}, on 1 goes to {p}.",
+        "{p,q,r}: on 0 goes to {p,q,r}, on 1 goes to {p,r}. {p,r}: on 0 goes to {p,q,r}, on 1 goes to {p,r}.",
+        "The reachable sets are {p}, {p,q}, {p,q,r} and {p,r}. The empty set is never reached, so the DFA has 4 states."
+      ]
+    },
+    "cs3021-2026-t1-quiz2-na-q8": {
+      "steps": [
+        "Each string is made from blocks 0 (length 1) and 11 (length 2). Find the ways in which the block lengths add up to 4.",
+        "No 11 block: 0000, 1 string. One 11 block and two 0s: 1100, 0110, 0011, 3 strings. Two 11 blocks: 1111, 1 string.",
+        "The total is 1 + 3 + 1 = 5 distinct strings."
+      ]
+    },
+    "cs3021-2026-t1-quiz2-na-q9": {
+      "steps": [
+        "Track only the number of A's on the stack, starting at 0. Reading a adds 1, reading b subtracts 1, but at 0 a b changes nothing. The count must be 0 at the end.",
+        "So extra b's are allowed when the stack is empty, but every a must be cancelled by a later b. This means at most two a's in a string of length 4.",
+        "No a: bbbb. One a (it needs a b after it): abbb, babb, bbab. Two a's: aabb, abab.",
+        "The total is 1 + 3 + 2 = 6 strings. Counting only balanced strings (aabb, abab) misses the ones where b is read on the empty stack."
+      ]
+    },
+    "cs3021-2026-t1-quiz2-na-q10": {
+      "steps": [
+        "Look at one block 0*10*. The 0s are optional, but the 1 is compulsory. The outer star allows zero or more such blocks.",
+        "Zero blocks give the empty string, so epsilon is accepted. 111 is three blocks, each being just 1.",
+        "101 can be split as 10 and 1, so it is accepted.",
+        "Every non-empty string in R has at least one 1. So 00 and 000 are not accepted."
+      ]
+    },
+    "cs3021-2026-t1-quiz2-na-q11": {
+      "steps": [
+        "Rewrite L using set operations: L is the complement of L1.L2, intersected with L1*.",
+        "Regular languages are closed under concatenation, complement, star and intersection. So L is regular, and hence a finite automaton can recognise it.",
+        "Test the other two with L1 = {a}, L2 = {b}. Then L1.L2 = {ab}, and a is in L1* but is not ab, so a is in L and L is not empty.",
+        "The string b is in the complement of L1.L2 but not in L1*, so L is not equal to that complement. Only \"L is regular\" and \"recognised by a finite automaton\" are true."
+      ]
+    },
+    "cs3021-2026-t1-quiz2-na-q12": {
+      "steps": [
+        "The condition i = k means the number of 0s before the 1s must equal the number of 0s after them. Can a finite number of states remember i?",
+        "Take 0^p 1 0^p with pumping length p. The pumped part y lies in the first block of 0s, so pumping changes i but not k. This contradicts the pumping lemma, so L is not regular.",
+        "Also, the prefixes 0^i 1 for different i are all in different Nerode classes: adding 0^i works only for that i. So there are infinitely many classes.",
+        "The free middle block does not help, because the match i = k is still needed. The true statements are \"not regular\" and \"pumping lemma can prove it\"."
+      ]
+    },
+    "cs3021-2026-t1-quiz2-na-q13": {
+      "steps": [
+        "S -> SS can group symbols in more than one way. Take a string with 3 symbols such as aaa, and count its parse trees.",
+        "aaa can be grouped as (aa)a or a(aa), so it has 2 parse trees. Hence the grammar is ambiguous.",
+        "For 4 symbols such as aaaa, there are 5 groupings, so some strings have more than two parse trees.",
+        "S -> SS can be repeated any number of times, so the language is infinite. Different parse trees give different leftmost derivations, so they are not unique."
+      ]
+    },
+    "cs3021-2026-t1-quiz2-na-q14": {
+      "steps": [
+        "delta(q, a, X) = (p, YXZ) means the top symbol X is popped and the string YXZ is put in its place, with the leftmost symbol on top.",
+        "One symbol goes out and three come in, so the stack height changes by 3 - 1 = +2.",
+        "From the top, the stack now has Y, X, Z. So Y is the new top.",
+        "X is part of the string written back, so in the final stack X is still present, just below Y. That is why \"X is removed\" is taken as false."
+      ]
+    },
+    "cs3021-2026-t1-quiz2-na-q15": {
+      "steps": [
+        "The word \"or\" in the condition suggests splitting L into two simpler languages. What does each condition give alone?",
+        "L = {a^i b^i c^k} U {a^i b^j c^j}. The first needs only #a = #b and the second needs only #b = #c, so one stack is enough for each. Both are CFLs.",
+        "CFLs are closed under union, so L is context-free. A non-deterministic PDA can guess which condition to check.",
+        "L is not regular, since a finite automaton cannot compare unbounded counts. So the true statements are \"context-free\" and \"union of two CFLs\"."
+      ]
+    },
+    "cs3021-2026-t1-quiz2-na-q16": {
+      "steps": [
+        "In a context-sensitive grammar the right side must not be shorter than the left side. Compare the lengths in each production.",
+        "S -> aS has lengths 1 to 2, aB -> abB has 2 to 3, and S -> aSb | ab has 1 to 3 and 1 to 2. None of these shrink, so they are allowed.",
+        "BA -> B goes from length 2 to 1, so it shrinks and breaks the rule.",
+        "B -> epsilon goes from length 1 to 0. The only exception allowed is for the start symbol S, and B is not the start symbol. So BA -> B and B -> epsilon do not satisfy the CSG rules."
+      ]
+    },
+    "cs3021-2026-t1-quiz2-na-q18": {
+      "steps": [
+        "Match each type with its machine: Type-0 is Turing machine, Type-1 is linear bounded automaton, Type-2 is pushdown automaton, Type-3 is finite automaton.",
+        "A smaller type number means fewer restrictions on the rules, so the class of languages is bigger. For example, a^n b^n is Type-2 but not Type-3, and a^n b^n c^n is Type-1 but not Type-2.",
+        "So from most to least powerful the order is Type-0, Type-1, Type-2, Type-3, each properly containing the next. The order starting with Type-3 is exactly the reverse."
+      ]
+    }
+  }
+}

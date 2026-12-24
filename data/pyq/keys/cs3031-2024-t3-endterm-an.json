@@ -1,0 +1,109 @@
+{
+  "paperId": "cs3031-2024-t3-endterm-an",
+  "questions": {
+    "cs3031-2024-t3-endterm-an-q137": {
+      "steps": [
+        "Write the minterms 0, 2, 5, 7 in binary: 000, 010, 101, 111. See which variable does not matter.",
+        "Y does not matter. F = 1 when X and Z are equal, so F = X'Z' + XZ = X XNOR Z.",
+        "With X as select, input 0 must be Z' and input 1 must be Z. Z' is not given, so another mux makes it: select Z, input 0 = 1, input 1 = 0.",
+        "So 2 multiplexers are needed: one as an inverter and one for the XNOR. The answer 1 would be right only if Z' were already available."
+      ]
+    },
+    "cs3031-2024-t3-endterm-an-q138": {
+      "steps": [
+        "Make the truth table of A > B for single bits. The output is 1 in only one row.",
+        "A > B only when A = 1 and B = 0, so the output is AB'.",
+        "In NOR form, AB' = NOR(A', B). Only A' is missing, and it is made by NOR(A, A).",
+        "So 2 NOR gates are required: one to invert A and one for the output."
+      ]
+    },
+    "cs3031-2024-t3-endterm-an-q139": {
+      "steps": [
+        "Split the condition into two parts: P != Q, and R = S. List the input pairs that satisfy each part.",
+        "P != Q gives PQ = 01 or 10. R = S gives RS = 00 or 11.",
+        "Together there are 2 * 2 = 4 input rows: 0100, 0111, 1000 and 1011.",
+        "No two of these rows differ in just one bit, so they cannot be combined. Z = P'QR'S' + P'QRS + PQ'R'S' + PQ'RS has 4 minterms."
+      ]
+    },
+    "cs3031-2024-t3-endterm-an-q140": {
+      "steps": [
+        "Find the D inputs. One XOR input is fixed at 1, so the XOR works as an inverter: D1 = Q3, D2 = Q1, D3 = Q2'.",
+        "Start from Q1Q2Q3 = 000 and update all three together: 000 -> 001 -> 101 -> 111 -> 110 -> 010 -> 000.",
+        "The sequence returns to 000 after 6 pulses. This is a shift ring with one inversion, that is a Johnson counter, which has 2n = 6 states for n = 3.",
+        "So the circuit goes through 6 states. The remaining states 011 and 100 are never reached from 000."
+      ]
+    },
+    "cs3031-2024-t3-endterm-an-q142": {
+      "steps": [
+        "First find J and K. The XOR gate gets Q and Q', and K is J passed through an inverter.",
+        "Q and Q' are always different, so J = Q XOR Q' = 1. Then K = NOT J = 0.",
+        "J = 1, K = 0 is the set condition, so Q becomes 1 at the first pulse and stays 1 at every later pulse.",
+        "So Y for the next 4 pulses is 1111. It would toggle only if K were also 1."
+      ]
+    },
+    "cs3031-2024-t3-endterm-an-q143": {
+      "steps": [
+        "Total memory size = number of addressable locations * bits stored at each location.",
+        "8-bit addressability means each location stores 8 bits. The key takes the address space size as 24, meaning 24 locations.",
+        "Total size = 24 * 8 = 192 bits.",
+        "Note: the official key 192 differs from the result if '24 bits' is read as a 24-bit address. In that case there are 2^24 locations and the size is 2^24 * 8 = 134217728 bits."
+      ]
+    },
+    "cs3031-2024-t3-endterm-an-q144": {
+      "steps": [
+        "A register transfer uses the bus: the source register puts its data out, and the destination register takes data in. Decide which two control bits must be 1.",
+        "The source is Z, so Z Output = 1. The destination is Y, so Y Input = 1. Memory and register X are not used, so their bits are 0.",
+        "In the order Read, Write, X In, X Out, Y In, Y Out, Z In, Z Out, the word is 0 0 0 0 1 0 0 1.",
+        "Split in 4 bits: 0000 1001 = 0x09. Swapping the direction (Y Output and Z Input) would give 0x06, which is a transfer from Y to Z."
+      ]
+    },
+    "cs3031-2024-t3-endterm-an-q146": {
+      "steps": [
+        "Look at how many bits are used to name a register in the control word.",
+        "Each of the fields Reg X, Reg Y and Reg Z has 3 bits (110, 101, 011).",
+        "With 3 bits we can form 2^3 = 8 different register numbers, 000 to 111.",
+        "So the register file can have at most 8 registers. The 2-bit instruction field gives the number of operations (4), not registers."
+      ]
+    },
+    "cs3031-2024-t3-endterm-an-q147": {
+      "steps": [
+        "Write both register numbers in 5 bits, then place them in the r and d positions. The destination is R7 and the source is R12.",
+        "d = 7 = 00111 and r = 12 = 01100. The printed format is 0010 11rd drdr rrdd, and the bits of each number go in from MSB to LSB.",
+        "Filling in: 11rd = 1100, drdr = 0111, rrdd = 0011. So the word is 0010 1100 0111 0011 = 0x2C73.",
+        "Note: the official key is 0x2E39, which differs from this result. In 0x2E39 the r positions hold 10110 and the d positions hold 00101, which are not 12 and 7."
+      ]
+    },
+    "cs3031-2024-t3-endterm-an-q148": {
+      "steps": [
+        "Do A - B as A + (2's complement of B). First write both numbers in 8 bits.",
+        "42 = 00101010 and 29 = 00011101. Invert 29 to get 11100010, then add 1 to get 11100011.",
+        "Add: 00101010 + 11100011 = 1 00001101. Drop the carry out of the 8th bit.",
+        "The result is 00001101, which is 13 = 42 - 29. The sign bit is 0, so it is positive and needs no more conversion."
+      ]
+    },
+    "cs3031-2024-t3-endterm-an-q149": {
+      "steps": [
+        "Use the four properties to fill the truth table of X @ Y, by putting X = 0 and X = 1.",
+        "X @ 0 = X gives 0 @ 0 = 0 and 1 @ 0 = 1. X @ 1 = 1 gives 0 @ 1 = 1 and 1 @ 1 = 1.",
+        "The output is 0 only when both inputs are 0, which is the OR operation.",
+        "So X @ Y = X + Y. XOR fails because X XOR X = 0, but here X @ X = X. XNOR fails because X XNOR X' = 0, but here it is 1."
+      ]
+    },
+    "cs3031-2024-t3-endterm-an-q150": {
+      "steps": [
+        "See what is connected to each data input: I0 and I1 get X', and I2 and I3 get X. The select lines are S1 = Y and S0 = Z.",
+        "For Y = 0 (I0 or I1), F = X' for both values of Z. For Y = 1 (I2 or I3), F = X for both values of Z.",
+        "So Z does not matter, and F = X'Y' + XY.",
+        "F is 1 when X and Y are equal, so it is a two input XNOR gate with X and Y as inputs. XOR would need X at I0, I1 and X' at I2, I3."
+      ]
+    },
+    "cs3031-2024-t3-endterm-an-q151": {
+      "steps": [
+        "For a D flipflop, D equals the next state. So Logic must produce the Qn+1 column from A, B and Qn.",
+        "The rows AB = 00 and 01 both give 1, which is A'. The row 10 gives AB'Qn', and the row 11 gives 0.",
+        "So Logic = A' + AB'Qn' = A' + B'Qn'.",
+        "The option A + B + Qn gives 0 at A=B=Qn=0, where 1 is needed. The XOR/XNOR forms change whenever Qn changes, but for AB = 00 the output must stay 1. So the answer is None of these."
+      ]
+    }
+  }
+}

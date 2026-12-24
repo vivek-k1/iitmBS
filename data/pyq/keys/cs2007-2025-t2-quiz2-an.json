@@ -1,0 +1,127 @@
+{
+  "paperId": "cs2007-2025-t2-quiz2-an",
+  "questions": {
+    "cs2007-2025-t2-quiz2-an-q170": {
+      "value": "0.97",
+      "steps": [
+        "The 1000 patients contain 400 positive labels and 600 negative labels.",
+        "The positive proportion at the root is 0.4.",
+        "Binary entropy is −0.4 log2(0.4) − 0.6 log2(0.6), which equals 0.971.",
+        "Rounded to two decimal places, the root entropy is 0.97."
+      ]
+    },
+    "cs2007-2025-t2-quiz2-an-q171": {
+      "value": "0.36",
+      "steps": [
+        "Headache is present for 350 patients, 300 of them positive, and that child has entropy about 0.592.",
+        "Headache is absent for 650 patients, 100 of them positive, and that child has entropy about 0.619.",
+        "The weighted child entropy is 0.35 times 0.592 plus 0.65 times 0.619, about 0.610.",
+        "Information gain is the root entropy 0.971 minus 0.610, which is 0.36 to two decimal places."
+      ]
+    },
+    "cs2007-2025-t2-quiz2-an-q157": {
+      "steps": [
+        "With Gaussian noise of fixed variance, maximising the likelihood is the same as minimising the sum of (yi - mean)^2, where the mean is log(w xi).",
+        "Use log(w xi) = log w + log xi. The objective becomes sum (yi - log xi - log w)^2, where log w is just an unknown constant.",
+        "The constant that minimises this is the average: log w = (1/n) sum (yi - log xi).",
+        "Take exp on both sides: w = exp((1/n) sum (yi - log xi)). The version without exp is log w, not w."
+      ]
+    },
+    "cs2007-2025-t2-quiz2-an-q158": {
+      "steps": [
+        "MAP maximises log likelihood + log prior. Write both Gaussian exponents and keep only the terms with w.",
+        "The negative log posterior is ||y - X^T w||^2 / (2 sigma^2) + ||w||^2 / (2 gamma^2) + constant.",
+        "Multiply by 2 sigma^2, which does not change the minimiser: ||y - X^T w||^2 + (sigma^2 / gamma^2) ||w||^2.",
+        "So lambda = sigma^2 / gamma^2. It makes sense: a tighter prior (small gamma^2) or noisier data (large sigma^2) gives stronger regularisation."
+      ]
+    },
+    "cs2007-2025-t2-quiz2-an-q159": {
+      "steps": [
+        "Hyperparameters are chosen by how the model does on data it was not trained on. So look at the validation error column.",
+        "Validation errors are 160, 150, 190 and 180 for settings 1 to 4. The minimum is 150, at setting 2.",
+        "Setting 2 also has a low training error, 145, so the train-validation gap is only 5.",
+        "So setting 2 is the choice, because it generalises best. Setting 3 has the lowest training error (140) but validation error 190, a sign of overfitting."
+      ]
+    },
+    "cs2007-2025-t2-quiz2-an-q160": {
+      "steps": [
+        "Use MSE = bias^2 + variance. Compare the MLE (ordinary least squares) and the MAP estimator (ridge, with parameter lambda) on these two parts.",
+        "The MLE is unbiased, but its variance can be large. MAP shrinks the weights, which adds some bias but reduces variance.",
+        "For a suitable lambda > 0 the fall in variance is larger than the added bias^2, so MAP can have lower MSE than MLE. This is the known existence result for ridge regression.",
+        "The word 'always' breaks the other claims: being unbiased does not guarantee low MSE, and a badly chosen lambda can make MAP worse than MLE."
+      ]
+    },
+    "cs2007-2025-t2-quiz2-an-q161": {
+      "steps": [
+        "Write the loss on the new dataset as a sum of two parts: the duplicated points and the 10 new points.",
+        "Duplicating every point gives 2 ||X^T w - y||^2. Multiplying a loss by 2 does not change its minimiser, so this part is still smallest at w*.",
+        "The 10 new points satisfy y = x^T w*, so their squared error at w* is 0, the lowest possible.",
+        "w* minimises both parts together, so it also minimises the total. The statement is TRUE."
+      ]
+    },
+    "cs2007-2025-t2-quiz2-an-q162": {
+      "steps": [
+        "Write the Gaussian density for each label: yi given xi is Normal(w^T xi, sigma^2). Then take the log of the product.",
+        "log L(w) = constant - (1 / (2 sigma^2)) * sum (yi - w^T xi)^2. Only the sum depends on w.",
+        "The factor -1/(2 sigma^2) is negative and fixed. So making log L largest means making the sum of squared errors ||y - X^T w||^2 smallest.",
+        "Hence the statement is TRUE. It depends on the noise being Gaussian; Laplace noise, for example, would lead to absolute errors instead."
+      ]
+    },
+    "cs2007-2025-t2-quiz2-an-q163": {
+      "steps": [
+        "Check the dimensions first. X is d x n, so its columns are data points in R^d and its rows are features, which are vectors in R^n.",
+        "X^T w* and y are vectors in R^n. X^T w is a combination of the rows of X, so least squares projects y onto the span of the features.",
+        "w* is in R^d, the same space as the data points. The least squares solution (X X^T)^+ X y has the form X alpha, so it is a combination of the data points.",
+        "So the true statements are: X^T w* is the projection of the labels on the span of the features, and w* lies in the span of the data points. The other two swap R^n and R^d."
+      ]
+    },
+    "cs2007-2025-t2-quiz2-an-q164": {
+      "steps": [
+        "Compare what each type of model learns: a generative model learns the joint p(x, y) = p(y) p(x|y), and a discriminative model learns p(y|x) directly.",
+        "Since p(x|y) says how the features come from a class, a generative model is about how features are generated.",
+        "A discriminative model such as logistic regression models only p(y|x) and says nothing about how x is produced.",
+        "So the two true statements are 'generative: how features are generated' and 'discriminative: modelling p(y|x)'. Gaussian Naive Bayes models p(x|y) and p(y), so it is generative, not discriminative."
+      ]
+    },
+    "cs2007-2025-t2-quiz2-an-q165": {
+      "steps": [
+        "3-NN regression predicts the average label of the 3 training points closest to (3, 2). Compute the squared distances first.",
+        "Squared distances: (1,2) is 4, (2,1) is 2, (3,3) is 1, (4,2) is 1, (5,3) is 5, (6,1) is 10.",
+        "The three nearest points are (3,3), (4,2) and (2,1), with labels 5.1, 4.7 and 2.8.",
+        "Prediction = (5.1 + 4.7 + 2.8) / 3 = 12.6 / 3 = 4.2."
+      ]
+    },
+    "cs2007-2025-t2-quiz2-an-q166": {
+      "steps": [
+        "Find the leaves labelled 1 in the tree and write the conditions along the path to each. Only those regions should have + signs.",
+        "First such leaf: f1 <= 1.5, then f1 < 0, then f2 > 1.5. This is the top-left region, f1 < 0 and f2 > 1.5.",
+        "Second such leaf: f1 > 1.5 and f2 < 0. This is the bottom-right region.",
+        "So the correct plot has + only at the top-left (above 1.5, left of 0) and the bottom-right (right of 1.5, below 0). A plot with + in 0 < f1 < 1.5 is wrong, because that strip goes to a leaf 0."
+      ]
+    },
+    "cs2007-2025-t2-quiz2-an-q167": {
+      "steps": [
+        "Start at the root with f1 = 2, f2 = 2 and follow the Yes/No answers.",
+        "Root: is f1 <= 1.5? 2 is greater than 1.5, so No; go to the right child.",
+        "Right child: is f2 < 0? 2 is not negative, so No, which leads to the leaf with label 0.",
+        "The prediction is 0."
+      ]
+    },
+    "cs2007-2025-t2-quiz2-an-q168": {
+      "steps": [
+        "The question asks for P(x | y = 0). Naive Bayes multiplies the feature likelihoods given the class, and the prior is not needed.",
+        "f1 = 0: P(f1 = 0 | y = 0) = 1 - 0.4 = 0.6.",
+        "f2 = 0 under Normal(0, 1): density = 1/sqrt(2 pi) = 0.3989.",
+        "Product = 0.6 * 0.3989 = 0.239, about 0.24. Since f2 is continuous, this is strictly a density value."
+      ]
+    },
+    "cs2007-2025-t2-quiz2-an-q169": {
+      "steps": [
+        "Compute the score P(y) * P(f1 = 0 | y) * density(f2 = 1.5 | y) for both classes and take the larger.",
+        "y = 0: 0.6 * (1 - 0.4) * N(1.5; 0, 1) = 0.36 * 0.1295 = 0.0466.",
+        "y = 1: 0.4 * (1 - 0.5) * N(1.5; 1, 1) = 0.20 * 0.3521 = 0.0704.",
+        "0.0704 > 0.0466, so the model predicts 1. The value 1.5 is much closer to the class 1 mean, and this beats the larger prior of class 0."
+      ]
+    }
+  }
+}

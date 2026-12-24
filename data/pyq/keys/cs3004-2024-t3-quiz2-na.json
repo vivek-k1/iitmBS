@@ -1,0 +1,205 @@
+{
+  "paperId": "cs3004-2024-t3-quiz2-na",
+  "questions": {
+    "cs3004-2024-t3-quiz2-na-q73": {
+      "optionIds": [
+        "b",
+        "d",
+        "e"
+      ],
+      "steps": [
+        "RMSProp scales each parameter by a moving average of its squared gradients, so the rate depends on the current gradient and on gradient history.",
+        "Adam does the same second-moment scaling and also keeps a momentum average of the gradients.",
+        "AdaDelta replaces the global rate by a ratio of accumulated update magnitudes and accumulated squared gradients.",
+        "An exponential or step schedule changes the rate with time, not with the gradient history, so those two options do not qualify."
+      ]
+    },
+    "cs3004-2024-t3-quiz2-na-q74": {
+      "optionIds": [
+        "a",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "Dataset augmentation and L2 penalties are standard regularizers.",
+        "Adding noise to inputs or to targets also limits how sharply the model can fit the observed sample.",
+        "Choosing an activation function or an optimizer does not by itself regularize the model, so the blanket option that everything listed is regularization is false."
+      ]
+    },
+    "cs3004-2024-t3-quiz2-na-q75": {
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "Logistic sigmoid and tanh flatten for large positive and large negative inputs, so backpropagated gradients shrink toward zero.",
+        "ReLU and Leaky ReLU keep a nonzero slope on the positive side, and Leaky ReLU also keeps one on the negative side.",
+        "Maxout passes the gradient of a linear piece, so it is not in the saturating family.",
+        "The activations that are prone to vanishing gradients are logistic sigmoid and tanh."
+      ]
+    },
+    "cs3004-2024-t3-quiz2-na-q76": {
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Adam keeps an exponential average of the gradient, which is the momentum term.",
+        "It also keeps an exponential average of squared gradients and scales the step by it, which is the RMSProp term.",
+        "That combination is Adam, rather than Nesterov momentum, AdaGrad, or AdaDelta alone."
+      ]
+    },
+    "cs3004-2024-t3-quiz2-na-q77": {
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A single learning rate is a poor fit when some parameters see steep gradients and others see tiny ones.",
+        "RMSProp and Adam give each parameter its own effective rate from the history of its gradients.",
+        "They were introduced for that per-parameter adaptation, not to change depth or width."
+      ]
+    },
+    "cs3004-2024-t3-quiz2-na-q78": {
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "On positive inputs Leaky ReLU matches ReLU, so the derivative is 1.",
+        "On negative inputs the function is 0.01 times the input in the usual definition, so the derivative is 0.01.",
+        "A derivative of 0 on the negative side would be ReLU, not Leaky ReLU."
+      ]
+    },
+    "cs3004-2024-t3-quiz2-na-q80": {
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "L2 regularization adds a term proportional to the sum of squared weights to the loss.",
+        "L1 uses absolute values, dropout masks activations, and batch normalization rescales hidden units.",
+        "The penalty proportional to the square of the weights is L2 regularization."
+      ]
+    },
+    "cs3004-2024-t3-quiz2-na-q82": {
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The fully connected layer sees a flattened 10 by 10 by 3 input, so two neurons with no bias have 300 times 2 = 600 weights.",
+        "Three convolutional filters of size 2 by 2 by 3 have 3 times 2 times 2 times 3 = 36 weights, also with no bias.",
+        "The convolutional layer has far fewer parameters."
+      ]
+    },
+    "cs3004-2024-t3-quiz2-na-q83": {
+      "steps": [
+        "Flattening the 10 by 10 by 3 image gives 300 inputs, and two bias-free fully connected neurons have 600 weights.",
+        "Three bias-free 2 by 2 filters on 3 input channels have 2 times 2 times 3 times 3 = 36 weights.",
+        "The difference in the number of trainable parameters is 600 - 36 = 564."
+      ]
+    },
+    "cs3004-2024-t3-quiz2-na-q84": {
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "Each filter has one spatial kernel per input channel, so the parameter count grows with the input depth.",
+        "It also grows in proportion to the number of filters.",
+        "Padding and stride change the output size, but they do not change how many weights the filters contain."
+      ]
+    },
+    "cs3004-2024-t3-quiz2-na-q70": {
+      "steps": [
+        "The gradient of L = w^2 is 2w. Find it at w = 2, then put it in the AdaGrad rule with v_(-1) = 0.",
+        "Gradient at w0 = 2 is 4, so v0 = 0 + 4^2 = 16.",
+        "w1 = 2 - (1 / sqrt(16)) * 4 = 2 - 1 = 1. In the first AdaGrad step the gradient divided by its own size is 1, so the step equals the learning rate."
+      ]
+    },
+    "cs3004-2024-t3-quiz2-na-q71": {
+      "steps": [
+        "v keeps adding the squared gradients, so v1 needs the gradients at both w0 and w1. The gradient of w^2 is 2w.",
+        "At w0 = 2: gradient = 4, v0 = 16, and w1 = 2 - 4 / sqrt(16) = 1.",
+        "At w1 = 1: gradient = 2, so v1 = 16 + 2^2 = 20. Do not stop at 16, which is v0."
+      ]
+    },
+    "cs3004-2024-t3-quiz2-na-q72": {
+      "steps": [
+        "You need w1 and v1 first, then one more AdaGrad step: w2 = w1 - (eta / sqrt(v1)) * gradient at w1.",
+        "First step: gradient = 4, v0 = 16, w1 = 2 - 4/4 = 1. Second step: gradient = 2, v1 = 16 + 4 = 20.",
+        "w2 = 1 - (1 / sqrt(20)) * 2 = 1 - 2 / 4.472 = 1 - 0.447.",
+        "w2 = 0.553. The step shrank from 1 to 0.447 because v keeps growing."
+      ]
+    },
+    "cs3004-2024-t3-quiz2-na-q79": {
+      "steps": [
+        "Bias is high when a model is too simple to follow the pattern in the data. So compare how flexible the three decision boundaries are.",
+        "Model A is a straight line and misclassifies many points of both classes, so it has the highest bias.",
+        "Model C is a smooth curve that follows the general shape of the classes. Model B bends sharply to fit local points, so it is the most flexible and has the lowest bias.",
+        "So the order of bias is A > C > B. The order of variance would be the reverse: B is the most likely to overfit."
+      ]
+    },
+    "cs3004-2024-t3-quiz2-na-q81": {
+      "steps": [
+        "A weight matrix gets a gradient only if the signal can flow back to it. Check the slope of the sigmoid in the third hidden layer, h3*(1 - h3).",
+        "All weights are 1, so each neuron in layer 3 gets a3 = 3 + 2 + 0 + 1 + 6 = 12. sigmoid(12) = 0.999994, which is treated as 1, so its slope is 1 * (1 - 1) = 0.",
+        "This zero multiplies every gradient going back past layer 3, so W3, W2 and W1 all get zero gradient.",
+        "W4 comes after the sigmoid. Its gradient is (y_hat - y) * h3, with y_hat = [0.5, 0.5] and h3 all 1, so it is non-zero. Only W4 receives a non-zero gradient."
+      ]
+    },
+    "cs3004-2024-t3-quiz2-na-q85": {
+      "steps": [
+        "For a convolution with stride 1 and no padding, output size = input size - filter size + 1. The output depth is the number of filters.",
+        "Width and height = 128 - 9 + 1 = 120, and depth = 32.",
+        "Volume = 120 * 120 * 32 = 460800. The 3 input channels do not multiply here, since each filter covers all channels and gives one map."
+      ]
+    },
+    "cs3004-2024-t3-quiz2-na-q86": {
+      "steps": [
+        "Each filter must cover the full depth of its input. The input to ConvLayer1 is an RGB image with 3 channels.",
+        "One filter has 9 * 9 * 3 = 243 weights, and there is no bias.",
+        "With 32 filters: 243 * 32 = 7776. Forgetting the 3 channels would give 2592, which is wrong."
+      ]
+    },
+    "cs3004-2024-t3-quiz2-na-q87": {
+      "steps": [
+        "Pooling with a 2 x 2 window and stride 2 halves the width and height. It works on each channel separately, so the depth does not change.",
+        "ConvLayer1 output is 120 x 120 x 32, because 128 - 9 + 1 = 120.",
+        "After pooling it is 60 x 60 x 32, so the volume = 60 * 60 * 32 = 115200."
+      ]
+    },
+    "cs3004-2024-t3-quiz2-na-q88": {
+      "steps": [
+        "Parameters are values learned during training. Think about whether a pooling layer has any weights to learn.",
+        "PoolLayer1 only applies a fixed operation (such as max) on each 2 x 2 window. The window size 2 and stride 2 are hyperparameters chosen by us, not learned.",
+        "So PoolLayer1 has 0 parameters."
+      ]
+    },
+    "cs3004-2024-t3-quiz2-na-q89": {
+      "steps": [
+        "Follow the size through the layers first, then use output size = input size - filter size + 1 for ConvLayer2.",
+        "ConvLayer1 gives 128 - 9 + 1 = 120, and PoolLayer1 halves it to 60. So the input to ConvLayer2 is 60 x 60 x 32.",
+        "ConvLayer2 gives width and height 60 - 5 + 1 = 56, with depth 64 (its number of filters).",
+        "Volume = 56 * 56 * 64 = 200704."
+      ]
+    },
+    "cs3004-2024-t3-quiz2-na-q90": {
+      "steps": [
+        "The depth of each filter in ConvLayer2 must match the depth of its input. Pooling does not change depth, so the input depth is the 32 channels from ConvLayer1.",
+        "One filter has 5 * 5 * 32 = 800 weights, with no bias.",
+        "With 64 filters: 800 * 64 = 51200. The image size does not matter, because the same filter weights are used at every position."
+      ]
+    },
+    "cs3004-2024-t3-quiz2-na-q91": {
+      "steps": [
+        "Find the output size of ConvLayer2 first. PoolLayer2 (2 x 2, stride 2) then halves the width and height and keeps the depth.",
+        "Sizes go 128 -> 120 (ConvLayer1) -> 60 (PoolLayer1) -> 56 (ConvLayer2), with depth 64.",
+        "After PoolLayer2 the output is 28 x 28 x 64, so the volume = 784 * 64 = 50176."
+      ]
+    },
+    "cs3004-2024-t3-quiz2-na-q92": {
+      "steps": [
+        "The fully connected layer takes the flattened output of PoolLayer2, and each of its 3 neurons connects to every value in it.",
+        "The sizes go 128 -> 120 -> 60 -> 56 -> 28 with final depth 64, so the flattened input has 28 * 28 * 64 = 50176 values.",
+        "With no bias, parameters = 50176 * 3 = 150528. This is more than the two convolution layers together (7776 + 51200), as those share weights."
+      ]
+    }
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "paperId": "cs3004-2023-t1-quiz2-na",
+  "questions": {
+    "cs3004-2023-t1-quiz2-na-q107": {
+      "steps": [
+        "The gradient for w_j on sample i is (error term) x (sigmoid derivative) x x_ij. The first two are never exactly zero here, so look at x_ij.",
+        "SGD with 5 iterations uses each row of X once. So the number of non-zero updates of w_j equals the number of non-zero entries in column j.",
+        "Non-zero counts by column: w0 has 5, w1 has 3, w2 has 2, w3 has 3, w4 has 4, w5 has 1. Negative entries also count as non-zero.",
+        "At least three updates: w0, w1, w3 and w4. w2 (2 updates) and w5 (1 update) fall short."
+      ]
+    },
+    "cs3004-2023-t1-quiz2-na-q108": {
+      "steps": [
+        "The gradient of (w + 1)^2 is 2(w + 1) and the minimum is at w = -1. Try the first few updates of both methods from w0 = 1.",
+        "Gradient descent: gradient at w = 1 is 4, so w1 = 1 - 0.5 x 4 = -1. It reaches the minimum in a single step.",
+        "AdaGrad: v0 = 16, so w1 = 1 - (0.5 / 4) x 4 = 0.5. The next values are about 0.2, -0.02 and -0.18, because v keeps growing and the gradient keeps falling, so steps become smaller.",
+        "So AdaGrad takes more iterations than vanilla gradient descent here. Neither one oscillates around the minimum."
+      ]
+    },
+    "cs3004-2023-t1-quiz2-na-q109": {
+      "steps": [
+        "The question is about training error, not test error. Ask what a very flexible model can do with the noise in the 1000 training targets.",
+        "The noise variance sigma^2 is a floor for the expected error on new data, because fresh noise cannot be predicted.",
+        "On the training set the noisy y values are already seen. A sufficiently complex model with high variance can fit the noise too, so training error can go below sigma^2, even close to 0.",
+        "So the statement is false, and the reason is the high variance of the prediction model. The zero mean of the noise is not the reason; memorising the noise is."
+      ]
+    },
+    "cs3004-2023-t1-quiz2-na-q112": {
+      "steps": [
+        "Bias correction only rescales m_t and v_t in the early steps. Compare what the modified update does with that role.",
+        "Here the factors (1 - beta1) and (1 - beta2) are also dropped. So m_t and v_t are plain decaying sums of gradients and squared gradients, that is, constant multiples of the usual moving averages.",
+        "The step is still m_t divided by sqrt(v_t + epsilon), so it still moves along the averaged gradient with adaptive scaling. The change only alters the effective step size, and the correction terms 1 - beta^t tend to 1 anyway.",
+        "So a missing bias correction does not by itself stop convergence, and the statement is FALSE. It can only change the early steps and the speed."
+      ]
+    },
+    "cs3004-2023-t1-quiz2-na-q113": {
+      "steps": [
+        "Training error tells you about bias. The gap between validation and training error tells you about variance.",
+        "Training error stays high at k in all 10 epochs, so the model cannot even fit the training data. This is underfitting, which means high bias.",
+        "Validation error is k + 1, only a little more than the training error, and it does not grow with epochs. This small constant gap means low variance.",
+        "So the model might have high bias and low variance. High variance would need low training error with much larger validation error."
+      ]
+    },
+    "cs3004-2023-t1-quiz2-na-q119": {
+      "steps": [
+        "Slide each 2 x 2 kernel over X. The four windows, in order, are [1 0; 0 1], [0 1; 1 0], [0 1; 0 0] and [1 0; 0 1]. Do not forget the bias of 0.5 on each output.",
+        "For K = [1 1; -1 1] the weighted sums are 2, 0, 1, 2. For F = [1 -1; 1 1] they are 2, 0, -1, 2.",
+        "Adding the bias 0.5 to every output, the K map is [2.5, 0.5; 1.5, 2.5] and the F map is [2.5, 0.5; -0.5, 2.5].",
+        "Sum of the K map = 7 and sum of the F map = 5, so the total is 12. Without the bias you would get only 8."
+      ]
+    },
+    "cs3004-2023-t1-quiz2-na-q120": {
+      "steps": [
+        "First build the two 2 x 2 feature maps in A, with bias 0.5 included. Then flatten each map row by row, the K map first and the F map next.",
+        "Adding the bias 0.5 to every output, the K map is [2.5, 0.5; 1.5, 2.5] and the F map is [2.5, 0.5; -0.5, 2.5].",
+        "C = [2.5, 0.5, 1.5, 2.5, 2.5, 0.5, -0.5, 2.5]. Max pooling with size 2 and stride 2 uses the pairs (2.5, 0.5), (1.5, 2.5), (2.5, 0.5), (-0.5, 2.5).",
+        "D = [2.5, 2.5, 2.5, 2.5], so the sum is 10."
+      ]
+    },
+    "cs3004-2023-t1-quiz2-na-q121": {
+      "steps": [
+        "Follow the diagram: A, then flatten to C, then max pooling (size 2, stride 2) to D, then sum, then ReLU. Include the bias 0.5 in A.",
+        "Adding the bias 0.5 to every output, the K map is [2.5, 0.5; 1.5, 2.5] and the F map is [2.5, 0.5; -0.5, 2.5].",
+        "Flattened map by map, C = [2.5, 0.5, 1.5, 2.5, 2.5, 0.5, -0.5, 2.5]. The max of each pair gives D = [2.5, 2.5, 2.5, 2.5].",
+        "The sum is 10. Since 10 > 0, ReLU passes it unchanged and y_hat = 10."
+      ]
+    },
+    "cs3004-2023-t1-quiz2-na-q122": {
+      "steps": [
+        "Backpropagate the gradient 1 through ReLU, the sum and max pooling. Max pooling sends the gradient only to the position that was the maximum in each pair.",
+        "The ReLU input is 10 > 0, so gradient 1 reaches each element of D. For both K and F, the winners are the first and the last window of X, and both of these windows are [1 0; 0 1].",
+        "The gradient of each kernel is the sum of its winning windows: [1 0; 0 1] + [1 0; 0 1] = [2 0; 0 2]. With eta = 1, K becomes [-1 1; -1 -1] and F becomes [-1 -1; 1 -1].",
+        "Each updated kernel sums to -2, so the total is -4. Note: the official key differs, it says 4, which has the same size but the opposite sign."
+      ]
+    },
+    "cs3004-2023-t1-quiz2-na-q123": {
+      "steps": [
+        "This continues the same network: feature maps, flatten, max pooling, sum, ReLU, with gradient 1 at y_hat and eta = 1. A bias gets gradient 1 from every output position that survives max pooling.",
+        "With bias 0.5 the K map flattens to 2.5, 0.5, 1.5, 2.5 and the F map to 2.5, 0.5, -0.5, 2.5. In each map, two positions win their pooling pairs (first and last).",
+        "So the gradient of each bias is 1 + 1 = 2, and each updated bias is 0.5 - 1 x 2 = -1.5.",
+        "Sum of the two updated biases = -1.5 + (-1.5) = -3."
+      ]
+    },
+    "cs3004-2023-t1-quiz2-na-q124": {
+      "steps": [
+        "The gradient has two parts: one from the squared error through tanh, and one from the regularizer (1/2)||theta||^2, whose gradient is simply theta.",
+        "Forward pass: ReLU input is 1 + 1 + 1 + 1 = 4, so its output is 4. The tanh input is 1 x 4 + 10 = 14, and tanh(14) is 1 to many decimals.",
+        "So y - y_hat is about 0 and the tanh derivative 1 - y_hat^2 is also about 0. The error part of the gradient vanishes.",
+        "Update with eta = 1: theta = theta - theta = 0 for every parameter, including b1 = 10. So the sum of updated parameters is 0."
+      ]
+    },
+    "cs3004-2023-t1-quiz2-na-q117": {
+      "steps": [
+        "Add the parameters of three parts: the 2-D conv layer, the 1-D kernel and the fully connected layer. The conv output size uses the setting from the earlier sub-question: padding 1, stride 2.",
+        "Conv layer: 10 filters of 5x5x3 plus a bias each = 10*(75 + 1) = 760. Its output side is floor((55 + 2 - 5)/2) + 1 = 27, so the flattened length is 27*27*10 = 7290.",
+        "1-D kernel of length 100 with bias: 101 parameters. With stride 10, its output length is (7290 - 100)/10 + 1 = 720.",
+        "Fully connected layer: 720*10 weights + 10 biases = 7210. Total = 760 + 101 + 7210 = 8071."
+      ]
+    }
+  }
+}

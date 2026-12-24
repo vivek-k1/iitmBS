@@ -1,0 +1,162 @@
+{
+  "paperId": "cs3005-2023-t3-endterm-an",
+  "questions": {
+    "cs3005-2023-t3-endterm-an-q102": {
+      "steps": [
+        "There are two variables named a: a global one set to 10 and a local one inside main. Think about which one is visible at each printf.",
+        "The local int a = 30 hides the global a everywhere inside main. The inner block { } does not declare its own a, so it uses the a of the surrounding block, which is 30.",
+        "The second printf is also inside main, so it again uses the local a = 30.",
+        "Both lines print Value of a is 30. The value 10 never appears because the global a is shadowed for the whole of main."
+      ]
+    },
+    "cs3005-2023-t3-endterm-an-q103": {
+      "steps": [
+        "Two things matter here: a++ gives the OLD value to switch, and none of the cases has a break.",
+        "switch(a++) compares using 3, and a becomes 4 after that. So execution enters at case 3 with a = 4.",
+        "With no break, it falls through all the lines below: a = 4 * 4 = 16, then a = 16 / 2 = 8, then default gives a = 8 * 8.",
+        "The output is 64. The answer 16 would be right only if there were a break after case 3."
+      ]
+    },
+    "cs3005-2023-t3-endterm-an-q104": {
+      "steps": [
+        "Look at the parameters of compute: they are plain int a, int b, not pointers. What does the function actually receive?",
+        "C passes arguments by value, so compute gets copies of 234 and 316. Inside it, the copies become 239 and 314.",
+        "These copies are destroyed when compute returns, and main's a and b were never touched.",
+        "So printf in main prints 234 316. To get 239 314, the function would need int *a, int *b and the call compute(&a, &b)."
+      ]
+    },
+    "cs3005-2023-t3-endterm-an-q105": {
+      "steps": [
+        "s(n) calls itself once with n-1 and stops when n == 1. Count the calls, not the returned value.",
+        "Starting from main the calls are s(6), s(5), s(4), s(3), s(2), s(1).",
+        "s(1) returns directly without another call, so there are 6 calls including the first one from main. The printed value would be 21, but the question asks only for the number of calls."
+      ]
+    },
+    "cs3005-2023-t3-endterm-an-q106": {
+      "steps": [
+        "fun receives the address of num, so ask what *x refers to inside the function.",
+        "x holds &num, so *x is num itself. The statement *x = *x * 2 reads 4 and writes back 4 * 2 = 8 into num.",
+        "main then prints the changed variable: The value is: 8. It would remain 4 only if num had been passed by value."
+      ]
+    },
+    "cs3005-2023-t3-endterm-an-q107": {
+      "steps": [
+        "In little endian, the least significant byte goes to the lowest address. First split 0x89209899 into bytes.",
+        "Two hex digits make one byte, so the bytes from most to least significant are 89, 20, 98, 99. The least significant byte is 99.",
+        "Starting from 0x128 and going up, the stored bytes are 99, 98, 20, 89.",
+        "The table with values 99, 98, 20, 89 is the answer. (Its last two addresses are printed as 0x130 and 0x131; in hex they should be 0x12A and 0x12B, but only this table has the right byte order.) The order 89, 20, 98, 99 would be big endian."
+      ]
+    },
+    "cs3005-2023-t3-endterm-an-q109": {
+      "steps": [
+        "p = s + 6 is pointer arithmetic on a char pointer. Find which character of the string has index 6.",
+        "In \"Hello C Programming !!\", H e l l o take indexes 0 to 4 and the space is index 5. So index 6 is the letter C.",
+        "printf with %s prints from p up to the terminating null character, so everything after C is also printed.",
+        "The output is C Programming !!. The !! is included because %s does not stop at spaces."
+      ]
+    },
+    "cs3005-2023-t3-endterm-an-q110": {
+      "steps": [
+        "Check the type of the parameter p in print_score: is it a struct or a pointer to a struct?",
+        "p is declared as struct Score p, a normal struct variable. Members of a struct variable are accessed with the dot operator.",
+        "So printf(\"%d %d\", p.rollNo, p.marks) prints 10001 80.",
+        "p->rollNo needs a pointer, p[rollNo] needs an array, and plain rollNo is not a declared variable, so the other three do not compile."
+      ]
+    },
+    "cs3005-2023-t3-endterm-an-q111": {
+      "steps": [
+        "Recall how C numbers enum constants when no value is written. Look at the position of A in the list.",
+        "The first constant of an enum gets 0 by default if no value is given. Here A is first and has no value, so A = 0.",
+        "B = 7 affects only B and the ones after it (C becomes 8). It does not change A backwards to 6.",
+        "var = A, so the program prints 0."
+      ]
+    },
+    "cs3005-2023-t3-endterm-an-q113": {
+      "steps": [
+        "Separate the two kinds of memory: the local variable a (type Array) is on the stack, and whatever malloc returns is on the heap.",
+        "On the stack, the struct holds an int pointer and an int. On a 32-bit system a pointer is 4 bytes and int is 4 bytes, so 4 + 4 = 8 bytes.",
+        "On the heap, malloc(sizeof(int)*5) reserves 4 * 5 = 20 bytes.",
+        "So the answer is 8, 20. Choosing 4 for the stack forgets that len is also stored in the struct. (The printed code misses the word struct after typedef; it is clearly intended.)"
+      ]
+    },
+    "cs3005-2023-t3-endterm-an-q114": {
+      "steps": [
+        "In row-major order, whole rows are stored one after another. How many elements must you skip to reach the start of row i?",
+        "Each row has C elements (one per column), so row i begins i*C elements after the first element. Element j of that row is j further.",
+        "*A is a pointer to the first element A[0][0]. So the address of A[i][j] is *A + i*C + j.",
+        "Dereferencing gives *(*A + i*C + j). Using i*R is wrong because R is the number of rows, not the length of a row."
+      ]
+    },
+    "cs3005-2023-t3-endterm-an-q115": {
+      "steps": [
+        "Look at two details: the mode given to fopen, and the exact format string in fprintf.",
+        "Mode \"a\" means append. Old data is kept and new text is written at the end. Mode \"w\" is the one that would erase the file.",
+        "The format \"%d %d %d\" has spaces between the numbers and no commas, so the text written is 1 2 3.",
+        "So the program appends \"1 2 3\" to numbers.txt."
+      ]
+    },
+    "cs3005-2023-t3-endterm-an-q116": {
+      "steps": [
+        "x &= ~mask clears the bit that is 1 in mask. Mask starts at 0x04 (binary 0100) and shifts by 4 bits, that is, one hex digit each time.",
+        "So the loop clears bit 2 (the bit of value 4) in each of the four hex digits of DBA5.",
+        "5 = 0101 becomes 0001 = 1. A = 1010 already has that bit 0, so it stays A. B = 1011 also stays B. D = 1101 becomes 1001 = 9.",
+        "Putting the digits together gives 9BA1. A and B do not change, because their bit of value 4 was already 0."
+      ]
+    },
+    "cs3005-2023-t3-endterm-an-q117": {
+      "steps": [
+        "Focus on the ## operator in the macro. It is not addition or multiplication.",
+        "## is the token pasting operator of the preprocessor. It joins the two arguments into one token before compilation.",
+        "ABC(3, 4) becomes the single token 34, so the line is int value = 34;",
+        "The program prints 34. It would print 7 only if the macro were a + b. There is no compilation error, because 34 is a valid integer token."
+      ]
+    },
+    "cs3005-2023-t3-endterm-an-q121": {
+      "steps": [
+        "We need an expression whose value is 10. Note that p stores the address of a, and * means the value at an address.",
+        "a directly holds 10. Since p = &a, *p is the value stored in a, which is also 10.",
+        "&a and p are the address of a, and &p is the address of the pointer itself, so these do not give 10. *a is invalid because a is an int, not a pointer.",
+        "So a and *p are the correct replacements."
+      ]
+    },
+    "cs3005-2023-t3-endterm-an-q122": {
+      "steps": [
+        "strlen counts characters until it meets the null character (value 0). It does not count the array size.",
+        "In {'a','b','c','d',0} the last element is the number 0, which is the null character, so strlen gives 4. In {'a','b','c','d','0'} the last element is the digit character '0' (ASCII 48), so there is no terminator and strlen is undefined.",
+        "char a[8] initialised with abcd and an explicit null has 4 characters before the null, so strlen is 4 even though the array has 8 places.",
+        "The a[4] array initialised with ab has only 2 characters before the null, so strlen is 2. So the correct ones are the list ending in the number 0 and the a[8] string abcd."
+      ]
+    },
+    "cs3005-2023-t3-endterm-an-q123": {
+      "steps": [
+        "typedef int Number; creates another name for an existing type. What names can now declare an int variable?",
+        "Number is now an alias of int, so Number marks = 20; is the same as int marks = 20;. Both compile and print 20.",
+        "C is case sensitive, so number with a small n is an unknown name. typedef marks = 20; is also an error, since typedef defines a type name and cannot take a value.",
+        "So Number and int are the correct choices."
+      ]
+    },
+    "cs3005-2023-t3-endterm-an-q124": {
+      "steps": [
+        "Look at which allocation functions are used: malloc for the row pointers and calloc for each row.",
+        "malloc and calloc both run when the program executes, using the values of row and col. So the memory is allocated dynamically (heap), not at compile time.",
+        "The actual elements are in the rows made by calloc(col, sizeof(int)). calloc sets all its bytes to 0, unlike malloc.",
+        "So two statements are true: the 2D array is dynamically allocated, and all its elements are initialised to 0. malloc only holds the row pointers, and these are filled in the loop."
+      ]
+    },
+    "cs3005-2023-t3-endterm-an-q125": {
+      "steps": [
+        "The loop builds each element from the previous two, starting with 0 and 1. This is the Fibonacci series.",
+        "Filling the array: arr[2] = 1, arr[3] = 2, arr[4] = 3, arr[5] = 5, arr[6] = 5 + 3, arr[7] = 13.",
+        "The program prints arr[6], which is 8. Remember that index 6 is the seventh element, since counting starts at 0."
+      ]
+    },
+    "cs3005-2023-t3-endterm-an-q126": {
+      "steps": [
+        "x is declared static inside demo. Think about how many times static int x = 2 is initialised.",
+        "A static local variable is initialised only once and keeps its value between calls. So x is not reset to 2 on each call.",
+        "The four calls change x as 2 to 3, 3 to 4, 4 to 5, and 5 to 6.",
+        "Just before return in main, x is 6. If x were not static, it would be 3 in every call."
+      ]
+    }
+  }
+}

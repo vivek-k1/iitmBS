@@ -1,0 +1,153 @@
+{
+  "paperId": "cs3004-2026-t2-endterm-an",
+  "questions": {
+    "cs3004-2026-t2-endterm-an-q2": {
+      "steps": [
+        "Only the two conv layers, the fully connected layer and the output layer have parameters; max pooling has none. You must track the feature map size to know how many inputs reach the fully connected layer.",
+        "Sizes: 32 -> 30 after Conv1 (32-3+1) -> 15 after pooling -> 13 after Conv2 -> 6 after pooling (13/2 rounded down). So the flattened vector has 6*6*32 = 1152 values.",
+        "Conv1: 16*(3*3*3 + 1) = 448. Conv2: 32*(3*3*16 + 1) = 4640. Fully connected: 1152*64 + 64 = 73792. Output: 64*10 + 10 = 650.",
+        "Total = 448 + 4640 + 73792 + 650 = 79530. A common slip is to ignore the filter depth (3 for Conv1, 16 for Conv2) or to forget the biases."
+      ]
+    },
+    "cs3004-2026-t2-endterm-an-q3": {
+      "steps": [
+        "Write the chain rule for one layer: its gradient is the gradient from the layer above, times the next weights, times sigma'(a). Then see what happens when this product is very small or very large.",
+        "The backward recursion shows that each layer needs the gradient from the layer above. Also sigma'(z) is at most 0.25, so for example ten such factors give at most 0.25^10, about 0.000001, which is a vanishing gradient.",
+        "The update is learning rate times gradient, so a very large gradient makes a huge jump in the weights and training can become unstable.",
+        "So these three statements are correct. The claim that small gradients always decrease the loss is wrong: a tiny gradient may just mean saturation or a plateau where learning stalls, and nothing guarantees a decrease."
+      ]
+    },
+    "cs3004-2026-t2-endterm-an-q4": {
+      "steps": [
+        "In Scenario A, first find the two pre-activations W_hidden * x with x = [1, 2], then apply ReLU to each one separately.",
+        "Neuron 1: 1*1 + (-2)*2 = -3. Neuron 2: (-1)*1 + 1*2 = 1.",
+        "ReLU gives h1 = max(0, -3) = 0 and h2 = max(0, 1) = 1.",
+        "Output weights are both 1 and bias is 0, so the output is 0 + 1 = 1. Adding the raw values -3 + 1 = -2 without ReLU would be wrong."
+      ]
+    },
+    "cs3004-2026-t2-endterm-an-q5": {
+      "steps": [
+        "A Maxout unit has no fixed activation function. It computes its two affine values and outputs the larger one, so use the two boxes inside each dashed unit of the diagram with x = [1, 2].",
+        "Unit 1: [1, -2].x = -3 and [-1, 1].x = 1, so h1 = max(-3, 1) = 1.",
+        "Unit 2: [-1, 2].x = 3 and [1, -1].x = -1, so h2 = max(3, -1) = 3.",
+        "With output weights 1 and 1, the output is 1 + 3 = 4. It is larger than the ReLU output of 1 because no unit is cut to zero here."
+      ]
+    },
+    "cs3004-2026-t2-endterm-an-q6": {
+      "steps": [
+        "Use the chain rule along the only path that contains w11: loss -> output -> h1 -> a1 -> w11. Pay attention to the ReLU derivative at a1.",
+        "For x = [1, 2], a1 = 1*1 + (-2)*2 = -3, which is negative.",
+        "The derivative of ReLU at a negative input is 0. So the gradient = (dL/dy) * 1 * ReLU'(-3) * x1 = (dL/dy) * 1 * 0 * 1.",
+        "The gradient for w11 is 0 whatever the loss is. This neuron is inactive for this input, so its weights get no update."
+      ]
+    },
+    "cs3004-2026-t2-endterm-an-q7": {
+      "steps": [
+        "Compare the local derivative of ReLU at a negative input with the derivative of a max over two affine functions. Ask if the max ever blocks all of its branches.",
+        "In Maxout unit 1 the two values for x = [1, 2] are -3 and 1. The max picks 1, and the derivative of max with respect to the winning branch is 1.",
+        "So the winning branch's weights get gradient (dL/dy) * 1 * 1 * x, and x = [1, 2] is non-zero. Only the losing branch gets zero.",
+        "Hence the answer is Yes, the unit still learns (as long as the loss gradient itself is not zero). The ReLU neuron with pre-activation -3 gets zero gradient; Maxout avoids this dying problem."
+      ]
+    },
+    "cs3004-2026-t2-endterm-an-q8": {
+      "steps": [
+        "The feature map is 7 x 7 x 2048. Decide which of these numbers count spatial locations and which one counts channels.",
+        "The question says each spatial location is one encoder state c_j. The spatial grid is 7 rows by 7 columns.",
+        "Number of encoder states = 7 * 7 = 49. The value 2048 is the length of each state, not how many there are, and 14 comes from wrongly adding 7 + 7."
+      ]
+    },
+    "cs3004-2026-t2-endterm-an-q9": {
+      "steps": [
+        "The feature map is 7 x 7 x 2048, and one encoder state c_j is what you get by standing at one spatial location. Think about what you read there.",
+        "At a fixed (row, column) position you read one value from every channel. The 7 x 7 part only tells how many such positions exist (49).",
+        "There are 2048 channels, so each c_j is a vector of dimension 2048."
+      ]
+    },
+    "cs3004-2026-t2-endterm-an-q10": {
+      "steps": [
+        "Softmax keeps the order of the scores, so you only need to compare e_1t, e_2t and e_3t. Since U_att and W_att are identity, each score is the sum of the entries of tanh(s + c_j) with s = [0, 1].",
+        "c1: s + c1 = [1, 1], so the score is 0.7616 + 0.7616 = 1.5232. c2: s + c2 = [-1, 2], so the score is -0.7616 + 0.9640 = 0.2024.",
+        "c3: s + c3 = [2, 0], so the score is 0.9640 + 0 = 0.9640.",
+        "The largest score is 1.5232, so encoder state c1 gets the highest attention weight. c3 has a larger entry (2), but tanh squashes it to 0.9640, so it does not win."
+      ]
+    },
+    "cs3004-2026-t2-endterm-an-q11": {
+      "steps": [
+        "The weight alpha_1t is a softmax: exp(e_1t) divided by the sum of exp of all three scores. First find the scores using s + c_j, because both matrices are identity.",
+        "s + c1 = [1, 1], s + c2 = [-1, 2], s + c3 = [2, 0]. Summing the tanh values gives scores 1.5232, 0.2024 and 0.9640.",
+        "The exponentials given are 4.587, 1.224 and 2.622, and their sum is 8.433.",
+        "alpha_1t = 4.587 / 8.433 = 0.544 (three decimals)."
+      ]
+    },
+    "cs3004-2026-t2-endterm-an-q12": {
+      "steps": [
+        "The context vector is the weighted sum of c1, c2, c3 using the attention weights. For the first component, use only the first entries of the states: 1, -1 and 2.",
+        "The scores are 1.5232, 0.2024 and 0.9640, with exponentials 4.587, 1.224 and 2.622 (sum 8.433). So the weights are about 0.544, 0.145 and 0.311.",
+        "First component = 0.544*1 + 0.145*(-1) + 0.311*2 = 0.544 - 0.145 + 0.622.",
+        "This gives about 1.02. Do not forget the minus sign from the first entry of c2."
+      ]
+    },
+    "cs3004-2026-t2-endterm-an-q13": {
+      "steps": [
+        "By the chain rule, ds6/ds1 is a product of the one-step Jacobians ds_j/ds_(j-1). Count carefully how many steps there are from 1 to 6.",
+        "The steps are j = 2, 3, 4, 5, 6, so there are 5 factors. Each factor is 0.5 * W = 0.4 * I, because the diagonal of W is 0.8.",
+        "The product is 0.4^5 * I = 0.01024 * I.",
+        "Sum of diagonal elements = 2 * 0.01024 = 0.02048, about 0.020. Using 6 factors instead of 5 would give a wrong, smaller value."
+      ]
+    },
+    "cs3004-2026-t2-endterm-an-q14": {
+      "steps": [
+        "Again ds6/ds1 is a product of one-step Jacobians diag(sigma') * W for j = 2 to 6. Find one factor first, now with 3 on the diagonal of W.",
+        "Each factor is 0.5 * 3 * I = 1.5 * I, and there are 5 of them.",
+        "1.5^5 = 7.59375, so the Jacobian is 7.59375 * I.",
+        "Sum of diagonal elements = 2 * 7.59375 = 15.1875, about 15.19, which lies inside the accepted range 15.10 to 15.25."
+      ]
+    },
+    "cs3004-2026-t2-endterm-an-q15": {
+      "steps": [
+        "What matters is the size of the full per-step factor sigma' * W_ii, not sigma' alone or W alone. Compare this factor with 1 for the two W matrices (0.8 and 3 on the diagonal).",
+        "First network: 0.5 * 0.8 = 0.4, less than 1. Over 5 steps it becomes 0.4^5, about 0.010, so gradients shrink.",
+        "Second network: 0.5 * 3 = 1.5, more than 1. Over 5 steps it becomes 1.5^5, about 7.59, so gradients grow.",
+        "So the first network has vanishing gradients and the second has exploding gradients. The options that look only at sigma' = 0.5 < 1 or only at W_ii > 0 ignore the other half of the product."
+      ]
+    },
+    "cs3004-2026-t2-endterm-an-q16": {
+      "steps": [
+        "Multiplying a matrix by a one-hot vector just picks one column. The word sat is second in the vocabulary, so check which column of W_context that selects.",
+        "h is the second column of W_context, so h = [0, 1].",
+        "z = W_word^T h, so each score is the dot product of a W_word column with [0, 1]. That is simply the second row of W_word: z = [0, 1, 1, 0, 1].",
+        "Sum of elements = 0 + 1 + 1 + 0 + 1 = 3."
+      ]
+    },
+    "cs3004-2026-t2-endterm-an-q17": {
+      "steps": [
+        "P(on | sat) is the softmax of the score vector z, taken at the position of the word on. So first find h for sat and then all five scores.",
+        "h is the second column of W_context = [0, 1]. Then z = W_word^T h = [0, 1, 1, 0, 1] for [he, sat, on, a, chair].",
+        "The score of on is 1. The softmax denominator has three terms e^1 and two terms e^0: 3*2.7183 + 2 = 10.155.",
+        "P(on | sat) = 2.7183 / 10.155 = 0.268."
+      ]
+    },
+    "cs3004-2026-t2-endterm-an-q18": {
+      "steps": [
+        "A rank-1 truncation keeps only sigma_1, u_1 and v_1. Count the entries in each of these, not in the full product matrix.",
+        "U is 1000 x 50, so its column u_1 has 1000 numbers. V is 800 x 50, so its column v_1 has 800 numbers. sigma_1 is one number.",
+        "Total = 1000 + 800 + 1 = 1801. This is far less than the 1000*800 = 800000 numbers in the full matrix, which can be rebuilt from these three pieces."
+      ]
+    },
+    "cs3004-2026-t2-endterm-an-q19": {
+      "steps": [
+        "Rows of X_PPMI are the 1000 words and columns are the 800 contexts. Look at the shapes of U*Sigma and V, and expand X_hat * X_hat^T.",
+        "U*Sigma is 1000 x 50, giving one 50-dimensional row per word. V is 800 x 50, giving one 50-dimensional row per context word. So both of these representations are valid.",
+        "X_hat X_hat^T = U Sigma V^T V Sigma U^T = (U Sigma)(U Sigma)^T, because V^T V = I. That is W_word W_word^T (1000 x 1000), while W_context W_context^T is 800 x 800, so that statement is wrong.",
+        "SVD is a matrix factorisation computed by linear algebra on the counts, not by training with loss gradients like CBOW. So only the word (U*Sigma) and context (V) representation statements are correct."
+      ]
+    },
+    "cs3004-2026-t2-endterm-an-q20": {
+      "steps": [
+        "The update must use the gradient of J(w), not just of L(w). Differentiate the extra term (lambda/2)*w^2 as well.",
+        "The derivative of (lambda/2)*w^2 is lambda*w = 0.1 * 3 = 0.3. So the total gradient is 4 + 0.3 = 4.3.",
+        "w_new = 3 - 0.05 * 4.3 = 3 - 0.215 = 2.785. Without the regularization term you would get 2.8, so the L2 term pulls the weight slightly closer to zero."
+      ]
+    }
+  }
+}

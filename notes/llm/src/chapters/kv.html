@@ -1,0 +1,144 @@
+<!-- Sources: own chapter notes ch09.tex (last part), slides 8-fast-attention-mechanisms, graded assignment 11, second quizzes and end-term papers. GPT-3 example as in the lecture (4-byte numbers).
+GQA: Ainslie et al. 2023, arXiv 2305.13245, table 1 (seconds for each example and mean score: MHA-Large 0.37 / 46.0, MHA-XXL 1.51 / 47.2, MQA-XXL 0.24 / 46.6, GQA-8-XXL 0.28 / 47.1; heads averaged, 5 % more training). Llama 3 8B: 32 layers, 32 heads, 8 for keys, width 128. LLaMA-13B: 40 layers, 40 heads, 128; 2048 tokens at 2 bytes give 1.68 GB, as in the vLLM article (1.7 GB).
+vLLM: vllm.ai/blog/2023-06-20-vllm (60 to 80 % waste before, under 4 % after; 30000 requests a day on average, 60000 at the peak; half the GPUs). Prompt caching: OpenAI cookbook "Prompt Caching 201" (exact beginning, from 1024 tokens, steps of 128; first token 7 % sooner at 1024 tokens and 67 % at 150000; gpt-5.2: 1.75 and 0.175 dollars for a million tokens). Opened 2026-12-24.
+d-pages, own simulation with 4000 draws: 66 % empty with fixed rows and 26 % with pages of 4; 8.0 against 17.2 texts. Real pages waste less, because real texts are much longer than a page. -->
+
+<section id="again">
+<h2>The same work again and again</h2>
+<h3 id="waste">What changes at each decode step?</h3>
+<p>A model writes <a href="decoder.html#next">one token after the other</a>. For each new one it needs the keys and values of all earlier tokens. But those do not change any more, because no token sees the later ones. Whoever computes them anew each time does almost everything twice, three times, a hundred times.</p>
+<p>The KV cache retains keys and values from processed tokens. After prefill, a decode step computes the query, key and value for the newest input token and retrieves earlier keys and values from the cache.</p>
+<div class="demo" id="d-again"><h4>With and without a KV cache</h4><p class="hint">The prompt has three tokens. Compare how often the model computes keys over five generation steps.</p><div class="body"></div></div>
+<div class="ex"><h4>Example: count</h4><p>A question of 1000 tokens, an answer of 500. Without a KV cache, step 1 processes 1000 tokens, step 2 1001, and so on: $500\cdot1000+500\cdot499/2=624750$.</p><p>With a KV cache: 1000 for the question, then one for each further step: $1000+499=1499$. Without the cache this example computes keys about 417 times as often.</p></div>
+<h3 id="why">Why queries are not stored</h3>
+<p>The query of a token asks: what do I need? This question is answered in its own step and then never asked again. The key and the value, on the other hand, are used by all later tokens.</p>
+<p>An encoder such as BERT processes the full input together for classification. There are no autoregressive decode steps to reuse a KV cache.</p>
+{{M:again}}
+{{Q:steps}}
+{{Q:bert}}
+</section>
+
+<section id="size">
+<h2>How large is the KV cache?</h2>
+<h3 id="formula">Bytes for each token</h3>
+<p>If every attention layer has the same number of key-value heads and the keys and values have equal widths, each token uses</p>
+<div class="key">$$2\cdot n_{\text{layers}}\cdot n_{\text{KV heads}}\cdot d_{\text{head}}\cdot\text{bytes per element}$$</div>
+<p>The factor 2 counts both the key and the value. In standard multi-head attention, each query head has its own key-value head. With shared keys and values, use the number of key-value heads.</p>
+<div class="ex"><h4>Example: GPT-3</h4>
+<p>96 layers, 96 heads of width 128, 4 bytes for each number: $2\cdot96\cdot96\cdot128\cdot4=9437184$ bytes, about 9.4 MB for a single token.</p>
+<p>For 2048 tokens: $2048\cdot9437184=19327352832$ bytes, about 19.3 GB for one conversation.</p></div>
+<div class="warn"><p>Use the byte size of the cache dtype. Keep decimal and binary units separate. One megabyte (MB) is 1,000,000 bytes, and one mebibyte (MiB) is $2^{20}$ bytes.</p></div>
+<div class="demo" id="d-size"><h4>Will it fit?</h4><p class="hint">Llama 3 with 8 billion weights: how many conversations of 8192 tokens fit on a card with 80 GB?</p><div class="body"></div></div>
+<h3 id="grows">It grows with everything</h3>
+<p>The KV cache grows in proportion to the number of tokens, not with the square. But it grows with every conversation at the same time. On a busy server it soon needs more room than the model itself. How many people can be served at once is then decided by the memory, not by the computing.</p>
+{{M:size}}
+{{Q:pertoken}}
+{{Q:whole}}
+</section>
+
+<section id="phases">
+<h2>Reading and writing</h2>
+<h3 id="two">Two phases</h3>
+<p>Every answer has two phases, and they behave quite differently.</p>
+<div class="scroll"><table><thead><tr><th></th><th>Reading the question (prefill)</th><th>Writing the answer (decode)</th></tr></thead><tbody>
+<tr><td>Tokens in each step</td><td>All at once</td><td>One</td></tr><tr><td>Limited by</td><td>Computing</td><td>Fetching weights and the KV cache from memory</td></tr><tr><td>The user notices</td><td>Time to first generated token</td><td>Speed of the text</td></tr></tbody></table></div>
+<p>In the second phase the processor has little to compute for each step but often spends much of its time fetching weights and cached keys and values. That is the <a href="flash.html#bound">memory limit</a> you know. A smaller KV cache can fit more concurrent requests in memory and reduce the data fetched per decode step.</p>
+{{M:phases}}
+{{Q:phase}}
+</section>
+
+<section id="share">
+<h2>Sharing keys</h2>
+<h3 id="mqa">All heads, one set</h3>
+<p>Which factor in the formula can be made smaller? The layers and the width make the model good. But do 32 heads really need 32 different sets of keys and values?</p>
+<ul>
+<li>Multi-query attention (MQA): all heads share a single set. The KV cache becomes $n_{\text{heads}}$ times smaller.</li>
+<li>Grouped-query attention (GQA): heads form $G$ groups, and each group shares one set. The KV cache becomes $n_{\text{heads}}/G$ times smaller.</li>
+</ul>
+<p>Each head keeps its own queries. So the heads still ask different questions but look them up in a common catalogue.</p>
+<div class="demo" id="d-groups"><h4>From 8 sets to 1</h4><p class="hint">In the formula, which number do you replace with the number of groups?</p><div class="body"></div></div>
+<div class="ex"><h4>Example: three versions</h4>
+<p>40 layers, 32 heads of width 128, 2 bytes.</p>
+<p>Ordinary: $2\cdot40\cdot32\cdot128\cdot2=655360$ bytes for each token.</p>
+<p>GQA with 8 groups: $2\cdot40\cdot8\cdot128\cdot2=163840$, a quarter.</p>
+<p>MQA: $2\cdot40\cdot1\cdot128\cdot2=20480$, a thirty-second.</p></div>
+<h3 id="price">What it costs</h3>
+<p>This changes the model. You cannot simply switch it on. In a study of 2023 the finished heads of a large T5 were averaged and the model was trained on for another 5 per cent of the original time:</p>
+<div class="scroll"><table class="nums"><thead><tr><th>Version</th><th>Seconds</th><th>Mean score</th></tr></thead><tbody>
+<tr><td>Ordinary</td><td>1.51</td><td>47.2</td></tr><tr><td>GQA, 8 groups</td><td>0.28</td><td>47.1</td></tr><tr><td>MQA</td><td>0.24</td><td>46.6</td></tr></tbody></table></div>
+<p>GQA is almost as fast as MQA and almost as good as the original. That is why most open models use it today, Llama 3 with 8 groups for example.</p>
+{{M:share}}
+{{Q:gqa}}
+{{Q:reduce}}
+</section>
+
+<section id="paged">
+<h2>Memory in pages</h2>
+<h3 id="reserve">Reserved and unused</h3>
+<p>When an answer begins, nobody knows how long it will be. Early systems therefore reserved the maximum for each conversation, for example 2048 tokens in one piece. If the answer has 100, almost everything stays empty, and nobody else may use it. 60 to 80 per cent of the store was wasted like this.</p>
+<h3 id="pages">An old idea</h3>
+<p>Operating systems have solved this problem for decades: they give out memory in small pages that may lie anywhere, and keep a list of what belongs where. PagedAttention does the same for the store. A conversation gets a new block, for example for 16 tokens, only when the last one is full. Gaps can then only occur in the last block.</p>
+<div class="demo" id="d-pages"><h4>Rows or pages</h4><p class="hint">The memory has 128 places, and no text is longer than 16. How many fit in with each method?</p><div class="body"></div></div>
+<p>Two conversations with the same beginning can even share its blocks. Only when they part ways does each get its own.</p>
+<h3 id="exact">What changes the model?</h3>
+<p>Storing and paging leave every result as it is. MQA and GQA are changes of the model. Leaving out old tokens to save room changes the results as well, because the model forgets something.</p>
+{{M:paged}}
+{{Q:blocksq}}
+</section>
+
+<section id="cases">
+<h2>Serving and reusing the KV cache</h2>
+<h3 id="lmsys">A student project with 30000 questions a day</h3>
+<p>In spring 2023 a group at Berkeley ran a public website on which people could compare chat programs. It became popular, and the few borrowed graphics cards were overloaded. Other members of the same university developed vLLM, a program with the store in pages. The waste fell to under 4 per cent. The website could serve 30000 requests a day, on some days 60000, with half as many cards for the same traffic.</p>
+<p>No weight had been changed, no model had become smaller. Just the memory was managed better. Today vLLM is one of the most widely used programs of its kind.</p>
+<h3 id="prefix">Why the beginning of your prompt matters</h3>
+<p>With prompt caching, a service can reuse work for an eligible prefix that matches an earlier request. Put shared instructions and documents before request-specific content. Cache eligibility, retention and billing depend on the service and model. See <a href="https://developers.openai.com/api/docs/guides/prompt-caching">OpenAI’s prompt-caching guide</a> for one implementation.</p>
+<p>Matching happens token by token. A change early in the prompt shortens the common prefix. Providers can also require a minimum length or an eligible cache boundary, so the common prefix and the number of cached tokens billed can differ.</p>
+<div class="ex"><h4>Example: input cost for a shared handbook</h4><p>Suppose 1,000 requests each contain a 10,000-token handbook and a 200-token question. Use hypothetical input prices of 1.75 US dollars per million uncached tokens and 0.175 US dollars per million cache-read tokens. Ignore any separate cache-write charge.</p><p>With no hits, 10.2 million input tokens cost 17.85 US dollars. With a full hit on every request, 0.2 million uncached tokens and 10 million cache-read tokens cost 2.10 US dollars. With one cold request followed by 999 full hits, 0.21 million uncached tokens and 9.99 million cache-read tokens cost about 2.12 US dollars. For a real estimate, use the service’s reported usage and applicable prices.</p></div>
+<p>So: what is always the same goes to the front, what changes goes to the end.</p>
+{{M:cases}}
+{{Q:date}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>What is a KV cache, and why keys and values but not queries?</summary>
+<p>"During generation, keys and values of earlier tokens stay the same because of the causal mask. I store them and compute only those of the newest token. A query is needed only in the step of its own token, so storing it would be pointless."</p></details>
+<details class="more"><summary>Estimate the KV cache for Llama 3 8B with 8000 tokens.</summary>
+<p>"Two times 32 layers times 8 key-value heads times 128 times 2 bytes is about 131 KB per token. Times 8000 gives about 1 GB per conversation. The weights take 16 GB in the same precision, so on an 80 GB card I could hold around 60 such conversations at best."</p></details>
+<details class="more"><summary>Compare MHA, MQA and GQA.</summary>
+<p>"They differ in how many sets of keys and values there are: one per head, one for all, or one per group. The cache shrinks by the sharing factor. MQA loses a little quality, GQA hardly any. The queries stay separate in all three."</p></details>
+<details class="more"><summary>Time to first generated token is high, but decoding is fast. What do you measure?</summary>
+<p>"I measure queueing and prefill separately. I check the input length and whether requests share an eligible prefix. I compare cached-token counts and time to first generated token before and after the change."</p></details>
+<details class="more"><summary>The GPU has free computing power, but you cannot take more users. Why?</summary>
+<p>"Probably the memory is full of KV caches. I look at the memory use per request. Options are paged allocation, a model with grouped keys, storing the cache in 8 bits, limiting the length, or a second card."</p></details>
+<details class="more"><summary>Does the cache change the output?</summary>
+<p>"In theory no, it is the same computation with fewer repetitions. In practice, small rounding differences can occur because other operations are used, and with greedy decoding two texts may then drift apart. Dropping or compressing old entries does change the output."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Load a small GPT-2 and generate 200 tokens, once with <code>use_cache=True</code> and once with <code>False</code>. Measure the time for each token and draw both curves over the position. Compare how both timings change as the context grows. With caching, attention still reads a growing set of cached keys and values. If the library exposes the KV cache, compare its size with the formula. This plot explains the KV cache in ten seconds to anybody.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

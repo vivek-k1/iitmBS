@@ -1,0 +1,158 @@
+<!-- Sources: own chapter notes ch01.tex, slides 1-Transformers, Week 1 and Counting Encoder Parameters, graded assignment 1, first quizzes.
+The two-head weights for "it" are illustrative, after the lecture.
+Heads: Vaswani et al. 2017, arXiv 1706.03762, table 3: dev BLEU 24.9, 25.5, 25.8, 25.8, 25.4 for 1, 4, 8, 16, 32 heads at the same total width. Michel, Levy, Neubig, NeurIPS 2019, arXiv 1905.10650: about 20% (translation) and 40% (BERT) of the heads removed without noticeable loss, half of BERT's heads removed gives about 17.5% more throughput at batch sizes 16 and 64, encoder-decoder attention suffers most (13.6 BLEU for one head in the last layer).
+AlphaFold: Jumper et al., Nature 596, 2021; AlphaFold DB (EMBL-EBI), over 200 million entries, read 2026-12-24. -->
+
+<section id="heads">
+<h2>Several views at once</h2>
+<h3 id="why">One head is not enough</h3>
+<p>One attention gives each word one set of weights. But a word often has several relations. In "The animal didn't cross the street because it was too tired", the word "it" belongs to "animal", because that is what it means, and to "was", because that is its verb. One softmax has only one budget to share.</p>
+<p>So we let several attentions run side by side. Each is called a head and has its own matrices.</p>
+<div class="demo" id="d-heads"><h4>Two heads, two relations</h4><p class="hint">The word "it" asks. What would a single head have to do with its weights to serve both relations?</p><div class="body"></div></div>
+<p>Nobody assigns these jobs. In trained models, researchers have found heads that look at the neighbouring word, heads that connect a verb with its object, and heads that link a pronoun to its noun. Many heads do nothing that can be named so clearly.</p>
+<h3 id="split">The width is divided</h3>
+<p>Let $d_{\text{model}}$ be the width of a word vector and $h$ the number of heads. Each head works with vectors of length</p>
+<div class="key">$$d_k=\frac{d_{\text{model}}}{h}$$</div>
+<p>The results of all heads are placed next to each other, which gives the full width again. A last matrix ($W_O$) mixes them.</p>
+<div class="key">$$\text{MHA}(X)=[\text{head}_1\,\|\cdots\|\,\text{head}_h]\,W_O$$</div>
+<p>In the original model the width is 512 and there are 8 heads, so each works with $512/8=64$ numbers.</p>
+<figure class="fig slim"><svg viewBox="0 0 430 250" role="img" aria-label="Eight heads of width 64 share the input, are placed side by side and mixed">
+<rect x="10" y="205" width="410" height="36" class="g0"/><text x="215" y="228" class="lab" text-anchor="middle">words × 512</text>
+<rect x="10" y="122" width="110" height="36" class="g0"/><text x="65" y="145" class="lab" text-anchor="middle">head 1: 64</text><path d="M65 204V162" class="ln" marker-end="url(#ah)"/><path d="M65 121V98" class="ln" marker-end="url(#ah)"/>
+<rect x="140" y="122" width="110" height="36" class="g0"/><text x="195" y="145" class="lab" text-anchor="middle">head 2: 64</text><path d="M195 204V162" class="ln" marker-end="url(#ah)"/><path d="M195 121V98" class="ln" marker-end="url(#ah)"/>
+<rect x="310" y="122" width="110" height="36" class="g0"/><text x="365" y="145" class="lab" text-anchor="middle">head 8: 64</text><path d="M365 204V162" class="ln" marker-end="url(#ah)"/><path d="M365 121V98" class="ln" marker-end="url(#ah)"/>
+<text x="280" y="145" class="lab" text-anchor="middle">…</text>
+<rect x="10" y="58" width="410" height="36" class="g0"/><text x="215" y="81" class="lab" text-anchor="middle">side by side: 8 × 64 = 512</text><path d="M215 57V34" class="ln" marker-end="url(#ah)"/><text x="215" y="24" class="lab strong" text-anchor="middle">mixed by the output matrix</text>
+</svg></figure>
+<h3 id="reshape">In code there is one matrix</h3>
+<p>Programs do not store eight small query matrices. They store one of size $512\times512$ and cut its result into eight slices. That is the same calculation.</p>
+<pre><code># x: (batch, T, 512)
+q = W_Q(x)                                 # (batch, T, 512)
+q = q.view(batch, T, 8, 64).transpose(1, 2)  # (batch, 8, T, 64)</code></pre>
+{{M:heads}}
+{{Q:dk}}
+</section>
+
+<section id="ffn">
+<h2>Then each word thinks for itself</h2>
+<h3 id="two">Two linear layers and a nonlinear function</h3>
+<p>Attention only computes weighted averages of the values. Something is missing that can really transform a vector. So a small network follows, the feed-forward network (FFN):</p>
+<div class="key">$$\text{FFN}(z)=\max(0,\ zW_1+b_1)\,W_2+b_2$$</div>
+<p>The first matrix widens the vector, usually to four times its width, for example from 512 to 2048. All negative numbers become 0. The second matrix brings it back to 512.</p>
+<h3 id="alone">The same for every word</h3>
+<p>The network looks at one word at a time and uses the same weights for all of them. In attention the words talk to each other. In the feed-forward network each word thinks alone.</p>
+{{M:ffn}}
+{{Q:who}}
+</section>
+
+<section id="stack">
+<h2>The stack</h2>
+<h3 id="layer">One layer, repeated</h3>
+<p>One encoder layer is multi-head attention followed by the feed-forward network. The original encoder has six layers with the same structure and different weights. A layer takes $T\times512$ numbers and gives $T\times512$ numbers back. That is why you can stack as many as you like.</p>
+<p>The result is one vector for each word that contains its context. Around both parts there are two helpers, a shortcut and a normalisation. They come in <a href="stack.html#residual">a later chapter</a>.</p>
+<h3 id="batch">Several sentences at once</h3>
+<p>For speed, sentences are processed in batches. In a batch all sentences need the same length $T$, so shorter ones are filled up with empty tokens, called padding. The input then has three directions: batch, length and width.</p>
+<div class="ex"><h4>Example: four sentences</h4>
+<p>Four independent sentences have 5, 6, 5 and 8 words, and each word is a vector of width 256. The length must fit the longest sentence, so $T=8$ and not the sum. The input has the shape $4\times8\times256$.</p>
+<p>With 4 heads, each head gives an $8\times8$ grid of scores for each sentence. Together that is $4\cdot4\cdot8\cdot8=1024$ scores.</p></div>
+{{M:stack}}
+{{Q:batch}}
+</section>
+
+<section id="count">
+<h2>Counting the weights</h2>
+<h3 id="mha">Attention</h3>
+<p>For one head, query, key and value need three matrices of size $d_{\text{model}}\times d_k$. With $h$ heads and $h\cdot d_k=d_{\text{model}}$, that is $3d_{\text{model}}^2$. The output matrix adds one more $d_{\text{model}}^2$.</p>
+<div class="key">$$\text{attention: }4\,d_{\text{model}}^2,\qquad \text{FFN: }2\,d_{\text{model}}d_{ff}+d_{ff}+d_{\text{model}}$$</div>
+<p>Here $d_{ff}$ is the inner width of the feed-forward network, and its last two terms are the biases $b_1$ and $b_2$.</p>
+<div class="ex"><h4>Example: the original encoder</h4>
+<p>Attention: $4\cdot512\cdot512=1048576$.</p>
+<p>Feed-forward: $2\cdot512\cdot2048+2048+512=2099712$.</p>
+<p>One layer: $1048576+2099712=3148288$, about 3.15 million. Six layers have about 18.9 million.</p></div>
+<div class="demo" id="d-count"><h4>Count the weights</h4><p class="hint">Before you move the number of heads: will the attention get more weights, fewer, or the same?</p><div class="body"></div></div>
+<h3 id="where">Where they are</h3>
+<p>Two thirds of a layer sit in the feed-forward network and only one third in the attention, although attention gave the model its fame. The rule of four times the width is the reason: $8d^2$ against $4d^2$.</p>
+{{M:count}}
+{{Q:params}}
+</section>
+
+<section id="fast">
+<h2>What the encoder gains, and what it pays</h2>
+<h3 id="parallel">No waiting</h3>
+<div class="scroll"><table><thead><tr><th>Layer</th><th>Work</th><th>Steps that must wait</th><th>Longest way between two words</th></tr></thead><tbody>
+<tr><td>Recurrent</td><td>$O(T\,d^2)$</td><td>$O(T)$</td><td>$O(T)$</td></tr>
+<tr><td>Self-attention</td><td>$O(T^2d)$</td><td>$O(1)$</td><td>$O(1)$</td></tr>
+</tbody></table></div>
+<p>All words of a layer are computed together. Any two words are one step apart, so a correction no longer has to travel through the whole sentence. The layers themselves still wait for each other: layer 2 needs the result of layer 1.</p>
+<h3 id="price">The square</h3>
+<p>The price is the grid of scores. Its work grows with the square of the length. For short sentences attention needs less work than recurrence, for long ones more.</p>
+<div class="demo" id="d-steps"><h4>Steps and work</h4><p class="hint">Width 512. Guess at which length attention begins to need more work than the recurrent layer.</p><div class="body"></div></div>
+{{M:fast}}
+</section>
+
+<section id="noorder">
+<h2>It cannot read order</h2>
+<h3 id="same">Shuffle in, shuffle out</h3>
+<p>Swap two rows of the input. The same queries, keys and values appear, only in another order. Each word finds the same partners with the same scores and gets the same vector. Let $P$ be a matrix that exchanges rows. Then</p>
+<div class="key">$$\text{Attention}(PX)=P\,\text{Attention}(X)$$</div>
+<p>This is called permutation equivariant. The feed-forward network changes nothing about it, since it treats each word alone.</p>
+<div class="demo" id="d-shuffle"><h4>Shuffle the words</h4><p class="hint">"dog bites man" and "man bites dog" mean very different things. Will the vector of "dog" differ?</p><div class="body"></div></div>
+<p>Word order has to be added from outside. That is the job of <a href="stack.html#position">positional encodings</a>.</p>
+{{M:noorder}}
+{{Q:equi}}
+</section>
+
+<section id="cases">
+<h2>Where it is used</h2>
+<h3 id="alphafold">AlphaFold: attention without words</h3>
+<p>A protein is a chain of building blocks, about twenty kinds. The chain folds into a shape, and the shape decides what the protein does. Measuring one shape in a laboratory can take months or years.</p>
+<p>In 2020 AlphaFold 2 won an international test of prediction methods by a large margin. Its central part is built from attention. The blocks of the chain look at each other, much like the words of a sentence, because blocks far apart in the chain may touch in the folded shape. A recurrent network would have to carry this information through the whole chain. The model adds much knowledge about geometry and evolution, so attention alone is not the whole story. Its public database now holds over 200 million predicted shapes.</p>
+<h3 id="sixteen">Are all heads needed?</h3>
+<p>The authors of the Transformer tried different numbers of heads with the same total width. The translation score (BLEU, higher is better) was 24.9 with one head, 25.8 with eight, and 25.4 with thirty-two. So more heads help only up to a point. With 32 heads each has just 16 numbers to work with.</p>
+<p>Two years later others removed heads from finished models. About 40 per cent of the heads of BERT and 20 per cent of those of a translation model could go without noticeable loss. Removing half of BERT's heads made it 17.5 per cent faster on larger batches, but hardly faster on single texts. And one kind of attention was sensitive: the one between encoder and decoder. Heads seem to help the training more than the finished model.</p>
+{{M:cases}}
+{{Q:prune}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Why several heads instead of one large one?</summary>
+<p>"One softmax gives one distribution for each token, so different relations compete for the same budget. Several heads have separate distributions in separate subspaces. The width is divided among them, so parameters and computing stay about the same. I would add that in practice many heads can be removed after training."</p></details>
+<details class="more"><summary>Do more heads mean more parameters?</summary>
+<p>"Not with the usual design, where each head has the width divided by the number of heads. Then it is always four times the square of the width, with the output matrix and without biases. Only if I fix the head size and add heads does the number grow."</p></details>
+<details class="more"><summary>What does the feed-forward network do, if attention already mixes everything?</summary>
+<p>"Attention moves information between positions, but the result is a weighted average of the values. The feed-forward network adds a non-linear step for each position and holds about two thirds of the weights. Without it, stacked layers would express much less."</p></details>
+<details class="more"><summary>Estimate the parameters of one layer with width 768.</summary>
+<p>"Attention has four times the square, about 2.36 million. The feed-forward network with the factor four has eight times the square, about 4.72 million. Together twelve times the square, so about 7.1 million. With twelve layers that is 85 million, and embeddings come on top."</p></details>
+<details class="more"><summary>When would a recurrent network still be a good idea?</summary>
+<p>"When a stream never ends and the memory must stay constant, since attention has to look back at everything. The idea is alive: newer models mix a few attention layers with layers whose memory has a fixed size. I would compare quality and memory on my own lengths before deciding."</p></details>
+<details class="more"><summary>Your encoder ignores word order. How do you notice, and what do you check?</summary>
+<p>"I would send a sentence and a shuffled version. If each word gets exactly the same vector, the positions are missing. Then I check whether the positional encoding is added to the embeddings, and whether it is overwritten or zero. The training loss alone may look acceptable, because many tasks can be half solved from the words alone."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Load a small BERT model with the transformers library and ask for its attentions (<code>output_attentions=True</code>). For one sentence with a pronoun, print for each head the word that gets the largest weight from the pronoun. Look for a head that finds the noun. Then try ten more sentences. Does the same head still find it? One sentence proves nothing, and saying so is part of a good answer.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

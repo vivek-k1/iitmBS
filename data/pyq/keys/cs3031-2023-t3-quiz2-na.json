@@ -1,0 +1,69 @@
+{
+  "paperId": "cs3031-2023-t3-quiz2-na",
+  "questions": {
+    "cs3031-2023-t3-quiz2-na-q164": {
+      "steps": [
+        "Group the 1's in the K-map, starting with cells that have only one good group. Remember that the four corners are adjacent.",
+        "The four corners (AB = 00, 10 with CD = 00, 10) give B'D'. The cell 1101 pairs only with 0101, giving BC'D.",
+        "The cells 0011 and 0111 are left, and they combine to A'CD.",
+        "F = B'D' + BC'D + A'CD. The literal D (not complemented) appears twice, in BC'D and A'CD. The literals B and C appear only once each, and A appears only as A'."
+      ]
+    },
+    "cs3031-2023-t3-quiz2-na-q165": {
+      "steps": [
+        "Find the cells covered by each product term. A complemented variable means 0 and an uncomplemented one means 1.",
+        "A'D' covers rows AB = 00 and 01 in columns CD = 00 and 10, which is four 1's. A'BC' covers row 01, columns 00 and 01, which adds only the cell 0101.",
+        "ACD covers rows 11 and 10 in column CD = 11, which is two 1's.",
+        "Rows in column order 00, 01, 11, 10 are: AB=00 -> 1 0 0 1, AB=01 -> 1 1 0 1, AB=11 -> 0 0 1 0, AB=10 -> 0 0 1 0. The similar map with 1's in column 01 for rows 11 and 10 shows AC'D, not ACD."
+      ]
+    },
+    "cs3031-2023-t3-quiz2-na-q167": {
+      "steps": [
+        "In a normal J-K flipflop, Q' goes to the J gate and Q goes to the K gate. Here an inverter is added in each feedback line, so check what the gates really receive.",
+        "The J gate gets NOT(Q') = Q, and the K gate gets NOT(Q) = Q'. With Q = 0, the J gate has an input fixed at 0, so its NAND output stays 1 whatever J is.",
+        "So the set action is blocked. J=1, K=0: both input NANDs give 1, so the latch holds Q = 0. J=1, K=1: the K gate is active and it resets, but Q is already 0.",
+        "In both cases the flipflop remains in the reset state. It neither sets nor toggles, unlike a normal J-K flipflop."
+      ]
+    },
+    "cs3031-2023-t3-quiz2-na-q168": {
+      "steps": [
+        "Test the expression with B = 1 and B = 0 separately, using: X XNOR 1 = X and X XNOR 0 = X'.",
+        "With C = 1, (A XNOR B) XNOR C = A XNOR B. With C = 0 it becomes A XOR B. So it equals C(A XNOR B) + C'(A XOR B).",
+        "The expression is the same if the variables are interchanged (it is 1 when an odd number of inputs are 1). So it also equals B(A XNOR C) + B'(A XOR C).",
+        "The other two fail: B(A XNOR C) + B'(A XNOR C) is just A XNOR C, with no B. C(A XNOR B) + B'(A XOR C) gives 0 at A=0, B=1, C=0, but the correct value is 1."
+      ]
+    },
+    "cs3031-2023-t3-quiz2-na-q170": {
+      "steps": [
+        "A positive triggered D flipflop copies its input only at the rising edge of CLK. So look at x1 and x2 only at the two rising edges.",
+        "At the first rising edge, x1 = 1 and x2 = 1, so Q1 = Q2 = 1 and Y = Q1 AND Q2 becomes 1.",
+        "x1 and x2 fall later, while CLK is low, so Y does not change then. At the second rising edge both are 0, so Y becomes 0.",
+        "So Y rises at the first rising edge and falls at the second. The diagrams where Y rises along with x1, before the clock edge, are wrong."
+      ]
+    },
+    "cs3031-2023-t3-quiz2-na-q171": {
+      "steps": [
+        "Write the next state needed for each present state (Q1 Q2): 00 -> 01, 01 -> 11, 11 -> 10, 10 -> 00.",
+        "Next Q1 is 0, 1, 1, 0 for states 00, 01, 11, 10, so next Q1 = Q2. Using next Q = JQ' + K'Q, this gives J1 = Q2 and K1 = Q2'.",
+        "Next Q2 is 1, 1, 0, 0, so next Q2 = Q1'. This gives J2 = Q1' and K2 = Q1.",
+        "Note: the official key gives J2 = Q1, K2 = Q1', which differs from this result. With those values the circuit stays at 00 forever, so none of the listed combinations gives the Gray sequence and 'None of these' is the correct choice."
+      ]
+    },
+    "cs3031-2023-t3-quiz2-na-q172": {
+      "steps": [
+        "Both flipflops use the same clock. So at each pulse the D flipflop stores the old value of Q1, from before the pulse.",
+        "J1 = Q1' and K1 = 1. If Q1 = 0 then J = K = 1 and it toggles to 1. If Q1 = 1 then J = 0, K = 1 and it resets to 0. So Q1 after each pulse is 1, 0, 1, 0.",
+        "Y is Q1 delayed by one pulse, starting from Q1 = 0. So Y after pulses 1 to 4 is 0, 1, 0, 1.",
+        "Note: the official key is 1010, which differs from this result. 1010 is the sequence of Q1, or the Y sequence written with the latest pulse first. In normal order, Y is 0101."
+      ]
+    },
+    "cs3031-2023-t3-quiz2-na-q173": {
+      "steps": [
+        "From the wiring: GT1 has inputs Q2 and Q3 and drives J1. GT2 has inputs GT1 and Q1 and drives K2 and K3. Also J2 = Q3 and J3 = 1.",
+        "Q1 must become 1 only when leaving 011, not when leaving 001. So J1 must be 1 only when Q2 = Q3 = 1, which makes GT1 an AND gate.",
+        "Q2 and Q3 must reset only when leaving 111, and must stay 1 when leaving 011. So GT2 must be 1 only when Q1 = 1 and GT1 = 1, which is again an AND gate.",
+        "So GT1 and GT2 are AND, AND. With XOR as GT2, state 011 would give K2 = K3 = 1 and the circuit would go to 100 instead of 111."
+      ]
+    }
+  }
+}

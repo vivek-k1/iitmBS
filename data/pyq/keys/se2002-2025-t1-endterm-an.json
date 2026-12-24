@@ -1,0 +1,117 @@
+{
+  "paperId": "se2002-2025-t1-endterm-an",
+  "questions": {
+    "se2002-2025-t1-endterm-an-q401": {
+      "steps": [
+        "You need one number per column, telling how many entries are not missing. Check what shape each method returns.",
+        "df.notnull() returns a full table of True/False, not counts. len(df) - df.isnull() also stays a full table, because isnull() was never summed.",
+        "df.count() returns one number per column and skips NaN/None. For a column with 1, NaN, 3 it gives 2.",
+        "So df.count() is the method. df.describe() includes a count row, but by default it covers only numeric columns and adds many other statistics."
+      ]
+    },
+    "se2002-2025-t1-endterm-an-q402": {
+      "steps": [
+        "The changes are not committed yet. You need a command that restores the files in the working directory, not one that acts on past commits.",
+        "git revert HEAD makes a new commit that undoes the last commit. git clean -fd deletes untracked files but leaves edits in tracked files.",
+        "git checkout -- . replaces all tracked files in the current folder with Git's saved version, so unstaged edits are thrown away.",
+        "So git checkout -- . is the answer (it assumes the edits are not staged). git reset --hard origin/master goes to the remote branch, which can also throw away your local commits."
+      ]
+    },
+    "se2002-2025-t1-endterm-an-q419": {
+      "steps": [
+        "Check each entry field by field against the format. Pay attention to the Request (method, URL, protocol) and the Status code.",
+        "The third part of Request must be a protocol like HTTP/1.1. The entry with \"POST /image.jpg INVALID\" has no valid protocol, so it fails.",
+        "Status must be a numeric HTTP code like 200. The entry with OK in the status place fails.",
+        "The two GET entries (/image.jpg with size 1234 and /index.html with size 3500) have a correct IP, time, request, status 200, size, user agent, vhost and server, so both are valid."
+      ]
+    },
+    "se2002-2025-t1-endterm-an-q420": {
+      "steps": [
+        "Break the sentence into its conditions: POST, pages under /images/, and 15:00 to 18:00 on Mondays. Which field answers each one?",
+        "The hour and the weekday both come from Time. POST is the Method and /images/ is checked in the URL.",
+        "Method and URL are not stored separately in the log; they are parts of the Request field, so Request is needed to get them.",
+        "So the needed set is Time, Request, Method, URL. Status, Size, Referer and Server are not mentioned in the condition at all."
+      ]
+    },
+    "se2002-2025-t1-endterm-an-q424": {
+      "steps": [
+        "Look at how the Request field is built: Method, URL and Protocol are separated by spaces.",
+        "Splitting \"GET /blog/ HTTP/1.1\" on a space gives ['GET', '/blog/', 'HTTP/1.1'].",
+        "The protocol is the third item, which is index 2, so request.split(' ')[2] gives HTTP/1.1.",
+        "Index 1 after a space split gives /blog/. Splitting on / breaks HTTP/1.1 itself: index 1 is blog and index 2 is ' HTTP' without the version."
+      ]
+    },
+    "se2002-2025-t1-endterm-an-q426": {
+      "steps": [
+        "Under /tamilmp3/ means the folder comes at the beginning of the URL, and any page name may follow it.",
+        "Test with sample URLs: /tamilmp3/song.html should pass, while /old/tamilmp3/ should fail.",
+        "An equality check misses /tamilmp3/song.html. The endswith check misses it too. The in check wrongly accepts /old/tamilmp3/ because it matches anywhere.",
+        "url.startswith('/tamilmp3/') accepts the first and rejects the second, so it is the correct check."
+      ]
+    },
+    "se2002-2025-t1-endterm-an-q427": {
+      "steps": [
+        "Recall the HTTP status families: 2xx is success, 4xx is client error. Which hundred is used for redirection, and what are its exact limits?",
+        "Redirection codes are the whole 3xx family, from 300 to 399, including 304, 307 and 308.",
+        "So the check is 300 <= status < 400.",
+        "The list [301, 302, 303] misses codes like 307 and 308. The condition 200 < status < 400 also accepts 201 or 204, and range(299, 400) wrongly includes 299."
+      ]
+    },
+    "se2002-2025-t1-endterm-an-q428": {
+      "steps": [
+        "The count needs two conditions together: status is 404 and the URL is under /error/. See whether any given expression checks these.",
+        "len(entries) and sum(1 for entry in entries) are the same thing: both count every log entry with no condition.",
+        "len(filtered_entries) counts everything in the filtered list. The question does not say that this list was filtered for 404 and /error/, so its length need not be the required count.",
+        "A proper way is sum(1 for e in filtered_entries if e.status == 404 and e.url.startswith('/error/')). No option does this, so None of these is correct. If the list were already filtered on exactly these two conditions, its length would work."
+      ]
+    },
+    "se2002-2025-t1-endterm-an-q429": {
+      "steps": [
+        "A filter removes rows. Think about what happens to the count if any one filter is too loose or does not work.",
+        "If the Monday check is wrong, entries from other days stay in. If the time range is too wide, entries from extra hours stay in.",
+        "If the method check is wrong, for example GET requests are not removed, the count again grows.",
+        "Each of the three mistakes alone can make the count too large, so any of these could be the reason."
+      ]
+    },
+    "se2002-2025-t1-endterm-an-q421": {
+      "steps": [
+        "Match the timestamp 15/Mar/2025:12:45:30 +0000 piece by piece with format codes. Notice that the month is a name and there is a zone at the end.",
+        "15 is %d, Mar is %b (short month name, not %m), and 2025 is %Y, with / between them.",
+        "Then comes a colon, 12:45:30 is %H:%M:%S, and after a space +0000 is %z. Remove the square brackets before parsing.",
+        "So the format is %d/%b/%Y:%H:%M:%S %z, which parses correctly in Python. The other formats expect a numeric month, a space before the hour, and have no timezone."
+      ]
+    },
+    "se2002-2025-t1-endterm-an-q422": {
+      "steps": [
+        "Recall how Python's datetime.weekday() numbers the days. Which day is 0?",
+        "It starts with Monday = 0, Tuesday = 1, Wednesday = 2, Thursday = 3, Friday = 4, Saturday = 5, Sunday = 6.",
+        "So Saturday is timestamp.weekday() == 5. The value 6 would mean Sunday.",
+        "dayname() is not a datetime method, so it gives an error. strftime('%A') == 'Saturday' can work in an English locale, but it makes and compares text, so the plain number check is considered best."
+      ]
+    },
+    "se2002-2025-t1-endterm-an-q423": {
+      "steps": [
+        "List the hour values that are allowed. The time 16:59 still has hour 16, so think about which hours are fully inside.",
+        "From 14:00 to 16:59 the hour can be 14, 15 or 16. Hour 17 must be excluded. (The Friday part is a separate weekday() == 4 check.)",
+        "14 <= timestamp.hour < 17 accepts exactly 14, 15 and 16, so it is correct.",
+        "Using < 16 drops the 16:00 to 16:59 entries, 14 < hour drops the 14:00 hour, and range(14, 18) also includes hour 17."
+      ]
+    },
+    "se2002-2025-t1-endterm-an-q425": {
+      "steps": [
+        "The Request field has three parts separated by spaces: method, URL and protocol. Think about their index positions.",
+        "\"GET /tamilmp3/ HTTP/1.1\".split(' ') gives ['GET', '/tamilmp3/', 'HTTP/1.1'].",
+        "The URL is the second item, so request.split(' ')[1] gives /tamilmp3/.",
+        "Index 0 is the method GET and index 2 is HTTP/1.1. Splitting on / gives only tamilmp3, which loses the slashes and breaks for longer paths."
+      ]
+    },
+    "se2002-2025-t1-endterm-an-q433": {
+      "steps": [
+        "Separate the one-time preparation work from what happens each time a student asks BioTutor a question.",
+        "Chunking, embedding and storing the materials in FAISS or Weaviate is done beforehand. It is not repeated for every query.",
+        "At question time the query must be turned into a vector with the embedding model, so that it can be compared with the stored chunks by semantic similarity. The matching chunks then go into the LLM prompt.",
+        "So the flow is: query, vectorize query, retrieve from vector database, pass retrieved content to LLM, context-aware response. The flow that chunks course material after the query is wrong in order, and the direct-answer and rule-based flows have no retrieval from the vector database."
+      ]
+    }
+  }
+}

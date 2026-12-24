@@ -1,0 +1,147 @@
+{
+  "paperId": "da5005-2024-t3-endterm-fn",
+  "questions": {
+    "da5005-2024-t3-endterm-fn-q213": {
+      "steps": [
+        "The next state depends only on the current state (Markov property). So staying in Sunny twice means taking the S1 to S1 transition two times in a row.",
+        "Each of these transitions has probability P(S1 -> S1) = 0.9. The Rainy row (0.4 and 0.6) is never used because the system never enters S2.",
+        "Multiply the two: 0.9 x 0.9 = 0.81, which is inside the accepted range. Do not add the path S1 -> S2 -> S1, because the system must remain in S1 at both steps."
+      ]
+    },
+    "da5005-2024-t3-endterm-fn-q214": {
+      "steps": [
+        "TF-IDF = TF x IDF. Take TF as (count of the word in the document) / (words in the document), and IDF as log(total documents / documents containing the word).",
+        "Document 2 is \"machine learning powers data science\", which has 5 words, and \"machine\" occurs once. So TF = 1/5 = 0.2.",
+        "\"machine\" occurs in Documents 2 and 3, so IDF = log(3/2) = log 3 - log 2 = 0.48 - 0.30 = 0.18.",
+        "TF-IDF = 0.2 x 0.18 = 0.036."
+      ]
+    },
+    "da5005-2024-t3-endterm-fn-q215": {
+      "steps": [
+        "Compare two memory sizes: the full 4096 x 4096 matrix in 32-bit, and the two low-rank matrices (4096 x 64 and 64 x 4096) in 4-bit.",
+        "Full matrix: 4096 x 4096 x 4 bytes = 67,108,864 bytes (64 MB).",
+        "Low-rank matrices: 2 x 4096 x 64 = 524,288 parameters. At 4 bits (0.5 byte) each, this is 262,144 bytes (0.25 MB).",
+        "Reduction = (1 - 0.25/64) x 100 = 99.61%, which lies in the accepted range of 99 to 100."
+      ]
+    },
+    "da5005-2024-t3-endterm-fn-q216": {
+      "steps": [
+        "In top-k sampling only the k = 4 most likely words are kept. Their probabilities must be rescaled so that they add up to 1 before sampling.",
+        "Sum of the four kept probabilities: 0.4 + 0.3 + 0.06 + 0.04 = 0.8.",
+        "P(lawyer) = 0.3 / 0.8 = 0.375. Answering 0.3 is the common mistake, since it skips the renormalisation."
+      ]
+    },
+    "da5005-2024-t3-endterm-fn-q217": {
+      "steps": [
+        "Attention rollout passes the contribution through the layers one after another. Here each layer gives just one score per token, so a token's contribution is multiplied by its own score at every layer.",
+        "For t1, take the first entry of each list: 0.25 initially, then 0.2 (layer 1), 0.3 (layer 2) and 0.4 (layer 3).",
+        "0.25 x 0.2 = 0.05, then 0.05 x 0.3 = 0.015, then 0.015 x 0.4 = 0.006. So the final contribution of t1 is 0.006."
+      ]
+    },
+    "da5005-2024-t3-endterm-fn-q219": {
+      "steps": [
+        "Read the loss from inside to outside: a log ratio for the preferred output y_w, a log ratio for the less preferred output y_l, their difference, and then the sigmoid.",
+        "log(pi_theta(y_w|x) / pi_ref(y_w|x)) is positive when the trained policy gives y_w more probability than the reference does. Subtracting the same ratio for y_l tells how much more the policy has moved towards y_w than towards y_l.",
+        "The sigmoid 1/(1 + e^-z) turns this difference into a number in (0, 1), which can be read as the probability that y_w is preferred.",
+        "So the statements on the first term, the subtraction and the sigmoid are correct. The two KL statements are wrong: KL is an expectation of the log ratio over all outputs, but here we have the ratio for a single y_l, and the loss does not directly minimise a KL divergence."
+      ]
+    },
+    "da5005-2024-t3-endterm-fn-q221": {
+      "steps": [
+        "The look-ahead mask is added to the attention scores before softmax. Think about what softmax does to a score of -infinity and to a score that had 0 added to it.",
+        "With -infinity, e^(-infinity) = 0, so future tokens get exactly zero attention weight.",
+        "Adding 0 changes nothing: score + 0 = score, so e^score is still positive and future positions get non-zero weight.",
+        "So the decoder attends to future tokens during training. Information leaks and causality is broken. Softmax itself still works normally, so the option saying it fails is wrong."
+      ]
+    },
+    "da5005-2024-t3-endterm-fn-q222": {
+      "steps": [
+        "Use the sinusoidal formula: PE(pos, 2i) = sin(pos / 10000^(2i/d)) and PE(pos, 2i+1) = cos(pos / 10000^(2i/d)). First decide whether index 0 is a sine or a cosine entry.",
+        "Index 0 is even, with i = 0. The denominator is 10000^(0/d) = 1 for any d, so the model dimension 512 or 1024 has no effect.",
+        "The 0th element is therefore sin(10000) in both models. The listed pairs have cos(10000) or use 512 and 1024 inside sin/cos, so none of them matches and \"None of these\" is correct."
+      ]
+    },
+    "da5005-2024-t3-endterm-fn-q224": {
+      "steps": [
+        "DPR scores a passage by the dot product between a query vector and a passage vector. Think about what each encoder must take in and give out for this to work.",
+        "The query encoder reads the query text and the passage encoder reads the passage text. Both must output vectors of the same dense type and size, so that a dot product is possible.",
+        "So the correct option has query text -> dense query embedding, and passage text -> dense passage embedding. The option with a sparse passage vector is like BM25 or TF-IDF, and the encoders never output retrieved text; retrieval is a separate nearest-neighbour search."
+      ]
+    },
+    "da5005-2024-t3-endterm-fn-q225": {
+      "steps": [
+        "See what the three prompts have in common: \"Write an essay...\", \"Generate a step-by-step guide...\", \"Translate the sentence...\". Look at how each sentence starts.",
+        "Each one is a direct command that states the task to be done. None gives solved input-output examples, so it is not few-shot. None asks the model to show its reasoning, so it is not chain-of-thought.",
+        "A prompt made of an explicit instruction is called instruction prompting. They are also zero-shot in the sense that no examples are given, but the feature shared and stressed here is the direct instruction, so that is the best category."
+      ]
+    },
+    "da5005-2024-t3-endterm-fn-q226": {
+      "steps": [
+        "Sort the four names first: one is a question answering dataset, two are evaluation metrics, and one is a framework about improving code. Start with the one you know best.",
+        "SQuAD is the Stanford Question Answering Dataset, so it matches the dataset for answering questions from a context (2). PIE is about performance-improving code edits, so it matches code alterations and fine-tuning (1).",
+        "BLEU compares machine output with reference translations using n-gram overlap (4). ROUGE is then the metric for generation tasks such as summarization (3).",
+        "The matching is A-2, B-3, C-1, D-4. Descriptions 3 and 4 look similar, but the words \"reference translations\" and \"n-gram overlap\" point to BLEU."
+      ]
+    },
+    "da5005-2024-t3-endterm-fn-q227": {
+      "steps": [
+        "The forget gate acts on the context vector by element-wise multiplication: k_t = f_t * c_(t-1). You are given k_t and f_t, so think of the reverse operation.",
+        "Divide element by element: c_(t-1) = k_t / f_t. The gate values are already activations, so no sigmoid is needed.",
+        "1.2/0.1 = 12, -0.2/0.5 = -0.4, 0.4/0.1 = 4, 1.1/0.5 = 2.2, -0.8/0.5 = -1.6.",
+        "So c_(t-1) = (12, -0.4, 4, 2.2, -1.6). The option (0.12, -0.1, 0.04, 0.55, -0.4) comes from multiplying instead of dividing."
+      ]
+    },
+    "da5005-2024-t3-endterm-fn-q228": {
+      "steps": [
+        "In g(W4 f(W2 W1 x_t + W3 h_(t-1))), follow the one-hot token x_t from right to left. Which matrix touches it first?",
+        "The embedding matrix turns a one-hot token into a dense vector by picking out one column. So it must be the matrix multiplied directly with x_t.",
+        "That matrix is W1. W2 then takes the embedding to the hidden layer, W3 multiplies the previous hidden state, and W4 is the unembedding matrix."
+      ]
+    },
+    "da5005-2024-t3-endterm-fn-q229": {
+      "steps": [
+        "Follow the input path W2 W1 x_t inside f, from right to left. W1 x_t is the embedding of the token.",
+        "The next matrix takes this embedding vector and produces the hidden layer input, before the activation f is applied.",
+        "That matrix is W2, so it is the feedforward connection from embedding layer to hidden layer. W3 also feeds the hidden layer, but it multiplies h_(t-1), so it is the recurrent matrix."
+      ]
+    },
+    "da5005-2024-t3-endterm-fn-q230": {
+      "steps": [
+        "There are two functions in g(W4 f(W2 W1 x_t + W3 h_(t-1))). Decide which one gives the hidden activation and which one gives the final output.",
+        "f is applied to the sum of the input part and the recurrent part, so its output is h_t. The question says sigmoid is the activation function, so f is sigmoid.",
+        "g is applied to the logits W4 h_t and must output a probability vector over the vocabulary that sums to 1. That needs softmax, because sigmoid on each entry would not make the total 1.",
+        "So the true statements are: f is the sigmoid function, and g is the softmax function."
+      ]
+    },
+    "da5005-2024-t3-endterm-fn-q231": {
+      "steps": [
+        "The model has four weight matrices: W1 (embedding), W2 (embedding to hidden), W3 (recurrent) and W4 (unembedding). Write the size of each using vocabulary 100 and dimension 20.",
+        "W1 is 20 x 100 = 2000 and W4 is 100 x 20 = 2000. They are not tied, so both are counted.",
+        "W2 is 20 x 20 = 400 and W3 is 20 x 20 = 400.",
+        "Total = 2000 + 400 + 400 + 2000 = 4800. If the embeddings were tied, it would have been 2800."
+      ]
+    },
+    "da5005-2024-t3-endterm-fn-q232": {
+      "steps": [
+        "Count the outputs in the figure. The inputs are x1 to xn, but see at how many time steps the FFN and softmax are attached.",
+        "Only the last hidden state h_n goes to the FFN and softmax. So this is a many-to-one RNN: one label for the whole sequence.",
+        "Sentiment analysis needs exactly this, one label per sentence. POS tagging and named entity recognition need a label for every token, and machine translation needs a full output sequence."
+      ]
+    },
+    "da5005-2024-t3-endterm-fn-q233": {
+      "steps": [
+        "Exhaustive search looks at every possible output sequence. Count the choices at one time step, then see how the choices combine over 20 steps.",
+        "Each step can pick any of the 5000 words, independent of what was picked before. So 2 steps give 5000 x 5000 sequences, 3 steps give 5000^3, and so on.",
+        "For 20 steps the search space is 5000^20. The option 20^5000 swaps base and exponent, which would mean 5000 steps with a vocabulary of 20."
+      ]
+    },
+    "da5005-2024-t3-endterm-fn-q236": {
+      "steps": [
+        "With temperature, softmax uses logit / tau. Here 1/tau = ln 4, so each logit gets multiplied by ln 4 before exponentiation.",
+        "Use e^(z ln 4) = 4^z. Each of the four logits equal to 2 gives 4^2 = 16, and the last logit gives 4^a.",
+        "P(last) = 4^a / (4 x 16 + 4^a) = 0.5, so 4^a must equal the sum of the others: 4^a = 64.",
+        "Since 64 = 4^3, a = 3."
+      ]
+    }
+  }
+}

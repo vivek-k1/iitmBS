@@ -1,0 +1,186 @@
+<!-- Sources: transcripts 16 to 19, slides week 5, LaTeX notes w05.tex, Seek practice assignment 5. MLflow behaviour was run with MLflow 3.19 and scikit-learn 1.10 on 2026-12-23: tracking in SQLite, registry, alias, move of the alias, signature enforcement (missing column and wrong type rejected). d-runs uses invented runs.
+MLflow docs: registry stages deprecated since 2.9, aliases instead.
+Cases. Llama 3.1 405B: model card and Meta blog of 23 July 2024 (30.84 million GPU hours, more than 16 thousand H100, more than 15 trillion tokens). GPT-4o: OpenAI, "Expanding on what we missed with sycophancy", May 2025 (rollout 25 April, rollback from 28 April, about 24 hours, offline evaluations and A/B tests looked good, some testers felt it was slightly off, no deployment evaluation for sycophancy). Hugging Face: JFrog, February 2024 (about 100 models with code that runs on loading).
+Project example: own weekly pipeline, plan of the MLflow week. -->
+
+<section id="lost">
+<h2>The lost model</h2>
+<h3 id="which">Which run was it?</h3>
+<p>You train forty models in two weeks. One of them reaches 94 per cent. A month later somebody asks for it again. The file is called <code>model_final_v2_new.pkl</code>, the settings were typed by hand, and the data has changed since.</p>
+<p>Training a model is an experiment, and an experiment needs a lab book. It should fill itself, because people forget. Every run stores its settings, its results, its code version, its data version and its model file.</p>
+{{M:lab}}
+<h3 id="habits">What it gives you</h3>
+<ul>
+<li>You can compare runs and explain a choice.</li>
+<li>You can repeat a result, which also satisfies an auditor.</li>
+<li>You can go back to the previous model within a minute.</li>
+<li>A colleague can continue when you are on holiday.</li>
+</ul>
+{{Q:lost}}
+</section>
+
+<section id="envs">
+<h2>Three environments</h2>
+<h3 id="three">Development, staging, production</h3>
+<div class="scroll"><table><thead><tr><th></th><th>Development</th><th>Staging</th><th>Production</th></tr></thead><tbody>
+<tr><td>Purpose</td><td>Try ideas quickly</td><td>Rehearse the real thing</td><td>Serve real users</td></tr>
+<tr><td>Who may change it</td><td>Data scientists</td><td>The pipeline, a few engineers</td><td>Only the pipeline</td></tr>
+<tr><td>Data</td><td>A sample or a copy</td><td>Similar to production</td><td>The real, live data</td></tr>
+<tr><td>Tests</td><td>Unit tests</td><td>The parts together, load, security</td><td>Monitoring, slow release</td></tr>
+<tr><td>An error costs</td><td>Minutes</td><td>A delay</td><td>Money and trust</td></tr>
+</tbody></table></div>
+<p>Access gets tighter from left to right, and quality has to rise. Staging should resemble production as closely as you can afford. An error that needs real load to appear will otherwise appear in front of the users.</p>
+{{M:envs}}
+<h3 id="move">What moves between them?</h3>
+<p>For ordinary software the answer is simple: code moves. A machine learning project has two candidates, the training code and the trained model. They do not have to move together. That gives two patterns.</p>
+</section>
+
+<section id="patterns">
+<h2>Move the code or the model?</h2>
+<h3 id="two">The two patterns</h3>
+<p>With deploy code, the training code moves from development to staging to production, and each environment trains its own model. With deploy model, you train once in development, and the finished file moves on.</p>
+<div class="demo" id="d-pattern"><h4>Move the code or the model?</h4><p class="hint">Go through the environments step by step with both patterns. Watch where training happens and who reads the real data.</p><div class="body"></div></div>
+<div class="scroll"><table><thead><tr><th></th><th>Deploy code</th><th>Deploy model</th></tr></thead><tbody>
+<tr><td>What moves</td><td>Tested training code</td><td>One finished model file</td></tr>
+<tr><td>Training</td><td>In each environment, on its own data</td><td>Once, in development</td></tr>
+<tr><td>Real data</td><td>Only production reads it</td><td>Development has to read it</td></tr>
+<tr><td>New training</td><td>Automatic, the code is already there</td><td>Somebody trains by hand and moves the file again</td></tr>
+<tr><td>Main weakness</td><td>Training is paid several times, and the model that goes live is new each time</td><td>Training is hard to repeat, and the code around the model needs its own way to production</td></tr>
+</tbody></table></div>
+{{M:patterns}}
+<h3 id="choose">Which one when</h3>
+<p>Deploy code is the better default. The training code is reviewed and tested like all other code, developers do not need the real data, and new training runs by itself. Deploy model is right when one training costs a fortune, or when a checker has to approve exactly the file that goes live.</p>
+<p>Even then the code around the model, for cleaning inputs and for monitoring, still travels as code. Many teams mix the patterns in this way.</p>
+<div class="demo" id="d-choose"><h4>Pattern for the situation</h4><p class="hint">Six teams describe their work. Choose the pattern that fits better.</p><div class="body"></div></div>
+{{Q:pattern}}
+</section>
+
+<section id="tracking">
+<h2>Tracking runs with MLflow</h2>
+<h3 id="parts">Four parts</h3>
+<ul>
+<li>Tracking is the lab book: parameters, metrics and files of each run.</li>
+<li>Projects describe how to run code again, with its environment.</li>
+<li>Models are a standard folder format, so that many tools can load the same model.</li>
+<li>The Model Registry keeps the versions of a model and says which one is live.</li>
+</ul>
+<h3 id="run">An experiment and its runs</h3>
+<p>A run is one execution of the training. An experiment is a group of runs that try to answer the same question.</p>
+<pre><code>mlflow.set_tracking_uri("sqlite:///mlflow.db")
+mlflow.set_experiment("iris-depth")
+
+with mlflow.start_run():
+    mlflow.log_param("max_depth", 3)
+    mlflow.log_param("data_md5", data_hash)
+    model.fit(X_train, y_train)
+    mlflow.log_metric("accuracy", model.score(X_val, y_val))
+    mlflow.sklearn.log_model(model, name="model",
+                             input_example=X_train[:2])</code></pre>
+<p>A parameter is something you set. A metric is something you measured, and it may change during the run. An artifact is a file, such as a plot or the model itself. Small values go into a database, large files into a storage such as a bucket. On a team both are on a server, not on a laptop.</p>
+{{M:run}}
+<h3 id="signature">A model with a contract</h3>
+<p>MLflow can store a signature with the model: the names and types of the inputs and the type of the output. If a request lacks a column or sends text instead of a number, MLflow refuses it. Without a signature the model may compute something from the wrong column.</p>
+<h3 id="pick">Choosing the winner</h3>
+<p>The run with the highest accuracy is not always the right one. It may be too slow, unfair to a small group, or trained on other data. Fix the conditions first, then sort.</p>
+<div class="demo" id="d-runs"><h4>Pick the winning run</h4><p class="hint">A shop needs a model that answers within 50 milliseconds, was trained on data version v3, and reaches at least 0.80 for new customers. Sort and filter, then click the run you would choose.</p><div class="body"></div></div>
+{{Q:signature}}
+</section>
+
+<section id="registry">
+<h2>The model registry</h2>
+<h3 id="alias">Versions and a champion</h3>
+<p>The registry gives a model a name and numbers its versions. An alias is a movable label on one version. The usual name for the live one is champion.</p>
+<pre><code>client.set_registered_model_alias("churn", "champion", 7)
+
+model = mlflow.pyfunc.load_model("models:/churn@champion")</code></pre>
+<p>The service asks for the champion and does not know the number. To release version 8, you move the label. To go back, you move it again. No file is copied, and no code changes. The service only has to load the model again.</p>
+<p>In older texts you find the stages None, Staging, Production and Archived. MLflow now advises against them, because aliases and separate environments are more flexible.</p>
+{{M:alias}}
+<div class="demo" id="d-alias"><h4>Promote and roll back</h4><p class="hint">Version 1 is live. Train new versions, check them, and move the label. One of them will disappoint you.</p><div class="body"></div></div>
+<h3 id="approve">Rules before the label moves</h3>
+<p>Let a pipeline do the checks and let a person agree. Useful conditions are the comparison with the champion on the same test set, the check for important groups, the speed, and a note on who approved. The history of the label is then also the history for an audit.</p>
+{{Q:rollback}}
+</section>
+
+<section id="whole">
+<h2>How the tools work together</h2>
+<h3 id="who">Who remembers what</h3>
+<div class="scroll"><table><thead><tr><th>Tool</th><th>Remembers</th></tr></thead><tbody>
+<tr><td>Git</td><td>The code and the pointers to the data</td></tr>
+<tr><td>DVC</td><td>The data that belongs to the pointers</td></tr>
+<tr><td>MLflow Tracking</td><td>Each run: settings, results, files, commit</td></tr>
+<tr><td>MLflow Registry</td><td>Which version is live</td></tr>
+<tr><td>GitHub Actions with CML</td><td>Whether a change passed, with a report</td></tr>
+</tbody></table></div>
+<p>With these five you can answer backwards. The live model has a version, the version has a run, the run has a commit, and the commit has a data hash.</p>
+<div class="key">$$\text{champion}\ \to\ \text{version}\ \to\ \text{run}\ \to\ \text{commit}\ \to\ \text{data}$$</div>
+{{M:chain}}
+<h3 id="double">One place for the model</h3>
+<p>Do not keep the same model in DVC and in the registry. Sooner or later the two disagree, and nobody knows which one is live. A clear split is: DVC for data, the registry for models.</p>
+<h3 id="law">Rules outside the team</h3>
+<p>In medicine, banking and with personal data, traceability is required by law or by the regulator. You must show who changed what, with which data, and who approved it. Personal data also limits who may enter which environment. If a customer demands deletion, you need to know which models saw the record.</p>
+{{Q:chain}}
+</section>
+
+<section id="cases">
+<h2>What happened in real companies</h2>
+<h3 id="llama">Llama 3.1: nobody trains this three times</h3>
+<p>Meta trained the largest version of Llama 3.1 on more than 15 trillion tokens with over 16 thousand graphics cards. The training took about 31 million hours of graphics card time. On one card that would be more than 3500 years.</p>
+<p>Training it again in staging and in production would be absurd. The finished model moves on, together with its tests, and only the code around it follows the normal path. The size of the training bill decides the pattern.</p>
+{{Q:cost}}
+<h3 id="gpt4o">GPT-4o: good numbers, wrong model</h3>
+<p>On 25 April 2025 OpenAI released an update of GPT-4o. The model became much too flattering and agreed with harmful ideas. From 28 April the company moved back to the previous version, which took about a day.</p>
+<p>The evaluations and the small tests with users had looked good. A few experts had felt that something was slightly off, but there was no measurement for flattery, and the numbers won. Several changes that were fine alone had become a problem together.</p>
+<p>Three lessons follow. The previous version must be ready to return. A feeling of experienced testers deserves a pause, even without a number. And each surprise becomes a new test for the next release.</p>
+<h3 id="hub">A model file can contain a program</h3>
+<p>Some formats, pickle among them, can run code while the file is being opened. In 2024 the security company JFrog found about a hundred models on Hugging Face that did exactly this. One of them opened a connection to a foreign computer, through which an attacker could take over the machine.</p>
+<p>So load only models whose origin you know. Prefer formats that hold only numbers, such as safetensors. Your own registry with controlled access is also a protection.</p>
+{{M:cases}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Would you deploy the code or the model?</summary>
+<p>"By default the code. The training code is reviewed, each environment trains on its own data, developers need no access to production data, and new training can run automatically. I would move the finished model if the training is very expensive, or if somebody has to approve exactly this file. Even then the code around the model goes through all environments."</p>
+<p>They may ask next: what if production trains a bad model? The pipeline compares it with the champion on a fixed test set and keeps the old one if the new one loses.</p></details>
+<details class="more"><summary>A customer asks why your model refused him last March. What do you need?</summary>
+<p>"I need the log of the prediction with its inputs and the model version. From the version I find the run, from the run the commit and the data version. Then I can load the same model, repeat the prediction and explain it. If one link in this chain is missing, I can only guess. So I store the version number with every prediction."</p></details>
+<details class="more"><summary>What do you log in a training run?</summary>
+<p>"The parameters, the metrics on training and validation data, the commit hash, the data version, the package versions, the seed, the model with its signature, and one or two plots. I also log how long it took. And I log the failed attempts, because they stop colleagues from trying the same again."</p></details>
+<details class="more"><summary>How do you go back to an old model in production?</summary>
+<p>"The service loads the version with the alias champion. I move the alias to the previous version, and the service loads it again. It takes a minute. The condition is that the old version still fits the current input, so I keep the signature stable or roll back the service together with the model. I practise this before I need it."</p></details>
+<details class="more"><summary>What is the difference between MLflow and DVC?</summary>
+<p>"DVC versions files together with Git, mostly data, and can repeat a pipeline. MLflow records experiments and manages model versions. They overlap a little. I use DVC for data and MLflow for runs and models, and I store the data hash in the run, so that both sides are connected."</p></details>
+<details class="more"><summary>Staging was fine, production fails. What could be different?</summary>
+<p>"The load, the data, the rights, the secrets, the versions of packages, or the hardware. I compare these one by one. To avoid it, I build the image once and use the same one in both environments, describe the infrastructure as code, and send a copy of real requests through staging without returning the answers to users."</p></details>
+<h3 id="project">Talking about your project</h3>
+<div class="ex"><h4>An example with a registry</h4>
+<p>"I tracked a grid of decision trees with MLflow. The runs were in a database and the model files in a bucket. The best one was registered with the alias champion, and the tests in my pipeline loaded the champion, not a file name.</p>
+<p>Before that, the model had also been in DVC. I removed it there, because two places for one model would have drifted apart.</p>
+<p>One thing was awkward. The pipeline could not reach my MLflow server, so I copied the database into the bucket after each change. If I had forgotten the copy, the pipeline would have tested an old model without any warning. In a real team I would run one server that all of them can reach."</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each line from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Choose an answer and press Check. If it is wrong, the page tells you which mistake you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

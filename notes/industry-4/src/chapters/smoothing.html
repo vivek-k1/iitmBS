@@ -1,0 +1,141 @@
+<!-- Sources: Week 8 notes (first half), transcripts. Own example: demand 50 54 48 52, weight 0.3, start 50: forecasts 50, 50, 51.2, 50.24, 50.77. Holt example: 100 106 109 115, weights 0.4 and 0.3, start level 100, slope 5: levels 105.4, 109.912, forecast 110.52 and 114.85.
+The course writes D_t - F_t = (1 - a)/a * b. With F_{t+1} = a D_t + (1 - a) F_t the one-step error is b/a; (1 - a)/a * b is the distance of the smoothed value. Checked by simulation.
+Course slide misprints: F2 with the two numbers swapped (104.2 is right, from 0.2 * 103.8 + 0.8 * 104.3); a minus in Holt's level equation (plus is right).
+M5: Kolassa, International Journal of Forecasting 2022 and Makridakis et al. 2022 (5507 teams, 42 840 series, 7.5 % of the teams beat automatic exponential smoothing summed bottom-up). Holt's report of 1957 for the Office of Naval Research, printed in the International Journal of Forecasting in 2004; Winters 1960. Opened 2026-12-24. -->
+
+<section id="data">
+<h2>From a machine to a number</h2>
+<h3 id="iot">Things that report by themselves</h3>
+<p>A pump measures its temperature each minute and sends it on. Millions of such things are connected: meters, lorries, watches, machines. This is called the internet of things. In a factory it is the industrial internet of things.</p>
+<div class="scroll"><table><thead><tr><th>Internet for</th><th>For example</th></tr></thead><tbody>
+<tr><td>Consumers</td><td>Watch, television, heating at home</td></tr>
+<tr><td>Commerce</td><td>Banks, insurance, online shops</td></tr>
+<tr><td>Industry</td><td>Electricity meters, sensors on machines, tags on goods</td></tr></tbody></table></div>
+<h3 id="uses">What factories do with it</h3>
+<ul>
+<li>Find goods by tags, and measure delivery times instead of guessing them.</li>
+<li>See which machine uses how much electricity.</li>
+<li>Check quality during the work and not only at the end.</li>
+<li>Repair before something breaks.</li>
+<li>Warn people of heat, gas or vehicles.</li>
+</ul>
+<h3 id="principles">Seven ideas behind it</h3>
+<p>The world is analogue, so everything must first be turned into numbers. Things are always connected. Data come at once. Some answers are needed immediately, others from years of data. Fast answers are shallow, deep ones take time. That is why computing moves closer to the machine, which is called "shift left" or edge computing. And one sees what was invisible before.</p>
+<p>All this only pays if a decision follows. The first step is nearly always the same: what comes next?</p>
+{{M:data}}
+{{Q:iotq}}
+</section>
+
+<section id="level">
+<h2>Follow the level, not every jump</h2>
+<h3 id="parts">What a series is made of</h3>
+<ul>
+<li>Trend: it goes up or down over a long time.</li>
+<li>Season: a pattern with a fixed period, each year, each week, each shift.</li>
+<li>Cycle: waves without a fixed period, such as recessions.</li>
+<li>Chance: the rest, which nobody can forecast.</li>
+</ul>
+<div class="demo" id="d-parts"><h4>Mix a series</h4><p class="hint">How much chance does it take until you no longer see the season?</p><div class="body"></div></div>
+<p>If fans sell well every winter, this is a season, however odd it sounds. The period is fixed.</p>
+<h3 id="ses">Simple exponential smoothing</h3>
+<p>The simplest useful forecast corrects itself after each value. $D_t$ is what happened, $F_t$ what had been forecast:</p>
+<div class="key">$$F_{t+1}=\alpha\,D_t+(1-\alpha)\,F_t=F_t+\alpha\,(D_t-F_t)$$</div>
+<p>The second form says it more clearly: old forecast plus a part of the error. This is exponential smoothing, because old values count less and less, each time by the factor $1-\alpha$.</p>
+<div class="ex"><h4>Example: four weeks</h4><p>Demand 50, 54, 48, with $\alpha=0.3$ and a first forecast of 50. After week 2: $0.3\cdot54+0.7\cdot50=51.2$. After week 3: $0.3\cdot48+0.7\cdot51.2=50.24$.</p></div>
+<div class="demo" id="d-ses"><h4>How nervous should it be?</h4><p class="hint">Find a good weight for noise. Does it suit the jump as well?</p><div class="body"></div></div>
+<p>Much chance calls for a small $\alpha$, real changes for a larger one. You choose it by trying which value would have been best on old data.</p>
+{{M:level}}
+{{Q:sesq}}
+{{Q:alphaq}}
+</section>
+
+<section id="trend">
+<h2>If it keeps rising</h2>
+<h3 id="lag">Always a step behind</h3>
+<p>If a series rises by $b$ each time, simple smoothing never catches up. The forecast can rise by $b$ only if it is corrected by $b$, and it is corrected by $\alpha$ times the error. So after some time the error settles at</p>
+<div class="key">$$D_t-F_t=\frac{b}{\alpha}$$</div>
+<p>The smoothed value of today, $S_t=F_{t+1}$, has already seen $D_t$. It lies one step less behind, $\frac{1-\alpha}{\alpha}\,b$. Both formulas are in use. Ask which distance is meant.</p>
+<div class="ex"><h4>Example: how far behind?</h4><p>Slope 2, $\alpha=0.25$. After some time the forecast is $2/0.25=8$ too low each time. At the beginning it is less: from an exact start, the errors are 0, 2, 3.5, 4.625 and so on. The smoothed value lies $0.75\cdot2/0.25=6$ behind the last observation.</p></div>
+<div class="demo" id="d-lag"><h4>Running after the trend</h4><p class="hint">How far is it behind with a small weight? Then switch to Holt.</p><div class="body"></div></div>
+<h3 id="holt">Holt: smooth the slope as well</h3>
+<p>Remember two things, the level $a_t$ and the slope $b_t$, and correct both a little each time:</p>
+<div class="key">$$a_t=\alpha D_t+(1-\alpha)(a_{t-1}+b_{t-1})$$ $$b_t=\beta\,(a_t-a_{t-1})+(1-\beta)\,b_{t-1}$$ $$F_{t+m}=a_t+m\,b_t$$</div>
+<div class="ex"><h4>Example: one step</h4><p>Level 100, slope 5, so the forecast is 105. In fact it is 106. With $\alpha=0.4$ and $\beta=0.3$ the new level is $0.4\cdot106+0.6\cdot105=105.4$. The slope is $0.3\cdot5.4+0.7\cdot5=5.12$. Next forecast: $105.4+5.12=110.52$.</p></div>
+<h3 id="double">Smoothing twice</h3>
+<p>There is an older way with only one weight. Smooth the series, and smooth the result again. Then $S$ lies behind the data, and $S'$ lies just as far behind $S$. So you can calculate back: level $2S-S'$, slope $\frac{\alpha}{1-\alpha}(S-S')$.</p>
+<div class="warn"><h4>No trend lasts for ever</h4><p>Holt draws the line on and on. For the next step this is good, for the next two years dangerous. In practice one lets the slope fade slowly. This is called a damped trend.</p></div>
+{{M:trend}}
+{{Q:lagq}}
+{{Q:holtq}}
+</section>
+
+<section id="season">
+<h2>If it comes back every year</h2>
+<h3 id="winters">Winters: a third number</h3>
+<p>Ice cream sells three times as well in July as in January. For each month, a factor $C$ says how far it lies above or below the level. 1.3 means 30 % more than usual. The forecast is</p>
+<div class="key">$$F_{t+1}=(a_t+b_t)\,C_{t+1}$$</div>
+<p>$C_{t+1}$ is the factor of the same month last year. Level, slope and factors are each smoothed, with the weights $\alpha$, $\beta$ and $\gamma$. To correct the level, one first divides the new value by its factor. Otherwise a good July would look like growth.</p>
+<div class="ex"><h4>Example: is that much?</h4><p>In July 260 were sold, and the factor of July is 1.3. Without the season this is $260/1.3=200$. If the level was 210, July was not good but a little weak.</p></div>
+<div class="demo" id="d-season"><h4>The fifth year</h4><p class="hint">Compare the forecast with and without season.</p><div class="body"></div></div>
+<h3 id="which">Which one when?</h3>
+<div class="scroll"><table><thead><tr><th>What you see</th><th>Method</th><th>Weights</th></tr></thead><tbody>
+<tr><td>Level and chance</td><td>Simple smoothing</td><td>$\alpha$</td></tr>
+<tr><td>Also a trend</td><td>Holt</td><td>$\alpha,\beta$</td></tr>
+<tr><td>Also a season</td><td>Winters</td><td>$\alpha,\beta,\gamma$</td></tr></tbody></table></div>
+{{M:season}}
+{{Q:factorq}}
+</section>
+
+<section id="cases">
+<h2>Five thousand teams, and an old report</h2>
+<h3 id="m5">Walmart asks the world</h3>
+<p>In 2020, more than 5500 teams tried to forecast the sales of 42 840 series from Walmart. Most used machine learning. For comparison the organisers entered simple exponential smoothing, automatically adjusted. Only 7.5 % of the teams were better.</p>
+<p>These few were clearly better, though, with models that learnt from all products together and knew prices and holidays.</p>
+<div class="ex"><h4>What to take from it</h4><p>Always calculate the simple forecast first. If the complicated one does not beat it, you have saved much work. If it does, you know by how much, and whether it is worth the effort.</p></div>
+<h3 id="report">Charles Holt, 1957</h3>
+<p>Holt wrote down his method in a report for the American navy. It appeared in no journal. His student Peter Winters published the version with seasons in 1960, and it spread through industry. Holt's report itself was printed only in 2004, 47 years later. By then, his method was part of nearly every planning program.</p>
+<div class="ex"><h4>What to take from it</h4><p>Methods survive because they are easy to build in, need no history and explain themselves. The machine remembers two numbers for each product. For a million products this still counts today.</p></div>
+{{M:cases}}
+{{Q:baseq}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Explain exponential smoothing.</summary>
+<p>"The new forecast is the old one plus a part of the last error. The part is alpha. Small alpha: calm but slow. Large alpha: quick but nervous. All past values are contained in one number, and the older they are, the less they count."</p></details>
+<details class="more"><summary>Your forecast is always a little too low. What is wrong?</summary>
+<p>"An error in always the same direction means that something is missing in the model. Probably there is a trend and I use simple smoothing. I would draw the errors over time and then add a trend. If the errors point up every December, a season is missing."</p></details>
+<details class="more"><summary>What is the difference between seasonal and cyclic?</summary>
+<p>"A season has a fixed period that I know from the calendar. A cycle comes back, but nobody knows when, as with a recession. I can put a season into a formula. With a cycle I can only be careful and react quickly."</p></details>
+<details class="more"><summary>How do you choose the weights?</summary>
+<p>"I let the computer try values on old data and take those with the smallest error for the next step. Then I check them on a period that was not used for choosing. If alpha comes out near 1, I am suspicious, because then the level is jumping and perhaps the model is wrong."</p></details>
+<details class="more"><summary>When would you not use smoothing?</summary>
+<p>"If I know causes that the past does not contain, such as a price change or a new competitor. For products that sell once a month. And for new products without a past. There I use similar products, or models with prices and events."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Take the daily steps from your telephone or your electricity meter for a year. Write simple smoothing and Holt in ten lines each, and Winters with a week as the season. Forecast the last month day by day and compare the errors. Add the most simple forecast of all: tomorrow as last week. You will be surprised how hard it is to beat.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

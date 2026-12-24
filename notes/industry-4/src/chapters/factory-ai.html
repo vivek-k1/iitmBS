@@ -1,0 +1,146 @@
+<!-- Sources: Week 12 notes, slides and guest lecture. Course figures left out or marked: 40 % of makers will sell only services, 70 % better forecasts, 20 to 40 % less maintenance cost are projections or provider numbers.
+Camera demo: 10,000 parts, 0.2 % broken, finds 98 %, 2 % false alarms: 19.6 found, 199.6 good ones rejected, 9 % right.
+Safety stock: z sqrt(L sd^2 + d^2 sL^2), 100 a day, 20, 9 days, 1.645: 98.7; with 2 days deviation 343.5; with 1 day 191.8.
+Tyre demo invented: costs 300, sold with a profit of 100; kilometres 320 for 100,000 km after service.
+Pilot demo invented: 100 fixed, saves 60 and costs 50 a line: from 11 lines on.
+McKinsey COO100 survey, June and July 2025, 101 operations leaders of firms with at least 1 billion dollars: two thirds exploring or targeted, one third beginning to scale, 2 % fully embedded; half name culture, 46 % data or systems (mckinsey.com, December 2025).
+SAMARTH: four centres (Pune, Delhi, two in Bengaluru), ten cluster experience centres approved, CMTI trained about 5000 (PIB 2084143, December 2024).
+Tyres by the kilometre: Michelin Fleet Solutions from 2000 (IMD case). Rolls-Royce Power by the Hour 1962 (rolls-royce.com).
+Camera case: 36ZERO Vision, BMW hackathon, Automotive Manufacturing Solutions 2026; the founder's own account, name left out. The "77 % of pilots fail" there has no traceable source, not used.
+Spare parts: guest lecture by a software provider; 67 crore, 46 overstock, 13 without use for three years, 6.8 crore of orders blocked in three months. Opened 2026-12-24. -->
+
+<section id="ladder">
+<h2>From seeing to deciding</h2>
+<h3 id="rungs">Four steps</h3>
+<div class="scroll"><table><thead><tr><th>Step</th><th>Question</th><th>Example</th></tr></thead><tbody>
+<tr><td>Describe</td><td>What is happening?</td><td>A screen with all machines</td></tr>
+<tr><td>Explain</td><td>Why?</td><td>It always stops when the oil is hot</td></tr>
+<tr><td>Predict</td><td>What will happen?</td><td><a href="maintenance.html">Failure within 48 hours</a></td></tr>
+<tr><td>Decide</td><td>What shall we do?</td><td>Order the part and plan the visit</td></tr></tbody></table></div>
+<div class="demo" id="d-ladder"><h4>Which step is it?</h4><p class="hint">Six sentences from a factory. Which question does each one answer?</p><div class="body"></div></div>
+<p>Money is saved only on the last step. A forecast on which nobody acts is an expensive picture. But one cannot jump: who does not even see that a machine is standing still cannot predict it either.</p>
+<h3 id="guard">Who presses the button?</h3>
+<p>Small, frequent and reversible decisions can be left to the machine: the next order of screws. For large and rare ones the program proposes, and a person decides. Both need limits, for example "never more than three months' supply". Such limits are written by people who know the factory.</p>
+<div class="key">$$\text{let it decide alone if: often, small, reversible}$$</div>
+<p>The software in which orders are entered does not do this by itself. It records what has been decided. Whether the order was sensible is another question.</p>
+{{M:ladder}}
+{{Q:rungq}}
+</section>
+
+<section id="use">
+<h2>Two places where it helps</h2>
+<h3 id="camera">The camera that sees faults</h3>
+<p>A camera looks at each part and rejects broken ones. It never gets tired. But it makes mistakes in both directions, and most parts are good. This has a consequence that surprises nearly everyone.</p>
+<div class="demo" id="d-camera"><h4>What is in the box?</h4><p class="hint">The camera finds 98 % of the faults and is wrong with only 2 % of the good parts. What share of the rejected parts is really broken?</p><div class="body"></div></div>
+<p>The rarer the fault, the more good parts in the box. So one asks how many false alarms a day are bearable before looking at the share of faults found. And a second look, by a person or a better camera, belongs to the plan.</p>
+<h3 id="late">Suppliers who are sometimes late</h3>
+<p>In the chapter on <a href="network.html#rop">safety stock</a> delivery took always the same time. In reality it takes 9 days, give or take 2. Both uncertainties come together:</p>
+<div class="key">$$\text{safety stock}=z\sqrt{L\,\sigma_d^2+d^{\,2}\sigma_L^2}$$</div>
+<p>$d$ and $\sigma_d$ are mean and standard deviation of daily demand. $L$ and $\sigma_L$ are mean and standard deviation of lead time in days. The variance formula assumes independent daily demand with stable moments and independence between demand and lead time. Multiplying by $z$ uses a normal approximation for total lead-time demand.</p>
+<div class="demo" id="d-late"><h4>Nine days, give or take</h4><p class="hint">100 pieces a day, give or take 20. How much does it cost if the supplier varies by two days?</p><div class="body"></div></div>
+<p>One day late means 100 pieces missing. Next to this the ups and downs of demand are small. So a supplier who is slow but exact is often better than a fast one who is not. And a system that sees early where the lorry is can save more than a better demand forecast.</p>
+{{M:use}}
+{{Q:cameraq}}
+{{Q:lateq}}
+</section>
+
+<section id="service">
+<h2>Selling kilometres instead of tyres</h2>
+<h3 id="kilometre">Who earns when something lasts?</h3>
+<p>Who sells tyres earns more if they wear out quickly. Who is paid for kilometres earns more if they last. In 1962 Rolls-Royce began to charge for flying hours instead of engine repairs, and since 2000 Michelin has offered transport companies tyres paid by the kilometre.</p>
+<div class="demo" id="d-service"><h4>The better tyre</h4><p class="hint">Compare the two pricing models. Under which one does the manufacturer benefit from longer-lasting tyres?</p><div class="body"></div></div>
+<p>This works only with data. The maker carries the risk and wants to know how heavy the load is, how the driver brakes and when a tyre is worn. Without sensors, no price could be set. And the maker has to pay for all tyres first and gets the money bit by bit. For a small firm this can be dangerous.</p>
+<h3 id="cloud">Everything as a service</h3>
+<div class="scroll"><table><thead><tr><th>Short</th><th>In full</th><th>You no longer look after</th></tr></thead><tbody>
+<tr><td>IaaS</td><td>Infrastructure as a service</td><td>The computers</td></tr>
+<tr><td>PaaS</td><td>Platform as a service</td><td>Computers and operating system</td></tr>
+<tr><td>SaaS</td><td>Software as a service</td><td>The program and everything below it. Users, rights, settings and your data stay your task</td></tr>
+<tr><td>XaaS</td><td>Anything as a service</td><td>The word for all of them</td></tr></tbody></table></div>
+<p>You start quickly and pay for what you use. In return you become dependent, and your data lie with somebody else. So settle the way out before you go in: how do we get our data back?</p>
+<h3 id="privacy">Three questions about data</h3>
+<ul>
+<li><b>Consent:</b> did the people agree?</li>
+<li><b>Confidentiality:</b> does it stay with those who may see it?</li>
+<li><b>Creep:</b> is it slowly used for something else?</li>
+</ul>
+<p>The third is the one that happens unnoticed. Wristbands are given out to warn of heat. A year later somebody uses them to measure the breaks. The data are the same, but nobody agreed to this.</p>
+{{M:service}}
+{{Q:tyreq}}
+{{Q:creepq}}
+</section>
+
+<section id="pilots">
+<h2>Why the trial works and the factory does not</h2>
+<h3 id="embedded">How widely have manufacturers adopted AI?</h3>
+<p>In the summer of 2025 McKinsey asked 101 heads of operations of large manufacturers. Two thirds were still trying things out or using AI in a few places. One third had begun to spread it. And 2 % said that it was fully part of all operations. Half named the culture as an obstacle, almost half their data and systems.</p>
+<h3 id="scale">One line is not twenty</h3>
+<p>On the trial line the light is right, the best engineer stands next to it, and the faults are the ones from the training. On line 7 the machine is older, the data have other names, and at night nobody feels responsible. So each line costs money again.</p>
+<div class="demo" id="d-scale"><h4>From one line to twenty</h4><p class="hint">The system costs 100, each new line costs more and saves something. What must fall before it is worth it?</p><div class="body"></div></div>
+<div class="key">$$\text{result}=n\,(\text{saving}-\text{cost of a line})-\text{cost of the system}$$</div>
+<p>Two things follow. If a line costs more than it saves, more lines make it worse. And the way to success is not a better model but a cheaper next line: same names for the data, same cameras, a guide, trained people.</p>
+<h3 id="choose">What to begin with</h3>
+<ul>
+<li>A decision that is made every day and costs money when it is wrong.</li>
+<li>Data that exist already.</li>
+<li>A person who wants it and answers for it.</li>
+<li>A number for today, so that one can see what changes.</li>
+</ul>
+<p>Small firms do not have to do this alone. In India four SAMARTH centres, in Pune, Delhi and Bengaluru, show machines in use, train people and help with the first steps.</p>
+{{M:pilots}}
+{{Q:scaleq}}
+</section>
+
+<section id="cases">
+<h2>A camera nobody believed, and a store full of spare parts</h2>
+<h3 id="believed">When people stop looking</h3>
+<p>In a car factory in Germany cameras with fixed rules looked for faults on surfaces. They overlooked some and rejected many good parts, because of a reflection or a slightly different material. After a while the workers simply passed the alarms on without looking.</p>
+<p>At a company hackathon a team tried it with a learning model, and later a firm of its own came out of this. Its founder says today that the false alarm is the most frequent reason why such systems fail. Trust, once lost, hardly comes back. According to him the light, the camera, clear rules for "good" and one responsible person matter as much as the model.</p>
+<div class="ex"><h4>What to take from it</h4><p>He sells such systems, so take his numbers with care. But the pattern fits what you saw in the demo. Begin with few false alarms, even if some faults slip through at first. A system that people believe can be made sharper later.</p></div>
+<h3 id="spare">46 crore on the shelf</h3>
+<p>A company with several plants had spare parts worth 67 crore rupees in its regular store. The same bearing was kept under different names in different plants, so each ordered its own. When the names had been cleaned up and consumption compared, 46 crore turned out to be more than was needed. Parts for 13 crore had not been used for three years.</p>
+<p>Then a rule was built into the ordering: whoever orders something that is already lying around sees a stop. In three months this prevented orders for 6.8 crore.</p>
+<div class="ex"><h4>What to take from it</h4><p>Most of the gain did not come from a clever model but from clean names. The provider of the software told this story, and "more than needed" depends on how a rare but vital part is counted. So ask: which part must always be there, even if nobody has needed it for three years?</p></div>
+{{M:cases}}
+{{Q:spareq}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Where would you start with AI in our factory?</summary>
+<p>"With a decision, not with a technology. I would ask which daily decision costs most when it is wrong, whether there are data, and who is responsible. Often it is maintenance, inspection or stock. Then a small trial with a number for today and a limit at which we stop."</p></details>
+<details class="more"><summary>Why do so many pilot projects never get beyond the trial?</summary>
+<p>"The trial has the best conditions. After that each line costs again: data with other names, older machines, new people. And often nobody owns it. I would plan the second line before the first one starts, and measure what it costs."</p></details>
+<details class="more"><summary>Our camera finds 98 % of the faults. Is that good?</summary>
+<p>"I need two more numbers: how rare the faults are and how many good parts are rejected. With 2 faults in 1000 and 2 % false alarms, nine of ten rejected parts are good. Then the question is who looks at them again, and for how long he will do it carefully."</p></details>
+<details class="more"><summary>What is a product as a service, and when would you not offer it?</summary>
+<p>"The customer pays for use, such as kilometres or hours. The maker carries the risk and wins if it lasts long. I would not offer it if I cannot measure the use, if the customer can treat it badly without cost, or if we cannot finance the goods in advance."</p></details>
+<details class="more"><summary>Will AI replace the workers here?</summary>
+<p>"Tasks will change before jobs do. A camera takes over the looking, and people decide in doubtful cases and look for the cause. I would say openly what is planned and train people before, not after. Without their knowledge the model does not become good."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Take a free set of pictures of castings or steel surfaces, with good and broken parts. Train a small ready-made model. Then do what most leave out: assume that only 2 in 1000 parts are broken, and compute the box of rejected parts for several limits. Choose the limit from the cost of a missed fault and of a second look. This calculation says more in an interview than the accuracy.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

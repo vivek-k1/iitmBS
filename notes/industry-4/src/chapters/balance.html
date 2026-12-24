@@ -1,0 +1,126 @@
+<!-- Sources: Week 3 notes and transcripts (line balancing), own example (desk lamp, tasks and times invented). Smallest number of stations per cycle time computed exactly over all sets of finished tasks. The course example with N = 10, 185 s of work and C = 60 has a balance delay of 415/600 = 69.17 % and an efficiency of 30.83 %.
+Ford: 12.5 hours before, 93 minutes of labour per chassis after; in April 1914 three lines built over 1200 chassis in eight hours (corporate.ford.com, Henry Ford museum). 480/1200 = 0.4 min for all lines, 1.2 min per line. Tesla: fortune.com 13 April 2018. Opened 2026-12-24. -->
+
+<section id="pace">
+<h2>The beat of a line</h2>
+<h3 id="takt">How much time is there for each piece?</h3>
+<p>A line makes desk lamps. The shift has 27 000 seconds, and 540 lamps are wanted. So one lamp must leave the line every 50 seconds. This is the cycle time:</p>
+<div class="key">$$C=\frac{T}{R}=\frac{\text{time available}}{\text{pieces wanted}}$$</div>
+<p>Every 50 seconds, all lamps move on by one station. So no station may need longer than 50 seconds.</p>
+<h3 id="limits">Between the longest task and all the work</h3>
+<p>The lamp needs eight tasks with 180 seconds of work in total. The longest, fixing the shade, takes 35 seconds.</p>
+<ul>
+<li>The cycle time cannot be shorter than the longest task, here 35 seconds. This gives the largest possible output.</li>
+<li>It need not be longer than all the work together, here 180 seconds. Then one person builds the whole lamp.</li>
+</ul>
+<p>In the shift, this means at most $27\,000/35\approx771$ lamps and at least $27\,000/180=150$, if a single station does everything.</p>
+{{M:pace}}
+{{Q:cq}}
+</section>
+
+<section id="stations">
+<h2>How many stations?</h2>
+<h3 id="nmin">The lower limit</h3>
+<p>If $\sum t_i$ is all the work on one piece, you need at least</p>
+<div class="key">$$N_{\min}=\left\lceil\frac{\sum t_i}{C}\right\rceil$$</div>
+<p>stations. The brackets mean: round up. For the lamp, $180/50=3.6$, so at least 4.</p>
+<p>It is only a lower limit. Tasks cannot be cut in pieces, and some have to wait for others. So it can happen that more are needed.</p>
+<div class="demo" id="d-pace"><h4>More lamps, more stations</h4><p class="hint">How do the stations grow with the wanted output? And where does it end?</p><div class="body"></div></div>
+<h3 id="order">What must come first</h3>
+<div class="scroll"><table><thead><tr><th>Task</th><th>What</th><th>Seconds</th><th>After</th></tr></thead><tbody>
+<tr><td>A</td><td>Base</td><td>20</td><td>nothing</td></tr>
+<tr><td>B</td><td>Arm</td><td>30</td><td>A</td></tr>
+<tr><td>C</td><td>Cable</td><td>25</td><td>A</td></tr>
+<tr><td>D</td><td>Socket</td><td>15</td><td>C</td></tr>
+<tr><td>E</td><td>Shade</td><td>35</td><td>B, D</td></tr>
+<tr><td>F</td><td>Bulb</td><td>10</td><td>E</td></tr>
+<tr><td>G</td><td>Test</td><td>20</td><td>F</td></tr>
+<tr><td>H</td><td>Pack</td><td>25</td><td>G</td></tr></tbody></table></div>
+<div class="demo" id="d-assign"><h4>Balance the lamp line yourself</h4><p class="hint">Fill the stations from first to last. Can you do it with four? Then try a cycle time of 40.</p><div class="body"></div></div>
+{{M:stations}}
+{{Q:nq}}
+</section>
+
+<section id="quality">
+<h2>How good is the balance?</h2>
+<h3 id="eff">Work and waiting</h3>
+<p>$N$ stations with $C$ seconds each are $N\cdot C$ seconds paid for each piece. Only $\sum t_i$ of them are work. The rest is waiting.</p>
+<div class="key">$$\text{efficiency}=\frac{\sum t_i}{N\,C}\qquad \text{balance delay}=1-\text{efficiency}=\frac{N\,C-\sum t_i}{N\,C}$$</div>
+<div class="ex"><h4>Example: the lamp line</h4><p>Four stations at 50 seconds are $4\cdot50=200$ seconds. The work is 180. So $200-180=20$ seconds are idle for each lamp. The efficiency is $180/200=0.9$, the balance delay 10 %.</p></div>
+<div class="warn"><h4>Two traps</h4><p>First, with the same cycle time, more stations never make a line more efficient. Second, do not take the balance delay for the efficiency. A line with 10 stations, a cycle time of 60 and 185 seconds of work has an efficiency of $185/600\approx31\,\%$. The 69 % are the delay.</p></div>
+<h3 id="slowest">The slowest station sets the pace</h3>
+<p>If you make a fast station even faster, nothing more comes out at the end. Its worker only waits longer.</p>
+<div class="demo" id="d-slow"><h4>Where would you improve?</h4><p class="hint">Take five seconds off a station of your choice. When does the output grow?</p><div class="body"></div></div>
+<h3 id="parallel">If one task is too long</h3>
+<p>Suppose a task takes 90 seconds, but the cycle time is 50. No distribution helps. You can build two equal stations side by side. Each receives every second piece and has 100 seconds for it. Or you divide the task, use a better tool, or run a second line.</p>
+{{M:quality}}
+{{Q:effq}}
+</section>
+
+<section id="solve">
+<h2>Letting a computer distribute</h2>
+<h3 id="program">The problem as yes and no</h3>
+<p>Set $x_{ij}=1$ if task $i$ is done at station $j$, otherwise 0, and $y_j=1$ if station $j$ is used. The number of stations should be small:</p>
+<div class="key">$$\min\sum_j y_j$$ $$\sum_j x_{ij}=1\quad\text{for each task}$$ $$\sum_i t_i\,x_{ij}\le C\,y_j\quad\text{for each station}$$ $$\sum_j j\,x_{aj}\le\sum_j j\,x_{bj}\quad\text{if }a\text{ comes before }b$$</div>
+<p>Read them aloud: every task has exactly one place. No station gets more than the cycle time. The station number of the earlier task is not larger than that of the later one. The same station is allowed.</p>
+<h3 id="rank">Ranked positional weight heuristic</h3>
+<p>For each task, add its time and the times of all tasks that come after it, directly or indirectly. This is its weight. Start with the largest weight, and put each task into the first station where it fits and where all its predecessors are done.</p>
+<div class="ex"><h4>Example: weights for the lamp</h4><p>After B come E, F, G and H. So the weight of B is $30+35+10+20+25=120$. C has $25+15+35+10+20+25=130$. So C comes before B, although B takes longer. At 50 seconds, this gives A and C (45), B and D (45), E and F (45), G and H (45). Four stations, and it cannot be done with fewer.</p></div>
+<p>The rule is quick and mostly good, but it does not always find the best solution. For a small line the exact program is solved in a moment.</p>
+{{M:solve}}
+{{Q:rankq}}
+</section>
+
+<section id="cases">
+<h2>Ford's chain and a line that was too clever</h2>
+<h3 id="ford">93 minutes, but not one car every 93 minutes</h3>
+<p>In 1913 Ford let the chassis move through the hall, and each worker did only a small part. Before, building one chassis had taken about twelve and a half hours of work. Soon it was 93 minutes.</p>
+<p>These 93 minutes are often read as "one car every 93 minutes". This is wrong, and the difference is exactly the one between $\sum t_i$ and $C$. In April 1914 three lines together built over 1200 chassis in eight hours. This is one every 0.4 minutes, or one every 1.2 minutes on each line.</p>
+<div class="ex"><h4>What to take from it</h4><p>With 93 minutes of work and a cycle time of 1.2 minutes, each line needs at least $\lceil93/1.2\rceil=78$ work places. This is how a line makes products quickly that take long to build.</p></div>
+<h3 id="tesla">When one station holds up everything</h3>
+<p>In 2018 Tesla had many fast robots in the Model 3 plant, and still far too few cars. Single steps did not work reliably: handling soft parts, and a complicated system of conveyor belts. Everything else waited for them. Part of the automation was removed, people took over, and the output rose.</p>
+<div class="ex"><h4>What to take from it</h4><p>A line is not as good as its best station. Before you buy a faster machine, measure all of them and look at the slowest. After each improvement, the slowest may be another one.</p></div>
+{{M:cases}}
+{{Q:fordq}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>What is the difference between cycle time and the time a product needs?</summary>
+<p>"The cycle time is the distance between two finished products. The time through the line is much longer, because many products are being worked on at once. A car may take a day and still leave the line every minute."</p></details>
+<details class="more"><summary>The output has to rise by 20 %. What do you do?</summary>
+<p>"I measure the times of all stations first. The new cycle time is the old one divided by 1.2. Then I look at which stations are above it, move tasks to neighbours with free time, simplify the work, and only then think about a parallel station, overtime or a second shift."</p></details>
+<details class="more"><summary>Is 100 % efficiency a good goal?</summary>
+<p>"No. Then nobody has any reserve, and each small delay stops the line. People do not take exactly 50 seconds each time. I would plan with some spare time, and use the balance to compare plans, not to squeeze the last second out."</p></details>
+<details class="more"><summary>How would you solve a line with 200 tasks?</summary>
+<p>"As a program with yes-or-no variables, with a solver. In addition I would run a simple rule such as ranked positional weight, to have a solution at once and something to compare with. The lower limit tells me how far I can be from the best."</p></details>
+<details class="more"><summary>The calculation is perfect, but the line still jams. Why?</summary>
+<p>"Because I used averages. Real times vary, parts are missing, tools break. I would simulate with measured times, place small buffers before and after the slowest station, and look at why its time varies."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Make sandwiches or fold paper boxes with two or three friends. Write down the tasks, measure each five times, draw what must come first. Balance the line with 20 lines of Python that apply the rule with the weights, and run it for ten minutes. Compare the counted output with the calculated one. Then explain the gap. This story is worth more in an interview than any definition.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

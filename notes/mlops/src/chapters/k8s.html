@@ -1,0 +1,219 @@
+<!-- Sources: transcripts 25 and 27, slides week 6, LaTeX notes w06.tex, Seek practice assignment 6. The three manifests passed kubernetes-validate --strict against the schema of Kubernetes 1.37 on 2026-12-23. No cluster was available for running them. HPA rule: kubernetes.io, Horizontal Pod Autoscaling (ceil of replicas times current over target, tolerance 10%, 5 minutes of stabilisation before scaling down).
+Cases. OpenAI, 11 December 2024: status.openai.com write-up (new telemetry service, load on the Kubernetes API servers grew with cluster size, staging cluster smaller, DNS cache hid the effect for about 20 minutes, engineers locked out of the control plane, 15:16 to 19:38). Reddit, 14 March 2023: r/RedditEng "You broke Reddit: the Pi-Day outage" (314 minutes, upgrade from 1.23 to 1.24, removed node label "master", route reflectors of Calico selected by it). Pokemon GO: cloud.google.com blog, September 2016 (target 1x, worst case 5x, real 50x, GKE).
+Project example: own weekly pipeline, plan of the stress test week (one Pod 113 requests/s, three Pods 297.5, new Pods without traffic because wrk keeps its connections, probes in plain def restarted Pods). -->
+
+<section id="why">
+<h2>When one container is not enough</h2>
+<h3 id="night">Three o'clock at night</h3>
+<p>Your model service runs in one container on one server. At three o'clock at night the server fails. In the evening ten times as many people come as at noon. On Tuesday you want to release a new version without a break. With <code>docker run</code>, a person has to handle all of this by hand.</p>
+<p>Kubernetes does it for you. It runs containers on many machines, restarts them, adds copies, spreads the requests and replaces versions. The short name is K8s, because there are eight letters between the K and the s.</p>
+<h3 id="desired">You say what, not how</h3>
+<p>The idea behind everything is a wish list. You describe the state you want: "three copies of this image". Kubernetes compares again and again what is there with what should be there, and repairs the difference. You do not write "if a copy dies, start a new one". It follows from the wish.</p>
+<div class="key">$$\text{wanted state}\ -\ \text{real state}\ \to\ \text{action}$$</div>
+{{M:desired}}
+<div class="demo" id="d-heal"><h4>Repairing itself</h4><p class="hint">Blue boxes are running copies. Break something, then let Kubernetes compare and act.</p><div class="body"></div></div>
+</section>
+
+<section id="objects">
+<h2>The building blocks</h2>
+<h3 id="four">Four words</h3>
+<div class="scroll"><table><thead><tr><th>Word</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>Pod</td><td>The smallest unit. It holds one container, sometimes a few that belong together and share network and storage</td></tr>
+<tr><td>Node</td><td>A machine on which Pods run</td></tr>
+<tr><td>Deployment</td><td>The wish: which image, how many copies, how to replace them</td></tr>
+<tr><td>Service</td><td>A fixed address in front of the Pods, which spreads the requests over them</td></tr>
+</tbody></table></div>
+<p>Pods come and go, and each new one gets a new address. So nobody should call a Pod directly. The Service stays, and it finds its Pods by a label.</p>
+{{M:four}}
+<h3 id="yaml">The wish as a file</h3>
+<pre><code>apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: iris-api
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app: iris-api }
+  template:
+    metadata:
+      labels: { app: iris-api }
+    spec:
+      containers:
+        - name: iris-api
+          image: REGISTRY/iris-api:3f2a9c1
+          ports:
+            - containerPort: 8000
+          resources:
+            requests: { cpu: 250m, memory: 512Mi }
+            limits: { memory: 512Mi }
+          readinessProbe:
+            httpGet: { path: /ready, port: 8000 }</code></pre>
+<pre><code>apiVersion: v1
+kind: Service
+metadata:
+  name: iris-api
+spec:
+  type: LoadBalancer
+  selector: { app: iris-api }
+  ports:
+    - port: 80
+      targetPort: 8000</code></pre>
+<p>The type decides who can reach the Service. <code>ClusterIP</code> is only for other programs in the cluster. <code>LoadBalancer</code> asks the cloud for a public address. The files lie in Git, so the state of the cluster has a history and a review.</p>
+<h3 id="commands">Everyday commands</h3>
+<div class="scroll"><table><thead><tr><th>Command</th><th>Effect</th></tr></thead><tbody>
+<tr><td><code>kubectl apply -f k8s/</code></td><td>Send the wishes to the cluster</td></tr>
+<tr><td><code>kubectl get pods</code></td><td>What is running?</td></tr>
+<tr><td><code>kubectl describe pod NAME</code></td><td>Why does it not start?</td></tr>
+<tr><td><code>kubectl logs NAME</code></td><td>What did the program write?</td></tr>
+<tr><td><code>kubectl rollout undo deployment/iris-api</code></td><td>Back to the previous version</td></tr>
+</tbody></table></div>
+{{Q:service}}
+</section>
+
+<section id="health">
+<h2>Health and resources</h2>
+<h3 id="probes">Two different questions</h3>
+<ul>
+<li>Liveness asks: is the program still alive? If not, Kubernetes restarts the container.</li>
+<li>Readiness asks: can it take requests now? If not, the Service sends it none, but nothing is restarted.</li>
+</ul>
+<p>The difference matters for models. A large model may need two minutes to load. During this time it is alive but not ready. Without a readiness probe, users get errors for two minutes. With a strict liveness probe, the container is killed again and again before it has finished loading.</p>
+{{M:probes}}
+<h3 id="requests">Requests and limits</h3>
+<p>The request is what a Pod reserves. Kubernetes uses it to choose a machine with enough free space. The limit is what it may use at most. Above the CPU limit a Pod is slowed down. Above the memory limit it is killed, and the status says <code>OOMKilled</code>, out of memory. <code>250m</code> means 250 thousandths, a quarter of a processor core.</p>
+<p>A Pod with status <code>Pending</code> has found no machine that fits. <code>ImagePullBackOff</code> means that the image could not be loaded. <code>CrashLoopBackOff</code> means that the program ends again after each start, and the pauses between the attempts get longer.</p>
+{{Q:probe}}
+</section>
+
+<section id="scale">
+<h2>More copies when needed</h2>
+<h3 id="hpa">The autoscaler</h3>
+<p>More copies is called horizontal scaling, a larger machine vertical scaling. The Horizontal Pod Autoscaler (HPA) looks at a number, usually CPU use as a share of the request, and computes how many copies would bring it back to the target.</p>
+<div class="key">$$\text{new copies}=\left\lceil \text{copies}\times\frac{\text{measured}}{\text{target}}\right\rceil$$</div>
+<p>Example: 3 copies run at 140 per cent, and the target is 70. Then $3\times140/70=6$ copies. The brackets mean that you round up. If the measured value is within 10 per cent of the target, nothing changes.</p>
+<p>It scales up at once. Before it scales down, it waits five minutes, so that a short pause does not cause a constant up and down.</p>
+{{M:hpa}}
+<div class="demo" id="d-hpa"><h4>The autoscaler at work</h4><p class="hint">One Pod can answer 100 requests a second, and its CPU is then at 100 per cent. Change the traffic and go forward minute by minute.</p><div class="body"></div></div>
+<h3 id="slowparts">What it cannot do</h3>
+<ul>
+<li>A new Pod needs time. The image must be loaded, the model too, and perhaps a new machine must be started first. For a known rush, for example a sale at noon, raise the minimum beforehand.</li>
+<li>CPU is not always the right number. A model on a graphics card can be busy while the CPU sleeps. Then scale by the number of waiting requests.</li>
+<li>A database behind the service does not grow with it.</li>
+<li>Set a maximum, or an error or an attack grows into a large bill.</li>
+</ul>
+{{Q:hpa}}
+</section>
+
+<section id="release">
+<h2>Releasing without a break</h2>
+<h3 id="rolling">Rolling update</h3>
+<p>A rolling Deployment replaces old Pods in stages. The controller checks how many replicas are available when deciding whether it can remove old ones. A Pod must stay Ready for the configured <code>minReadySeconds</code> to count as available.</p>
+<p><code>maxSurge</code> allows extra Pods above the desired replica count. <code>maxUnavailable</code> allows a shortfall in available replicas. Both default to 25%, with surge rounded up and unavailability rounded down. To use the start-first strategy in the demo, set <code>maxUnavailable: 0</code> and a positive <code>maxSurge</code>, such as 1. If replacement Pods cannot become available, the rollout cannot progress under those settings. See the <a href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#rolling-update-deployment">Deployment documentation</a>.</p>
+<div class="demo" id="d-roll"><h4>A new version arrives</h4><p class="hint">Four Pods run version 1. Choose what is wrong with version 2 and whether there is a readiness probe. Then go step by step.</p><div class="body"></div></div>
+<h3 id="ways">Four ways to go live</h3>
+<div class="scroll"><table><thead><tr><th>Way</th><th>How</th><th>Good for</th></tr></thead><tbody>
+<tr><td>Rolling</td><td>Pods are replaced a few at a time</td><td>Ordinary updates</td></tr>
+<tr><td>Blue-green</td><td>The new version stands complete beside the old one, then all traffic is switched</td><td>A quick way back. Costs double for a while</td></tr>
+<tr><td>Canary</td><td>A few per cent of real users get the new version first</td><td>Finding errors with little damage</td></tr>
+<tr><td>Shadow</td><td>The new version gets a copy of the requests. Its answers are only stored</td><td>Comparing models without any risk for users</td></tr>
+</tbody></table></div>
+<p>The probe only tells whether a model answers, not whether it answers well. A model with bad predictions passes every probe. This is why models need a canary or a shadow phase, in which the old one, the champion, competes with the new one, the challenger.</p>
+{{M:release}}
+{{Q:canary}}
+</section>
+
+<section id="pipeline">
+<h2>From a commit to the user</h2>
+<h3 id="nine">Nine steps, three people's decisions</h3>
+<ol>
+<li>Tests run for each commit and each pull request into develop.</li>
+<li>A person approves the merge.</li>
+<li>The pipeline builds the image and deploys it to staging.</li>
+<li>Automatic checks run against staging.</li>
+<li>Tests run for the pull request into main.</li>
+<li>A person approves the merge.</li>
+<li>The pipeline deploys to production.</li>
+<li>The new model runs there as challenger beside the champion.</li>
+<li>A person makes it the champion.</li>
+</ol>
+<p>Everything that can be measured is automatic. The three decisions that carry responsibility belong to people. Nobody touches the production cluster by hand.</p>
+{{M:people}}
+<div class="demo" id="d-human"><h4>Person or machine?</h4><p class="hint">Who should do this step in the pipeline above?</p><div class="body"></div></div>
+<h3 id="secrets">Secrets and roles</h3>
+<p>Passwords do not belong in the YAML files. They go into a Kubernetes Secret or a secret manager of the cloud. A plain Secret is only encoded, not encrypted, so whoever may read it has the password. Give each service its own small role, and separate staging and production into different clusters or at least namespaces.</p>
+</section>
+
+<section id="options">
+<h2>Do you need a cluster?</h2>
+<h3 id="where">Four places for a model</h3>
+<div class="scroll"><table><thead><tr><th>Place</th><th>Strength</th><th>Price</th></tr></thead><tbody>
+<tr><td>Serverless container, for example Cloud Run</td><td>Give it an image, it scales to zero at night</td><td>Cold starts, less control</td></tr>
+<tr><td>Managed ML platform, for example Vertex AI</td><td>Endpoints, registry and monitoring in one place</td><td>Tied to one provider</td></tr>
+<tr><td>Kubernetes</td><td>Many services, full control, runs in any cloud</td><td>Somebody has to understand and update it</td></tr>
+<tr><td>On the device</td><td>Fast, private, works offline</td><td>Small models, updates are slow</td></tr>
+</tbody></table></div>
+<p>For a single small service, a cluster is usually too much. It pays off when many services share the same machines and rules, or when you need special hardware.</p>
+{{M:options}}
+{{Q:cluster}}
+</section>
+
+<section id="cases">
+<h2>What happened in real companies</h2>
+<h3 id="openai">OpenAI: the monitoring tool stopped everything</h3>
+<p>On 11 December 2024 ChatGPT, the API and Sora were down for more than four hours. A new service was to collect data about the Kubernetes clusters. On each of thousands of machines it sent expensive questions to the control plane, the brain of the cluster, which broke down under the load.</p>
+<p>It had been tested in staging, but the staging cluster was small, and the load grew with the size. In production, a memory for addresses hid the problem for about twenty minutes. By then the change was everywhere. The engineers wanted to remove it, but for that they needed the control plane.</p>
+<p>The lessons: roll out in stages also for tools, test with realistic size, and keep a way in that works when the normal one does not.</p>
+{{Q:staging}}
+<h3 id="reddit">Reddit: a word was renamed</h3>
+<p>On 14 March 2023 Reddit was down for 314 minutes after an upgrade of Kubernetes. The new version had removed an old label for machines, "master", in favour of "control-plane". The network of the cluster had been set up years before by an earlier team, and it found its central machines by exactly this label. After the upgrade it found none, and the Pods could not reach each other.</p>
+<p>Labels are how Kubernetes connects things. Read the list of removed features before each upgrade, and try the upgrade on a copy that has the same history.</p>
+<h3 id="pokemon">Pokémon GO: fifty times the plan</h3>
+<p>For the start in 2016, the team had planned the traffic and a worst case of five times as much. It became fifty times as much. The game ran in containers on Kubernetes at Google, and engineers of both companies added capacity while the launch was running. Software alone would not have been enough. But it helped that copies of a container can be spread over new machines quickly.</p>
+{{M:cases}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>What is the difference between Docker and Kubernetes?</summary>
+<p>"Docker builds an image and runs containers on one machine. Kubernetes runs many containers on many machines. It keeps the wanted number alive, spreads the requests, scales and replaces versions. They complement each other: I build with Docker and run with Kubernetes. For a single small service I would not need the second one."</p></details>
+<details class="more"><summary>A Pod does not start. How do you find out why?</summary>
+<p>"I look at its status with kubectl get pods. Pending means that no machine fits, so I check requests and free capacity. ImagePullBackOff points at the image name or the access to the registry. CrashLoopBackOff means that the program ends, so I read the log of the previous container. OOMKilled means too little memory, often because the model is larger than the limit. kubectl describe shows the events in order."</p></details>
+<details class="more"><summary>What is the difference between liveness and readiness?</summary>
+<p>"Readiness decides whether a Pod gets requests. Liveness decides whether it is restarted. For a model that loads slowly, I use a readiness probe that turns green when the model is in memory, and a startup probe or a patient liveness probe. Both must answer quickly even under full load. Otherwise a busy Pod is killed, and the others get its work."</p></details>
+<details class="more"><summary>The autoscaler added Pods, but the service is still slow. Why?</summary>
+<p>"Several reasons are possible. The new Pods are not ready yet. The clients keep their old connections, so the new Pods get nothing. The bottleneck is behind the service, for example a database. Or the autoscaler watches the CPU while the graphics card is full. I compare the requests per Pod first, because that shows at once whether the work is spread."</p></details>
+<details class="more"><summary>How do you release a new model safely?</summary>
+<p>"First as a shadow: it gets copies of the requests, and I compare its answers and its speed. Then as a canary with a few per cent of the users, with limits agreed beforehand at which I stop. Then in steps to all. The old version stays ready, and going back is one command that I have practised."</p></details>
+<details class="more"><summary>Where in your pipeline does a person decide, and why there?</summary>
+<p>"At the merge into develop, at the merge into main, and when the challenger becomes the champion. Tests can measure limits, but they cannot take responsibility for a change that affects customers. The deployment itself is automatic, because typing by hand is where mistakes happen."</p></details>
+<h3 id="project">Talking about your project</h3>
+<div class="ex"><h4>An example with autoscaling under load</h4>
+<p>"I deployed my API to Kubernetes with an autoscaler from one to three Pods and tested it with 1000 connections. One Pod managed 113 requests a second. The autoscaler had three Pods running after about 25 seconds, but the throughput did not rise at all.</p>
+<p>The logs showed that the two new Pods had not received a single request. The test tool opens its connections once and keeps them, and a connection stays with its Pod. When I started the test again, all three worked, with 297 requests a second and less than half the latency.</p>
+<p>So I learned to check the requests per Pod and not only the number of Pods. In a real system I would balance by request, or let clients renew their connections."</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each line from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Choose an answer and press Check. If it is wrong, the page tells you which mistake you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

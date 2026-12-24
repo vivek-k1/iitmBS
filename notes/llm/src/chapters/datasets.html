@@ -1,0 +1,144 @@
+<!-- Sources: own chapter notes ch08.tex (second half), slides 7-PretrainingDataset, graded assignment 8, second quizzes. Lee et al. 2021, arXiv 2107.06499 (61-word sentence 61036 times; near copies C4 3.04 %, RealNews 13.63 %; validation examples with a near copy in training 4.60 % and 14.35 %; memorised output 1.926 % against 0.138 %; RealNews 19 % smaller). FineWeb 2406.17557 (112 hashes, 14 bands of 8; one deduplication over all snapshots left 4T tokens and worse models). "10 times in training, about 1000 times as often" and "0.1 % repeated 100 times" as in the lecture.
+Sangraha: Khan et al. 2024, arXiv 2403.06350 (251.3 B tokens: verified 64.3, unverified 24.3, synthetic 162.7; web 48.6, PDF 14.6, speech 1.2; 80000 hours of Hindi video, 82 million PDF pages; Dogri 0.06 million tokens, Santali 0.3 million). First paper on MinHash: Broder 1997.
+Law (state of December 2026): msk.com on Thomson Reuters v. ROSS, No. 25-2153, 3d Cir., 29 Sept 2026 (2243 headnotes; not generative; question left open); Bartz v. Anthropic, N.D. Cal., June 2025, settlement of 1.5 billion dollars with final approval on 20 July 2026; Kadrey v. Meta, N.D. Cal., June 2025. Anthropic is the maker of the assistant that helped to write this page. Opened 2026-12-24.
+Checked by own simulation: MinHash with 16 functions, 300 repetitions, J = 0.85, mean 0.849, spread 0.086. Own sentences about a lighthouse: 24/28 word pairs in common. -->
+
+<section id="copies">
+<h2>The web is full of copies</h2>
+<h3 id="kinds">Exact and near</h3>
+<p>In C4, a <a href="webdata.html#rules">carefully cleaned</a> collection, one 61-word passage about wedding design appeared more than 60,000 times. News agencies sell the same report to a hundred papers, shops copy descriptions, and every licence text exists a million times.</p>
+<ul>
+<li>An exact copy is identical character by character. You find it with a fingerprint (a hash): the same text gives the same number.</li>
+<li>A near copy differs in a few places, such as a name, a date or a comma. The fingerprint is then completely different.</li>
+</ul>
+<h3 id="jaccard">How similar are two texts?</h3>
+<p>Cut each text into overlapping pieces of $n$ words, called shingles. Then compare the two sets: how many pieces do they share, out of all that occur?</p>
+<div class="key">$$J(A,B)=\frac{|A\cap B|}{|A\cup B|}=\frac{|A\cap B|}{|A|+|B|-|A\cap B|}$$</div>
+<p>This is the Jaccard index. It lies between 0 and 1.</p>
+<div class="ex"><h4>Example: counting</h4><p>Text A has 30 pieces, text B has 32, and 27 are the same. Together there are $30+32-27=35$ different ones. So $J=27/35=0.77$.</p></div>
+<div class="demo" id="d-jaccard"><h4>Which pieces are shared?</h4><p class="hint">Two sentences say the same in other words. What will the index be?</p><div class="body"></div></div>
+{{M:copies}}
+{{Q:jac}}
+</section>
+
+<section id="minhash">
+<h2>Comparing billions of texts</h2>
+<h3 id="too">Too many pairs</h3>
+<p>With a billion texts there are about $5\cdot10^{17}$ pairs. Nobody can compare them all, and storing all pieces of each text is too much as well. Two tricks solve this.</p>
+<h3 id="smallest">Trick 1: remember only the smallest number</h3>
+<p>Turn each piece of a text into a number with a hash function, and keep only the smallest one. Do the same for the second text. When do the two smallest numbers agree? Exactly when the smallest one of all pieces belongs to a shared piece. Since every piece has the same chance of being the smallest:</p>
+<div class="key">$$P(\min h(A)=\min h(B))=J(A,B)$$</div>
+<p>One hash function answers only yes or no. With $k$ of them, the share of agreements estimates $J$. The list of the $k$ smallest numbers is called the signature.</p>
+<div class="demo" id="d-minhash"><h4>Estimate from smallest numbers</h4><p class="hint">The true value is 0.86. How far off are you with 16 functions, how far with 256?</p><div class="body"></div></div>
+<p>The typical error is $\sqrt{J(1-J)/k}$. For $J=0.86$ and $k=16$ it is $\sqrt{0.86\cdot0.14/16}=0.087$, for $k=256$ only $0.022$. To halve the error, you need four times as many functions.</p>
+{{M:minhash}}
+{{Q:sig}}
+</section>
+
+<section id="bands">
+<h2>Finding candidates without comparing all</h2>
+<h3 id="lsh">Trick 2: sort into drawers</h3>
+<p>Cut the signature into $b$ bands of $r$ numbers. For each band, texts with exactly the same $r$ numbers go into the same drawer. Only texts that meet in at least one drawer are compared at all. This is called locality-sensitive hashing (LSH).</p>
+<p>All $r$ numbers of a band agree with probability $J^r$. The pair misses each other in all bands with probability $(1-J^r)^b$. So it is found with:</p>
+<div class="key">$$P=1-(1-J^r)^b$$</div>
+<div class="ex"><h4>Example: the settings of FineWeb</h4>
+<p>112 functions, 14 bands of 8. For $J=0.75$: $0.75^8=0.1001$, so $P=1-0.8999^{14}=0.772$.</p>
+<p>For $J=0.5$: $0.5^8=0.0039$ and $P=1-0.9961^{14}=0.053$. Similar pairs are mostly found, dissimilar ones hardly ever compared.</p></div>
+<div class="demo" id="d-bands"><h4>Set the threshold</h4><p class="hint">What happens to the curve if the bands get longer? And if there are more of them?</p><div class="body"></div></div>
+<p>You will meet the same idea again in the <a href="sparse.html#hash">Reformer</a>, where it finds words that belong together.</p>
+{{M:bands}}
+{{Q:found}}
+</section>
+
+<section id="harm">
+<h2>What copies do to a model</h2>
+<h3 id="memory">It learns them by heart</h3>
+<ul>
+<li>A passage that occurs 10 times is produced about 1000 times as often as one that occurs once.</li>
+<li>If 0.1 per cent of the text is repeated 100 times, a model with 800 million weights gets as poor as one with half the size, although 90 per cent of what it reads is unique.</li>
+</ul>
+<div class="ex"><h4>Example: why 90 per cent?</h4><p>Take 1000 parts of text. One part is read 100 times, 999 once. Together $100+999=1099$. The share of the repeated part is $100/1099=0.091$, so about 9 per cent.</p></div>
+<h3 id="leak">The test leaks in</h3>
+<p>In C4, 4.6 per cent of the test examples also stood in the training text as a near copy, in a collection of news even 14 per cent. The model knows the answer there. The test result then looks better than it is.</p>
+<h3 id="gain">What removing them brings</h3>
+<p>Lee and colleagues compared the one-epoch XL-Original and XL-ExactSubstr runs on C4. In 100,000 generations without prompts, 1.926% of emitted tokens from the original-data model were part of verbatim 50-token training sequences. The figure for the exact-substring deduplicated model was 0.138%. In a separate evaluation, exact-substring deduplication reduced the XL model’s perplexity on Wiki-40B by almost three points. These results concern the evaluations in the paper. Even a passage that appears only once can be memorised. See <a href="https://arxiv.org/pdf/2107.06499#page=7">Table 4 and Section 6.1 of the paper</a>.</p>
+<div class="warn"><p>Too much of it does harm. FineWeb first removed copies across 96 snapshots of the web at once. Only 4000 billion of 36000 billion tokens were left, and the models got worse. Text that exists in many copies is often good text. Removed in each snapshot separately, it was better.</p></div>
+{{M:harm}}
+{{Q:contam}}
+</section>
+
+<section id="known">
+<h2>The best-known collections</h2>
+<h3 id="list">What is inside</h3>
+<div class="scroll"><table><thead><tr><th>Name</th><th>Tokens</th><th>Content</th></tr></thead><tbody>
+<tr><td>C4</td><td>156 billion</td><td>English web pages</td></tr><tr><td>The Pile</td><td>170 billion</td><td>22 sources: web, books, code, papers</td></tr><tr><td>ROOTS</td><td>341 billion</td><td>46 languages and code, for BLOOM</td></tr><tr><td>mC4</td><td>418 billion</td><td>Web pages in many languages</td></tr><tr><td>Sangraha</td><td>251 billion</td><td>22 Indian languages</td></tr><tr><td>The Stack</td><td>over 1000 billion</td><td>Program code</td></tr><tr><td>DOLMA</td><td>3000 billion</td><td>Web, papers, code, books</td></tr><tr><td>RefinedWeb</td><td>5000 billion</td><td>Only web pages; 600 billion public</td></tr><tr><td>FineWeb</td><td>15000 billion</td><td>Only web pages, all public</td></tr></tbody></table></div>
+<p>There are two schools. One collects many kinds of sources, such as The Pile and DOLMA. The other says that well cleaned web text is enough, such as RefinedWeb.</p>
+<h3 id="mix">Mixing</h3>
+<p>For training you fix what share each source gets. A small source may then be read several times and a large one only in part:</p>
+<div class="key">$$\text{times read}=\frac{\text{share}\cdot\text{all tokens}}{\text{size of the source}}$$</div>
+<div class="ex"><h4>Example: a plan</h4><p>A model takes $2^{20}$ steps of $2^{16}$ tokens: $2^{36}$, so 68.7 billion tokens. Ten per cent are to come from a source with 2 billion tokens. That is $6.87/2=3.4$ times. A few repetitions do no harm. Above about 60, memorising begins, as you saw in <a href="t5.html#repeat">T5</a>.</p></div>
+<div class="demo" id="d-mixture"><h4>How often is it read?</h4><p class="hint">Which source becomes a problem first when the training gets longer?</p><div class="body"></div></div>
+{{M:known}}
+{{Q:often}}
+</section>
+
+<section id="cases">
+<h2>Where the text comes from</h2>
+<h3 id="sangraha">80000 hours of video for Hindi</h3>
+<p>There is little web text for many Indian languages. For Sangraha, a group around IIT Madras therefore looked elsewhere. People checked websites by hand. 82 million scanned pages were read by a program, and 80000 hours of Hindi video were turned into text. This gave 64 billion checked tokens. Another 24 billion came from existing collections, after cleaning.</p>
+<p>The largest part, 163 billion, does not come from people at all. It is the English Wikipedia and its sister projects, translated by a machine into 14 languages, and much of it once more in Latin letters. That fills gaps, but it brings the view of English articles and the mistakes of the translator with it. And it does not reach everyone. For Santali there are 0.3 million tokens, for Dogri 0.06 million. That is less than a single novel.</p>
+<div class="ex"><h4>Example: shares</h4><p>$163/251=0.65$. So two of three tokens are synthetic. Speech gives $1.2/64=0.019$ of the checked part, about 2 per cent, in spite of 80000 hours.</p></div>
+<h3 id="law">May one train on it?</h3>
+<p>Selected US court decisions as of December 2026. Each ruling addresses particular uses and evidence.</p>
+<ul>
+<li>In <a href="https://docs.justia.com/cases/federal/district-courts/california/candce/3%3A2024cv05417/434709/231"><i>Bartz v. Anthropic</i></a>, the district court ruled in June 2025 that the training use at issue and the digitisation of purchased print books under the conditions in the case were fair uses. It separately rejected fair use for acquiring and retaining pirated copies in a central library. The court <a href="https://law.justia.com/cases/federal/district-courts/california/candce/4%3A2024cv05417/434709/680/">gave final approval</a> to the 1.5 billion US dollar settlement in July 2026.</li>
+<li>In <a href="https://law.justia.com/cases/federal/district-courts/california/candce/3%3A2023cv03417/415175/598/"><i>Kadrey v. Meta</i></a>, the district court granted Meta partial summary judgment on fair use in June 2025. The plaintiffs had presented insufficient evidence of market dilution on the record before the court.</li>
+<li>In <a href="https://www2.ca3.uscourts.gov/opinarch/252153p.pdf"><i>Thomson Reuters v. ROSS Intelligence</i></a>, the Third Circuit affirmed partial summary judgment in September 2026. The case concerned 2,243 Westlaw editorial headnotes used to create training memos for a competing legal search tool. The court rejected fair use for that use. The tool retrieved legal material. The opinion addresses that search product.</li>
+</ul>
+<p>When documenting a dataset, record where each source came from and what licence or other permission applies to the planned use.</p>
+{{M:cases}}
+{{Q:synthetic}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Explain MinHash in one minute.</summary>
+<p>"I represent each document by its set of word n-grams. For each of k hash functions I keep the smallest hash value. The probability that two documents share a minimum equals their Jaccard similarity, so the fraction of equal entries estimates it. The signature has a fixed, small size, however long the document is."</p></details>
+<details class="more"><summary>And what is LSH for?</summary>
+<p>"MinHash makes one comparison cheap, but there are too many pairs. LSH splits the signature into bands and puts documents with an identical band into the same bucket. Only those are compared. The number of rows in a band and the number of bands set the threshold: found with probability 1 − (1 − s<sup>r</sup>)<sup>b</sup>."</p></details>
+<details class="more"><summary>Why remove duplicates at all?</summary>
+<p>"Four reasons: less memorising and so better privacy, honest evaluation, because test data otherwise appears in training, no wasted compute, and a distribution that is not dominated by boilerplate. But I would not overdo it. Removing across all snapshots made FineWeb worse."</p></details>
+<details class="more"><summary>How do you check whether your test set was in the training data?</summary>
+<p>"I search for long shared n-grams, for example 13 or 50 tokens, between both. If I do not have the training data, I look for hints: does the model complete a test question word for word, or is it much better on old questions than on new ones written after its cut-off date?"</p></details>
+<details class="more"><summary>Would you train on synthetic text?</summary>
+<p>"As a supplement, yes, where real text is missing, such as in small languages or for exercises with checkable solutions. I would mark it, limit its share and test with real text only. The risk is that errors and style of the generator are inherited and variety shrinks."</p></details>
+<details class="more"><summary>How would you mix sources for a model that should also write code?</summary>
+<p>"I begin with shares from published models, for example mostly web with 10 to 20 per cent code. Then I check how often each source is repeated and train small models with two or three mixtures. I measure both code and ordinary language, because one can cost the other."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Take 2000 news headlines with first paragraphs. Write MinHash in thirty lines: shingles of three words, 112 functions, 14 bands of 8. List the pairs it finds. Then compute the exact Jaccard index for all pairs, which is still possible with 2000, and count how many above 0.8 were missed. Compare with the formula. If the numbers agree, you have understood LSH and tested your code at the same time.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

@@ -1,0 +1,187 @@
+{
+  "paperId": "da5006-2025-t1-quiz1-na",
+  "questions": {
+    "da5006-2025-t1-quiz1-na-q154": {
+      "steps": [
+        "Ask two things: does flatten() give a view or a separate copy, and what does a single index on a 2D array select?",
+        "arr.flatten() always returns a copy, so setting flattened_arr[2] = 10 changes only the copy. arr stays [[0, 1], [2, 3], [4, 5]].",
+        "In flattened (row by row) order the elements are 0, 1, 2, 3, 4, 5, so the element at flat position 2, which is arr[1, 0], is still 2 and not 10.",
+        "Note: the official key is 2, which is the flat-position-2 element; in actual NumPy, arr[2] on this 3x2 array is the third row, [4, 5]."
+      ]
+    },
+    "da5006-2025-t1-quiz1-na-q155": {
+      "steps": [
+        "Ask whether ravel() gives a separate copy or shares memory with arr. This is where it differs from flatten().",
+        "For a normal contiguous array, arr.ravel() returns a view. So raveled_arr[2] = 20 writes into arr itself.",
+        "Flat position 2 (counting 0, 1, 2 row by row) is arr[1, 0], which held 2. arr becomes [[0, 1], [20, 3], [4, 5]], so that element is now 20.",
+        "Note: the official key is 20, which is the flat-position-2 element; in actual NumPy, arr[2] on this 3x2 array is the third row, [4, 5]."
+      ]
+    },
+    "da5006-2025-t1-quiz1-na-q156": {
+      "steps": [
+        "With no padding, a 3x3 window on a 5x5 image gives a 3x3 output. Work out which input window produces output position (2, 2).",
+        "Output (1, 1) uses rows 1-3 and columns 1-3, so output (2, 2) uses rows 2-4 and columns 2-4: 10, 40, 35, 20, 30, 25, 40, 35, 15.",
+        "Sort them: 10, 15, 20, 25, 30, 35, 35, 40, 40. The median is the 5th of the 9 values, so the answer is 30."
+      ]
+    },
+    "da5006-2025-t1-quiz1-na-q157": {
+      "steps": [
+        "Straightness of a set of edge pixels is judged from the two eigenvalues of the second moment matrix M. Start by finding them.",
+        "det(M - L*I) = (1 - L)^2 - 4 = 0, so 1 - L = 2 or -2. The eigenvalues are 3 and -1.",
+        "The question does not print a formula. Taking straightness as the ratio smaller eigenvalue / larger eigenvalue gives -1 / 3 = -0.333.",
+        "This lies in the accepted range -0.34 to -0.33. For a real straight line of pixels the smaller eigenvalue is close to 0, so this ratio is also close to 0."
+      ]
+    },
+    "da5006-2025-t1-quiz1-na-q160": {
+      "steps": [
+        "Momentum first updates a velocity from the old velocity and the current gradient, and then moves the parameter by that velocity.",
+        "Use the form V_t = gamma * V_(t-1) + alpha * gradient = 0.8 * 0.7 + 0.75 * 0.2 = 0.56 + 0.15 = 0.71.",
+        "theta_(t+1) = theta_t - V_t = 0.5 - 0.71 = -0.21, which is at the edge of the accepted range -0.26 to -0.21.",
+        "Here the learning rate multiplies only the gradient. The other form, theta - alpha * (gamma * V + gradient), gives -0.07 and is not accepted."
+      ]
+    },
+    "da5006-2025-t1-quiz1-na-q161": {
+      "steps": [
+        "Find the minimum and maximum pixel first. Stretching sends the minimum to 0 and the maximum to 255.",
+        "Minimum = 30 and maximum = 120, so new pixel = (old - 30) / 90 * 255.",
+        "An 8-bit image stores integers. Dropping the decimals gives 56, 113, 255, 170, 0, 141, 28, 85, 226.",
+        "The sum is 1074, and 1074 / 9 = 119.33. If you keep all the decimals the mean is 119.63, so 119.33 is still the matching option."
+      ]
+    },
+    "da5006-2025-t1-quiz1-na-q163": {
+      "steps": [
+        "All six outputs come from the same pre-activation value: weighted sum of inputs plus bias. Find it first and note its sign.",
+        "0.5*1 + (-0.3)*(-2) + 0.8*3 + 1.2*(-4) - 0.2 = 0.5 + 0.6 + 2.4 - 4.8 - 0.2 = -1.5.",
+        "Sigmoid = 1/(1 + e^1.5) = 0.18, Linear = -1.5, Indicator = 0 since the input is negative, and Softplus = ln(1 + e^(-1.5)) = 0.20.",
+        "ReLU = 0, and Leaky-ReLU with slope 0.01 = -0.015. The list is 0.18, -1.5, 0, 0.20, 0, -0.015."
+      ]
+    },
+    "da5006-2025-t1-quiz1-na-q166": {
+      "steps": [
+        "Imagine sliding a small window slightly in different directions, as in Harris corner detection. How much does the intensity change at each kind of pixel?",
+        "In a flat region all pixels look alike, so there is no change in any direction: 1 goes with iii.",
+        "On an edge, moving along the edge changes nothing and only moving across it does: 2 goes with i. At a corner, every direction gives a significant change: 3 goes with ii.",
+        "So the matching is 1-iii, 2-i, 3-ii. Swapping edge and corner is the common mistake; an edge always has one direction with no change."
+      ]
+    },
+    "da5006-2025-t1-quiz1-na-q168": {
+      "steps": [
+        "Separate the piecewise linear functions (ReLU, Leaky ReLU) from the smooth ones (tanh, sigmoid). The slope of a line is a constant, while the smooth ones can be written using f(x).",
+        "ReLU is 0 for x < 0 and x for x > 0, so its slope is 0 then 1: 3 goes with ii. Leaky ReLU is 0.01x for x < 0, so its slope is 0.01 then 1: 1 goes with iv.",
+        "tanh has derivative 1 - f(x)^2, so 2 goes with iii. Sigmoid has derivative f(x)(1 - f(x)), so 4 goes with i.",
+        "The matching is 1-iv, 2-iii, 3-ii, 4-i. Entries v and vi are traps, because they put slope 1 on the negative side."
+      ]
+    },
+    "da5006-2025-t1-quiz1-na-q173": {
+      "steps": [
+        "For each filter, ask whether it blurs, takes a first derivative, or takes a second derivative. Edges look different in each case.",
+        "The Gaussian filter is a low-pass blur, so 1 goes with iii (smoothing). The Sobel filter approximates the image gradient and is used for edge detection, so 2 goes with iv.",
+        "The first derivative of Gaussian peaks where intensity changes fastest, so 3 goes with v (gradient is high). The second derivative crosses zero at that same place, so 4 goes with ii.",
+        "The matching is 1-iii, 2-iv, 3-v, 4-ii. Any option pairing the first derivative with a low gradient is wrong, because low gradient means a flat region."
+      ]
+    },
+    "da5006-2025-t1-quiz1-na-q176": {
+      "steps": [
+        "Place each filter on the 3x3 matrix, multiply matching entries, add them and apply the scale factor. You need the result to equal the centre value, 5.",
+        "Filter with top row 1 1 1, centre 1 and scale 1/11: (20 + 10 + 20 + 5) / 11 = 55 / 11 = 5.",
+        "All-ones filter with 1/5: 90 / 5 = 18. Four corners plus centre with 1/12: 55 / 12 = 4.58. Left corners plus centre with 1/2: (20 + 5 + 5) / 2 = 15.",
+        "Only the 1/11 filter returns 5, so it alone leaves the centre unchanged. This uses direct overlay without flipping the filter, which is what the key assumes."
+      ]
+    },
+    "da5006-2025-t1-quiz1-na-q177": {
+      "steps": [
+        "K = v h^T means every row of K is a multiple of one single row, that is, K has rank 1. Check this for each kernel.",
+        "Kernel (a): rows are 2, 3 and 1 times [1, 2, 3], so rank is 1. Kernel (d): rows are 1, 2 and -1 times [5, 0, 5], so rank is 1.",
+        "Kernel (b): the third row [2, 3, 4] is not a multiple of [1, 2, 3]. Kernel (c): the third row [-5, 0, 5] is not a multiple of [5, 0, 5]. Both have rank 2.",
+        "So (a) and (d) are separable. Kernels (c) and (d) differ only in the sign of the last entry, and that sign is what breaks the rank 1 pattern in (c)."
+      ]
+    },
+    "da5006-2025-t1-quiz1-na-q178": {
+      "steps": [
+        "Use sigma(x) = 1/(1 + e^(-x)). Compare both functions at x = 0 and see what happens to the slope for large |x|.",
+        "2*sigma(2x) - 1 = (1 - e^(-2x)) / (1 + e^(-2x)), which is exactly tanh(x). Also sigma(0) = 0.5 with outputs in (0, 1), while tanh(0) = 0 with outputs in (-1, 1). So the identity and the centring statement are true.",
+        "The sigmoid slope is sigma(1 - sigma), which goes to 0 at saturation. The gradient vanishes, it does not explode.",
+        "The sigmoid derivative is an even bell curve with value 0.25 at x = 0, so it is symmetric about the vertical axis. Symmetry about the origin in the strict sense needs an odd function, so that statement is not marked true."
+      ]
+    },
+    "da5006-2025-t1-quiz1-na-q179": {
+      "steps": [
+        "Check each statement separately: output size formula, backprop through convolution, what pooling computes, and what decides the output depth.",
+        "With stride 1 the output size is n + 2p - k + 1. Setting this equal to n gives p = (k - 1)/2, which is floor(k/2) for odd k, so the padding statement is true.",
+        "In Y = X * W the kernel is flipped in the forward pass, so the gradient going back to X uses the unflipped kernel, which is correlation of dL/dY with W. That statement is also true.",
+        "Pooling only takes a max or an average, so it has 0 learnable parameters. The number of feature maps equals the number of filters, not the input depth. So the last two statements are false."
+      ]
+    },
+    "da5006-2025-t1-quiz1-na-q180": {
+      "steps": [
+        "Think of a derivative as a filter. Does it respond more to slowly varying regions or to rapid pixel-to-pixel changes?",
+        "Differentiating sin(w*x) gives w*cos(w*x), so a component of frequency w gets multiplied by w. The larger w is, the more it is boosted.",
+        "Noise is made of rapid pixel-to-pixel changes, so it is boosted too, which is why we smooth first. Blank (a) is: high."
+      ]
+    },
+    "da5006-2025-t1-quiz1-na-q181": {
+      "steps": [
+        "Compare how the energy of a natural image and the energy of random noise are spread over frequencies.",
+        "Natural images have most of their energy in slowly varying content, and this falls off as frequency increases. White noise has roughly equal energy at all frequencies.",
+        "So the noise to signal ratio is largest where the image signal is weakest, and that is also where derivatives amplify the most. Blank (b) is: high."
+      ]
+    },
+    "da5006-2025-t1-quiz1-na-q182": {
+      "steps": [
+        "In Canny, sigma controls how much the image is blurred before gradients are taken. Think about what survives heavy blurring.",
+        "A large sigma averages over a wide neighbourhood. Small details and noise vanish, and intensity changes get spread over many pixels.",
+        "Only the large scale, coarse structures still give strong edges. Blank (a) is: coarse (thick or large scale are also accepted)."
+      ]
+    },
+    "da5006-2025-t1-quiz1-na-q183": {
+      "steps": [
+        "Blank (b) is the opposite case to a large sigma: the Gaussian is narrow, so very little blurring happens before gradients are computed.",
+        "With a small sigma each pixel is averaged only with its close neighbours, so small details and thin structures stay sharp. More noise also stays.",
+        "Canny therefore picks up small scale detailed edges. Blank (b) is: fine."
+      ]
+    },
+    "da5006-2025-t1-quiz1-na-q184": {
+      "steps": [
+        "An x-shear slides points horizontally by an amount that depends on their height y. Write x' and y' for this and read off the coefficients.",
+        "The shear is x' = x + 0.5*y and y' = y. In the matrix, x' = a11*x + a12*y + (constant), so a11 is the coefficient of x in x'.",
+        "The bottom side (y = 0) keeps the same length in the figure, so there is no scaling in x. Hence a11 = 1."
+      ]
+    },
+    "da5006-2025-t1-quiz1-na-q185": {
+      "steps": [
+        "Look at the top side of the rectangle: it moves right while the bottom side stays in place. Which matrix entry makes x' depend on y?",
+        "In the first row, x' = a11*x + a12*y + (constant). The entry a12 multiplies y, so it is the x-shear factor.",
+        "With x-shear = 0.5 the mapping is x' = x + 0.5*y, so a12 = 0.5. Putting 0.5 in a21 instead would be a y-shear, which tilts the horizontal sides."
+      ]
+    },
+    "da5006-2025-t1-quiz1-na-q186": {
+      "steps": [
+        "The entry a21 is in the second row, so it tells how much the new height y' depends on x. Check in the figure whether the heights change.",
+        "In the figure, the top and bottom sides stay horizontal after the shear. So y' does not change as x changes.",
+        "The second row is y' = 0*x + 1*y, so a21 = 0. A non-zero value here would mean a y-shear, but the question has only an x-shear."
+      ]
+    },
+    "da5006-2025-t1-quiz1-na-q187": {
+      "steps": [
+        "The entry a22 is the coefficient of y in the new height y'. Compare the height of the rectangle with the height of the sheared shape.",
+        "An x-shear moves points only sideways, so both shapes in the figure have the same height and y' = y.",
+        "Written as y' = a21*x + a22*y, this gives a21 = 0 and a22 = 1. Any other a22 would stretch or squash the shape vertically."
+      ]
+    },
+    "da5006-2025-t1-quiz1-na-q188": {
+      "steps": [
+        "Trace every path from a up to e in the graph. The gradient is the product of local derivatives along the path.",
+        "There is only one path: a to c to e. With c = a + b we get dc/da = 1, and with e = c * d we get de/dc = d.",
+        "d = b + 1 = 2 + 1 = 3, so de/da = 3 * 1 = 3. The value a = 50 does not affect this gradient."
+      ]
+    },
+    "da5006-2025-t1-quiz1-na-q189": {
+      "steps": [
+        "Count how many paths go from b up to e. When there is more than one path, their gradients are added.",
+        "Forward values: c = a + b = 52 and d = b + 1 = 3. The local derivatives are de/dc = d = 3 and de/dd = c = 52, while dc/db = 1 and dd/db = 1.",
+        "Path through c gives 3 * 1 = 3, and path through d gives 52 * 1 = 52.",
+        "de/db = 3 + 52 = 55. Using only one of the paths would wrongly give 3 or 52."
+      ]
+    }
+  }
+}

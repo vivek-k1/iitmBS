@@ -1,0 +1,129 @@
+<!-- Sources: own chapter notes ch05.tex, slides 4-tokenizers and Week 5, graded assignment 5, second quizzes. BPE: Sennrich et al. 2016. GPT-2: 256+50000+1.
+All merges and counts recomputed with src/bpe.js. Ties: the pair met first.
+Token tax: Arimbur, Ghosh, Sam (Havon AI, Mumbai) 2026, arXiv 2611.13058, FLORES-200, 2009 sentences in each language, tokens divided by the tokens of the same English sentences: cl100k Hindi 4.78, Marathi 5.04, Tamil 7.63, Odia 12.48, Santali 12.76; o200k 1.57, 1.82, 1.98, 5.01, 13.72; Sarvam-30B 1.31, 1.39, 1.47, 1.43, 1.81. Formal text only; the authors also publish a tokenizer of their own.
+Glitch tokens: Land and Bartolo, EMNLP 2024, arXiv 2405.05417 (0.1 to 1% of the vocabulary under-trained; mismatch of tokenizer data and model data). Opened 2026-12-24. -->
+
+<section id="pieces">
+<h2>What does a model read?</h2>
+<h3 id="ids">Numbers, not letters</h3>
+<p>A language model never sees a word. A small program, the tokenizer, cuts the text into pieces called tokens and replaces each by its number in a list. This list is the vocabulary. Each number stands for a row in the table of embeddings.</p>
+<p>The tokenizer is trained before the model and does not change afterwards. Its choices decide how long a text is for the model, what it costs, and whether an unknown word can be read at all.</p>
+<h3 id="three">Letters, words or something in between?</h3>
+<div class="scroll"><table><thead><tr><th>Pieces</th><th>Vocabulary</th><th>Text length</th><th>Unknown words</th></tr></thead><tbody>
+<tr><td>Letters</td><td>Tiny</td><td>Very long</td><td>None</td></tr><tr><td>Whole words</td><td>Huge, never complete</td><td>Short</td><td>Many: names, typing errors, new words</td></tr><tr><td>Parts of words</td><td>Of the size you want</td><td>Medium</td><td>Hardly any</td></tr></tbody></table></div>
+<p>With whole words, "enjoy" and "enjoyed" would have nothing to do with each other. In Tamil or Turkish, one word can carry as much as a whole English sentence, and the list would never end. So today's models use parts of words, called subwords. Frequent words stay whole, rare ones are built from parts.</p>
+<h3 id="tradeoff">Large or small?</h3>
+<p>A larger vocabulary makes texts shorter, which saves work in the attention. But every entry needs a row of weights, and at each step the softmax has to rate all of them. For a long time, 30000 to 50000 entries were common, newer models have 100000 or more.</p>
+{{M:pieces}}
+{{Q:gran}}
+</section>
+
+<section id="merge">
+<h2>Byte pair encoding</h2>
+<h3 id="algo">Merge what often stands together</h3>
+<p>Byte pair encoding (BPE) begins with single letters and builds larger pieces:</p>
+<ol>
+<li>Split the training text at the spaces and count each word. Put a sign for the end of the word behind it. We write it as _.</li>
+<li>The first vocabulary is all letters and this sign.</li>
+<li>Count all neighbouring pairs. A word that occurs seven times counts seven times.</li>
+<li>Merge the most frequent pair everywhere into a new token, and note the rule.</li>
+<li>Repeat from step 3 until the vocabulary is large enough.</li>
+</ol>
+<p>The sign for the end distinguishes "ing" at the end of "king" from "ing" in the middle of "fingers".</p>
+<div class="ex"><h4>Example: the first merge</h4>
+<p>The words are sing (3 times), king (5), sending (4), ending (6) and bending (2).</p>
+<p>The pair "i n" occurs in all five words: $3+5+4+6+2=20$. The pair "e n" occurs in sending, ending and bending: $4+6+2=12$.</p>
+<p>"n g" and "g _" also have 20, since all three come from the same ending. With a tie we take the pair that we met first, "i n".</p></div>
+<div class="demo" id="d-merge"><h4>Merge by merge</h4><p class="hint">Which pair comes second? Watch how the vocabulary grows and the text shrinks.</p><div class="body"></div></div>
+<h3 id="sizes">Two simple counts</h3>
+<p>Each merge adds one vocabulary entry in this example. If a pair is replaced $f$ times without overlap, the text loses $f$ tokens. In a sequence of three consecutive <code>a</code> tokens, the pair <code>a a</code> occurs twice but can be replaced only once.</p>
+<div class="key">$$|V|=\text{letters and signs}+\text{merges},\qquad \text{tokens}_{\text{new}}=\text{tokens}_{\text{old}}-f$$</div>
+<p>Our example begins with 9 signs. After seven merges the vocabulary has 16 entries, even if some of them, such as "in", no longer occur in the text.</p>
+<p>Count the replacements, not the pairs. "a a a" contains the pair "a a" twice, but the two overlap. Only one can be merged, and "aa a" remains.</p>
+{{M:merge}}
+{{Q:paircount}}
+{{Q:vocab}}
+</section>
+
+<section id="apply">
+<h2>Reading a new word</h2>
+<h3 id="order">The rules in their order</h3>
+<p>To cut a new word, split it into letters and apply the learned rules in the order in which they were learned. The word "sinking" was never in the training text. With our seven rules it becomes s, in, king_. Only a letter that never occurred would be unknown.</p>
+<div class="demo" id="d-apply"><h4>Cut your own word</h4><p class="hint">Seven rules from the example. Type a word from the letters b d e g i k n s. How many pieces will it have?</p><div class="body"></div></div>
+<h3 id="orderm">Why the order matters</h3>
+<p>Suppose the rules are "l o" first and "h e" second. Then "hello" becomes he, l, lo. With other rules, the same word would be cut differently. For given rules, there is exactly one result, and nobody asks whether it is the best one. The next chapter has a method that does ask.</p>
+{{M:apply}}
+{{Q:applyq}}
+</section>
+
+<section id="bytes">
+<h2>Down to the bytes</h2>
+<h3 id="b256">256 signs are enough</h3>
+<p>Computers store every text as a row of bytes, numbers from 0 to 255. If BPE starts from the 256 bytes and not from letters, no sign is ever unknown, neither a Tamil letter nor an emoji. GPT-2 does this:</p>
+<div class="key">$$256+50000+1=50257$$</div>
+<p>256 bytes, 50000 merges and one token for the end of a text.</p>
+<h3 id="price">Not every script pays the same</h3>
+<p>An English letter needs one byte, a letter in Hindi or Tamil three. If the training text contained little Hindi, there are few merges for it. Then a word stays in small pieces, sometimes in parts of a letter. It can be read, but it is long.</p>
+<h3 id="spaces">Languages without spaces</h3>
+<p>Japanese and Chinese do not put spaces between words. Then step 1 does not work. Either a separate program finds the words first, or you use a method that treats spaces as ordinary signs, as in <a href="wordpiece.html#sp">the next chapter</a>.</p>
+{{M:bytes}}
+{{Q:gpt2}}
+</section>
+
+<section id="cases">
+<h2>What tokenizers do in practice</h2>
+<h3 id="tax">The price of a sentence in Hindi</h3>
+<p>Providers charge for each token, and a model can read only a limited number. So it matters how many tokens a sentence needs. In 2026 a company in Mumbai counted 2009 sentences that exist in English and in Indian languages. The table shows how many times more tokens the translation needs than the English original:</p>
+<div class="scroll"><table class="nums"><thead><tr><th>Language</th><th>GPT-4</th><th>GPT-4o</th><th>Sarvam-30B</th></tr></thead><tbody>
+<tr><td>Hindi</td><td>4.78</td><td>1.57</td><td>1.31</td></tr><tr><td>Tamil</td><td>7.63</td><td>1.98</td><td>1.47</td></tr><tr><td>Odia</td><td>12.48</td><td>5.01</td><td>1.43</td></tr><tr><td>Santali</td><td>12.76</td><td>13.72</td><td>1.81</td></tr></tbody></table></div>
+<div class="demo" id="d-tax"><h4>What does a chat cost?</h4><p class="hint">The same conversation in another language. How many tokens will it have, and how much of it still fits into the memory of the model?</p><div class="body"></div></div>
+<p>Two lessons. A new vocabulary with more text in these languages can cut the tokens for Hindi to a third. And for small languages such as Santali, nothing has improved in the large models. The numbers come from formal sentences, and the authors sell a tokenizer of their own. Everyday chat can look different, so count your own texts.</p>
+<h3 id="glitch">Words that a model has never seen</h3>
+<p>Tokenizer and model are often trained on different texts. So a word can be frequent enough for its own token, while the model hardly ever meets it. Its row in the table then stays almost random. The best-known example is " SolidGoldMagikarp", from the vocabulary of GPT-2. Models that took over this vocabulary, such as GPT-J, had hardly been trained on it. Such tokens can lead to invented answers, or the model fails even to repeat the word.</p>
+<p>In 2024 two researchers searched many models systematically. Typically 0.1 to 1 per cent of the vocabulary was hardly trained. Their advice: use the same texts and the same preparation for both, and look for such tokens after a small test run. If you add words to a vocabulary yourself, their rows are just as empty at first and must be trained.</p>
+{{M:cases}}
+{{Q:newtok}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Why do language models use subwords and not words or characters?</summary>
+<p>"Words give a huge vocabulary with unknown words, characters give very long sequences, and attention grows with the square of the length. Subwords keep frequent words whole and build rare ones from parts. The vocabulary size is a parameter, so I can trade sequence length against the size of the embedding and the softmax."</p></details>
+<details class="more"><summary>Explain BPE training in four sentences.</summary>
+<p>"Start with characters or bytes. Count all adjacent pairs, weighted by word frequency. Merge the most frequent pair and store the rule. Repeat until the vocabulary has the desired size, and apply the rules in the same order to new text."</p></details>
+<details class="more"><summary>Our chatbot costs four times more in Hindi than in English. Why, and what can we do?</summary>
+<p>"We pay per token, and the tokenizer has few merges for Devanagari, so a sentence needs more tokens. I would count tokens on real chats first. Then I would compare models with a better vocabulary for Indian languages, by price per conversation and by quality, not by price per token. Shorter system prompts and caching help too."</p></details>
+<details class="more"><summary>Why are language models bad at counting letters?</summary>
+<p>"They see token numbers, not letters. A word of ten letters may be one or two tokens, and the spelling has to be learned indirectly. For such tasks I would let the model write and run a line of code, or ask it to spell the word out first."</p></details>
+<details class="more"><summary>Can you change the tokenizer of a trained model?</summary>
+<p>"Not simply, because each row of the embedding belongs to one token. I can add tokens, but their rows are untrained, so I initialise them sensibly, for example with the average of their old pieces, and train further. A completely new tokenizer means at least a new embedding table and much more training."</p></details>
+<details class="more"><summary>What can go wrong with numbers?</summary>
+<p>"BPE cuts numbers by frequency, so 1234 may be one token and 1235 two. Then the digits do not line up, which makes arithmetic harder. Some models therefore cut numbers into single digits or groups of up to three. For exact results I would use a tool in any case."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Take 200 sentences in English and in your own language with the same meaning. Count the tokens with two public tokenizers, for example with <code>tiktoken</code> and one from Hugging Face. Compute the ratio and its spread. Then look at the three worst sentences and find out what makes them long. You will have your own small copy of the study above, with everyday language.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

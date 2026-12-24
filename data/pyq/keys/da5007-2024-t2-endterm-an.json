@@ -1,0 +1,83 @@
+{
+  "paperId": "da5007-2024-t2-endterm-an",
+  "questions": {
+    "da5007-2024-t2-endterm-an-q150": {
+      "steps": [
+        "In an MDP the dynamics are written as p(s', r | s, a). See which variables appear along with the reward.",
+        "The reward comes with a transition: in state s_t the agent takes a_t and lands in s_(t+1). The most general reward function is r(s, a, s').",
+        "For example, the same action from the same state can pay differently depending on whether it reaches the goal or slips elsewhere.",
+        "So r_(t+1) depends only on s_t, a_t and s_(t+1). Saying it depends only on s_t and a_t leaves out the landing state."
+      ]
+    },
+    "da5007-2024-t2-endterm-an-q154": {
+      "steps": [
+        "Double Q-learning keeps two tables so that one selects the best next action and the other evaluates it. Decide which table does which job when Q_A is being updated.",
+        "In the standard algorithm, the table being updated selects the action: a* = argmax over a' of Q_A(s',a').",
+        "The other table evaluates it, so the target is r + gamma*Q_B(s', a*). This gives Q_A(s,a) + alpha*[r + gamma*Q_B(s', argmax Q_A(s',a')) - Q_A(s,a)].",
+        "Note: the official key differs, as it marks the rule with the roles swapped, Q_A(s', argmax Q_B(s',a')). That also separates selection from evaluation, but it is not the standard textbook update."
+      ]
+    },
+    "da5007-2024-t2-endterm-an-q155": {
+      "steps": [
+        "The dueling network outputs V(s) and A(s,a) separately. Think about why simply adding them is a problem.",
+        "With plain V + A, you can add a constant to V and subtract it from every A without changing Q. So V and A cannot be recovered uniquely.",
+        "To fix this, the network subtracts the average advantage over all actions, (1/|A|) * sum over a' of A(s,a').",
+        "So Q(s,a) = V(s) + A(s,a) - mean of A(s,a'). Subtracting the max was also proposed, but the mean version is the one used in practice because it is more stable."
+      ]
+    },
+    "da5007-2024-t2-endterm-an-q163": {
+      "steps": [
+        "UCT applies the UCB idea at each tree node: choose the action with the best value plus an exploration bonus. Think about when the bonus should be large.",
+        "The bonus must be added, and it must shrink as this action is tried more. So N(s,a) goes in the denominator.",
+        "It should grow slowly with the total visits of the state, so ln N(s) goes in the numerator.",
+        "This gives argmax over a of Q(s,a) + 2c*sqrt(2 ln N(s) / N(s,a)). A minus sign would discourage exploration, and swapping N(s) and N(s,a) would reward actions already tried often."
+      ]
+    },
+    "da5007-2024-t2-endterm-an-q164": {
+      "steps": [
+        "v*(s) is the best expected return possible from s. Check whether each expression is just another way of writing the Bellman optimality relation.",
+        "By definition v*(s) = max over policies of v_pi(s). Acting optimally from s means choosing the best action, so v*(s) = max over a of q*(s,a).",
+        "Expand q*(s,a) by one step: the expected value of r + gamma*v*(s'). Then replace v*(s') by max over a' of q*(s',a'). Both forms remain equal to v*(s).",
+        "So all four expressions are correct and 'None of these' is wrong. The sums are printed over a,s', but they should be read as the usual sums over s' and r."
+      ]
+    },
+    "da5007-2024-t2-endterm-an-q166": {
+      "steps": [
+        "Q-learning moves the old value a fraction alpha towards the target R + gamma * max Q(s',a').",
+        "Target = 6 + 0.85*14 = 6 + 11.9 = 17.9. TD error = 17.9 - 8 = 9.9.",
+        "New Q = 8 + 0.2*9.9 = 9.98, which lies inside the accepted range 9.93 to 10.30."
+      ]
+    },
+    "da5007-2024-t2-endterm-an-q167": {
+      "steps": [
+        "Use the REINFORCE form for one action: gradient = R(a) * derivative of log pi(a). Here the derivative is taken with respect to p, the probability of a = 1.",
+        "For a = 1, log pi = log p, so its derivative is 1/p = 1/0.7 = 1.4286.",
+        "Using the listed reward R(a=1) = 1, the gradient is 1 * 1.4286 = about 1.43, which is in the accepted range around 1.4.",
+        "The question contradicts itself, since its last line says the reward for a = 1 is 5. That would give 5/0.7 = 7.14, so the key follows the listed reward of 1."
+      ]
+    },
+    "da5007-2024-t2-endterm-an-q168": {
+      "steps": [
+        "Compute the expected value under the epsilon-greedy choice twice, once with the estimated Q-values and once with the true ones. The difference is the effect of the bias.",
+        "Estimated: 0.8*17 + 0.2*(12+14+17)/3 = 13.6 + 2.867 = 16.467.",
+        "True: 0.8*14 + 0.2*(10+12+14)/3 = 11.2 + 2.4 = 13.6.",
+        "Difference = 16.467 - 13.6 = 2.867, about 2.9. It is not exactly 3, because the random 20% also includes actions overestimated by only 2."
+      ]
+    },
+    "da5007-2024-t2-endterm-an-q169": {
+      "steps": [
+        "Semi-gradient TD(0): w_new = w + alpha * delta * x(s), where delta = r + gamma*V(s') - V(s). Find the two values first.",
+        "V(s) = 0.5 - 0.4 + 0.9 = 1.0 and V(s') = 1.0 + 0 + 0.3 = 1.3. So delta = 4 + 0.9*1.3 - 1.0 = 4.17.",
+        "alpha*delta = 0.2*4.17 = 0.834, so w_new = [0.5, -0.2, 0.3] + 0.834*[1, 2, 3] = [1.334, 1.468, 2.802].",
+        "L1 norm = 1.334 + 1.468 + 2.802 = 5.604. Note: the official key is 4.35, which differs from this result; 4.35 is what you get with alpha = 0.15 instead of the given 0.2."
+      ]
+    },
+    "da5007-2024-t2-endterm-an-q170": {
+      "steps": [
+        "For one sampled action, the policy gradient is R * derivative of log pi(a) with respect to the mean mu.",
+        "For a Gaussian, this derivative is (a - mu)/sigma^2 = (4 - 2)/1 = 2.",
+        "Multiply by the reward: 2 * 4 = 8. The positive sign means the mean should move up towards a = 4."
+      ]
+    }
+  }
+}

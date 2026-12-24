@@ -1,0 +1,121 @@
+{
+  "paperId": "cs3004-2026-t1-endterm-an",
+  "questions": {
+    "cs3004-2026-t1-endterm-an-q2": {
+      "steps": [
+        "e is in the second row and second column of Y. Add a border of zeros around X, then find where the 3x2 filter sits after moving 2 down and 2 right.",
+        "In the padded matrix, this window covers padded rows 3 to 5 and padded columns 3 to 4. That is rows 2 to 4 and columns 2 to 3 of the original X.",
+        "The window is [[1, 2], [0, 1], [3, 0]]. Multiply with F = [[1, 0], [0, -1], [1, 1]] cell by cell.",
+        "e = 1*1 + 2*0 + 0*0 + 1*(-1) + 3*1 + 0*1 = 1 - 1 + 3 = 3."
+      ]
+    },
+    "cs3004-2026-t1-endterm-an-q3": {
+      "steps": [
+        "Find the gradient of 3(x^2 + y^2) and write one gradient descent step as a multiple of the current point.",
+        "The gradient is (6x, 6y). One step gives x1 = x0 - 0.1*6*x0 = 0.4*x0, and in the same way y1 = 0.4*y0.",
+        "The second step multiplies by 0.4 again, so alpha = 0.4^2 = 0.16. This holds for every starting point."
+      ]
+    },
+    "cs3004-2026-t1-endterm-an-q4": {
+      "steps": [
+        "Adagrad divides each coordinate's gradient by its own accumulated size. Work out the first step for x and y separately, and see if it is a multiple of x0 and y0.",
+        "The gradient is (6*x0, 6*y0) and v0 = (36*x0^2, 36*y0^2). So the first step is 0.1*6*x0/(6*|x0|) = 0.1*sign(x0): a fixed step of size 0.1, whatever x0 is.",
+        "So x1 = x0 - 0.1*sign(x0), which is x0*(1 - 0.1/|x0|). The shrink factor depends on |x0|, and for y it depends on |y0|. The second step also depends on these sizes.",
+        "The two coordinates shrink by different factors in general, so no single constant alpha works for an arbitrary start. Enter 0. Plain gradient descent is different: it scales both coordinates by the same factor."
+      ]
+    },
+    "cs3004-2026-t1-endterm-an-q5": {
+      "steps": [
+        "Every weight is 1 and every input is -1. Find the hidden pre-activations first and see what ReLU does to them.",
+        "Each hidden neuron gets -1 - 1 - 1 - 1 = -4, and ReLU(-4) = 0. So all three hidden outputs are 0.",
+        "The output pre-activation is 0 + 0 + 0 = 0, so y_hat = sigmoid(0) = 0.5.",
+        "Loss = 0.5*(1 - 0.5)^2 = 0.5*0.25 = 0.125."
+      ]
+    },
+    "cs3004-2026-t1-endterm-an-q6": {
+      "steps": [
+        "A weight in W(1) changes only if its gradient is non-zero. That gradient contains the ReLU derivative of the hidden neuron it feeds.",
+        "With x = [-1, -1, -1, -1] and all weights 1, each hidden pre-activation is -4. The ReLU derivative at -4 is 0.",
+        "So the gradient of all 12 weights in W(1) is 0, and the number of weights updated is 0. This is the dying ReLU case: the loss is non-zero, but no signal goes back through the hidden layer."
+      ]
+    },
+    "cs3004-2026-t1-endterm-an-q7": {
+      "steps": [
+        "The previous answer was 0 because the ReLU derivative is 0 at a pre-activation of -4. Check what the sigmoid derivative is at -4.",
+        "The sigmoid derivative is s*(1 - s). At -4, s = 0.018, so the derivative is about 0.0177, which is small but not 0.",
+        "The other factors are also non-zero: the output error (y_hat is below 1), the W(2) weights (all 1) and the inputs (all -1).",
+        "So all 12 weights in W(1) now get updated instead of 0. The answer changes, so Yes."
+      ]
+    },
+    "cs3004-2026-t1-endterm-an-q8": {
+      "steps": [
+        "Weights in a convolution layer = kernel height * kernel width * input channels * output channels. Biases = one per output channel.",
+        "First layer: 3*3*3*4 = 108 weights and 4 biases. The value 36 forgets the 3 input channels.",
+        "Second layer: its input has 4 channels (the output of the first layer), so weights = 5*5*4*10 = 1000 and biases = 10. The value 250 forgets the 4 input channels.",
+        "So the correct statements are 108 weights in the first layer, 1000 weights in the second layer, and 4 biases in the first layer. 12 biases is wrong because the second layer has 10."
+      ]
+    },
+    "cs3004-2026-t1-endterm-an-q10": {
+      "steps": [
+        "Pass all four points through the hidden layer: h1 = ReLU(x1 - x2) and h2 = ReLU(x2 - x1). Then the output is alpha*(h1 + h2).",
+        "For (0,0) and (1,1), both hidden outputs are 0, so y_hat = 0 for any alpha. This is always below 0.5.",
+        "For (1,0) and (0,1), exactly one hidden output is 1, so y_hat = alpha. These points must fall on the other side of the threshold 0.5.",
+        "Taking an output equal to the threshold as the positive class (y_hat >= 0.5), the condition is alpha >= 0.5. The option alpha > 0.5 would apply only if the rule were strictly greater than 0.5."
+      ]
+    },
+    "cs3004-2026-t1-endterm-an-q13": {
+      "steps": [
+        "The vocabulary is the set of unique words in both sentences. A repeated word is counted only once.",
+        "Sentence 1 has 11 different words: machine, learning, models, learn, patterns, from, data, and, improve, with, experience.",
+        "Sentence 2 adds only the new words: deep, complex, large. The words learning, models, learn, patterns, from and data are already counted.",
+        "So |V| = 11 + 3 = 14."
+      ]
+    },
+    "cs3004-2026-t1-endterm-an-q14": {
+      "steps": [
+        "The number of rows m is fixed by the question: one row per vocabulary word. So first count the unique words in the corpus.",
+        "There are 14 unique words (11 in the first sentence, plus deep, complex and large). So m must be 14.",
+        "The columns are the context words. We may use all 14 words or only a chosen subset, so n can be any number up to 14.",
+        "So 14 x 14, 14 x 13 and 14 x 7 are valid. All other sizes have 20, 11, 6, 15 or 12 rows, which does not match the vocabulary."
+      ]
+    },
+    "cs3004-2026-t1-endterm-an-q15": {
+      "steps": [
+        "List the parameters in the two equations: U, W and b for the hidden state, and V and c for the output. The sizes are x: 8, s: 3 and y_hat: 8.",
+        "Hidden part: U is 3 x 8 = 24, W is 3 x 3 = 9 and b has 3. That is 36.",
+        "Output part: V is 8 x 3 = 24 and c has 8. That is 32.",
+        "Total = 36 + 32 = 68. The same parameters are shared at every time step, so the password length does not matter."
+      ]
+    },
+    "cs3004-2026-t1-endterm-an-q16": {
+      "steps": [
+        "Look at the equations: at each time step the RNN computes one s_t and then one output y_hat_t.",
+        "Each output gives one character of the password. A password of length 5 therefore needs 5 time steps, t = 1 to 5.",
+        "So s_t is computed 5 times. The EOS token is not generated, so there is no extra sixth step, and the initial state s_0 is given, not computed."
+      ]
+    },
+    "cs3004-2026-t1-endterm-an-q18": {
+      "steps": [
+        "Use the shape of W^Q, which is 64 x 32, and the product Q = H W^Q. The inner dimensions must match.",
+        "So H must have 64 columns, which is the embedding dimension. Its rows are the words of the sentence, and there are 8 words.",
+        "So H is 8 x 64. The shape 64 x 8 has words as columns, and then H W^Q would not be defined because 8 does not equal 64."
+      ]
+    },
+    "cs3004-2026-t1-endterm-an-q19": {
+      "steps": [
+        "H has one row per word, so it is 8 x 64. Multiply it with each projection matrix; the inner 64 cancels.",
+        "Q = (8 x 64)(64 x 32) = 8 x 32, and K has the same shape because W^K is also 64 x 32.",
+        "V = (8 x 64)(64 x 16) = 8 x 16.",
+        "So the sizes are 8 x 32, 8 x 32 and 8 x 16. The set 64 x 32, 64 x 32, 64 x 16 gives the shapes of the weight matrices, not of Q, K and V."
+      ]
+    },
+    "cs3004-2026-t1-endterm-an-q20": {
+      "steps": [
+        "A skip-gram model learns two embedding tables: one for input tokens and one for context (output) tokens. Here these two tables have different numbers of tokens.",
+        "Input tokens are bigrams: 120000 * 50 = 6000000 parameters.",
+        "Context tokens are unigrams: 8000 * 50 = 400000 parameters.",
+        "Total = 6000000 + 400000 = 6400000."
+      ]
+    }
+  }
+}

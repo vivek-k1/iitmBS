@@ -1,0 +1,93 @@
+{
+  "paperId": "cs3004-2023-t1-endterm-an",
+  "questions": {
+    "cs3004-2023-t1-endterm-an-q109": {
+      "steps": [
+        "AND of 10 inputs must output 1 only when every one of x0 to x9 is 1. Ask what theta does this, and separately what an active inhibitory input does to the output.",
+        "With theta = 10, the sum reaches 10 only for the all-ones input. The single hyperplane sum = 10 splits the space into two regions (output 1 and output 0), so all 2^10 points are classified correctly.",
+        "If the inhibitory input is 1, the neuron outputs 0 for every input whatever the sum is. So there is no split at all, and only the all-ones point (true label 1) is wrong.",
+        "So the correct statements are: theta = 10 gives two regions with zero error, and inhibitory input = 1 gives no division with exactly one misclassification. One threshold can never create 10 regions."
+      ]
+    },
+    "cs3004-2023-t1-endterm-an-q110": {
+      "steps": [
+        "Each fully connected layer has (inputs x neurons) weights plus one bias per neuron. The sigmoid and softmax activations add no parameters.",
+        "Input to h1: 900 x 10 + 10 = 9010.",
+        "There are 4 hidden-to-hidden connections (h1 to h2, up to h4 to h5), each with 10 x 10 + 10 = 110, giving 440. Last hidden layer to output: 10 x 20 + 20 = 220.",
+        "Total = 9010 + 440 + 220 = 9670. Forgetting the biases would give 9600, which is not what is asked."
+      ]
+    },
+    "cs3004-2023-t1-endterm-an-q111": {
+      "steps": [
+        "With all weights and biases equal to zero, think about what goes into the softmax layer. The output layer has 20 neurons, as given in the first sub-question on this network.",
+        "Each sigmoid hidden neuron outputs 0.5, but it is multiplied by zero weights in the next layer. So all 20 pre-activations at the output are 0.",
+        "Softmax of 20 equal values gives probability 1/20 = 0.05 for every class, including the true class 0.",
+        "Cross entropy loss = -ln(1/20) = ln(20) = 2.996, about 3."
+      ]
+    },
+    "cs3004-2023-t1-endterm-an-q112": {
+      "steps": [
+        "All parameters are zero, but zero parameters do not automatically mean zero gradients. Look at the gradient at the output layer first.",
+        "The softmax gives 1/20 for each of the 20 classes, while y is one-hot. So (y_hat - y) is -0.95 for the true class and 0.05 for the others, which is not zero.",
+        "The hidden sigmoid neurons output sigmoid(0) = 0.5. So the output weight gradient (y_hat - y) h5^T and the output bias gradient (y_hat - y) are both non-zero.",
+        "The output layer parameters do get updated, so the statement is FALSE. Only the earlier layers get zero gradient in this first step, because the error is passed back through zero weights."
+      ]
+    },
+    "cs3004-2023-t1-endterm-an-q113": {
+      "steps": [
+        "Run the RNN forward for two time steps, apply softmax to V s2, then take -ln of the probability of the true class. The label [0, 1] means the second class is true.",
+        "s1 = tanh(U x1 + W s0). Since s0 = 0, U x1 is the first column of U, [-1, 1], so s1 = [-0.76, 0.76]. U x2 = [1, -1] and W s1 = [1.52, -1.52], so s2 = tanh([2.52, -2.52]) = [0.98, -0.98].",
+        "V s2 = [-1.96, 1.96]. Softmax: exp gives 0.14 and 7.09, so the probability of the second class is 7.09 / 7.23 = 0.98.",
+        "Loss = -ln(0.98) = 0.02 (0.019 without truncating the intermediate values). Note: the official key differs, it accepts only 0.013 plus or minus 0.005, that is up to 0.018, which is slightly below this result."
+      ]
+    },
+    "cs3004-2023-t1-endterm-an-q114": {
+      "steps": [
+        "For softmax with cross entropy, the gradient is grad V = (y_hat - y) s2^T. So you need y_hat and s2 from the forward pass.",
+        "s1 = tanh(U x1 + W s0). Since s0 = 0, U x1 is the first column of U, [-1, 1], so s1 = [-0.76, 0.76]. U x2 = [1, -1] and W s1 = [1.52, -1.52], so s2 = tanh([2.52, -2.52]) = [0.98, -0.98].",
+        "V s2 = [-1.96, 1.96], so exp gives 0.14 and 7.09, and truncated y_hat = [0.01, 0.98]. Then y_hat - y = [0.01, -0.02].",
+        "Diagonal of grad V: 0.01 x 0.98 = 0.0098 and (-0.02) x (-0.98) = 0.0196. The sum is about 0.029, which lies in the accepted range 0.02 plus or minus 0.01."
+      ]
+    },
+    "cs3004-2023-t1-endterm-an-q115": {
+      "steps": [
+        "The expression is the expected squared gap between the observed y and the prediction. Ask whether the y being used was already seen by the model during training.",
+        "On training data, a sufficiently complex model can pass through every observed y, noise included. Then y - f_hat(x) = 0 at each training point, so the training error can be zero.",
+        "On unseen data the noise in y is new and cannot be predicted, so the error always keeps the irreducible noise part. The test error therefore cannot be driven to zero by complexity.",
+        "So the true statement is that training error can be made zero with sufficiently complex models. Irreducible error limits test error, not training error."
+      ]
+    },
+    "cs3004-2023-t1-endterm-an-q116": {
+      "steps": [
+        "The sign of w decides whether the sigmoid rises or falls. The value at x = 0 is sigmoid(b), so it tells you b.",
+        "Figure A rises from 0 to 1, so w > 0. Figure B falls from 1 to 0, so w < 0. Hence w has to be decreased from positive to negative.",
+        "In figure A the curve is 0.5 at x = 0, so b = 0. In figure B the value at x = 0 is about 0.88, and sigmoid(b) = 0.88 gives b about 2, so b has increased.",
+        "So w has to be decreased and b has to be increased. Check: the midpoint is at x = -b/w, and with b > 0 and w < 0 it is positive, matching the 0.5 crossing near x = 0.4 in figure B."
+      ]
+    },
+    "cs3004-2023-t1-endterm-an-q117": {
+      "steps": [
+        "L2 regularization is Omega = sum of squared weights. Think what its contours look like and where they are centred, then compare with the ellipses around w*.",
+        "w1^2 + w2^2 = constant gives circles centred at the origin, so the dotted circles are Omega(theta). The solid contours centred at w* are the un-regularized loss L(theta).",
+        "Omega depends only on the weights, not on any x or y, so L2 regularization is independent of the training samples. Raising alpha pulls the solution w_tilde from w* towards the origin, so weights shrink; lowering alpha does the opposite.",
+        "The two contour statements and the sample-independence statement are correct. Note: the official key also marks 'increasing alpha makes the parameters sparse' as correct, but strictly L2 only makes weights small, while exact zeros (true sparsity) come from L1."
+      ]
+    },
+    "cs3004-2023-t1-endterm-an-q121": {
+      "steps": [
+        "Count two parts separately: the weights from the one-hot input to h, and the weights from h to the output words. Notice how many output boxes the figure has.",
+        "Input to hidden: W_word is 5 x 100 = 500 weights.",
+        "The figure has 4 outputs (he, sat, a, chair), each a distribution over 100 words. Counting a separate 5 x 100 matrix for each output gives 4 x 500 = 2000 weights.",
+        "Total = 500 + 2000 = 2500, which matches the key. Be careful: this counts the four output connections separately. In standard word2vec one W_context is shared by all outputs, and that would give only 1000 distinct parameters."
+      ]
+    },
+    "cs3004-2023-t1-endterm-an-q124": {
+      "steps": [
+        "The vocabulary is the set of unique words across both sentences, so a repeated word is counted only once.",
+        "From the first sentence: in, science, if, you, know, what, are, doing, should, not, be, it. That is 12 unique words.",
+        "The second sentence adds only two new words: engineering and do. 'do' is a different token from 'doing'.",
+        "So |V| = 12 + 2 = 14."
+      ]
+    }
+  }
+}

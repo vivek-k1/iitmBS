@@ -1,0 +1,126 @@
+{
+  "paperId": "cs3003-2025-t3-quiz1-na",
+  "questions": {
+    "cs3003-2025-t3-quiz1-na-q119": {
+      "steps": [
+        "In a 2x2 grid the empty spot always moves to a side neighbour, so there are only two directions to go. Write a state as top row / bottom row with _ for the empty spot, starting from 1 2 / 3 _.",
+        "Moving the empty spot up, left, down gives 1 _ / 3 2, then _ 1 / 3 2, then 3 1 / _ 2. This is State C.",
+        "Moving it left, up, right gives 1 2 / _ 3, then _ 2 / 1 3, then 2 _ / 1 3. This is State B.",
+        "States A and D have the empty spot at the bottom right, its starting place. Returning there always takes an even number of moves, so exactly three moves cannot reach them."
+      ]
+    },
+    "cs3003-2025-t3-quiz1-na-q120": {
+      "steps": [
+        "Think about where the empty spot can be. In a 2x2 grid it is always in a corner.",
+        "A corner has exactly two side neighbours, so exactly two tiles can slide. Hence every state has exactly two neighbours, not one and not more than two.",
+        "Sliding the same tile back undoes a move, so every move is reversible.",
+        "Graph-1230 has only states generated from the start state. Since moves are reversible, any state can go back to the start and then to any other state, so every state has a path to every other state."
+      ]
+    },
+    "cs3003-2025-t3-quiz1-na-q121": {
+      "steps": [
+        "Every state has exactly two neighbours, so the graph is one single cycle. Keep moving the empty spot in one direction and count the moves until the start state comes back.",
+        "After one full round of 4 moves the empty spot is back at the bottom right, but the tiles are shifted: 1 2 / 3 _ becomes 3 1 / 2 _.",
+        "The three tiles need 3 such rounds to return to their original places, so the cycle has 4 * 3 = 12 states.",
+        "12 is more than 8. It is also half of the 4! = 24 possible arrangements; the other half cannot be reached."
+      ]
+    },
+    "cs3003-2025-t3-quiz1-na-q122": {
+      "steps": [
+        "Depth First Search treats OPEN as a stack: new neighbours go to the front in alphabetical order, and the front node is inspected next.",
+        "Inspect S: its neighbours F, H give OPEN = F, H. Inspect F: C is new (H and S are already seen), so OPEN = C, H.",
+        "Inspect C: only A is new, so OPEN = A, H. The next node is A.",
+        "The first 4 nodes inspected are S,F,C,A."
+      ]
+    },
+    "cs3003-2025-t3-quiz1-na-q123": {
+      "steps": [
+        "Depth First Search puts new neighbours at the front of OPEN. Follow the front node each time and remember its parent.",
+        "S adds F, H. F adds C, then C adds A, then A adds B, D, E.",
+        "B is at the front. Its neighbours A and D are already seen, so only G is added, and G is inspected next.",
+        "Tracing the parents back from G gives B, A, C, F, S. So the path is S,F,C,A,B,G."
+      ]
+    },
+    "cs3003-2025-t3-quiz1-na-q124": {
+      "steps": [
+        "Breadth First Search treats OPEN as a queue: new neighbours go to the end, and the front node is inspected next.",
+        "Inspect S: OPEN = F, H. Inspect F: C is new, so OPEN = H, C.",
+        "Inspect H: E is new (C and S are already seen), so OPEN = C, E. The next node is C.",
+        "The first 4 nodes inspected are S,F,H,C."
+      ]
+    },
+    "cs3003-2025-t3-quiz1-na-q125": {
+      "steps": [
+        "Breadth First Search adds new neighbours at the end of OPEN. Note the parent of each node when it is first added.",
+        "S adds F, H. F adds C. H adds E. C adds A. E adds D and I. A adds B. D adds nothing new.",
+        "I is inspected before B, and it adds G. So the parent of G is I, the parent of I is E, the parent of E is H, and the parent of H is S.",
+        "The path is S,H,E,I,G, which has 4 edges, the fewest possible."
+      ]
+    },
+    "cs3003-2025-t3-quiz1-na-q126": {
+      "steps": [
+        "Best First Search always inspects the node in OPEN with the smallest h(x). Use the MoveGen table and drop any neighbour already in OPEN or CLOSED. ",
+        "Inspect S: OPEN has F (14) and H (10), so H is next. H adds C (15) and E (6).",
+        "E is the smallest, so inspect E. It adds A (13), D (5) and I (7).",
+        "D with h = 5 is the smallest in OPEN, so the first 4 nodes inspected are S,H,E,D."
+      ]
+    },
+    "cs3003-2025-t3-quiz1-na-q127": {
+      "steps": [
+        "Best First Search always inspects the node in OPEN with the smallest h(x). Note the parent of each node when it is first added.",
+        "From S, H (10) beats F (14). H adds E (6), and E adds A (13), D (5) and I (7), so D is inspected.",
+        "D adds only B (6), since A and E are already seen. B (6) beats I (7), so B is inspected, and it adds G (0).",
+        "G is picked next. Tracing the parents gives the path S,H,E,D,B,G."
+      ]
+    },
+    "cs3003-2025-t3-quiz1-na-q128": {
+      "steps": [
+        "Hill Climbing moves to the best neighbour only if its h is better (lower) than that of the current node. It keeps no OPEN list to come back to.",
+        "S (15) has neighbours F (14) and H (10), so move to H. H (10) has C (15), E (6) and S (15), so move to E.",
+        "E (6) has A (13), D (5), H (10) and I (7), so move to D, which is better than 6.",
+        "The nodes inspected are S,H,E,D. The search stops at D, because its neighbours A (13), B (6) and E (6) are all worse than 5."
+      ]
+    },
+    "cs3003-2025-t3-quiz1-na-q129": {
+      "steps": [
+        "Hill Climbing moves to the best neighbour only if its h is lower than the current h. Follow the moves and see whether the search reaches G or gets stuck.",
+        "S (15) goes to H (10), then to E (6), then to D (5), because each is the best neighbour and an improvement.",
+        "The neighbours of D are A (13), B (6) and E (6). None is lower than 5, so D is a local minimum and the search stops.",
+        "G is never reached, so the answer is NIL. Best First Search does reach G through B, because it keeps other nodes in OPEN."
+      ]
+    },
+    "cs3003-2025-t3-quiz1-na-q134": {
+      "steps": [
+        "From the current city, always go to the closest city not yet visited. Start with row A of the distance matrix.",
+        "From A the distances are B 18, C 30, D 90, E 54, so go to B. From B the unvisited ones are C 48, D 84, E 36, so go to E.",
+        "From E the unvisited ones are C 72 and D 24, so go to D. Only C is left.",
+        "The tour is A,B,E,D,C, and it then returns to A."
+      ]
+    },
+    "cs3003-2025-t3-quiz1-na-q135": {
+      "steps": [
+        "With A as base, merging two trips by edge XY saves d(A,X) + d(A,Y) - d(X,Y). The first merge uses the pair with the largest saving.",
+        "D and E are both far from A but close to each other: 90 + 54 - 24 = 120.",
+        "The other savings are smaller: CD = 30+90-60 = 60, BE = 18+54-36 = 36, BD = 18+90-84 = 24, CE = 30+54-72 = 12, BC = 18+30-48 = 0.",
+        "So the first new edge is DE with a saving of 120, entered as DE,120 (ED,120 is also accepted)."
+      ]
+    },
+    "cs3003-2025-t3-quiz1-na-q136": {
+      "steps": [
+        "Compute the saving d(A,X) + d(A,Y) - d(X,Y) for every pair, then add edges from the largest saving down, as long as they join the ends of different trips.",
+        "The savings are DE = 120, CD = 60, BE = 36, BD = 24, CE = 12, BC = 0.",
+        "Add DE, then CD, which gives the chain C-D-E. Next BE joins B to the end E, giving C-D-E-B.",
+        "All cities are joined, so connect both ends to A. The tour is A,B,E,D,C, or in reverse A,C,D,E,B."
+      ]
+    },
+    "cs3003-2025-t3-quiz1-na-q137": {
+      "value": "168",
+      "steps": [
+        "First build the savings tour with A as base, using the saving d(A,X) + d(A,Y) - d(X,Y). Then add up its five edges.",
+        "The largest savings are DE = 120, CD = 60 and BE = 36. Together they give the chain C-D-E-B, so the tour is A,B,E,D,C and back to A.",
+        "The cost is AB + BE + ED + DC + CA = 18 + 36 + 24 + 60 + 30 = 168.",
+        "As a check, separate trips from A cost 2*(18+30+90+54) = 384, and 384 - (120+60+36) = 168."
+      ]
+    }
+  }
+}

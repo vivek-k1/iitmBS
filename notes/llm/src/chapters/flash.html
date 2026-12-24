@@ -1,0 +1,150 @@
+<!-- Sources: own chapter notes ch09.tex (middle part), slides 8-fast-attention-mechanisms, graded assignment 11, end-term papers. Dao et al. 2022, arXiv 2205.14135 (GPT-2 medium on an A100, forwards and backwards: 66.6 against 75.2 billion operations, 40.3 against 4.4 GB moved, 41.7 against 7.3 ms; HBM 40 to 80 GB at 1.5 to 2 TB/s, SRAM 192 KB for each of 108 units, about 19 TB/s; block sizes; Path-X 61.4 % at 16K; BERT-large about 15 % faster than the MLPerf 1.1 record).
+PyTorch: pytorch.org/blog/accelerating-large-language-models (nanoGPT on 8 A100: 143, 134, 119, 113 and 87 ms for a batch). The online softmax is recomputed here and equals the ordinary one to all digits. Opened 2026-12-24. -->
+
+<section id="traffic">
+<h2>Waiting instead of computing</h2>
+<h3 id="bound">Where the time goes</h3>
+<p>The <a href="sparse.html">last chapter</a> saved calculations. Surprisingly, many of these methods are hardly faster in practice. The reason is that a graphics processor computes extremely fast, but the numbers have to be fetched from a slower memory. If they do not arrive quickly enough, the processor waits. One then says that the task is memory-bound.</p>
+<p>If you measure ordinary attention step by step, you find something odd. The two large multiplications do not take the most time. Masking, softmax and dropout do, although they compute very little. Each of them reads the whole $T\times T$ table and writes it back again.</p>
+<h3 id="fusion">Do it in one go</h3>
+<p>Suppose you want $c=a\cdot b$ and then $\sqrt c$. Done one after the other, $c$ travels to the memory and straight back. If both happen in one step, $c$ stays with the processor. This is called kernel fusion.</p>
+<div class="demo" id="d-fuse"><h4>One trip or many</h4><p class="hint">Double the number of steps. By how much does the time grow in each case?</p><div class="body"></div></div>
+<p>For attention there is a catch, though. The softmax of a row needs the whole row, and long rows do not fit into the fast memory. And for the way back in training, the table is needed once more.</p>
+{{M:traffic}}
+{{Q:why}}
+</section>
+
+<section id="levels">
+<h2>Two kinds of memory</h2>
+<h3 id="sram">The desk and the warehouse</h3>
+<div class="scroll"><table><thead><tr><th></th><th>HBM</th><th>SRAM</th></tr></thead><tbody>
+<tr><td>Where</td><td>Beside the processor</td><td>On the processor itself</td></tr><tr><td>Size</td><td>40 to 80 GB</td><td>About 20 MB, a good 100 KB for each unit</td></tr><tr><td>Speed</td><td>1.5 to 2 TB a second</td><td>About 19 TB a second</td></tr></tbody></table></div>
+<p>HBM is a large warehouse, SRAM a small desk. You work at the desk. FlashAttention is a plan for how to carry as little as possible back and forth.</p>
+<div class="ex"><h4>Example: does it fit on the desk?</h4><p>$T=1024$ tokens, one head with $d=64$, 4 bytes for each number. $Q$ and $K$ together have $2\cdot1024\cdot64\cdot4=524288$ bytes, over 500 KB. That is too much for a unit with 100 KB. The table of scores, with $1024^2\cdot4=4194304$ bytes, even more so.</p></div>
+{{M:levels}}
+{{Q:fits}}
+</section>
+
+<section id="online">
+<h2>A softmax in portions</h2>
+<h3 id="safe">Subtract the largest first</h3>
+<p>If scores are large, $e^x$ becomes gigantic and the computer overflows. So one always subtracts the largest score $m$ first. This changes nothing about the result, because it cancels out:</p>
+<div class="key">$$\frac{e^{x_i}}{\sum_j e^{x_j}}=\frac{e^{x_i-m}}{\sum_j e^{x_j-m}}$$</div>
+<h3 id="merge">Two numbers are enough</h3>
+<p>Now comes the trick. Take the row in portions. For each, remember only the largest score so far, $m$, and the sum of the exponentials so far, $\ell$. When the next portion brings a larger maximum, the old values are not wrong, only scaled wrongly. You multiply them by $e^{m_{\text{old}}-m_{\text{new}}}$.</p>
+<div class="key">$$\ell=e^{m_1-m}\,\ell_1+e^{m_2-m}\,\ell_2,\qquad m=\max(m_1,m_2)$$</div>
+<div class="ex"><h4>Example: ten scores, two portions</h4>
+<p>First portion: $m_1=0.87$, $\ell_1=1.936$. Second portion: $m_2=1.03$, $\ell_2=1.557$.</p>
+<p>The larger one is $m=1.03$. The first portion is multiplied by $e^{0.87-1.03}=e^{-0.16}=0.852$.</p>
+<p>$\ell=0.8521\cdot1.9364+1.5569=3.207$. The weight of the largest score is $1/3.207=0.312$.</p></div>
+<div class="demo" id="d-online"><h4>Step by step</h4><p class="hint">Ten scores, but only five fit into the memory. Which two numbers do you have to remember?</p><div class="body"></div></div>
+<p>The output of attention is a sum of the values with these weights. It can be continued in exactly the same way: scale the old sum and add the new part.</p>
+{{M:online}}
+{{Q:scale}}
+{{Q:total}}
+</section>
+
+<section id="tiles">
+<h2>The table in tiles</h2>
+<h3 id="sizes">How large may a tile be?</h3>
+<p>$K$ and $V$ are cut into blocks of $B_c$ rows, $Q$ into blocks of $B_r$ rows. $M$ is the number of numbers that fit into the fast memory. Four things need room there: blocks of $Q$, $K$, $V$ and of the output. So, as a simple picture, each gets a quarter. The small rest, such as the tile of scores, is left out:</p>
+<div class="key">$$B_c=\left\lceil\frac{M}{4d}\right\rceil,\qquad B_r=\min\!\left(\left\lceil\frac{M}{4d}\right\rceil,\ d\right)$$</div>
+<div class="ex"><h4>Example: 100 KB</h4><p>$100\cdot1024=102400$ bytes with 4 bytes for each number give $M=25600$ numbers. With $d=64$: $B_c=25600/(4\cdot64)=100$ and $B_r=64$.</p></div>
+<div class="warn"><p>$M$ counts numbers, not bytes. If the size is given in KB, first divide by the bytes of a number.</p></div>
+<h3 id="loops">Two loops</h3>
+<p>This is the order of the first version of 2022. Later versions arrange the loops differently.</p>
+<ol>
+<li>Outside: load a block of $K$ and $V$.</li>
+<li>Inside: load a block of $Q$ with its unfinished output, its $m$ and its $\ell$. Compute the tile, continue the softmax, write output, $m$ and $\ell$ back.</li>
+</ol>
+<div class="demo" id="d-tiles"><h4>Tile by tile</h4><p class="hint">128 tokens, blocks of 32 rows of Q and 16 rows of K. How many tiles are there?</p><div class="body"></div></div>
+<div class="ex"><h4>Example: count the tiles</h4><p>$128/16=8$ blocks of $K$ and $V$, $128/32=4$ blocks of $Q$. Together $8\cdot4=32$ tiles.</p></div>
+{{M:tiles}}
+{{Q:size}}
+{{Q:tilesq}}
+</section>
+
+<section id="redo">
+<h2>Compute it again</h2>
+<h3 id="back">Recomputing in the backward pass</h3>
+<p>To train, the backward pass needs the scores and the weights. But they were never stored. FlashAttention simply computes them again, tile by tile, from $Q$, $K$, $V$ and the saved $m$ and $\ell$. That means more calculations, but these are cheap. The transport saved is worth more.</p>
+<h3 id="count">How much traffic is left?</h3>
+<p>Ordinary attention moves the inputs and the large table. With $N$ tokens:</p>
+<div class="key">$$\text{ordinary: } O(Nd+N^2),\qquad\text{FlashAttention: } O\!\left(\frac{N^2d^2}{M}\right)$$</div>
+<div class="ex"><h4>Example: compare</h4><p>$N=1024$, $d=64$, $M=25600$. Ordinary: $1024\cdot64+1024^2=1114112$. FlashAttention: $1024^2\cdot64^2/25600=167772$. That is about 6.6 times less. The O leaves out constant factors, so this shows how the traffic grows, not what you will measure.</p></div>
+<div class="demo" id="d-traffic"><h4>When does it help?</h4><p class="hint">Make the heads wider. At which width does the gain disappear?</p><div class="body"></div></div>
+<p>The gain comes from $d^2/M$ being clearly smaller than 1. With usual heads of 64 or 128, this is the case.</p>
+{{M:redo}}
+{{Q:less}}
+</section>
+
+<section id="exact">
+<h2>What it is, and what it is not</h2>
+<h3 id="same">Exact</h3>
+<ul>
+<li>The result is the same as with ordinary attention, apart from tiny rounding differences. A trained model can use it at once.</li>
+<li>The number of calculations is still $O(N^2d)$. It is even a little higher.</li>
+<li>The additional memory grows only in proportion to the length, because the large table is never stored.</li>
+</ul>
+<h3 id="combine">Combining both ideas</h3>
+<p>You can also skip tiles that are not needed. Then <a href="sparse.html#block">block attention</a> becomes fast in practice too, because whole tiles are left out and not scattered cells.</p>
+{{M:exact}}
+{{Q:true}}
+</section>
+
+<section id="cases">
+<h2>One line of code</h2>
+<h3 id="numbers">More calculations, less time</h3>
+<div class="scroll"><table class="nums"><thead><tr><th></th><th>Ordinary</th><th>FlashAttention</th></tr></thead><tbody>
+<tr><td>Operations (billion)</td><td>66.6</td><td>75.2</td></tr><tr><td>Moved (GB)</td><td>40.3</td><td>4.4</td></tr><tr><td>Time (ms)</td><td>41.7</td><td>7.3</td></tr></tbody></table></div>
+<p>These numbers of 2022 are measured, for a middle-sized GPT-2 on one kind of card, forwards and backwards. 13 per cent more calculations, and still $41.7/7.3=5.7$ times faster. The time followed the traffic, not the operations. The table is a good answer whenever somebody wants to judge a method by its operations alone.</p>
+<p>The authors used the gain for longer texts. In one test, the model has to decide in a picture of 16384 dots, given as a row, whether two points are joined by a line. Until then, all Transformers had only guessed. With FlashAttention one reached 61 per cent. That is not much, but it was the first above chance.</p>
+<h3 id="pytorch">How everybody got it</h3>
+<p>At first you had to install and build it yourself. In March 2023 it came into PyTorch 2.0, behind a function with the plain name <code>scaled_dot_product_attention</code>. If the conditions are right, the fast version is chosen automatically. The developers showed it with nanoGPT, a small open GPT: from 143 to 113 milliseconds for each step.</p>
+<div class="ex"><h4>A curious detail</h4><p>Then they changed the size of the vocabulary from 50257 to 50304, a multiple of 64. This brought it down to 87 milliseconds. 47 useless entries made the training $113/87=1.30$ times as fast, because the tables now fit neatly into the hardware.</p></div>
+{{M:cases}}
+{{Q:faster}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>What does FlashAttention do?</summary>
+<p>"It computes exact attention in tiles that fit into the fast on-chip memory, so the full N by N matrix is never written to the slow GPU memory. It needs an online softmax with a running maximum and sum, and in training it recomputes the scores instead of storing them. The operations stay quadratic, the memory traffic drops."</p></details>
+<details class="more"><summary>Does it change the result of my model?</summary>
+<p>"No, apart from rounding. That is the difference to sparse or low-rank methods. So I can switch it on for a trained model without testing its quality again, though I would still run my usual checks."</p></details>
+<details class="more"><summary>How can something with more operations be faster?</summary>
+<p>"Because the limit is not arithmetic but memory bandwidth. A read from GPU memory costs far more time than a multiplication. In the paper, 13 per cent more operations went along with nine times less traffic and almost six times less time."</p></details>
+<details class="more"><summary>Explain the online softmax.</summary>
+<p>"I process the row in blocks and keep the largest value and the sum of exponentials relative to it. When a new block has a larger maximum, I rescale the old sum by e to the old minus the new maximum. At the end I divide by the sum. It is algebra, not an approximation."</p></details>
+<details class="more"><summary>Your training is slow. How do you find out whether it is limited by computing or by memory?</summary>
+<p>"I use a profiler and compare the achieved operations per second with what the card can do. If it is far below and many small element-wise steps take the time, it is memory. Then fusing steps, larger blocks or compiling help. If the card is idle, I look at the data loading first."</p></details>
+<details class="more"><summary>What is Flash Decoding?</summary>
+<p>"When generating, there is only one new query against many stored keys. The tiles over the queries are useless then. So the keys and values are divided among the units, each computes its part, and the parts are merged with the same online softmax."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Write the online softmax in Python for blocks of any size and check with random numbers that it agrees with the ordinary one, also for scores around 1000, where the naive version overflows. Then extend it to a whole attention with tiles. If you have a graphics processor, measure ordinary attention against <code>scaled_dot_product_attention</code> for lengths from 256 to 8192 and draw both curves.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

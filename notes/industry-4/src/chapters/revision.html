@@ -1,0 +1,179 @@
+<!-- Sources: all chapters; weekly notes, master cheat sheet. No new facts. Example: demand 100 a day, 250 days, order cost 500, holding 10 a year; EOQ sqrt(2*25000*500/10)=1581; safety 1.645*20*sqrt(4)=65.8; reorder 466; risk 30 %, visit 200, breakdown 2000: limit 10 %. -->
+
+<section id="whole">
+<h2>One product, twenty decisions</h2>
+<h3 id="way">The way through the factory</h3>
+<div class="scroll"><table><thead><tr><th>Question</th><th>What decides</th><th>Tool</th></tr></thead><tbody>
+<tr><td><a href="layout.html">How do the machines stand?</a></td><td>How much, how many kinds</td><td>Volume and variety</td></tr>
+<tr><td><a href="balance.html">Who does which task?</a></td><td>The slowest station</td><td>Cycle time, stations</td></tr>
+<tr><td><a href="onesite.html">Where do we build?</a></td><td>Sum of the ways</td><td>Cross-median</td></tr>
+<tr><td><a href="sites.html">How many places?</a></td><td>Reach, or average way, or cost</td><td>Covering, p-median</td></tr>
+<tr><td><a href="sourcing.html">Make it or buy it?</a></td><td>Quantity, skill, risk</td><td>Break-even</td></tr>
+<tr><td><a href="apriori.html">Which suppliers are alike?</a></td><td>What appears together</td><td>Apriori, lift</td></tr>
+<tr><td><a href="eoq.html">How much at once?</a></td><td>Ordering against holding</td><td>Order quantity</td></tr>
+<tr><td><a href="newsvendor.html">How much if it spoils?</a></td><td>Two mistakes</td><td>Critical ratio</td></tr>
+<tr><td><a href="dp.html">How much in each month?</a></td><td>Known, changing demand</td><td>Dynamic programming</td></tr>
+<tr><td><a href="mdp.html">How much every evening?</a></td><td>Uncertain demand, again and again</td><td>(s, S), Q-learning</td></tr>
+<tr><td><a href="network.html">Where does the stock lie?</a></td><td>Together or near</td><td>Safety stock, pooling</td></tr>
+<tr><td><a href="smoothing.html">What comes next?</a></td><td>Level, trend, season</td><td>Smoothing, <a href="arima.html">ARIMA</a></td></tr>
+<tr><td><a href="maintenance.html">When do we repair?</a></td><td>Risk times damage</td><td>Limit from costs</td></tr>
+<tr><td><a href="transport.html">Ship or plane?</a></td><td>Freight and stock on the way</td><td>Total cost</td></tr>
+<tr><td><a href="routes.html">In which order?</a></td><td>Way and space</td><td>TSP, VRP</td></tr>
+<tr><td><a href="revenue.html">Whom do we refuse?</a></td><td>Who may still come</td><td>Littlewood</td></tr>
+</tbody></table></div>
+<h3 id="long">For how long?</h3>
+<p>Some decisions hold for years, others until tonight. The longer one holds, the more time you should spend on it, and the more you should ask "what if we are wrong?". The shorter, the more a program can do by itself.</p>
+<div class="demo" id="d-long"><h4>Years, months or today?</h4><p class="hint">Eight decisions. How long are you tied to them?</p><div class="body"></div></div>
+{{M:whole}}
+</section>
+
+<section id="patterns">
+<h2>Six ideas that come back everywhere</h2>
+<h3 id="mistakes2">Two mistakes, one limit</h3>
+<p>You must decide before you know. Too much costs $c_o$, too little costs $c_u$. One more is right as long as it is needed with a chance above</p>
+<div class="key">$$\frac{c_o}{c_o+c_u}$$</div>
+<p>This one line is the <a href="newsvendor.html#critical">newsvendor</a>, the <a href="revenue.html#littlewood">protected seats</a> and the <a href="maintenance.html#limit">alarm limit</a>. Use the marginal cost of each decision to choose the inputs. In each model, $c_u$ is the additional loss from doing too little. If a visit costs 1 and a breakdown 5, a visit in time saves $5-1=4$. So $c_o=1$, $c_u=4$, and the limit is $1/(1+4)=20\,\%$.</p>
+<div class="demo" id="d-same"><h4>One rule, four stories</h4><p class="hint">Change the story and keep an eye on the scale. When is it right to act at 20 %?</p><div class="body"></div></div>
+<h3 id="valley">Down into the valley</h3>
+<p>One cost falls, another rises, and the sum has a lowest point. So it is with the <a href="eoq.html#curve">order size</a>, the <a href="sites.html#ucurve">number of warehouses</a> and the <a href="transport.html#depots">number of depots</a>. The valley is usually flat, so a round number near the best one is fine.</p>
+<h3 id="roots">Square-root relationships in inventory</h3>
+<p>Good and bad days partly cancel out. So <a href="network.html#rop">safety stock</a> grows with the root of the days, and <a href="network.html#pooling">four shops together</a> need only half as much as four alone. The <a href="eoq.html#root">order size</a> grows with the root of demand, too. That one has another reason, but the same effect: four times as much needs only twice.</p>
+<h3 id="slow">The slowest decides</h3>
+<p>A line is as fast as its <a href="balance.html#slowest">slowest station</a>, and only as reliable as <a href="layout.html#chain">all machines together</a>. So first ask where it is tight, and only then where one could improve something.</p>
+<h3 id="yesno">Yes or no, as numbers</h3>
+<p>Do we build here? Is the task at this station? Does the lorry drive from A to B? Each such question becomes a 0 or a 1. Then come rules, for example <a href="sites.html#fixed">only open sites may deliver</a> or <a href="routes.html#loops">no small rounds</a>. If a rule is missing, the computer finds an answer that nobody can use.</p>
+<h3 id="rest">Today plus the rest</h3>
+<p>The best decision counts not only what it costs now, but also where it leaves you. This is <a href="dp.html#principle">dynamic programming</a>, the <a href="mdp.html#bellman">value of a state</a>, and the hotel that <a href="revenue.html#marriott">refuses a guest</a> for one night.</p>
+{{M:patterns}}
+{{Q:rootq}}
+</section>
+
+<section id="which">
+<h2>Which model should you use?</h2>
+<h3 id="stock">Ordering and stock</h3>
+<div class="scroll"><table><thead><tr><th>Demand</th><th>How often</th><th>Take</th></tr></thead><tbody>
+<tr><td>Even and known</td><td>Again and again</td><td><a href="eoq.html#eoq">Order quantity</a></td></tr>
+<tr><td>Uneven but known</td><td>Several periods</td><td><a href="dp.html#recursion">Dynamic programming</a></td></tr>
+<tr><td>Uncertain</td><td>Once</td><td><a href="newsvendor.html#critical">Newsvendor</a></td></tr>
+<tr><td>Uncertain, chances known</td><td>Again and again</td><td><a href="mdp.html#bellman">Value or policy iteration</a></td></tr>
+<tr><td>Uncertain, chances unknown</td><td>Again and again</td><td><a href="mdp.html#qlearning">Q-learning</a></td></tr></tbody></table></div>
+<h3 id="places">Places and ways</h3>
+<div class="scroll"><table><thead><tr><th>Goal</th><th>Take</th></tr></thead><tbody>
+<tr><td>One site, streets like a chessboard</td><td><a href="onesite.html#twice">Median, twice</a></td></tr>
+<tr><td>One site, straight lines</td><td><a href="onesite.html#weiszfeld">Weiszfeld</a>, starting from the centre of gravity</td></tr>
+<tr><td>Everybody within reach, few sites</td><td><a href="sites.html#setcover">Set covering</a></td></tr>
+<tr><td>Given number of sites, reach many</td><td><a href="sites.html#maxcover">Maximal covering</a></td></tr>
+<tr><td>Given number of sites, short ways</td><td><a href="sites.html#pmedian">p-median</a></td></tr>
+<tr><td>One vehicle, all places</td><td><a href="routes.html#salesman">Travelling salesman</a></td></tr>
+<tr><td>Several vehicles, limited space</td><td><a href="routes.html#capacity">Vehicle routing</a></td></tr></tbody></table></div>
+<h3 id="series">Forecasts</h3>
+<div class="scroll"><table><thead><tr><th>The series</th><th>Take</th></tr></thead><tbody>
+<tr><td>Up and down around a level</td><td><a href="smoothing.html#ses">Simple smoothing</a></td></tr>
+<tr><td>Rises or falls steadily</td><td><a href="smoothing.html#holt">Holt</a></td></tr>
+<tr><td>Trend and season</td><td><a href="smoothing.html#winters">Winters</a></td></tr>
+<tr><td>Remembers its last values</td><td><a href="arima.html#ar">AR</a></td></tr>
+<tr><td>Does not stand still</td><td>Take <a href="arima.html#difference">differences</a>, then ARMA</td></tr></tbody></table></div>
+<div class="demo" id="d-which"><h4>Which model fits?</h4><p class="hint">Ten short tasks. Look for the word that decides.</p><div class="body"></div></div>
+{{M:which}}
+{{Q:modelq}}
+</section>
+
+<section id="pairs">
+<h2>Easily confused</h2>
+<h3 id="table2">Two words, one difference</h3>
+<div class="scroll"><table><thead><tr><th>Pair</th><th>The difference</th></tr></thead><tbody>
+<tr><td>IIoT, Industry 4.0</td><td>Connected machines, the whole idea with decisions</td></tr>
+<tr><td>Digitization, digitalization</td><td>Paper becomes a file, the way of working changes</td></tr>
+<tr><td>Digital shadow, digital twin</td><td>Data flow one way, both ways</td></tr>
+<tr><td>Outsourcing, offshoring</td><td>Who does it, where it is done</td></tr>
+<tr><td>Efficiency, balance delay</td><td>Share of work, share of waiting: together 100 %</td></tr>
+<tr><td>Covering, median</td><td>Reached or not, how far on average</td></tr>
+<tr><td>Median, centre of gravity</td><td>Smallest sum of ways, smallest sum of squares</td></tr>
+<tr><td>Confidence, lift</td><td>How often the rule holds, how much more often than by chance</td></tr>
+<tr><td>Safety stock, reorder point</td><td>The reserve, the reserve plus demand until delivery</td></tr>
+<tr><td>Order point, order-up-to level</td><td>When to order, up to where to fill</td></tr>
+<tr><td>Value iteration, Q-learning</td><td>Chances are known, chances are learned</td></tr>
+<tr><td>AR, MA</td><td>Past values, past errors</td></tr>
+<tr><td>TSP, VRP</td><td>One vehicle, several with limited space</td></tr>
+<tr><td>Protection level, booking limit</td><td>Kept back, sold cheaply at most</td></tr>
+<tr><td>Predictive, prescriptive</td><td>What will happen, what to do</td></tr>
+</tbody></table></div>
+<div class="demo" id="d-pairs"><h4>Which of the two?</h4><p class="hint">Ten short descriptions. Decide quickly.</p><div class="body"></div></div>
+{{M:pairs}}
+</section>
+
+<section id="solve">
+<h2>Solving a task without falling into traps</h2>
+<h3 id="steps5">Five steps</h3>
+<ol>
+<li>Read the last sentence first. What is asked: a quantity, a cost, a number of stations?</li>
+<li>Look for the deciding word: once, each month, within, on average, late.</li>
+<li>Bring all units into line: days or years, for one piece or for one order.</li>
+<li>Calculate, and round only at the end. Stations and lorries always up.</li>
+<li>Ask whether the answer can be true. Change one number in your head and see whether the result moves the right way.</li>
+</ol>
+<h3 id="traps">The most frequent traps</h3>
+<ul>
+<li>Demand for a year, delivery time in days.</li>
+<li>Holding cost in per cent: multiply it by the price first.</li>
+<li>The newsvendor ratio gives a chance, not a quantity. The quantity comes from the distribution.</li>
+<li>Safety stock with the days instead of the root of the days.</li>
+<li>Goods that are already on their way are forgotten.</li>
+<li>In a tour, the way home is forgotten.</li>
+<li>Protection level and booking limit are swapped.</li>
+</ul>
+<h3 id="caseex">A small case from start to end</h3>
+<div class="ex"><h4>A factory for pumps</h4>
+<p>"We make 100 pumps a day, on 250 days. An order of motors costs 500, holding one costs 10 a year, and delivery takes 4 days. Demand varies by 20 a day. How do we order, and when do we service the test bench?"</p>
+<p><b>How much:</b> $\sqrt{2\cdot25000\cdot500/10}\approx1581$, so about 1600. The valley is flat.</p>
+<p><b>When:</b> 400 are used during delivery. For 95 % add $1.645\cdot20\cdot\sqrt4\approx66$. Order when 466 are left.</p>
+<p><b>The test bench:</b> a visit costs 200, a breakdown 2000. So go from a risk of 10 % on.</p>
+<p><b>And then:</b> what would change if ordering cost only 50? The orders would shrink to 500, and so would the store. This question often brings more than the calculation.</p></div>
+{{M:solve}}
+{{Q:unitq}}
+</section>
+
+<section id="stories">
+<h2>Cases to remember</h2>
+<h3 id="sentences">One sentence each</h3>
+<p>A real case makes an answer credible. For each topic, one is enough.</p>
+<div class="scroll"><table><thead><tr><th>Topic</th><th>Case</th><th>Lesson</th></tr></thead><tbody>
+<tr><td>Security</td><td><a href="eras.html#hydro">Norsk Hydro</a></td><td>Who connects machines has to be able to run without the network</td></tr>
+<tr><td>Automation</td><td><a href="twin.html#tesla">Tesla Model 3</a></td><td>Understand the work first, then automate it</td></tr>
+<tr><td>Layout</td><td><a href="layout.html#boeing">Boeing 737</a></td><td>Even a plane can move along a line</td></tr>
+<tr><td>Sites</td><td><a href="sites.html#dhaka">Ambulances in Dhaka</a></td><td>Ask first what makes the way long, then where to wait</td></tr>
+<tr><td>Suppliers</td><td><a href="sourcing.html#dreamliner">Boeing 787</a></td><td>What you cannot describe, you cannot hand over</td></tr>
+<tr><td>Order size</td><td><a href="eoq.html#toyota">Toyota</a></td><td>Do not only calculate with a cost, lower it</td></tr>
+<tr><td>Uncertainty</td><td><a href="newsvendor.html#obermeyer">Sport Obermeyer</a></td><td>Decide late what you do not know</td></tr>
+<tr><td>Chain</td><td><a href="network.html#pampers">Pampers</a></td><td>Babies drink evenly, orders swing</td></tr>
+<tr><td>Forecast</td><td><a href="arima.html#flu">Google and the flu</a></td><td>Compare with the simplest forecast, for years</td></tr>
+<tr><td>Maintenance</td><td><a href="maintenance.html#airline">Airlines</a></td><td>More maintenance is not more safety</td></tr>
+<tr><td>Routes</td><td><a href="routes.html#orion">UPS</a></td><td>One mile per driver and day is worth millions</td></tr>
+<tr><td>Prices</td><td><a href="revenue.html#american">American Airlines</a></td><td>Cheap only for seats that would stay empty</td></tr>
+</tbody></table></div>
+<p>Say what the problem was, what was done, and what you learn from it. Three sentences are enough. Then connect it to the company in front of you.</p>
+{{M:stories}}
+{{Q:caseq}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

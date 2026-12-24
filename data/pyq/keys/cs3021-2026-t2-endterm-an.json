@@ -1,0 +1,140 @@
+{
+  "paperId": "cs3021-2026-t2-endterm-an",
+  "questions": {
+    "cs3021-2026-t2-endterm-an-q2": {
+      "steps": [
+        "Look at what makes the DFA move from one state to the next: a 0 only loops, and a 1 moves one step to the right.",
+        "So q0, q1, q2 mean zero, one and two 1's seen so far. The third 1 takes the machine to q3.",
+        "q3 is accepting and loops on both 0 and 1, so once the third 1 is read, nothing can undo acceptance.",
+        "The language is all strings containing at least three 1's. It is not exactly three (1111 is accepted) and the 1's need not be consecutive (10101 is accepted)."
+      ]
+    },
+    "cs3021-2026-t2-endterm-an-q3": {
+      "steps": [
+        "In R = 1*(01*)*, see which blocks the string is cut into: some 1's first, then repeated blocks of one 0 followed by any number of 1's.",
+        "Take any binary string and cut it just before every 0. The part before the first 0 is only 1's (matches 1*), and each later piece is a 0 followed by 1's (matches 01*).",
+        "For example, 00101 = 0 . 01 . 01, so it is generated with an empty first part. The string 0 is also generated, so strings need not begin with 1 or have an even number of 0's.",
+        "Every binary string can be cut this way, so L(R) = {0,1}*, the language of all binary strings."
+      ]
+    },
+    "cs3021-2026-t2-endterm-an-q4": {
+      "steps": [
+        "The index equals the number of states in the minimal complete DFA. List what must be remembered: the first symbol, and progress towards seeing bb.",
+        "Before any input we need one class (the empty string). If the string starts with b it can never be in L, so all such strings form one dead class.",
+        "For strings starting with a: one class for no bb yet and last symbol a, one for no bb yet and last symbol b, and one for bb already seen (accepting).",
+        "These are all distinguishable, for example appending b separates 'last symbol b' from 'last symbol a'. Total = 1 + 1 + 3 = 5. Do not forget the dead class, else you get 4."
+      ]
+    },
+    "cs3021-2026-t2-endterm-an-q5": {
+      "steps": [
+        "In CYK, fill the table from length 1 upwards. For abc, the single letters give {A}, {B}, {C}.",
+        "Length 2: for ab we need a rule with right side AB, and there is none, so it is empty. For bc we need BC, and X -> BC gives {X}.",
+        "Length 3: the split a | bc gives the pair AX. The split ab | c gives nothing because the ab cell is empty.",
+        "AX is on the right side of both S -> AX and P -> AX, so the entry for the entire string is {S, P}. X appears only in the bc cell, not in the top cell."
+      ]
+    },
+    "cs3021-2026-t2-endterm-an-q6": {
+      "steps": [
+        "A PDA has one stack, so it can match one pair of counts, such as i with j. Check how many counts must be compared in each language.",
+        "a^i b^j c^k with i = j = k needs three equal counts, and the version with d needs four. After matching a's with b's the stack is empty, so the count is lost. The pumping lemma shows both are not context-free.",
+        "ww needs the second half in the same order as the first, but a stack gives symbols back in reverse order. ww is also not context-free.",
+        "For i = j with k free, use S -> TC, T -> aTb | epsilon, C -> cC | epsilon. Only one comparison is needed, so {a^i b^j c^k | i = j} is the context-free one."
+      ]
+    },
+    "cs3021-2026-t2-endterm-an-q7": {
+      "steps": [
+        "A <=m B means there is a computable function f with: w is in A exactly when f(w) is in B. Think about chaining two such functions.",
+        "Let f reduce A to B and g reduce B to C. Then w is in A iff f(w) is in B iff g(f(w)) is in C, and g(f(w)) is also computable.",
+        "So A <=m C must hold: mapping reduction is transitive.",
+        "The reverse, C <=m A, need not hold, so A and C need not be equivalent. Also, if C is decidable then B is decidable, not undecidable."
+      ]
+    },
+    "cs3021-2026-t2-endterm-an-q8": {
+      "steps": [
+        "Trace each string from q0 and check whether it stops in q1 or q3. Notice which symbol leads into those two states.",
+        "0: q0 -> q1, accepted. 01: q0 -> q1 -> q2, rejected.",
+        "110: q0 -> q2 -> q2 -> q3, accepted. 1011: q0 -> q2 -> q3 -> q2 -> q2, rejected. 1110: q0 -> q2 -> q2 -> q2 -> q3, accepted.",
+        "Accepted strings are 0, 110 and 1110. In fact this DFA accepts exactly the strings that end with 0."
+      ]
+    },
+    "cs3021-2026-t2-endterm-an-q9": {
+      "steps": [
+        "See what each rule adds: aS puts an a at the front, Sb puts a b at the end, and ab stops the derivation.",
+        "So every generated string is one or more a's followed by one or more b's. No b can come before an a.",
+        "aab: S => aS => aab. abb: S => Sb => abb. Both can be generated.",
+        "ba and bba start with b, so they cannot be generated. The answer is aab and abb."
+      ]
+    },
+    "cs3021-2026-t2-endterm-an-q10": {
+      "steps": [
+        "Find the language of each variable first: A -> aA | a gives one or more a's, and B -> bB | b gives one or more b's.",
+        "S -> AB joins them, so the language is exactly a^+ b^+. The statement about only strings of this form is correct.",
+        "aabb is generated: S => AB => aAB => aaB => aabB => aabb.",
+        "The empty string is not generated because A and B each give at least one symbol. The grammar is not in CNF because A -> aA mixes a terminal with a variable, while CNF allows only two variables or one terminal. So only the a^+ b^+ and aabb statements are correct."
+      ]
+    },
+    "cs3021-2026-t2-endterm-an-q11": {
+      "steps": [
+        "The part after c is w reversed, and a stack returns symbols in reverse order. Think what should happen before c, at c, and after c.",
+        "Before c: push every symbol of w. On reading c: push nothing, just change to the popping state.",
+        "After c: compare each input symbol with the stack top and pop if they match. Accept when input is over and only the bottom marker is left.",
+        "So four operations are performed: push w before c, change state at c, match with the stack top, and accept at the bottom marker. Pushing the symbols after c is not done, because it would bury the symbols of w that we need to compare."
+      ]
+    },
+    "cs3021-2026-t2-endterm-an-q12": {
+      "steps": [
+        "Read delta(q1, epsilon, A) as: in state q1, input used = epsilon, stack top = A. Each pair on the right is (next state, string that replaces A).",
+        "The input part is epsilon, so no input symbol is consumed.",
+        "There are two choices: (q2, epsilon) goes to q2 and pops A, and (q3, BA) goes to q3 and replaces A by BA.",
+        "So three statements are correct: it can move to q2 or q3, one move removes A, and one move replaces A by BA. The statement that it consumes an input symbol is wrong."
+      ]
+    },
+    "cs3021-2026-t2-endterm-an-q13": {
+      "steps": [
+        "Rice's theorem has two conditions: the property must be about the language L(M), and it must be non-trivial. Test both for 'epsilon is in L(M)'.",
+        "It depends only on L(M): two machines with the same language both have it or both lack it. So it is a semantic property, and the number of states does not decide it.",
+        "It is non-trivial: a machine accepting every string has it, and a machine accepting nothing does not.",
+        "So Rice's theorem says P is undecidable. Checking only one input does not help, because M may run forever on epsilon and we cannot always detect that."
+      ]
+    },
+    "cs3021-2026-t2-endterm-an-q14": {
+      "steps": [
+        "Start from {p} and keep taking the union of the table rows for 0 and 1. Count only subsets that really appear.",
+        "{p}: on 0 -> {p,q}, on 1 -> {p}. {p,q}: on 0 -> {p,q,r}, on 1 -> {p}. {p,q,r}: on 0 -> {p,q,r,s}, on 1 -> {p}.",
+        "{p,q,r,s}: on 0 -> itself, on 1 -> {p,s}. {p,s}: on 0 -> {p,q,s}, on 1 -> {p,s}. {p,q,s}: on 0 -> {p,q,r,s}, on 1 -> {p,s}.",
+        "No new subsets come, so the states are {p}, {p,q}, {p,q,r}, {p,q,r,s}, {p,s}, {p,q,s}. That is 6 states."
+      ]
+    },
+    "cs3021-2026-t2-endterm-an-q15": {
+      "steps": [
+        "Picture the computation as a tree: the initial configuration is the root at depth 0, and every node has at most 2 children.",
+        "The maximum number of nodes at depth d is 2^d. So the levels 0 to 5 have 1, 2, 4, 8, 16 and 32 configurations.",
+        "Total = 1 + 2 + 4 + 8 + 16 + 32 = 2^6 - 1 = 63. Taking only the last level gives 32, which misses the earlier configurations."
+      ]
+    },
+    "cs3021-2026-t2-endterm-an-q16": {
+      "steps": [
+        "Ask how much memory is needed to check that the first and last symbols are equal. The question wants the incorrect statement.",
+        "A DFA can store the first symbol (0 or 1) in its state and also update the latest symbol read. This needs only a few states.",
+        "A regular expression also exists: 0 + 1 + 0(0+1)*0 + 1(0+1)*1 (add epsilon if the empty string is counted). So L is regular.",
+        "Hence the claim that L requires an unbounded stack is the incorrect statement. Only finite memory is needed, not a stack."
+      ]
+    },
+    "cs3021-2026-t2-endterm-an-q17": {
+      "steps": [
+        "In ww, the second half must repeat the first half in the same order. Think whether a finite automaton, a stack or a linear bounded tape can check this.",
+        "A stack gives symbols back in reverse order, so it suits w followed by its reverse, not ww. The pumping lemma on 0^p 1^p 0^p 1^p proves that ww is not context-free, and so it is not regular either.",
+        "A linear bounded automaton can find the middle and compare symbols one by one by marking them, using only the input space. So ww is context-sensitive.",
+        "Therefore L is context-sensitive but not context-free. It is also decidable, so 'not recursively enumerable' is wrong."
+      ]
+    },
+    "cs3021-2026-t2-endterm-an-q19": {
+      "steps": [
+        "This is the acceptance problem for Turing machines. Consider what happens when we simulate M on w and M never halts.",
+        "A Universal Turing Machine can simulate M on w and accept if M accepts. So every yes case is confirmed, which makes L recursively enumerable.",
+        "If M loops on w, the simulation also loops and never says no. The diagonalisation argument shows that no other machine can decide it either.",
+        "So L is recursively enumerable but undecidable. Simulation by a Universal TM gives only recognition, not decidability."
+      ]
+    }
+  }
+}

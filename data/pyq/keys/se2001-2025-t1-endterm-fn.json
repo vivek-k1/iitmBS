@@ -1,0 +1,125 @@
+{
+  "paperId": "se2001-2025-t1-endterm-fn",
+  "questions": {
+    "se2001-2025-t1-endterm-fn-q26": {
+      "steps": [
+        "Split the work: sort -n joins both files in number order, and then awk decides which lines to print.",
+        "After sorting, the IDs are 101, 102, 103, 103, 105, 106, 107, 107, 109, 110.",
+        "!seen[$1]++ is true only the first time an ID appears. So the second 103 and the second 107 are skipped.",
+        "The output has 8 lines: 101, 102, 103, 105, 106, 107, 109, 110, with their names. A list with 103 or 107 twice ignores the awk filter, and an unsorted list ignores sort -n."
+      ]
+    },
+    "se2001-2025-t1-endterm-fn-q27": {
+      "steps": [
+        "Check three things: the five time fields, how the last day of the month is found, and >> versus >.",
+        "Minute 2 of every hour on Monday to Friday is 2 * * * 1-5, which is five fields. The entries with 2 * * 1-5 have only four time fields, so they are wrong.",
+        "The last day can be 28, 29, 30 or 31. Taking the 1st of this month, adding 1 month and subtracting 1 day gives the correct last day. Testing for less than 31 would still run on 30 April or 28 February.",
+        "So the correct entry has five fields, checks day > 1 and day < computed last day, and appends with >>. Its 2>&1 also sends errors to the same log."
+      ]
+    },
+    "se2001-2025-t1-endterm-fn-q28": {
+      "steps": [
+        "Look at what is stored in the array and what the END block prints. That shows the main purpose.",
+        "Each field is made lowercase, and gsub removes characters other than a to z. So Hello, and hello are treated as the same word.",
+        "freq[word]++ then increases the count for that word, and END prints every word with its count.",
+        "So the script counts the frequency of each word. Lowercasing and removing symbols are only cleaning steps, and the file itself is not changed."
+      ]
+    },
+    "se2001-2025-t1-endterm-fn-q29": {
+      "steps": [
+        "Split the command into two parts: what find selects, and what -exec does with each result.",
+        "find /home -type f -name \"*.log\" selects all regular files ending in .log under /home, including subdirectories.",
+        "-exec mv {} /sample/logs/ moves each found file into /sample/logs/. Nothing is deleted, listed or renamed to .bak.",
+        "So the closest choice is that it finds all .log files and backs them up. Strictly, mv moves the files to the backup folder; cp would be needed to keep the originals too."
+      ]
+    },
+    "se2001-2025-t1-endterm-fn-q30": {
+      "steps": [
+        "sed runs commands one after another on the same line. Think about whether /^error/ still matches after error has been changed to warning.",
+        "If the replacement is done first, the line starts with warning, so a second /^error/ command will not match it.",
+        "One fix is to test /^warning/ in the second command, but that also adds the text to lines that started with warning originally.",
+        "So first append - needs review where the line starts with error, and then replace error with warning. This order changes only the required lines. The commands that add just needs review also miss the dash."
+      ]
+    },
+    "se2001-2025-t1-endterm-fn-q31": {
+      "steps": [
+        "0444 has the read bit on for user, group and others. To turn bits off, think of AND with an inverted mask.",
+        "~0444 has every bit 1 except the three read bits. x & ~0444 makes the read bits 0 and keeps all the others.",
+        "Example: 0754 & ~0444 = 0310, so the write and execute bits stay and all read bits are gone.",
+        "So current_permissions & ~0444 is correct. | 0444 would add read permission, & 0444 would keep only the read bits, and | ~0444 would turn on all the other bits."
+      ]
+    },
+    "se2001-2025-t1-endterm-fn-q32": {
+      "steps": [
+        "Three conditions are given: the netstat list must show connections, the port must be 80, and the state must be established.",
+        "netstat -an shows all sockets with numeric addresses, so port 80 appears as :80 and not as http.",
+        "grep ':80 ' keeps port 80, and the space after it avoids ports like 8080. grep ESTABLISHED then keeps only active connections.",
+        "So netstat -an | grep ':80 ' | grep ESTABLISHED is correct. LISTEN shows waiting ports, not active connections, and netstat -r shows the routing table."
+      ]
+    },
+    "se2001-2025-t1-endterm-fn-q33": {
+      "steps": [
+        "Check each part of the command: line range, the OR in the pattern, the replacement word, and the flags at the end.",
+        "The range must be 10,20. In vi the OR is written with a backslash before |, joining ^apple (line start) and apple$ (line end).",
+        "The c flag at the end asks for confirmation each time, so it breaks the condition of no user interaction. The i flag ignores case, and g allows both ends of one line to change.",
+        "So the command with 10,20, lowercase orange and flags gi is correct. The c with a backslash inside its pattern also means ignore case; it is not the confirm flag."
+      ]
+    },
+    "se2001-2025-t1-endterm-fn-q34": {
+      "steps": [
+        "Test each regex with all three prices: $3.45, $23.32 and $400. Note that $3.45 has one digit before the dot, and $400 has no decimal part.",
+        "One or more digits before the dot is [0-9]+. Using {2,} there needs at least two digits, so $3.45 fails.",
+        "The decimal part must be optional as a whole: (dot and two digits)?. The patterns with a compulsory dot fail for $400.",
+        "So the pattern with [0-9]+ followed by an optional group of a dot and exactly two digits matches all three prices."
+      ]
+    },
+    "se2001-2025-t1-endterm-fn-q35": {
+      "steps": [
+        "See what tee does with two file names, and then what diff prints when it compares them.",
+        "tee file1 file2 writes the same input to both files. So file1 and file2 have identical content.",
+        "diff does not use the piped input here because it is given two file names. When the two files are the same, diff prints no output.",
+        "So nothing is printed. 0 is the exit status of diff for equal files, but the exit status is not shown on the screen."
+      ]
+    },
+    "se2001-2025-t1-endterm-fn-q36": {
+      "steps": [
+        "Find what each captured group holds, and then compare it with the order of the groups in the replacement.",
+        "[^,]* means text without a comma. So group 1 is the first field, group 2 is the second field, and group 3 is the rest of the line.",
+        "The replacement writes group 2, group 1, group 3 with commas between them. For example, a,b,c,d becomes b,a,c,d.",
+        "So it swaps the first and second fields. No field is deleted or added, and the commas stay."
+      ]
+    },
+    "se2001-2025-t1-endterm-fn-q37": {
+      "steps": [
+        "Read the tar letters: c, z, v, f. The first one tells whether the archive is being created, extracted or listed.",
+        "c means create, z means gzip compression, v prints names, and f gives the archive name backup.tar.gz. The directory to pack is /remove.",
+        "--exclude='/remove/sample' makes tar skip that subdirectory. It is only left out of the archive and stays on the disk.",
+        "So it compresses /remove into backup.tar.gz without the sample subdirectory. Extracting would need x and listing would need t."
+      ]
+    },
+    "se2001-2025-t1-endterm-fn-q39": {
+      "steps": [
+        "Remember the order: bash does brace expansion before variable expansion. eval makes the shell read the line a second time.",
+        "echo $var{1..3} first becomes echo $var1 $var2 $var3, and then the values are filled in. It prints Madras IITM NPTEL.",
+        "In eval echo with an escaped $ before var$i, the first reading gives echo $var1 and eval then runs it, so each value is printed. Without eval, the text $var1 itself is printed.",
+        "So these two are correct. echo var$i prints just var1, var2, var3. In eval echo $var{1..$i}, the braces are not expanded at first and $var is empty, so it prints 1 2 3."
+      ]
+    },
+    "se2001-2025-t1-endterm-fn-q40": {
+      "steps": [
+        "BASH_SUBSHELL tells how deep the current subshell is. Count the opening brackets around the echo.",
+        "The outer bracket (ls; ...) is level 1, the bracket (date; ...) is level 2, and the bracket (file * | echo ...) is level 3.",
+        "$BASH_SUBSHELL is expanded inside the innermost bracket. The pipe inside it does not add one more to the printed value in bash.",
+        "So echo prints 3. In the main shell outside all the brackets, the value stays 0."
+      ]
+    },
+    "se2001-2025-t1-endterm-fn-q41": {
+      "steps": [
+        "An exit status is stored in one byte. Think about which values it can hold.",
+        "The possible values are 0 to 255, so a larger number is taken modulo 256.",
+        "405 - 256 = 149, so 405 mod 256 = 149.",
+        "echo $? prints 149, not 405."
+      ]
+    }
+  }
+}

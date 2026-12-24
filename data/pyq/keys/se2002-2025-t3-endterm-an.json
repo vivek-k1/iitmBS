@@ -1,0 +1,124 @@
+{
+  "paperId": "se2002-2025-t3-endterm-an",
+  "questions": {
+    "se2002-2025-t3-endterm-an-q18": {
+      "steps": [
+        "The next task is counting words in review_text. Think about what a row with no comment can add to that.",
+        "A missing review is NaN, not text. It gives no words and can cause errors when you call text functions like split() on it.",
+        "df.dropna(subset=['review_text']) removes only the rows where review_text is missing, so the rest of the data stays.",
+        "So removing those rows is right. Filling in the word missing would make missing itself look like a common word, and deleting the column would remove the text you want to analyze."
+      ]
+    },
+    "se2002-2025-t3-endterm-an-q19": {
+      "steps": [
+        "There are two parts in the task: choose only the negative reviews, then find common words. The order matters.",
+        "First filter with df[df['rating'] < 3.0]. In the sample, 3.0 for Pizza Palace is not below 3.0, so even that row is left out.",
+        "Then take review_text from the filtered rows, split it into words and count them, for example with collections.Counter.",
+        "So filtering for low ratings and then counting words from review_text is correct. Counting all reviews mixes in positive words, and rating numbers alone contain no words."
+      ]
+    },
+    "se2002-2025-t3-endterm-an-q20": {
+      "steps": [
+        "The readers are non-technical, so think about which file they can open by double clicking, without writing code.",
+        "A pickle file needs Python, a binary database file needs database software, and nested JSON is hard to read for most people.",
+        "A summary like average rating by cuisine is a small table with rows and columns, which fits CSV and opens directly in Excel.",
+        "So a CSV file that can be opened in Excel is the most suitable format."
+      ]
+    },
+    "se2002-2025-t3-endterm-an-q21": {
+      "steps": [
+        "The data is a table: rows of restaurants with columns like cuisine, rating and date. Match each library to its main job.",
+        "requests sends HTTP requests, BeautifulSoup parses HTML pages, and Flask builds web applications.",
+        "pandas has read_csv() to load this file into a DataFrame, and functions to filter, group and average it. So pandas is the answer."
+      ]
+    },
+    "se2002-2025-t3-endterm-an-q22": {
+      "steps": [
+        "You need one average for each cuisine. This is a split, apply, combine task: make groups first, then calculate.",
+        "df.groupby('cuisine') makes the groups Indian, Italian and Japanese. ['rating'] selects the column and .mean() averages it in each group.",
+        "On the three sample rows this gives Indian 4.5, Italian 3.0 and Japanese 5.0, so df.groupby('cuisine')['rating'].mean() is correct.",
+        "sort_values only changes the row order, filter selects columns by name, and merge joins two DataFrames. None of them calculates an average."
+      ]
+    },
+    "se2002-2025-t3-endterm-an-q28": {
+      "steps": [
+        "The image is already built. Now you need the command that starts a container, plus the option that connects a port of your machine to it.",
+        "docker run starts a container from an image. The option -p host:container publishes a port, and the Streamlit dashboard listens on 8501.",
+        "So docker run -p 8501:8501 dashboard starts it and makes it open at localhost:8501.",
+        "docker build only creates the image, which is already done, and docker push uploads the image to a registry."
+      ]
+    },
+    "se2002-2025-t3-endterm-an-q29": {
+      "steps": [
+        "The app has crashed and you want to read what it printed. Match each Docker command to what it does.",
+        "docker build makes an image, docker stop stops a running container, and removing a container would delete its logs as well.",
+        "docker logs <container-id> shows the output and error messages of the app, such as a Python traceback. It works even after the container has exited; get the id from docker ps -a.",
+        "So docker logs <container-id> is the correct command."
+      ]
+    },
+    "se2002-2025-t3-endterm-an-q30": {
+      "steps": [
+        "Think of the usual problem: it works on my laptop but not on the server. What does Docker put together to avoid this?",
+        "The image contains dashboard.py, the Python version, and the packages from requirements.txt (streamlit, pandas, plotly).",
+        "Any machine with Docker runs this same package, so the dashboard behaves the same everywhere. This consistency is the main advantage.",
+        "Docker does not make code faster, does not write code, and does not give free hosting; you still need a server."
+      ]
+    },
+    "se2002-2025-t3-endterm-an-q31": {
+      "steps": [
+        "See which application file has the list of Python packages: streamlit, pandas and plotly. Then find the Dockerfile line that uses that file.",
+        "The list is in requirements.txt. The command pip install -r reads package names from a file, and RUN executes it while the image is being built.",
+        "So RUN pip install -r requirements.txt is the answer.",
+        "COPY only copies files, EXPOSE 8501 notes the port, and FROM python:3.11 chooses the base image that has Python but not these packages."
+      ]
+    },
+    "se2002-2025-t3-endterm-an-q32": {
+      "steps": [
+        "Compare the EXPOSE line in a Dockerfile with the -p option of docker run. Only one of them really opens a port on your machine.",
+        "EXPOSE 8501 is information stored in the image. It tells users that the app inside the container listens on port 8501.",
+        "To reach it from outside, you must publish the port when starting: docker run -p 8501:8501 dashboard.",
+        "So EXPOSE documents the listen port and you still need -p. It does not make the app public by itself, does not close the port, and does not change the application code."
+      ]
+    },
+    "se2002-2025-t3-endterm-an-q33": {
+      "steps": [
+        "OpenRefine can change every cell of a column with one expression, where value means the current cell. Look for the approach that uses this.",
+        "value.toLowercase() changes MICROSOFT CORPORATION to microsoft corporation.",
+        "value.toTitlecase() then gives Microsoft Corporation, with the first letter of each word in capital.",
+        "So applying toLowercase() and then toTitlecase() is correct, and it works on all rows at once. Retyping or find-replace in Excel is slow and error-prone."
+      ]
+    },
+    "se2002-2025-t3-endterm-an-q34": {
+      "steps": [
+        "The rows have the same company but different revenue values. Think about what information would be lost if you removed some rows.",
+        "Once the names are the same, Microsoft has 100M, 150M and 120M, and Apple has 200M, 180M and 190M.",
+        "A facet on company_name brings the rows of each company together, and then the revenue values can be summed: Microsoft 370M and Apple 570M.",
+        "So grouping with faceting and then aggregating is correct. Deleting the rows as duplicates would lose real revenue entries, and leaving them does not combine anything."
+      ]
+    },
+    "se2002-2025-t3-endterm-an-q35": {
+      "steps": [
+        "Suppose next month you get another messy company file with the same type of errors. How can the saved steps help you?",
+        "In the Undo / Redo tab, OpenRefine lets you extract the list of operations as JSON, for example the title case and clustering steps.",
+        "You can apply this JSON to another project with similar columns, so the same cleaning is repeated without redoing it by hand. This is the main benefit.",
+        "It is not automatic, since you must apply the steps yourself. It also does not speed up the software or delete the original data."
+      ]
+    },
+    "se2002-2025-t3-endterm-an-q36": {
+      "steps": [
+        "Compare the first three rows of company_name with each other, then the last three rows.",
+        "Microsoft Corp, MICROSOFT CORPORATION and microsoft are the same company. Apple Inc., Apple Incorporated and apple inc are also one company.",
+        "The differences are in short forms, punctuation and capital letters, so the issue is inconsistent naming and capitalization for the same entities.",
+        "No cell is empty, every row has a name and a revenue, and six rows is not too much data, so the other options do not fit."
+      ]
+    },
+    "se2002-2025-t3-endterm-an-q37": {
+      "steps": [
+        "You need a feature that finds values which look alike, even when they are not exactly equal. Think of the word for grouping similar items.",
+        "OpenRefine compares text using methods such as key collision (fingerprint) and nearest neighbour, then shows groups of values that may mean the same thing.",
+        "For each group you choose one name and click merge, so that Microsoft Corp and MICROSOFT CORPORATION can become one value. This feature is text clustering.",
+        "Filter only shows matching rows, Sort only changes the order, and deleting rows removes data. None of them groups similar names."
+      ]
+    }
+  }
+}

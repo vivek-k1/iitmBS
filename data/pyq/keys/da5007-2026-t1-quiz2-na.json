@@ -1,0 +1,116 @@
+{
+  "paperId": "da5007-2026-t1-quiz2-na",
+  "questions": {
+    "da5007-2026-t1-quiz2-na-q4": {
+      "steps": [
+        "Look at two things separately: the network diagram (how Q is built) and where the max / argmax sits in each target.",
+        "The diagram splits into a V(s) stream and an A(s,a) stream and then aggregates them into Q. That is the dueling architecture, and it is used in both equations.",
+        "Equation 1 selects and evaluates the next action with the same target parameters (theta-, alpha-, beta-), which is the plain DQN target. Equation 2 selects with the online parameters and evaluates with the target parameters, which is the Double DQN target.",
+        "So Equation 1 is Dueling DQN and Equation 2 is Dueling Double DQN. Calling them just DQN and Double DQN ignores the separate alpha and beta streams."
+      ]
+    },
+    "da5007-2026-t1-quiz2-na-q6": {
+      "steps": [
+        "Think about what max does when each Q(s',a) is the true value plus some random error.",
+        "The max tends to pick the action whose error is most positive. Even if errors average to zero, the maximum of the noisy values is on average above the true maximum.",
+        "DQN uses the same approximator to choose the action and to give its value, so the inflated value goes straight into the target and spreads through bootstrapping. Double DQN fixes this by separating selection from evaluation.",
+        "So the explanation about the same approximator selecting and evaluating is correct. The others fail: a slowly updated target network is there for stability, DQN is model-free, and it uses bootstrapped TD targets, not Monte Carlo returns."
+      ]
+    },
+    "da5007-2026-t1-quiz2-na-q7": {
+      "steps": [
+        "Each of states 1 and 2 has two actions: stay (self loop) or move right, each with probability 0.5. Start from state 3 and work backwards.",
+        "State 3 only loops with reward 0, so v(3) = 0. For state 2: v(2) = 0.5(-1 + v(2)) + 0.5(-1 + 0), so 0.5 v(2) = -1 and v(2) = -2.",
+        "For state 1: v(1) = 0.5(-2 + v(1)) + 0.5(-1 + v(2)) = 0.5 v(1) - 1 - 1.5, so v(1) = -5.",
+        "Sum = -5 + (-2) + 0 = -7."
+      ]
+    },
+    "da5007-2026-t1-quiz2-na-q8": {
+      "steps": [
+        "The coded state is a binary vector with one entry for every tile, over all three tilings. So count the tiles.",
+        "Red has 3 x 2 = 6 tiles, blue has 6 x 4 = 24 tiles, and green has 11 x 7 = 77 tiles.",
+        "Total = 6 + 24 + 77 = 107, so the input layer needs 107 units. Only 3 entries are 1 at a time (one per tiling), but the vector length is still 107, not 2 or 3."
+      ]
+    },
+    "da5007-2026-t1-quiz2-na-q9": {
+      "steps": [
+        "Recall what a DQN outputs: it takes only the state as input and gives one Q-value for each possible action.",
+        "The action set here is {NORTH, SOUTH, EAST, WEST}. Picking up and dropping trash happen automatically, so they are not actions.",
+        "There are 4 actions, so the output layer has size 4. The number of tiles affects only the input layer."
+      ]
+    },
+    "da5007-2026-t1-quiz2-na-q10": {
+      "steps": [
+        "Start from Q = V + A without any correction. Ask whether V and A can be recovered uniquely from Q.",
+        "They cannot: adding a constant c to V and subtracting c from every A gives the same Q. This is the identifiability problem.",
+        "With A(s,a) - max A(s,a'), the best action gets a corrected advantage of exactly 0 and all others are <= 0. Then Q of the best action equals V(s), so V is pinned down.",
+        "So the purpose is to normalise advantages so that at least one action has zero advantage. It does not scale them to [0,1] (they become <= 0), and the V stream is still needed."
+      ]
+    },
+    "da5007-2026-t1-quiz2-na-q13": {
+      "steps": [
+        "First-visit MC averages the return that follows the first visit to B in each episode. Check how many of the 8 episodes contain B.",
+        "B is the last state in every episode, so its return is just the reward after it: 0, 1, 0, 0, 1, 0, 1, 3.",
+        "V(B) = (0 + 1 + 0 + 0 + 1 + 0 + 1 + 3) / 8 = 6/8 = 0.75. Gamma does not matter here because no reward comes later."
+      ]
+    },
+    "da5007-2026-t1-quiz2-na-q14": {
+      "steps": [
+        "Only the first four episodes visit A. For each one, find the discounted return from A: reward after A plus 0.8 times the reward after B.",
+        "The returns are 2 + 0.8(0) = 2, 0 + 0.8(1) = 0.8, 2 + 0.8(0) = 2 and 2 + 0.8(0) = 2.",
+        "V(A) = (2 + 0.8 + 2 + 2) / 4 = 6.8 / 4 = 1.7."
+      ]
+    },
+    "da5007-2026-t1-quiz2-na-q15": {
+      "steps": [
+        "Batch TD(0) converges to the values of the best-fit (maximum likelihood) Markov model of the data. See what always happens after B.",
+        "From B the episode always terminates, and the terminal value is 0. So V(B) is just the average reward received after B.",
+        "The rewards after B are 0, 1, 0, 0, 1, 0, 1, 3, so V(B) = 6/8 = 0.75. It equals the MC estimate because there is no next state to bootstrap from."
+      ]
+    },
+    "da5007-2026-t1-quiz2-na-q16": {
+      "steps": [
+        "Batch TD(0) gives the value for the best-fit Markov model: V(A) = average reward from A + gamma x V(next state). In the data, A always goes to B.",
+        "Average reward after A is (2 + 0 + 2 + 2) / 4 = 1.5. V(B) is the average of all 8 rewards after B: 6/8 = 0.75.",
+        "V(A) = 1.5 + 0.8 x 0.75 = 1.5 + 0.6 = 2.1.",
+        "This differs from the Monte Carlo value 1.7, because TD uses all 8 visits to B, while MC uses only the four episodes that start in A."
+      ]
+    },
+    "da5007-2026-t1-quiz2-na-q17": {
+      "steps": [
+        "In the linear view, phi(s) is the output of the last hidden layer (H1, H2, H3) after RELU. Here s1 = (1, 2).",
+        "H1 = 3(1) - 3(2) = -3, which RELU makes 0. H2 = 3(1) + 3(2) = 9. H3 = 1(1) + 2(2) = 5.",
+        "So phi(s1) = (0, 9, 5) and its L1 norm is 0 + 9 + 5 = 14. If you forget RELU you would wrongly get 17."
+      ]
+    },
+    "da5007-2026-t1-quiz2-na-q18": {
+      "steps": [
+        "Find phi(s) = RELU outputs of (H1, H2, H3) for each state, using H1 = 3x - 3y, H2 = 3x + 3y, H3 = x + 2y. Then compare distances between these vectors.",
+        "phi(s1) = (0, 9, 5) for input (1, 2). phi(s2) = (0, 3, 2) for input (0, 1), as H1 = -3 becomes 0. phi(s3) = (3, 3, 1) for input (1, 0).",
+        "Distances: s1 to s2 = sqrt(0 + 36 + 9) = 6.71, s2 to s3 = sqrt(9 + 0 + 1) = 3.16, s1 to s3 = sqrt(9 + 36 + 16) = 7.81. The smallest is for the pair (s2, s3).",
+        "Note: the official key gives (s1, s3), but that pair is actually the farthest apart by this calculation; the closest pair is (s2, s3)."
+      ]
+    },
+    "da5007-2026-t1-quiz2-na-q19": {
+      "steps": [
+        "Do a forward pass for s1 = (1, 2): first the hidden layer with RELU, then the weights going into O1.",
+        "H1 = RELU(3 - 6) = 0, H2 = 3 + 6 = 9, H3 = 1 + 4 = 5.",
+        "The weights into O1 are -3 from H1, 0 from H2 and -1 from H3. So q = -3(0) + 0(9) - 1(5) = -5."
+      ]
+    },
+    "da5007-2026-t1-quiz2-na-q20": {
+      "steps": [
+        "Do a forward pass for s1 = (1, 2): first the hidden layer with RELU, then the weights going into O2.",
+        "H1 = RELU(3 - 6) = 0, H2 = 3 + 6 = 9, H3 = 1 + 4 = 5.",
+        "The weights into O2 are -4 from H1, 5 from H2 and -1 from H3. So q = -4(0) + 5(9) - 1(5) = 40."
+      ]
+    },
+    "da5007-2026-t1-quiz2-na-q21": {
+      "steps": [
+        "First find which action is greedy in s1 by comparing the two Q-values. Then remember that the random exploration step can also pick the greedy action.",
+        "For s1 = (1, 2) the hidden outputs are (0, 9, 5). So q(O1) = -5 and q(O2) = 45 - 5 = 40, and O2 is greedy.",
+        "P(O2) = (1 - epsilon) + epsilon / 2 = 0.92 + 0.04 = 0.96. Answering 0.92 misses the 0.04 from exploration."
+      ]
+    }
+  }
+}

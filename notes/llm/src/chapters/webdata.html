@@ -1,0 +1,128 @@
+<!-- Sources: own chapter notes ch08.tex (first half), slides 7-PretrainingDataset, graded assignment 8, second quizzes. C4: Raffel et al. 2020; Dodge et al. 2021, arXiv 2104.08758 (removal by the word list: African American English 42 %, Hispanic-aligned 32 %, White-aligned 6.2 %; 22 % and 36 % of removed pages with "lesbian" and "gay" neither offensive nor sexual; patents.google.com the largest website; 31 % of sampled removed pages sexual).
+FineWeb: Penedo et al. 2024, arXiv 2406.17557 (96 snapshots, 36T, 20T, 15T tokens; test models of 1.71 B weights on 28 B or 350 B tokens, more than 70 of them, about 80000 GPU hours; punctuation rule best alone but costs 30 %, all others together 7 % and better; FineWeb-Edu 1.3T, MMLU 33 to 37, ARC 46 to 57).
+RefinedWeb: order and shares (50, 24, 12 % of the original) as in the lecture. Sizes of one snapshot as in the lecture. The judge in d-judge is a real model of letter pairs, trained on 800 letters. Opened 2026-12-24. -->
+
+<section id="crawl">
+<h2>Where does the text come from?</h2>
+<h3 id="common">A copy of the web</h3>
+<p>By the <a href="scaling.html#rule">rule of 20 tokens</a>, a model with 70 billion weights needs 1400 billion tokens. No library has that much. So almost all large collections begin with the web, and most of them with Common Crawl, a foundation that publishes a new copy of several billion pages every month.</p>
+<h3 id="formats">Three formats</h3>
+<div class="scroll"><table><thead><tr><th>Format</th><th>Content</th><th>One copy</th></tr></thead><tbody>
+<tr><td>WARC</td><td>The complete pages with all their HTML</td><td>86 TiB</td></tr><tr><td>WAT</td><td>Only the headers and links</td><td>21 TiB</td></tr><tr><td>WET</td><td>Only the text, taken out automatically</td><td>8.7 TB</td></tr></tbody></table></div>
+<p>WET is convenient, but it still contains menus, cookie notices and buttons. If you care about quality, you begin with WARC and take the text out yourself with a better program. FineWeb compared both: the models learned clearly better from its own extraction.</p>
+{{M:crawl}}
+{{Q:format}}
+</section>
+
+<section id="need">
+<h2>What has to go?</h2>
+<h3 id="five">Five jobs</h3>
+<div class="scroll"><table><thead><tr><th>Job</th><th>Usual tool</th></tr></thead><tbody>
+<tr><td>Find the language</td><td>A small, fast classifier such as fastText</td></tr><tr><td>Remove copies</td><td>Fingerprints, see <a href="datasets.html">datasets and duplicates</a></td></tr><tr><td>Remove insults and hatred</td><td>Lists of words or a classifier</td></tr><tr><td>Remove poor text</td><td>Simple rules or a language model as a judge</td></tr><tr><td>Remove personal data</td><td>Patterns for e-mail addresses and numbers</td></tr></tbody></table></div>
+<p>The topic is never a reason to remove something. A sentence about the state budget or a statistic on life expectancy may stay. An identity number together with a home address may not.</p>
+<h3 id="multiply">Filters multiply</h3>
+<p>If three filters remove 50, 24 and 12 per cent of what reaches them, then $0.5\cdot0.76\cdot0.88=0.334$ is left, about a third. You must not add the percentages.</p>
+<div class="demo" id="d-funnel"><h4>What is left at the end?</h4><p class="hint">Three filters each remove 40 per cent. Is more or less than a fifth left?</p><div class="body"></div></div>
+<div class="warn"><p>Read carefully what a percentage refers to. In RefinedWeb, 50, 24 and 12 per cent are what is left of the original after each step. So 88 per cent were thrown away.</p></div>
+{{M:need}}
+{{Q:left}}
+</section>
+
+<section id="judge">
+<h2>A language model as a judge</h2>
+<h3 id="ppl">Does this sound like Wikipedia?</h3>
+<p>CCNet, a program by Facebook of 2019, had a neat idea. Train a small language model on good text, such as Wikipedia. Then let it read a web page. If the text surprises it little, so if the <a href="gpt.html#ppl">perplexity</a> is low, the page probably resembles good text. Menus and lists of prices surprise it greatly.</p>
+<div class="demo" id="d-judge"><h4>A tiny judge</h4><p class="hint">This judge knows only which letter follows which, learned from a few sentences. Set the limit so that the proper sentences stay. What else is lost?</p><div class="body"></div></div>
+<p>The method needs no list of rules and works for every language that has some good text. CCNet produced collections for 130 languages. From a single copy of the web, it found more documents in Tamil than the Tamil Wikipedia has.</p>
+<h3 id="taste">Whose taste?</h3>
+<p>The judge likes what resembles its teacher. A friendly chat between two people gets a poor mark, because nobody writes like that in an encyclopaedia. So such a filter quietly removes ways of speaking. The makers of the model Gopher did without it for exactly this reason.</p>
+{{M:judge}}
+{{Q:whichlow}}
+</section>
+
+<section id="rules">
+<h2>Simple rules: C4</h2>
+<h3 id="page">Page or line?</h3>
+<p>For <a href="t5.html#baseline">T5</a>, Google chose rules that anyone can understand. Some remove a whole page, others only a line:</p>
+<ul>
+<li>Whole page: "lorem ipsum" (filler text), a curly brace (program code), a word from a list of bad words, too little text.</li>
+<li>Single line: a warning about JavaScript, or no punctuation mark at the end. That gets rid of menus, buttons and headings.</li>
+<li>Passages of three sentences that occur several times are kept only once.</li>
+</ul>
+<div class="demo" id="d-rules"><h4>Six rules, four pages</h4><p class="hint">Which page is removed although it contains good text?</p><div class="body"></div></div>
+<h3 id="blunt">Cheap, but blunt</h3>
+<p>Of about 6000 GB of text, 750 were left. The rules cost next to nothing and can be checked by everyone. But they do not understand anything. One curly brace is enough to lose a helpful conversation about programming.</p>
+{{M:rules}}
+{{Q:pageline}}
+</section>
+
+<section id="order">
+<h2>In which order?</h2>
+<h3 id="cheap">Cheap things first</h3>
+<p>RefinedWeb, made in 2023 for the Falcon models, wanted to prove that well cleaned web text alone is enough. Its eight steps have become a kind of standard order. The principle is that of a kitchen: first throw away what is obviously spoiled, then do the fine work.</p>
+<div class="demo" id="d-order"><h4>Put them in order</h4><p class="hint">Click on the steps one after the other. What can be done before the text is there?</p><div class="body"></div></div>
+<h3 id="others">Five recipes compared</h3>
+<div class="scroll"><table><thead><tr><th>Name</th><th>Begins with</th><th>Copies</th><th>Quality</th></tr></thead><tbody>
+<tr><td>CCNet</td><td>WET</td><td>Equal paragraphs</td><td>Language model as a judge</td></tr><tr><td>C4</td><td>WET</td><td>Three equal sentences</td><td>Simple rules</td></tr><tr><td>Pile-CC</td><td>WARC</td><td>Near copies</td><td>Classifier</td></tr><tr><td>RefinedWeb</td><td>WARC</td><td>Near and exact copies</td><td>Simple rules</td></tr><tr><td>FineWeb</td><td>WARC</td><td>Near copies in each snapshot</td><td>Rules, tested one by one</td></tr></tbody></table></div>
+{{M:order}}
+{{Q:before}}
+</section>
+
+<section id="cases">
+<h2>Two looks behind the filter</h2>
+<h3 id="fineweb">Seventy models to choose the rules</h3>
+<p>How do you know whether a rule is good? Earlier teams decided by looking at examples. For FineWeb, published in 2024, a group at Hugging Face trained a small model for each question: once with the rule, once without, everything else equal. They needed more than 70 models and about 80000 hours on graphics processors.</p>
+<p>It was worth it. The rule about the punctuation mark at the end of a line, for example, was the best single one. But it threw away 30 per cent of the text. All the other rules of C4 together cost only 7 per cent and brought more. So they kept those and left out the famous one. From 96 copies of the web, 36000 billion tokens became 15000 billion.</p>
+<p>Then they went one step further. A classifier gave marks from 0 to 5 for how educational a page is. With pages from 3 upwards only, a model got 57 instead of 46 per cent in a test with school questions in science. The collection is open to everybody, together with the program.</p>
+<div class="ex"><h4>Example: how strict was it?</h4><p>$15000/36000=0.417$. So 42 per cent of what the first filters let through was left. The educational part is $1300/15000=0.087$ of that, not quite 9 per cent.</p></div>
+<h3 id="lost">Who disappeared from C4</h3>
+<p>In 2021 researchers looked at C4 closely, two years after it had appeared. The website with the most text was not a newspaper but a collection of patents. Many of these had been translated by machine.</p>
+<p>Then they examined what the list of bad words had removed. A program estimated the dialect of each page. Of the pages in African American English 42 per cent were lost, of those in Hispanic-influenced English 32 per cent, of those in White-influenced English 6. Pages with the words "lesbian" or "gay" were removed especially often. In a manual check, 22 and 36 per cent of them were neither offensive nor sexual.</p>
+<p>Nobody had wanted this. The list was meant to keep out pornography. But it hits groups that use certain words more often, or that people talk about with these words. A model trained on this text hears less from them.</p>
+<div class="ex"><h4>What to take from it</h4><p>Check a filter by what it removes, not only by what it lets through. A sample of 100 removed pages, sorted by language and topic, takes one afternoon.</p></div>
+{{M:cases}}
+{{Q:compare}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>How do you get from the raw web to a training text?</summary>
+<p>"Block bad addresses, extract the text from the HTML, detect the language, filter by quality and toxicity, clean lines, remove near and exact duplicates, and remove personal data. Usually around 90 per cent is thrown away. Cheap steps come first, comparisons between documents late."</p></details>
+<details class="more"><summary>How do you measure whether your filter is good?</summary>
+<p>"With the model, not with my eyes alone. I train small models with and without the filter on the same number of tokens and compare them on several tasks. In addition I read samples of what was removed, broken down by language and source, because the average hides whom it hits."</p></details>
+<details class="more"><summary>What is wrong with a list of bad words?</summary>
+<p>"It knows no context. It removes medical advice and texts by minorities along with pornography. In C4 it removed 42 per cent of the pages in African American English but only 6 per cent of the White-influenced ones. I would use a classifier that sees the sentence, and check its errors for each group."</p></details>
+<details class="more"><summary>We want to train on our company's documents. Where do you begin?</summary>
+<p>"With three questions: may we use them, what is in them, and how many copies are there? In companies there are often dozens of versions of the same file, templates and signatures. So I extract the text, remove copies and personal data, and only then look at quality. And I keep a test set aside before anything else happens."</p></details>
+<details class="more"><summary>Why not simply use more data instead of cleaning?</summary>
+<p>"The number of training steps is limited, so bad text takes the place of good text. In the T5 study, eight times as much uncleaned text was worse in every test. More only helps if it is new and good."</p></details>
+<details class="more"><summary>Would you let a language model judge the quality?</summary>
+<p>"Yes, but carefully. A large model is too expensive for billions of pages. One lets it rate some hundred thousand pages and trains a small, fast classifier on its marks. That is how the educational part of FineWeb was made. The risk is that the taste of the large model is inherited."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Take 200 web pages on a topic you know, for example from a small sample of Common Crawl. Write four rules of C4 and count for each how much it removes. Then read 30 removed and 30 kept pages and mark each as right or wrong. You get two error rates for each rule. Change one rule, measure again, and write down what got better and what got worse.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

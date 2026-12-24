@@ -1,0 +1,172 @@
+{
+  "paperId": "cs3003-2023-t2-quiz1-na",
+  "questions": {
+    "cs3003-2023-t2-quiz1-na-q20": {
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "An R rabbit jumps only right and an L rabbit only left, either into an adjacent hole or over one rabbit, starting from RR-L.",
+        "The positions after one move are -RRL, R-RL, and RRL-, and after two moves they are RLR- and R-LR.",
+        "The only states one move further on are RL-R and -RLR, while -RRL, -LRR, and L-RR sit at distances 1, 4, and 5.",
+        "So the states reachable in exactly three moves are RL-R and -RLR."
+      ]
+    },
+    "cs3003-2023-t2-quiz1-na-q21": {
+      "steps": [
+        "R rabbits jump only right and L rabbits jump only left, either into an adjacent hole or over one rabbit into a hole.",
+        "From RR-L the right-hand R steps into the hole, giving R-RL. The left-hand R then jumps over that R, giving RLR-.",
+        "L steps left to RL-R, the right-hand R jumps over L to -LRR, and L jumps over the first R to L-RR.",
+        "Those five jumps are a shortest path, and no legal sequence is shorter, so the minimum number of moves is 5."
+      ]
+    },
+    "cs3003-2023-t2-quiz1-na-q33": {
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The reference list is A through J, and each ordinal number is the city's position in the list that remains, starting at 1, after which that city is removed.",
+        "C, E, and F contribute 3, 4, and 4, and D, G, and A then contribute 3, 3, and 1.",
+        "H is next at position 2, J is at position 3, and B and I are both at position 1 in what remains.",
+        "The ordinal representation is 3,4,4,3,3,1,2,3,1,1."
+      ]
+    },
+    "cs3003-2023-t2-quiz1-na-q36": {
+      "steps": [
+        "Nearest neighbour grows one path, always leaving B by the cheapest edge and then choosing the cheapest edge to a city that is not yet in the path.",
+        "The tour is closed by the edge from the last city back to B, and that closing edge is part of the cost.",
+        "Summing the five edges of the resulting tour gives the heuristic cost.",
+        "The nearest-neighbour tour costs 276."
+      ]
+    },
+    "cs3003-2023-t2-quiz1-na-q38": {
+      "steps": [
+        "Greedy construction considers edges from shortest to longest and accepts an edge only when both endpoints still have degree less than 2 and the edge does not finish a cycle too soon.",
+        "The sorted edge list is the tie-break: an edge earlier in that list is considered first. The accepted edges form one tour through the five cities.",
+        "The tour cost is the sum of the accepted edges.",
+        "The greedy tour costs 292."
+      ]
+    },
+    "cs3003-2023-t2-quiz1-na-q22": {
+      "steps": [
+        "Think about what DFS and BFS do after a bad first move. Do they get stuck, or do they still have other nodes waiting in OPEN?",
+        "From RR-L, one possible first move is the leftmost rabbit jumping over its neighbour, giving -RRL. Nobody can move after that, so it is a dead end.",
+        "The other first moves, R-RL and RRL-, are still in OPEN. The graph is finite and has no cycles, as rabbits only move forward, so DFS backtracks to them and reaches L-RR.",
+        "BFS explores all states level by level, so it also finds the goal. So both DFS and BFS can succeed even if the first move is not part of the final solution; the 'only if' statements are false."
+      ]
+    },
+    "cs3003-2023-t2-quiz1-na-q23": {
+      "steps": [
+        "DFS puts new neighbours at the front of OPEN, in alphabetical order. RemoveSeen drops nodes that are already in OPEN or CLOSED.",
+        "Inspect S: the neighbours are A and D, so OPEN = A,D. Inspect A: the new neighbours are B, C, I, so OPEN = B,C,I,D.",
+        "Inspect B: its neighbours A and C are both already seen, so nothing is added and OPEN = C,I,D.",
+        "The next node picked is C, so the first four inspected nodes are S,A,B,C."
+      ]
+    },
+    "cs3003-2023-t2-quiz1-na-q24": {
+      "steps": [
+        "The path is found from parent pointers, not from the inspection order. Note which node first added each node to OPEN.",
+        "S adds A and D. A adds B, C and I, so the parent of C is A. B adds nothing because A and C are already seen.",
+        "C is inspected next and adds E and F. E is picked first and adds G at the front of OPEN, so G is inspected next.",
+        "Going back: G from E, E from C, C from A, A from S. The path is S,A,C,E,G. B was inspected but is not on the path."
+      ]
+    },
+    "cs3003-2023-t2-quiz1-na-q25": {
+      "steps": [
+        "BFS uses OPEN as a queue: new neighbours go to the back and nodes are taken from the front.",
+        "Inspect S: add A and D, so OPEN = A,D. Inspect A: add B, C, I at the back, so OPEN = D,B,C,I.",
+        "D is inspected next. It adds E at the back, since C is already in OPEN, so OPEN = B,C,I,E.",
+        "B is now at the front, so the first four inspected nodes are S,A,D,B."
+      ]
+    },
+    "cs3003-2023-t2-quiz1-na-q26": {
+      "steps": [
+        "BFS finds a path with the fewest edges. Track the parent of each node as it enters the queue.",
+        "S adds A and D. A adds B, C and I. D then adds only E, because C is already in OPEN, so the parent of E is D.",
+        "B adds nothing, C adds F, and I adds H and J. Then E is inspected and adds G, so the parent of G is E.",
+        "Tracing back gives S,D,E,G with 3 edges. S,A,C,E,G is longer, and E was reached from D before C was inspected."
+      ]
+    },
+    "cs3003-2023-t2-quiz1-na-q27": {
+      "steps": [
+        "Best First Search always picks the OPEN node with the smallest Manhattan distance to G. Read the positions from the 1x1 grid.",
+        "Expand S: h(A) = 1+7 = 8 and h(D) = 9+1 = 10, so A is picked.",
+        "Expand A: h(B) = 2+4 = 6, h(C) = 6+4 = 10 and h(I) = 2+6 = 8. B is picked, but its neighbours A and C are already seen, so it adds nothing.",
+        "The remaining nodes are I = 8, C = 10, D = 10, so I is next. The first four are S,A,B,I."
+      ]
+    },
+    "cs3003-2023-t2-quiz1-na-q28": {
+      "steps": [
+        "Follow the search by smallest Manhattan distance to G, and record the parent of every node you add.",
+        "S leads to A (h = 8, against D = 10). A adds B (6), C (10) and I (8). B is picked first but adds nothing new.",
+        "I (8) is picked next, with parent A. It adds H with h = 1+3 = 4 and J with h = 4+1 = 5.",
+        "H is picked and is connected to G, so G is reached. Tracing back gives S,A,I,H,G; B is inspected but is not on the path."
+      ]
+    },
+    "cs3003-2023-t2-quiz1-na-q29": {
+      "steps": [
+        "Hill Climbing moves only to the best neighbour, and only if that neighbour has a smaller h than the current node. It keeps no other nodes to return to.",
+        "The Manhattan distances to G are S = 15, A = 8, D = 10. A is better, so move from S to A.",
+        "From A the neighbours are B = 6, C = 10, I = 8. B is the best and 6 < 8, so move to B.",
+        "B's neighbours are A = 8 and C = 10, both worse than 6. The search stops at this local minimum, so only S,A,B are inspected."
+      ]
+    },
+    "cs3003-2023-t2-quiz1-na-q30": {
+      "steps": [
+        "Hill Climbing keeps only the current node and stops when no neighbour has a smaller h. Check whether it reaches G or gets stuck earlier.",
+        "With Manhattan distance to G, it goes from S (15) to A (8), and then to B (6), because B is A's best neighbour.",
+        "B is connected only to A (8) and C (10). Neither is better than 6, and there is no backtracking to try I.",
+        "The search ends at B without reaching G, so no path is found and the answer is NIL."
+      ]
+    },
+    "cs3003-2023-t2-quiz1-na-q31": {
+      "steps": [
+        "A path representation lists each city exactly once in visiting order. The edge from the last city back to the first is implied.",
+        "From the figure, the tour is B-I-G-C-H-E-F-A-D-J and back to B. It can be read from any city and in either direction.",
+        "B,I,G,C,H,E,F,A,D,J follows this order. A,F,E,H,C,G,I,B,J,D is the same tour read in the other direction from A.",
+        "Both have exactly 10 cities, so both are valid. The lists that repeat B or A at the end have 11 entries, so they are not valid path representations."
+      ]
+    },
+    "cs3003-2023-t2-quiz1-na-q32": {
+      "steps": [
+        "In adjacency representation, the entry at position i is the city visited right after city i, with positions in the order A,B,C,...,J.",
+        "Take the direction B-I-G-C-H-E-F-A-D-J-B. The next cities are A:D, B:I, C:H, D:J, E:F, F:A, G:C, H:E, I:G, J:B, which gives D,I,H,J,F,A,C,E,G,B.",
+        "Reverse the direction: A:F, B:J, C:G, D:A, E:H, F:E, G:I, H:C, I:B, J:D, which gives F,J,G,A,H,E,I,C,B,D.",
+        "Only these two are valid. D,I,H,J,A,E,C,F,G,B says E goes to A, and E,J,G,A,F,H,I,C,B,D says A goes to E, but there is no edge A-E in the tour."
+      ]
+    },
+    "cs3003-2023-t2-quiz1-na-q34": {
+      "steps": [
+        "In PMX, the child copies positions 4 to 7 from one parent. The other positions come from the other parent, and any repeated city is replaced using the mapping between the two segments.",
+        "The segments are C,H,E,F in P1 and D,G,A,H in P2, so the mapping is C-D, H-G, E-A, F-H.",
+        "Child 1 keeps C,H,E,F and fills the rest from P2 (C,E,F and J,B,I). C becomes D, E becomes A, and F becomes H, which is also used, so it becomes G. J,B,I stay the same.",
+        "Child 1 is D,A,G,C,H,E,F,J,B,I. The same method with P2's segment gives the other child B,I,F,D,G,A,H,E,C,J; either one is accepted."
+      ]
+    },
+    "cs3003-2023-t2-quiz1-na-q35": {
+      "steps": [
+        "Nearest Neighbour starts at B and always goes to the closest city not yet visited. Read one row of the matrix at a time.",
+        "Row B: D = 50 is the smallest (C = 63, E = 87, A = 98), so go to D. Row D: C = 30 is the smallest, so go to C.",
+        "Row C: the unvisited cities are A = 55 and E = 68, so go to A. Only E is left after that.",
+        "The tour is B,D,C,A,E, which then returns to B."
+      ]
+    },
+    "cs3003-2023-t2-quiz1-na-q37": {
+      "steps": [
+        "The greedy heuristic takes edges in increasing cost. Skip an edge if it gives some city three edges, or if it closes a loop before all 5 cities are included.",
+        "Take CD (30) and DE (47). Skip BD (50) because D already has two edges. Take AE (54).",
+        "Skip AC (55) because it would close the loop A-C-D-E without B. Take BC (63). CE, BE and AD are skipped because C, E and D are full, and finally AB (98) closes the tour.",
+        "The edges are CD, DE, AE, BC, AB, so from B the tour is B,C,D,E,A (or in reverse, B,A,E,D,C)."
+      ]
+    },
+    "cs3003-2023-t2-quiz1-na-q39": {
+      "steps": [
+        "With base city B, the saving for a pair XY is d(B,X) + d(B,Y) - d(X,Y). Compute it for AC, AD and AE, then join pairs from the highest saving downward.",
+        "AC = 98+63-55 = 106. AD = 98+50-96 = 52. AE = 98+87-54 = 131.",
+        "In order: AE 131, AC 106, DE 90, CD 83, CE 82, AD 52. Take AE, then AC, then DE. These form the chain C-A-E-D, which has all four cities.",
+        "Connect both ends of the chain to B. The tour is B,C,A,E,D (or in reverse, B,D,E,A,C)."
+      ]
+    }
+  }
+}

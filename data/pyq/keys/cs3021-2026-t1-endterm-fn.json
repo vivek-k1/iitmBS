@@ -1,0 +1,145 @@
+{
+  "paperId": "cs3021-2026-t1-endterm-fn",
+  "questions": {
+    "cs3021-2026-t1-endterm-fn-q2": {
+      "steps": [
+        "In subset construction for an epsilon-NFA, the DFA starts from the epsilon-closure of q0. A DFA state is accepting if it contains an NFA accepting state.",
+        "q0 goes to q1 and q2 by epsilon, so the start state is {q0, q1, q2}, not {q0}. As q3 is the only accepting NFA state, every accepting state of D must contain q3.",
+        "Now find the language. Through q1 we get 0*1, and through q2 we get 1*0. q3 has no outgoing moves, so nothing can come after that.",
+        "The string 101 ends with 01 and contains both 0 and 1, but it is in neither 0*1 nor 1*0, so both language claims are false. The correct statements are the start state {q0, q1, q2} and that accepting states contain q3."
+      ]
+    },
+    "cs3021-2026-t1-endterm-fn-q3": {
+      "steps": [
+        "Look at what each state remembers. T has loops on both 0 and 1 and is not accepting, so it is a trap state. When does the DFA enter T?",
+        "After a first 0 we are in A, and more 0s keep us there. After a first 1 we are in B, and more 1s keep us there.",
+        "A 1 seen in A or a 0 seen in B sends us to T forever. So any string that mixes 0 and 1 is rejected.",
+        "The accepted strings are only 0s or only 1s (with at least one symbol). Note that 10 has no substring 01 but is still rejected, so \"does not contain 01\" is wrong."
+      ]
+    },
+    "cs3021-2026-t1-endterm-fn-q4": {
+      "steps": [
+        "Think of the stack as a counter. Each a adds one A and each b removes one A. What must hold for the stack to be back at Z0?",
+        "The stack returns to Z0 only when the number of b's equals the number of a's, so the first part is a^n b^n.",
+        "Reading c does not change the stack, so the number of c's is not compared with n. It can be any k >= 0.",
+        "The language is a^n b^n c^k with n >= 1, k >= 0. a^n b^n c^n is wrong because the machine never counts the c's."
+      ]
+    },
+    "cs3021-2026-t1-endterm-fn-q5": {
+      "steps": [
+        "In delta(q, a, b) = (p, X, Y, L, R), the output lists the new state, the symbols written on tapes 1 and 2, and then the moves of heads 1 and 2.",
+        "So head h1 moves L (one cell left) and head h2 moves R (one cell right). The heads move independently.",
+        "h1 goes from 3 to 2, and h2 goes from 2 to 3."
+      ]
+    },
+    "cs3021-2026-t1-endterm-fn-q6": {
+      "steps": [
+        "Join the top strings of the tiles in the order 1, 2, 2. Do the same for the bottom strings. Then cancel the common prefix.",
+        "Top: ab, b, b gives abbb. Bottom: a, bb, bb gives abbbb.",
+        "The common prefix is abbb. Nothing is left on top (epsilon) and one b is left at the bottom.",
+        "So the unmatched suffixes are top: epsilon, bottom: b."
+      ]
+    },
+    "cs3021-2026-t1-endterm-fn-q7": {
+      "steps": [
+        "S -> aS and S -> bS keep S alive. The only rule that removes S is S -> ab. So how must every derivation finish?",
+        "Any string of a's and b's can be built in front, and then ab closes it. The language is (a+b)*ab.",
+        "So every string ends with ab, and since the front part can be any length, there are infinitely many strings.",
+        "The language is not {a,b}*: the empty string and a are missing. It is also not about equal counts: aab is generated with two a's and one b, and ba has equal counts but is not generated."
+      ]
+    },
+    "cs3021-2026-t1-endterm-fn-q8": {
+      "steps": [
+        "L1 and L2 are both context-free. CFLs are closed under union and under intersection with a regular language, but not under intersection or difference in general.",
+        "L1 U L2 is a union of two CFLs, so it is context-free. a*b*c* is regular, so L1 intersect a*b*c* is context-free (it is just L1).",
+        "L1 intersect L2 needs #a = #b and #b = #c, which gives a^n b^n c^n. This is the standard non-context-free language.",
+        "L1 - L2 is a^n b^n c^m with m not equal to n. It still needs all three counts to be compared, and it is not context-free. So only the union and the intersection with a*b*c* qualify."
+      ]
+    },
+    "cs3021-2026-t1-endterm-fn-q9": {
+      "steps": [
+        "Read delta(q0, a, A) = {(q1, BA)} as: in state q0, with input a and stack top A, go to q1 and replace A by BA.",
+        "The input a is read, so it is consumed. The top A is removed and BA is written in its place.",
+        "The leftmost symbol of the pushed string is on top, so B is the new top with A just below it.",
+        "One symbol is replaced by two, so the stack grows by 1 and does not shrink. The state changes to q1, so the PDA does not stay in q0."
+      ]
+    },
+    "cs3021-2026-t1-endterm-fn-q11": {
+      "steps": [
+        "A <=m B means there is a computable function f with: w is in A exactly when f(w) is in B. So a solver for B gives a solver for A.",
+        "If B is decidable, compute f(w) and run B's decider, so A is decidable. The contrapositive says: if A is undecidable, B is undecidable.",
+        "If f reduces A to B and g reduces B to C, then g(f(w)) reduces A to C, so reductions are transitive.",
+        "The reduction says A is no harder than B, so \"A is harder\" is wrong. It is one-way only, so A and B need not be equivalent."
+      ]
+    },
+    "cs3021-2026-t1-endterm-fn-q12": {
+      "steps": [
+        "Solve the equation for Y first, then put it into X. Use Arden's rule: X = RX + S has the solution X = R*S.",
+        "Y = 0Y + 1 gives Y = 0*1. X = 1X + 0Y gives X = 1*0Y = 1*00*1.",
+        "Every string in X is some 1s, then at least one 0, then a final 1. For length 3, one free symbol is left besides the compulsory 0 and final 1.",
+        "That free symbol can be a leading 1 (101) or an extra 0 (001). So there are 2 strings."
+      ]
+    },
+    "cs3021-2026-t1-endterm-fn-q13": {
+      "steps": [
+        "The index is the number of states of the minimal DFA. Think about what must be remembered: has 00 been seen, and if not, what was the last symbol?",
+        "There are four cases: empty string, no 00 and last symbol 0, no 00 and last symbol 1, and 00 already seen.",
+        "Ending in 1 and 00-seen are both accepting, but adding 0 separates them: 10 is not in L, while 000 is in L.",
+        "The empty string and 0 are both rejected, but adding 0 separates them: 0 is not in L, while 00 is in L. All four classes are different, so the index is 4."
+      ]
+    },
+    "cs3021-2026-t1-endterm-fn-q14": {
+      "steps": [
+        "The grammar has no precedence or associativity, so any of the operators can be at the root. Count the trees by choosing the root operator.",
+        "The string has 4 ids and 3 operators: *, +, *. For 2 ids there is 1 tree, and for 3 ids there are 2 trees.",
+        "Root = first *: left 1 id, right 3 ids, 1*2 = 2 trees. Root = +: 2 ids on each side, 1*1 = 1 tree. Root = last *: 2*1 = 2 trees.",
+        "The total is 2 + 1 + 2 = 5 parse trees."
+      ]
+    },
+    "cs3021-2026-t1-endterm-fn-q15": {
+      "steps": [
+        "In this form of CYK, T[i, j] is for the substring that starts at position i and has length j. Count how many substrings there are of each length.",
+        "For length j there are n - j + 1 start positions. With n = 6: j = 2 gives 5, j = 3 gives 4, j = 4 gives 3, j = 5 gives 2, j = 6 gives 1.",
+        "The total is 5 + 4 + 3 + 2 + 1 = 15. It is all 21 entries minus the 6 entries of length 1."
+      ]
+    },
+    "cs3021-2026-t1-endterm-fn-q17": {
+      "steps": [
+        "A DFA can remember the parity of the length and the number of 0s at the end (0, 1, or 2 and more). This gives 6 states, some of which may be merged.",
+        "Odd length is always accepted. The odd states with one or with two or more trailing 0s both go to \"even, ends in 00\" on 0 and to the same rejecting state on 1, so they merge.",
+        "The even states with zero or one trailing 0 are both rejecting. On 0 they go to the odd states that were just merged, and on 1 they go to the same state, so they merge too.",
+        "The states left are: even not ending in 00, even ending in 00, odd ending in 1, odd ending in 0. These are all distinguishable, so the minimum is 4. Note: the official key says 5, which differs from this result of 4."
+      ]
+    },
+    "cs3021-2026-t1-endterm-fn-q18": {
+      "steps": [
+        "A PDA has one stack, so it can match one pair of counts such as #a = #b. Look for the language that needs more counts matched together.",
+        "a^n b^n and a^n b^n c^m need only #a = #b. a^n b^m c^n needs only #a = #c: push the a's, ignore the b's, pop on the c's. All three are context-free.",
+        "a^n b^n c^n d^n needs four equal counts. If a long string is pumped, v and y can cover at most two kinds of letters, so the counts become unequal, and it is not context-free.",
+        "A linear bounded automaton can check all four counts within the input space, so a^n b^n c^n d^n is context-sensitive but not context-free."
+      ]
+    },
+    "cs3021-2026-t1-endterm-fn-q19": {
+      "steps": [
+        "M accepts at the moment its input is printed by the enumerator. So find the step number at which w5 is printed.",
+        "One string is printed every 3 steps: w1 at step 3, w2 at step 6, w3 at step 9, w4 at step 12, w5 at step 15.",
+        "So M accepts after 5 * 3 = 15 steps. \"May never accept\" applies to a string that is not in L, but w5 is in the list."
+      ]
+    },
+    "cs3021-2026-t1-endterm-fn-q20": {
+      "steps": [
+        "A <=m B says that a decider for B could be used to decide A. Combine this with the fact that A is undecidable.",
+        "Suppose B were decidable. Then for any input w, compute f(w) and run B's decider to decide A. This contradicts that A is undecidable.",
+        "So B must be undecidable. The reduction is given in one direction only, so A and B being equivalent under reductions is not guaranteed."
+      ]
+    },
+    "cs3021-2026-t1-endterm-fn-q21": {
+      "steps": [
+        "Good properties travel backwards along A <=m B, from B to A. Check separately what \"B is recursively enumerable\" and \"B is not decidable\" tell us about A.",
+        "B has a recogniser. To recognise A, take w, compute f(w), and run B's recogniser on it. So A must be recursively enumerable.",
+        "B being undecidable tells nothing about the decidability of A, since even an easy decidable A can reduce to a hard B such as the halting problem.",
+        "So the only sure conclusion is that A is recursively enumerable. \"A must be undecidable\" uses the reduction in the wrong direction."
+      ]
+    }
+  }
+}

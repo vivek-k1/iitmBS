@@ -1,0 +1,161 @@
+{
+  "paperId": "cs3004-2026-t2-endterm-fn",
+  "questions": {
+    "cs3004-2026-t2-endterm-fn-q2": {
+      "steps": [
+        "First compute z = W.x + b, then check its sign to decide which branch of the Parametric ReLU applies.",
+        "z = 0.5*3.0 + 1.5*(-2.0) + 0.5 = 1.5 - 3.0 + 0.5 = -1.0.",
+        "z is not positive, so f(z) = alpha*z = 0.1 * (-1.0) = -0.1. Plain ReLU would give 0, but Parametric ReLU keeps a small negative output."
+      ]
+    },
+    "cs3004-2026-t2-endterm-fn-q3": {
+      "steps": [
+        "Use the output size formula for one spatial side: output = (W - F + 2P)/S + 1. Here only S is unknown.",
+        "Put W = 300, F = 15, P = 0 and output = 96: (300 - 15)/S + 1 = 96, so 285/S = 95.",
+        "S = 285/95 = 3. The 10 kernels only decide the output depth, so they do not affect the stride."
+      ]
+    },
+    "cs3004-2026-t2-endterm-fn-q4": {
+      "steps": [
+        "Find the partial derivatives of f = (25x^2 + y^2)/2 and update x and y separately with the same learning rate 0.1.",
+        "df/dx = 25x and df/dy = y. At (1, 1) the gradient is (25, 1).",
+        "x1 = 1 - 0.1*25 = -1.5 and y1 = 1 - 0.1*1 = 0.9.",
+        "x1 + y1 = -1.5 + 0.9 = -0.6. Notice that x has jumped past the minimum at 0 and landed further away."
+      ]
+    },
+    "cs3004-2026-t2-endterm-fn-q5": {
+      "steps": [
+        "Write each update as new value = (constant) * old value. Gradient descent converges along a coordinate only if the absolute value of that constant is less than 1.",
+        "For x: x_new = x - 0.1*25x = -1.5x. For y: y_new = y - 0.1*y = 0.9y.",
+        "The y values 1, 0.9, 0.81, ... go to 0. The x values 1, -1.5, 2.25, -3.375, ... flip sign and keep growing.",
+        "So it fails along the x-coordinate, where the curvature 25 needs a learning rate below 2/25 = 0.08, but 0.1 is used."
+      ]
+    },
+    "cs3004-2026-t2-endterm-fn-q6": {
+      "steps": [
+        "AdaGrad gives each coordinate its own learning rate, eta divided by the square root of the summed squared gradients. Find the gradients of f at the starting point (1, 1) first.",
+        "df/dx = 25x = 25 and df/dy = y = 1. So after the first accumulation, v_x = 25^2 = 625 and v_y = 1^2 = 1.",
+        "Effective rates: for x, 0.1/sqrt(625) = 0.1/25 = 0.004. For y, 0.1/sqrt(1) = 0.1. The epsilon 10^-8 is too small to matter.",
+        "Sum = 0.004 + 0.1 = 0.104."
+      ]
+    },
+    "cs3004-2026-t2-endterm-fn-q7": {
+      "steps": [
+        "Vanilla gradient descent with rate 0.1 overshoots in the steep direction. Check what AdaGrad's rate eta/sqrt(v) becomes in each direction at the start point (1, 1).",
+        "The gradient there is (25, 1), so v_x = 625 and v_y = 1.",
+        "The rate for x is 0.1/sqrt(625) = 0.1/25 = 0.004. The rate for y is 0.1/1 = 0.1, so it is not reduced.",
+        "So the learning rate is reduced 25 times along the x-direction, which is exactly where vanilla gradient descent was diverging. The y-direction did not need any reduction."
+      ]
+    },
+    "cs3004-2026-t2-endterm-fn-q8": {
+      "steps": [
+        "Substitute g(z) = z into two layers and see what W2(W1 x + b1) + b2 simplifies to.",
+        "W2(W1 x + b1) + b2 = (W2 W1) x + (W2 b1 + b2), which is again a matrix times x plus a vector. The same collapse happens for any number of layers, so the network is always of the form W'x + b'.",
+        "So adding identity layers or more neurons gives no extra capacity beyond a linear model, and arbitrary boundaries cannot be learnt. Both statements claiming otherwise are wrong.",
+        "A nonlinear activation such as sigmoid stops this collapse and allows nonlinear decision boundaries. So the correct ones are the single W'x + b' form and the sigmoid replacement statement."
+      ]
+    },
+    "cs3004-2026-t2-endterm-fn-q9": {
+      "steps": [
+        "Count the parameters in two parts: the three projection matrices inside every head, and the one output projection shared by all heads.",
+        "One matrix has 512 * 64 = 32768 weights. Each head has 3 of them and there are 8 heads: 8 * 3 * 32768 = 786432.",
+        "The output projection W_O has 512 * 512 = 262144 weights.",
+        "Total = 786432 + 262144 = 1048576. This equals 4 * 512^2, since 8 heads of size 64 together make 512."
+      ]
+    },
+    "cs3004-2026-t2-endterm-fn-q10": {
+      "steps": [
+        "There are three separate linear maps (query, key, value), each from R^D to R^D. Also think about whether these maps are shared across the N input vectors.",
+        "One linear map from D to D has a D x D weight matrix and D biases, so D^2 + D parameters.",
+        "For three maps the total is 3(D^2 + D) = 3D^2 + 3D.",
+        "There is no factor N because the same three maps are reused for every input vector. The option 3D^2 forgets the biases."
+      ]
+    },
+    "cs3004-2026-t2-endterm-fn-q11": {
+      "steps": [
+        "a[i, j] is the attention that one input pays to another input. Count how many (i, j) pairs exist and check if D matters.",
+        "Each of the N = 100 inputs attends to all 100 inputs, including itself. So i has 100 choices and j has 100 choices.",
+        "Total = N^2 = 100 * 100 = 10000. D = 16 is only the size of each vector and does not change the number of attention weights."
+      ]
+    },
+    "cs3004-2026-t2-endterm-fn-q12": {
+      "steps": [
+        "Treat all N vectors joined together as one long input of size DN, and the output also as size DN. Count the parameters of one fully connected layer between them.",
+        "Every output is connected to every input, so there are DN * DN = D^2 N^2 weights.",
+        "There is one bias per output, so DN biases.",
+        "Total = D^2 N^2 + DN. Unlike self-attention, which needs only 3D^2 + 3D parameters, this grows with N. The option without DN forgets the biases."
+      ]
+    },
+    "cs3004-2026-t2-endterm-fn-q13": {
+      "steps": [
+        "You need q1 (first row of X times W_Q) and all three keys (rows of X W_K). Then compare the three dot products.",
+        "q1 = [1, 2, 0] W_Q = [1, 2]. The keys are k1 = [1, 3], k2 = [1, 1] and k3 = [3, 2].",
+        "q1.k1 = 1 + 6 = 7, q1.k2 = 1 + 2 = 3, q1.k3 = 3 + 4 = 7.",
+        "The lowest score is 3, so the answer is token 2. Tokens 1 and 3 tie at 7."
+      ]
+    },
+    "cs3004-2026-t2-endterm-fn-q14": {
+      "steps": [
+        "alpha_13 is a softmax over the scaled scores q1.k_j / sqrt(2). First compute q1 and the keys from X, W_Q and W_K.",
+        "q1 = [1, 2], k1 = [1, 3], k2 = [1, 1], k3 = [3, 2]. The dot products are 7, 3 and 7.",
+        "Divide by sqrt(2): 4.950, 2.121 and 4.950. Their exponentials are about 141.14, 8.34 and 141.14, with sum 290.62.",
+        "alpha_13 = 141.14 / 290.62 = 0.486. Skipping the sqrt(2) scaling would give about 0.495, which is wrong."
+      ]
+    },
+    "cs3004-2026-t2-endterm-fn-q15": {
+      "steps": [
+        "z1 is the sum of the value vectors weighted by alpha_11, alpha_12 and alpha_13. So you need the attention weights of q1 and the rows of V = X W_V.",
+        "q1 = [1, 2] and the keys are [1, 3], [1, 1], [3, 2], so the scores are 7, 3, 7. After dividing by sqrt(2) and applying softmax, the weights are 0.4856, 0.0287 and 0.4856.",
+        "The values are v1 = [3, 2], v2 = [1, 2] and v3 = [2, 1]. So z11 = 0.4856*3 + 0.0287*1 + 0.4856*2 = 2.457 and z12 = 0.4856*2 + 0.0287*2 + 0.4856*1 = 1.514.",
+        "z11 + z12 = 2.457 + 1.514 = 3.97 (two decimals)."
+      ]
+    },
+    "cs3004-2026-t2-endterm-fn-q16": {
+      "steps": [
+        "Notice what stays the same size when the source sentence becomes longer: the vector s0 = h_T that the decoder depends on.",
+        "A 5-word sentence and a 50-word sentence must both be packed into the same fixed number of values. More content in the same space means that details, mostly from early words, get lost.",
+        "So the correct reason is that the fixed-dimensional vector s0 becomes an information bottleneck. Attention solves this by letting the decoder look at all encoder states.",
+        "The other reasons fail: vocabulary size limits which words can be output, not the sentence length. One-hot size depends on vocabulary and not on length, and teacher forcing has no such length rule."
+      ]
+    },
+    "cs3004-2026-t2-endterm-fn-q17": {
+      "steps": [
+        "The loss has two terms, one for the positive pair and one for the negative sample. Compute the dot products w.c and w_neg.c first.",
+        "w.c = 1*1 + 0*1 = 1 and w_neg.c = 0*1 + 1*1 = 1. So the loss is -log sigma(1) - log sigma(-1).",
+        "sigma(1) = 0.7311, so the first term is 0.3133. sigma(-1) = 0.2689, so the second term is 1.3133.",
+        "L = 0.3133 + 1.3133 = 1.6265, about 1.627 with natural log. The negative term is larger because the model wrongly gives the negative word a high score."
+      ]
+    },
+    "cs3004-2026-t2-endterm-fn-q18": {
+      "steps": [
+        "Only the first term, -log sigma(w.c), contains w. Differentiate it to get the gradient; the negative-sample term contributes nothing to w.",
+        "The gradient with respect to w is -(1 - sigma(w.c)) * c. With w.c = 1 and sigma(1) = 0.7311, this is -0.2689 * [1, 1].",
+        "w_new = [1, 0] + 0.5 * 0.2689 * [1, 1] = [1.1345, 0.1345].",
+        "Cosine = (1.1345 + 0.1345) / (sqrt(1.1345^2 + 0.1345^2) * sqrt(2)) = 1.2689 / (1.1424 * 1.4142) = 0.785. It was 0.707 before the update, so w has moved closer to c."
+      ]
+    },
+    "cs3004-2026-t2-endterm-fn-q19": {
+      "steps": [
+        "PMI compares how often the pair occurs together with how often it would occur if the word and context were independent: log of P(w,c) / (P(w) P(c)).",
+        "Using counts, this becomes log( count(w,c) * N / (count(w) * count(c)) ).",
+        "Put in the values: 10 * 10000 / (50 * 40) = 100000 / 2000 = 50.",
+        "PMI = ln(50) = 3.91. It is positive, so the pair occurs together 50 times more than chance."
+      ]
+    },
+    "cs3004-2026-t2-endterm-fn-q20": {
+      "steps": [
+        "Recall what the word positive in PPMI does to the PMI value: PPMI = max(PMI, 0).",
+        "The PMI here is ln(2 * 10000 / (200 * 300)) = ln(1/3) = -1.0986, which is negative. The pair occurs together less than chance.",
+        "max(-1.0986, 0) = 0, so 0 is stored for this pair. PPMI does not take the absolute value, so 1.0986 would be wrong."
+      ]
+    },
+    "cs3004-2026-t2-endterm-fn-q21": {
+      "steps": [
+        "Think of two separate effects of going from batch size 32 to 128: how noisy the averaged gradient is, and how many batches fit in one pass over the data.",
+        "The gradient is an average over the batch. Averaging 128 samples instead of 32 makes the variance about 4 times smaller, so the estimate is less noisy.",
+        "Updates per epoch = N / batch size. Making the batch 4 times bigger gives about 4 times fewer updates.",
+        "So each update has lower variance and there are fewer updates per epoch. A larger batch never guarantees a better local minimum."
+      ]
+    }
+  }
+}

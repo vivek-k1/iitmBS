@@ -1,0 +1,205 @@
+{
+  "paperId": "cs3003-2023-t2-endterm-an",
+  "questions": {
+    "cs3003-2023-t2-endterm-an-q56": {
+      "steps": [
+        "The drawing shows the branch-and-bound tree after the optimal tour has been found.",
+        "A tour on n cities has n edges and n distinct city labels, so the labels on the optimal leaf give n.",
+        "The labels are readable from the tree, which means the answer is not NIL.",
+        "There are 5 cities."
+      ]
+    },
+    "cs3003-2023-t2-endterm-an-q63": {
+      "steps": [
+        "AO* backs up to S after each expansion, edges cost 10, and a double-lined child adds its true cost instead of a heuristic.",
+        "The value before any expansion is ignored, and the question wants the value after the first, second, and third expansions.",
+        "Those three backups are 50, then 60, then 70.",
+        "The list is 50,60,70."
+      ]
+    },
+    "cs3003-2023-t2-endterm-an-q64": {
+      "steps": [
+        "The three early backups are not the end of the search. AO* keeps going until S is solved.",
+        "Each later backup replaces a heuristic estimate by a true cost plus 10 for every edge in the solved subgraph.",
+        "The solved cost of S is larger than the third backup because more of the graph has been costed exactly.",
+        "The final value of S is 90."
+      ]
+    },
+    "cs3003-2023-t2-endterm-an-q49": {
+      "steps": [
+        "DFS adds new neighbours at the front of OPEN in alphabetical order, and nodes already in OPEN or CLOSED are not added again. Edge costs do not matter here.",
+        "S adds A, B, D. A is expanded first. Its neighbours are B, C, S, but B is already in OPEN, so only C is new and goes to the front.",
+        "C adds E and G. E is tried first and adds F. The neighbours of F (D, E, G) are all seen already, so F is a dead end and the next node in OPEN is G.",
+        "G still has C as its parent, so the path is S,A,C,G."
+      ]
+    },
+    "cs3003-2023-t2-endterm-an-q50": {
+      "steps": [
+        "Best First Search picks the open node with the smallest h and ignores edge costs. Here h is the Manhattan distance to G with tiles of size 10.",
+        "From the grid: h(A) = 50+40 = 90, h(B) = 50+20 = 70, h(D) = 60+0 = 60. So D is chosen after S.",
+        "D adds F with h = 30+20 = 50, since B is already in OPEN. F is the lowest, so it is expanded and adds E with h = 30 and G with h = 0.",
+        "G is picked next, so the path is S,D,F,G. Its cost is 180, which is high because the algorithm never looks at edge costs."
+      ]
+    },
+    "cs3003-2023-t2-endterm-an-q51": {
+      "steps": [
+        "A* picks the open node with the lowest f = g + h. Take g from the edge labels and h as the Manhattan distance to G with tiles of size 10.",
+        "From S: f(A) = 50+90 = 140, f(B) = 40+70 = 110, f(D) = 60+60 = 120. B is expanded and gives E with f = 90+30 = 120. The paths to A and D through B are not cheaper.",
+        "D and E tie at 120, and D goes first by label. It gives F with f = 120+50 = 170. Then E is expanded and gives G with g = 90+40 = 130, so f = 130.",
+        "G (130) is lower than A (140), so A* stops with S,B,E,G. The route through A costs only 100, but h(A) = 90 overestimates its true cost of 50, so A is never expanded."
+      ]
+    },
+    "cs3003-2023-t2-endterm-an-q52": {
+      "steps": [
+        "Branch-and-Bound always extends the cheapest partial path, using only the actual cost g with no heuristic. It stops when the cheapest path reaches G.",
+        "From S: SB = 40, SA = 50, SD = 60. Extending SB gives SBA = 70, SBD = 80, SBE = 90. Extending SA gives SAC = 70 and SAB = 80.",
+        "SAC (70) is extended soon and gives SACG = 70+30 = 100. Partial paths below 100, such as SBE = 90, are still extended, but SBEG costs 130.",
+        "No other partial path can reach G for less than 100, so the path found is S,A,C,G with cost 100."
+      ]
+    },
+    "cs3003-2023-t2-endterm-an-q53": {
+      "steps": [
+        "First find the true shortest path from S to G, then check which algorithm returns it. A* guarantees this only if h never overestimates.",
+        "Costs of the main routes are S,A,C,G = 50+20+30 = 100, S,B,E,G = 40+50+40 = 130 and S,D,F,G = 60+60+60 = 180. So the shortest is 100.",
+        "For A*, h(A) = 50+40 = 90 while the true cost from A is 20+30 = 50. This makes f(A) = 140, so A* picks G through B and E with cost 130 before it expands A.",
+        "Branch-and-Bound uses only actual costs and returns S,A,C,G with cost 100. So the Branch-and-Bound Search Algorithm is the answer."
+      ]
+    },
+    "cs3003-2023-t2-endterm-an-q54": {
+      "steps": [
+        "At each step, refine the open node with the lowest cost in the whole tree. For equal costs use the reference number order.",
+        "After a1, the open nodes are b1 = 375 and b2 = 414, so refine b1. This adds c1 = 418 and c2 = 410.",
+        "Now the open costs are c1 = 418, c2 = 410 and b2 = 414, so refine c2, which adds d3 = 434 and d4 = 468. Next is b2 = 414, which adds c3 = 414 and c4 = 452.",
+        "c3 = 414 is now the lowest (c1 has 418), so it is the 5th node. The answer is b1,c2,b2,c3."
+      ]
+    },
+    "cs3003-2023-t2-endterm-an-q55": {
+      "steps": [
+        "The search ends when the lowest-cost open node is a complete tour. So compare the costs of all the leaves in the tree.",
+        "The leaves are d1 = 456, d2 = 548, d3 = 434, d4 = 468, e1 = 436, e2 = 472, d6 = 572 and c4 = 452. The smallest is d3 with 434.",
+        "Check that d3 is a full tour: BD in, CD out, AB in. B is full with D and A. D cannot join A (it would close a small loop) or C, so it joins E, and the rest is forced as A-C and C-E.",
+        "All other leaves are at least 436, so none can be better. The answer is d3,434."
+      ]
+    },
+    "cs3003-2023-t2-endterm-an-q57": {
+      "steps": [
+        "Find the cheapest leaf of the tree and read the edge decisions on its path from the root. Then complete the tour using the rule that every city has exactly two edges.",
+        "The cheapest leaf is d3 with cost 434 (e1 is close with 436). Its path says BD included, CD excluded, AB included.",
+        "B is now full with A and D. D cannot go to C (excluded) or to A (it would close the loop A-B-D), so D goes to E. The remaining edges are E-C and C-A.",
+        "The tour is A-B-D-E-C-A, so the answer is A,B,D,E,C. The reverse A,C,E,D,B is the same tour."
+      ]
+    },
+    "cs3003-2023-t2-endterm-an-q58": {
+      "steps": [
+        "A strategy for MAX takes exactly one move at each MAX node (square) that is reached, and includes all moves of MIN (circles).",
+        "If MAX goes left at the root, MIN can reply with A or B, and both must be included. So A,B is a strategy.",
+        "If MAX goes right, MIN can reply with C or with the inner square. At that square MAX picks one circle, and both its leaves are included. This gives C,D,E or C,F,G.",
+        "So C,D,E and A,B are strategies. A,C mixes two different root moves, and A,D,F does that too and also leaves out replies of MIN."
+      ]
+    },
+    "cs3003-2023-t2-endterm-an-q59": {
+      "steps": [
+        "Back up the minimax values from the deepest level. Squares are MAX and circles are MIN. Then follow MAX's best move at each square and all moves at each circle.",
+        "The deepest circles are min(52,54) = 52 and min(62,64) = 62. The inner square picks max(52,62) = 62, which is the circle with F and G.",
+        "The left circle is min(24,34) = 24 and the right circle is min(26,62) = 26. So MAX moves right at the root with value 26.",
+        "The best strategy has the leaf C and the best choice at the inner square, F and G. The answer is C,F,G."
+      ]
+    },
+    "cs3003-2023-t2-endterm-an-q60": {
+      "steps": [
+        "Carry alpha (best for MAX) and beta (best for MIN) from left to right. A MAX node can be cut when its value is >= beta from the MIN node above it.",
+        "The left circle is min(24,34) = 24, so alpha = 24 at the root. In the right circle C = 26, which is above 24, so there is no cut yet and beta = 26.",
+        "The inner square first evaluates the circle with D and E, which gives min(52,54) = 52. So the inner square is worth at least 52, which is >= beta = 26.",
+        "MIN will prefer C = 26 anyway, so the other circle of the inner square is skipped. The pruned nodes are F,G."
+      ]
+    },
+    "cs3003-2023-t2-endterm-an-q61": {
+      "steps": [
+        "SSS* keeps nodes in a priority queue by h and always takes the highest. At the start it includes all children of a MAX node but only the first child of each MIN node.",
+        "The initial leaves are A and C. They are solved as A = 24 and C = 26. C is higher, so its sibling, the inner square, is added with bound 26.",
+        "The inner square is MAX, so the first leaves of both its circles, D and F, are added with bound 26. D is leftmost and is solved as min(26,52) = 26. Then its sibling E is solved as min(26,54) = 26.",
+        "That circle is solved with 26, so the inner square and then the right circle are solved with 26, and F and G are dropped. The solved leaves are A,C,D,E."
+      ]
+    },
+    "cs3003-2023-t2-endterm-an-q62": {
+      "steps": [
+        "AO* expands along the currently cheapest option and then revises the costs upward. An AND option costs the sum of all its children plus their edges, and each edge is 10 units here.",
+        "Expand S. Option A costs 50+10 = 60. Option B AND C costs (10+10)+(20+10) = 50, so it is marked. The costlier branch is C, so C is expanded second.",
+        "C has the single child F, so its cost becomes 55+10 = 65. The AND option now costs (10+10)+(65+10) = 95, which is more than 60.",
+        "The marker moves to option A, so A is expanded third. The answer is S,C,A."
+      ]
+    },
+    "cs3003-2023-t2-endterm-an-q65": {
+      "steps": [
+        "A rule is in the conflict set only if each of its Alpha nodes has a WME and all these WMEs share the same itemNo. Trace the inputs: R1 needs black, red, orange; R2 needs black, red, blue; R3 needs brown, yellow, blue, gold.",
+        "Item 1A has 110 (Band-1 black), 109 (Band-2 red) and 105 (Band-3 blue). This matches R2, giving R2,105,109,110.",
+        "Item 2B has 101 (brown), 103 (yellow), 106 (blue) and 108 (gold). This matches R3, giving R3,101,103,106,108.",
+        "Item 3C has black, yellow and orange, so it matches no rule. R1,102,107,109 fails as 109 is for item 1A, and R3,101,104,105,108 mixes items 2B, 3C and 1A."
+      ]
+    },
+    "cs3003-2023-t2-endterm-an-q66": {
+      "steps": [
+        "Specificity prefers the matching rule with the most conditions. First keep only the tuples that are really in the conflict set, then count their conditions.",
+        "The conflict set has two tuples: R2,105,109,110 for item 1A and R3,101,103,106,108 for item 2B. The other two tuples mix different item numbers.",
+        "R2 tests three bands (black, red, blue). R3 tests four bands (brown, yellow, blue, gold).",
+        "R3 is more specific, so R3,101,103,106,108 is ready to fire."
+      ]
+    },
+    "cs3003-2023-t2-endterm-an-q67": {
+      "steps": [
+        "Recency prefers the tuple that uses the newest WME. The WMEs are numbered by timestamp, so look for the highest number among the valid tuples.",
+        "The conflict set has R2,105,109,110 (all item 1A) and R3,101,103,106,108 (all item 2B). The other tuples mix item numbers, so they are not valid.",
+        "The newest WME is 110 in the R2 tuple and 108 in the R3 tuple.",
+        "110 is the most recent, so R2,105,109,110 is ready to fire."
+      ]
+    },
+    "cs3003-2023-t2-endterm-an-q68": {
+      "steps": [
+        "Check the preconditions of each action in the start state. The arm is holding B, and the clear blocks are A, B and C.",
+        "Putdown(B) needs only holding(B), which is true.",
+        "Stack(B,C) needs holding(B) and clear(C), and Stack(B,A) needs holding(B) and clear(A). All of these are true.",
+        "So Putdown(B), Stack(B,C) and Stack(B,A) are applicable. Stack(C,D) and Stack(A,B) fail because the arm is holding B, not C or A."
+      ]
+    },
+    "cs3003-2023-t2-endterm-an-q69": {
+      "steps": [
+        "An action is relevant if it adds some goal proposition and deletes none of them. The goal is {on(A,B), on(B,C), on(C,D)}.",
+        "Only Stack(X,Y) adds an on(X,Y) fact, so match each Stack action with the goal list.",
+        "Stack(A,B) adds on(A,B), Stack(B,C) adds on(B,C) and Stack(C,D) adds on(C,D). They delete only holding and clear facts, which are not in the goal.",
+        "So these three are relevant. Stack(B,A) adds on(B,A) and Putdown(B) adds armEmpty and onTable(B), and none of these is a goal."
+      ]
+    },
+    "cs3003-2023-t2-endterm-an-q70": {
+      "steps": [
+        "First list the actions applicable in the start state, because only these are in Layer 1. Two of them are mutex if one deletes something the other needs or adds.",
+        "The arm is holding B, so the real actions in Layer 1 are Putdown(B), Stack(B,C) and Stack(B,A).",
+        "All three need holding(B) and all three delete it. So any two of them clash, which makes all three pairs among them mutex.",
+        "Pickup(C) and Unstack(A,D) need armEmpty, which is false at the start. They are not in Layer 1, so the pairs with them do not count."
+      ]
+    },
+    "cs3003-2023-t2-endterm-an-q71": {
+      "steps": [
+        "Two propositions in Layer 1 are mutex if all the actions that produce one are mutex with all the actions that produce the other. No-op actions also count as producers.",
+        "onTable(B) comes only from Putdown(B), on(B,C) only from Stack(B,C), and on(B,A) only from Stack(B,A). All three actions need and delete holding(B), so they are mutex with each other.",
+        "So onTable(B) with on(B,C), and on(B,C) with on(B,A), are mutex pairs. It also makes sense physically, as B can be in only one place.",
+        "clear(A) and holding(B) are both true at the start and are carried by no-ops, so they are not mutex. onTable(A) is not in Layer 1 at all, since A is on D and cannot be moved yet."
+      ]
+    },
+    "cs3003-2023-t2-endterm-an-q72": {
+      "steps": [
+        "Start with junction 4, a T, because every T has arrows along its bar. Junctions 2 and 6 are W, 1 is a Y, and 3 and 5 are L.",
+        "With the stem pointing down, the bar arrows go 5 to 4 and 4 to 3. Edge 2-3 is the middle edge of the W at 2, so it must be + or -, not an arrow. With an arrow coming in from 4, junction 3 must be L5, so edge 2-3 is +.",
+        "A W with a + middle edge is W1 (arrows on the sides) or W2 (- on both sides). The same holds at junction 6. So edges 1-2 and 1-6 are arrows or -, and the Y at 1 is Y1 or Y2, which makes edge 1-4 a -. So 4 is T4.",
+        "With W2 at 2 and 6, junction 1 is Y2, giving Y2,W2,L5,T4. With W1 at both, junction 1 is Y1, giving Y1,W1,L5,T4. Both labellings are consistent, so either answer is accepted."
+      ]
+    },
+    "cs3003-2023-t2-endterm-an-q73": {
+      "steps": [
+        "Junctions 5 and 6 are T junctions, with bars along the sides of the big triangle. The arrows on a T bar have a fixed direction once you know where the stem is, so start there.",
+        "In the T figures, if the stem points down, the bar arrows go from right to left. Rotating this for junction 5 gives arrows 3 to 5 to 2. For junction 6 it gives 4 to 6 to 3.",
+        "Junction 3 is a W with side edges 3-5 and 3-6. Only W1 has arrows on its sides. Rotated so that the tip is on top, W1 needs an arrow leaving along the right side (3 to 6) and one entering along the left side (5 to 3).",
+        "The T junctions force exactly the opposite directions, so junction 3 has no valid label. The drawing is inconsistent and the answer is NIL."
+      ]
+    }
+  }
+}

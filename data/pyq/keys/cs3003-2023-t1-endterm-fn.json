@@ -1,0 +1,205 @@
+{
+  "paperId": "cs3003-2023-t1-endterm-fn",
+  "questions": {
+    "cs3003-2023-t1-endterm-fn-q83": {
+      "steps": [
+        "The search tree is drawn when the optimal tour is already known, and that tour contains each city once.",
+        "Counting the distinct city labels on the included edges of the optimal leaf gives the order of the instance.",
+        "The labels determine a number, so the answer is not NIL.",
+        "The instance has 5 cities."
+      ]
+    },
+    "cs3003-2023-t1-endterm-fn-q86": {
+      "steps": [
+        "The optimal tour is the leaf that branch-and-bound has proved, not merely the leaf with the smallest number drawn so far.",
+        "Proof requires the leaf cost to be at most the lower bound of every unfinished node.",
+        "The cost printed on that proved leaf is the tour cost.",
+        "The optimal tour costs 366."
+      ]
+    },
+    "cs3003-2023-t1-endterm-fn-q89": {
+      "steps": [
+        "Each edge on the map costs 15, so the path cost is 15 times the number of edges A* selects.",
+        "The Manhattan heuristic guides A* to a four-edge path from S to G.",
+        "Four times 15 is 60.",
+        "The cost of the A* path is 60."
+      ]
+    },
+    "cs3003-2023-t1-endterm-fn-q96": {
+      "steps": [
+        "AO* records the backed-up value of S after every expansion and ignores the heuristic that was written on S before the search.",
+        "Edges cost 2, and a primitive child contributes its actual cost as soon as its parent is expanded.",
+        "The first three backups set S to 36, then 28, then 30.",
+        "The list of those values is 36,28,30."
+      ]
+    },
+    "cs3003-2023-t1-endterm-fn-q97": {
+      "steps": [
+        "Search continues after the third expansion until the solution under S is entirely primitive.",
+        "Each extra backup folds in an edge of cost 2 and replaces a heuristic with a true cost.",
+        "When S is marked solved, its value is the cost of that solution.",
+        "The final value of S is 32."
+      ]
+    },
+    "cs3003-2023-t1-endterm-fn-q82": {
+      "steps": [
+        "DFS keeps OPEN as a stack, so the newest children go to the front. Only nodes that are not already in OPEN or CLOSED are added, and each node remembers the parent that first added it.",
+        "Expand S: OPEN = A,B. Expand A: C and D are new (S is old), so OPEN = C,D,B. Expand C: A, B and S are already seen, so only G is new, with parent C.",
+        "G is now at the front of OPEN and passes the goal test. Tracing parents back gives G from C, C from A, A from S, so the DFS path is S,A,C,G.",
+        "BFS would instead reach G through B, because B is expanded before C. That is a different path, S,B,G."
+      ]
+    },
+    "cs3003-2023-t1-endterm-fn-q84": {
+      "steps": [
+        "Branch and Bound always refines the unexpanded node with the lowest cost anywhere in the tree, not just below the current node. Keep a list of open nodes with their costs and use reference numbers for ties.",
+        "After a1, open nodes are b1 = 305 and b2 = 342, so b1 is refined. This adds c1 = 305 and c2 = 350, so c1 is next. That adds d1 = 382 and d2 = 327.",
+        "Now the open costs are d2 = 327, b2 = 342, c2 = 350, d1 = 382, so d2 is refined, giving e1 = 378 and e2 = 403. The cheapest open node is then b2 = 342.",
+        "The 2nd to 5th refined nodes are b1,c1,d2,b2. Note that the search jumps to the right side because e1 and e2 cost more than 342."
+      ]
+    },
+    "cs3003-2023-t1-endterm-fn-q85": {
+      "steps": [
+        "Branch and Bound stops when the cheapest open node is a complete tour. So compare the costs of the leaf nodes of the tree, since all internal nodes have been refined already.",
+        "The leaves are d1 = 382, e1 = 378, e2 = 403, d3 = 500, d4 = 516, d5 = 366, d6 = 382 and c4 = 387. The smallest is d5 with 366.",
+        "Check that d5 fixes a full tour: its path says no AC, use BD, use CD. D already has two edges (B and C), so A can connect only to B and E, and C must connect to E. That is a complete 5-city tour.",
+        "Every other leaf has a lower bound above 366, so none can give a cheaper tour. The optimal tour is node d5."
+      ]
+    },
+    "cs3003-2023-t1-endterm-fn-q87": {
+      "steps": [
+        "First find the cheapest leaf of the tree, then read the edge decisions on the path from the root to it. The remaining edges are forced because every city has exactly two tour edges.",
+        "The cheapest leaf is d5 with cost 366. Its path from the root is: AC excluded, BD included, CD included.",
+        "D already has its two edges, B and C, so AD is not possible. AC is excluded, so A must connect to B and E. B now has D and A, so the last edge is C to E.",
+        "The tour is A-B-D-C-E-A, so the path representation is A,B,D,C,E. The reverse direction A,E,C,D,B is the same tour."
+      ]
+    },
+    "cs3003-2023-t1-endterm-fn-q88": {
+      "steps": [
+        "A* picks the open node with the lowest f = g + h. Here every edge, even a diagonal, costs 15, and h is the Manhattan distance to G on a grid of 10 unit tiles.",
+        "From S: A has f = 15+50 = 65, B has 15+30 = 45, C has 15+40 = 55. B is expanded first but gives no better way to C, so C is expanded next with g = 15.",
+        "From C: D has 30+50 = 80, E has 30+40 = 70, F has 30+30 = 60. F is expanded and gives K with 45+20 = 65. A also has 65 and goes first by label, but it improves nothing. Then K is expanded.",
+        "K gives G with g = 60 and h = 0, so f = 60 is the lowest and G is picked. The path is S,C,F,K,G with cost 60."
+      ]
+    },
+    "cs3003-2023-t1-endterm-fn-q90": {
+      "steps": [
+        "A heuristic is admissible only if h(n) is never more than the true cheapest cost from n to G, for every node n. One counterexample is enough to break it.",
+        "Look at nodes that have a diagonal edge. A diagonal covers a Manhattan distance of 10+10 = 20 but costs only 15 units here.",
+        "K is one tile left and one tile above G, so h(K) = 20. The direct edge K-G costs 15, so the true cost is 15.",
+        "Since h(K) = 20 is greater than 15, the heuristic overestimates. So the answer is No, Manhattan distance is not admissible here."
+      ]
+    },
+    "cs3003-2023-t1-endterm-fn-q91": {
+      "steps": [
+        "A strategy for MAX fixes one choice at every MAX node (square) that can be reached, but must keep all choices of MIN (circles), since MAX cannot control them.",
+        "At the root MAX picks one MIN node. That MIN node has two children, both kept. At each of these two square nodes MAX picks exactly one leaf. So every strategy has exactly 2 leaves.",
+        "The two leaves must come from the two different squares under the same circle: one from {A,B} and one from {C,D}, or one from {E,F} and one from {G,H}, or one from {I,J} and one from {K,L}.",
+        "F,H takes F from {E,F} and H from {G,H}, so it is a valid strategy. A,B has both leaves under one MAX node, and the lists with 4 or 6 leaves mix different root moves."
+      ]
+    },
+    "cs3003-2023-t1-endterm-fn-q92": {
+      "steps": [
+        "Back up the minimax values from the leaves. The lowest squares are MAX nodes, the circles above them are MIN nodes, and the root is MAX.",
+        "The six lower MAX values are max(18,69) = 69, max(30,53) = 53, max(15,27) = 27, max(98,14) = 98, max(19,37) = 37 and max(61,68) = 68.",
+        "The MIN nodes get min(69,53) = 53, min(27,98) = 27 and min(37,68) = 37. So the root value is 53 and MAX moves to the left MIN node.",
+        "The best strategy keeps both MIN replies there with MAX's best leaf in each: B (69) and D (53). So the answer is B,D."
+      ]
+    },
+    "cs3003-2023-t1-endterm-fn-q93": {
+      "steps": [
+        "Run left to right and carry alpha, the best value MAX already has at the root. A MIN node can be cut as soon as its value is <= alpha.",
+        "Left MIN node: max(A,B) = 69 and max(C,D) = max(30,53) = 53, so it returns 53. No leaf is cut here, and alpha at the root becomes 53.",
+        "Middle MIN node: its first child gives max(15,27) = 27, which is <= 53, so G and H are skipped. Right MIN node: its first child gives max(19,37) = 37, also <= 53, so K and L are skipped.",
+        "The pruned horizon nodes are G,H,K,L."
+      ]
+    },
+    "cs3003-2023-t1-endterm-fn-q94": {
+      "steps": [
+        "The root value equals the largest of the three MIN values, now 53, 27 and 37. For one change to give 98, some MIN node must have its other branch already at 98 or more.",
+        "Lower MAX nodes from left to right are 69, 53, 27, 98, 37, 68. Only the middle MIN node has a branch worth 98 (from G). Its other branch is max(E,F) = max(15,27) = 27.",
+        "Raise E or F to 98. Then that branch is 98 and the middle MIN node becomes min(98,98) = 98, which beats 53 and 37 at the root.",
+        "Any smaller value would make the MIN node less than 98, so 98 is the smallest possible. Valid answers are E,98 or F,98."
+      ]
+    },
+    "cs3003-2023-t1-endterm-fn-q95": {
+      "steps": [
+        "AO* follows the currently cheapest option from S. An OR choice costs child + edge, and an AND choice costs the sum of all its children and edges. Each edge is 2 units.",
+        "Expand S. Option A costs 38+2 = 40. Option B AND C costs (12+2)+(20+2) = 36, so the AND option is marked. Its costlier branch is C (20 against 12), so C is expanded second.",
+        "C has the single child F, so its revised cost is 10+2 = 12. The AND option now costs 14+14 = 28 and stays the best, but B and C are tied at 12.",
+        "If C's estimate is lowered to 12, the label tie-break picks B, giving S,C,B. If C keeps its earlier higher value of 20, the search continues below C and expands F, giving S,C,F. Note: the official key is S,C,F (S,C,F,B is also accepted), which differs from the strict tie-break result S,C,B."
+      ]
+    },
+    "cs3003-2023-t1-endterm-fn-q98": {
+      "steps": [
+        "A rule enters the conflict set only if every Alpha node feeding its Beta node holds a WME, and all those WMEs have the same vin. Group the WMEs by vin first.",
+        "vin A1 has 101 (bed flat), 102 (limit 2) and 105 (hp 400). Truck needs a bed, limit 2, hp >= 300 and hp <= 500. All hold, so Truck,101,102,105 matches.",
+        "vin B2 has 103 (limit 2), 106 (hp 800) and 108 (regular tyre), which matches Luxury-Car. vin C3 has 104 (limit 1), 107 (hp 900) and 109 (slick tyre), which matches F1-Car.",
+        "So those three tuples form the conflict set. Truck,101,103,106 fails because 101 is for vin A1 while 103 and 106 are for B2, and hp 800 is also not <= 500."
+      ]
+    },
+    "cs3003-2023-t1-endterm-fn-q99": {
+      "steps": [
+        "Specificity prefers the rule with the most conditions (tests) among the rules in the conflict set. So count the tests that feed each Beta node.",
+        "The conflict set is F1-Car,104,107,109, then Luxury-Car,103,106,108, then Truck,101,102,105. Each uses three WMEs, so three class tests and a shared vin are common to all.",
+        "Extra tests: F1-Car has tyre slick, limit 1, hp >= 700, which is 3. Luxury-Car has tyre regular, limit 2, hp >= 700, also 3. Truck has limit 2, hp >= 300, hp <= 500 and bed, which is 4.",
+        "Truck is the most specific rule, so Truck,101,102,105 fires. The tuple Truck,101,103,106 is not even in the conflict set, because its vin values do not match."
+      ]
+    },
+    "cs3003-2023-t1-endterm-fn-q100": {
+      "steps": [
+        "Recency prefers the rule instance that uses the newest working memory element. WMEs are numbered in timestamp order, so a larger number means more recent.",
+        "The conflict set has F1-Car,104,107,109, then Luxury-Car,103,106,108, then Truck,101,102,105.",
+        "The newest WME in each is 109 for F1-Car, 108 for Luxury-Car and 105 for Truck.",
+        "109 is the most recent of all, so F1-Car,104,107,109 is ready to fire."
+      ]
+    },
+    "cs3003-2023-t1-endterm-fn-q101": {
+      "steps": [
+        "An action is applicable if all its preconditions are true in the start state. Notice that the arm is empty, and only D, E and C are clear.",
+        "With an empty arm, holding(X) is false for every block. So Putdown(D), Stack(A,B) and Stack(B,C) cannot be applied.",
+        "Unstack(D,A) needs armEmpty, clear(D), on(D,A), and Unstack(E,B) needs armEmpty, clear(E), on(E,B). All are true. Pickup(C) needs armEmpty, clear(C), onTable(C), also true.",
+        "So the applicable actions are Unstack(D,A), Unstack(E,B) and Pickup(C). Pickup(A) fails because D is on A, so clear(A) is false."
+      ]
+    },
+    "cs3003-2023-t1-endterm-fn-q102": {
+      "steps": [
+        "An action is relevant to a goal if one of its add effects is a goal proposition and it does not delete any goal proposition. This is the backward view, so the start state does not matter.",
+        "The goal is {on(B,C), on(A,B)}. Among the operators, only Stack(X,Y) adds a proposition of the form on(X,Y).",
+        "Stack(A,B) adds on(A,B) and Stack(B,C) adds on(B,C). Their deletes are holding and clear facts, which are not in the goal.",
+        "So Stack(A,B) and Stack(B,C) are relevant. Pickup and Unstack add only holding and clear facts, and Putdown(D) adds armEmpty and onTable(D), none of which are in the goal."
+      ]
+    },
+    "cs3003-2023-t1-endterm-fn-q103": {
+      "steps": [
+        "Only actions that are applicable in the start state appear in action Layer 1. Two such actions are mutex if one deletes a precondition or an add effect of the other.",
+        "In the start state the arm is empty, so the real actions in Layer 1 are Unstack(D,A), Unstack(E,B) and Pickup(C). Each one needs armEmpty and also deletes armEmpty.",
+        "So any two of them interfere: doing one removes armEmpty, which the other needs. This makes Unstack(D,A) with Pickup(C), and Unstack(D,A) with Unstack(E,B), mutex.",
+        "The pairs with Stack(A,B) or Stack(B,C) are not in Layer 1 at all, because the arm is not holding A or B at the start."
+      ]
+    },
+    "cs3003-2023-t1-endterm-fn-q104": {
+      "steps": [
+        "Two propositions in Layer 1 are mutex if every way of producing one is mutex with every way of producing the other. Remember that no-op actions carry old facts forward.",
+        "clear(A) comes only from Unstack(D,A). clear(B) and holding(E) come only from Unstack(E,B). These two actions are mutex, as both need and delete armEmpty.",
+        "So clear(A) with holding(E), and clear(A) with clear(B), are mutex pairs.",
+        "clear(C) is true at the start and its no-op keeps it. That no-op does not clash with Unstack(E,B) or with the no-op for on(D,A), so clear(C) is not mutex with holding(E) or on(D,A)."
+      ]
+    },
+    "cs3003-2023-t1-endterm-fn-q105": {
+      "steps": [
+        "Start with junction 4, since it is a T and every T has arrows along its bar. Also classify the rest: 1 is a Y, and 2, 3, 5, 6 are L junctions.",
+        "With its stem pointing down, the T bar has arrows from right to left. So the arrows go 5 to 4 and 4 to 3. At junction 3 an arrow comes in, so 3 can only be L4 or L5.",
+        "Take 3 as L4, so the arrow continues 3 to 2. On the right side the arrow goes 6 to 5. Then edge 1-2 is + if 2 is L5, and edge 1-6 is + if 6 is L6.",
+        "Junction 1 then has two + edges, so it must be Y3 with all three +. Edge 1-4 is + so the T is T3. All other choices fail at junction 1, so junctions 1,2,3,4 are Y3,L5,L4,T3."
+      ]
+    },
+    "cs3003-2023-t1-endterm-fn-q106": {
+      "steps": [
+        "Classify the junctions first. 2, 3 and 5 have two edges, so they are L. 1 and 4 have three edges within less than 180 degrees, so they are W, with the edge to 5 in the middle.",
+        "In W1, W2 and W3 the middle edge is always + or -, never an arrow. So both edges 1-5 and 4-5 must be labelled + or -.",
+        "Junction 5 is an L formed by exactly these two edges. Every L junction from L1 to L6 has at least one arrow edge.",
+        "So junction 5 cannot be labelled, whatever the other junctions are. The drawing is inconsistent and the answer is NIL."
+      ]
+    }
+  }
+}

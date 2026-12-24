@@ -1,0 +1,124 @@
+<!-- Sources: Week 5 notes, transcripts. Bakery (price 3, cost 1, nothing left over; demand about 100, deviation 20) invented: ratio 2/3, best 108.6, expected profit 178.2 against 176.1 for 100 (integrated numerically).
+Trap: if a left-over piece brings more than it cost, the ratio is above 1; order the largest possible demand, not a + (b - a) * ratio. Trap: a table value such as 0.643 can be the ratio, not z; the z for it is 0.366.
+Buyback demo: maker's cost 4, price to the shop 12, selling price 20, demand 300 with deviation 50; without buyback together 4312, with 10 it is 4520 (the best possible).
+Sport Obermeyer: Fisher, Hammond, Obermeyer, Raman, Harvard Business Review May 1994; Fisher and Raman, Operations Research 1996, doi 10.1287/opre.44.1.87 (profit about 60 % higher than with the informal system). H&M: New York Times 27 March 2018 (4.3 billion dollars); the company says much of it is new goods on the way (aol.com 2 April 2018). Opened 2026-12-24. -->
+
+<section id="problem">
+<h2>Decide today, know tomorrow</h2>
+<h3 id="once">Croissants for the morning</h3>
+<p>A baker has to decide at four in the morning how many croissants to bake. One costs 1 and sells for 3. In the evening the rest is thrown away. On average 100 are wanted, on some days 70, on others 130.</p>
+<p>It is the same with newspapers, Christmas trees, festival lights, concert tickets and winter jackets. You order once, before you know the demand. Nothing can be ordered later, and what is left is worth little.</p>
+<div class="demo" id="d-bake"><h4>Run the bakery</h4><p class="hint">Average demand is 100. Is 100 the best number? Try 90, 100, 110 and 120, each for 1000 days.</p><div class="body"></div></div>
+<h3 id="mismatch">Two ways to be wrong</h3>
+<ul>
+<li>Too few: for each missing piece you lose the profit, $c_u=p-c$. Here $3-1=2$.</li>
+<li>Too many: for each left-over piece you lose what it cost, minus what you still get for it, $c_o=c-s$. Here $1-0=1$.</li>
+</ul>
+<p>$p$ is the selling price, $c$ the cost, $s$ the value of what is left over. If one mistake is more expensive than the other, you should prefer to make the cheaper one.</p>
+{{M:problem}}
+{{Q:cuq}}
+</section>
+
+<section id="ratio">
+<h2>One more?</h2>
+<h3 id="marginal">Think about the next piece</h3>
+<p>Suppose 100 are already planned. Is number 101 worth it? It is sold only if more than 100 are wanted. This happens on half of the days. So you gain 2 on half of the days and lose 1 on the other half. It is worth it.</p>
+<div class="demo" id="d-one"><h4>One croissant at a time</h4><p class="hint">Move the order-size slider until the expected loss of baking the next croissant first exceeds its expected gain. The calculation uses demand rounded to whole units.</p><div class="body"></div></div>
+<h3 id="critical">The critical ratio</h3>
+<p>Let $F(Q)$ be the probability that demand is at most $Q$. For continuous demand with an attainable quantile, the marginal costs balance at</p>
+<div class="key">$$F(Q^*)=\frac{c_u}{c_u+c_o}$$</div>
+<p>For the baker the ratio is $2/(2+1)=0.667$. For whole-unit demand, choose the smallest feasible order quantity whose cumulative demand probability is at least this ratio.</p>
+<p>At that quantity, demand exceeds stock on at most about one-third of days under this model. If the cumulative probability jumps past the ratio, the shortfall is less frequent.</p>
+<div class="ex"><h4>Selling out and leaving demand unmet</h4><p>When demand exactly equals the order quantity, every unit sells and every customer is served. A shortage occurs when demand exceeds the order quantity.</p></div>
+{{M:ratio}}
+{{Q:crq}}
+</section>
+
+<section id="quantity">
+<h2>From the ratio to a number</h2>
+<h3 id="distributions">Three kinds of demand</h3>
+<div class="scroll"><table><thead><tr><th>Demand</th><th>Best order</th></tr></thead><tbody>
+<tr><td>Anything between $a$ and $b$, equally likely</td><td>$a+(b-a)\cdot\text{ratio}$</td></tr>
+<tr><td>Normal, average $\mu$, deviation $\sigma$</td><td>$\mu+z\,\sigma$, with $z$ from the table for the ratio</td></tr>
+<tr><td>A list of numbers with probabilities</td><td>The smallest number at which the added probabilities reach the ratio</td></tr></tbody></table></div>
+<div class="ex"><h4>Example: festival lights</h4><p>They cost 10, sell for 20 and bring 5 after the festival. So $c_u=10$, $c_o=5$ and the ratio is $10/15=0.667$. If demand is equally likely between 800 and 1000, order about 933. If it is normal with average 900 and deviation 50, then $z=0.43$ and the order is about 922.</p></div>
+<h3 id="mean">Above or below the average?</h3>
+<p>Take demand that is spread evenly to both sides of its average, as in the first two rows of the table. If the ratio is above 0.5, order more than the average. If it is below, order less. And the more uncertain the demand, the further you go in this direction.</p>
+<p>With lopsided demand this can fail. If nothing is wanted on 80 % of the days and 100 on the others, the average is 20. But for a ratio of 0.6 the best order is 0. The ratio compares with the middle day, the median, not with the average.</p>
+<div class="demo" id="d-ratio"><h4>Pull the line</h4><p class="hint">Start: price 20, cost 10, left-over value 5. When is it right to order less than the average? What does uncertainty do then?</p><div class="body"></div></div>
+<div class="warn"><h4>Three traps</h4><p>If a left-over piece brings back exactly what it cost, nothing can be lost. Then order as much as anyone could want. If it brings back more, for any number of pieces, the model would order without end. Then a limit is missing: how many will the outlet really take? Second, the ratio is not $z$. For a ratio of 0.667, $z$ is 0.43. Third, the lost profit is $p-c$, not $p$.</p></div>
+{{M:quantity}}
+{{Q:uniq}}
+{{Q:zq}}
+</section>
+
+<section id="better">
+<h2>Reducing overstock and stockout risk</h2>
+<h3 id="later">Decide later</h3>
+<p>The formula takes uncertainty as given. Often it can be made smaller. Some examples:</p>
+<ul>
+<li>Order one part now and the rest after the first sales.</li>
+<li>Knit white pullovers and dye them when the colour of the season is known.</li>
+<li>Keep the stock of ten shops in one place. Then more here and less there cancel out.</li>
+</ul>
+<h3 id="buyback">Share the risk</h3>
+<p>The shop fears left-over goods and orders carefully. For the maker they would cost much less, because it pays only what production costs. If the maker takes back what is left, the shop dares more.</p>
+<div class="demo" id="d-back"><h4>What is left goes back</h4><p class="hint">Raise the buyback price. Do both earn more? And from where on does one of them lose?</p><div class="body"></div></div>
+<p>Another way with the same goal is <a href="sourcing.html#contracts">sharing the takings</a>.</p>
+{{M:better}}
+{{Q:poolq}}
+</section>
+
+<section id="cases">
+<h2>Ski jackets and a mountain of clothes</h2>
+<h3 id="obermeyer">Sport Obermeyer</h3>
+<p>A maker of ski clothing had to order a year in advance, although nobody knew which colours would sell. The company asked six managers for a forecast each, and looked not only at the average but also at how far they were apart. Where all agreed, the forecast was usually good.</p>
+<p>So the safe jackets were made first. The uncertain ones waited until the first orders from a trade fair were in. According to a study with the company, profit was about 60 % higher than with the old way of planning.</p>
+<div class="ex"><h4>What to take from it</h4><p>You need not know everything earlier. It is enough to know what you do not know, and to decide this part last. A forecast without a spread is only half a forecast.</p></div>
+<h3 id="hm">H&amp;M, 2018</h3>
+<p>In spring 2018 the fashion company reported unsold goods worth 4.3 billion dollars. The number went round the world as a "mountain of clothes nobody wants". The company replied that a large part was new and still on its way to the shops.</p>
+<div class="ex"><h4>What to take from it</h4><p>Both can be true. A company of this size always has goods on the way, by <a href="layout.html#little">Little's law</a>. The alarm signal was another one: stock grew faster than sales. So do not look at the size of a stock alone, but at how many weeks it lasts and whether that is rising.</p></div>
+{{M:cases}}
+{{Q:spreadq}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>How many Christmas trees would you order?</summary>
+<p>"I need the demand of recent years with its spread, the cost, the price, and what a tree is worth on 26 December. The last one is nothing, or even costs money. From the margin and the loss I get a ratio, say 0.6. Then I order so that demand is covered in 60 % of the years."</p></details>
+<details class="more"><summary>Why not simply order the average demand?</summary>
+<p>"Because the two mistakes cost different amounts. With a large margin, a missed sale hurts more than a left-over piece, so I order more. With a small margin it is the other way round. The average is right only if both cost the same."</p></details>
+<details class="more"><summary>A manager wants to be never sold out. What do you say?</summary>
+<p>"I show him the price. Each further piece is sold more rarely. From a certain point it loses more than it brings. If being sold out drives customers away for good, I put this into the cost of a missed sale. Then the number rises, but for a reason."</p></details>
+<details class="more"><summary>You have sales data, but on many days everything was sold out. What is the problem?</summary>
+<p>"Then I see only what was sold, not what was wanted. The true demand is higher. I would use the time of day at which it ran out, or days with enough stock, and estimate from that. Otherwise the orders shrink more and more."</p></details>
+<details class="more"><summary>Where else is this used?</summary>
+<p>"Airlines keep seats for late customers who pay more. Hotels and airlines overbook. Hospitals plan nurses. Cloud customers reserve servers in advance. Always a decision before the demand, and two mistakes of different cost."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Ask in a canteen, a bakery or at home for something that is left over in the evening, and note for two weeks how much was made and how much was left. Estimate margin and loss, compute the ratio, and suggest a number. Then simulate 1000 days in Python with the numbers of your two weeks and compare the profit of both. Draw the profit against the order size. Its flat top explains why nobody noticed before.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

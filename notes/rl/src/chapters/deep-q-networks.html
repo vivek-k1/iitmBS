@@ -1,0 +1,164 @@
+<!-- Deep Q-networks. Text follows the Week 7 LaTeX notes, parts IV and V. Sources: lecture transcripts and slides of that week, Mnih et al. 2013 and 2015, van Hasselt et al. 2016, Wang et al. 2016. Pole balancing: one hidden layer with 32 ReLU units, Adam 0.002, batches of 16, discount 0.98, 20,000 steps, target copied every 200 steps, 100 runs per setting, steps with replay from 350 runs. -->
+
+<section id="network">
+<h2>A network instead of features</h2>
+<h3 id="learned">Let it find the features</h3>
+<p>In linear function approximation you design the features yourself. That is hard if the state is a picture. A neural network does it for you. Its hidden layers turn the state into features, and its last layer turns the features into values. All weights together are called $\theta$, and all of them are learned from the TD error.</p>
+<figure class="fig slim">
+<svg viewBox="0 0 460 196" role="img" aria-label="The state goes into the network. Hidden layers compute features. The last layer has one output for each action."><rect x="8" y="50" width="76" height="72" class="bx"/><text x="46" y="91" class="mid">state</text><path class="ln" d="M86 86H124" marker-end="url(#ah)"/><rect x="126" y="24" width="112" height="124" class="bx"/><text x="182" y="82" class="mid">hidden</text><text x="182" y="100" class="mid">layers</text><path class="ln-b" d="M240 58L330 36" marker-end="url(#ahb)"/><circle cx="352" cy="36" r="20" class="nd"/><text x="352" y="41" class="mid">A</text><text x="384" y="41" class="sm">value of A</text><path class="ln-b" d="M240 86L330 86" marker-end="url(#ahb)"/><circle cx="352" cy="86" r="20" class="nd"/><text x="352" y="91" class="mid">B</text><text x="384" y="91" class="sm">value of B</text><path class="ln-b" d="M240 114L330 136" marker-end="url(#ahb)"/><circle cx="352" cy="136" r="20" class="nd"/><text x="352" y="141" class="mid">C</text><text x="384" y="141" class="sm">value of C</text><text x="182" y="176" class="mid cb">learned features</text><text x="352" y="184" class="mid cb">one output per action</text></svg>
+<figcaption>One pass through the network gives the values of all actions in this state.</figcaption></figure>
+<p>Such a network is called a Q-network, written $\hat q(s,a;\theta)$. Seen from its last layer, it is still linear function approximation. Only the features are now learned.</p>
+<h3 id="outputs">One output per action</h3>
+<p>The state goes in, and the values of all actions come out at once. This is handy, because the target needs the maximum over all of them.</p>
+{{M:out}}
+<p>The last layer is linear, without any squashing function. A value can be any number, also a negative or a very large one.</p>
+<h3 id="pixels">Playing from pixels</h3>
+<p>The first deep Q-network (DQN) learned to play Atari games from the screen alone. Its input was four pictures in a row, each 84 by 84 pixels. Why four? A single picture does not show which way the ball is flying. It had up to 18 outputs, one for each way to use the joystick and the button.</p>
+{{Q:net}}
+</section>
+
+<section id="trouble">
+<h2>Two kinds of trouble</h2>
+<p>You could now simply use Q-learning and train the network after every step. This often fails, for two reasons.</p>
+<h3 id="alike">Steps in a row are alike</h3>
+<p>Training a network works best with a good mixture of examples. An agent does not deliver that. One step looks almost like the next, so for a while the network sees only one corner of the problem. It adapts to this corner and spoils what it knew about the others.</p>
+<div class="demo" id="d-order"><h4>Learn it, forget it</h4><p class="hint">A small network learns the dashed curve from 4,000 examples. First they come in order, from left to right, four times over. Then the same number comes shuffled. Predict where the first network will be good.</p><div class="body"></div></div>
+<h3 id="moving">The target moves</h3>
+<p>The target is $R+\gamma\max_a\hat q(S',a;\theta)$. It is computed with the same weights that you are changing. If you raise the value of a state, you also raise the values of similar states. The next state is usually very similar. So the target rises too, and you chase it.</p>
+{{M:trouble}}
+{{Q:trouble}}
+</section>
+
+<section id="fixes">
+<h2>Two remedies</h2>
+<figure class="fig slim">
+<svg viewBox="0 0 460 232" role="img" aria-label="The agent stores each step in a memory. A random batch trains the online network. Every now and then its weights are copied to the target network, which computes the targets."><rect x="8" y="10" width="130" height="56" class="bx"/><text x="73.0" y="34.0" class="mid strong">acting</text><text x="73.0" y="53.0" class="mid sm">one new step</text><path class="ln" d="M140 38H320" marker-end="url(#ah)"/><text x="230" y="28" class="mid sm">stores</text><rect x="322" y="10" width="130" height="56" class="bx"/><text x="387.0" y="34.0" class="mid strong">memory</text><text x="387.0" y="53.0" class="mid sm">many old steps</text><rect x="8" y="154" width="130" height="66" class="bx"/><text x="73.0" y="183.0" class="mid strong">online network</text><text x="73.0" y="202.0" class="mid sm">learns</text><path class="ln" d="M73 152V68" marker-end="url(#ah)"/><text x="8" y="114" class="sm">chooses</text><path class="ln-b" d="M340 68L140 158" marker-end="url(#ahb)"/><text x="262" y="122" class="sm cb">random batch</text><rect x="322" y="154" width="130" height="66" class="bx"/><text x="387.0" y="183.0" class="mid strong">target network</text><text x="387.0" y="202.0" class="mid sm">held still</text><path class="ln-b" d="M320 176H140" marker-end="url(#ahb)"/><text x="230" y="170" class="mid sm cb">targets</text><path class="ln-o" d="M140 204H320" marker-end="url(#aho)"/><text x="230" y="222" class="mid sm co">copy now and then</text></svg>
+<figcaption>The memory breaks up the order of the steps. The target network keeps the targets still for a while.</figcaption></figure>
+<h3 id="replay">Replay buffer</h3>
+<p>Store every step $(S,A,R,S')$ in a large memory. To learn, draw a random batch from it, for example 32 steps. They come from many different episodes, so they are a good mixture. And every step can be used many times.</p>
+<p>These steps were made by older versions of the policy. That is allowed, because Q-learning is off-policy. Its target asks what the best next action is, not which one was taken.</p>
+<h3 id="target">Target network</h3>
+<p>Keep a second copy of the weights ($\theta^-$) and use it only for the targets:</p>
+<div class="key">$$y=R+\gamma\max_a\hat q(S',a;\theta^-),\qquad\delta=y-\hat q(S,A;\theta)$$</div>
+<p>The copy is held still, for example for 1,000 steps. Then you copy the current weights over, and hold it still again. In between, the network has a fixed goal to learn. The copy itself is never trained.</p>
+{{M:fixes}}
+<p>There is also a gentle version. After every step, move the copy a tiny bit towards the current weights: $\theta^-\leftarrow\tau\theta+(1-\tau)\theta^-$, with a small $\tau$ such as 0.01.</p>
+<h3 id="pole">See what they do</h3>
+<div class="demo" id="d-pole"><h4>Balance a pole</h4><p class="hint">A small network learns to balance a pole on a cart. Every step pays 1, and an episode ends when the pole falls, or after 200 steps. The time limit does not count as an end of the task, so with the discount of 0.98 the highest possible value is 50. Run it without any remedy first. Watch both pictures.</p><div class="body"></div></div>
+<p>A single run is partly luck. So here are the averages over at least 100 runs of each kind:</p>
+<div class="scroll"><table class="nums"><thead><tr><th>Setting</th><th>Steps balanced at the end</th><th>Highest value seen</th></tr></thead><tbody>
+<tr><td>Both</td><td>194</td><td>52</td></tr><tr><td>Replay only</td><td>188</td><td>68</td></tr><tr><td>Target network only</td><td>98</td><td>90</td></tr><tr><td>Neither</td><td>150</td><td>80</td></tr></tbody></table></div>
+<p>Only with both do the values stay near the limit of 50. In this task the replay buffer matters most for balancing. The target network alone did not help at all. The highest value is the typical one (the median).</p>
+<p>“No replay” here means that the network learns from the last 16 steps again and again, in order. With replay it draws 16 random old steps, and it starts to learn only after 64 steps.</p>
+<div class="warn"><h4>Tricks, not guarantees</h4><p>Both remedies make trouble less likely. They do not rule it out. Function approximation, bootstrapping and off-policy data are still all there.</p></div>
+{{Q:fixes}}
+</section>
+
+<section id="dqn">
+<h2>The whole algorithm</h2>
+<h3 id="steps">Step by step</h3>
+<ol><li>Choose an action with the online network, epsilon-greedily.</li>
+<li>Take it, and store the step in the memory.</li>
+<li>Draw a random batch of old steps.</li>
+<li>For each of them compute the target $y$ with the target network. If the task ended there, the target is just the reward.</li>
+<li>Move the predictions of the online network a little towards the targets.</li>
+<li>Every so many steps, copy the online weights to the target network.</li></ol>
+<p>Be careful with time limits. If the pole falls, the task is over. If you stop after 200 steps only because the time is up, the pole is still standing. Then keep the value of the next state in the target.</p>
+<div class="ex"><h4>One target by hand</h4><p>A stored step has reward 1, and $\gamma=0.9$. The online network predicts 5 for the action taken. In the next state the target network gives 4, 1 and 6.</p><ul><li>Target: $1+0.9\times6=6.4$</li><li>Error: $6.4-5=1.4$</li></ul><p>The prediction of this action is moved up. For the other actions there is no error to learn from. Their values may still shift a little, because all actions share the hidden layers.</p></div>
+<h3 id="huber">Large errors</h3>
+<p>With the squared error, one huge error causes one huge step. The Huber loss avoids this. It is quadratic for small errors and a straight line for large ones, so the push is limited:</p>
+$$\text{push}=\begin{cases}\delta&\text{if }|\delta|\le1\\ \pm1&\text{otherwise}\end{cases}$$
+<p>Such details matter. In the pole task with this limit, all 40 test runs without a target network ran away to values in the hundred thousands.</p>
+{{Q:step}}
+</section>
+
+<section id="double">
+<h2>Double DQN</h2>
+<h3 id="judge">Choose with one, judge with the other</h3>
+<p>The maximum of noisy values is usually too high. You know this from Q-learning, and it is no different here. The cure is the same: let one set of values choose the action and another one judge it. DQN already has two networks, so you get it almost for free:</p>
+<div class="key">$$y=R+\gamma\,\hat q\big(S',\ \arg\max_a\hat q(S',a;\theta);\ \theta^-\big)$$</div>
+{{M:double}}
+<div class="ex"><h4>The same step again</h4><p>In the next state the target network gives 4, 1 and 6. The online network gives 2, 5 and 3.</p><ul><li>DQN: the largest value of the target network is 6, so $y=1+0.9\times6=6.4$.</li><li>Double DQN: the online network chooses the second action. The target network judges it with 1, so $y=1+0.9\times1=1.9$.</li></ul></div>
+<p>With the same two networks, the target of Double DQN is never larger than that of DQN. Any value is at most the maximum.</p>
+<div class="demo" id="d-judge"><h4>How much too high?</h4><p class="hint">All actions are really worth 0. Both networks see this with some noise. Compare the average targets. Then make the two networks more alike. What happens to the advantage of Double DQN?</p><div class="body"></div></div>
+<p>The target network is an old copy of the online network, so their errors are partly the same. Double DQN therefore makes the values less inflated, but not perfectly right.</p>
+{{Q:double}}
+</section>
+
+<section id="dueling">
+<h2>Dueling DQN</h2>
+<h3 id="advantage">State or action?</h3>
+<p>You drive on an empty road. Steering a little to the left or right hardly matters now. What matters is where you are. Only when another car gets close does the action count. The advantage says how much better an action is than the policy on average:</p>
+<div class="key">$$a_\pi(s,a)=q_\pi(s,a)-v_\pi(s)$$</div>
+<p>Averaged over the policy, the advantage is 0. For the best policy no advantage is above 0, and the best action has exactly 0.</p>
+<h3 id="branches">Two branches</h3>
+<p>A dueling network learns the two parts separately and then joins them:</p>
+<figure class="fig slim">
+<svg viewBox="0 0 460 184" role="img" aria-label="The network splits into two branches, one for the value of the state and one for the advantages. They are joined to give the action values."><rect x="8" y="60" width="90" height="60" class="bx"/><text x="53.0" y="86.0" class="mid strong">shared</text><text x="53.0" y="105.0" class="mid sm">features</text><path class="ln" d="M100 78L150 46" marker-end="url(#ah)"/><path class="ln" d="M100 102L150 134" marker-end="url(#ah)"/><rect x="152" y="18" width="120" height="52" class="bx"/><text x="212.0" y="40.0" class="mid strong">value</text><text x="212.0" y="59.0" class="mid sm">one number</text><rect x="152" y="110" width="120" height="52" class="bx"/><text x="212.0" y="132.0" class="mid strong">advantages</text><text x="212.0" y="151.0" class="mid sm">one per action</text><path class="ln-b" d="M274 46L324 78" marker-end="url(#ahb)"/><path class="ln-b" d="M274 134L324 102" marker-end="url(#ahb)"/><rect x="326" y="60" width="122" height="60" class="bx"/><text x="387.0" y="86.0" class="mid strong">action values</text><text x="387.0" y="105.0" class="mid sm">one per action</text></svg>
+<figcaption>The joining step has no weights of its own. From outside it looks like any other Q-network.</figcaption></figure>
+<div class="key">$$Q(s,a)=V(s)+\Big(A(s,a)-\frac1m\sum_{b}A(s,b)\Big)$$</div>
+<p>Here $m$ is the number of actions.</p>
+{{M:dueling}}
+<h3 id="mean">Why subtract the mean?</h3>
+<p>Training sees only the sum. If you add 5 to the value and take 5 away from every advantage, the sum stays the same. So with a plain sum the two branches could drift anywhere. Subtracting the mean forces the advantages to be 0 on average, and then $V$ is the average of the action values.</p>
+<div class="demo" id="d-split"><h4>Who holds what?</h4><p class="hint">The slider moves a constant from the value branch into the advantage branch. Which way of joining notices it?</p><div class="body"></div></div>
+<p>You can subtract the largest advantage instead. Then $V$ is the value of the best action. In practice the mean is used, because it changes more smoothly while learning. The order of the actions is the same in both cases.</p>
+<h3 id="why">What you gain</h3>
+<p>Every step in a state teaches something about $V$, whatever action was taken. If the actions hardly differ, the network needs fewer examples. The rest of DQN stays as it is. You can combine dueling with replay, a target network and Double DQN.</p>
+{{Q:dueling}}
+<h3 id="tricks">Which trick for which problem?</h3>
+<div class="scroll"><table><thead><tr><th>Problem</th><th>Trick</th></tr></thead><tbody>
+<tr><td>Steps in a row are alike</td><td>replay buffer</td></tr><tr><td>The target moves</td><td>target network</td></tr><tr><td>The maximum is too high</td><td>Double DQN</td></tr><tr><td>Actions often hardly matter</td><td>dueling network</td></tr><tr><td>Single errors are huge</td><td>Huber loss</td></tr></tbody></table></div>
+</section>
+
+<section id="cases">
+<h2>Where it was used</h2>
+<h3 id="story">Balloons that ride the wind</h3>
+<p>Loon, a sister company of Google, wanted to bring the internet to remote areas with balloons in the stratosphere. A balloon has no engine. It can only rise or sink, and so choose between winds that blow in different directions. The aim was to stay within 50 kilometres of a ground station. The winds are only roughly known, and power is scarce at night.</p>
+<p>In 2020 a team described a controller that had learned this in simulation, with a deep network and a relative of Q-learning. The simulator used recorded weather and added random changes to the winds, so that the network could not rely on a single forecast. Then it flew for real, among other things in a test of 39 days over the Pacific. It stayed near its station for a larger share of the time than Loon’s earlier controller, which engineers had tuned carefully.</p>
+<p>The company was closed in January 2021, because the business did not pay.</p>
+<div class="ex"><h4>What to take from it</h4><p>The action fits DQN perfectly: up, down or stay. The step from simulation to reality worked because the training had included the uncertainty of the winds. And a technical success does not yet make a business.</p></div>
+{{Q:lesson}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>How does DQN work, and what are the two main tricks?</summary>
+<p>"A network takes the state and gives a value for each action. It learns from the Q-learning target. Two tricks make this workable. A replay buffer stores old steps and draws random batches, so the examples are mixed. A target network, an older copy, computes the targets, so they stand still for a while."</p></details>
+<details class="more"><summary>Why does the replay buffer work only with off-policy methods?</summary>
+<p>"The steps in it come from older policies. Q-learning can use them, because its target asks for the best next action and not for the one that was taken. SARSA needs the next action of the current policy, so old steps would teach it the values of an old policy."</p></details>
+<details class="more"><summary>What does Double DQN change?</summary>
+<p>"Only the target. The online network chooses the next action, and the target network gives its value. So an action that looks good by chance in one network is not confirmed by the same error. It costs almost nothing, because both networks are there already."</p></details>
+<details class="more"><summary>Your loss goes down, but the agent does not get better. How can that be?</summary>
+<p>"The loss compares the network with its own target, and that target can be wrong. If it is consistent and wrong, the loss is small. So I look at the return in separate test episodes without exploring, and at the size of the values. Values above the possible maximum are a clear warning."</p></details>
+<details class="more"><summary>Can you use DQN to steer a car?</summary>
+<p>"Not directly, because steering is continuous and DQN needs one output per action. I could cut the angle into a few steps, which is coarse but often enough to begin with. Otherwise I would use an actor with a critic. And I would train in a simulator, because exploring in traffic is out of the question."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Train DQN on the CartPole task of Gymnasium in four versions: with and without the replay buffer, with and without the target network, five runs each. Plot the return and the largest value the network predicts, and draw the possible maximum as a line.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part of the chapter. Hide the leaves to see how much you can recall, then click one to check it.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>These questions cover the whole chapter. Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made. Calculations come back with new numbers when you start again.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>
+

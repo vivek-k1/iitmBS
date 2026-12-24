@@ -1,0 +1,121 @@
+{
+  "paperId": "cs2007-2025-t3-quiz2-na",
+  "questions": {
+    "cs2007-2025-t3-quiz2-na-q123": {
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Exact k-nearest neighbours answers a query from the stored training points, and any stored point can fall among the neighbours.",
+        "An arbitrary subset of five points is not enough when k is 5.",
+        "The method stores the full training set for every k.",
+        "The number of stored points therefore stays the same as k changes."
+      ]
+    },
+    "cs2007-2025-t3-quiz2-na-q116": {
+      "steps": [
+        "Yi given xi is Normal(w xi, sigma^2). Write the likelihood as a product, and see which changes keep the same best w.",
+        "The full likelihood is the product of (1/sqrt(2 pi sigma^2)) exp(-(yi - w xi)^2 / (2 sigma^2)), and we take argmax over w. The constant in front does not depend on w, so dropping it keeps the same argmax.",
+        "Taking the log gives -(1/(2 sigma^2)) sum (yi - w xi)^2 + constant. Maximising a negative quantity is the same as minimising the positive sum.",
+        "So three forms are correct: argmax with the constant, argmax without it, and argmin of the squared sum. Argmax of the squared sum has the wrong sign, so 'All of these' is also wrong."
+      ]
+    },
+    "cs2007-2025-t3-quiz2-na-q117": {
+      "steps": [
+        "With Gaussian noise of known sigma, maximum likelihood means minimising S(w) = sum (yi - w xi)^2. The model has no intercept.",
+        "Differentiate: dS/dw = -2 sum xi (yi - w xi).",
+        "Set it to 0: sum xi yi = w * sum xi^2.",
+        "So w = sum(xi yi) / sum(xi^2). The version with x-bar and y-bar is the slope for a model with an intercept, which is not the case here."
+      ]
+    },
+    "cs2007-2025-t3-quiz2-na-q118": {
+      "steps": [
+        "The MLE of a class prior is the fraction of samples having that label. Count the y column.",
+        "y = 0 for samples 1 and 2. y = +1 for samples 3 and 4. y = -1 for samples 5 and 6.",
+        "Each class has 2 of the 6 samples, so each estimate is 2/6 = 1/3.",
+        "So p1 = p2 = p3 = 1/3. They also add up to 1, as they should."
+      ]
+    },
+    "cs2007-2025-t3-quiz2-na-q119": {
+      "steps": [
+        "Compute P(y) * product of P(fi = 1 | y) for each class. Without smoothing, a single zero factor makes the whole score zero.",
+        "Class +1 (samples 3, 4): f4 is 0 in both, so P(f4 = 1 | +1) = 0 and the score is 0.",
+        "Class -1 (samples 5, 6): f1 is 0 in both, so P(f1 = 1 | -1) = 0 and the score is 0.",
+        "Class 0 (samples 1, 2): each feature is 1 in exactly one of the two, so the score is (1/3) * (1/2)^4 = 1/48 > 0. The prediction is class 0."
+      ]
+    },
+    "cs2007-2025-t3-quiz2-na-q120": {
+      "steps": [
+        "There is no intercept, and 3 equations with 2 unknowns do not fit exactly (2 + 3 is not 4). So solve the normal equations.",
+        "The normal equations are 2 w1 + w2 = 2 + 4 = 6 and w1 + 2 w2 = 3 + 4 = 7. Solving gives w1 = 5/3 and w2 = 8/3.",
+        "Predictions: 5/3, 8/3, 13/3. Errors y - y_hat: 1/3, 1/3, -1/3.",
+        "MSE = (1/9 + 1/9 + 1/9) / 3 = 1/9 = 0.11."
+      ]
+    },
+    "cs2007-2025-t3-quiz2-na-q121": {
+      "steps": [
+        "Pass each x through the tree, taking the left branch as 'condition true', and compare the leaf value with y.",
+        "0.5 and 1.5 are < 2.5, so they get 0, which is correct. 2.5 is not < 2.5 but is < 3, so it gets 1, which is correct.",
+        "2.7 is < 3, so it gets 1, but y = 0: wrong. 3.5 is not < 3, so it gets 0, but y = 1: wrong.",
+        "There are 2 mistakes in 5 points, so the training error is 2/5 = 0.4."
+      ]
+    },
+    "cs2007-2025-t3-quiz2-na-q122": {
+      "steps": [
+        "The email has X = (1, 0, 1). Use Bayes rule with conditional independence, and remember that the missing word u2 contributes 1 - P(X2 = 1 | class).",
+        "Spam score: 0.4 * 0.8 * (1 - 0.7) * 0.6 = 0.0576.",
+        "Ham score: 0.6 * 0.1 * (1 - 0.2) * 0.3 = 0.0144.",
+        "P(spam | X) = 0.0576 / (0.0576 + 0.0144) = 0.0576 / 0.072 = 0.80."
+      ]
+    },
+    "cs2007-2025-t3-quiz2-na-q124": {
+      "steps": [
+        "The decision boundary is where the classifier is exactly undecided between class 1 and class 0.",
+        "The prediction switches where P(Y=1|X) > P(Y=0|X) changes to the opposite. So the boundary is P(Y=1|X) = P(Y=0|X), where both are 0.5.",
+        "By Bayes rule and the Naive Bayes assumption, P(Y=y|X) is P(Y=y) * product of P(Xi|Y=y), divided by P(X). P(X) is the same on both sides and cancels.",
+        "So the equality of the two 'prior times product of likelihoods' terms is the same boundary, and both these forms are correct. P(Y=1|X) = 0 or P(Y=0|X) = 0 means full certainty, not a tie."
+      ]
+    },
+    "cs2007-2025-t3-quiz2-na-q125": {
+      "steps": [
+        "Each leaf must hold a different combination of feature values. Splitting again on a binary feature already used on that path separates nothing.",
+        "There are 2 features, each with 2 values. The first split gives 2 branches, and each branch can be split once more on the other feature.",
+        "This gives at most 2 * 2 = 4 leaves: (0,0), (0,1), (1,0), (1,1). The number of points n does not increase this limit.",
+        "Note: the official key differs. It marks 2, which is the number of leaves after only one split (or the number of features), but the maximum for two binary features is 4."
+      ]
+    },
+    "cs2007-2025-t3-quiz2-na-q126": {
+      "steps": [
+        "Write the log posterior = log likelihood + log prior, and see what the Gaussian prior adds.",
+        "Each wj ~ Normal(0, lambda^2) has log density -wj^2 / (2 lambda^2) + constant.",
+        "Adding over j gives -(1/(2 lambda^2)) * sum wj^2, which is a penalty on the squared L2 norm of w.",
+        "So maximising the posterior is ridge regression, and the statement is True. A Laplace prior would give an L1 penalty instead."
+      ]
+    },
+    "cs2007-2025-t3-quiz2-na-q127": {
+      "steps": [
+        "Compare how the two losses treat a negative error w^T xi - yi. Think about the sign after squaring and after cubing.",
+        "A square is never negative, so the first loss is smallest when all the errors are near 0. This is ordinary least squares.",
+        "A cube keeps the sign: an error of -10 contributes -1000. So the second loss rewards large negative errors and can go to minus infinity, with no sensible minimum.",
+        "So w2 will predict far below the true values, or not exist at all, while w1 fits the data properly. Hence w1 generalises better than w2."
+      ]
+    },
+    "cs2007-2025-t3-quiz2-na-q128": {
+      "steps": [
+        "Look at two things for each model: the type of penalty (ridge = L2, lasso = L1) and the size of lambda.",
+        "Ridge with lambda = 0 has no penalty, so it is the same as OLS: A-1.",
+        "Lasso uses the L1 penalty, which can make some coefficients exactly zero: C-4. Ridge only shrinks coefficients and does not generally make them exactly zero.",
+        "Between the two ridge models, lambda = 10 shrinks more than lambda = 5, so B-3 (moderate) and D-2 (strong). The full match is A-1, B-3, C-4, D-2."
+      ]
+    },
+    "cs2007-2025-t3-quiz2-na-q129": {
+      "steps": [
+        "w* minimises (1/n) sum (yi - w xi)^2. At the minimum the derivative with respect to w is zero.",
+        "By the chain rule the derivative is -(2/n) sum (yi - w xi) * xi. The extra factor comes from differentiating w xi with respect to w, which gives xi.",
+        "Setting it to 0 at w = w* and dropping the constant -2 gives (1/n) sum (yi - w* xi) xi = 0.",
+        "So the residuals are orthogonal to the feature x. They are not orthogonal to y in general: sum (yi - w* xi) yi equals the leftover squared error, which is 0 only for a perfect fit."
+      ]
+    }
+  }
+}

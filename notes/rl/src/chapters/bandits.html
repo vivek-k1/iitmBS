@@ -1,0 +1,257 @@
+<!-- Week 1. Text follows the Week 1 LaTeX notes (full version). Sources: lecture transcripts 001-006, slides Week 1.1 and 1.2, Sutton & Barto 2nd ed. Ch. 1-2, Auer et al. 2002, Even-Dar et al. 2006, Li et al. 2010. -->
+
+<section id="bandit">
+<h2>The bandit problem</h2>
+<p>Full RL has two difficulties at once: you must explore, and the effects of an action may be delayed. Bandits remove the second. You take one action and get one reward, straight away. With no next state there is nothing to bootstrap from, and one question remains: when should you stop trying things and use what you know?</p>
+<p>A slot machine is a one-armed bandit. Put several side by side, each with its own payout, and the problem is to work out which lever to pull.</p>
+<div class="def"><h4>The $k$-armed bandit</h4>
+<p>There are $k$ actions, or arms. Pulling arm $a$ gives a reward from a fixed, unknown distribution with mean $q_*(a)$, the true value of the arm. The best possible average reward is the largest true value, $\mu^*=\max_a q_*(a)$.</p></div>
+<p>The true value ($q_*(a)$) belongs to the world. The estimate ($Q_t(a)$) belongs to the agent. The arm that looks best and the arm that is best often differ early on, and that gap is the whole difficulty.</p>
+<div class="scroll"><table>
+<thead><tr><th>Quantity</th><th>Used here</th><th>Also common</th></tr></thead><tbody>
+<tr><td>number of arms</td><td>$k$</td><td>$n$</td></tr>
+<tr><td>number of pulls of an arm</td><td>$N_t(a)$</td><td>$n_i$</td></tr>
+<tr><td>true value of an arm</td><td>$q_*(a)$</td><td>$\mu_i$</td></tr>
+<tr><td>estimated value</td><td>$Q_t(a)$</td><td>$Q(a_i)$</td></tr>
+<tr><td>best true value</td><td>$\max_a q_*(a)$</td><td>$\mu^*$</td></tr>
+</tbody></table></div>
+
+{{Q:bandit}}
+<h3 id="average">Estimating a value</h3>
+<p>The natural estimate is the average of the rewards received from that arm. By the law of large numbers it approaches the true value as the number of pulls grows. Two coins make a small example: heads pays 1 and tails pays −1. Six flips of each give</p>
+<div class="scroll"><table class="nums"><thead><tr><th></th><th>Flips</th><th>Estimate</th></tr></thead><tbody><tr><th>Coin 1</th><td>T H H T T T</td><td>$(2-4)/6=-\tfrac13$</td></tr><tr><th>Coin 2</th><td>H T H H H T</td><td>$(4-2)/6=+\tfrac13$</td></tr></tbody></table></div>
+<p>The greedy choice is coin 2. Flipping coin 1 again would be exploring.</p>
+
+<h3 id="incremental">Updating without storing rewards</h3>
+<p>Keeping every reward would use more and more memory. The average can be updated in place. Let $Q_n$ be the estimate before the arm’s $n$-th reward ($R_n$) arrives. Then</p>
+$$Q_{n+1}=\frac{(n-1)\,Q_n+R_n}{n}=Q_n+\frac1n\big[R_n-Q_n\big]$$
+{{M:average}}
+<div class="key"><p>Every update in this course has the same shape:</p>$$\text{new estimate}\leftarrow\text{old estimate}+\text{step size}\,\big[\text{target}-\text{old estimate}\big]$$</div>
+<p>In <a href="introduction.html#td">tic-tac-toe</a> the target was the value of the next position. Here it is the reward.</p>
+<div class="ex"><h4>Rewards 2, 4, 3 from one arm</h4>
+$$0+\tfrac11(2-0)=2,\qquad 2+\tfrac12(4-2)=3,\qquad 3+\tfrac13(3-3)=3$$</div>
+<div class="warn"><h4>Common mistake</h4><p>The step size is one over the number of pulls of this arm, counting the current one. If a formula lets $k$ count the earlier pulls, the step size is $1/(k+1)$. If $k$ counts the current pull, it is $1/k$. It is never one over the total number of time steps.</p></div>
+
+{{Q:incremental}}
+<h3 id="constant">Constant step size</h3>
+<p>If the true values drift, old rewards mislead. A constant step size ($\alpha$) gives recent rewards more weight:</p>
+$$Q_{n+1}=(1-\alpha)^nQ_1+\sum_{i=1}^{n}\alpha(1-\alpha)^{\,n-i}R_i$$
+{{M:constant}}
+<p>The weights add up to one, and a reward’s weight shrinks by the factor $1-\alpha$ with each later reward. The starting estimate ($Q_1$) keeps the weight $(1-\alpha)^n$, so its influence fades but never quite disappears. With sample averages it is gone after the first pull.</p>
+{{M:weights}}
+<div class="demo" id="d-step"><h4>Following a moving target</h4><p class="hint">One arm, 200 pulls. Compare the sample average with a constant step size when the true value drifts and when it stays fixed.</p><div class="body"></div></div>
+<p>If the true values stay fixed and the arm is pulled again and again, its estimate is guaranteed to converge when the step sizes ($\alpha_n$) satisfy two conditions, known as the Robbins–Monro conditions:</p>
+$$\sum_{n=1}^{\infty}\alpha_n=\infty\qquad\text{and}\qquad\sum_{n=1}^{\infty}\alpha_n^2<\infty$$
+{{M:converge}}
+<p>The first keeps the steps large enough to overcome a bad start. The second makes them small enough to settle. The choice $1/n$ meets both. A constant meets only the first, so with noisy rewards its estimates never settle.</p>
+<div class="warn"><h4>Common mistake</h4><p>Failing the second condition does not make a constant step size a bad choice. On a drifting problem you want the estimate to keep moving. Most RL problems drift in effect, because the agent’s own policy keeps changing.</p></div>
+<details class="more"><summary>A constant step size without the starting bias</summary>
+<p>Use the step size $\beta_n=\alpha/\bar o_n$, where the trace ($\bar o_n$) starts at $\bar o_0=0$ and follows $\bar o_n=\bar o_{n-1}+\alpha(1-\bar o_{n-1})$. On the first update $\bar o_1=\alpha$, so $\beta_1=1$ and the starting estimate is thrown away. Later $\bar o_n\to1$ and the step size approaches $\alpha$.</p></details>
+{{Q:initial}}
+</section>
+
+<section id="greedy">
+<h2>Why greedy fails</h2>
+<p>Two arms pay 1 or 0. Arm 1 pays with probability 0.8 and arm 2 with probability 0.6. Both estimates start at 0, and the agent always picks the higher one.</p>
+<div class="scroll"><table class="nums"><thead><tr><th>Step</th><th>Arm</th><th>Reward</th><th>Estimate, arm 1</th><th>Estimate, arm 2</th></tr></thead><tbody>
+<tr><td>1</td><td>1 (tie)</td><td>0</td><td>0</td><td>0</td></tr><tr><td>2</td><td>2 (tie)</td><td>1</td><td>0</td><td>1</td></tr><tr><td>3</td><td>2</td><td>0</td><td>0</td><td>0.50</td></tr><tr><td>4</td><td>2</td><td>0</td><td>0</td><td>0.33</td></tr><tr><td>5</td><td>2</td><td>0</td><td>0</td><td>0.25</td></tr></tbody></table></div>
+<p>Arm 1 was unlucky once and is never tried again. Its estimate stays frozen at 0. The estimate of arm 2 cannot fall back to 0, because it has already paid once and no reward is negative. It settles near 0.6, so the agent stays with the worse arm for good.</p>
+<div class="demo" id="d-lock"><h4>Two hundred learners, the same two arms</h4><p class="hint">Each dot is one learner, coloured by the arm it currently believes is best. Run it with no exploration, then add some.</p><div class="body"></div></div>
+<p>One sample of an arm proves nothing. An exploration method must favour the arm that looks best without shutting out the arms that look worse. The methods below differ in how they do it.</p>
+{{Q:greedy}}
+</section>
+
+<section id="explore">
+<h2>Ways to explore</h2>
+<h3 id="eps">Epsilon-greedy</h3>
+<p>With probability $1-\varepsilon$, take the greedy arm. With the exploration probability ($\varepsilon$, typically 0.1 or 0.01), pick any arm uniformly at random. The random draw can also land on the greedy arm, so</p>
+<div class="key">$$P(\text{greedy arm})=1-\varepsilon+\frac{\varepsilon}{k},\qquad P(\text{each other arm})=\frac{\varepsilon}{k}$$</div>
+{{M:eps}}
+<p>With 10 arms and $\varepsilon=0.1$ this gives 0.91 for the greedy arm and 0.01 for each of the others.</p>
+<div class="warn"><h4>Common mistake</h4><p>Some texts let the random draw choose only among the other arms. Then the greedy arm has probability exactly $1-\varepsilon$ and each other arm $\varepsilon/(k-1)$. Check which version is meant.</p></div>
+<p>If $g$ arms tie for the highest estimate, all of them are greedy and share the greedy part equally: each gets $(1-\varepsilon)/g+\varepsilon/k$. With estimates $(2,5,5,1)$ and $\varepsilon=0.1$, arms 2 and 3 get $0.45+0.025=0.475$ each, and arms 1 and 4 get 0.025 each.</p>
+<div class="ex"><h4>Was that step exploration?</h4>
+<p>Compare the chosen arm with the estimates just before the step. If it was not among the highest, the step was definitely random. If it was, the step was possibly random, because the random draw can also land on a greedy arm.</p>
+<div class="scroll"><table class="nums"><thead><tr><th>Step</th><th>Estimates before</th><th>Chosen</th><th>Reward</th><th>Random?</th></tr></thead><tbody>
+<tr><td>1</td><td>(0, 0, 0, 0)</td><td>1</td><td>−1</td><td>possibly</td></tr><tr><td>2</td><td>(−1, 0, 0, 0)</td><td>2</td><td>1</td><td>possibly</td></tr><tr><td>3</td><td>(−1, 1, 0, 0)</td><td>2</td><td>−2</td><td>possibly</td></tr><tr><td>4</td><td>(−1, −0.5, 0, 0)</td><td>2</td><td>2</td><td class="xr">definitely</td></tr><tr><td>5</td><td>(−1, 0.33, 0, 0)</td><td>3</td><td>0</td><td class="xr">definitely</td></tr></tbody></table></div></div>
+
+{{Q:eps}}
+{{Q:fault}}
+<h3 id="softmax">Softmax</h3>
+<p>Epsilon-greedy treats a slightly worse arm and a terrible one alike when it explores. Softmax gives better-looking arms a higher probability:</p>
+<div class="key">$$\pi(a)=\frac{e^{Q(a)/\tau}}{\sum_b e^{Q(b)/\tau}}$$</div>
+{{M:softmax}}
+<p>where the temperature ($\tau$) is positive. A high temperature makes all arms nearly equally likely. A low one makes the choice nearly greedy. The exponential is there because estimates can be negative, and a probability cannot.</p>
+<div class="demo" id="d-prob"><h4>From estimates to probabilities</h4><p class="hint">Move the estimates and watch the two rules disagree. Epsilon-greedy only sees which arm is highest. Softmax sees by how much.</p><div class="body"></div></div>
+<p>Only differences between estimates matter: adding the same number to all of them changes nothing. With two arms, softmax becomes the sigmoid of the difference divided by the temperature. For estimates 3 and 1 at temperature 1, the first arm gets $1/(1+e^{-2})=0.881$.</p>
+<p>With $\varepsilon$ fixed above zero, every arm is tried infinitely often, so every estimate converges to its true value and the greedy arm is eventually the best one. The same holds for softmax if the temperature does not fall too fast. Cool it too quickly and it freezes onto whichever arm looks best at that moment.</p>
+
+{{Q:softmax}}
+<h3 id="optimistic">Optimistic starting values</h3>
+<p>Start every estimate far too high, for example at 5 when true values lie near 0. Whichever arm is tried first disappoints, so the agent moves on to another. Even a purely greedy agent then tries every arm several times.</p>
+<p>The push to explore is temporary. Once the optimism has worn off it does not come back, so this trick suits stationary problems only.</p>
+{{M:optimistic}}
+
+{{Q:optimistic}}
+<h3 id="testbed">The 10-armed testbed</h3>
+<p>To compare methods fairly, run each one on 2000 random bandits with 10 arms for 1000 steps. The true values come from a normal distribution with mean 0 and variance 1, and each reward adds noise with variance 1.</p>
+<div class="demo wide" id="d-race"><h4>Race the methods</h4><p class="hint">The page simulates all 2000 bandits in your browser. Switch methods on and off, and change what is measured.</p><div class="body"></div></div>
+<ul>
+<li>Greedy is quickest at the very start and then levels off near 1.0 reward per step, while the best possible is about 1.54. It finds the best arm in only about a third of the bandits.</li>
+<li>With $\varepsilon=0.1$ the best arm is found sooner, but it can never be chosen more than 91% of the time.</li>
+<li>With $\varepsilon=0.01$ learning is slower, and it wins in the long run. Its ceiling is 99.1%, and its long-run reward is about $0.99\times1.54\approx1.52$ per step against $0.9\times1.54\approx1.39$.</li>
+<li>Upper confidence bounds spike at step 11: the first ten steps try each arm once, so step 11 is the first informed choice.</li>
+</ul>
+<p>How much exploration helps depends on the noise. Noisier rewards call for more of it. With no noise at all, one pull reveals an arm, and greedy may be the best method. If the true values change over time, exploration is needed even without noise.</p>
+{{Q:testbed}}
+</section>
+
+<section id="success">
+<h2>What counts as success</h2>
+<p>A news site replaces its stories every hour. A method that finds the best story eventually has found it too late. So there are three different goals.</p>
+<h3 id="asym">Eventually right</h3>
+<p>Asymptotic correctness means finding the best arm in the limit. Epsilon-greedy and softmax achieve it. It promises nothing about speed or about the reward lost on the way.</p>
+<h3 id="regret">Low regret</h3>
+<figure class="fig">
+<svg viewBox="0 0 700 250" role="img" aria-label="Payoff over time. The achieved payoff climbs towards the best possible payoff. The area between them is the regret.">
+<path class="area" d="M60 205C100 130 140 95 220 74S420 53 640 48V40H60Z"/>
+<path class="ln-ax" d="M60 15V220H660"/><path class="ln-b" d="M60 40H640"/><path class="ln-o" d="M60 205C100 130 140 95 220 74S420 53 640 48"/>
+<g class="t-start"><text x="430" y="30" class="cb">best possible payoff</text><text x="330" y="88" class="co">achieved payoff</text><text x="72" y="72" class="co strong">regret</text></g><g class="t-end"><text x="658" y="240">time</text><text x="50" y="24">payoff</text></g>
+</svg>
+<figcaption>Regret is the shaded area: the reward lost because the best arm was not known from the start.</figcaption></figure>
+<p>Each pull of a worse arm costs, on average, the gap ($\Delta_a=\mu^*-q_*(a)$) between the best arm and that arm.</p>
+{{M:gap}}
+<p>Over $T$ pulls,</p>
+<div class="key">$$\text{Regret}(T)=T\mu^*-\mathbb E\Big[\sum_{t=1}^{T}R_t\Big]=\sum_a\Delta_a\,\mathbb E[N_T(a)]$$</div>
+{{M:regret}}
+<p>where $N_T(a)$ is the number of times arm $a$ was pulled. Explore too much and the early losses are large. Explore too little and you may settle on a worse arm, and then regret grows in a straight line for ever. A fixed $\varepsilon$ also gives straight-line growth, because it never stops trying bad arms. No method that works well on all such problems can grow more slowly than the logarithm of $T$, so the best methods compete on the constant in front.</p>
+<div class="ex"><h4>Two best arms</h4><p>True values are 0.7, 0.7 and 0.4, pulled 5, 3 and 2 times. Both best arms have gap 0, so for these pulls the regret is $2\times(0.7-0.4)=0.6$. Use the true values here, not the rewards that happened to come out.</p></div>
+{{Q:regret}}
+<h3 id="pac">Probably approximately correct</h3>
+<p>A probably approximately correct (PAC) method samples for a while and then names one arm. With probability at least $1-\delta$, the true value of that arm must be within a tolerance ($\varepsilon$) of the best:</p>
+$$P\big(q_*(\text{chosen arm})>\mu^*-\varepsilon\big)\ge1-\delta$$
+{{M:pac}}
+<p>The aim is to meet this guarantee with as few pulls as possible, which is called the sample complexity. The tolerance is needed because two arms can be almost equal, and separating them could take any number of pulls. The failure probability ($\delta$) is needed because an unlucky run can mislead any method. This $\varepsilon$ is a tolerance, not the exploration probability.</p>
+<div class="scroll"><table><thead><tr><th></th><th>Asymptotic</th><th>Regret</th><th>PAC</th></tr></thead><tbody>
+<tr><th>Promises</th><td>the best arm in the end</td><td>small loss while learning</td><td>a good arm, with high probability</td></tr>
+<tr><th>Cares about losses on the way</th><td>no</td><td>yes</td><td>no</td></tr>
+<tr><th>Measured by</th><td>the limit</td><td>total gap paid</td><td>number of pulls</td></tr>
+<tr><th>Typical methods</th><td>epsilon-greedy, softmax</td><td>UCB1, Thompson sampling</td><td>median elimination</td></tr></tbody></table></div>
+<div class="warn"><h4>Common mistake</h4><p>Regret and PAC are different goals, not a stronger and a weaker one. PAC allows terrible choices while sampling. Regret counts every one of them and names no final arm.</p></div>
+{{Q:pac}}
+</section>
+
+<section id="better">
+<h2>Better bandit methods</h2>
+<h3 id="ucb">Upper confidence bounds</h3>
+<p>Suppose two arms are close and a third is clearly bad. Epsilon-greedy samples the bad arm as often as the close rival. Softmax avoids that, but it keeps sampling the rival because its value is close, even when both are already well measured. The better idea is to explore where you are uncertain.</p>
+<div class="key">$$A_t=\arg\max_a\Big[\;Q_t(a)+c\sqrt{\frac{\ln t}{N_t(a)}}\;\Big]$$</div>
+{{M:ucb}}
+<p>where $t$ is the number of plays, $N_t(a)$ the number of pulls of the arm, and the constant ($c$) sets how much to explore. An arm wins either because it <span class="xt">looks good</span> or because it is <span class="xr">poorly known</span>. An arm that has never been tried comes first. With $c=\sqrt2$ this is the method called UCB1.</p>
+<div class="demo" id="d-ucb"><h4>Mean plus bonus</h4><p class="hint">Six plays have been made. The arm with the longest bar is played next, and its bonus shrinks while the others grow a little.</p><div class="body"></div></div>
+<p>At the start, arms 1 and 2 have the larger bonus (1.893 against 1.339) because they were pulled only once. It is not enough: arm 3 scores $2.7+1.339=4.039$ and is chosen.</p>
+<ul><li>Pulling an arm raises $N_t(a)$, so its bonus shrinks.</li><li>Pulling any other arm raises $t$, so its bonus grows, slowly but without limit. Every arm is tried again at some point.</li><li>A larger constant means more exploration.</li><li>The rule uses no random numbers. It is greedy with respect to the score instead of the estimate.</li></ul>
+<p>For rewards between 0 and 1, UCB1 pulls a worse arm with gap $\Delta_a$ at most about $8\ln T/\Delta_a^2$ times on average, plus a constant. Each of those pulls costs $\Delta_a$, so the regret from that arm is at most about $8\ln T/\Delta_a$. That is logarithmic, which is the best possible rate. The demo uses other rewards, so there the rule is only an illustration.</p>
+<div class="warn"><h4>Common mistake</h4><p>Being greedy with respect to the lower end of the interval does the opposite of what you want. It punishes the uncertain arms and stops exploration.</p></div>
+
+{{Q:ucb}}
+<h3 id="thompson">Thompson sampling</h3>
+<p>Keep a probability distribution over each arm’s true value. At each step draw one sample from every distribution and play the arm with the highest sample. An uncertain arm has a wide distribution and sometimes draws high, so it gets tried. A well-measured poor arm rarely does.</p>
+<p>For arms that pay 0 or 1, use a Beta distribution that starts at $\text{Beta}(1,1)$. A reward of 1 adds one to its first parameter, and a reward of 0 adds one to its second. The method dates from 1933, but its regret guarantee was proved only in 2012. In practice it often does better than UCB1.</p>
+{{M:thompson}}
+
+{{Q:thompson}}
+<h3 id="median">Median elimination</h3>
+<p>Median elimination is a PAC method that works in rounds. Sample every arm the same number of times, discard the worse half, and repeat with the survivors until one arm is left. With 8 arms this takes 3 rounds. As the arms halve, the accuracy asked of each round rises, so the total work per round stays roughly level.</p>
+{{M:median}}
+<div class="ex"><h4>Eight arms, tolerance 0.4, failure probability 0.2</h4>
+<div class="scroll"><table class="nums"><thead><tr><th>Round</th><th>Arms</th><th>Pulls per arm</th><th>Pulls in the round</th></tr></thead><tbody><tr><td>1</td><td>8 to 4</td><td>1,361</td><td>10,888</td></tr><tr><td>2</td><td>4 to 2</td><td>2,912</td><td>11,648</td></tr><tr><td>3</td><td>2 to 1</td><td>6,053</td><td>12,106</td></tr></tbody></table></div>
+<p>In round $r$ each arm gets $\lceil(4/\varepsilon_r^2)\ln(3/\delta_r)\rceil$ pulls. The round tolerance ($\varepsilon_r$) starts at $\varepsilon/4$ and is multiplied by $\tfrac34$ each round. The round failure probability ($\delta_r$) starts at $\delta/2$ and is halved.</p></div>
+
+{{Q:median}}
+<h3 id="compare">Side by side</h3>
+<div class="scroll"><table><thead><tr><th>Method</th><th>Guarantee</th><th>Character</th></tr></thead><tbody>
+<tr><th>Greedy</th><td>none</td><td>locks onto early luck</td></tr>
+<tr><th>Epsilon-greedy</th><td>asymptotic</td><td>simple; explores without choosing; works well if $\varepsilon$ falls at a sensible rate</td></tr>
+<tr><th>Softmax</th><td>asymptotic</td><td>explores by value; needs a cooling schedule</td></tr>
+<tr><th>Median elimination</th><td>PAC</td><td>works in rounds and halves the arms each time</td></tr>
+<tr><th>UCB1</th><td>logarithmic regret</td><td>explores by uncertainty; no randomness</td></tr>
+<tr><th>Thompson sampling</th><td>logarithmic regret</td><td>samples from a belief about each arm</td></tr></tbody></table></div>
+</section>
+
+<section id="context">
+<h2>Contextual bandits</h2>
+<p>A bandit learns one best arm for everybody, but a sports reader and a politics reader want different headlines. One bandit per reader cannot work, since each reader visits only a few times.</p>
+<p>The answer is to describe the reader by features, called the context: age, device, recent clicks. Learn a value for each context and action, $Q(s,a)$, instead of $Q(a)$. What is learned from one reader then helps with similar readers.</p>
+<p>The arms can have features too. If stories are described as “politics” or “sport” rather than “story 33”, knowledge carries over when the editors replace every story.</p>
+<div class="demo" id="d-ctx"><h4>What is context worth?</h4><p class="hint">In case A the two actions are worth 10 and 20. In case B they are worth 90 and 80. Change how often case A occurs.</p><div class="body"></div></div>
+<p>With case A at 70%, an agent that cannot see the case should always take action 2, for $0.7\times20+0.3\times80=38$. An agent told the case takes action 2 in A and action 1 in B, for $0.7\times20+0.3\times90=41$.</p>
+{{M:context}}
+<h3 id="linucb">LinUCB</h3>
+<p>LinUCB assumes that the expected reward of an arm is linear in the context features ($x_t$). It fits weights ($\hat\theta_a$) for each arm by ridge regression, and then acts like an upper confidence bound:</p>
+$$A_t=\arg\max_a\Big[\hat\theta_a^{\top}x_t+\alpha\sqrt{x_t^{\top}A_a^{-1}x_t}\Big]$$
+{{M:linucb}}
+<p>where the matrix ($A_a$) and the weights are built from the past pulls of the arm:</p>
+$$A_a=I+\sum_{\text{pulls of }a}x\,x^{\top},\qquad \hat\theta_a=A_a^{-1}\!\!\sum_{\text{pulls of }a}\!R\,x$$
+<p>The first term is the predicted reward. The second is large when the current context points in a direction the arm has rarely seen. Here $\alpha$ sets the amount of exploration and is not a step size.</p>
+{{Q:linucb}}
+<h3 id="ladder">On the way to full RL</h3>
+<figure class="fig">
+<svg viewBox="0 0 700 120" role="img" aria-label="Bandits have actions. Contextual bandits add context. Full reinforcement learning adds sequence.">
+<g class="node"><rect x="10" y="20" width="170" height="60"/><rect x="265" y="20" width="170" height="60"/><rect x="520" y="20" width="170" height="60"/></g>
+<g class="t-mid strong"><text x="95" y="46">Bandit</text><text x="350" y="46">Contextual bandit</text><text x="605" y="46">Full RL</text></g>
+<g class="t-mid"><text x="95" y="66">actions</text><text x="350" y="66">and context</text><text x="605" y="66">and sequence</text></g>
+<g class="ln"><path d="M182 50H261" marker-end="url(#ah)"/><path d="M437 50H516" marker-end="url(#ah)"/></g>
+<g class="t-mid"><text x="222" y="106">add a state</text><text x="477" y="106">let actions change the state</text></g></svg>
+<figcaption>A contextual bandit learns a policy, like full RL, but each action affects only the immediate reward, like a bandit.</figcaption></figure>
+</section>
+
+<section id="cases">
+<h2>Where it is used</h2>
+<h3 id="story">Which story goes on the front page?</h3>
+<p>Yahoo had to choose one news story for a prominent place on its front page. Stories live only for a short time, and there are always new ones. In 2010 a team treated this as a contextual bandit. The arms were the stories, the context was a description of the reader, and the reward was a click. For this they developed LinUCB. Compared with a bandit that ignores the reader, it got 12.5 % more clicks. The advantage was even larger when there were few data.</p>
+<p>How did they measure that without showing readers a half-finished method? For a part of the visitors, the stories had been chosen purely at random and recorded. The new method went through these records. Whenever it would have chosen the same story as chance had, the click counted. All other records were skipped. Because the recorded choice was random, this gives a fair estimate. In total there were more than 33 million events.</p>
+<div class="ex"><h4>What to take from it</h4><p>A small share of random choices costs a few clicks today. But it gives you data with which you can test every later idea fairly.</p></div>
+{{Q:lesson}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Explain exploration and exploitation with an example from a product.</summary>
+<p>"I have five versions of a headline. Exploiting means showing the one with the best click rate so far. Exploring means showing the others from time to time, because their numbers may only have been unlucky. Too little exploring and I may be stuck with the wrong headline. Too much and I waste visitors."</p></details>
+<details class="more"><summary>Bandit or A/B test: when do you choose which?</summary>
+<p>"An A/B test splits the traffic evenly and gives a clean comparison with a known error. I take it if the decision is important and lasts long. A bandit moves traffic to the better version while it is still learning. I take it if options come and go quickly, or if every visitor on a bad version is expensive. The price is that the final comparison is less clean."</p></details>
+<details class="more"><summary>How does the upper confidence bound work?</summary>
+<p>"For each arm I compute the average plus a bonus. The bonus is large if the arm was rarely pulled. So an arm is chosen either because it looks good or because I know little about it. It needs no random numbers. If the rewards are bounded and do not drift, its regret grows only with the logarithm of time."</p></details>
+<details class="more"><summary>Your best arm changes over time. What do you change?</summary>
+<p>"A plain average becomes slower and slower. I would use a constant step size or a sliding window, so that old rewards fade. And exploring must never stop completely, or I would not notice that another arm has become better. How fast I forget depends on how fast the world changes."</p></details>
+<details class="more"><summary>Clicks arrive hours later. Does that matter?</summary>
+<p>"Yes. If I update at once with ‘no click’, I punish new arms unfairly. I would wait for a fixed time before a choice counts, and until then treat it as open. A method that samples, such as Thompson sampling, copes well with delays, because it does not repeat the same choice for all visitors in the meantime."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Simulate ten arms that pay 0 or 1 and compare epsilon-greedy, UCB1 and Thompson sampling over 10,000 pulls and 200 runs. Plot the regret. Then let the best arm change in the middle and show which method notices it.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part of the chapter. Hide the leaves to see how much you can recall, then click one to check it.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>These questions cover the whole chapter. Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made. Calculations come back with new numbers when you start again.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

@@ -1,0 +1,108 @@
+{
+  "paperId": "da5005-2024-t3-quiz2-na",
+  "questions": {
+    "da5005-2024-t3-quiz2-na-q158": {
+      "steps": [
+        "Positional encoding is a function of the position index only. So find at which position \"playful\" sits in each sentence.",
+        "In S1 it is the 3rd word, in S2 the 4th word (after \"extremely\"), and in S3 the 5th word (after \"Cats can be very\").",
+        "Positions 3, 4 and 5 give three different vectors, so the encoding varies with the position of \"playful\" in each sentence. Word meaning and sentence length do not enter the formula, so the options based on them are wrong."
+      ]
+    },
+    "da5005-2024-t3-quiz2-na-q159": {
+      "steps": [
+        "The attention matrix is 6 x 6 = 36 cells. With a causal mask, a token cannot see the tokens after it, so the cells above the diagonal are masked.",
+        "Masked cells = 5 + 4 + 3 + 2 + 1 + 0 = 6 x 5 / 2 = 15.",
+        "Unmasked cells = 36 - 15 = 21. This includes the diagonal, since in the standard causal mask a token can also attend to itself.",
+        "Ratio = 15 : 21 = 5 : 7. The reverse order 7 : 5 would be unmasked to masked."
+      ]
+    },
+    "da5005-2024-t3-quiz2-na-q161": {
+      "steps": [
+        "IDF depends on the whole collection, so it is the same number for D1 and D2. Therefore only TF decides which document has the higher TF-IDF.",
+        "TF in D1 = 3/100 = 0.03 and TF in D2 = 5/1000 = 0.005. So D1 has a higher TF even though the raw count is smaller, and its TF-IDF is higher too.",
+        "IDF = log(10000/5) = log(2000). It measures how rare the word is across all documents. And since TF-IDF = TF x IDF, a higher relative frequency in D2 raises its score.",
+        "So three statements are correct. The wrong one says TF is lesser in D1 than in D2; it compares raw counts 3 and 5 and forgets the document lengths."
+      ]
+    },
+    "da5005-2024-t3-quiz2-na-q164": {
+      "steps": [
+        "A review's BoW vector has one non-zero entry for each distinct word in that review. So count distinct words review by review; words shared between reviews are counted again in each.",
+        "Review 1: this, product, is, amazing, i, absolutely, love, it = 8. Review 2: the, product, is, terrible, i, hate, it = 7.",
+        "Review 3: not, the, best, but, it, works, okay = 7. No word repeats inside any single review.",
+        "Total = 8 + 7 + 7 = 22. The vocabulary size (given as 15) only fixes the vector length, so it is not needed for this count."
+      ]
+    },
+    "da5005-2024-t3-quiz2-na-q165": {
+      "steps": [
+        "A positional encoding depends only on the position, not on the word. So the same position in S1, S2 and S3 has the same vector.",
+        "The sentences have 4, 5 and 6 words. The positions used are 1 to 6, and the longest sentence S3 already covers all of them.",
+        "So there are 6 distinct vectors, each with 512 elements. Taking all these elements as different gives 6 x 512 = 3072.",
+        "Adding all words (15 x 512 = 7680) would count repeated positions again. Also note that this needs positions numbered from 1; with sinusoidal encoding, position 0 would contain only the values 0 and 1."
+      ]
+    },
+    "da5005-2024-t3-quiz2-na-q166": {
+      "steps": [
+        "The question treats each merge as joining two tokens into one. Think about how much the count drops with a single merge.",
+        "In this simplified view, two tokens are replaced by one, so every merge reduces the count by 1.",
+        "Going from 1000 to 50 needs 1000 - 50 = 950 merges.",
+        "Be careful: in real BPE, each merge adds a new token to the vocabulary, so the vocabulary normally grows. The answer 950 follows the simplified assumption made in this question."
+      ]
+    },
+    "da5005-2024-t3-quiz2-na-q167": {
+      "steps": [
+        "Compare two sizes: a full 128 x 128 adaptation matrix at 4 bytes per parameter, and the two rank-8 LoRA matrices at 1 byte per parameter (as the question tells us to assume).",
+        "Full-rank: 128 x 128 x 4 = 65,536 bytes.",
+        "LoRA uses matrices of shape 128 x 8 and 8 x 128, so 2 x 128 x 8 = 2048 parameters = 2048 bytes.",
+        "Reduction = (1 - 2048/65536) x 100 = 96.875%, that is about 96.88%. Using the real 0.5 byte for 4-bit gives 98.44%, which ignores the given assumption."
+      ]
+    },
+    "da5005-2024-t3-quiz2-na-q168": {
+      "steps": [
+        "In the Bradley-Terry model, P(a preferred over b) = e^R(a) / (e^R(a) + e^R(b)) = sigmoid(R(a) - R(b)). Find this for the two pairs separately.",
+        "y_i over y_j: sigmoid(0.4 - 0.2) = sigmoid(0.2) = 0.5498.",
+        "y_i over y_k: sigmoid(0.4 - 0.5) = sigmoid(-0.1) = 0.4750. It is below 0.5 because y_k has the higher reward.",
+        "By independence, multiply: 0.5498 x 0.4750 = 0.2612, which is 0.26."
+      ]
+    },
+    "da5005-2024-t3-quiz2-na-q169": {
+      "steps": [
+        "Count parameters on both sides. The original W has 128 x 64, and the two low-rank matrices together have 128r + 64r.",
+        "The original has 8192 parameters, so half is 4096. The low-rank pair has 192r parameters.",
+        "192r = 4096 gives r = 21.33.",
+        "An integer rank is needed: r = 21 gives 4032 (just under half) and r = 22 gives 4224 (just over half). The accepted range 21 to 22 covers both roundings."
+      ]
+    },
+    "da5005-2024-t3-quiz2-na-q170": {
+      "steps": [
+        "Write the shape of each matrix as (output size x input size). The sizes available are vocabulary = 5000, embedding = 256 and hidden = 256.",
+        "E maps a one-hot vector of size 5000 to 256, so it is 256 x 5000. V maps hidden size 256 to 5000 logits, so it is 5000 x 256. Both are rectangular.",
+        "W maps embedding (256) to hidden (256), and U maps the previous hidden state (256) to hidden (256). Both are 256 x 256.",
+        "So W and U are the square matrices. U is always square, but W is square only because the embedding and hidden sizes are equal here."
+      ]
+    },
+    "da5005-2024-t3-quiz2-na-q171": {
+      "steps": [
+        "List the matrices that hold separate weights. Since V = E^T, the embedding and unembedding matrices share the same numbers and must be counted only once.",
+        "E has 5000 x 256 = 1,280,000 parameters.",
+        "U and W are 256 x 256 = 65,536 each, so together 131,072.",
+        "Total = 1,280,000 + 131,072 = 1,411,072, which is about 1.4 x 10^6. The option 2.7 x 10^6 is what you get if V is counted separately."
+      ]
+    },
+    "da5005-2024-t3-quiz2-na-q172": {
+      "steps": [
+        "The hidden layer gets two inputs: the previous hidden state and the current token. Track which matrix each one must pass through.",
+        "The recurrent part is U h_(t-1). The token x_t is one-hot, so it first becomes an embedding E x_t, and then W takes it to the hidden layer: W E x_t.",
+        "The two parts are added and then the activation is applied once: h_t = sigma(U h_(t-1) + W E x_t).",
+        "The version with W x_t skips the embedding and its shapes do not match (W is 256 x 256, x_t has size 5000). The version with W h_(t-1) + U E x_t swaps the roles of U and W."
+      ]
+    },
+    "da5005-2024-t3-quiz2-na-q173": {
+      "steps": [
+        "Cross-entropy at one time step is -log(probability given to the correct word at that step). Here the correct word at the last step is \"good\".",
+        "p_good = 0.4, so the loss for this step is -log(0.4). The value 0.001 belongs to \"this\" and \"is\", which are not the target here.",
+        "The total loss needs the probability of each target word at its own time step. The three given numbers are all from the last step, so averaging their logs is not the total loss.",
+        "Greedy picks the most probable word in the vocabulary. The three words use only 0.402, so 0.598 is left and some other word may have more than 0.4. So the output could differ from \"good\", and the true statements are the loss -log(0.4) and this greedy one."
+      ]
+    }
+  }
+}

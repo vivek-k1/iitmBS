@@ -1,0 +1,85 @@
+{
+  "paperId": "se2002-2022-t2-endterm-fn",
+  "questions": {
+    "se2002-2022-t2-endterm-fn-q368": {
+      "steps": [
+        "In geopy, distance is the name of a module and also the name of something inside that module. The list is called distances_km, so also check that the result is in kilometres.",
+        "geopy.distance is the module, so geopy.distance(location1, location2) gives TypeError: 'module' object is not callable, with or without .km.",
+        "geopy.distance.distance(location1, location2) creates a Distance object, and .km gives the kilometres as a plain number.",
+        "So geopy.distance.distance(location1, location2).km is correct. The version with distance written three times fails because there is no further distance inside, and location1_coord and location2_coord are not the given variables."
+      ]
+    },
+    "se2002-2022-t2-endterm-fn-q369": {
+      "steps": [
+        "Read the code carefully: here <B> is used for the daily high values and <A> for the daily low values. Then look for class names that tell high apart from low.",
+        "wr-value--temperature--c and wr-value--temperature--f only separate Celsius from Fahrenheit. Both appear in the high block (31, 87) and in the low block (21, 71), so they mix high and low.",
+        "The high block has class wr-day-temperaturehigh and the low block has class wr-day-temperaturelow. So <A> = wr-day-temperaturelow and <B> = wr-day-temperaturehigh is the best choice. The label classes hold only the words High and Low, not the numbers.",
+        "Note: this matches the key, but in the printed HTML these two classes are on div tags, so find_all('span', ...) as printed returns an empty list. Working code would use 'div', or span with the class wr-day-temperature__high-value or wr-day-temperature__low-value."
+      ]
+    },
+    "se2002-2022-t2-endterm-fn-q372": {
+      "steps": [
+        "Check the library names and the parser name first. Then see which table index each remaining block picks from the page.",
+        "The block with import get and get.requests(...) is wrong, because the library is requests and the function is get. The block with python.html' has a missing quote, and python.html is not a valid parser; it should be 'html.parser'.",
+        "The two remaining blocks differ only in find_all('table')[0] and find_all('table')[1]. Python counts from 0, so [0] is the first table on the page and [1] is the second.",
+        "The key takes the scheduled airlines list as the first table on that page, so the block with find_all('table')[0] is correct. The block with [1] would show the next table instead."
+      ]
+    },
+    "se2002-2022-t2-endterm-fn-q378": {
+      "steps": [
+        "Look at the Column Type of Country in the table. Ask whether Tableau can know from this type that the values are places on a map.",
+        "Country is stored as a plain String and Population as an Integer. Tableau offers maps only when a field has a geographic role, such as Country/Region.",
+        "Latitude and longitude columns are not needed, because Tableau generates them itself once Country has a geographic role. The data is also not incomplete, since country and population are enough for a map.",
+        "So the likely cause is a column type incompatibility. Changing Country from a plain string to the geographic role Country/Region activates the map."
+      ]
+    },
+    "se2002-2022-t2-endterm-fn-q379": {
+      "steps": [
+        "Do not check only the conditions. Check whether the Tableau IF block is properly opened and also properly closed.",
+        "IF [Profit] > 0 THEN 'Profitable', ELSEIF [Profit] = 0 THEN 'Breakeven' and ELSE 'Loss' are all written correctly.",
+        "But every Tableau IF statement must finish with the keyword END, and this expression stops at 'Loss'.",
+        "Tableau will report a syntax error, so the expression is not valid and the answer is FALSE. Adding END after 'Loss' would fix it."
+      ]
+    },
+    "se2002-2022-t2-endterm-fn-q382": {
+      "steps": [
+        "Three things must happen in order: create a Nominatim object, call geocode on it to get a location, and put the latitude and longitude into the print text.",
+        "The import only brings in the class. Without locator = Nominatim(user_agent=\"myGeocoder\"), the name locator is undefined, so the block that starts directly with locator.geocode fails.",
+        "The block that skips the geocode line never creates location, so location.latitude fails. The block whose print has no .format(...) just prints the empty braces {}.",
+        "Only the block with all three parts works: the Nominatim locator, locator.geocode(\"IIT Madras, Chennai, India\"), and .format(location.latitude, location.longitude)."
+      ]
+    },
+    "se2002-2022-t2-endterm-fn-q388": {
+      "steps": [
+        "Compare each row of the table with the values CC, AA, BB, AA. Count how many 1s are there in each row.",
+        "Each category (AA, BB, CC) has its own column. Row 1 is 0 0 1 for CC, row 2 is 1 0 0 for AA, row 3 is 0 1 0 for BB, and row 4 is 1 0 0 for AA.",
+        "Exactly one column is 1 ('hot') in every row and the rest are 0. This is called one-hot encoding.",
+        "Long format would keep the categories in a single column, and integer encoding would give one number per category, such as 0, 1, 2."
+      ]
+    },
+    "se2002-2022-t2-endterm-fn-q389": {
+      "steps": [
+        "First name the format in the table: one column for each of AA, BB, CC, and a single 1 in every row. Then recall which Python function makes such columns.",
+        "This is one-hot encoding, also called dummy variables. For example CC becomes 0 0 1 and AA becomes 1 0 0.",
+        "pandas.get_dummies on the values CC, AA, BB, AA creates the columns AA, BB, CC with this same pattern (newer pandas shows True/False unless you ask for int).",
+        "So pandas.get_dummies is the answer. sklearn.preprocessing has no BinaryEncoder, and just importing numpy or seaborn does not encode anything."
+      ]
+    },
+    "se2002-2022-t2-endterm-fn-q393": {
+      "steps": [
+        "Read the formula in two parts: what is computed for each record, and what is done with the 100 results.",
+        "|y_i - y_hat_i| is the absolute error of one record. It is not divided by y_i, so it is not a percentage error.",
+        "Adding all 100 absolute errors and dividing by 100 is the mean. So the metric is mean absolute error, imported as mean_absolute_error from sklearn.metrics.",
+        "median_absolute_error would pick the middle error instead of the average. The two percentage names in the options do not exist in sklearn.metrics."
+      ]
+    },
+    "se2002-2022-t2-endterm-fn-q407": {
+      "steps": [
+        "The model predicts sentiment from text. So check in the sheet which column holds the review text and which one holds the labels.",
+        "In this sheet column A is review and column B is sentiment (positive or negative). The input must be the review text, not the labels.",
+        "Row 1 is the header and the reviews are in rows 2 to 11. 'My data has headers' is ticked, so the range includes row 1, giving A1:A11.",
+        "So the input is Sheet1!A1:A11 and the output starts at the empty cell C1. Using B1:B11 would send the known labels to the model instead of the reviews."
+      ]
+    }
+  }
+}

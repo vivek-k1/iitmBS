@@ -1,0 +1,166 @@
+<!-- Bellman equations. Text follows the Week 3 LaTeX notes. Sources: lecture transcripts and slides of that week, Sutton & Barto 2nd ed. Ch. 3. Grid values were checked by solving the equations separately. -->
+
+<section id="split">
+<h2>Reward now, value next</h2>
+<p>A value is an expected return, and a return is a sum that may never end. You cannot compute it term by term. The way out is one line of algebra.</p>
+<h3 id="recursion">Split off the first reward</h3>
+<p>Every return contains the next return: $G_t=R_{t+1}+\gamma\,G_{t+1}$. Take the expected value of both sides, starting from a state. The left side is the value of that state. On the right, the expected return from the next state is the value of the next state:</p>
+<div class="key">$$v_\pi(s)=\mathbb E_\pi\big[\,R_{t+1}+\gamma\,v_\pi(S_{t+1})\mid S_t=s\,\big]$$</div>
+{{M:split}}
+<p>The endless sum is gone. What remains is one step and the values of the states it can lead to. This works because of the Markov property: the value of the next state does not depend on how you got there.</p>
+{{Q:recursion}}
+</section>
+
+<section id="state">
+<h2>The equation for state values</h2>
+<h3 id="backup">Two averages</h3>
+<p>Two things are uncertain in a step: which action the policy picks, and what the environment does with it. Each needs its own average.</p>
+<figure class="fig slim">
+<svg viewBox="0 0 460 300" role="img" aria-label="Backup diagram. A state branches into actions chosen by the policy, and each action branches into next states chosen by the environment."><circle cx="230" cy="40" r="20" class="nd"/><text x="230" y="45" class="mid"><tspan class="mi">s</tspan></text><path class="ln" d="M216 54L120 116"/><circle cx="120" cy="122" r="6.5" class="ac"/><path class="ln" d="M120 129L72 188" marker-end="url(#ah)"/><circle cx="72" cy="201" r="12" class="nd"/><path class="ln" d="M120 129L168 188" marker-end="url(#ah)"/><circle cx="168" cy="201" r="12" class="nd"/><path class="ln" d="M244 54L340 116"/><circle cx="340" cy="122" r="6.5" class="ac"/><path class="ln" d="M340 129L292 188" marker-end="url(#ah)"/><circle cx="292" cy="201" r="12" class="nd"/><path class="ln" d="M340 129L388 188" marker-end="url(#ah)"/><circle cx="388" cy="201" r="12" class="nd"/><text x="258" y="45">the state you are in</text><text x="230" y="112" class="mid sm">the policy</text><text x="230" y="128" class="mid sm">picks an action</text><text x="102" y="126" class="end"><tspan class="mi">a</tspan></text><text x="358" y="126"><tspan class="mi">a</tspan></text><text x="230" y="238" class="mid sm">next states <tspan class="mi">s</tspan>′</text><text x="230" y="264" class="mid sm">the environment picks the reward and the next state</text></svg>
+<figcaption>Read it from the bottom up: each next state brings its reward plus its discounted value, each action averages its next states, and the state averages its actions.</figcaption></figure>
+<div class="key">$$v_\pi(s)=\underbrace{\sum_a\pi(a\mid s)}_{\text{policy}}\ \underbrace{\sum_{s',\,r}p(s',r\mid s,a)}_{\text{environment}}\big[\,r+\gamma\,v_\pi(s')\,\big]$$</div>
+{{M:two}}
+<p>This is the Bellman equation for a policy. It holds in every state at once, and the values of the policy are the only numbers that satisfy it everywhere when $\gamma<1$.</p>
+<h3 id="onecell">One cell by hand</h3>
+<p>Take the grid with the two jumps from the last chapter, with random moves and a discount of 0.9.</p>
+<figure class="fig">
+<svg viewBox="0 0 700 212" role="img" aria-label="The centre cell of the grid with its four neighbours: 2.3 above, 0.4 to the right, minus 0.4 below and 0.7 to the left."><rect x="149" y="8" width="62" height="62" class="g0"/><text x="180" y="44" class="mid num">2.3</text><rect x="149" y="132" width="62" height="62" class="g0"/><text x="180" y="168" class="mid num">−0.4</text><rect x="87" y="70" width="62" height="62" class="g0"/><text x="118" y="106" class="mid num">0.7</text><rect x="211" y="70" width="62" height="62" class="g0"/><text x="242" y="106" class="mid num">0.4</text><rect x="149" y="70" width="62" height="62" class="gg"/><text x="180" y="106" class="mid num strong">0.7</text><text x="330" y="60">average of the neighbours:</text><text x="330" y="84" class="num">¼ (2.3 + 0.4 − 0.4 + 0.7) = 0.75</text><text x="330" y="122">times the discount:</text><text x="330" y="146" class="num">0.9 × 0.75 = 0.675</text></svg>
+<figcaption>The centre of the 5 by 5 grid. Every move from here pays 0, so its value is the discounted average of its neighbours. The table rounds it to 0.7.</figcaption></figure>
+<p>At a wall, the agent stays where it is and gets −1. So the cell’s own value appears on the right side of its own equation. That is allowed.</p>
+<div class="demo" id="d-balance"><h4>Balance the equation</h4><p class="hint">Click a cell, or use the arrow keys, to rebuild its value from the four moves. Try a corner first, then A and B. Then switch to the best values and see which moves count.</p><div class="body"></div></div>
+{{Q:onecell}}
+<h3 id="simpler">When less is random</h3>
+<p>Do not memorise special versions. Ask what is random and give each of those things a sum.</p>
+<div class="scroll"><table><thead><tr><th>Policy</th><th>Environment</th><th>Value of the state</th></tr></thead><tbody>
+<tr><td>random</td><td>random</td><td>$\sum_a\pi(a\mid s)\sum_{s',r}p(s',r\mid s,a)[r+\gamma v_\pi(s')]$</td></tr>
+<tr><td>random</td><td>certain</td><td>$\sum_a\pi(a\mid s)[r+\gamma v_\pi(s')]$</td></tr>
+<tr><td>certain</td><td>random</td><td>$\sum_{s',r}p(s',r\mid s,\pi(s))[r+\gamma v_\pi(s')]$</td></tr>
+<tr><td>certain</td><td>certain</td><td>$r+\gamma v_\pi(s')$</td></tr></tbody></table></div>
+{{M:count}}
+{{Q:simpler}}
+</section>
+
+<section id="action">
+<h2>The equation for action values</h2>
+<h3 id="qpi">The same step, one move later</h3>
+<p>For an action value the first action is given, so the environment moves first and the policy second:</p>
+<div class="key">$$q_\pi(s,a)=\sum_{s',\,r}p(s',r\mid s,a)\Big[\,r+\gamma\sum_{a'}\pi(a'\mid s')\,q_\pi(s',a')\Big]$$</div>
+{{M:qpi}}
+<p>The inner sum is the value of the next state, $v_\pi(s')$. If you know the state values, use them there directly.</p>
+<div class="ex"><h4>From the inside out</h4>
+<p>An action pays 1 and leads for certain to a state where the policy picks actions worth 2 and 6 with probabilities $\tfrac34$ and $\tfrac14$. That state is worth $\tfrac34\times2+\tfrac14\times6=3$. With $\gamma=0.5$ the action is worth $1+0.5\times3=2.5$.</p></div>
+{{Q:qpi}}
+</section>
+
+<section id="solve">
+<h2>Solving small problems</h2>
+<h3 id="linear">One equation per state</h3>
+<p>For a fixed policy the unknown values are only multiplied by known numbers and added. So the Bellman equation is a set of linear equations, one for every state, and you can solve them like any others.</p>
+{{M:linear}}
+<h3 id="selfloop">A state that leads back to itself</h3>
+<p>Its value then appears on both sides of its own equation.</p>
+{{M:self}}
+<div class="ex"><h4>Stay or stop</h4>
+<p>From A, the only action stays in A with probability 0.5 and pays 1, or ends the episode and pays 0. With $\gamma=0.9$:</p>
+$$\begin{aligned}v(A)&=0.5\,(1+0.9\,v(A))+0.5\times0\\ 0.55\,v(A)&=0.5\\ v(A)&=0.909\end{aligned}$$</div>
+<div class="warn"><h4>Common mistake</h4><p>The value of a terminal state is 0, and it never changes. The reward for the step into it still counts.</p></div>
+{{Q:selfloop}}
+<h3 id="system">States that depend on each other</h3>
+<p>Write one equation for each state and substitute one into the other. If $v_1=1+0.5\,v_2$ and $v_2=2+0.5\,v_1$, then $v_1=1+0.5\,(2+0.5\,v_1)=2+0.25\,v_1$. So $v_1=2.667$ and $v_2=3.333$.</p>
+{{Q:system}}
+<h3 id="cycle">A loop that pays once per round</h3>
+<p>If a loop pays $R$ at its first step, nothing after that, and returns to its start after $n$ steps, the start satisfies $v=R+\gamma^n v$:</p>
+$$v=\frac{R}{1-\gamma^n}$$
+{{M:cycle}}
+<p>With no terminal state and $\gamma=1$, the equations may have no finite solution. In an episodic task $\gamma=1$ works, as long as the policy is sure to reach the end of a finite problem.</p>
+</section>
+
+<section id="best">
+<h2>The optimality equations</h2>
+<h3 id="vstar">The best action replaces the average</h3>
+<p>An optimal policy does not average over actions. It takes the best one:</p>
+<div class="key">$$v_*(s)=\max_a\sum_{s',\,r}p(s',r\mid s,a)\big[\,r+\gamma\,v_*(s')\,\big]$$</div>
+{{M:vstar}}
+<p>You choose the action, so you may take the best. You do not choose the outcome, so that part stays an average.</p>
+<div class="demo" id="d-best"><h4>Average or best</h4><p class="hint">Safe always pays 2. Risky pays 6 or nothing. Both end the episode. Before you move the sliders, decide at which chance Risky becomes the better action.</p><div class="body"></div></div>
+{{Q:vstar}}
+<h3 id="qstar">Where the maximum sits</h3>
+<div class="key">$$q_*(s,a)=\sum_{s',\,r}p(s',r\mid s,a)\big[\,r+\gamma\max_{a'}q_*(s',a')\,\big]$$</div>
+{{M:qstar}}
+<figure class="fig"><div class="pair"><svg viewBox="0 0 300 212" role="img" aria-label="Optimal state value: the maximum is taken first, over the actions."><text x="150" y="18" class="mid strong">optimal state value</text><circle cx="150" cy="52" r="18" class="nd"/><text x="150" y="57" class="mid"><tspan class="mi">s</tspan></text><path class="ln" d="M150 70L80 118"/><circle cx="80" cy="124" r="6.5" class="ac"/><path class="ln" d="M80 131L54 172" marker-end="url(#ah)"/><circle cx="54" cy="182" r="9" class="nd"/><path class="ln" d="M80 131L106 172" marker-end="url(#ah)"/><circle cx="106" cy="182" r="9" class="nd"/><path class="ln" d="M150 70L220 118"/><circle cx="220" cy="124" r="6.5" class="ac"/><path class="ln" d="M220 131L194 172" marker-end="url(#ah)"/><circle cx="194" cy="182" r="9" class="nd"/><path class="ln" d="M220 131L246 172" marker-end="url(#ah)"/><circle cx="246" cy="182" r="9" class="nd"/><path d="M121 90Q150 106 179 90" class="arcm"/><text x="150" y="118" class="mid strong cb">max</text><text x="150" y="208" class="mid sm">max first, then average</text></svg><svg viewBox="0 0 300 212" role="img" aria-label="Optimal action value: average over next states, then the maximum over the next action."><text x="150" y="18" class="mid strong">optimal action value</text><circle cx="150" cy="46" r="6.5" class="ac"/><text x="166" y="51"><tspan class="mi">s</tspan>, <tspan class="mi">a</tspan> given</text><path class="ln" d="M150 53L80 96" marker-end="url(#ah)"/><circle cx="80" cy="107" r="11" class="nd"/><path class="ln" d="M80 118L48 168"/><circle cx="48" cy="174" r="6.5" class="ac"/><path class="ln" d="M80 118L112 168"/><circle cx="112" cy="174" r="6.5" class="ac"/><path d="M63 144Q80 154 97 144" class="arcm"/><text x="80" y="168" class="mid sm strong cb">max</text><path class="ln" d="M150 53L220 96" marker-end="url(#ah)"/><circle cx="220" cy="107" r="11" class="nd"/><path class="ln" d="M220 118L188 168"/><circle cx="188" cy="174" r="6.5" class="ac"/><path class="ln" d="M220 118L252 168"/><circle cx="252" cy="174" r="6.5" class="ac"/><path d="M203 144Q220 154 237 144" class="arcm"/><text x="220" y="168" class="mid sm strong cb">max</text><text x="150" y="208" class="mid sm">average first, then max</text></svg></div><figcaption>The arc marks where you may choose. Branches without an arc belong to the environment and are always averaged.</figcaption></figure>
+<p>The two are linked by $v_*(s)=\max_a q_*(s,a)$.</p>
+{{Q:qstar}}
+<h3 id="nonlinear">Why it is harder to solve</h3>
+<p>There is still one equation per state and, for $\gamma<1$, exactly one solution. But a maximum is not linear, so you cannot solve the equations by elimination. They are solved by repeating an update until nothing changes, which is the subject of the next chapter.</p>
+</section>
+
+<section id="greedy">
+<h2>Reading off the best policy</h2>
+<h3 id="lookahead">From state values: look one step ahead</h3>
+<p>If you know $v_*$, compute $r+\gamma\,v_*(s')$ for every action, average over its outcomes, and take the best action. One step is enough, because the values already contain everything that comes later.</p>
+<div class="ex"><h4>Two cells below A</h4>
+<p>In the grid with the jumps, the best values around this cell are 22.0 above and 17.8 on the other three sides. All four moves pay 0. Up is worth $0.9\times22.0=19.8$ and every other move $0.9\times17.8=16.0$. Go up, towards A.</p></div>
+{{Q:lookahead}}
+<h3 id="direct">From action values: just read</h3>
+<p>If you know $q_*$, take the action with the largest value. There is nothing to look ahead for, so you need no model:</p>
+<div class="scroll"><table><thead><tr><th></th><th>From $v_*$</th><th>From $q_*$</th></tr></thead><tbody>
+<tr><td>To act</td><td>look one step ahead</td><td>take the largest</td></tr>
+<tr><td>Model</td><td>needed</td><td>not needed</td></tr>
+<tr><td>Numbers to store</td><td>one per state</td><td>one per state and action</td></tr></tbody></table></div>
+{{M:look}}
+<h3 id="cliff">The best path near a cliff</h3>
+<div class="demo" id="d-cliff"><h4>Move the best path</h4><p class="hint">The arrows show the best actions and the numbers show the best values. The line is the path if no move slips. Raise the chance of slipping and guess when the path leaves the edge. Click a cell to compare its four actions.</p><div class="body"></div></div>
+{{Q:cliff}}
+</section>
+
+<section id="cases">
+<h2>Where it is used</h2>
+<h3 id="story">What does the Bellman equation say on fourth down?</h3>
+<p>In American football a team has four tries to move the ball ten yards. On the fourth it must decide: kick the ball away, or try once more and risk losing it on the spot. In 2002 the economist David Romer gave a paper the title “It’s Fourth Down and What Does the Bellman Equation Say?”</p>
+<p>His states were the places on the field. The value of a state is the lead you can expect from having the ball there. Every situation leads to points or to another situation, so the values are tied together by Bellman equations. He estimated the transitions from the records of three seasons. With the values, he looked one step ahead for both choices.</p>
+<p>The result: teams kicked much more often than the values suggest. In the printed version of 2006, the better policy was worth about one more win in three years. The study was disputed. Another economist argued that the coaches are not so wrong, among other things because the estimates are less certain than they look.</p>
+<div class="ex"><h4>What to take from it</h4><p>The equation did not need a new experiment, only good records and a careful choice of states. But the values are only as good as the estimated transitions. Rare situations are the weak spot, and this is where the argument began.</p></div>
+{{Q:lesson}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>What does the Bellman equation say in one sentence?</summary>
+<p>"The value of a state is the reward I expect now plus the discounted value of where I land. It turns a sum over an endless future into a relation between neighbouring states. That is why values can be computed at all."</p></details>
+<details class="more"><summary>What is the difference between the Bellman equation for a policy and the optimality equation?</summary>
+<p>"The first averages over the actions of a given policy. It is linear, and for a small problem I can solve it like any system of equations. The second takes the best action instead. The maximum makes it non-linear, so I solve it by repeating updates."</p></details>
+<details class="more"><summary>Why do methods without a model learn action values?</summary>
+<p>"With state values I would have to know where each action leads before I can compare them. Action values have this step built in, so I just take the largest. The price is a bigger table, one number for each pair of state and action."</p></details>
+<details class="more"><summary>Does the optimality equation always have exactly one solution?</summary>
+<p>"With finitely many states, bounded rewards and a discount below 1, yes. The update shrinks every difference by at least the discount, so all starting values end at the same point. Without a discount I need more, for example that every reasonable policy reaches the end."</p></details>
+<details class="more"><summary>Compute: a state pays 2 and stays with probability 0.5, otherwise the episode ends. The discount is 0.9. What is it worth?</summary>
+<p>"I call the value v. Then v is 2 plus 0.9 times 0.5 times v. So 0.55 v equals 2, and v is about 3.64. As a check: without the loop it would be 2, so a bit more is plausible."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Choose a board game with a die, such as snakes and ladders. Write one equation for each square and solve them with NumPy to get the expected number of throws from every square. Check two of them by simulation. Then allow the player to choose between two dice and compute the best choice for each square.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part of the chapter. Hide the leaves to see how much you can recall, then click one to check it.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>These questions cover the whole chapter. Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made. Calculations come back with new numbers when you start again.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>
+

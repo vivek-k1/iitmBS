@@ -1,0 +1,144 @@
+<!-- Temporal-difference learning. Text follows the Week 5 LaTeX notes, parts I and II. Sources: lecture transcripts and slides of that week, Sutton & Barto 2nd ed. Ch. 6. The random walk errors were measured over 3,000 runs per step size. -->
+
+<section id="guess">
+<h2>Learning before the end</h2>
+<h3 id="drive">On the way home</h3>
+<p>You leave the office and expect to be home in 30 minutes. It rains, so at the car you expect 40 in total. The motorway is clear: 35. Then you get stuck behind a truck: 40. You arrive after 43 minutes.</p>
+<figure class="fig"><div class="pair"><svg viewBox="0 0 392 268" role="img" aria-label="Monte Carlo moves every prediction towards the final 43 minutes."><text x="196" y="18" class="mid strong">Monte Carlo</text><path class="ln" d="M20 238H372"/><text x="44" y="258" class="mid sm">office</text><path class="ln-b" d="M44 209V60" marker-end="url(#ahb)"/><circle cx="44" cy="209" r="5" class="ac"/><text x="53" y="227.0" class="sm">30</text><text x="118" y="258" class="mid sm">rain</text><path class="ln-b" d="M118 94V60" marker-end="url(#ahb)"/><circle cx="118" cy="94" r="5" class="ac"/><text x="127" y="112.0" class="sm">40</text><text x="192" y="258" class="mid sm">exit</text><path class="ln-b" d="M192 152V60" marker-end="url(#ahb)"/><circle cx="192" cy="152" r="5" class="ac"/><text x="201" y="169.5" class="sm">35</text><text x="266" y="258" class="mid sm">truck</text><path class="ln-b" d="M266 94V60" marker-end="url(#ahb)"/><circle cx="266" cy="94" r="5" class="ac"/><text x="275" y="112.0" class="sm">40</text><text x="340" y="258" class="mid sm">home</text><circle cx="340" cy="60" r="5" class="ac"/><text x="349" y="50.5" class="sm">43</text><path class="c-truth" d="M30 60H340"/></svg><svg viewBox="0 0 392 268" role="img" aria-label="TD moves each prediction towards the next one."><text x="196" y="18" class="mid strong">temporal difference</text><path class="ln" d="M20 238H372"/><text x="44" y="258" class="mid sm">office</text><path class="ln-b" d="M44 209V94" marker-end="url(#ahb)"/><circle cx="44" cy="209" r="5" class="ac"/><text x="53" y="227.0" class="sm">30</text><path class="c-truth" d="M44 94H118"/><text x="118" y="258" class="mid sm">rain</text><path class="ln-b" d="M118 94V152" marker-end="url(#ahb)"/><circle cx="118" cy="94" r="5" class="ac"/><text x="127" y="85.0" class="sm">40</text><path class="c-truth" d="M118 152H192"/><text x="192" y="258" class="mid sm">exit</text><path class="ln-b" d="M192 152V94" marker-end="url(#ahb)"/><circle cx="192" cy="152" r="5" class="ac"/><text x="201" y="169.5" class="sm">35</text><path class="c-truth" d="M192 94H266"/><text x="266" y="258" class="mid sm">truck</text><path class="ln-b" d="M266 94V60" marker-end="url(#ahb)"/><circle cx="266" cy="94" r="5" class="ac"/><text x="275" y="112.0" class="sm">40</text><path class="c-truth" d="M266 60H340"/><text x="340" y="258" class="mid sm">home</text><circle cx="340" cy="60" r="5" class="ac"/><text x="349" y="50.5" class="sm">43</text></svg></div><figcaption>Predictions of the total time, in minutes. The arrows show where each one is moved. Monte Carlo waits until you are home. TD corrects each prediction as soon as the next one is known.</figcaption></figure>
+<p>Did you need to arrive to learn that rain makes the trip longer? No. You knew it at the car. Temporal-difference (TD) learning uses exactly this. It moves each prediction towards the next one, without waiting for the outcome.</p>
+{{M:guess}}
+<h3 id="sampleguess">One sample and one guess</h3>
+<p>Monte Carlo replaces the expected return with one return that really happened. Dynamic programming uses the current value of the next state. TD does both: it takes one real step, and then uses the current estimate of the state it lands in.</p>
+{{Q:drive}}
+</section>
+
+<section id="update">
+<h2>The TD update</h2>
+<h3 id="td0">After every step</h3>
+<div class="key">$$V(S_t)\leftarrow V(S_t)+\alpha\,\big[\,\underbrace{R_{t+1}+\gamma\,V(S_{t+1})}_{\text{target}}-V(S_t)\,\big]$$</div>
+{{M:td}}
+<p>This is called TD(0). The part in brackets is the TD error:</p>
+<div class="key">$$\delta_t=R_{t+1}+\gamma\,V(S_{t+1})-V(S_t)$$</div>
+{{M:delta}}
+<p>It is positive when things turned out better than expected, and negative when they turned out worse.</p>
+<div class="ex"><h4>One step by hand</h4><p>$V(A)=0.5$ and $V(B)=0.8$. The agent goes from A to B with reward 0, $\alpha=0.2$ and $\gamma=0.9$. The error is $0+0.9\times0.8-0.5=0.22$, so $V(A)$ becomes $0.5+0.2\times0.22=0.544$. $V(B)$ does not change.</p></div>
+<div class="warn"><h4>Common mistakes</h4><ul><li>The state you leave is updated, not the one you reach.</li><li>The discount multiplies only the next value, not the old one.</li><li>If the next state is terminal, its value is 0 and the target is just the reward.</li><li>If an episode is only cut off by a time limit, the next state is not terminal. Keep its value in the target.</li></ul></div>
+{{Q:td0}}
+<h3 id="algorithm">The algorithm</h3>
+<ol><li>Start with any values, but 0 for terminal states.</li><li>Take the action the policy gives. Observe the reward and the next state.</li><li>Update the value of the state you left.</li><li>Go on from the next state.</li></ol>
+<p>The actions must come from the policy you want to evaluate. Then the samples arrive with the right probabilities by themselves, and the averages come out right.</p>
+<h3 id="sum">Small errors add up</h3>
+<p>If the values stay fixed during an episode, the Monte Carlo error is the discounted sum of all TD errors along the way:</p>
+$$G_t-V(S_t)=\delta_t+\gamma\,\delta_{t+1}+\gamma^2\delta_{t+2}+\cdots$$
+{{M:sum}}
+<p>So both methods learn from the same information. Monte Carlo takes it all at once, at the end. TD takes it in pieces, as it comes.</p>
+{{Q:sum}}
+</section>
+
+<section id="why">
+<h2>Why it helps</h2>
+<h3 id="nowait">No waiting</h3>
+<ul><li>It needs no model, like Monte Carlo.</li><li>It learns during the episode, and also from episodes that are cut off.</li><li>It works for tasks that never end.</li><li>It does not have to store the episode.</li></ul>
+<h3 id="noise">Less noise, some bias</h3>
+<p>A full return depends on every random event until the end, so it varies a lot. The TD target depends on one step, so it varies little. But it leans on an estimate that may be wrong, so it is biased until the values are right.</p>
+{{M:trade}}
+<p>For a fixed policy, TD(0) still converges to the true values if every state keeps being visited and the step size shrinks in the right way. With a small constant step size it keeps moving a little around them.</p>
+<h3 id="race">A race on a random walk</h3>
+<figure class="fig slim">
+<svg viewBox="0 0 460 110" role="img" aria-label="Five cells A to E in a row between two ends. Leaving on the right pays 1."><rect x="10" y="34" width="34" height="34" class="gc"/><rect x="416" y="34" width="34" height="34" class="gg"/><circle cx="88" cy="51" r="18" class="nd"/><text x="88" y="56" class="mid">A</text><circle cx="159" cy="51" r="18" class="nd"/><text x="159" y="56" class="mid">B</text><circle cx="230" cy="51" r="18" class="nd"/><text x="230" y="56" class="mid">C</text><circle cx="301" cy="51" r="18" class="nd"/><text x="301" y="56" class="mid">D</text><circle cx="372" cy="51" r="18" class="nd"/><text x="372" y="56" class="mid">E</text><path class="ln" d="M106 51H141"/><path class="ln" d="M177 51H212"/><path class="ln" d="M248 51H283"/><path class="ln" d="M319 51H354"/><path class="ln" d="M70 51H46" marker-end="url(#ah)"/><path class="ln" d="M390 51H414" marker-end="url(#ah)"/><text x="27" y="92" class="mid">0</text><text x="433" y="92" class="mid">+1</text><text x="230" y="92" class="mid sm">start</text></svg>
+<figcaption>Each step goes left or right with equal chance. Only leaving on the right pays 1. The true values are the chances of leaving there: 1/6, 2/6, 3/6, 4/6 and 5/6.</figcaption></figure>
+<div class="demo" id="d-walk"><h4>TD against Monte Carlo</h4><p class="hint">Both start at 0.5 everywhere and see the same episodes. Which one gets close to the true values first? Then look for the best step size of each. A single run can go either way by chance, so the lower chart averages 200 runs.</p><div class="body"></div></div>
+<p>On this walk TD wins, even when each method gets its own best step size. Large steps learn fast at first but stay noisy. Small steps are slow but end up closer.</p>
+{{Q:race}}
+</section>
+
+<section id="batch">
+<h2>The same data, two answers</h2>
+<h3 id="eight">Eight episodes</h3>
+<p>Suppose this is all you have ever seen, without a discount:</p>
+<div class="scroll"><table class="nums"><thead><tr><th>Episodes</th><th>What happened</th></tr></thead><tbody><tr><td>1</td><td>A, reward 0, B, reward 0, end</td></tr><tr><td>6</td><td>B, reward 1, end</td></tr><tr><td>1</td><td>B, reward 0, end</td></tr></tbody></table></div>
+<p>B was visited eight times and paid 1 six times, so $V(B)=0.75$. What is A worth?</p>
+<ul><li>Monte Carlo: A was seen once, and the return was 0. So $V(A)=0$.</li><li>TD: A always led to B, with reward 0. So A is worth as much as B, $V(A)=0.75$.</li></ul>
+<div class="demo" id="d-batch"><h4>Change the data</h4><p class="hint">Both methods go through the same episodes again and again until nothing changes. Move the sliders. When do the two answers for A agree?</p><div class="body"></div></div>
+{{Q:eight}}
+</section>
+
+<section id="fits">
+<h2>What each method fits</h2>
+<h3 id="mcfit">Monte Carlo fits the returns</h3>
+<p>Repeated over fixed data, Monte Carlo ends at the average return of each state. No other values are closer to the returns that were seen, in the least-squares sense.</p>
+<h3 id="tdfit">TD fits a model</h3>
+<figure class="fig slim">
+<svg viewBox="0 0 460 170" role="img" aria-label="The model behind the data. A always leads to B with reward 0. B ends with reward 1 in six of eight cases."><circle cx="60" cy="85" r="22" class="nd"/><text x="60" y="90" class="mid">A</text><circle cx="220" cy="85" r="22" class="nd"/><text x="220" y="90" class="mid">B</text><path class="ln" d="M82 85H196" marker-end="url(#ah)"/><text x="139" y="74" class="mid">always, 0</text><path class="ln-b" d="M240 74L346 40" marker-end="url(#ahb)"/><path class="ln" d="M240 96L346 130" marker-end="url(#ah)"/><rect x="348" y="20" width="60" height="36" class="gg"/><text x="378" y="43" class="mid strong">end</text><rect x="348" y="114" width="60" height="36" class="gg"/><text x="378" y="137" class="mid strong">end</text><text x="286" y="42" class="mid">6 of 8, +1</text><text x="286" y="142" class="mid">2 of 8, 0</text></svg>
+<figcaption>The model that TD fits without ever writing it down. In it, A is worth the same as B.</figcaption></figure>
+<p>TD ends at the exact values of the model that explains the data best: the transition probabilities you get by counting, and the rewards you get by averaging. This is the certainty-equivalence estimate. It treats the estimated model as if it were certainly true.</p>
+{{M:batch}}
+<div class="ex"><h4>How to find the TD answer</h4><p>Count where each state led and how often. Average the rewards on each path. Then solve the Bellman equations, starting next to the end.</p></div>
+{{M:recipe}}
+{{Q:tdfit}}
+<h3 id="which">Which answer is better?</h3>
+<p>Monte Carlo makes the smaller error on the data it has seen. If the process is Markov, the TD answer is usually the better prediction for new data. With endless data both reach the same values.</p>
+</section>
+
+<section id="place">
+<h2>Where TD sits</h2>
+<h3 id="grid2">Two questions, four corners</h3>
+<figure class="fig slim">
+<svg viewBox="0 0 460 236" role="img" aria-label="Four methods by width and depth. Dynamic programming is wide and shallow, exhaustive search wide and deep, TD narrow and shallow, Monte Carlo narrow and deep."><rect x="104" y="28" width="158" height="72" class="bx"/><text x="183" y="59" class="mid strong">dynamic</text><text x="183" y="78" class="mid strong">programming</text><rect x="280" y="28" width="158" height="72" class="bx"/><text x="359" y="59" class="mid strong">exhaustive</text><text x="359" y="78" class="mid strong">search</text><rect x="104" y="118" width="158" height="72" class="hl"/><text x="183" y="149" class="mid strong">TD</text><text x="183" y="168" class="mid strong">learning</text><rect x="280" y="118" width="158" height="72" class="bx"/><text x="359" y="149" class="mid strong">Monte</text><text x="359" y="168" class="mid strong">Carlo</text><text x="90" y="60" class="end sm">all</text><text x="90" y="77" class="end sm">outcomes</text><text x="90" y="150" class="end sm">one</text><text x="90" y="167" class="end sm">sample</text><text x="183" y="218" class="mid sm">one step, then a guess</text><text x="359" y="218" class="mid sm">to the end</text></svg>
+<figcaption>Up and down: average over all outcomes, or take one sample. Left and right: look one step ahead and use a guess, or go to the end.</figcaption></figure>
+{{M:place}}
+<p>TD is cheap in both directions: one sample, one step. That is why most of the following chapters build on it. The next two use it to learn action values, and with them good policies.</p>
+{{Q:grid2}}
+</section>
+
+<section id="cases">
+<h2>Where it is used</h2>
+<h3 id="story">What is a place worth to a driver?</h3>
+<p>A ride-hailing company has to match drivers and passengers every few seconds. The simplest rule sends the nearest driver. But a trip also moves the driver to another place at another time. A long trip to an empty suburb pays now, and then the driver waits.</p>
+<p>The Chinese company DiDi therefore learns a value for places and times: how much will a driver who is here now earn from here on? The value is learned with temporal differences. After a trip, the target is the fare plus the discounted value of the place and time where it ended. The matching then prefers trips whose fare and change in value are good together.</p>
+<p>In 2022 the company reported a version that keeps learning while it is in use. In tests on part of the traffic, the total income of the drivers rose by more than 1.3 %.</p>
+<div class="ex"><h4>What to take from it</h4><p>A trip takes many minutes, so the discount has to count the time that has passed and not the number of trips. And nobody waits for the end of the day to learn. The next value already knows whether the suburb was a good idea.</p></div>
+{{Q:lesson}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Explain TD learning.</summary>
+<p>"I update a prediction with the next prediction. After one step I have a real reward and an estimate of the next state. Together they are a better guess than the one I had before, so I move my old value a little towards them. I need no model and do not have to wait for the end."</p></details>
+<details class="more"><summary>What is the TD error?</summary>
+<p>"The reward plus the discounted value of the next state, minus the value of this state. It is positive if things went better than expected. The same number drives nearly everything later: Q-learning, traces and the critic. Dopamine neurons show a very similar signal."</p></details>
+<details class="more"><summary>TD or Monte Carlo: what is the trade?</summary>
+<p>"The TD target contains one random step and an estimate, so it varies little but is biased as long as the values are wrong. The Monte Carlo return has no bias but adds up all the noise until the end. In practice something in between often works best, such as a few real steps and then an estimate."</p></details>
+<details class="more"><summary>Given the same fixed data, why do the two give different answers?</summary>
+<p>"Monte Carlo ends at the average return of each state, so it fits the returns that were seen. TD ends at the values of the model that fits the data best. If the process really is Markov, TD usually predicts new data better, because it uses what it learned about a state on every path that leads there."</p></details>
+<details class="more"><summary>Your TD values keep jumping and do not settle. What do you check?</summary>
+<p>"First the step size: with a constant one the values keep moving. Then the end of an episode: does the target use 0 for a real end, and the next value for a mere time limit? Then the rewards, whether single ones are huge. With a network I also check for the three dangers together: shared weights, own estimates and data from another policy."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Take the random walk with five states and measure the error of TD and Monte Carlo for ten step sizes each, averaged over 100 runs. Plot the best curve of each method. Then change the reward at the left end to −1 and check whether the order stays the same.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part of the chapter. Hide the leaves to see how much you can recall, then click one to check it.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>These questions cover the whole chapter. Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made. Calculations come back with new numbers when you start again.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>
+

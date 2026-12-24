@@ -1,0 +1,168 @@
+<!-- Sources: own chapter notes ch10.tex (first half and interpolation), slides 9-positional-encoding-schemes, graded assignment 12, second quizzes and end-term papers. Shaw et al. 2018 (k = 16 used in translation), Transformer-XL, T5, Su et al. 2021 (RoPE).
+Position interpolation: Chen et al. 2023, arXiv 2306.15595 (LLaMA 7B: perplexity above 1000 when simply continued to 4096 and more, 7.13, 6.96 and 6.95 at 2048, 4096 and 8192 after squeezing and 1000 steps; ordinary fine-tuning over 10000 steps only extended the usable length from 2048 to 2560; note on kaiokendev's post, 2K to 8K).
+Base: Llama 3 uses 500000 (arXiv 2407.21783). Limits of a larger base alone: ICLR 2026 paper on frequency matching (openreview) and arXiv 2310.05209 (smaller bases can work as well). Wavelengths computed here for d = 128: 54410 at base 10000, 2.56 million at 500000. Example of the score 0.694 and 0.886 checked by code. Opened 2026-12-24. -->
+
+<section id="limits">
+<h2>What is wrong with adding positions</h2>
+<h3 id="shift">It depends on where you start</h3>
+<p>So far, each position had a <a href="stack.html#position">vector that is added to the word</a>. This is called an absolute position encoding. It works, but "read the book" means the same at the beginning of a text as in the middle. A good model should not care.</p>
+<p>It does care. If you give GPT-2 the same sentence but begin counting at 100 instead of 0, its judgement gets worse. It has learned the numbers of the places, not the distances.</p>
+<h3 id="four">Four terms</h3>
+<p>The reason can be seen in the score. With $x_i+p_i$ for the query and $x_j+p_j$ for the key, multiplying out gives four parts. We write $A=W_QW_K^\top$:</p>
+<div class="key">$$e_{ij}=x_iAx_j^\top+x_iAp_j^\top+p_iAx_j^\top+p_iAp_j^\top$$</div>
+<p>Only the first part, word with word, is free of positions. The other three depend on $i$ and $j$ separately and not on their distance.</p>
+<h3 id="end">And at some point it is over</h3>
+<p>A learned table with 512 rows has no row 513. Sine and cosine can be computed for any position. But the model has never seen such vectors and does not know what to do with them.</p>
+{{M:limits}}
+{{Q:terms}}
+</section>
+
+<section id="offsets">
+<h2>Counting distances</h2>
+<h3 id="table">A table of offsets</h3>
+<p>Instead of asking "where is this word?", you can ask "how far is it from me?". From word $i$, word $j$ has the offset $j-i$. In a text of $T$ words, the offsets run from $-(T-1)$ to $T-1$:</p>
+<div class="key">$$2T-1\ \text{different offsets}$$</div>
+<p>All cells on a diagonal of the table have the same offset. The offset $k$ occurs $T-k$ times.</p>
+<div class="warn"><p>Some authors write $i-j$ instead of $j-i$. Then all signs are reversed. Always look first at how the offset is defined.</p></div>
+<h3 id="clip">Far is far</h3>
+<p>Whether a word is 200 or 201 places away hardly matters. So offsets beyond a limit $k$ are treated like $k$:</p>
+<div class="key">$$\text{clip}(x,k)=\max(-k,\ \min(x,\ k))$$</div>
+<p>Then a table of $2k+1$ vectors is enough, however long the text is. A text of $T$ words uses at most $2T-1$ of them, so for very short texts some stay unused.</p>
+<div class="ex"><h4>Example: count</h4><p>$T=8$: absolute needs 8 vectors, relative $2\cdot8-1=15$. With $k=4$ there are $2\cdot4+1=9$. The first word then sees the offsets 0, 1, 2, 3, 4, 4, 4, 4.</p></div>
+<div class="demo" id="d-offsets"><h4>Table of the offsets</h4><p class="hint">Change the direction and then the limit. Which cells change?</p><div class="body"></div></div>
+{{M:offsets}}
+{{Q:vectors}}
+{{Q:pairs}}
+</section>
+
+<section id="bias">
+<h2>Where to put the distance</h2>
+<h3 id="shaw">In the key</h3>
+<p>Adding all offset vectors to each word would be expensive and pointless. The right place is the score. Shaw and others add a learned vector $p_{j-i}$ to the key, and in the same way one to the value:</p>
+<div class="key">$$e_{ij}=x_iW_Q\,(x_jW_K+p_{j-i})^\top$$</div>
+<div class="ex"><h4>Example: one score by hand</h4>
+<p>$x_4=(5,5,5,5)$ asks, $x_0=(1,1,1,1)$ answers. $W_Q=I$, $W_K=2I$, and $p_{j-i}=\frac{j-i}5\,(1,1,1,1)$.</p>
+<p>The offset is $0-4=-4$, so $p_{-4}=-0.8\,(1,1,1,1)$. The key is $2-0.8=1.2$ in each entry.</p>
+<p>$e_{40}=4\cdot5\cdot1.2=24$.</p></div>
+<h3 id="scalar">Just a number</h3>
+<ul>
+<li>T5 goes one step further. If in the end only something is added to the score, a single learned number for each offset is enough: $e_{ij}=x_iAx_j^\top+r_{j-i}$. Large distances share a number, up to about 128.</li>
+<li>Transformer-XL keeps all four terms but replaces the positions by offsets.</li>
+</ul>
+<h3 id="weights">How many weights?</h3>
+<div class="scroll"><table><thead><tr><th>Method</th><th>Learned numbers</th></tr></thead><tbody>
+<tr><td>Learned absolute</td><td>$T_{\max}\cdot d$</td></tr><tr><td>Sine and cosine</td><td>0</td></tr><tr><td>Shaw</td><td>$(2k+1)\,d$ for keys, the same for values</td></tr><tr><td>T5</td><td>A few dozen for each head</td></tr><tr><td>RoPE, ALiBi</td><td>0</td></tr></tbody></table></div>
+{{M:bias}}
+{{Q:shawq}}
+</section>
+
+<section id="rotate">
+<h2>Turning instead of adding</h2>
+<h3 id="idea">The idea</h3>
+<p>A score depends on the angle between query and key. Imagine two clock hands. If both turn by the same amount, the angle between them stays. This is the idea of RoPE (rotary position embedding): turn each vector by an angle that grows with its position. The vector at position $m$ is turned by $m\theta$.</p>
+<div class="key">$$R_{m\theta}=\begin{bmatrix}\cos m\theta&amp;-\sin m\theta\\ \sin m\theta&amp;\cos m\theta\end{bmatrix}$$</div>
+<p>If the query stands at position $m$ and the key at position $n$, both turnings meet in the product. Turning back by $m\theta$ and forward by $n\theta$ is a turn by the difference:</p>
+<div class="key">$$(R_{m\theta}\,q)^\top(R_{n\theta}\,k)=q^\top R_{(n-m)\theta}\,k$$</div>
+<p>Each vector is turned according to its absolute place. But the score only sees the distance.</p>
+<div class="ex"><h4>Example: the same distance, the same score</h4>
+<p>$q=(1,\ 0.5)$, $k=(0.8,\ 0.2)$, $\theta=0.5$. Without positions: $1\cdot0.8+0.5\cdot0.2=0.9$.</p>
+<p>Query at 2 and key at 1 give 0.694. Query at 10 and key at 9 give 0.694 too. If the key stands behind the query, at 1 and 2, the result is 0.886. So the direction counts as well.</p></div>
+<div class="demo" id="d-rope"><h4>Two hands</h4><p class="hint">Move both one place further. What happens to the arrows, what to the score?</p><div class="body"></div></div>
+<div class="ex"><h4>Example: turning by hand</h4><p>By 90 degrees: $(4,0)$ becomes $(0,4)$. In general, $(a,b)$ becomes $(-b,a)$.</p><p>By 180 degrees: $(3,4)$ becomes $(-3,-4)$.</p></div>
+{{M:rotate}}
+{{Q:turn}}
+{{Q:rope}}
+</section>
+
+<section id="pairs">
+<h2>Many pairs, many speeds</h2>
+<h3 id="speeds">Fast and slow hands</h3>
+<p>A real vector has more than two entries. RoPE divides it into $d/2$ pairs and turns each at its own speed:</p>
+<div class="key">$$\theta_i=10000^{-2(i-1)/d},\qquad i=1,\dots,\tfrac d2$$</div>
+<p>These are the speeds you know from <a href="stack.html#clock">sine and cosine</a>. The first pairs turn quickly and tell neighbours apart. The last ones turn slowly and cover long distances.</p>
+<div class="ex"><h4>Example: four entries</h4>
+<p>$d=4$, so $\theta_1=1$ and $\theta_2=10000^{-2/4}=0.01$. The vector $(1,0,1,0)$ at position 2:</p>
+<p>The first pair is turned by 2: $(\cos2,\ \sin2)=(-0.416,\ 0.909)$. The second by 0.02: $(1.000,\ 0.020)$.</p></div>
+<div class="demo" id="d-pairs"><h4>Eight hands</h4><p class="hint">Which pair distinguishes position 20 from 21, which 20 from 200?</p><div class="body"></div></div>
+<h3 id="facts">Four things to remember</h3>
+<ul>
+<li>Queries and keys are turned, the values are not. The position should influence who is looked at, not what is passed on.</li>
+<li>It happens in every layer, not just once at the beginning.</li>
+<li>It has no learned numbers. A longer text needs no new ones.</li>
+<li>Turning does not change the length of a vector.</li>
+</ul>
+{{M:pairs}}
+{{Q:speed}}
+{{Q:facts}}
+</section>
+
+<section id="longer">
+<h2>Longer than in training</h2>
+<h3 id="beyond">Computable is not the same as understood</h3>
+<p>RoPE can turn by any angle, so also at position 5000. But if the model has only seen 2048 positions, larger angles of the slow pairs never occurred. It then fails almost completely.</p>
+<h3 id="squeeze">Squeeze instead of continuing</h3>
+<p>Position interpolation turns this around. Instead of giving the model unknown positions, all positions are shrunk until they fit into the known range. If the model was trained with $L$ and the text has $L'$ tokens:</p>
+<div class="key">$$m'=m\cdot\frac{L}{L'}$$</div>
+<div class="ex"><h4>Example: a longer book</h4><p>Trained with 4096, now 16384 tokens. Position 10000 becomes $10000\cdot4096/16384=2500$.</p></div>
+<p>The neighbours now lie closer together than the model is used to. A short additional training corrects that. Instead of the positions, you can also enlarge the base 10000. That slows down the slow pairs more than the fast ones, and the neighbours remain well separated.</p>
+<div class="demo" id="d-stretch"><h4>Into the known range</h4><p class="hint">Make the text twice as long. Which positions are new, and what changes when you squeeze?</p><div class="body"></div></div>
+<p>Another way to longer texts is a penalty for distance. It has a chapter of its own: <a href="alibi.html">ALiBi and longer texts</a>.</p>
+{{M:longer}}
+{{Q:interp}}
+</section>
+
+<section id="cases">
+<h2>One small change, great effect</h2>
+<h3 id="forum">From an internet forum</h3>
+<p>In June 2023 the open LLaMA models could read 2048 tokens. Research groups were working on longer texts. If you simply gave them more, the perplexity rose above 1000, so the output was nonsense. Ordinary further training hardly helped either: after 10000 steps, the usable length had grown from 2048 to 2560.</p>
+<p>Then a hobby developer with the name kaiokendev described in a blog post that he had multiplied the positions by a fixed factor and so reached 8192. In practice, one line of code. A few days later a group at Meta published the same idea with a thorough study. After squeezing and 1000 training steps, a model with 7 billion weights had a perplexity of about 7 at 2048 tokens and at 8192 as well. In their paper they mention the blog post.</p>
+<div class="ex"><h4>What to take from it</h4><p>He had looked at which quantity the model gets to see, and noticed that only this one was outside the known range. This question helps with many problems: which of my inputs has never occurred in training?</p></div>
+<h3 id="base">10000 becomes 500000</h3>
+<p>Llama 3 kept RoPE and changed one number. The base is 500000 instead of 10000. With heads of width 128, the slowest pair needs 54410 positions for a full turn at the old base and about 2.56 million at the new one. So there is room for long texts from the start.</p>
+<p>Larger is not automatically better, though. Studies show that a larger base alone often does not carry a model reliably beyond its training length. Training with long texts is still needed. Whoever compares models should therefore look not at the advertised length but at a test with facts at the beginning, in the middle and at the end.</p>
+{{M:cases}}
+{{Q:whichpart}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Explain RoPE.</summary>
+<p>"I split query and key into pairs of numbers and rotate each pair by an angle proportional to the position. In the dot product only the difference of the angles remains, so the score depends on the relative distance. It needs no parameters, is applied in every layer, and values are not rotated."</p></details>
+<details class="more"><summary>Why rotate, and not add as in the original Transformer?</summary>
+<p>"Adding creates mixed terms of word and position that depend on both absolute places. A rotation gives the distance exactly and keeps the length of the vectors. In addition, it acts directly where the position matters, in the score of every layer."</p></details>
+<details class="more"><summary>Is RoPE absolute or relative?</summary>
+<p>"Both, depending on where you look. Each vector is rotated by its absolute position, but the score contains only the difference. That is practical, because I can rotate the keys once and store them in the cache."</p></details>
+<details class="more"><summary>Your model was trained on 4000 tokens, and customers send 12000. What do you do?</summary>
+<p>"First I check whether they really need it in one piece, or whether splitting or searching is enough. If yes, I would interpolate the positions or raise the base, fine-tune briefly with long texts, and test facts at different depths. Just raising the limit in the configuration is not enough."</p></details>
+<details class="more"><summary>What are the base and the frequencies for?</summary>
+<p>"Each pair has its own frequency. High ones separate neighbours, low ones cover long distances. The base sets how slow the slowest pair is. A larger base gives longer wavelengths, for example 500000 in Llama 3, at the price of finer differences between nearby positions in the slow pairs."</p></details>
+<details class="more"><summary>The outputs of your rebuilt model are nonsense, although the weights were loaded correctly. What could it have to do with RoPE?</summary>
+<p>"There are two common ways to arrange the pairs: neighbouring entries, or the first half with the second half. If code and weights use different ones, everything looks plausible and gives nonsense. I would also check the base and the starting position when using a cache, and compare the values of one layer with the reference."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Write RoPE in ten lines of NumPy. Check three things by numbers: the length of a vector stays the same, the score depends only on the distance, and position 0 changes nothing. Then take a small open model with RoPE and measure the perplexity of a long text for lengths up to four times its limit, once as it is and once with squeezed positions. Both curves on one page show the whole chapter.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

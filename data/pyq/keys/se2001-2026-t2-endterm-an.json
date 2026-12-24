@@ -1,0 +1,162 @@
+{
+  "paperId": "se2001-2026-t2-endterm-an",
+  "questions": {
+    "se2001-2026-t2-endterm-an-q2": {
+      "steps": [
+        "Each octal digit is the sum of read = 4, write = 2 and execute = 1. The digits are in the order user, group, others.",
+        "User: read + write = 4 + 2 = 6. Group: read + execute = 4 + 1 = 5. Others: read = 4.",
+        "So the value is 654. 645 swaps group and others, and a first digit of 7 would also give execute to the user."
+      ]
+    },
+    "se2001-2026-t2-endterm-an-q3": {
+      "steps": [
+        "Check which link type ln makes when the -s option is not used. Then think about what rm really removes.",
+        "Without -s, ln creates a hard link. report.txt and backup.txt are two names for the same inode, that is, the same data.",
+        "rm report.txt removes only one name. The data stays as long as at least one hard link is left.",
+        "So backup.txt still contains the original data. It would become a broken link only if it was a symbolic link made with ln -s."
+      ]
+    },
+    "se2001-2026-t2-endterm-an-q4": {
+      "steps": [
+        "N appends the next input line to the pattern space, with a newline in between. So each cycle works on two lines together.",
+        "First cycle: Name: Alice and Age: 20 are joined, and the newline is replaced by a comma and space. The p flag prints this result.",
+        "Second cycle does the same for Name: Bob and Age: 25. -n stops the extra automatic printing.",
+        "The output is two lines: Name: Alice, Age: 20 and Name: Bob, Age: 25. All four do not come on one line because each cycle takes only two lines."
+      ]
+    },
+    "se2001-2026-t2-endterm-an-q5": {
+      "steps": [
+        "Two things are needed: awk must split the input on a comma (FS), and the output must have a comma between $2 and $1.",
+        "By default awk splits on spaces. Without FS=\",\", the line a,b is a single field, so $2 is empty and the columns are not swapped.",
+        "In print $2,$1 the comma outside quotes puts OFS, which is a space by default. For a,b this gives b a, without a comma.",
+        "The correct command sets FS=\",\" in BEGIN and prints $2\",\"$1, where the quoted comma is printed as text. For a,b it gives b,a."
+      ]
+    },
+    "se2001-2026-t2-endterm-an-q6": {
+      "steps": [
+        "Use the letters in the names: N is number, F is field or file, R is record and S is separator.",
+        "NF = number of fields in the current record (1-B). NR = total number of records seen so far (2-A).",
+        "FNR = record number within the current file (3-E). RS = input record separator (4-D), and FS = input field separator (5-C).",
+        "The matching is 1-B, 2-A, 3-E, 4-D, 5-C. NR and FNR are easy to mix up: only FNR restarts for each new file."
+      ]
+    },
+    "se2001-2026-t2-endterm-an-q7": {
+      "steps": [
+        "Git commits what is in the staging area. So first only main.c must be staged, then a commit must be made.",
+        "git add main.c stages just this file, and git commit -m \"Update main.c\" records it with a message. Other modified files stay out, if they were not staged earlier.",
+        "git commit -a main.c gives an error, because -a (all tracked files) cannot be used with a file name. git push sends existing commits to a remote; it does not commit a file.",
+        "So the expected answer is git add main.c followed by git commit -m. Note: the official key accepts only this, but git stage is a synonym of git add, so git stage main.c followed by git commit also works; it just opens an editor for the message."
+      ]
+    },
+    "se2001-2026-t2-endterm-an-q8": {
+      "steps": [
+        "The command names give clues: ls followed by cpu, mem, blk (block) or pci. Only free has to be remembered separately.",
+        "lscpu shows CPU architecture and topology (1-C), lsblk shows block devices (3-B), and lspci shows PCI devices (5-E).",
+        "lsmem gives information about memory, such as the ranges and their state (2-A). free shows how much RAM is used and free (4-D).",
+        "The matching is 1-C, 2-A, 3-B, 4-D, 5-E. The tempting mistake is swapping lsmem and free; usage figures come from free."
+      ]
+    },
+    "se2001-2026-t2-endterm-an-q9": {
+      "steps": [
+        "Think about when each prompt appears: normal typing, an unfinished command, a select menu, and tracing with set -x.",
+        "PS1 is the main prompt (1-B). PS2, usually >, is the continuation prompt shown when a command is incomplete (2-D).",
+        "PS3 is the prompt used by the select command (3-A). PS4, usually +, is shown before each traced command in set -x debugging (4-C).",
+        "So the matching is 1-B, 2-D, 3-A, 4-C."
+      ]
+    },
+    "se2001-2026-t2-endterm-an-q10": {
+      "steps": [
+        "An alias typed at the prompt lasts only for that shell. Look for the file that Bash reads whenever a new interactive shell starts.",
+        "~/.bash_history only stores old commands, ~/.bash_logout runs when a login shell exits, and /etc/passwd stores user account details.",
+        "~/.bashrc is read by every new interactive non-login shell, so alias ll='ls -lh' should be added there."
+      ]
+    },
+    "se2001-2026-t2-endterm-an-q12": {
+      "steps": [
+        "The dates are in DD/MM/YYYY form, so the month is the middle part. In the file it is written with two digits, like 01, 02, 03.",
+        "The month part of the pattern must therefore be 0[1-3], after two day digits and a slash. The year part is [0-9]{4}.",
+        "The pattern ^[0-9]{2}/0[1-3]/[0-9]{4}$ matches 01/01/2026, 15/02/2026 and 20/03/2026, so -c prints 3.",
+        "/[1-3]/ allows only a one-digit month and gives 0. [01-03] is a single-character set with the invalid range 1-0, and ^0[1-3]/ checks the day instead of the month."
+      ]
+    },
+    "se2001-2026-t2-endterm-an-q13": {
+      "steps": [
+        "Break the pattern into parts: [0-9]{1,3} means one to three digits, and the group with an escaped dot is repeated 3 times.",
+        "So it needs number, dot, number, dot, number, dot, number, with ^ and $ covering the whole line. This is the four-part dotted form.",
+        "There is no limit on the value of the digits. For example, 999.999.999.999 also matches, though it is not a valid IPv4 address.",
+        "So it checks the structure but not the 0-255 range. Nothing in it refers to 192 or to private ranges."
+      ]
+    },
+    "se2001-2026-t2-endterm-an-q14": {
+      "steps": [
+        "The command needs regular files (-type f) whose name ends in .txt or .sh. Go through the tree and list them.",
+        "The .txt files are a.txt, backup/old.txt, project/config.txt and project/docs/notes.txt: 4 files.",
+        "The .sh files are backup/scripts/test.sh and backup/scripts/run.sh: 2 files.",
+        "link is a symbolic link to backup, and find does not follow it by default, so files in backup are not counted again. Total = 4 + 2 = 6."
+      ]
+    },
+    "se2001-2026-t2-endterm-an-q15": {
+      "steps": [
+        "Follow the pipeline stage by stage. In history output the first column is the serial number and the second is the command name, so awk prints only the name.",
+        "sort brings same names together, and uniq -c gives a count for each name.",
+        "sort -nr orders these counts from largest to smallest, and head keeps the first 10 lines.",
+        "So it displays the 10 most frequently used commands. It does not check time or length, and the last 10 commands would need just history | tail."
+      ]
+    },
+    "se2001-2026-t2-endterm-an-q16": {
+      "steps": [
+        "See how prev changes. It starts as the first argument, but prev=$n runs at the end of every loop round.",
+        "So in each round n is compared with the argument just before it. count increases only when n is greater.",
+        "Try 3 1 2 5: 3 > 3 no, 1 > 3 no, 2 > 1 yes, 5 > 2 yes. The output is 2.",
+        "The script counts how many times an argument is greater than the one immediately before it. Comparing with the first argument would need prev to stay fixed; in the example only 5 is above 3, giving 1."
+      ]
+    },
+    "se2001-2026-t2-endterm-an-q17": {
+      "steps": [
+        "Read two things in each command: the line range before s (none means all lines), and the flag at the end (none = first match, a number = that match, g = all).",
+        "1,2 s/cat/CAT/ changes the first cat on lines 1 and 2 only, giving Output C. s/cat/CAT/g changes every cat, giving Output D.",
+        "2,3 s/cat/CAT/2 changes the second cat on lines 2 and 3, and line 1 stays the same: Output A.",
+        "3g changes the third match and all after it. Only line 1 has three cats, so only its last one changes: Output B. The matching is 1-C, 2-D, 3-A, 4-B."
+      ]
+    },
+    "se2001-2026-t2-endterm-an-q18": {
+      "steps": [
+        "The script counts only the lines with second field FAILED, separately for each user. END then prints users whose count is exactly 2.",
+        "admin has FAILED in lines 1 and 6 (the SUCCESS line is not counted), so 2. root has FAILED in lines 2 and 4, so 2. guest has 1.",
+        "Both admin and root pass the test == 2, so the output is admin 2 and root 2. guest is not printed.",
+        "The order of for (user in failed) is not fixed in awk, so the two lines may also come in the other order. admin 3 is wrong as it would count the SUCCESS line too."
+      ]
+    },
+    "se2001-2026-t2-endterm-an-q21": {
+      "steps": [
+        "Expand the braces in each command and list the leaf directories. The tree needs src and include with main, test; build with debug, release; and docs with api, user.",
+        "project/{src,include}/{main,test} gives the first four leaves. Separate arguments project/build/{debug,release} and project/docs/{api,user} give the other four, so this command is correct.",
+        "project/{build/{debug,release},docs/{api,user}} is a nested brace that expands to the same last four paths. So that command is also correct.",
+        "project/{build,docs}/{debug,release,api,user} makes all four subdirectories under both build and docs, which is extra. The one-line version with commas outside the braces makes odd names such as main,{build, so it is also wrong."
+      ]
+    },
+    "se2001-2026-t2-endterm-an-q22": {
+      "steps": [
+        "The output must start from line 2 and go till the end. Check for each command which line gets dropped.",
+        "sed '1d' deletes line 1 and prints the rest. awk 'NR>1' prints every line whose number is more than 1.",
+        "tail -n +2 has a plus sign, so it starts printing from line 2, instead of showing the last 2 lines.",
+        "These three commands are correct. head -n -1 prints everything except the LAST line, so the header would still be shown."
+      ]
+    },
+    "se2001-2026-t2-endterm-an-q23": {
+      "steps": [
+        "For each argument, case runs the first pattern that matches. A .txt name adds 1, a .log name adds 2, and anything else adds 0.",
+        "The .txt arguments are a.txt, test.txt and notes.txt, which add 3 x 1 = 3.",
+        "The .log arguments are error.log and system.log, which add 2 x 2 = 4. data.csv adds 0.",
+        "The printed value is 3 + 4 + 0 = 7."
+      ]
+    },
+    "se2001-2026-t2-endterm-an-q24": {
+      "steps": [
+        "The first field is minute = 0 and the second field is hour = */4. The other three fields are *, meaning every day.",
+        "*/4 in the hour field means every 4th hour starting from 0: 0, 4, 8, 12, 16 and 20.",
+        "At each of these hours the script runs once, at minute 0. So it runs 24 / 4 = 6 times a day."
+      ]
+    }
+  }
+}

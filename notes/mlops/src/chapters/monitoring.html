@@ -1,0 +1,214 @@
+<!-- Sources: transcripts 28, 29 and 32, slides week 7, LaTeX notes w07.tex and pyq.tex, Seek practice assignments 6 and 8. The histogram output was produced with prometheus_client on 2026-12-23 (values 0.03, 0.04, 0.07, 0.08, 0.2, 0.7). Alert conditions in the table are the course examples. d-tail and d-alert are simulations in the page.
+Cases. Cloudflare, 18 November 2025: blog.cloudflare.com/18-november-2025-outage (feature file of the bot model, about 60 features, limit 200, generated every five minutes, errors came and went, first suspicion was an attack, status page down by coincidence, 11:20 to 14:30, all repaired 17:06). GitLab, 31 January 2017: about.gitlab.com postmortem and infoq.com (database deleted by mistake, pg_dump backup had failed because of a version mismatch, the mails about it were rejected, about six hours of data lost, about 5000 projects). Tail latency: Dean and Barroso, The tail at scale, CACM 2013 (1 slow answer in 100, fan-out to 100 servers, 63%).
+Project example: own weekly pipeline, plan of the stress test week (default timeout of 2 s of wrk, empty latency table, 2847 of 2847 requests counted as timeouts; second run p50 8.64 s, p99 10.99 s; probes 1.5 to 1.7 s before and 0.2 s after the change). -->
+
+<section id="pillars">
+<h2>Detect, understand, act</h2>
+<h3 id="car">The light on the dashboard</h3>
+<p>A red light in the car tells you that something is wrong. It does not tell you what. The mechanic listens, measures and finds the cause. Then somebody repairs it. A system in production needs the same three things.</p>
+<div class="scroll"><table><thead><tr><th>Pillar</th><th>Question</th><th>Means</th></tr></thead><tbody>
+<tr><td>Monitoring</td><td>Is something wrong?</td><td>Measured numbers and alarms</td></tr>
+<tr><td>Observability</td><td>What is wrong, where and why?</td><td>Metrics, logs and traces that can be connected</td></tr>
+<tr><td>Response</td><td>What do we do now?</td><td>People on duty, a way back, repair, improvement</td></tr>
+</tbody></table></div>
+<p>Observability means that you can understand the inside of a system from what it shows outside, without changing the code first. You need it for the question that nobody expected.</p>
+{{M:pillars}}
+{{Q:pillars}}
+</section>
+
+<section id="signals">
+<h2>What to measure</h2>
+<h3 id="four">Four areas</h3>
+<div class="scroll"><table><thead><tr><th>Area</th><th>Numbers</th><th>A typical alarm</th></tr></thead><tbody>
+<tr><td>Latency</td><td>Time per request, time in the model alone</td><td>95th percentile above 1 second</td></tr>
+<tr><td>Traffic</td><td>Requests per second, requests at the same time</td><td>Suddenly zero, or three times the usual</td></tr>
+<tr><td>Errors</td><td>Share of answers that begin with 5, share with 4</td><td>More than 5 per cent of the requests</td></tr>
+<tr><td>Resources</td><td>CPU, memory, graphics card, disk</td><td>CPU above 80 per cent for 5 minutes</td></tr>
+</tbody></table></div>
+<p>Codes that begin with 5 are your fault, codes that begin with 4 are usually the caller's. But many codes 422 at once often mean that another team has changed its data format. So watch both.</p>
+<h3 id="percentiles">Why the average lies</h3>
+<p>Suppose 95 requests take 100 milliseconds and 5 take 2 seconds. The average is 195 milliseconds. Not a single user experienced that. The median says that a typical request takes 100. The 99th percentile says that the unlucky ones wait for 2 seconds.</p>
+<div class="key">$$p_{99}:\ \text{99 of 100 requests are at least this fast}$$</div>
+<div class="demo" id="d-tail"><h4>The average and the tail</h4><p class="hint">Most requests are quick, some are slow. Change the share of slow ones and watch which number notices it.</p><div class="body"></div></div>
+<h3 id="fanout">Slow answers add up</h3>
+<p>One page often asks many services. If one of 100 answers is slow, and a page needs 100 answers, then 63 of 100 pages contain at least one slow answer. The rare case of a single service is the normal case for the user.</p>
+<div class="key">$$1-0.99^{100}\approx0.63$$</div>
+{{M:tail}}
+<h3 id="ttft">Models that write</h3>
+<p>A chat model shows its answer word by word. The user judges it by the time until the first word appears (time to first token), and then by the number of words per second. The total time says little.</p>
+{{Q:mean}}
+</section>
+
+<section id="tools">
+<h2>Prometheus and Grafana</h2>
+<h3 id="pull">Collecting by asking</h3>
+<p>Your service offers its numbers under the address <code>/metrics</code>. Prometheus visits all services every few seconds, reads the numbers and stores them with the time. This is called scraping. If a service does not answer, that is already an important message. Jobs that end before anybody can visit them push their numbers to a small intermediate station, the Pushgateway.</p>
+<p>Each Prometheus server stands alone and needs no other service. That is on purpose: it must still work when everything else has failed. It is not made for exact invoices, because single measurements may be lost.</p>
+<h3 id="types">Three kinds of numbers</h3>
+<div class="scroll"><table><thead><tr><th>Kind</th><th>Behaviour</th><th>Example</th></tr></thead><tbody>
+<tr><td>Counter</td><td>Only goes up</td><td>Requests since the start</td></tr>
+<tr><td>Gauge</td><td>Goes up and down</td><td>Memory in use, requests in progress</td></tr>
+<tr><td>Histogram</td><td>Counts values in drawers</td><td>Latency</td></tr>
+</tbody></table></div>
+<p>A counter alone tells you little. What you want is its growth per second, and the function <code>rate</code> computes it.</p>
+<pre><code>from prometheus_client import Counter, Histogram
+
+REQUESTS = Counter("requests_total", "Requests", ["code"])
+LATENCY = Histogram("predict_seconds", "Time per prediction",
+                    buckets=(0.05, 0.1, 0.25, 0.5, 1))
+
+with LATENCY.time():
+    y = model.predict(x)
+REQUESTS.labels("200").inc()</code></pre>
+<p>After six predictions, the histogram shows how many took at most so long:</p>
+<pre><code>predict_seconds_bucket{le="0.05"} 2
+predict_seconds_bucket{le="0.1"}  4
+predict_seconds_bucket{le="0.25"} 5
+predict_seconds_bucket{le="0.5"}  5
+predict_seconds_bucket{le="1.0"}  6</code></pre>
+<p>Drawers can be added over many servers, and then you compute the percentile of all requests. The average of the percentiles of several servers, on the other hand, means nothing.</p>
+{{M:kinds}}
+<h3 id="grafana">Pictures and questions</h3>
+<p>Grafana draws the numbers from Prometheus and other sources. The questions are written in the language PromQL.</p>
+<pre><code># share of failed requests in the last 5 minutes
+sum(rate(requests_total{code=~"5.."}[5m]))
+  / sum(rate(requests_total[5m]))
+
+# 95th percentile of the latency
+histogram_quantile(0.95,
+  sum by (le) (rate(predict_seconds_bucket[5m])))</code></pre>
+<p>Clouds have their own tools for this. In Google Cloud they are Cloud Monitoring, Cloud Logging and Cloud Trace. Datadog is a commercial service that offers everything in one place.</p>
+{{Q:rate}}
+</section>
+
+<section id="three">
+<h2>Metrics, logs, traces</h2>
+<h3 id="which">Three kinds of evidence</h3>
+<div class="scroll"><table><thead><tr><th>Kind</th><th>Answers</th><th>Tools</th></tr></thead><tbody>
+<tr><td>Metrics</td><td>How much, how often, since when?</td><td>Prometheus</td></tr>
+<tr><td>Logs</td><td>What exactly happened in this moment?</td><td>Loki, Fluentd, Cloud Logging</td></tr>
+<tr><td>Traces</td><td>Where did this one request spend its time?</td><td>Jaeger, Cloud Trace</td></tr>
+</tbody></table></div>
+<p>Metrics are small and cheap, so you keep them for everything. Logs and traces are large, so you keep a selection.</p>
+{{M:evidence}}
+<div class="demo" id="d-which"><h4>Which evidence helps?</h4><p class="hint">Six questions from a night on duty. Where do you look first?</p><div class="body"></div></div>
+<h3 id="trace">Following one request</h3>
+<p>A trace is the way of one request through all services. Each part of the way is a span with a start and an end. All spans carry the same trace number. Write this number into each log line, and you can jump from a slow request to its messages.</p>
+<div class="demo" id="d-trace"><h4>Find the slow part</h4><p class="hint">Three slow requests. Click the part that you would repair first.</p><div class="body"></div></div>
+<h3 id="otel">One standard for all</h3>
+<p>OpenTelemetry is an open standard for creating and sending these data. You build it into the code once. Its collector passes the data on to Prometheus, Jaeger or a paid service. If you change the tool later, the code stays the same.</p>
+{{Q:trace}}
+</section>
+
+<section id="alerts">
+<h2>Alarms that people believe</h2>
+<h3 id="noise">Too many, too late</h3>
+<p>An alarm that rings for nothing is worse than none, because after a week nobody gets up for it. An alarm that waits too long is useless as well. You have two controls: the limit, and the time for which it must be exceeded.</p>
+<div class="demo" id="d-alert"><h4>Set the alarm</h4><p class="hint">The line shows the latency during four hours. A real problem begins at minute 150. Find a setting without false alarms that still notices it quickly.</p><div class="body"></div></div>
+<h3 id="rules">Four rules</h3>
+<ul>
+<li>Ring for what users feel, such as errors and waiting. High CPU alone hurts nobody.</li>
+<li>Each alarm needs an action. If nobody has to do anything, it is information for the dashboard.</li>
+<li>Write down next to the alarm what to check first.</li>
+<li>Test the way of the alarm. A message that never arrives looks exactly like a healthy system.</li>
+</ul>
+{{M:alarm}}
+<h3 id="slo">A goal in numbers</h3>
+<p>Agree on what is good enough, for example 99.9 per cent successful requests in a month. This is called a service level objective. The remaining 0.1 per cent is a budget for errors. While some of it is left, the team may release new versions. When it is used up, stability comes first.</p>
+{{Q:budget}}
+</section>
+
+<section id="models">
+<h2>What is special about models</h2>
+<h3 id="silent">Healthy service, sick model</h3>
+<p>A service can answer in 20 milliseconds, without a single error, and be wrong every time. So watch the content too:</p>
+<ul>
+<li>The inputs: missing values, values outside the known range, new categories, the mean of each feature.</li>
+<li>The outputs: the share of each class, the mean score, the share of uncertain predictions.</li>
+<li>The truth, as soon as it is known: accuracy, also for groups. With loans this can take months.</li>
+</ul>
+<p>Store the model version with every number. Otherwise you cannot see whether a change came with a release or with the world outside.</p>
+<h3 id="scenarios">From the sign to the place</h3>
+<div class="scroll"><table><thead><tr><th>You see</th><th>You look at</th></tr></thead><tbody>
+<tr><td>The service is suddenly slow</td><td>Latency per step in the trace, requests in progress</td></tr>
+<tr><td>Many answers with 5xx</td><td>Logs of the errors, last release</td></tr>
+<tr><td>Many answers with 422</td><td>Which field is refused, and which caller sends it</td></tr>
+<tr><td>The share of one class doubles</td><td>Distribution of the inputs, version of the model</td></tr>
+<tr><td>Crashes now and then</td><td>Memory over time, status OOMKilled</td></tr>
+</tbody></table></div>
+{{M:silent}}
+</section>
+
+<section id="response">
+<h2>When it happens</h2>
+<h3 id="order">First stop the damage</h3>
+<ol>
+<li>Decide who leads. One person coordinates, others examine.</li>
+<li>Limit the damage: go back to the last version, switch the feature off, or use a simple rule for the time being.</li>
+<li>Then look for the cause.</li>
+<li>Tell the people affected, early and honestly.</li>
+<li>Afterwards write a report: what happened, why, what will be changed. It names causes, not culprits. Whoever fears punishment hides the next mistake.</li>
+</ol>
+<p>In many teams engineers take turns being on duty, and data scientists join when the quality of a model is concerned. Practise the case before it is real.</p>
+{{M:order}}
+</section>
+
+<section id="cases">
+<h2>What happened in real companies</h2>
+<h3 id="cloudflare">Cloudflare: a feature file broke large parts of the web</h3>
+<p>On 18 November 2025, a database permissions change caused duplicate rows in a feature-generation query. The resulting Bot Management file exceeded the 200-feature runtime limit. Cloudflare ordinarily used about 60 features. The oversized file caused the module to fail and customer requests to receive errors. See the <a href="https://blog.cloudflare.com/18-november-2025-outage/">Cloudflare postmortem</a>.</p>
+<p>Finding the cause was hard. The file was created every five minutes, sometimes right and sometimes wrong, so the errors came and went. The status page failed at the same time, by pure chance. Everything looked like an attack, and the team first searched in this direction.</p>
+<p>The lessons: check files that you make yourself as strictly as foreign input. If a new file is bad, keep using the old one. And during a failure, write down what you know and what you only believe.</p>
+{{Q:cloudflare}}
+<h3 id="gitlab">GitLab: the alarm that never arrived</h3>
+<p>On 31 January 2017 a tired engineer at GitLab deleted the data directory of the wrong database server. That can happen, and there were backups. But the nightly backup had been failing for some time because of a wrong program version. It had even sent e-mails about it. The mail server had refused them.</p>
+<p>The data of about six hours was lost, with some 5000 projects. The rescue was a copy that somebody had made by chance for a test.</p>
+<p>So do not only watch for failure messages. Check that the success message is there: "last good backup less than 24 hours ago". And restore a backup regularly, because an untested backup is only a hope.</p>
+{{M:cases}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>What do you monitor for a model in production?</summary>
+<p>"Three layers. The service: latency at the 95th and 99th percentile, errors, traffic, resources. The data: missing values, ranges, distributions of inputs and outputs. The result: accuracy as soon as the truth arrives, also for important groups, and the business number behind it. Every value carries the model version. I set alarms only where somebody has to act."</p></details>
+<details class="more"><summary>What is the difference between monitoring and observability?</summary>
+<p>"Monitoring answers questions that I thought of beforehand: is the latency above one second? Observability lets me answer new questions during a failure, because metrics, logs and traces are connected by a common number. Monitoring tells me that something is wrong, observability helps me find out why."</p></details>
+<details class="more"><summary>Users say the service is slow, but the average latency looks fine. What do you do?</summary>
+<p>"I look at the percentiles, not at the average, and separate them by address, region, input size and model version. Often a small group is very slow. Then I open traces of exactly these requests and see which step takes the time. I also check whether I measure at the right place. A request that waits in front of the service does not appear in the time that the service measures itself."</p></details>
+<details class="more"><summary>Your team gets 200 alarms a week. How do you improve this?</summary>
+<p>"I sort them by whether somebody had to act. What needed no action is deleted or becomes a chart. For the rest, I ring for symptoms that users feel, add a waiting time against short peaks, and join alarms with the same cause. Each remaining alarm gets a short instruction. My measure of success is the share of alarms that led to an action."</p></details>
+<details class="more"><summary>How do you notice a bad model when the truth arrives only after months?</summary>
+<p>"I use signs that come earlier: changes in the inputs, in the share of approvals, in the uncertainty of the model, and in how often people overrule it. I also have a small random sample checked by hand each week. And I compare with a simple baseline model. If the two drift apart, I look closer."</p></details>
+<details class="more"><summary>Tell me what you do in the first ten minutes of a failure.</summary>
+<p>"I check how many users are affected and since when. Then I ask what changed at that time, because most failures follow a change. If there was a release, I go back first and examine later. I open a channel, name who leads, and write down every step with the time. That helps the report afterwards."</p></details>
+<h3 id="project">Talking about your project</h3>
+<div class="ex"><h4>An example with a misleading measurement</h4>
+<p>"I tested my API with 1000 connections, and the tool reported a latency of zero and as many timeouts as requests. It looked like a complete failure. But there was no error code, and the service had answered every request.</p>
+<p>The reason was in the tool. It waits two seconds by default and drops everything slower from its statistics, and all my answers were slower. With a limit of 30 seconds I saw the truth: a median of 8.6 seconds and a 99th percentile of 11.</p>
+<p>Under this load the health checks also failed, because they waited behind the predictions, and Kubernetes restarted healthy Pods. After I had changed them to async functions, a check took 0.2 seconds, not 1.5. Since then I first ask how a number was measured before I believe it."</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each line from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Choose an answer and press Check. If it is wrong, the page tells you which mistake you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

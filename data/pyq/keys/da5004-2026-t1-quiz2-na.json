@@ -1,0 +1,90 @@
+{
+  "paperId": "da5004-2026-t1-quiz2-na",
+  "questions": {
+    "da5004-2026-t1-quiz2-na-q2": {
+      "steps": [
+        "Find the output size of one head first: d_model is split equally among the heads.",
+        "Each head gives a T x 64 output, because 512 / 8 = 64.",
+        "Concatenation joins the 8 outputs along the feature dimension: 8 x 64 = 512, so the result is T x 512.",
+        "T x 64 is only one head, and T x 4096 would need every head to have size 512."
+      ]
+    },
+    "da5004-2026-t1-quiz2-na-q3": {
+      "steps": [
+        "Think about what the model sees after pre-training. Do inputs in fine-tuning or real use contain [MASK]?",
+        "If every predicted position contained [MASK], the model would need to build good predictions only at [MASK] positions, and real words might get poor representations.",
+        "Keeping 10% unchanged forces the model to produce useful outputs for real, visible words too, since it does not know which words will be checked.",
+        "So the main reason is to reduce the mismatch between pre-training (with [MASK]) and fine-tuning (without it). \"Overfitting to [MASK]\" is tempting, but it does not state this actual train versus use mismatch."
+      ]
+    },
+    "da5004-2026-t1-quiz2-na-q6": {
+      "steps": [
+        "The rule is: raise each task proportion r_m to the power 1/T, then normalise. See what happens to 1/T when T is very large.",
+        "As T goes to infinity, 1/T goes to 0, and any positive number to the power 0 is 1. For example, proportions 0.9 and 0.1 both become about 1.",
+        "After normalising, every task gets nearly the same share, so the sampling is close to uniform.",
+        "Sampling proportional to dataset size happens at T = 1, and training almost only on the largest dataset happens when T is close to 0."
+      ]
+    },
+    "da5004-2026-t1-quiz2-na-q9": {
+      "steps": [
+        "Compare how information travels between two far-apart words in each model, and whether step t must wait for step t - 1.",
+        "In self-attention every token connects directly to every other token, so path length is O(1). In an RNN the signal passes through each step in between, so it is O(T).",
+        "Because there is no step-by-step hidden state, a Transformer processes all positions together in training, giving much more parallelism. Its attention uses Q, K and V made from input embeddings by linear projections.",
+        "These three statements are correct. The claim that Transformers work strictly sequentially in training is wrong; that describes RNNs."
+      ]
+    },
+    "da5004-2026-t1-quiz2-na-q12": {
+      "steps": [
+        "Layer Normalization works along one row, so use only the Sample 2 values: 1, 3, 5, 7.",
+        "Mean = (1 + 3 + 5 + 7) / 4 = 4. The deviations are -3, -1, 1, 3.",
+        "Variance = (9 + 1 + 1 + 9) / 4 = 5, so sigma = sqrt(5) = 2.236.",
+        "The largest input gives the maximum: (7 - 4) / 2.236 = 1.342, about 1.34, which is inside the accepted range."
+      ]
+    },
+    "da5004-2026-t1-quiz2-na-q13": {
+      "steps": [
+        "A valid causal attention matrix needs two things: zeros above the diagonal, and every row summing to 1 because of softmax. Check both.",
+        "All entries above the diagonal are 0, so no token looks at the future. This condition is satisfied.",
+        "Now add the rows. Row 5 gives 0.05 + 0.15 + 0.2 + 0.2 + 0.2 + 0.1 = 0.9, not 1. All other rows sum to 1.",
+        "Row 5 cannot be a softmax output, so the statement is False. The triangular shape alone makes the matrix look valid, which is the trap."
+      ]
+    },
+    "da5004-2026-t1-quiz2-na-q14": {
+      "steps": [
+        "Rows are the token doing the attending (query) and columns are the token being attended to (key). First find the index of \"science\".",
+        "The indices are [BOS] = 0, Data = 1, science = 2, needs = 3, clean = 4, data = 5, [EOS] = 6.",
+        "Row 5 is 0.05, 0.15, 0.2, 0.2, 0.2, 0.1, 0. The entry in column 2 is 0.2, so the attention weight on \"science\" is 0.2."
+      ]
+    },
+    "da5004-2026-t1-quiz2-na-q15": {
+      "steps": [
+        "Count adjacent character pairs inside each word only; pairs do not cross word boundaries. Look for each option in the longer words.",
+        "('r','e') occurs 2 times, both in representation (re-p-re). ('w','a') occurs once in always, and ('e','p') occurs once in representation.",
+        "('e','n') occurs once in intelligence, once in been and once in representation, so 3 times.",
+        "So ('e','n') is the most frequent of the given pairs. The pair of e with the end-of-word symbol also occurs 3 times, but it is not among the choices."
+      ]
+    },
+    "da5004-2026-t1-quiz2-na-q16": {
+      "steps": [
+        "Vocabulary after the first merge = number of distinct base symbols + 1 new token. So list the distinct letters in the sentence and do not forget </w>.",
+        "The letters present are a, b, c, e, f, g, h, i, k, l, n, o, p, r, s, t, w, y, which is 18 letters.",
+        "Adding </w> gives an initial vocabulary of 19.",
+        "The first merge adds one token and removes none, so the size is 19 + 1 = 20."
+      ]
+    },
+    "da5004-2026-t1-quiz2-na-q17": {
+      "steps": [
+        "Top-k with k = 2 keeps only the two most probable tokens and sets the rest to 0.",
+        "The two highest are B = 0.4 and D = 0.25. Their total is 0.65.",
+        "Renormalised P(B) = 0.4 / 0.65 = 0.615, which rounds to 0.62."
+      ]
+    },
+    "da5004-2026-t1-quiz2-na-q18": {
+      "steps": [
+        "BERT adds three embeddings, and each has its own lookup table with one 128-size vector per entry. Count the entries in each table.",
+        "Token table: 5000 x 128 = 640,000. Position table: 64 x 128 = 8,192. Segment table: 2 x 128 = 256.",
+        "Total = 640,000 + 8,192 + 256 = 648,448."
+      ]
+    }
+  }
+}

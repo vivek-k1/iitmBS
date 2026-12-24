@@ -1,0 +1,132 @@
+{
+  "paperId": "da5006-2024-t1-endterm-an",
+  "questions": {
+    "da5006-2024-t1-endterm-an-q160": {
+      "steps": [
+        "Query, key and value are found by multiplying the word's row vector with W_Q, W_K and W_V. Notice that both words are one-hot vectors.",
+        "A one-hot row vector times a matrix simply picks a row. [1 0 0] picks row 1 and [0 1 0] picks row 2.",
+        "Row 1 gives Q1 = [2 0 2], K1 = [2 2 2], V1 = [1 1 0]. Row 2 gives Q2 = [2 0 0], K2 = [0 2 1], V2 = [0 1 1].",
+        "The correct option has exactly these six vectors. The others fail in places such as Q1 = [2 0 0], or K2 = [1 0 1]."
+      ]
+    },
+    "da5006-2024-t1-endterm-an-q178": {
+      "steps": [
+        "Start with the pairs you are sure of. Ask which model reuses the same filter weights across an image, and which model has a KL term in its loss.",
+        "Parameter sharing belongs to CNN (i), since one kernel slides over the whole image. KL divergence belongs to VAE (vi), where it pulls the encoder distribution towards the prior.",
+        "BLEU score checks generated text against reference text, so it evaluates RNN outputs such as translations and captions (v). StyleNet is a model that generates captions in different styles, so image captioning goes with it (iii).",
+        "The match is 1 -> v, 2 -> i, 3 -> vi, 4 -> iii. GAN and \"Evaluating CNN performance\" are extra entries; BLEU is for text, not for CNN classification."
+      ]
+    },
+    "da5006-2024-t1-endterm-an-q180": {
+      "steps": [
+        "Take the formulas on the right one by one. Which one shows sampling with noise, which one is a discriminator output, and which one is a KL term?",
+        "z = mu + sigma * epsilon with epsilon ~ N(0, 1) is the reparametrization trick. D(G(z)) = 1/2 is the GAN equilibrium, where the discriminator cannot tell fake from real.",
+        "min KL(Q(z|X), p(z)) is the regularisation term in the VAE loss. Maximum likelihood estimation is the general training principle for generative models.",
+        "So the match is 1 -> iii, 2 -> iv, 3 -> i, 4 -> ii. VAE does use the reparametrization formula, but that formula has its own entry, so VAE goes with the KL term."
+      ]
+    },
+    "da5006-2024-t1-endterm-an-q181": {
+      "steps": [
+        "Look at the two data sizes: 5,000 samples per class for the training classes, but only 20 samples per class for the new unseen classes.",
+        "The model learns from data-rich base classes and must then adapt to new classes using a small labelled support set.",
+        "This is few-shot learning (20-shot here). Zero-shot would mean 0 samples for the new classes, and continual learning is about learning tasks one after another without forgetting old ones."
+      ]
+    },
+    "da5006-2024-t1-endterm-an-q182": {
+      "steps": [
+        "The VAE samples the latent vector with the reparametrization trick: z = mu + sigma * epsilon, where * is element-wise.",
+        "sigma * epsilon = [0.1 x 0.5, 0.2 x 0.2, 0.1 x 0.8] = [0.05, 0.04, 0.08].",
+        "z = [0.2 + 0.05, 0.3 + 0.04, 0.1 + 0.08] = [0.25, 0.34, 0.18]. The option [0.2, 0.3, 0.1] is only mu, with the noise ignored."
+      ]
+    },
+    "da5006-2024-t1-endterm-an-q185": {
+      "steps": [
+        "Read carefully: the question asks what the estimate is NOT equivalent to. First find what minimising the KL divergence from the data distribution P_D to p_theta is equivalent to.",
+        "KL(P_D || p_theta) = E[log P_D(x)] - E[log p_theta(x)], with x drawn from the data. The first term does not depend on theta.",
+        "So minimising KL means maximising E[log p_theta(x)]. This is the maximum likelihood estimate, which is the same as minimising the negative log likelihood.",
+        "All the others are not equivalent: minimum likelihood, maximising negative log likelihood, and both mean square error options. Minimising MSE matches MLE only under a special Gaussian assumption, which is not given here."
+      ]
+    },
+    "da5006-2024-t1-endterm-an-q187": {
+      "steps": [
+        "Histogram equalization maps each intensity using the cumulative distribution (CDF). Count how often each value occurs, then build cumulative counts out of 9 pixels.",
+        "Counts: 1 once, 2 once, 3 four times, 5 once, 6 once, 9 once. Cumulative counts: 1 -> 1, 2 -> 2, 3 -> 6, 5 -> 7, 6 -> 8, 9 -> 9.",
+        "New value = 9 x cumulative/9, which is just the cumulative count. So 3 becomes 6, and no other old value maps to 6.",
+        "There are four pixels with value 3, so 4 pixels have value 6 after equalization. The original pixel with value 6 becomes 8, so it is not counted."
+      ]
+    },
+    "da5006-2024-t1-endterm-an-q188": {
+      "steps": [
+        "A DoG image is the difference of two neighbouring Gaussian-blurred images in the octave. So first count the blurred images.",
+        "The scales go from k^0 sigma to k^(5-1) sigma: sigma, k sigma, k^2 sigma, k^3 sigma, k^4 sigma. That is 5 images.",
+        "5 images have 5 - 1 = 4 neighbouring pairs, so there are 4 DoG outputs. The value k = sqrt(2) does not affect this count."
+      ]
+    },
+    "da5006-2024-t1-endterm-an-q191": {
+      "steps": [
+        "Use scaled dot-product attention for Word1: attention = softmax(Q1.K / sqrt(d_k)) times the value vectors, with d_k = 3. As the words are one-hot, Q, K and V are just rows of the weight matrices.",
+        "Q1 = [2 0 2], K1 = [2 2 2], K2 = [0 2 1]. The scores are Q1.K1 = 4 + 0 + 4 = 8 and Q1.K2 = 0 + 0 + 2 = 2.",
+        "Divide by sqrt(3): 4.619 and 1.155. Softmax gives weights 0.970 for Word1 and 0.030 for Word2.",
+        "With V1 = [1 1 0] and V2 = [0 1 1], the first element = 0.970 x 1 + 0.030 x 0 = 0.970, which matches the key 0.969 within tolerance."
+      ]
+    },
+    "da5006-2024-t1-endterm-an-q192": {
+      "steps": [
+        "Use scaled dot-product attention for Word1: attention = softmax(Q1.K / sqrt(d_k)) times the value vectors, with d_k = 3. As the words are one-hot, Q, K and V are just rows of the weight matrices.",
+        "Q1 = [2 0 2], K1 = [2 2 2], K2 = [0 2 1]. The scores are Q1.K1 = 4 + 0 + 4 = 8 and Q1.K2 = 0 + 0 + 2 = 2.",
+        "Divide by sqrt(3): 4.619 and 1.155. Softmax gives weights 0.970 for Word1 and 0.030 for Word2.",
+        "With V1 = [1 1 0] and V2 = [0 1 1], the second element = 0.970 x 1 + 0.030 x 1 = 1. Both values have 1 here and softmax weights always add to 1, so the result is exactly 1."
+      ]
+    },
+    "da5006-2024-t1-endterm-an-q193": {
+      "steps": [
+        "Use scaled dot-product attention for Word1: attention = softmax(Q1.K / sqrt(d_k)) times the value vectors, with d_k = 3. As the words are one-hot, Q, K and V are just rows of the weight matrices.",
+        "Q1 = [2 0 2], K1 = [2 2 2], K2 = [0 2 1]. The scores are Q1.K1 = 4 + 0 + 4 = 8 and Q1.K2 = 0 + 0 + 2 = 2.",
+        "Divide by sqrt(3): 4.619 and 1.155. Softmax gives weights 0.970 for Word1 and 0.030 for Word2.",
+        "With V1 = [1 1 0] and V2 = [0 1 1], the third element = 0.970 x 0 + 0.030 x 1 = 0.03. Only Word2 has a non-zero value here, so the result is just its small weight."
+      ]
+    },
+    "da5006-2024-t1-endterm-an-q194": {
+      "steps": [
+        "FGSM uses only the sign of the gradient, not its size. So look at whether the first gradient entry is positive or negative.",
+        "The first gradient entry is 0.5, so its sign is +1. The change is 0.01 x (+1) = +0.01.",
+        "x1* = 3 + 0.01 = 3.01. Multiplying epsilon by the gradient value itself (giving 3.005) is wrong, because the sign function removes the magnitude."
+      ]
+    },
+    "da5006-2024-t1-endterm-an-q195": {
+      "steps": [
+        "FGSM moves each input value by exactly epsilon, in the direction of the sign of its gradient. Check the sign of the second gradient entry.",
+        "The second gradient entry is -0.5, so its sign is -1. The change is 0.01 x (-1) = -0.01.",
+        "x2* = 7 - 0.01 = 6.99. The value goes down because the loss increases when x2 decreases."
+      ]
+    },
+    "da5006-2024-t1-endterm-an-q196": {
+      "steps": [
+        "In FGSM every component changes by epsilon in size; only the sign of the gradient decides up or down. Look at the third gradient entry.",
+        "The third gradient entry is 1, so its sign is +1. The change is 0.01 x (+1) = +0.01.",
+        "x3* = 5 + 0.01 = 5.01. The gradient here is twice that of the first entry, but the step is the same size because only the sign is used."
+      ]
+    },
+    "da5006-2024-t1-endterm-an-q197": {
+      "steps": [
+        "Write the circuit as an equation: q = x + y and f = q * z. To reach x from f, you must go back through both gates, so use the chain rule.",
+        "df/dq = z (multiply gate) and dq/dx = 1 (add gate). So df/dx = z x 1.",
+        "With z = -4, df/dx = -4. The values x = -2 and y = 5 are not needed; q = 3 would be the answer for df/dz."
+      ]
+    },
+    "da5006-2024-t1-endterm-an-q198": {
+      "steps": [
+        "From the circuit, q = x + y and f = q * z. The input y reaches f only through q, so apply the chain rule: df/dy = df/dq x dq/dy.",
+        "At the add gate, dq/dy = 1. At the multiply gate, df/dq is the other input, z.",
+        "df/dy = z x 1 = -4. It is the same as df/dx, because an add gate passes the gradient equally to both its inputs."
+      ]
+    },
+    "da5006-2024-t1-endterm-an-q199": {
+      "steps": [
+        "q is one of the two inputs of the multiply gate, so f = q * z. Differentiate with respect to q, keeping z fixed.",
+        "For a product, the derivative with respect to one input is the other input. So df/dq = z.",
+        "z = -4, so df/dq = -4. Do not answer 3: that is q = -2 + 5, which equals df/dz."
+      ]
+    }
+  }
+}

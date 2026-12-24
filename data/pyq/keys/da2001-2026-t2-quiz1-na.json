@@ -1,0 +1,172 @@
+{
+  "paperId": "da2001-2026-t2-quiz1-na",
+  "questions": {
+    "da2001-2026-t2-quiz1-na-q2": {
+      "value": "0.25",
+      "steps": [
+        "w·x = 0 and the network outputs 0.5, which is sigmoid(0).",
+        "The derivative of σ is σ(1−σ), whose maximum is 1/4 at 0.5.",
+        "That maximum is 0.25."
+      ]
+    },
+    "da2001-2026-t2-quiz1-na-q3": {
+      "value": "128",
+      "steps": [
+        "Conv BatchNorm learns a scale and a shift per output channel, not per spatial site.",
+        "64 channels × 2 parameters = 128 learnable values.",
+        "Running mean/variance are buffers, not trained weights."
+      ]
+    },
+    "da2001-2026-t2-quiz1-na-q4": {
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "An MP neuron with unit excitatory weights fires iff the number of 1-inputs is at least θ.",
+        "Point c has one 1 and must fire, while b has two 1s and must not, which no threshold can satisfy.",
+        "The labeling is impossible."
+      ]
+    },
+    "da2001-2026-t2-quiz1-na-q7": {
+      "optionIds": [
+        "e"
+      ],
+      "steps": [
+        "Each 3×3 stride-1 convolution grows the receptive field by 2.",
+        "Three such layers give RF = 1 + 2+2+2 = 7.",
+        "A Conv3 neuron sees a 7×7 input patch."
+      ]
+    },
+    "da2001-2026-t2-quiz1-na-q8": {
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A 1×1 convolution keeps height and width and sets output channels to the filter count.",
+        "28×28×64 with 32 filters and stride 1 becomes 28×28×32.",
+        "That is option b."
+      ]
+    },
+    "da2001-2026-t2-quiz1-na-q9": {
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Output size is (n + 2p − k)/s + 1 = (64 + 2 − 3)/1 + 1 = 64.",
+        "Same padding with stride 1 therefore preserves 64×64.",
+        "The feature map is 64×64."
+      ]
+    },
+    "da2001-2026-t2-quiz1-na-q12": {
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Points with x1+x2 = 0 and x1+x2 = 2 are both labeled −1, while the in-between line x1+x2 = 1 is +1.",
+        "No single half-plane can put the middle strip in one class and both outer lines in the other.",
+        "The labels are not linearly separable."
+      ]
+    },
+    "da2001-2026-t2-quiz1-na-q16": {
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Three 3×3 layers have the same 7×7 field as one 7×7 kernel but insert extra ReLUs.",
+        "They also use 3×9 = 27 weights per map instead of 49, so the representation is richer with fewer parameters.",
+        "That is the VGG-style advantage in option b."
+      ]
+    },
+    "da2001-2026-t2-quiz1-na-q17": {
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Global average pooling replaces each channel’s H×W map by its mean.",
+        "10×10×64 therefore collapses to 1×1×64.",
+        "It does not mix channels or keep spatial bins."
+      ]
+    },
+    "da2001-2026-t2-quiz1-na-q20": {
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "UAT is an existence result: some network can approximate a continuous function on a compact set.",
+        "It does not promise gradient descent will find the weights, nor give neuron or data bounds.",
+        "None of a–c is guaranteed."
+      ]
+    },
+    "da2001-2026-t2-quiz1-na-q5": {
+      "steps": [
+        "Think about whether x.view(4) makes a copy of the data or only a new way to look at the same memory.",
+        "view shares memory with x. y is [1, 2, 3, 4], so y[1] = 10 changes the element 2 inside x as well. Now x = [[1, 10], [3, 4]].",
+        "sum(dim=1) adds along each row: 1 + 10 = 11 and 3 + 4 = 7.",
+        "The output is tensor([11., 7.]). tensor([3., 7.]) would be right only if view had made a separate copy."
+      ]
+    },
+    "da2001-2026-t2-quiz1-na-q6": {
+      "steps": [
+        "Use the chain rule: delta at the output is (dLoss/dy_hat) * sigma'(z). For MSE the sigma'(z) factor stays, but for BCE it cancels out.",
+        "Taking the usual MSE = (1/2)(y_hat - y)^2, delta_MSE = (y_hat - y) * sigma'(z). The student uses delta_BCE = y_hat - y, so delta_BCE / delta_MSE = 1 / sigma'(z).",
+        "sigma'(z) = y_hat(1 - y_hat) has a maximum value of 0.25, at y_hat = 0.5. So the ratio 1 / sigma'(z) is never less than 1 / 0.25 = 4.",
+        "So the student's delta is always at least 4 times larger in magnitude than the true one. At y_hat = 0.5 the ratio is exactly 4, not 1, so the claim that they are equal there is wrong."
+      ]
+    },
+    "da2001-2026-t2-quiz1-na-q10": {
+      "steps": [
+        "Each output channel has its own filter, and each filter covers all the input channels. Bias is on by default in nn.Conv2d, with one bias per filter.",
+        "Weights in one filter = 5 * 5 * 3 = 75. Adding 1 bias gives 76 parameters per filter.",
+        "With 64 filters, total = 76 * 64 = 4,864. The value 4,800 is 75 * 64, which misses the 64 biases."
+      ]
+    },
+    "da2001-2026-t2-quiz1-na-q11": {
+      "steps": [
+        "Read the train pipeline from top to bottom. Note which steps are random and which ones do the same thing to every image.",
+        "RandomHorizontalFlip, RandomRotation and ColorJitter (marked A, B, C) change the image randomly each time it is loaded. This is data augmentation, so the model sees varied versions and overfits less.",
+        "Normalize works on a tensor, so it must come after ToTensor. ColorJitter comes before both of them, not after normalization. Test data does not need augmentation, and the test code runs fine without it.",
+        "So the correct statement is that steps A, B and C add randomness to training images and help the model generalize better."
+      ]
+    },
+    "da2001-2026-t2-quiz1-na-q13": {
+      "steps": [
+        "z is the sum of relu(x), so x.grad holds the slope of ReLU at each element of x. It has the same shape as x, i.e. 3 values.",
+        "ReLU has slope 0 for a negative input and 1 for a positive input. So x = -2 gives 0 and x = 3 gives 1.",
+        "At exactly x = 0 the slope is not defined mathematically, and PyTorch uses 0 there.",
+        "The output is tensor([0., 0., 1.]). tensor([0., 1., 1.]) would need slope 1 at x = 0, which PyTorch does not use."
+      ]
+    },
+    "da2001-2026-t2-quiz1-na-q14": {
+      "steps": [
+        "The usual rule that one neuron cannot do XOR assumes a monotonic activation such as step or sigmoid. Here f(z) = z^2 is not monotonic: z = 1 and z = -1 both give 1.",
+        "We need z = 0 for (0,0) and (1,1), and z = 1 or -1 for (0,1) and (1,0). Try to choose w1, w2 and b to get this.",
+        "Take w1 = 1, w2 = -1, b = 0, so the output is (x1 - x2)^2. It gives 0 for (0,0), 1 for (0,1), 1 for (1,0) and 0 for (1,1).",
+        "This is exactly XOR, so a suitable choice of parameters can represent it. The statement that a hidden layer is always required fails for this squared activation."
+      ]
+    },
+    "da2001-2026-t2-quiz1-na-q15": {
+      "steps": [
+        "Notice that the code defines several branches, and each one starts from the same 192 input channels. Which classical network uses parallel convolutions of different sizes?",
+        "The branches are 1x1, then 1x1 followed by 3x3, and 1x1 followed by 5x5. The 1x1 layers (192 to 96, and 192 to 16) reduce channels before the costly 3x3 and 5x5 convolutions.",
+        "The paddings 1 and 2 keep height and width the same, so the branch outputs can be joined along the channel axis. This is the Inception module.",
+        "The Inception module belongs to GoogleNet. VGG and AlexNet stack layers one after another, and ResNet is known for skip connections that add the input back, not for multi-size branches."
+      ]
+    },
+    "da2001-2026-t2-quiz1-na-q18": {
+      "steps": [
+        "Do a forward pass: first the two hidden neurons, then the output neuron. For each one compute z = weights * inputs + bias, then apply sigmoid.",
+        "Hidden layer: z1 = 0.2*0.5 + 0.4*0.3 + 0.1 = 0.32, so a1 = sigmoid(0.32) = 0.5793. z2 = -0.3*0.5 + 0.5*0.3 - 0.2 = -0.2, so a2 = sigmoid(-0.2) = 0.4502.",
+        "Output neuron: z[2] = 0.6*0.5793 - 0.4*0.4502 + 0.2 = 0.3675.",
+        "y_hat = sigmoid(0.3675) = 0.5909, which matches the key 0.59 within its tolerance."
+      ]
+    },
+    "da2001-2026-t2-quiz1-na-q19": {
+      "steps": [
+        "Backpropagate along the path from the loss to the output neuron, then to hidden neuron 2, then to input x1. With sigmoid output and BCE loss, the output error is simply y_hat - y.",
+        "The forward pass gives a2 = sigmoid(-0.2) = 0.4502 and y_hat = sigmoid(0.3675) = 0.5909. With y = 1, output delta = 0.5909 - 1 = -0.4091.",
+        "Hidden delta for neuron 2 = output delta * W12[2] * a2(1 - a2) = -0.4091 * (-0.4) * 0.2475 = 0.0405.",
+        "The gradient is hidden delta * x1 = 0.0405 * 0.5 = 0.0203, which matches the key 0.02. The sign is positive because the negative error is multiplied by the negative weight -0.4."
+      ]
+    }
+  }
+}

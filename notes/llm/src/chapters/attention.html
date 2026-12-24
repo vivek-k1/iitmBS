@@ -1,0 +1,194 @@
+<!-- Sources: own chapter notes ch01.tex, slides 1-Transformers and Week 1, graded assignment 1.
+Measured 2026-12-24 with normal random vectors, 8 keys, 20000 draws per width: standard deviation of the scores 1.99, 3.99, 8.03, 15.97 for d_k 4, 16, 64, 256; mean largest weight without scaling 0.52, 0.75, 0.88, 0.94, with scaling 0.34 to 0.36; mean of a(1-a) without scaling 0.076, 0.044, 0.022, 0.011, with scaling 0.096.
+Cases. Google Translate: Wu et al. 2016, arXiv 1609.08144 (deep LSTM, 8 encoder and 8 decoder layers with attention, 60% fewer errors than the phrase-based system in a human comparison of isolated simple sentences). Explanation: Jain and Wallace, NAACL 2019, arXiv 1902.10186; Wiegreffe and Pinter, EMNLP 2019, arXiv 1908.04626.
+The alignment and the weights of "it" are illustrative, close to the lecture. -->
+
+<section id="bottleneck">
+<h2>One vector for a whole sentence</h2>
+<p>A model reads tokens: whole words, parts of words, or signs. In the small examples on this site, each word is one token, so we often simply say "word".</p>
+<h3 id="rnn">How machines used to translate</h3>
+<p>Before 2017, a translation model read a sentence word by word. After each word $x_t$ it updated a memory, the hidden state $h_t$:</p>
+<div class="key">$$h_t=f(W h_{t-1}+U x_t+b)$$</div>
+<p>Such a network is called recurrent (RNN). The part that reads is the encoder, the part that writes is the decoder. After the last word, the encoder handed over its final state, and from this single vector the decoder had to produce the whole translation.</p>
+<h3 id="four">Four weak points</h3>
+<ul>
+<li>Bottleneck. The vector has a fixed size, whether the sentence has five words or fifty. Early words fade.</li>
+<li>No choice. When the decoder writes the word for "movie", it should look at "movie". One summary cannot say which input word matters now.</li>
+<li>One after the other. The state $h_3$ needs $h_2$, and that needs $h_1$. A graphics card that could do thousands of things at once has to wait.</li>
+<li>Long way back. During training, the correction for the first word passes through every step and is multiplied each time. It shrinks towards zero or explodes.</li>
+</ul>
+<p>Attention repairs the first two. Attention without recurrence, the Transformer, repairs all four.</p>
+{{M:bottleneck}}
+</section>
+
+<section id="lookup">
+<h2>A soft lookup</h2>
+<h3 id="idea">Keep everything, mix when needed</h3>
+<p>The repair is simple. Do not throw the encoder states away. For each word it writes, the decoder makes its own mixture of all of them.</p>
+<p>First it gives each input word $i$ a score ($e_i$): how useful is it now? The softmax turns the scores into weights ($\alpha_i$) that are positive and add up to 1. The mixture is called the context vector ($c$).</p>
+<div class="key">$$\alpha_i=\frac{e^{e_i}}{\sum_j e^{e_j}},\qquad c=\sum_i \alpha_i\,h_i$$</div>
+<div class="demo" id="d-align"><h4>Who looks at whom?</h4><p class="hint">An English sentence becomes Tamil. Before you click a row: Tamil puts the verb last. Where will the last word look?</p><div class="body"></div></div>
+<p>Nobody told such a model which word belongs to which. The pattern appears because it helps to translate.</p>
+<h3 id="dict">Compared with a dictionary</h3>
+<p>An ordinary dictionary finds the one key that is equal to your query and returns its value. Attention compares the query with every key and returns a mixture of all values, with more of those whose key fits better.</p>
+<div class="scroll"><table><thead><tr><th></th><th>Dictionary</th><th>Attention</th></tr></thead><tbody>
+<tr><td>Comparison</td><td>Equal or not</td><td>A score for each key</td></tr>
+<tr><td>Result</td><td>One value</td><td>A weighted average of all values</td></tr>
+<tr><td>Can it be trained?</td><td>No, it jumps</td><td>Yes, a small change of the query changes the result a little</td></tr>
+</tbody></table></div>
+{{M:lookup}}
+{{Q:mix}}
+</section>
+
+<section id="self">
+<h2>Words that look at each other</h2>
+<h3 id="it">Why a token needs context</h3>
+<p>So far, the query came from one sentence and the keys from another. This is called cross-attention. In self-attention, the words of one sentence look at each other. Why should they?</p>
+<div class="ex"><h4>What is "it"?</h4><p>The animal didn't cross the street because it was too tired.</p><p>The animal didn't cross the street because it was too congested.</p></div>
+<p>In the first sentence "it" is the animal, in the second the street. A table of word vectors, called embeddings, gives "it" the same vector both times. We want a new vector for each word that contains its context.</p>
+<h3 id="simple">The simplest version</h3>
+<p>Take the embeddings $x_1,\dots,x_T$ themselves. The score of two words is their dot product, which is large if the vectors point the same way.</p>
+<div class="key">$$\alpha_{ij}=\text{softmax}_j(x_i\cdot x_j),\qquad z_i=\sum_j \alpha_{ij}\,x_j$$</div>
+<div class="ex"><h4>Example: which bank?</h4>
+<p>Each word gets two numbers, one for water and one for finance: river $(1,\ 0.1)$, flooded $(0.9,\ 0)$, and the undecided word bank $(0.6,\ 0.6)$. The sentence is "river bank flooded".</p>
+<p>Scores of bank with river: $0.6\cdot1+0.6\cdot0.1=0.66$. With itself: $0.6\cdot0.6+0.6\cdot0.6=0.72$. With flooded: $0.6\cdot0.9=0.54$.</p>
+<p>The softmax gives the weights 0.339, 0.360 and 0.301.</p>
+<p>Water: $0.339\cdot1+0.360\cdot0.6+0.301\cdot0.9=0.826$. Finance: $0.339\cdot0.1+0.360\cdot0.6=0.250$.</p>
+<p>The same word bank has moved to the water side.</p></div>
+<div class="demo" id="d-bank"><h4>One word, two meanings</h4><p class="hint">Choose the two neighbours of "bank". Where will it move if one is about water and the other about money?</p><div class="body"></div></div>
+<h3 id="limits">What is still missing</h3>
+<ul>
+<li>Nothing can be learned. The scores follow from the embeddings alone.</li>
+<li>It is symmetric before the softmax. The score of "it" with "animal" equals the score of "animal" with "it". But "it" needs the animal, and the animal does not need "it".</li>
+<li>One vector has three jobs: to ask, to be found and to deliver content.</li>
+</ul>
+{{M:self}}
+</section>
+
+<section id="qkv">
+<h2>Query, key and value</h2>
+<h3 id="three">Three roles</h3>
+<p>Each word now gets three vectors. Three matrices, which are learned, make them from its embedding:</p>
+<div class="key">$$q_j=x_jW_Q,\qquad k_j=x_jW_K,\qquad v_j=x_jW_V$$</div>
+<div class="def"><h4>What they are for</h4>
+<p>The query ($q$) says what a word is looking for. The key ($k$) says what a word offers for comparison. The value ($v$) is what it hands over if somebody looks at it.</p></div>
+<p>Think of a library. The query is what you type into the search field. The keys are the entries of the catalogue. The values are the books you take home.</p>
+<div class="key">$$z_i=\sum_j \alpha_{ij}\,v_j,\qquad \alpha_{ij}=\text{softmax}_j\!\left(\frac{q_i\cdot k_j}{\sqrt{d_k}}\right)$$</div>
+<p>Here $d_k$ is the length of the query and key vectors. The root in the formula gets its own section below.</p>
+<p>All three gaps are closed. The matrices can learn. The score of $i$ with $j$ may differ from the score of $j$ with $i$. And what is compared is separate from what is delivered.</p>
+{{M:qkv}}
+<h3 id="hand">By hand</h3>
+<div class="ex"><h4>Example: learning brings joy</h4>
+<p>The embeddings are $(0.5,\ 0.25,\ 1)$, $(0.1,\ 0.25,\ 0)$ and $(0.1,\ 0.1,\ 0.9)$. The matrices are</p>
+$$W_Q=\begin{bmatrix}1&1\\-1&1\\0&1\end{bmatrix},\quad W_K=\begin{bmatrix}0&1\\1&0\\0&1\end{bmatrix},\quad W_V=\begin{bmatrix}0&0\\-1&-1\\1&1\end{bmatrix}$$
+<p>The query of "learning": first entry $0.5\cdot1+0.25\cdot(-1)=0.25$, second entry $0.5+0.25+1=1.75$.</p>
+<p>The keys are $(0.25,\ 1.5)$, $(0.25,\ 0.1)$ and $(0.1,\ 1)$. Without the root, to keep it short, the scores are $0.25\cdot0.25+1.75\cdot1.5=2.6875$, then $0.25\cdot0.25+1.75\cdot0.1=0.2375$ and $0.25\cdot0.1+1.75\cdot1=1.775$.</p>
+<p>The softmax gives 0.672, 0.058 and 0.270. The values are $(0.75,\ 0.75)$, $(-0.25,\ -0.25)$ and $(0.8,\ 0.8)$, so both entries of the result are $0.672\cdot0.75-0.058\cdot0.25+0.270\cdot0.8=0.705$.</p></div>
+<div class="demo" id="d-qkv"><h4>Attention step by step</h4><p class="hint">The same three words. Choose who asks, then go through the steps. What changes if you switch the root on?</p><div class="body"></div></div>
+{{Q:score1}}
+{{Q:asym}}
+</section>
+
+<section id="scale">
+<h2>Why divide by a root?</h2>
+<h3 id="var">Long vectors give large scores</h3>
+<p>Suppose the entries of $q$ and $k$ are independent, with mean 0 and variance 1. A dot product adds $d_k$ products, and each of them has variance 1. So</p>
+<div class="key">$$\text{Var}(q\cdot k)=d_k$$</div>
+<p>With $d_k=64$ the standard deviation is $\sqrt{64}=8$. Scores such as 8, 16 and 24 are then nothing special. Watch what the softmax makes of them:</p>
+<div class="scroll"><table class="nums"><thead><tr><th>Scores</th><th colspan="3">Weights</th></tr></thead><tbody>
+<tr><td>1, 2, 3</td><td>0.09</td><td>0.24</td><td>0.67</td></tr>
+<tr><td>8, 16, 24</td><td>0.000</td><td>0.000</td><td>1.000</td></tr>
+</tbody></table></div>
+<p>The proportions are the same, but one word takes everything. Dividing by $\sqrt{d_k}$ brings the variance back to 1.</p>
+<h3 id="sat">Why that would stop the learning</h3>
+<p>How much does a weight react when its own score changes a little? For the softmax the answer is</p>
+<div class="key">$$\frac{\partial\alpha_i}{\partial e_i}=\alpha_i(1-\alpha_i),\qquad \frac{\partial\alpha_i}{\partial e_j}=-\alpha_i\alpha_j\ \ (i\neq j)$$</div>
+<p>If a weight is close to 1 or to 0, both are close to 0. The softmax is saturated. Hardly any correction reaches $W_Q$ and $W_K$, and they stop learning.</p>
+<div class="demo" id="d-scale"><h4>With and without scaling</h4><p class="hint">One random query meets eight random keys. Make the vectors longer. What happens to the upper bars, and what to the lower ones?</p><div class="body"></div></div>
+<p>Measured over 20000 random draws with eight keys: without the root, the largest weight is on average 0.52 at $d_k=4$ and 0.94 at $d_k=256$. With the root it stays near 0.35 at every width.</p>
+<h3 id="sumzero">A budget of attention</h3>
+<p>The weights of one row always add up to 1. If one grows, others must shrink. That is why the corrections for the scores of one row add up to zero, whatever the loss is: $\alpha_i(1-\alpha_i)-\alpha_i\sum_{j\ne i}\alpha_j=0$.</p>
+{{M:scale}}
+{{Q:jac}}
+</section>
+
+<section id="matrix">
+<h2>All words at once</h2>
+<h3 id="form">Matrix form</h3>
+<p>The output at each position depends on the input representations, so all positions in one attention layer can be processed together. Put the $T$ token vectors into the rows of $X$:</p>
+<div class="key">$$Z=\text{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V,\qquad Q=XW_Q,\ K=XW_K,\ V=XW_V$$</div>
+<h3 id="shapes">The shapes</h3>
+<div class="scroll"><table><thead><tr><th>Matrix</th><th>Shape</th><th>Example: 5 words, width 512, $d_k=64$</th></tr></thead><tbody>
+<tr><td>$X$</td><td>$T\times d_{\text{model}}$</td><td>$5\times512$</td></tr>
+<tr><td>$Q$, $K$, $V$</td><td>$T\times d_k$</td><td>$5\times64$</td></tr>
+<tr><td>Scores $QK^\top$</td><td>$T\times T$</td><td>$5\times5$</td></tr>
+<tr><td>Weights</td><td>$T\times T$, each row adds up to 1</td><td>$5\times5$</td></tr>
+<tr><td>$Z$</td><td>$T\times d_k$</td><td>$5\times64$</td></tr>
+</tbody></table></div>
+<p>The score matrix depends on the number of words, not on the width. Twice as many words mean four times as many scores.</p>
+<div class="warn"><p>Some texts write the words as columns. Then the formula reads $\text{softmax}(Q^\top K/\sqrt{d_k})\,V^\top$. The content is the same: for each asking word, the weights over all words add up to 1. Before you calculate, find out where one word stands.</p></div>
+<h3 id="code">In code</h3>
+<pre><code>import torch
+
+def attention(q, k, v):                      # each (T, d_k)
+    scores = q @ k.T / k.shape[-1] ** 0.5    # (T, T)
+    weights = torch.softmax(scores, dim=-1)  # each row adds up to 1
+    return weights @ v                       # (T, d_k)</code></pre>
+{{M:matrix}}
+{{Q:shape}}
+</section>
+
+<section id="cases">
+<h2>Where it is used</h2>
+<h3 id="gnmt">Google Translate: attention before the Transformer</h3>
+<p>In September 2016 Google presented a new translation system. It was still recurrent, with eight layers for reading and eight for writing, joined by attention. The older system had translated phrase by phrase.</p>
+<p>People compared the translations of simple single sentences side by side. The new system made on average 60 per cent fewer errors. So attention proved itself in a large product before anybody dropped the recurrence. The price was speed, because the layers still had to go through the sentence word by word. The Transformer followed in June 2017.</p>
+<h3 id="explain">Do the weights explain the answer?</h3>
+<p>It is tempting to read a picture of attention as a reason: the model said this because it looked there. In 2019 two researchers tested that. For the same prediction, they often found very different weights that would have led to the same result. Their title was a warning: "Attention is not Explanation".</p>
+<p>A few months later others disagreed. The weights cannot be exchanged freely, because they belong to the trained model, and it depends on what you mean by an explanation. What remains is a careful rule. Weights show where information was taken from. They do not prove what decided the answer. If a customer or an authority asks for a reason, you need more than a coloured grid.</p>
+{{M:cases}}
+{{Q:reason}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Explain attention in one minute.</summary>
+<p>"Each token produces a query, a key and a value. I compare its query with all keys by dot products, divide by the root of $d_k$, and a softmax turns the scores into weights. The output is the average of the values with these weights. So each token gets a new vector that contains what it needs from the others. All of it is matrix multiplication, so it runs in parallel."</p></details>
+<details class="more"><summary>Why divide by the root of $d_k$, and not by $d_k$?</summary>
+<p>"With independent entries of variance 1, the dot product has variance $d_k$, so its standard deviation is the root. Dividing by it gives variance 1. Without it, the softmax saturates for long vectors and the gradients vanish. Dividing by $d_k$ itself would make the scores too small. Then all weights would be nearly equal, and attention could hardly choose at the start."</p></details>
+<details class="more"><summary>Why do we need separate keys and values?</summary>
+<p>"Because being found and delivering content are different jobs. A pronoun may look for a noun by its grammar, and what it wants to receive is the meaning. One matrix could not serve both. In addition, separate queries and keys make the relation directed."</p></details>
+<details class="more"><summary>What does self-attention cost?</summary>
+<p>"For $T$ tokens of width $d$, the scores need about $T^2d$ operations and $T^2$ numbers of memory. The width counts once, the length twice. That is why long texts are the problem, and why there are sparse variants, FlashAttention and the KV cache."</p></details>
+<details class="more"><summary>Self-attention and cross-attention: what is the difference?</summary>
+<p>"Only where the vectors come from. In self-attention, queries, keys and values are made from the same sequence. In cross-attention, the queries come from the decoder, and keys and values from the encoder. The formula is identical, but the score matrix is then rectangular."</p></details>
+<details class="more"><summary>A colleague shows an attention map as proof that the model is fair. What do you say?</summary>
+<p>"I would be careful. The map shows where one layer took information from. It ignores the other layers, the values and the feed-forward networks. For fairness I would change the sensitive word in the input and compare the outputs, over many examples. The map can give me an idea what to test, but it is not the test."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Write the five lines of code above. Feed them the three words of "learning brings joy" with the matrices of this chapter, and check that you get 0.705 when you leave out the root. Then replace the words by random vectors of width 4, 64 and 1024, and print the largest weight with and without the root. In an interview you can then say what you measured, not only what you read.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

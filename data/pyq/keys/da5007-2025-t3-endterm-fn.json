@@ -1,0 +1,131 @@
+{
+  "paperId": "da5007-2025-t3-endterm-fn",
+  "questions": {
+    "da5007-2025-t3-endterm-fn-q2": {
+      "steps": [
+        "Expand the sum: G_t = r_t + gamma*r_(t+1) + gamma^2*r_(t+2) + ... and test each statement using |r| <= Rmax.",
+        "The reward r_(t+n) is multiplied by gamma^n, so its contribution shrinks geometrically. Statement 1 is true.",
+        "For gamma = 1, take a constant reward of 1: the sum is 1 + 1 + 1 + ..., which is infinite even though rewards are bounded. Statement 2 is false.",
+        "For gamma < 1, |G_t| <= Rmax*(1 + gamma + gamma^2 + ...) = Rmax/(1 - gamma), so statement 3 is true. The correct choice is 1 and 3."
+      ]
+    },
+    "da5007-2025-t3-endterm-fn-q3": {
+      "steps": [
+        "UCT applies the UCB1 bandit rule at every tree node. Recall the two parts of the UCB score.",
+        "The score is Q(s,a) + c*sqrt(ln N(s) / N(s,a)). The first part is the estimated value, and the second is large when the action has been tried few times.",
+        "So the tree policy maximises a combination of estimated value and an exploration bonus based on visit counts. Value alone or visit counts alone would miss one half of the score, and the choice is not random."
+      ]
+    },
+    "da5007-2025-t3-endterm-fn-q4": {
+      "steps": [
+        "Look at two things: how Q is built (one stream or V plus A), and which network picks the next action in each target.",
+        "Q = V(s; theta, alpha) + (A(s,a; theta, beta) - max A) is the dueling architecture. It is used in both equations, so both must be Dueling variants.",
+        "Equation 1 selects and evaluates the action with the same target network (max over theta-, alpha-, beta-). This is the ordinary DQN target. Equation 2 selects with the online parameters and evaluates with the target parameters, which is the Double DQN target.",
+        "So Equation 1 is Dueling DQN and Equation 2 is Dueling DDQN. The options that say plain DQN or plain Double DQN ignore the V and A split."
+      ]
+    },
+    "da5007-2025-t3-endterm-fn-q5": {
+      "steps": [
+        "Check when the extra term E[b * grad log pi(a|s)] becomes zero. Use the fact that the sum over a of grad pi(a|s) = grad 1 = 0.",
+        "If b depends only on s, it comes out of the sum over actions and the term is b(s)*0 = 0. So there is no bias, and a good b(s) can reduce variance.",
+        "With b(s) = V_pi(s), G_t - V_pi(s_t) is a sample of the advantage A(s,a), so that statement is true. If b depends on a, it cannot be taken out of the sum, so bias can appear.",
+        "The statement about b being independent of theta is false: such a b may still depend on the action and cause bias. What matters is independence from the action."
+      ]
+    },
+    "da5007-2025-t3-endterm-fn-q6": {
+      "steps": [
+        "The accumulating trace of s0 decays by gamma*lambda = 0.9 at every step and gets +1 on each visit to s0. Find how many visits are needed for it to be above 3 when the episode ends.",
+        "After k visits in a row the trace is 1 + 0.9 + ... + 0.9^(k-1), and it decays once more by 0.9 when the agent is in s1. For k = 3 this is 2.71*0.9 = 2.439, and for k = 4 it is 3.439*0.9 = 3.0951.",
+        "So at least 4 visits to s0 are needed, counting the start. This means at least 3 self-loops, with probability 0.3^3 = 0.027.",
+        "Note: the official key is 0.008, which is 0.3^4 = 0.0081. It follows if the trace starts at 0 and the initial visit to s0 is not counted, so 4 self-loops are needed."
+      ]
+    },
+    "da5007-2025-t3-endterm-fn-q7": {
+      "steps": [
+        "Use e <- gamma*lambda*e at every step, with +1 when the state visited is s0. Here gamma*lambda = 0.9.",
+        "The trajectory shows s0 five times in a row, including the start. After these visits, e(s0) = 1 + 0.9 + 0.81 + 0.729 + 0.6561 = 4.0951.",
+        "Moving to s1 decays it once more, so just before termination e(s0) = 0.9*4.0951 = 3.6856.",
+        "Note: the official key is 3.1, i.e. 0.9 + 0.81 + 0.729 + 0.6561 = 3.0951. It follows if the trace is 0 at the start and the initial visit to s0 is not counted, leaving only 4 visits."
+      ]
+    },
+    "da5007-2025-t3-endterm-fn-q8": {
+      "steps": [
+        "The input layer needs one node for every bit of the coded vector s-hat. So count the features created by the two codings in the figure.",
+        "The red coarse coding has 5 x 4 = 20 circles. The green tile coding has 11 x 7 = 77 tiles.",
+        "Each circle and each tile gives one binary feature, and they are placed side by side: 20 + 77 = 97.",
+        "So the input layer has 97 nodes. It is not 2, because the network receives the coded vector and not the raw (x, y)."
+      ]
+    },
+    "da5007-2025-t3-endterm-fn-q9": {
+      "steps": [
+        "Recall what a DQN outputs for a given state: it does not take the action as an input.",
+        "It gives one Q-value for each discrete action in a single forward pass. The robot's actions are NORTH, SOUTH, EAST and WEST.",
+        "So the output layer needs 4 nodes. Picking up and dropping trash is automatic, so these do not add more actions."
+      ]
+    },
+    "da5007-2025-t3-endterm-fn-q10": {
+      "steps": [
+        "A deterministic policy mu(s) always gives the same action in a state. So ask where exploration comes from, and which policy's parameters are being improved.",
+        "If the environment itself is stochastic, its noise can take the robot to varied states, so an explicit stochastic policy is not strictly needed. If there is no such noise, we collect data with a noisy behaviour policy like mu(s) + N. Both these statements are valid.",
+        "In off-policy DPG the gradient is grad_theta mu(s) * grad_a Q(s,a) at a = mu(s). The behaviour policy beta only decides which states are sampled, so the statement that the gradient is taken with respect to beta is wrong.",
+        "A compatible critic Q_w has grad_a Q_w that matches the policy's parametrisation, so replacing the true Q by Q_w need not bias the gradient. So the valid statements are the ones on environment noise, noisy behaviour policy and compatible parametrisation."
+      ]
+    },
+    "da5007-2025-t3-endterm-fn-q11": {
+      "steps": [
+        "Suppose we used only Q = V + A. Add a constant c to V and subtract c from every A: does Q change?",
+        "Q stays the same, so V and A cannot be recovered uniquely from Q. This is the identifiability problem.",
+        "After subtracting the mean, the terms A(s,a) - mean(A) add up to zero over the actions. So V(s) becomes the average of Q(s,a) over actions, and the split is fixed.",
+        "So the purpose is to force the average advantage to zero and make the V and A decomposition well-defined. It does not clip values or make any Q-value positive."
+      ]
+    },
+    "da5007-2025-t3-endterm-fn-q12": {
+      "steps": [
+        "Do a forward pass from s1 = [1, 0] and apply ReLU at each grey layer. For V, only the path h21 -> B11, B12 -> V matters.",
+        "First hidden layer: s1*W1 = [1, 3, 1, -2], and after ReLU it is [1, 3, 1, 0].",
+        "h21 = 1*1 + 3*1 + 1*0 + 0*3 = 4. Then B11 = 4*1 = 4 and B12 = 4*2 = 8.",
+        "V = 4*(-2) + 8*1 = 0. If you forget ReLU on h14 = -2, you get h21 = -2 and a wrong path."
+      ]
+    },
+    "da5007-2025-t3-endterm-fn-q13": {
+      "steps": [
+        "The advantages come from h22 and h23 through W5. So first find these two values with a forward pass from s1 = [1, 0], using ReLU.",
+        "First hidden layer after ReLU: [1, 3, 1, 0], because the last value -2 becomes 0.",
+        "h22 = 1*2 + 3*0 + 1*(-1) + 0*1 = 1. h23 = 1*(-4) + 0 + 0 + 0 = -4, which ReLU makes 0.",
+        "A(s1,A) = 1*1 + 0*3 = 1 and A(s1,B) = 1*0 + 0*1 = 0. The sum is 1."
+      ]
+    },
+    "da5007-2025-t3-endterm-fn-q14": {
+      "steps": [
+        "Use Q = V + (A - mean of A). Notice what happens to the bracket terms when you add over both actions.",
+        "A forward pass with ReLU gives the first hidden layer [1, 3, 1, 0] and the second hidden layer [4, 1, 0]. Then V(s1) = 4*(-2) + 8*1 = 0, and the advantages are A = 1 and B = 0.",
+        "The mean advantage is 0.5. So Q(s1,A) = 0 + (1 - 0.5) = 0.5 and Q(s1,B) = 0 + (0 - 0.5) = -0.5.",
+        "The sum is 0.5 + (-0.5) = 0. In general it is 2*V(s1), because the mean-subtracted advantages cancel."
+      ]
+    },
+    "da5007-2025-t3-endterm-fn-q15": {
+      "steps": [
+        "A hierarchically optimal policy is the best overall policy among those that follow the given hierarchy: Start, then zone A, then zone B, then End. First check which routes obey this order.",
+        "Route 3 goes to the teleport cell and jumps to X, so it never passes through A and B. It is not allowed by the hierarchy.",
+        "Count the steps of the others. Route 1: 2 up, 1 left, 2 up, 4 right, 3 up = 12. Route 2: 2 up, 3 right, 5 up = 10.",
+        "Route 2 has the least total cost among allowed routes, so it is hierarchically optimal. The Goto B part of Route 2 is not the shortest by itself, but the total is better."
+      ]
+    },
+    "da5007-2025-t3-endterm-fn-q16": {
+      "steps": [
+        "In a recursively optimal policy, each subtask is solved in the best way for itself, without caring about what comes after it.",
+        "After entering zone A below the wall, Goto B only wants to reach row 5 as fast as possible. The wall covers columns 3 to 5 of row 4.",
+        "From column 3, going around the left end needs only 1 sideways step, while the right end needs 3. So Goto B picks the left side.",
+        "From there the agent must go 4 right and 3 up to reach End. This is Route 1, with 12 steps in total. Route 2 is shorter overall (10 steps) but its Goto B part is not locally optimal."
+      ]
+    },
+    "da5007-2025-t3-endterm-fn-q17": {
+      "steps": [
+        "A flat policy ignores the hierarchy, so the agent may use any path, including the teleport cell. Compare the total steps.",
+        "From Start in column 3, moving right 4 times lands on the teleport cell in column 7. The jump to X is instant and takes no extra step.",
+        "From X in column 8 to End in column 6 takes 2 left moves. The total is 4 + 2 = 6 steps.",
+        "The best route without teleport takes 10 steps, so the flat optimal policy finishes in 6."
+      ]
+    }
+  }
+}

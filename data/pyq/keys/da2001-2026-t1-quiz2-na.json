@@ -1,0 +1,199 @@
+{
+  "paperId": "da2001-2026-t1-quiz2-na",
+  "questions": {
+    "da2001-2026-t1-quiz2-na-q2": {
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The highlighted call is model.train(), not zero_grad.",
+        "train() puts Dropout and BatchNorm into training behavior; it does not enable autograd or clear grads.",
+        "That purpose is option d."
+      ]
+    },
+    "da2001-2026-t1-quiz2-na-q3": {
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "AdaptiveMaxPool2d(1) forces every channel map to a 1×1 output regardless of 8×6 input size.",
+        "The spatial size is therefore 1×1.",
+        "That is option c."
+      ]
+    },
+    "da2001-2026-t1-quiz2-na-q4": {
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A fully connected generator takes a 2-D noise tensor (batch, latent).",
+        "torch.randn(batch_size, latent_size) is that layout; (latent, batch) is transposed and (N, C, 1, 1) is for a conv generator.",
+        "torch.rand is uniform, not the usual Gaussian prior."
+      ]
+    },
+    "da2001-2026-t1-quiz2-na-q5": {
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "clamp to [0, 4] turns the first row into (0, 0, 0.5) and the second into (1.2, 3.5, 4.0).",
+        "Sums along dim 1 are 0.5 and 8.7; adding bias (1, −1) yields 1.5 and 7.7.",
+        "z_biased is tensor([1.5000, 7.7000])."
+      ]
+    },
+    "da2001-2026-t1-quiz2-na-q6": {
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "An MLP discriminator with LeakyReLU hidden layers, a Linear to 1 logit, and a Sigmoid is the standard vanilla GAN D.",
+        "None of the marked lines is structurally wrong for that setup.",
+        "The code already works as intended."
+      ]
+    },
+    "da2001-2026-t1-quiz2-na-q7": {
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Perplexity is exp of cross-entropy, so it moves in the same direction as the loss.",
+        "Model B’s loss 1.5 is smaller than Model A’s 2.0.",
+        "Model B therefore has lower perplexity."
+      ]
+    },
+    "da2001-2026-t1-quiz2-na-q8": {
+      "steps": [
+        "In backprop through time the gradient is multiplied at every step by about (largest |eigenvalue|) x (tanh derivative). Compare this factor, not the eigenvalue alone, with 1.",
+        "Model A: 3.2 x 0.4 = 1.28, which is above 1. Over 20 steps, 1.28^20 is about 139, so the gradient explodes.",
+        "Model B: 0.95 x 0.4 = 0.38, and 0.38^20 is about 4 x 10^-9. Model C: 0.45 x 0.4 = 0.18, and 0.18^20 is about 10^-15. Both vanish.",
+        "So A explodes, and B and C vanish. Calling B near-stable is the trap: 0.95 is close to 1, but the 0.4 from tanh pulls the factor far below 1."
+      ]
+    },
+    "da2001-2026-t1-quiz2-na-q9": {
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "With batch_first=True the RNN output is (batch, seq, hidden).",
+        "x is (32, 10, 8) so out is (32, 10, 16).",
+        "The hidden state h is (num_layers, batch, hidden), not out."
+      ]
+    },
+    "da2001-2026-t1-quiz2-na-q10": {
+      "value": "0.70",
+      "steps": [
+        "The linear prediction is ŵ = wx = 0.2×5 = 1, and the MSE gradient is (ŷ−y)x = (1−3)×5 = −10.",
+        "One step is w ← w − η∇w = 0.2 − 0.05×(−10).",
+        "The new weight is 0.70."
+      ]
+    },
+    "da2001-2026-t1-quiz2-na-q11": {
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "“Same” padding with stride s yields output spatial size ceil(n/s).",
+        "192 with stride 4 is ceil(192/4) = 48.",
+        "The feature map is 48×48."
+      ]
+    },
+    "da2001-2026-t1-quiz2-na-q12": {
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Count input-to-hidden 4×6, hidden-to-hidden 4×4, hidden bias 4, hidden-to-output 5×4, and output bias 5.",
+        "24 + 16 + 4 + 20 + 5 = 69 trainable parameters.",
+        "The matching option is c."
+      ]
+    },
+    "da2001-2026-t1-quiz2-na-q15": {
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "The discriminator step never calls zero_grad, so old gradients accumulate.",
+        "Fake samples are scored against real_labels and are not detached, so the generator graph is updated by the D loss.",
+        "Those three bugs are a–c; the D loss should be a sum, not a ratio."
+      ]
+    },
+    "da2001-2026-t1-quiz2-na-q16": {
+      "optionIds": [
+        "a",
+        "c",
+        "e"
+      ],
+      "steps": [
+        "Step, exponential, and cosine decay are learning-rate schedules, and they can be combined with momentum.",
+        "Momentum already accelerates with a fixed learning rate; it is not itself a schedule, and schedules do not store past gradients.",
+        "a, c, and e are the correct statements."
+      ]
+    },
+    "da2001-2026-t1-quiz2-na-q13": {
+      "steps": [
+        "A twice differentiable function is convex if f''(x) >= 0 everywhere in its domain. For a function with a corner, check that the line joining any two points of the graph is never below it.",
+        "x^2 has f'' = 2 and e^x has f'' = e^x > 0, so both are convex. |x| is convex by the triangle inequality, even though it is not differentiable at 0.",
+        "x^4 - 3x^2 has f'' = 12x^2 - 6, which is -6 at x = 0. ln(x) has f'' = -1/x^2 < 0, so it is concave. sin(x) has f'' = -sin(x), which changes sign.",
+        "So the convex functions are x^2, e^x and |x|. x^4 - 3x^2 looks convex for large x, but it bends downward near 0."
+      ]
+    },
+    "da2001-2026-t1-quiz2-na-q14": {
+      "steps": [
+        "See which optimizer is reset in reset_grad_modified(). PyTorch adds new gradients to the old ones unless zero_grad() is called.",
+        "Only the discriminator is cleared. So in iteration 2 its gradient is just 0.4, and the update is theta_D - 0.01 x 0.4 = theta_D - 0.004.",
+        "The generator gradient is never cleared, so it accumulates to 0.5 + 0.2 = 0.7. The update is theta_G - 0.01 x 0.7 = theta_G - 0.007.",
+        "So the correct updates are theta_D - 0.004 and theta_G - 0.007. The value theta_G - 0.002 would be right only if the generator gradient had also been reset."
+      ]
+    },
+    "da2001-2026-t1-quiz2-na-q17": {
+      "steps": [
+        "Modified precision clips the count of each word to its count in the reference. Look at the repeated word fun in the prediction.",
+        "The reference has machine, learning, is, very, fun once each. In the prediction, machine, learning and is match, and fun counts only once although it appears twice. So p1 = 4/5 = 0.8.",
+        "Candidate length c = 5 and reference length r = 5, so BP = e^(1 - 5/5) = e^0 = 1.",
+        "BLEU-1 = 1 x 0.8 = 0.800. Getting 1.000 means the second fun was counted without clipping."
+      ]
+    },
+    "da2001-2026-t1-quiz2-na-q18": {
+      "steps": [
+        "This prediction is shorter than the reference, so both the unigram precision and the brevity penalty matter.",
+        "All 4 predicted words (machine, learning, is, fun) are in the reference, so p1 = 4/4 = 1.",
+        "Here c = 4 and r = 5, so BP = e^(1 - 5/4) = e^(-0.25) = 0.779.",
+        "BLEU-1 = 0.779 x 1 = 0.779. It is not 1.000, because the missing word very is punished through the brevity penalty."
+      ]
+    },
+    "da2001-2026-t1-quiz2-na-q19": {
+      "steps": [
+        "A GRU has 3 sets of weights: reset gate, update gate and candidate state. Also recall how many bias vectors PyTorch keeps per set.",
+        "For one set: input weights 20 x 32 = 640, and hidden weights 32 x 32 = 1024. PyTorch has two bias vectors (input-hidden and hidden-hidden), so 2 x 32 = 64.",
+        "One set = 640 + 1024 + 64 = 1728. For 3 sets, 3 x 1728 = 5184.",
+        "So the GRU layer has 5,184 parameters. With no bias the total would be 4,992, and the fc layer is not part of the GRU count."
+      ]
+    },
+    "da2001-2026-t1-quiz2-na-q20": {
+      "steps": [
+        "h is the final hidden state returned by nn.GRU. Recall its shape rule: (num_layers x num_directions, batch, hidden_size).",
+        "With batch_first=True, x of shape (4, 32, 20) means batch = 4, sequence length = 32, input size = 20.",
+        "num_layers = 1, the GRU is one-directional, and hidden_size = 32. So h has shape (1, 4, 32).",
+        "batch_first changes only the layout of x and out, not h, so (4, 1, 32) is wrong. The last value is the hidden size 32, not the input size 20."
+      ]
+    },
+    "da2001-2026-t1-quiz2-na-q21": {
+      "steps": [
+        "For a sigmoid output with binary cross-entropy loss, the gradient simplifies to dL/dw_i = (y_hat - y) x x_i. So first find y_hat.",
+        "z = 0.5 x 1 + (-0.5) x 2 = -0.5, and y_hat = 1 / (1 + e^0.5) = 0.3775.",
+        "The error is y_hat - y = 0.3775 - 1 = -0.6225.",
+        "So dL/dw1 = -0.6225 x 1 = -0.6225 and dL/dw2 = -0.6225 x 2 = -1.2450. The positive versions have the sign reversed, and -0.3775 uses -y_hat in place of the error."
+      ]
+    },
+    "da2001-2026-t1-quiz2-na-q22": {
+      "steps": [
+        "SGD update is w_new = w - eta x gradient. The gradient for sigmoid with binary cross-entropy is (y_hat - y) x x_i.",
+        "z = 0.5 x 1 - 0.5 x 2 = -0.5, so y_hat = 0.3775 and the error is 0.3775 - 1 = -0.6225. The gradients are -0.6225 for w1 and -1.2450 for w2.",
+        "w1 = 0.5 - 0.1 x (-0.6225) = 0.5622, and w2 = -0.5 - 0.1 x (-1.2450) = -0.3755.",
+        "Both weights increase, which makes sense because the target 1 is above the output 0.3775. The option 0.4378, -0.6245 adds the gradient instead of subtracting it."
+      ]
+    }
+  }
+}

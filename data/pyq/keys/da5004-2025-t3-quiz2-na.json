@@ -1,0 +1,125 @@
+{
+  "paperId": "da5004-2025-t3-quiz2-na",
+  "questions": {
+    "da5004-2025-t3-quiz2-na-q107": {
+      "steps": [
+        "WordPiece scores a pair as freq(pair) / (freq(first) x freq(second)). Start with the numerator: look for places where p is immediately followed by a.",
+        "In play and played, p is followed by l. In pray and prey, p is followed by r. In reply, p is followed by l.",
+        "So 'p','a' are never adjacent and freq(pair) = 0. The score is 0 / (15 x 6) = 0, even though both letters are common in the corpus."
+      ]
+    },
+    "da5004-2025-t3-quiz2-na-q108": {
+      "steps": [
+        "WordPiece scores a pair as freq(pair) / (freq(first) x freq(second)). Weight every count by the word frequency in the table.",
+        "The pair 'pl' occurs in play (3), played (2) and reply (4), so freq(pair) = 9.",
+        "Letter p is in all five words: 3 + 2 + 1 + 5 + 4 = 15. Letter l is in play, played and reply: 3 + 2 + 4 = 9.",
+        "Score = 9 / (15 x 9) = 1/15 = 0.0667, which is about 0.07 and lies inside the accepted range."
+      ]
+    },
+    "da5004-2025-t3-quiz2-na-q109": {
+      "steps": [
+        "WordPiece does not merge the most frequent pair. It merges the pair with the highest freq(pair) / (freq(first) x freq(second)).",
+        "Letter counts weighted by word frequency: p = 15, y = 15, e = 11, r = 10, l = 9, a = 6.",
+        "Scores: 'pl' = 9/(15 x 9) = 0.067, 'la' = 5/(9 x 6) = 0.093, 'ly' = 4/(9 x 15) = 0.030, 're' = 9/(10 x 11) = 0.082.",
+        "'la' has the highest score (it also beats 'ed' = 2/(11 x 2) = 0.091), so it is merged first. 'pl' and 're' are more frequent, but their letters are common on their own, so their scores are lower."
+      ]
+    },
+    "da5004-2025-t3-quiz2-na-q110": {
+      "steps": [
+        "Look at what W_Enc = W_Dec means: the encoder and decoder use the same set of weights, so those weights are stored only once.",
+        "In Model A the 220 million parameters split equally: 110 million for the 12-layer encoder and 110 million for the 12-layer decoder.",
+        "Model C keeps only one such set, so it has about 110 million parameters. It still runs 24 layers of computation, but sharing halves the parameter count."
+      ]
+    },
+    "da5004-2025-t3-quiz2-na-q111": {
+      "steps": [
+        "Each time a pair is merged, two tokens become one. So every occurrence of the pair reduces the corpus token count by exactly 1.",
+        "The reductions are 24 for th, 18 for in, 10 for the, and 8 for is. Total reduction = 24 + 18 + 10 + 8 = 60.",
+        "Final count = 1000 - 60 = 940. The 26 initial vocabulary tokens are not needed here; they matter only for vocabulary size, which would become 30."
+      ]
+    },
+    "da5004-2025-t3-quiz2-na-q112": {
+      "steps": [
+        "Think about what one BPE merge does to the vocabulary: it adds one new token and does not delete the old ones.",
+        "The start is 100 character tokens, and 10000 merges add 10000 new tokens.",
+        "Final vocabulary size = 100 + 10000 = 10100."
+      ]
+    },
+    "da5004-2025-t3-quiz2-na-q113": {
+      "steps": [
+        "A causal mask lets a token attend only to itself and earlier tokens. Check where Token 4 lies relative to the query, which is Token 3.",
+        "Token 4 is in the future, so its raw score 1.2 is replaced by -infinity before softmax. The scores become 1.8, 0.5, 2.0, -infinity.",
+        "Softmax uses e^(-infinity) = 0 for Token 4, so its probability is exactly 0. The full probability of 1 is shared by Tokens 1, 2 and 3."
+      ]
+    },
+    "da5004-2025-t3-quiz2-na-q117": {
+      "steps": [
+        "For efficiency, run the cheapest steps that discard the most data first, and keep expensive steps for the small amount of data left.",
+        "URL filtering (6) needs only the address and can drop whole pages without reading them, so it comes first. Then hash-based exact deduplication (4) is cheaper than MinHash fuzzy deduplication (1), so 4 comes before 1.",
+        "On the remaining unique documents, apply rule-based quality filtering (5), then the costly ML toxicity classifier (2). PII removal by regex (3) edits the text that will finally be kept, so it goes last.",
+        "The order is 6, 4, 1, 5, 2, 3. Sequences that start with fuzzy deduplication or quality heuristics waste work on pages that a URL filter would have removed."
+      ]
+    },
+    "da5004-2025-t3-quiz2-na-q118": {
+      "steps": [
+        "For each scenario, check two things: does the model see context on both sides, and does the output contain special sentinel tokens?",
+        "Model A fills a blank using left and right context, which is masked language modelling: BERT. Model B predicts the next token from left context only, which is causal language modelling: GPT.",
+        "Model D uses extra_id_0 and extra_id_1 in both input and target, which is the sentinel format of T5 span corruption. Model C gets a corrupted input and generates text without that sentinel format, which is the denoising objective of BART.",
+        "So A = BERT, B = GPT, C = BART, D = T5. Swapping BART and GPT fails because GPT does not take a corrupted sentence with masked spans as input."
+      ]
+    },
+    "da5004-2025-t3-quiz2-na-q119": {
+      "steps": [
+        "Scaling laws are meant to predict how well a trained model generalises as N and D change. Ask which measured loss shows that.",
+        "Training loss can be pushed down by memorising when D is small, so it does not show the benefit of more data. The Dc/D term instead makes L higher when training data is small, which is how a held-out loss behaves.",
+        "Under distribution shift, the loss also depends on how different the new data is, and the formula has no term for that.",
+        "So L(N, D) is the test loss on data from the same distribution as the training data, which is item 2 only."
+      ]
+    },
+    "da5004-2025-t3-quiz2-na-q122": {
+      "steps": [
+        "In T5 span corruption, the decoder writes only what is missing from the input, and it marks each missing span with its sentinel.",
+        "Compare the two sentences: <X> replaced \"brown\" and <Y> replaced \"jumps\".",
+        "The target puts each sentinel before its span and adds one final sentinel to mark the end: <X> brown <Y> jumps <Z>.",
+        "Writing just \"brown jumps\" loses which span goes where, and writing the full sentence is the BART style target, not T5."
+      ]
+    },
+    "da5004-2025-t3-quiz2-na-q123": {
+      "steps": [
+        "Compare the visibility rules for the first tokens and the later tokens. They are not the same.",
+        "A can see B, which comes after it, so attention inside the block A, B is bidirectional. D sees A, B, C but not E, so the later part is causal.",
+        "A bidirectional prefix followed by causal generation is Prefix Language Modeling. Causal LM would not allow A to see B, and Masked LM would allow D to see E."
+      ]
+    },
+    "da5004-2025-t3-quiz2-na-q125": {
+      "steps": [
+        "WordPiece tokenizes with greedy longest-match-first. Begin at the start of the word and find the longest prefix present in the vocabulary.",
+        "For 'players', the whole word is not in the vocabulary. The next shorter prefix 'player' is present, so it is taken instead of 'play'.",
+        "The remaining part is 's', which continues a word, so it matches '##s'.",
+        "The result is ['player', '##s']. The split 'play', '##er', '##s' uses valid tokens too, but 'play' is not the longest match."
+      ]
+    },
+    "da5004-2025-t3-quiz2-na-q126": {
+      "steps": [
+        "SentencePiece works directly on raw text, without first splitting it into words by spaces. So think about what it must do with a space to stay reversible.",
+        "It treats the space as an ordinary character in the stream and writes it as a visible underscore-like symbol, for example \"Hello world\" becomes _Hello_world before splitting into pieces.",
+        "So whitespace is part of the text stream and is encoded with that symbol. Joining the pieces and turning the symbol back into spaces recovers the text, which would be impossible if whitespace were discarded."
+      ]
+    },
+    "da5004-2025-t3-quiz2-na-q127": {
+      "steps": [
+        "Both methods first normalise to zero mean and unit variance, and then apply a learnable scale (gamma) and shift (beta). Count these per feature.",
+        "With 512 features there are 512 gamma values and 512 beta values, so 512 + 512 = 1024 learnable parameters.",
+        "BatchNorm and LayerNorm differ in the axis used to compute mean and variance, not in the gamma and beta sizes. So both have 1024. BatchNorm running averages are stored but not learned."
+      ]
+    },
+    "da5004-2025-t3-quiz2-na-q128": {
+      "steps": [
+        "In cross-attention, one sequence asks the questions and the other supplies the information. Decide which side is generating the output.",
+        "The decoder is generating, so its current state (output of the previous masked self-attention sub-layer) forms the Query.",
+        "The source sentence information sits in the final encoder hidden states, which form the Keys to match against and the Values to read.",
+        "So Q comes from the decoder and K, V come from the encoder. The reversed choice would make the source ask questions of the partly generated output."
+      ]
+    }
+  }
+}

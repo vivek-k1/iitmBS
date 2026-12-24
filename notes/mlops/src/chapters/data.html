@@ -1,0 +1,187 @@
+<!-- Sources: slides "Week 2 - Data Management for ML"; transcripts 05, 06; LaTeX notes w02.tex; Seek week 2 practice (official key) and Questions to Ponder. SCD example (glued and pasted boxes) and train example from the lecture; dates in d-scd are invented. d-poll: a change is seen if it is the last one before a poll, changes at random times.
+Cases. Covid cases in England: gov.uk PHE statement (15841 cases, 25 September to 2 October 2020), The Register 2020-10-05 (CSV into XLS, 65536 rows, several rows per test, about 1400 cases per sheet), about 50000 contacts estimated (yahoo/PA). Equifax: equifax.com statements 2 and 4 August 2022 (legacy server, 17 March to 6 April 2022, fewer than 300000 consumers shifted by 25 points or more). Gene names: Gizmodo 2020-10-05 (27 genes renamed over a year because Excel read them as dates). Project example: own machine sensor project (second file in Fahrenheit, 30 minutes of overlap, duplicates; one reading per machine and time). -->
+
+<section id="sources">
+<h2>Where data comes from</h2>
+<h3 id="cycle">Software makes the data</h3>
+<p>In a course you are given a file. In a company, almost all data is written by software while it does its real job. A booking system stores bookings, a payment system stores payments. You analyse that data, suggest a change, the change becomes new software, and the new software writes slightly different data. So the data keeps changing because the business does.</p>
+<p>Data science usually covers the analysis part of this loop. The rest is engineering: getting the data out, noticing when it changes, and keeping its history.</p>
+<h3 id="types">Four kinds of source</h3>
+<div class="scroll"><table><thead><tr><th>Source</th><th>How you get data</th><th>Example</th></tr></thead><tbody>
+<tr><td>Database</td><td>Run a query</td><td>Orders in PostgreSQL or MongoDB</td></tr>
+<tr><td>API</td><td>Ask a web address</td><td>Latest price of a share from the stock exchange</td></tr>
+<tr><td>Message stream</td><td>Listen while data flows past</td><td>Order events in Kafka, logs of a container</td></tr>
+<tr><td>Batch file</td><td>Read a file that was dropped</td><td>A daily CSV export, a spreadsheet</td></tr>
+</tbody></table></div>
+<p>A stream is like a river. Many programs can take water from it, and nobody has to ask first. It suits data that arrives fast and all the time, as in food delivery or railway bookings.</p>
+{{M:four}}
+<h3 id="manual">Made by a machine or by a person</h3>
+<p>Files are often typed by people, and that matters more than the format. Suppose a bank tracks how many days a loan payment is late. A program always writes the column as <code>days_past_due</code>. If a new release changes the name, your code breaks at once and you know it the same day.</p>
+<p>People are less strict. One branch writes "Days Past Due", another writes "DPD", a third adds a space. A banker sees that all three mean the same. A program sees three different columns, or it reads the wrong one without complaint. With machine data, watch the form of the data (its syntax). With manual data, watch its meaning (its semantics), because such errors are found much later.</p>
+{{M:manual}}
+{{Q:manual}}
+</section>
+
+<section id="formats">
+<h2>What data looks like</h2>
+<h3 id="structured">Structured and unstructured</h3>
+<p>Structured data has named fields. CSV, JSON and XML belong here. Unstructured data is free text, images, sound or other binary files. CSV is flat: a value cannot contain another table. JSON and XML can be nested, for example a customer with several addresses.</p>
+<h3 id="csv">CSV has rules</h3>
+<p>CSV looks too simple to go wrong, and it goes wrong all the time. There is a written standard for it.</p>
+<ul>
+<li>Fields are separated by a comma, records by a line break.</li>
+<li>Every line has the same number of fields. The first line may be a header.</li>
+<li>A field that contains a comma, a line break or a double quote must stand in double quotes.</li>
+<li>A double quote inside such a field is written twice.</li>
+</ul>
+<p>In practice many files use another separator, such as a semicolon or a tab. That works as long as both sides agree on it.</p>
+{{M:csv}}
+<div class="demo" id="d-csv"><h4>Read a CSV line</h4><p class="hint">The header is id, name, city. Which of the example lines will break? Change the line yourself and watch the fields.</p><div class="body"></div></div>
+<h3 id="shred">From nested to flat</h3>
+<p>Models want tables. So one of the first steps with JSON or XML is to turn it into rows and columns. Picking out a few fields is called shredding. Turning the whole nested structure into columns is called flattening.</p>
+<div class="ex"><h4>An insurance policy</h4>
+<pre><code>{"policy": "P-17",
+ "period": {"from": "2026-01-01",
+            "to": "2026-12-31"},
+ "car": {"cc": 1197},
+ "no_claim_bonus": 20}</code></pre>
+<p>Shredded for a claims model, this becomes one row: policy P-17, engine size 1197, bonus 20. The period is gone. If the source later drops the engine size, only models that use this column are affected. You can answer "which ones?" only if you recorded the version of the source, the step that shredded it, and the table that came out.</p></div>
+<p>So version both ends: the prepared table you train on, and the source it came from.</p>
+{{M:both}}
+</section>
+
+<section id="facts">
+<h2>How data changes</h2>
+<h3 id="kinds">Facts and dimensions</h3>
+<p>Data inside software comes in two kinds. A fact records something that happened: train 12456 left BKN at 16:45. A dimension gives the fact its meaning: BKN is Bikaner Junction in Rajasthan, and train 12456 has first class, second class and so on. Dimension tables are also called master or reference tables.</p>
+<div class="key">$$\text{facts}\to\text{append only}\qquad\text{dimensions}\to\text{create, read, update, delete}$$</div>
+<p>A fact does not change, because the past does not change. If the departure time was logged wrongly, good software adds a second record that corrects the first. A dimension does change. The train gets a new coach class, a customer moves house.</p>
+{{M:facts}}
+{{Q:kinds}}
+<h3 id="scd">Three ways to update a dimension</h3>
+<p>A shop changes the description of a product from "glued box" to "pasted box". There are three ways to store this.</p>
+<ul>
+<li>Overwrite the row. Simple, and the old value is lost for good.</li>
+<li>Append a new row. Both values are there, but nothing says which one applied when.</li>
+<li>Append a new row and give every row a start date and an end date. This is a slowly changing dimension of type 2.</li>
+</ul>
+<p>In type 2 the current row has an end date far in the future, such as 9999-12-31. When a change arrives, the old row is closed at that date and the new row begins there. Now every question about the past has exactly one answer.</p>
+{{M:scd}}
+<div class="demo" id="d-scd"><h4>Three ways to update</h4><p class="hint">The description changes twice. Before each click, decide whether the table can still say what the product was called on 10 June 2024.</p><div class="body"></div></div>
+<p>Why does a model care? Imagine training a model on orders from 2024 while joining the customer table of today. A customer who moved to Mumbai last month is now a Mumbai customer in all of his 2024 orders. The model learns from a past that never existed.</p>
+</section>
+
+<section id="getting">
+<h2>Getting data out of software</h2>
+<h3 id="pull">Pull, push or nothing</h3>
+<p>Modern web software often publishes a service from which you can pull data. A technical service promises that the form stays the same: column names, types, order. A functional service also promises the meaning. Software that pushes data to you is rare and used mostly for real-time needs. Very often, especially with old systems, the software offers nothing, and you must read its database yourself.</p>
+<h3 id="poll">Polling loses history</h3>
+<p>Reading the database every 30 minutes is called polling. If the software overwrites its rows, you see only the last value before each visit. Everything in between is gone, and you will not even know that it existed.</p>
+{{Q:poll}}
+<h3 id="cdc">Change data capture</h3>
+<p>Databases write every change to an internal log before they apply it. Change data capture (CDC) reads this log and turns each insert, update and delete into an event with a time. Even overwritten values come out, in the right order. In effect, it turns a table that forgets into a history that does not. It has to be supported and switched on in the source database.</p>
+{{M:cdc}}
+<div class="demo" id="d-poll"><h4>What polling misses</h4><p class="hint">One row changes at random times over 8 hours. Guess how many changes you see if you read it once an hour.</p><div class="body"></div></div>
+<h3 id="etl">Pipelines</h3>
+<p>The steps from source to storage are called ETL: extract, transform, load. A scheduler such as Airflow runs them in the right order, repeats failed steps and can fill in past days. If the extraction loses the version or the time of a record, no later step can bring it back.</p>
+</section>
+
+<section id="storage">
+<h2>Where data is kept</h2>
+<h3 id="oltp">Two kinds of work</h3>
+<p>A ticket shop needs thousands of tiny reads and writes per second. An analyst needs one question answered over three years of sales. The first is transaction processing (OLTP), the second is analytical processing (OLAP). One system rarely does both well.</p>
+<div class="scroll"><table><thead><tr><th></th><th>OLTP</th><th>OLAP</th></tr></thead><tbody>
+<tr><td>Typical work</td><td>Read or change a few rows</td><td>Scan many rows, few columns</td></tr>
+<tr><td>Data</td><td>Current state</td><td>Long history</td></tr>
+<tr><td>Stored by</td><td>Row</td><td>Column</td></tr>
+<tr><td>Priority</td><td>Fast, correct, many users at once</td><td>Large scans and sums</td></tr>
+<tr><td>Examples</td><td>PostgreSQL, MySQL, MongoDB</td><td>BigQuery, Snowflake, ClickHouse, DuckDB</td></tr>
+</tbody></table></div>
+<p>Training reads history, so it belongs on the OLAP side. Serving a prediction needs a few values fast, so it uses OLTP-style stores. DuckDB is a handy exception to "big system": it runs analytical SQL over files on your laptop without a server.</p>
+{{M:oltp}}
+{{Q:column}}
+<h3 id="lake">Lake, warehouse, mart, lakehouse</h3>
+<ul>
+<li>A data lake keeps source data as it came, usually as files in cloud storage, for any later use.</li>
+<li>A data warehouse combines sources into one consistent view for the whole company.</li>
+<li>A data mart is the part of it that one team needs, for example finance.</li>
+<li>A lakehouse adds tables, transactions and history on top of the files of a lake.</li>
+</ul>
+<p>In a warehouse the structure is fixed before data is loaded (schema on write). In a lake it is applied when you read (schema on read). The second is flexible, and it moves the checking to you.</p>
+{{M:lake}}
+<h3 id="special">Stores made for machine learning</h3>
+<p>A feature store keeps ready-made model inputs. A vector database finds similar items by their embeddings. A log store holds the messages of running systems. A model registry records which model version is live. A lineage store records which data went into what.</p>
+<div class="demo" id="d-store"><h4>Pick the right store</h4><p class="hint">Eight jobs, eight stores. Pick a job, then the store that fits best.</p><div class="body"></div></div>
+<h3 id="readonly">Keep the raw data read-only</h3>
+<p>Raw data is the last thing you can go back to. If a training job may write to it, one bug destroys the source for everyone, and an attacker has an easy way to poison your models. Give jobs read access to raw data and let them write their results somewhere else.</p>
+{{M:raw}}
+<h3 id="sql">Relational or not</h3>
+<p>Start-ups often choose a document database because new fields need no migration. Money, stock and bookings usually go into a relational database, because a transfer must happen completely or not at all. When a distributed store is cut in two by a network failure, it must choose: refuse some requests to stay correct, or answer with possibly old data. This is the practical content of the CAP theorem.</p>
+</section>
+
+<section id="cases">
+<h2>What went wrong in real life</h2>
+<h3 id="phe">Covid cases that fell out of a spreadsheet</h3>
+<p>In autumn 2020, laboratories in England sent test results as CSV files. An automated step copied them into an old Excel format that holds 65536 rows. Each test took several rows, so a sheet was full after about 1400 cases. Further results were cut off without an error. In eight days, 15841 positive cases were missing from the daily numbers, and the tracing of their contacts started late.</p>
+<p>The data was fine at the source and wrong after one step in the middle. A single check would have found it: count the rows that go in and the rows that come out.</p>
+{{Q:phe}}
+<h3 id="equifax">Three weeks of wrong credit scores</h3>
+<p>In spring 2022 the credit agency Equifax had a coding issue on an old server that was due to be replaced. For three weeks some credit scores were calculated wrongly. The company said that fewer than 300000 people saw a shift of 25 points or more. Lenders used the wrong scores in real decisions.</p>
+<p>Many models take such a score as an input. Their own code was correct and their own servers were healthy. If you depend on data from another company, watch its distribution yourself. Do not wait for them to tell you.</p>
+<h3 id="genes">Genes that turned into dates</h3>
+<p>Excel turned gene names such as MARCH1 and SEPT2 into dates. This spoiled published research data for years. In 2020 it was reported that 27 genes had been given new names, because that was easier than changing how everyone uses the program. Tools that guess types will guess wrong. State the type of every column when you load a file.</p>
+{{M:cases}}
+<div class="scroll"><table><thead><tr><th>Case</th><th>What failed</th><th>Check that finds it</th></tr></thead><tbody>
+<tr><td>Covid cases</td><td>Rows cut off by a file format</td><td>Row counts before and after</td></tr>
+<tr><td>Equifax</td><td>A supplier's values shifted</td><td>Compare the distribution with last week</td></tr>
+<tr><td>Gene names</td><td>A tool guessed the type</td><td>Fixed schema when loading</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>What is a slowly changing dimension of type 2?</summary>
+<p>"It is a way to keep the history of reference data. Instead of overwriting a row, I close it with an end date and add a new row with a start date. For example, when a customer moves, both addresses stay, each with its period. I need that for training, because an order from 2024 must be joined with the address that was valid in 2024."</p>
+<p>They may ask next: what does it cost? More rows, and every join needs a date condition. Type 1, plain overwriting, is fine for corrections of typing errors.</p></details>
+<details class="more"><summary>The source system overwrites its rows. You need history to train a model. What do you do?</summary>
+<p>"First I ask whether change data capture can be switched on, because it delivers every change in order without extra load from my queries. If not, I take regular snapshots and store each with its time, and I accept that changes between two snapshots are lost. I would state that limit openly. History starts on the day I begin, so I would begin before the model is needed."</p></details>
+<details class="more"><summary>Why not train directly on the production database?</summary>
+<p>"A training query scans millions of rows, and the shop is using the same database to take orders. I could slow it down for customers. It also holds only the current state, and it stores data by row, which is slow for scans. So I copy the data into a warehouse or lake and train there, from a fixed version."</p></details>
+<details class="more"><summary>Explain lake, warehouse, mart and lakehouse.</summary>
+<p>"A lake keeps raw data for any use. A warehouse is one agreed view of the company. A mart is one team's part of it. A lakehouse puts tables, transactions and history on top of cheap files. For a model I would keep the raw data in the lake, clean it into tables, and train on a versioned table."</p></details>
+<details class="more"><summary>A daily file feeds your model. How do you protect yourself against bad files?</summary>
+<p>"I check before I use it: the expected columns and types, the number of rows against the last days, the share of empty values, and sensible ranges. If a check fails, the file goes aside, the last good data stays in use, and the owner gets a message. The missing Covid cases in England would have been caught by comparing row counts. I would also agree on a written contract with the team that sends the file."</p>
+<p>They may ask next: what if the unit changes but the column name does not? Then only a range check or a comparison with last week finds it.</p></details>
+<details class="more"><summary>SQL or NoSQL for a new product?</summary>
+<p>"It depends on what must never go wrong. For payments and stock I choose a relational database for its transactions. For profiles or content with fields that change every week, a document store saves many migrations. Analysis will need tables in both cases, so I plan for flattening the documents."</p></details>
+<h3 id="project">Talking about your project</h3>
+<div class="ex"><h4>An example with machine sensors</h4>
+<p>"I built an early warning for machines that overheat. The second data file looked like the first, but its temperatures were in Fahrenheit. It also overlapped the first file by 30 minutes and contained duplicates.</p>
+<p>Nothing would have crashed. A machine at 70 degrees Celsius would have been read as 158, far above my limit of 90, so healthy machines would have been labelled as overheated. I converted the unit first, then kept exactly one reading per machine and time, with the first file winning in the overlap.</p>
+<p>What I took from it: I now look at the unit, the time range and the duplicates of every new file before I train on it."</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each line from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Choose an answer and press Check. If it is wrong, the page tells you which mistake you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

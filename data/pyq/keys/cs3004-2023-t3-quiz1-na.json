@@ -1,0 +1,101 @@
+{
+  "paperId": "cs3004-2023-t3-quiz1-na",
+  "questions": {
+    "cs3004-2023-t3-quiz1-na-q42": {
+      "steps": [
+        "An MP neuron only adds the inputs. So count the black squares in each image.",
+        "Image of two, row by row: 3 + 1 + 3 + 1 + 3 = 11 black squares.",
+        "Image of one, row by row: 1 + 2 + 2 + 1 + 3 = 9 black squares.",
+        "We need 11 >= theta (class 1) and 9 < theta (class 0), so theta can be 10 or 11. The value 9 fails because 9 >= 9 puts the image of one in class 1, and 14 or 16 puts the image of two in class 0."
+      ]
+    },
+    "cs3004-2023-t3-quiz1-na-q43": {
+      "steps": [
+        "First add the 8 columns to get w0. Notice that x5 to x8 are the negatives of x1 to x4.",
+        "The columns cancel, so w0 = [0, 0, 0, 0]. For x1 to x4, w^T x = 0 >= 0 gives class 1, which is correct, so there is no update.",
+        "For x5, w^T x = 0 gives class 1, but it is a negative point, so w = w - x5 = [1, 0, 0, 0]. In the same way x6, x7 and x8 each add 1 at their own position.",
+        "Now w = [1, 1, 1, 1]. It gives +1 for x1 to x4 and -1 for x5 to x8, so the algorithm has converged and the sum is 4."
+      ]
+    },
+    "cs3004-2023-t3-quiz1-na-q44": {
+      "steps": [
+        "Look at the update rule: w = w + x for a misclassified positive point, and w = w - x for a misclassified negative point. Does anything in it need x to be 0 or 1?",
+        "The rule uses only w^T x and vector addition or subtraction, so x can hold any real values. The output label only tells us which of the two classes the point belongs to.",
+        "The dataset here itself has entries of -1, which are not Boolean, and the perceptron still learns to separate it.",
+        "So the statement is false. Boolean-only input is a limit of the MP neuron, not of the perceptron."
+      ]
+    },
+    "cs3004-2023-t3-quiz1-na-q45": {
+      "steps": [
+        "The loss is asked after one update. Get the gradient with (y_hat - y) * y_hat * (1 - y_hat) * x, update w and b, and then predict again.",
+        "The gradient is (0.31 - 0.62) * 0.31 * 0.69 = -0.0663. Since x = 1, it is the same for w and b.",
+        "With eta = 2, w = -0.8 + 0.1326 = -0.667 and b = 0 + 0.1326 = 0.133.",
+        "The new y_hat = sigmoid(-0.667 + 0.133) = sigmoid(-0.535) = 0.369. Loss = 0.5 * (0.369 - 0.62)^2 = 0.031, which matches 0.03; the loss before the update was about 0.048."
+      ]
+    },
+    "cs3004-2023-t3-quiz1-na-q46": {
+      "steps": [
+        "There is one data point but two unknowns, w and b. Think about how many (w, b) pairs give the same output at x = 1.",
+        "At x = 1 the output is sigmoid(w + b), so it depends only on the sum w + b. Zero loss only means that this sum has the right value.",
+        "For example, the pair was generated with w = -0.5 and b = 1, where w + b = 0.5. But w = 0, b = 0.5 or w = 2, b = -1.5 give exactly the same output.",
+        "So zero loss does not prove that the true w and b were found, and the implication is false."
+      ]
+    },
+    "cs3004-2023-t3-quiz1-na-q47": {
+      "steps": [
+        "Check the range of each activation function. Hidden layers use the logistic function and the output layer uses softmax.",
+        "Logistic outputs lie between 0 and 1. The h1 vector contains -0.25, which is not possible, so it is inappropriate.",
+        "Softmax outputs must be non-negative and add up to 1. The first y_hat adds to 0.2 + 0.8 + 0.1 = 1.1 and the second to 0.3 + 0.8 + 0.1 = 1.2, so both are inappropriate.",
+        "The h2 vector [0.1, 0, 0.25] stays within the 0 to 1 range, taking 0 as a rounded value for a very negative pre-activation. Hidden outputs need not add up to 1, so it is acceptable."
+      ]
+    },
+    "cs3004-2023-t3-quiz1-na-q48": {
+      "steps": [
+        "The vector a here is the pre-activation of the output layer: a3 = W3 * h2 + b3. Multiply each row of W3 with h2.",
+        "Row 1 [1, 0, 1]: 1.92 + 1.92 = 3.84. Row 2 [0, 1, 1]: 1.89 + 1.92 = 3.81.",
+        "Row 3 [1, 1, 0]: 1.92 + 1.89 = 3.81. The bias is zero, so a3 = [3.84, 3.81, 3.81].",
+        "The sum is 3.84 + 3.81 + 3.81 = 11.46, which lies in the accepted range around 11.5."
+      ]
+    },
+    "cs3004-2023-t3-quiz1-na-q49": {
+      "steps": [
+        "This continues the earlier part, where h2 = [1.92, 1.89, 1.92], W3 = [1, 0, 1; 0, 1, 1; 1, 1, 0] and b3 = 0. Find a3 = W3 * h2 and then apply softmax.",
+        "a3 = [1.92 + 1.92, 1.89 + 1.92, 1.92 + 1.89] = [3.84, 3.81, 3.81].",
+        "Softmax depends only on differences. The first value is just 0.03 bigger, so the ratios are e^0.03 : 1 : 1 = 1.03 : 1 : 1.",
+        "Dividing by 3.03 gives about [0.34, 0.33, 0.33]. Options with one value above 0.7 need a much larger gap between the pre-activations."
+      ]
+    },
+    "cs3004-2023-t3-quiz1-na-q50": {
+      "steps": [
+        "The true class is the second one. With a one-hot label, cross-entropy loss is just -ln of the predicted probability of the true class.",
+        "This continues the earlier part, where h2 = [1.92, 1.89, 1.92], W3 = [1, 0, 1; 0, 1, 1; 1, 1, 0] and b3 = 0. So a3 = [3.84, 3.81, 3.81] and softmax gives y_hat = [0.34, 0.33, 0.33].",
+        "Loss = -ln(0.33) = 1.1087.",
+        "Truncated to two decimals this is 1.10, which is inside the accepted range. It is close to ln(3) = 1.0986, the loss of a uniform guess over 3 classes."
+      ]
+    },
+    "cs3004-2023-t3-quiz1-na-q51": {
+      "steps": [
+        "The loss is L = -sum of y_i * ln(y_hat_i). Differentiate it with respect to y_hat (not a3), using y = [0, 1, 0] from the previous part.",
+        "The derivative for each element is -y_i / y_hat_i. So the first and third elements are 0, because their y_i is 0.",
+        "From the earlier parts y_hat = [0.34, 0.33, 0.33], so the second element is -1/0.33 = -3.03.",
+        "The sum is 0 - 3.03 + 0 = -3.03. The sign is negative because increasing the true-class probability reduces the loss."
+      ]
+    },
+    "cs3004-2023-t3-quiz1-na-q52": {
+      "steps": [
+        "For softmax with cross-entropy, the gradient at a3 is (y_hat - y). The gradient for W3 is (y_hat - y) times h2 transposed.",
+        "Index 311 means layer 3, row 1, column 1 with counting from zero. So we need the second element of (y_hat - y) and the second element of h2.",
+        "From the earlier parts, y_hat = [0.34, 0.33, 0.33], y = [0, 1, 0] and h2 = [1.92, 1.89, 1.92]. The second element of y_hat - y is 0.33 - 1 = -0.67.",
+        "The gradient is -0.67 * 1.89 = -1.27."
+      ]
+    },
+    "cs3004-2023-t3-quiz1-na-q53": {
+      "steps": [
+        "Find how many parameter updates happen in total. One update happens per mini-batch, and t counts updates starting from 0.",
+        "10 samples with batch size 2 give 5 updates per epoch. 2 epochs give 10 updates, so t goes from 0 to 9.",
+        "At the last update, eta = 2 * exp(-9/4) = 2 * 0.1054 = 0.2108.",
+        "So the learning rate at the end is about 0.21. Using t = 10 would give 0.164, which is wrong because t starts from zero."
+      ]
+    }
+  }
+}

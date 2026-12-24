@@ -1,0 +1,139 @@
+{
+  "paperId": "cs3003-2026-t2-quiz1-na",
+  "questions": {
+    "cs3003-2026-t2-quiz1-na-q3": {
+      "steps": [
+        "A state should store only what is needed to describe the situation and generate moves. Ask what changes when the knight moves.",
+        "MoveGen takes a position and returns positions, for example MoveGen(A) = [E,L]. The tiles themselves never change.",
+        "So the knight's current tile is enough, with one label from A to L. The state representation is simply the board position (gameboard position)."
+      ]
+    },
+    "cs3003-2026-t2-quiz1-na-q4": {
+      "steps": [
+        "The state is just the position of the knight, so count the possible positions.",
+        "The board has tiles A, B, C, D, E, F, G, H, I, J, K, L, and there is only one knight.",
+        "That makes 12 unique states. D and I also count, even though no knight move leads to or from them, because they are still valid positions."
+      ]
+    },
+    "cs3003-2026-t2-quiz1-na-q5": {
+      "steps": [
+        "Start from G and apply the rule: two steps in a direction, turn 60 degrees left or right, then one step. Only the landing tile must exist.",
+        "From G, two steps north-west pass D and land on A. Turning left (south-west) for one step reaches C.",
+        "Two steps south-west pass I and land on K. Turning right (north-west) for one step reaches H.",
+        "All other knight moves from G land outside the board. In alphabetical order, MoveGen(G) is C,H."
+      ]
+    },
+    "cs3003-2026-t2-quiz1-na-q6": {
+      "steps": [
+        "Find the horizontal and vertical gaps between the centres. For unit hexagons, neighbouring columns are 1.5 apart and a full vertical step is sqrt(3).",
+        "C is in the 1st column and G is in the 4th, so the horizontal gap is 3 * 1.5 = 4.5.",
+        "G is half a tile lower than C, so the vertical gap is sqrt(3)/2 = 0.866.",
+        "d(C,G) = sqrt(4.5^2 + 0.866^2) = sqrt(20.25 + 0.75) = sqrt(21) = 4.58, which rounds to 4.6."
+      ]
+    },
+    "cs3003-2026-t2-quiz1-na-q7": {
+      "steps": [
+        "Find the knight moves from every tile and draw the graph. Check the middle tiles D and I carefully.",
+        "Knight moves on this board: F-E, F-J, E-A, A-L, L-H, H-G, G-C, C-B, B-K, K-J. All moves are reversible, and D and I have no moves.",
+        "Every other tile has exactly two neighbours, and D and I have none. So every state has at most two neighbours.",
+        "D and I cannot be reached from any other tile, so at least one state has no path from another state, and it is false that every state reaches every other. The claim of at least 12 neighbours is true only for a tile deep inside a large board."
+      ]
+    },
+    "cs3003-2026-t2-quiz1-na-q8": {
+      "steps": [
+        "A tour must visit all 12 positions using knight moves and return to the start. First check whether every tile can be reached.",
+        "From D, every knight move lands outside the board, and the same is true for I. So neither tile can be entered or left.",
+        "The other 10 tiles form one loop: F, E, A, L, H, G, C, B, K, J and back to F. This loop misses D and I.",
+        "So a tour of all the positions is not possible, and the answer is No."
+      ]
+    },
+    "cs3003-2026-t2-quiz1-na-q9": {
+      "steps": [
+        "DFS puts new neighbours at the front of OPEN, in alphabetical order, and always inspects the front node.",
+        "Work out the moves needed: MoveGen(F) = [E,J], MoveGen(E) = [A,F], MoveGen(A) = [E,L].",
+        "Inspect F, OPEN = E,J. Inspect E: F is already seen, so OPEN = A,J. Inspect A: E is seen, so OPEN = L,J. Then L is inspected.",
+        "The first 4 inspected positions are F,E,A,L. J waits at the back because DFS goes deeper first."
+      ]
+    },
+    "cs3003-2026-t2-quiz1-na-q10": {
+      "steps": [
+        "DFS follows the newest neighbour first, so it keeps going deep along one branch until the goal C appears.",
+        "Knight moves on this board: F-E, F-J, E-A, A-L, L-H, H-G, G-C, C-B, B-K, K-J. All moves are reversible, and D and I have no moves.",
+        "From F take E (before J alphabetically). Then each node has only one unseen neighbour: E to A, A to L, L to H, H to G, G to C.",
+        "C is the goal, so the path is F,E,A,L,H,G,C. The shorter route through J is never tried because J stays at the back of OPEN."
+      ]
+    },
+    "cs3003-2026-t2-quiz1-na-q11": {
+      "steps": [
+        "BFS adds new neighbours at the end of OPEN, so nodes are inspected level by level.",
+        "MoveGen(F) = [E,J], MoveGen(E) = [A,F], MoveGen(J) = [F,K].",
+        "Inspect F, OPEN = E,J. Inspect E, OPEN = J,A. Inspect J, OPEN = A,K. Then A is inspected.",
+        "The first 4 inspected positions are F,E,J,A. Both neighbours of F come before any second level node."
+      ]
+    },
+    "cs3003-2026-t2-quiz1-na-q12": {
+      "steps": [
+        "BFS finds the path with the fewest moves. Compare the routes from F to C in the knight move graph.",
+        "Knight moves on this board: F-E, F-J, E-A, A-L, L-H, H-G, G-C, C-B, B-K, K-J. All moves are reversible, and D and I have no moves.",
+        "These moves form one loop, so there are two ways round. Through E: F,E,A,L,H,G,C uses 6 moves. Through J: F,J,K,B,C uses 4 moves.",
+        "BFS reaches C first by the shorter side, with B as its parent. So the path is F,J,K,B,C."
+      ]
+    },
+    "cs3003-2026-t2-quiz1-na-q13": {
+      "steps": [
+        "Best-First Search always inspects the OPEN node with the smallest straight line distance to C. Compute h as nodes appear.",
+        "Inspect F. Its neighbours have h(E) = 6.0 and h(J) = sqrt(39) = 6.24, so E is inspected next.",
+        "E adds A, with h(A) = sqrt(3) = 1.73, so A is next. A adds L with h(L) = sqrt(27) = 5.20, which is still less than J's 6.24.",
+        "So L is the 4th, and the first 4 inspected positions are F,E,A,L."
+      ]
+    },
+    "cs3003-2026-t2-quiz1-na-q14": {
+      "steps": [
+        "Always pick the OPEN node with the smallest Euclidean distance to C, and trace the parents when C is reached.",
+        "From F, E (6.0) beats J (6.24). Then A (1.73) and L (5.20) are also better than J, so the search stays on this side.",
+        "L adds H (1.73), H adds G (4.58), and G adds C (0). J at 6.24 is never the smallest.",
+        "So the path is F,E,A,L,H,G,C. It is longer than the 4-move route through J, because Best-First Search looks only at h and not at path length."
+      ]
+    },
+    "cs3003-2026-t2-quiz1-na-q15": {
+      "steps": [
+        "Hill Climbing moves only if the best neighbour is strictly better (closer to C) than the current node. Compare h at the start.",
+        "h(F) = d(F,C) = sqrt(3) = 1.73, because F and C are adjacent tiles.",
+        "The knight neighbours of F are E with h = 6.0 and J with h = 6.24. Both are worse than 1.73.",
+        "F is a local optimum, so Hill Climbing stops there without reaching C. The answer is NIL."
+      ]
+    },
+    "cs3003-2026-t2-quiz1-na-q16": {
+      "steps": [
+        "h is the distance to the goal C. Ask what value we want for it, and whether it always improves along a path to the goal.",
+        "At the goal h = 0, and smaller is better, so this is a minimization problem.",
+        "Follow the knight path F,E,A,L,H,G,C. The h values are 1.73, 6.0, 1.73, 5.20, 1.73, 4.58, 0.",
+        "The values go up and down instead of falling steadily, so the heuristic is non-monotonic here. This is also why Hill Climbing gets stuck at F."
+      ]
+    },
+    "cs3003-2026-t2-quiz1-na-q22": {
+      "steps": [
+        "A Euclidean TSP must satisfy the triangle inequality: going directly from X to Y is never longer than going through a third city. Check the longest distances first.",
+        "BC = 82: through A it is 50+36 = 86, through D 36+50 = 86, through E 58+32 = 90. All are at least 82.",
+        "BE = 58: through D it is 36+22 = 58, which is just equal, and through A it is 80. AB = 50: the shortest detour is through D, 28+36 = 64. CD = 50: the shortest detour is through E, 32+22 = 54.",
+        "The remaining shorter distances also pass; checking all triples finds no violation. So it is a Euclidean TSP."
+      ]
+    },
+    "cs3003-2026-t2-quiz1-na-q23": {
+      "steps": [
+        "From the current city always go to the nearest city not yet visited. Start with row A of the matrix.",
+        "Row A: the smallest is D (28). From D the smallest is E (22).",
+        "From E, the unvisited cities are C (32) and B (58), so go to C. Only B is left, and then the tour returns to A.",
+        "The tour is A,D,E,C,B. The last move C to B costs 82, which shows how a greedy choice can hurt at the end."
+      ]
+    },
+    "cs3003-2026-t2-quiz1-na-q24": {
+      "steps": [
+        "The saving for a pair X, Y with base A is d(A,X) + d(A,Y) - d(X,Y). First fill in the two missing entries.",
+        "BC: 50+36-82 = 4. BD: 50+28-36 = 42. So the order is BD 42, DE 36, CE 34, BE 22, CD 14, BC 4.",
+        "Join B-D, then D-E, then C-E. This gives the chain B-D-E-C, which already has all four cities.",
+        "Connect both ends to A: the tour is A,B,D,E,C, or in the reverse direction A,C,E,D,B."
+      ]
+    }
+  }
+}

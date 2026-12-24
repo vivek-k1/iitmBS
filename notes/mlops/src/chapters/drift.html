@@ -1,0 +1,170 @@
+<!-- Sources: transcripts 38, 39 and 42, slides week 9, LaTeX notes w09.tex and pyq.tex, Seek practice assignment 9.
+Measured on 2026-12-23. PSI with ten groups of equal size from the reference, KS test at 0.05, normal data, reference and new sample of the same size, 400 repetitions: no shift, PSI above 0.25 in 78% (50 rows), 23% (100), 2% (200), 0% (500); PSI above 0.1 in 85% (100 rows), 36% (200), 0.2% (500); KS alarm about 5% at every size. Shift of 0.05 standard deviations: KS alarm 12% (1000 rows), 89% (10000), 100% (100000), PSI 0.004 and 0.003. Shift 0.25: PSI 0.06, shift 0.5: 0.24, shift 0.8: 0.60 (100000 rows).
+Cases. Instacart: Fortune, 9 June 2020 (93% to 61% from mid March, up to ten days of data instead of several weeks, scoring every hour instead of every three hours). Google Flu Trends: Lazer et al., Science 343, 2014 (too high in 100 of 108 weeks from August 2011, more than double the CDC share, 86 search changes in June and July 2012, missed the 2009 pandemic outside the season). Sepsis alerts: Wong et al., JAMA Network Open, 19 November 2021 (24 hospitals, alerts plus 43%, patients minus 35%, Michigan paused the alerts in April 2020).
+Project example: own week 9 results (iris, petal length plus 1.5, petal width plus 0.5, 2 of 4 columns flagged, accuracy 0.947 to 0.640). -->
+
+<section id="move">
+<h2>The model stands still, the world does not</h2>
+<h3 id="why">Why a good model gets worse</h3>
+<p>Ordinary software does tomorrow what it does today. If it suddenly behaves differently, somebody has changed it. A model is a summary of old data. It stays the same too, but the world it describes moves on. Customers get older, prices rise, fraudsters learn new tricks.</p>
+<p>Drift means that the data or the rules behind it have moved away from what the model learned, and that this lasts. A single strange Tuesday is not drift.</p>
+<h3 id="three">Three things can move</h3>
+<p>Call the inputs $X$ and the right answer $Y$. Then there are only three things that can change.</p>
+<div class="scroll"><table><thead><tr><th>Name</th><th>What changes</th><th>Example</th></tr></thead><tbody>
+<tr><td>Input drift, also data drift</td><td>$P(X)$, who or what arrives</td><td>Suddenly many retired people apply for loans</td></tr>
+<tr><td>Label drift</td><td>$P(Y)$, how frequent each answer is</td><td>A new login check halves the share of fraud</td></tr>
+<tr><td>Concept drift</td><td>$P(Y\mid X)$, what an input means</td><td>A payment that used to be harmless is now a typical trick</td></tr>
+</tbody></table></div>
+<p>Concept drift is the most dangerous kind. The inputs can look exactly as before, and yet the old answer is wrong. No comparison of inputs can show it. You need the true answers.</p>
+{{M:move}}
+<div class="demo" id="d-kinds"><h4>What has moved?</h4><p class="hint">Eight reports. One of the four answers is not drift at all.</p><div class="body"></div></div>
+{{Q:same}}
+</section>
+
+<section id="psi">
+<h2>Measuring with groups: PSI</h2>
+<h3 id="formula">Population stability index (PSI)</h3>
+<p>The population stability index compares two sets of shares. Divide a feature into groups, for example age groups. Let $q_i$ be the share of group $i$ in the reference data, usually the training data, and $p_i$ the share today.</p>
+<div class="key">$$\text{PSI}=\sum_i (p_i-q_i)\,\ln\frac{p_i}{q_i}$$</div>
+<p>Each bin contributes a nonnegative amount and contributes zero when the two shares match. If the share is zero in just one sample, the unsmoothed term has no finite value. The demo floors each share at 0.0001 before computing the term. In production, choose and document a zero-bin rule, such as merging adjacent bins or smoothing counts and renormalising. Use the same rule for baseline and current comparisons.</p>
+<div class="scroll"><table><thead><tr><th>PSI</th><th>Usual reading</th></tr></thead><tbody>
+<tr><td>Below 0.1</td><td>Stable</td></tr>
+<tr><td>0.1 to 0.25</td><td>Moderate change, look at it</td></tr>
+<tr><td>Above 0.25</td><td>Large change, act</td></tr>
+</tbody></table></div>
+<p>These limits are a convention, not a law of nature. Check on your own quiet days how high PSI gets without any real change, and set the alarm above that.</p>
+<div class="ex"><h4>Example: the age of loan applicants</h4>
+<p>Under 30, 30 to 60, over 60. In the training data the shares were 0.20, 0.50 and 0.30. Today they are 0.10, 0.40 and 0.50.</p>
+<p>Under 30: $(0.1-0.2)\ln(0.1/0.2)=0.0693$.</p>
+<p>30 to 60: $(0.4-0.5)\ln(0.4/0.5)=0.0223$.</p>
+<p>Over 60: $(0.5-0.3)\ln(0.5/0.3)=0.1022$.</p>
+<p>Together $0.0693+0.0223+0.1022=0.1938$. This is a moderate change, and more than half of it comes from the oldest group. That is where you look first.</p></div>
+{{M:psi}}
+<div class="demo" id="d-psi"><h4>Move the data and watch the PSI</h4><p class="hint">The groups are chosen so that each holds 10% of the reference data. Shift today's data, or make it wider.</p><div class="body"></div></div>
+<h3 id="size">PSI and sample size</h3>
+<p>In the offline simulation, the reference and current samples were independent draws of the same size from a normal distribution, with ten bins formed from the reference sample. Over 400 repeats per sample size, PSI exceeded 0.25 in 78% of comparisons with 50 rows per sample, 23% with 100, and none with 500. These frequencies depend on the bins, sample size and zero-share handling. Calibrate thresholds using stable historical windows.</p>
+<div class="demo" id="d-noise"><h4>Sixty days of alarms</h4><p class="hint">Each point is one day. Start with no drift and 50 rows, then change one thing at a time.</p><div class="body"></div></div>
+{{Q:psi1}}
+</section>
+
+<section id="tests">
+<h2>Measuring with tests</h2>
+<h3 id="ks">Two-sample Kolmogorov–Smirnov test</h3>
+<p>The standard two-sample KS test compares independent samples from continuous distributions. At each value, compare the shares of reference and current observations at or below it. The largest absolute gap is the statistic $D$.</p>
+<div class="key">$$D=\max_x\,|F_{\text{old}}(x)-F_{\text{new}}(x)|$$</div>
+<p>Under the null of equal distributions and the test assumptions, the p-value is the probability of a statistic at least as extreme as the one observed. A small p-value is evidence against equal distributions. For categories, a chi-squared test compares counts when its assumptions are appropriate. See the <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ks_2samp.html">two-sample KS reference</a>.</p>
+<h3 id="tiny">Significant is not important</h3>
+<p>A test answers the question "is there a difference?", not "does it matter?". With very many rows, it finds every tiny difference. In a test the data was shifted by only a twentieth of a standard deviation. With 1000 rows, KS raised an alarm in 12 of 100 cases, with 100000 rows always. The PSI was 0.003, which means practically nothing.</p>
+<p>So look at the size too: at $D$, at PSI, or simply at how far the mean has moved.</p>
+<h3 id="many">Many features, many alarms</h3>
+<p>At a limit of 0.05, each stable feature raises a false alarm on one day in twenty. With 20 independent features, on most days at least one is red. Remedies are a stricter limit, an alarm only if several features or several days in a row are red, and more weight for features the model really uses.</p>
+{{M:tests}}
+{{Q:many1}}
+{{Q:big}}
+</section>
+
+<section id="signs">
+<h2>Before the truth arrives</h2>
+<h3 id="late">Labels are late</h3>
+<p>The best sign is the real quality: compare predictions with true answers. But whether a loan is paid back, whether a payment was fraud, whether a patient fell ill again, you often learn weeks later. Until then you need indirect signs.</p>
+<div class="scroll"><table><thead><tr><th>Sign</th><th>Needs labels?</th><th>Shows</th></tr></thead><tbody>
+<tr><td>Quality on new labelled rows</td><td>Yes</td><td>Every harmful drift, but late</td></tr>
+<tr><td>PSI or KS for each feature</td><td>No</td><td>Input drift</td></tr>
+<tr><td>Share of each predicted class</td><td>No</td><td>Input drift that reaches the decision</td></tr>
+<tr><td>Certainty of the model</td><td>No</td><td>Inputs the model hardly knows</td></tr>
+<tr><td>A second model trained on recent data</td><td>Yes, recent ones</td><td>Concept drift: the two begin to disagree</td></tr>
+<tr><td>Which features decide</td><td>No</td><td>A feature that suddenly counts more or less</td></tr>
+</tbody></table></div>
+<p>The second model is called a shadow model. It answers the same requests, but nobody uses its answers. If it is clearly better than the old one on new labels, the rules have changed.</p>
+<h3 id="harm">Does it hurt?</h3>
+<p>Drift in a feature that the model does not use costs nothing. A small drift in the most important feature can cost much. So always connect three questions. Has something moved? Does the model use it? Has the quality or the mix of decisions changed?</p>
+{{M:signs}}
+{{Q:unused}}
+</section>
+
+<section id="react">
+<h2>An alarm, and then?</h2>
+<h3 id="steps">First understand, then retrain</h3>
+<ol>
+<li>Is the data broken? A new unit, an empty column or a changed form look like sudden drift. Then repair the pipeline. Retraining would teach the model the mistake.</li>
+<li>Is it a season or a holiday? Compare with the same week of last year too.</li>
+<li>Does it hurt? Look at important features, decisions and the first labels.</li>
+<li>Is the damage acute? Go back to an older version, use simple rules, or let people decide until the cause is clear.</li>
+<li>Is it real and lasting? Collect new labels, retrain, compare the new model with the old one on recent data, and release it step by step.</li>
+</ol>
+<p>Going back to an old model helps only against a bad new model. If the world has moved, the older one knows it even less.</p>
+<h3 id="window">How much of the past?</h3>
+<p>For retraining, you choose a window: the last ten days, or the last two years? A short window adapts quickly, but it contains few rows, and the model becomes shaky. A long window is calm, but it still contains the old world.</p>
+<div class="demo" id="d-window"><h4>Choose the window</h4><p class="hint">The model is retrained every day on the last days only. A cut decides between yes and no, and the right place of the cut moves.</p><div class="body"></div></div>
+<h3 id="when">When to retrain</h3>
+<ul>
+<li>On a schedule, for example every month. Simple, but too late for sudden changes and unnecessary in calm times.</li>
+<li>On an alarm. Fits the need, but the alarm must be reliable.</li>
+<li>Both. A schedule as the basis, an alarm for emergencies. This is the most common choice.</li>
+</ul>
+<p>In all cases the new model goes through the same tests as any other version. <a href="ci.html#gate">The gate</a> is not switched off because the matter is urgent.</p>
+{{M:react}}
+{{Q:broken}}
+</section>
+
+<section id="cases">
+<h2>What happened in real companies</h2>
+<h3 id="instacart">Instacart: empty shelves</h3>
+<p>Instacart buys groceries for its customers in ordinary shops. A model predicts whether an item is on the shelf. In March 2020 people suddenly bought other things and much more of them. A measure of how well the prediction worked fell from 93 to 61 per cent.</p>
+<p>The team shortened the window. Before, the model had learned from several weeks. Now it used up to ten days. It also renewed the predictions every hour instead of every three hours. The code was not wrong. The past was simply no longer a good teacher.</p>
+{{Q:short}}
+<h3 id="flu">Google Flu Trends: the measuring device moved</h3>
+<p>From 2008 Google estimated the number of flu cases from search queries, faster than the health authority. Later the estimates became too high, in 100 of 108 weeks from August 2011. At one point they were more than twice as high as the official figure.</p>
+<p>Researchers named two reasons. Some of the search terms had only happened to fit the winter. And the search engine itself was changed all the time, which also changed what people typed. The errors looked similar from week to week, so a simple comparison with the official numbers, two weeks late, would have corrected much of it.</p>
+<h3 id="sepsis">Hospitals: more alarms, fewer patients</h3>
+<p>A widely used model flags possible sepsis, a life-threatening response to infection. Researchers looked at 24 American hospitals around their first Covid patient. The number of alarms per day rose by 43 per cent, although there were 35 per cent fewer patients.</p>
+<p>One reason was simple input drift. Planned operations had been cancelled, and the people who remained were more seriously ill. A change in what the values mean could have been added. One university hospital paused the alarms after nurses complained that there were too many. Nobody had changed the model.</p>
+{{M:cases}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>What is the difference between data drift and concept drift?</summary>
+<p>"With data drift other inputs arrive, for example older customers. With concept drift the same input means something else, for example a payment pattern that has become a trick. I can see data drift without labels, with PSI or KS. For concept drift I need true answers, or at least a model trained on recent data for comparison."</p>
+<p>They may ask next: can there be data drift without damage? Yes, if the model learned the new region well, or does not use the feature.</p></details>
+<details class="more"><summary>Your drift monitor is red every day. What do you do?</summary>
+<p>"First I check whether the alarms mean anything. Many features at a limit of 0.05 give red ones by chance, and very large samples make tiny differences significant. I look at the size, the importance of the feature and whether decisions have changed. Then I set limits by the effect, demand several days in a row and use enough rows per day. An alarm that nobody takes seriously is worse than none."</p></details>
+<details class="more"><summary>You get the labels only after three months. How do you monitor?</summary>
+<p>"With early signs: inputs, the share of each decision, the certainty and complaints. In addition I look for a faster substitute, for example the first missed payment instead of the full loss. And I have a small random sample checked by hand each week. When the real labels arrive, I check how well the early signs had worked."</p></details>
+<details class="more"><summary>PSI or KS, which one do you take?</summary>
+<p>"PSI tells the size of a change and which group causes it, but it depends on the groups and is too high with few rows. KS needs no groups and gives a p-value, but with a million rows it is always significant. I often use PSI for the alarm and KS or a plot for the closer look. For categories I use PSI or chi-squared."</p></details>
+<details class="more"><summary>Drift is confirmed. Do you retrain immediately?</summary>
+<p>"Not before I know the cause. If a source sends metres instead of kilometres, retraining would be wrong. If the change is real, I need enough new labels, choose the window and test the new model on recent data against the old one. Until then I limit the damage with rules or people."</p></details>
+<details class="more"><summary>Which reference do you compare with?</summary>
+<p>"The training data shows whether the model still knows this world. But some features differ by season, so I also compare with the last weeks and the same time last year. A reference that moves along every day is dangerous. Slow drift then stays invisible, because every step is small."</p></details>
+<h3 id="project">Talking about your project</h3>
+<div class="ex"><h4>Sample interview answer using simulated drift</h4>
+<p>"I simulated a production week for a small flower classifier. I drew rows from the known data and made the petals longer and wider, as a wrongly set measuring device would do. Then I compared both sets with KS tests and with a drift report.</p>
+<p>Both flagged exactly the two features I had moved. The p-values of the other two were 0.98. The accuracy fell from 0.947 to 0.640. The mix of predictions had also shifted: one species rose from 42 to 70 per cent. In real operation I would have seen this sign without any labels.</p>
+<p>The honest limit: I had made the drift myself, and it was large. Next I would test how small a shift may be until the monitor misses it."</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each line from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Choose an answer and press Check. If it is wrong, the page tells you which mistake you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

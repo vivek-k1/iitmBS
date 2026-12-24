@@ -1,0 +1,186 @@
+<!-- Sources: transcripts 37, 38, 40 and 42, slides week 9, LaTeX notes w09.tex and pyq.tex, Seek practice assignment 9.
+Law, looked up on 2026-12-23. EU AI Act after Regulation (EU) 2026/1744 (Digital Omnibus on AI, in force since 27 July 2026): Annex III uses such as hiring and credit scoring from 2 December 2027, AI in regulated products from 2 August 2028, prohibitions and duties for general-purpose models not postponed, transparency duties since 2 August 2026. DPDP Rules 2025 notified on 13 November 2025, main duties from 13 May 2027, breach: people and Board without delay, details within 72 hours. GDPR: Art. 5, 15 to 22, 33, 83.
+Cases. Amazon: Reuters, 10 October 2018 (since 2014, resumes of ten years, "women's", two colleges, team disbanded by the start of 2017; the company said the tool was never used by recruiters to evaluate candidates). COMPAS: ProPublica, 23 May 2016; Dressel and Farid, Science Advances 2018 (accuracy 67.0 and 63.8 per cent, false positive 23.5 and 44.9, false negative 47.7 and 28.0); Chouldechova, arXiv 1703.00056. Health costs: Obermeyer et al., Science 366, 2019 (17.7 to 46.5 per cent). Dutch childcare benefits: Autoriteit Persoonsgegevens, December 2021 (2.75 million euros), Amnesty, Xenophobic Machines, 2021.
+d-proxy and d-gap: simulations in fairness.js, checked with 400 runs. Project example: own week 9 audit (random attribute, not a model input). -->
+
+<section id="bias">
+<h2>Where unfairness comes from</h2>
+<h3 id="what">Bias is learned</h3>
+<p>Bias means that a system judges certain people or cases systematically wrong or worse. A model has no opinion about people. It repeats the patterns in its examples. If the past was unfair, the pattern is unfair too, and the model applies it quickly, always and to everybody.</p>
+<p>Explicit bias is held knowingly: "for this job we want only men". Implicit bias works unnoticed. Somebody simply feels that a certain applicant "does not fit". The implicit kind is more frequent in data, because nobody wrote it down.</p>
+<h3 id="eight">Eight kinds</h3>
+<div class="scroll"><table><thead><tr><th>Kind</th><th>What goes wrong</th><th>Example</th></tr></thead><tbody>
+<tr><td>Selection</td><td>A part of the world is left out on purpose</td><td>Fraud model trained only on payments above 2000 rupees</td></tr>
+<tr><td>Sampling</td><td>The sample comes from one convenient source</td><td>Cat pictures from Instagram, used in a surveillance camera</td></tr>
+<tr><td>Observer</td><td>The people who label see what they expect</td><td>Bad laptop reviews labelled "good", because the brand is famous</td></tr>
+<tr><td>Confirmation</td><td>The past is taken as proof for the future</td><td>Mostly men were hired, so men are preferred</td></tr>
+<tr><td>Stereotyping</td><td>A fixed trait is tied to a group</td><td>A nurse is always "she", a doctor always "he"</td></tr>
+<tr><td>Group homogeneity</td><td>One's own group is varied, all others are the same</td><td>Speech model with five American accents and one Indian one</td></tr>
+<tr><td>Measurement</td><td>The data is collected differently for different people</td><td>Online survey of students, some of whom have no internet</td></tr>
+<tr><td>Algorithmic</td><td>The model strengthens a pattern in the data</td><td>Many past rejections in one postcode, so everybody there is rejected</td></tr>
+</tbody></table></div>
+<p>Bias can enter at every step: when data is collected, when it is labelled, in training, and in use. A check just before the decision catches what the earlier steps let through.</p>
+{{M:bias}}
+<div class="demo" id="d-bias"><h4>Which bias is it?</h4><p class="hint">Look for the step at which something went wrong.</p><div class="body"></div></div>
+</section>
+
+<section id="measure">
+<h2>Measuring fairness</h2>
+<h3 id="table">The same quality is not enough</h3>
+<p>A model can be right equally often in two groups and still be unfair, because it makes different mistakes. So count each group separately. Say a bank gives loans to those with the answer "yes".</p>
+<div class="scroll"><table class="nums"><thead><tr><th>Group</th><th>Good payers</th><th>of them yes</th><th>Bad payers</th><th>of them yes</th></tr></thead><tbody>
+<tr><td>A</td><td>100</td><td>80</td><td>100</td><td>20</td></tr>
+<tr><td>B</td><td>50</td><td>25</td><td>150</td><td>15</td></tr>
+</tbody></table></div>
+<div class="ex"><h4>Example: three numbers for each group</h4>
+<p>Share of yes: A has $(80+20)/200=0.5$, B has $(25+15)/200=0.2$.</p>
+<p>Hit rate, the share of good payers who get a yes: A has $80/100=0.8$, B has $25/50=0.5$.</p>
+<p>False yes, the share of bad payers who get a yes: A has $20/100=0.2$, B has $15/150=0.1$.</p>
+<p>And the accuracy? A has $(80+80)/200=0.8$, B has $(25+135)/200=0.8$. In both groups it is the same. Yet half of the good payers in B leave without a loan, and in A only one in five.</p></div>
+<h3 id="three">Three definitions</h3>
+<p>Each definition names a number that must be equal in all groups. Here $\hat Y$ is the decision, $Y$ the truth and $A$ the group, for example the age group.</p>
+<div class="key">$$\begin{aligned}\text{demographic parity:}\ &P(\hat Y=1\mid A)\\ \text{equal opportunity:}\ &P(\hat Y=1\mid Y=1,A)\\ \text{equalised odds:}\ &P(\hat Y=1\mid Y=1,A)\\ \text{and}\ &P(\hat Y=1\mid Y=0,A)\end{aligned}$$</div>
+<ul>
+<li>Demographic parity: each group gets a yes equally often. It fits when the labels themselves are doubtful.</li>
+<li>Equal opportunity: those who deserve a yes get it equally often in each group. It fits when a missed chance is the main harm.</li>
+<li>Equalised odds: hits and false alarms are equal in both groups. It demands all that equal opportunity does, and equal false alarms as well. With different base rates, equalised odds can still give different positive-decision rates.</li>
+</ul>
+{{M:measure}}
+{{Q:hit}}
+<h3 id="conflict">Equalised odds, predictive parity and calibration</h3>
+<p><strong>Predictive parity</strong> means that a positive decision has the same positive predictive value (PPV) in every group. If two groups have different positive-class prevalence but share positive true- and false-positive rates, equalised odds gives them different PPVs.</p>
+<div class="ex"><h4>Example: same error rates, different PPV</h4><p>Both groups have a true-positive rate of 80% and a false-positive rate of 20%. If prevalence is 20% in group A and 50% in group B, PPV is $0.16/(0.16+0.16)=50\%$ in A and $0.40/(0.40+0.10)=80\%$ in B.</p></div>
+<p><strong>Score calibration</strong> asks a different question. Among cases assigned a predicted probability of 70%, about 70% should have a positive outcome in each group. Check calibration on the scores and compare error rates on the decisions made at the chosen thresholds.</p>
+<p>So somebody has to decide which error harms more, and must write down the reason. This is a decision for people who know the subject and the law, not only for the data team.</p>
+<div class="demo" id="d-cut"><h4>Two groups, two limits</h4><p class="hint">Both groups contain good and bad payers. In group B, the score is a little too low for everybody, as with a badly fitting questionnaire. Choose the limits.</p><div class="body"></div></div>
+{{Q:which}}
+</section>
+
+<section id="repair">
+<h2>Repairing</h2>
+<h3 id="proxy">Leaving out the column does not help</h3>
+<p>The first idea is often to delete the column "gender". But other columns reveal it: the sports club, the school, the first name, a career break. Such a stand-in is called a proxy. The model finds it, because it helps to repeat the past.</p>
+<div class="demo" id="d-proxy"><h4>Deleting a column</h4><p class="hint">In the past, group B was rated worse with the same ability. The model learns from these ratings and selects the best 30%.</p><div class="body"></div></div>
+<p>There is a second reason to keep the column, though not as an input: without it you cannot measure whether the groups are treated equally.</p>
+<h3 id="three-places">Three places to act</h3>
+<div class="scroll"><table><thead><tr><th>Where</th><th>What</th><th>Price</th></tr></thead><tbody>
+<tr><td>Data</td><td>Collect more of the rare group, weigh rows differently, correct labels, remove proxies</td><td>Effort, but it treats the cause</td></tr>
+<tr><td>Training</td><td>A fairness rule as part of the goal</td><td>Often a little accuracy</td></tr>
+<tr><td>Decision</td><td>Adjusted limits, or people decide borderline cases</td><td>Quick. Different limits for groups may be forbidden by law</td></tr>
+</tbody></table></div>
+<h3 id="few">Small groups</h3>
+<p>If a group has only a few rows in the test, its numbers jump by chance. A gap of eight points can be a single person. Before you accuse or acquit a model, look at how many cases are behind a number, and use cross-validation or more data.</p>
+<div class="demo" id="d-gap"><h4>A gap without a cause</h4><p class="hint">The model is right in 95% of the cases in both groups. Each line shows one test of the same model.</p><div class="body"></div></div>
+{{M:repair}}
+{{Q:proxyq}}
+</section>
+
+<section id="govern">
+<h2>Governance</h2>
+<h3 id="pillars">Four pillars</h3>
+<p>Governance means that somebody watches over a model beyond its accuracy, during its whole life. It protects against fines, against lost trust, and against changes nobody has noticed.</p>
+<ul>
+<li>Fairness: nobody is treated worse without a good reason.</li>
+<li>Privacy: personal data is used only as far as necessary, and with permission.</li>
+<li>Transparency: people can learn how a decision came about.</li>
+<li>Accountability: a named person answers for the model.</li>
+</ul>
+<h3 id="card">The model card</h3>
+<p>A model card is a short information sheet that travels with the model, like the leaflet in a box of medicine. It names the purpose, the uses it is not made for, the data, the results for each group, known limits, and who is responsible. If a card says "tested only on adults", nobody can later say they did not know.</p>
+<h3 id="human">People in the loop</h3>
+<p>For decisions about people, a person should be able to look at the case and change it. This works only if they have time, see the reasons, and really disagree now and then. Otherwise they are only a signature. Look especially at the rejected: those whom the model sorts out are never seen by anybody afterwards.</p>
+{{M:govern}}
+{{Q:card1}}
+</section>
+
+<section id="law">
+<h2>The law</h2>
+<h3 id="gdpr">Data protection: GDPR and DPDP</h3>
+<p>Both laws start from the same idea. The data belongs to the life of a person, so a company may use it only for a stated purpose. The table summarises selected requirements as of December 2026. See <a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/">GDPR Articles 8, 33 and 34</a> for the scope of consent and breach notifications.</p>
+<div class="scroll"><table><thead><tr><th></th><th>GDPR, European Union</th><th>DPDP Act, India</th></tr></thead><tbody>
+<tr><td>In force</td><td>Since May 2018</td><td>Law of 2023, rules of November 2025, main duties from May 2027</td></tr>
+<tr><td>Covers</td><td>Personal data, digital or in paper files</td><td>Personal data in digital form</td></tr>
+<tr><td>Rights</td><td>Access, correction, deletion, restriction, moving data elsewhere, objection</td><td>Access, correction, deletion, complaint, naming a representative</td></tr>
+<tr><td>Decisions by machines alone</td><td>Limited, a person can be demanded</td><td>No separate right</td></tr>
+<tr><td>Children</td><td>When consent is the legal basis and an information society service is offered directly to a child, parental authorisation is required below age 16 by default. Member States may lower that age to 13.</td><td>Verifiable parental consent for children under 18, subject to statutory exemptions</td></tr>
+<tr><td>Personal data breach</td><td>Notify the supervisory authority without undue delay and, where feasible, within 72 hours after becoming aware, unless the breach is unlikely to pose a risk to individuals’ rights and freedoms. Communicate high-risk breaches to affected people without undue delay, subject to Article 34 exceptions.</td><td>Notify affected people and the Data Protection Board without delay. Provide the Board with further details within 72 hours, unless the Board allows more time.</td></tr>
+<tr><td>Highest fine</td><td>20 million euros or 4 per cent of the worldwide yearly turnover, whichever is higher</td><td>250 crore rupees</td></tr>
+</tbody></table></div>
+<p>The GDPR also has seven principles: lawful and fair use, a clear purpose, as little data as possible, correct data, limited storage time, security, and the duty to prove all this.</p>
+{{Q:fine}}
+<h3 id="aiact">The AI Act of the European Union</h3>
+<p>This law does not look at the data but at the use. The greater the danger for people, the stricter the rules.</p>
+<div class="scroll"><table><thead><tr><th>Level</th><th>Example</th><th>Consequence</th></tr></thead><tbody>
+<tr><td>Unacceptable</td><td>Rating citizens by their social behaviour</td><td>Forbidden since February 2025</td></tr>
+<tr><td>High risk</td><td>Annex III uses such as recruitment, creditworthiness assessment and certain educational assessments. Annex I covers qualifying AI products and safety components under listed product laws.</td><td>High-risk requirements include risk management, data governance, documentation and human oversight. The dates are 2 December 2027 for Annex III and 2 August 2028 for Annex I.</td></tr>
+<tr><td>Limited</td><td>Chatbots, generated pictures</td><td>People must be told. Applies since August 2026</td></tr>
+<tr><td>Minimal</td><td>Spam filter</td><td>No special duties</td></tr>
+</tbody></table></div>
+<p>The July 2026 amendment changed the high-risk timetable. See the <a href="https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai">European Commission’s AI Act timeline</a>. Laws like this change, so look up the current state before you rely on a date. In a company, the legal department decides, not the data team.</p>
+{{M:law}}
+</section>
+
+<section id="cases">
+<h2>What happened in real companies</h2>
+<h3 id="amazon">Amazon: a program that marked down women's clubs and colleges</h3>
+<p>From 2014 a team at Amazon built a program that gave applicants one to five stars. It learned from the applications of ten years, and most of them had come from men. The program marked down applications containing the word "women's", as in "women's chess club captain", and graduates of two colleges for women.</p>
+<p>The team corrected these words. But nobody could promise that the program would not find other signs. Around the beginning of 2017 the team was dissolved. According to the company, recruiters never used the tool to judge candidates.</p>
+<h3 id="health">Hospitals: the wrong question</h3>
+<p>A program used for millions of American patients chose who would receive extra care. It predicted the costs of the coming year, as a stand-in for illness. In 2019 researchers found that Black patients were clearly more ill than white patients with the same score. Less money had been spent on them in the past, so the program considered them healthier.</p>
+<p>Without this error, the share of Black patients in the extra programme would have been 46.5 instead of 17.7 per cent. Race was not an input. The unfairness lay in the choice of the target. The prediction of costs itself was good.</p>
+{{Q:target}}
+<h3 id="compas">COMPAS: two sides, both with correct numbers</h3>
+<p>American courts use a score for the risk that somebody will commit another offence. In 2016 journalists compared it with what really happened. Among people who did not reoffend within two years, 44.9 per cent of the Black and 23.5 per cent of the white defendants had been marked as risky. Among those who did, it was the other way round: 28.0 and 47.7 per cent had been marked as harmless.</p>
+<p>The manufacturer replied that the same score meant the same risk in both groups. Both were right. The groups had different rates in the data, and then both wishes cannot be fulfilled at once. Overall, the score was right in about two thirds of the cases.</p>
+<h3 id="dutch">The Netherlands: nationality as a risk</h3>
+<p>The Dutch tax office used a program to search for fraud with childcare benefits. A second nationality, or not being Dutch, counted as a sign of risk. Tens of thousands of families were wrongly accused and had to pay back large sums. In January 2021 the government resigned. At the end of the year, the tax office received a fine of 2.75 million euros for the unlawful and discriminating use of this data.</p>
+<p>The score was only the beginning. People trusted it, those affected received no explanation, and nobody felt responsible for a long time.</p>
+{{M:cases}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>How do you check whether a model is fair?</summary>
+<p>"First I ask what a mistake does to people, and to whom. Then I calculate the share of yes, the hit rate and the false alarms for each group, not only the accuracy. I look at how many cases are behind each number. If I find a gap, I look for the cause in the data and the target before I turn a knob. The result goes into the model card."</p>
+<p>They may ask next: which measure do you take? "It depends on the harm. For extra help, equal opportunity, because a missed person is the damage."</p></details>
+<details class="more"><summary>We removed gender from the data. Is the model fair now?</summary>
+<p>"Not necessarily. Other columns can reveal it, as at Amazon. I test how well the remaining columns predict gender. And I compare the decisions for each group. For this I need the column, but only for the check and not as an input."</p></details>
+<details class="more"><summary>Two fairness measures contradict each other. What do you do?</summary>
+<p>"That is normal if the groups have different base rates. I show both numbers and what they mean for people. Then the department, the lawyers and I decide together which error is worse, and we write down the reason. It would be wrong to choose the measure that happens to look good."</p></details>
+<details class="more"><summary>A customer demands the deletion of his data. What does that mean for your model?</summary>
+<p>"First I delete him from the raw data, the features and the logs, as far as no other law requires them. With the versions I can see which models were trained with him. The next training runs without him. Whether an existing model must also go is a legal question, and I would ask our data protection officer."</p></details>
+<details class="more"><summary>What belongs in a model card?</summary>
+<p>"Purpose and forbidden uses, origin and period of the data, results for each group, known weaknesses, version, date and a responsible person. I would keep it to two pages and update it with every release, best of all with numbers filled in by the pipeline."</p></details>
+<details class="more"><summary>Fairness costs two points of accuracy. How do you convince your boss?</summary>
+<p>"I translate both into consequences. Two points are perhaps so many cases a month. The gap means that good customers of one group are turned away, which costs income too, and there may be a legal risk. Often there is a middle way that costs much less. If the labels are unfair, the higher accuracy only measures how well we repeat old mistakes."</p></details>
+<h3 id="project">Talking about your project</h3>
+<div class="ex"><h4>Sample interview answer using a synthetic fairness control</h4>
+<p>"I tested the audit procedure by assigning synthetic group labels at random and keeping them out of the model inputs. This control illustrates how sampling alone can produce an apparent gap. A real-group audit needs data collected for that purpose.</p>
+<p>On the 30 test rows, the accuracy was 0.923 in one group and 1.000 in the other. That looks like a gap of almost eight points. But it was one single flower out of 13. With cross-validation over all 150 rows, it was 0.958 against 0.962.</p>
+<p>I learned that an audit also needs the number of cases. Otherwise you find unfairness that does not exist, and with small groups you can just as well miss real unfairness. With real groups, other questions would come first: which groups, who labelled the data, and what a wrong decision costs them."</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each line from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Choose an answer and press Check. If it is wrong, the page tells you which mistake you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

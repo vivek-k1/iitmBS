@@ -1,0 +1,135 @@
+<!-- Sources: Week 7 notes, transcripts; safety stock is standard theory and not on the slides (one paper counts it as an input of the order-up-to level, another does not; the level contains it).
+First mile ends at the distribution centre, so centre to warehouse is middle mile.
+Chain demo: four levels, order = demand seen + (L + 1) times change of a 5-day mean; averages of 200 runs with L = 2: 7.9, 13.7, 25.9, 50.5, 90.0; with shared shop sales 13.7 at every level.
+P&G and Pampers: Lee, Padmanabhan, Whang, Sloan Management Review, spring 1997; four causes there. HP DeskJet: Lee, Billington, Carter, Interfaces 1993, doi 10.1287/inte.23.4.1; 18 % less stock was estimated (hsor.org). Two-shop table invented. Opened 2026-12-24. -->
+
+<section id="chain">
+<h2>Stock lies everywhere</h2>
+<h3 id="miles">From the maker to the door</h3>
+<p>So far there was one shop and one supplier. In reality goods lie at many places: with the supplier, in the factory, in the distribution centre, in a warehouse, in the shop. Each of them orders from the one before.</p>
+<div class="scroll"><table><thead><tr><th>Part</th><th>From where to where</th><th>Typical</th></tr></thead><tbody>
+<tr><td>First mile</td><td>Supplier to distribution centre</td><td>Large amounts of few kinds, ports, customs</td></tr>
+<tr><td>Middle mile</td><td>Distribution centre to warehouses and shops</td><td>Dividing up, full lorries</td></tr>
+<tr><td>Last mile</td><td>Shop or warehouse to the customer</td><td>Single parcels of many kinds, expensive</td></tr></tbody></table></div>
+<h3 id="why">Why keep stock at all?</h3>
+<p>Because delivery takes time, because ordering often is expensive, and because demand is uncertain. The first two you know from <a href="eoq.html">the order quantity</a>. The third is new here.</p>
+<p>On the other side, food spoils and telephones become outdated within months. So nobody keeps more than necessary. Unless scarcity is wanted: some brands sell few on purpose, because full shelves look cheap.</p>
+<h3 id="who">Who watches the stock?</h3>
+<p>Sometimes the supplier does. With vendor-managed inventory (VMI), the supplier sees the stock at the customer and refills without an order. The word is also used when the supplier keeps the goods in its own store until they are called.</p>
+{{M:chain}}
+{{Q:mileq}}
+</section>
+
+<section id="safety">
+<h2>Safety stock and review policies</h2>
+<h3 id="rop">The reorder point</h3>
+<p>Daily demand averages 20 units and lead time is four days. If lead-time demand is approximately normal, a reorder point of 80 units gives about a 50% chance of meeting all demand before delivery.</p>
+<div class="key">$$s=d\,L+z\,\sigma\sqrt L$$</div>
+<p>$d$ is mean daily demand, $L$ is lead time in days, and $\sigma$ is the standard deviation of daily demand. The square-root scaling assumes uncorrelated daily demand with stable variance. For approximately normal lead-time demand, $z$ is 1.28 for 90%, 1.645 for 95%, and 2.33 for 99% cycle service.</p>
+<p>A 95% cycle service level means a 95% probability of meeting all demand during a replenishment cycle. The fill rate is the share of units demanded that inventory can supply immediately.</p>
+<div class="demo" id="d-safe"><h4>Will it last until the delivery?</h4><p class="hint">What costs more stock: from 95 to 99 % safety, or delivery in 9 days instead of 4?</p><div class="body"></div></div>
+<div class="ex"><h4>Example: a 95% cycle service level</h4><p>With $\sigma=6$ and four days the extra is $1.645\cdot6\cdot\sqrt4\approx19.7$. Reorder when inventory position reaches or falls below $80+20=100$ units.</p></div>
+<p>Count what is already on its way as well: compare $s$ with the stock on the shelf plus what is ordered, minus what customers are still waiting for. This is called the inventory position. If you look only at the shelf, you order the same goods twice.</p>
+<p>The root is there because good and bad days partly cancel out. Four times as many days need only twice the safety stock.</p>
+<h3 id="review">Continuous and periodic review</h3>
+<p>Either you always watch the stock (continuous review), or you look every few days (periodic review).</p>
+<div class="scroll"><table><thead><tr><th></th><th>Continuous</th><th>Periodic</th></tr></thead><tbody>
+<tr><td>When?</td><td>When inventory position reaches or falls below $s$</td><td>Every $R$ days</td></tr>
+<tr><td>How much?</td><td>Always the same, $Q$</td><td>Up to a level $S$</td></tr>
+<tr><td>Safety for</td><td>$L$ days</td><td>$R+L$ days</td></tr></tbody></table></div>
+<p>In the second case the level is $S=d\,(R+L)+z\,\sigma\sqrt{R+L}$. You order</p>
+<div class="key">$$\text{order quantity}=\max(0,S-\text{inventory position})$$</div>
+<p>With a target of 100 units and an inventory position of 110 units, order zero. Inventory position is stock on hand plus stock on order, less backorders.</p>
+<div class="warn"><h4>Do not order twice</h4><p>If 120 are needed and 100 are already on the lorry, order 20. Forgetting the lorry is one of the most frequent mistakes, and one of the causes of the next section.</p></div>
+{{M:safety}}
+{{Q:upq}}
+{{Q:rootq}}
+</section>
+
+<section id="whip">
+<h2>A small wave becomes a flood</h2>
+<h3 id="bullwhip">The bullwhip effect</h3>
+<p>Customers buy nearly the same every day. The shop orders a little more after a good week, to be safe. The wholesaler sees a jump and orders even more. At the factory, it looks as if the world had changed.</p>
+<div class="demo" id="d-whip"><h4>Five levels of a chain</h4><p class="hint">Orange is what customers buy. Look at the factory. Then let everybody see the sales of the shop.</p><div class="body"></div></div>
+<h3 id="causes">Four causes, four remedies</h3>
+<div class="scroll"><table><thead><tr><th>Cause</th><th>Remedy</th></tr></thead><tbody>
+<tr><td>Everybody forecasts from the orders he receives</td><td>Share the sales at the till</td></tr>
+<tr><td>Orders are collected into large ones</td><td>Make small orders cheap, share lorries</td></tr>
+<tr><td>Special offers: people buy in advance</td><td>The same low price every day</td></tr>
+<tr><td>Fear of shortage: people order double</td><td>Divide by past sales, not by present orders</td></tr></tbody></table></div>
+<p>Short delivery times make the wave smaller too, as the demo shows.</p>
+{{M:whip}}
+{{Q:whipq}}
+</section>
+
+<section id="place">
+<h2>Where should it lie?</h2>
+<h3 id="pooling">Risk pooling across locations</h3>
+<p>Nine shops each keep a safety stock. On a given day some sell more, others less. In one common store, this cancels out. If the shops are independent of each other, the uncertainty grows only with the root:</p>
+<div class="key">$$\sigma_{\text{together}}=\sqrt n\;\sigma\qquad\text{instead of}\qquad n\,\sigma$$</div>
+<div class="demo" id="d-pool"><h4>Nine shops or one store?</h4><p class="hint">How much does the common store save? And what if all shops have good days at the same time?</p><div class="body"></div></div>
+<p>The price: the customer has to wait until the goods come from the common store. So fast and cheap goods lie in the shop, slow and expensive ones in the middle.</p>
+<h3 id="divide">Enough in total, but in the wrong place</h3>
+<div class="ex"><h4>Example: two shops</h4><p>Shop A receives 120 and sells 100. Shop B receives 80 and could sell 100. In total $120+80=200$ for a demand of 200, which looks perfect. But only $100+80=180$ are sold, so 90 %. If this happens every month, it is not bad luck but a wrong rule for dividing.</p></div>
+<p>So do not only compare totals. Look for shops that always get too much and for others that always get too little. Moving goods costs less than buying more.</p>
+<h3 id="shelf">The shelf sells too</h3>
+<div class="demo" id="d-shelf"><h4>Why did she buy it?</h4><p class="hint">Six purchases, four reasons.</p><div class="body"></div></div>
+<h3 id="channels">Shop and website</h3>
+<p>If each channel has its own stock and its own prices, this is called multi-channel. In omni-channel, there is one stock for one customer: he orders on the telephone, collects in the shop and returns by post. This is convenient for him and hard for the stock, because the shop suddenly serves the internet as well.</p>
+{{M:place}}
+{{Q:poolq}}
+{{Q:serviceq}}
+</section>
+
+<section id="cases">
+<h2>Nappies and printers</h2>
+<h3 id="pampers">Procter &amp; Gamble: babies do not vary</h3>
+<p>Babies need about the same number of nappies every day. In the shops, sales varied only a little. But when the managers of Procter &amp; Gamble looked at the orders of the wholesalers, they saw large swings, and in their own orders for material even larger ones. They called it the bullwhip effect.</p>
+<div class="ex"><h4>What to take from it</h4><p>Nobody in this chain made a mistake. Each reacted sensibly to what he saw. The fault lay in what they saw. If a system swings, look first for missing information, not for the guilty person.</p></div>
+<h3 id="printer">Hewlett-Packard: the plug comes last</h3>
+<p>Printers for Europe crossed the sea for weeks, already packed with a plug and manual for one country. So there were often too many for France and too few for Germany. Then the printer was changed so that the power supply could be added in the European warehouse. The company calculated that this needed about 18 % less stock.</p>
+<div class="ex"><h4>What to take from it</h4><p>This is pooling without a common store. As long as all printers are the same, all countries share one stock. The best idea for the warehouse came from the design of the product. Compare it with the <a href="newsvendor.html#later">white pullovers</a>.</p></div>
+{{M:cases}}
+{{Q:plugq}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>How do you calculate safety stock?</summary>
+<p>"z times the deviation in a day times the root of the delivery days. z comes from the service level, for example 1.64 for 95 %. If the delivery time varies as well, I add this. And I check with old data how often it would really have been enough, because demand is seldom exactly normal."</p></details>
+<details class="more"><summary>What is the bullwhip effect, and what helps?</summary>
+<p>"Variation grows from the customer to the factory, although demand is calm. Each level forecasts from orders instead of sales, collects orders, reacts to special offers and orders double when goods are scarce. What helps most is that everybody sees the sales at the till, and shorter delivery times."</p></details>
+<details class="more"><summary>One central warehouse or ten regional ones?</summary>
+<p>"Central needs less safety stock, about the root of ten instead of ten times, if the regions are independent. Regional is faster for the customer. I would divide the products: frequent and cheap ones regional, rare and expensive ones central."</p></details>
+<details class="more"><summary>In total there is enough stock, but customers complain. How do you look into it?</summary>
+<p>"I compare supply and demand for each shop and product, over several months. If the same shops are always short and others always full, the rule for dividing is wrong. Then I correct the rule before I buy anything."</p></details>
+<details class="more"><summary>What is a good service level?</summary>
+<p>"Not 100 %. From 95 to 99 % the safety stock grows by about 40 %. I weigh the lost profit against the cost of keeping, as with the newsvendor. For medicines it is very high, for the tenth kind of crisps low."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Play the beer game with three friends and a pack of cards: customer, shop, wholesaler, factory. Orders go up on slips of paper, goods arrive two rounds later, nobody may talk. After 20 rounds draw the orders of all of them. Then play again, with the customer's card open for all to see. Then write the same in 30 lines of Python. You can tell this story in an interview, and you will have felt it yourself.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

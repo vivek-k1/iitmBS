@@ -1,0 +1,197 @@
+<!-- Sources: transcripts 13 and 14, slides week 4, LaTeX notes w04.tex, Seek practice assignment 4 and Questions to Ponder (worked out, no official key). All Git behaviour was run with Git 2.43.0 on 2026-12-23: git commit records the staged version, not later edits; checkout -b fails if the branch exists; reset --soft keeps the change staged; revert adds a commit; merge -X ours keeps the current branch only where both sides conflict; a deleted secret is still found with git log -S; rebase gives commits a new hash.
+d-conflict: two people each change a random set of functions out of 200, a and b functions; probability of an overlap is 1 - C(200-a,b)/C(200,b). Small pieces: 1-(1-p1)^days with p1 for one day.
+Cases. Toyota: The Register 2022-10-11, TechCrunch (subcontractor, public GitHub repository, December 2017 to 15 September 2022, 296019 customers, key changed two days later). Uber: US Department of Justice press release (stolen credentials, private source code repository, private access key, about 57 million user records, 600000 driver licence numbers), California attorney general 2018 (148 million dollars, 100000 dollars paid to the hackers). Google: Potvin and Levenberg, CACM 2016 (trunk-based development, more than 25000 developers, about 16000 changes a day by people and 24000 by automated systems, January 2015). Git-flow: nvie.com, 2010, note of 5 March 2020. Git created by Linus Torvalds in 2005. Project example: own weekly pipeline (organisation policy blocks service account keys, workload identity federation). -->
+
+<section id="why">
+<h2>Why version control</h2>
+<h3 id="need">Three questions about production</h3>
+<p>Something is wrong with the live model. Which code is running? What changed since last week? How do we get the old version back? If the code lives in a shared folder, nobody can answer. With Git, each question is one command.</p>
+<p>Git was written by Linus Torvalds in 2005 for the development of Linux, where thousands of people in different places change the same code. It is built so that everyone can work without asking the others first, and so that the work is joined later in a controlled way.</p>
+<h3 id="words">Five words</h3>
+<ul>
+<li>A repository holds the files of a project and their whole history.</li>
+<li>A commit is a snapshot of all files at one moment, with a message and an author.</li>
+<li>A branch is a line of commits with a name.</li>
+<li>A merge joins two branches.</li>
+<li>A pull request asks others to review a branch before it is merged. It is a feature of platforms such as GitHub, not of Git itself.</li>
+</ul>
+<p>Each commit has a long identifier, a hash of its content and of the commit before it. If a production log says "commit 4e350ad", you can bring back exactly this state of the code, years later.</p>
+{{M:commit}}
+<h3 id="ml">What is different for machine learning</h3>
+<p>Code, configuration, tests and pipeline definitions belong into Git. Data and models are too large for it, so they are stored elsewhere and Git keeps a pointer, as you saw with <a href="dvc.html#file">DVC</a>. Passwords and access keys never belong into it, not even for a minute.</p>
+</section>
+
+<section id="areas">
+<h2>The four places of a change</h2>
+<h3 id="four">From editor to server</h3>
+<div class="key">$$\text{working tree}\ \xrightarrow{\text{add}}\ \text{staging area}\ \xrightarrow{\text{commit}}\ \text{local repository}\ \xrightarrow{\text{push}}\ \text{remote}$$</div>
+<ul>
+<li>The working tree is the folder with the files that you edit.</li>
+<li>The staging area holds what will go into the next commit.</li>
+<li>The local repository holds all commits on your machine.</li>
+<li>The remote is the shared copy on a server. Its usual name is <code>origin</code>.</li>
+</ul>
+<p>The staging area seems like an extra step. It lets you choose. If you repaired a bug and also started something new, you stage only the repair and commit it alone. A small commit with one purpose is easy to review and easy to undo.</p>
+{{M:places}}
+<div class="demo" id="d-areas"><h4>Follow a change</h4><p class="hint">Edit the file, stage it, then edit it again before you commit. Which version ends up in the commit?</p><div class="body"></div></div>
+<h3 id="commands">The daily commands</h3>
+<div class="scroll"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>git clone URL</code></td><td>Copy a remote repository once, with its history</td></tr>
+<tr><td><code>git status</code></td><td>Show what is changed and what is staged</td></tr>
+<tr><td><code>git add FILE</code></td><td>Stage the current version of a file</td></tr>
+<tr><td><code>git commit -m "..."</code></td><td>Record the staged changes locally</td></tr>
+<tr><td><code>git push origin BRANCH</code></td><td>Send local commits of a branch to the remote</td></tr>
+<tr><td><code>git pull</code></td><td>Fetch new commits of the current branch and merge them</td></tr>
+<tr><td><code>git checkout -b NAME</code></td><td>Create a new branch and switch to it. Fails if the name exists</td></tr>
+<tr><td><code>git checkout NAME</code></td><td>Switch to an existing branch</td></tr>
+<tr><td><code>git log</code></td><td>Show the history</td></tr>
+</tbody></table></div>
+<p>A commit is private until you push. If your laptop is lost before that, so is the work.</p>
+{{Q:push}}
+</section>
+
+<section id="undo">
+<h2>Undoing things</h2>
+<h3 id="ways">Private or shared?</h3>
+<p>There are two kinds of undo. One changes the history, as if the mistake had never happened. The other adds a new commit that cancels it. As long as a commit is only on your machine, you may change the history. Once others have it, you may only add.</p>
+<div class="scroll"><table><thead><tr><th>Situation</th><th>Command</th></tr></thead><tbody>
+<tr><td>Throw away an edit that is not staged</td><td><code>git restore FILE</code></td></tr>
+<tr><td>Take a file out of the staging area</td><td><code>git restore --staged FILE</code></td></tr>
+<tr><td>Undo the last local commit, keep the changes staged</td><td><code>git reset --soft HEAD~1</code></td></tr>
+<tr><td>Cancel a commit that others already have</td><td><code>git revert COMMIT</code></td></tr>
+<tr><td>Put half-finished work aside to switch branches</td><td><code>git stash</code>, later <code>git stash pop</code></td></tr>
+</tbody></table></div>
+{{M:undo}}
+{{Q:undo}}
+</section>
+
+<section id="branches">
+<h2>Branches</h2>
+<h3 id="branch">Work without disturbing others</h3>
+<p>A new branch costs nothing. Technically it is only a name that points to a commit and moves along with each new one. So the rule is simple: every piece of work gets its own branch. In machine learning this can be a new algorithm, a repair in the pipeline or a challenger for the live model. The champion on the main branch stays untouched while you try.</p>
+<p>Give branches names that say what they are for, such as <code>feature/new-embeddings</code> or <code>hotfix/null-income</code>.</p>
+<h3 id="merge">Three ways to bring work back</h3>
+<ul>
+<li>A merge commit joins the two lines. The history shows exactly what happened.</li>
+<li>A squash merge turns all commits of the branch into one. The history is short, and the single steps are gone.</li>
+<li>A rebase copies your commits and puts them on top of the newest main. The history is a straight line, but your commits are new ones with new hashes.</li>
+</ul>
+<p>Because a rebase replaces commits, never rebase a branch that others work on. They would keep the old commits while the server has the new ones.</p>
+{{M:merge}}
+<div class="demo" id="d-merge"><h4>Merge, squash or rebase</h4><p class="hint">Main got a new commit C while you worked on A and B. Predict how the history looks after each method.</p><div class="body"></div></div>
+</section>
+
+<section id="conflicts">
+<h2>Conflicts</h2>
+<h3 id="what">When both changed the same lines</h3>
+<p>Git joins changes in different places by itself. If two branches changed the same lines, it stops and asks you. The file then shows both versions.</p>
+<pre><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+max_depth = 5
+=======
+max_depth = 8
+>>>>>>> feature/deeper-tree</code></pre>
+<p>The upper part is the current branch, the lower part is the one being merged. Edit the file until it is right, stage it and commit. Do not choose blindly. Ask what each side wanted. After resolving, run the tests, because code that merges without a conflict can still be wrong together.</p>
+<p>Sometimes you know that one side should win. The command <code>git merge -X ours BRANCH</code> takes the current branch wherever the two conflict, and still takes all other changes from the other side.</p>
+<h3 id="short">Short branches collide less</h3>
+<p>Two people change different functions of the same project. After one day the chance of touching the same function is small. After three weeks it is almost certain. Merging every day also means that each conflict is small and that you still remember why you wrote the line.</p>
+{{M:short}}
+<div class="demo" id="d-conflict"><h4>Long branches collide</h4><p class="hint">The project has 200 functions. How likely is a conflict after ten days if each person changes two functions a day?</p><div class="body"></div></div>
+{{Q:conflict}}
+</section>
+
+<section id="flow">
+<h2>Git-flow</h2>
+<h3 id="model">Two long lines, many short ones</h3>
+<p>Git-flow is a well-known set of rules for branches. Two branches live forever. Main holds what is in production, and every release on it gets a tag such as v1.0. Develop collects finished work for the next release. All other branches are short.</p>
+<div class="scroll"><table><thead><tr><th>Branch</th><th>Starts from</th><th>Goes back into</th></tr></thead><tbody>
+<tr><td>feature</td><td>develop</td><td>develop</td></tr>
+<tr><td>release</td><td>develop</td><td>main and develop</td></tr>
+<tr><td>hotfix</td><td>main</td><td>main and develop</td></tr>
+</tbody></table></div>
+<p>A hotfix starts from main because develop already contains half-tested new work. It goes back into develop as well, otherwise the bug returns with the next release.</p>
+<p>For models this fits nicely. The champion runs from a tag on main. The challenger grows on develop. When somebody asks which code made a decision in March, the tag tells you.</p>
+{{M:flow}}
+<div class="demo" id="d-flow"><h4>Which branch?</h4><p class="hint">Five situations. Choose where the branch starts, then where it is merged.</p><div class="body"></div></div>
+<h3 id="trunk">The simpler alternative</h3>
+<p>Git-flow was described in 2010 for software with planned releases. In 2020 its author added a note: teams that deliver continuously should use something simpler. In the simpler flow there is only main. You branch from it, open a pull request the same day, and merge as soon as the tests pass. Unfinished work is hidden behind a switch in the code.</p>
+<p>Google goes far in this direction. In 2015 more than 25000 developers worked in one repository, almost without long-lived branches, and made about 16000 changes on a working day. This works only with strong automatic tests and review.</p>
+{{M:trunk}}
+</section>
+
+<section id="pr">
+<h2>Pull requests</h2>
+<h3 id="steps">From branch to main</h3>
+<ol>
+<li>Update your copy of develop, or of main if there is no develop.</li>
+<li>Create a branch, change something, commit in small steps.</li>
+<li>Push the branch. Without this step there is nothing to open a request for.</li>
+<li>Open a pull request and say what changed and why.</li>
+<li>Automatic checks run, and a colleague reviews.</li>
+<li>Merge, then delete the branch.</li>
+</ol>
+<p>Protect the main branch in the settings of the platform, so that nobody can push to it directly and a merge needs passed checks and an approval.</p>
+{{M:pr}}
+<h3 id="notebooks">Notebooks in review</h3>
+<p>A notebook is a JSON file with outputs and pictures inside. Running it again changes hundreds of lines, so a reviewer cannot see what you did, and two people almost always conflict. Clear the outputs before you commit, and move code that matters into Python files. The conversion can run automatically with <code>jupyter nbconvert --to script</code>.</p>
+<h3 id="message">Messages that help later</h3>
+<p>A commit message is a letter to the person who searches for a bug in a year. Write a short first line that says what the commit does, such as "Fill missing income with the median". Below it, say why. "Fix" or "update" helps nobody.</p>
+</section>
+
+<section id="cases">
+<h2>What happened in real companies</h2>
+<h3 id="toyota">Toyota: a key in a public repository for five years</h3>
+<p>In 2017 a subcontractor uploaded part of the source code of a Toyota customer service to a public repository on GitHub. The code contained an access key for a data server. It was found in September 2022. For almost five years, anybody who saw the key could have read the e-mail addresses and customer numbers of 296019 people. Toyota made the repository private on the same day and changed the key two days later.</p>
+<h3 id="uber">Uber: private was not enough</h3>
+<p>In 2016 attackers used stolen passwords to enter a private code repository of Uber. They found an access key in it and used it to copy data of about 57 million users and drivers. Uber paid them 100000 dollars and kept silent for a year. The settlement with the American states later cost 148 million dollars.</p>
+<p>The repository was private, and it did not help. A key in the code is available to everyone who can ever read the code, including every old laptop with a clone.</p>
+{{M:secret}}
+{{Q:secret}}
+<h3 id="leaked">If it happens to you</h3>
+<p>Deleting the file in a new commit does not remove the key. It stays in the history, and one command finds it. So the order matters. First make the key invalid and create a new one. Then check the logs for use by strangers. Only then clean the history. For the future, let the running service take its key from a secret store, and use a tool that scans each commit for keys.</p>
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>What is the difference between merge and rebase?</summary>
+<p>"Both bring two lines of work together. A merge adds a commit with two parents and leaves the old commits as they are. A rebase copies my commits onto the newest main, so the history is straight, but the copies have new hashes. I rebase my own branch before I open a pull request. I never rebase a branch that others use."</p></details>
+<details class="more"><summary>A bad commit has reached main and is in production. What do you do?</summary>
+<p>"First I bring the service back: I deploy the last good tag, which takes minutes. Then I run git revert on the bad commit, so that main is good again and the history stays honest. I do not use reset, because others already have the commit. After that I look for the reason in peace, repair it on a branch and add a test that would have caught it."</p></details>
+<details class="more"><summary>You find an access key in the repository. What now?</summary>
+<p>"I treat it as stolen, even if the repository is private. I revoke the key at once and create a new one in a secret store. Then I check the access logs. Removing it from the history comes last, because clones may exist. Toyota had such a key public for almost five years, and Uber's was in a private repository. So I also add an automatic scan for secrets."</p></details>
+<details class="more"><summary>Git-flow or trunk-based development?</summary>
+<p>"It depends on how we release. If versions are approved and supported for a long time, for example in a bank or in medical software, Git-flow gives clear release branches and tags. If we deploy several times a day and trust our tests, short branches into main are simpler and conflict less. The author of Git-flow says the same. In both cases I want small changes, review and automatic checks."</p></details>
+<details class="more"><summary>Two data scientists always have conflicts in the same notebook. How do you help?</summary>
+<p>"The notebook format is the problem, since outputs change with every run. I would move shared functions into Python modules with tests, keep notebooks for exploring, one per person, and clear outputs automatically before each commit. Then changes are small and readable, and Git can merge them."</p></details>
+<details class="more"><summary>How do you know which code trained the model in production?</summary>
+<p>"Each training run stores the commit hash with the data version and the parameters. The run stops if there are changes that are not committed, because then the hash would be a lie. The registry links the live model to its run. So I go from the model to the commit and check it out."</p></details>
+<h3 id="project">Talking about your project</h3>
+<div class="ex"><h4>An example with automatic access to the cloud</h4>
+<p>"My automatic tests on GitHub had to read data from Google Cloud. The tutorials say: create a key file and store it as a secret. Our organisation had blocked such keys.</p>
+<p>So I used workload identity federation. GitHub proves which repository is running, and Google gives it access for a short time. There is no permanent key that could leak. It took longer to set up, because the permission is tied to one repository and I first had to understand which account does what.</p>
+<p>The account that reads data for tests and the one that deploys are separate, so a mistake in the tests cannot change production."</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each line from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Choose an answer and press Check. If it is wrong, the page tells you which mistake you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

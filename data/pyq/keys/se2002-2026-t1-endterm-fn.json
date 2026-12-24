@@ -1,0 +1,133 @@
+{
+  "paperId": "se2002-2026-t1-endterm-fn",
+  "questions": {
+    "se2002-2026-t1-endterm-fn-q2": {
+      "steps": [
+        "Compare the two addresses: localhost:3000 and localhost:8000. An origin includes the port as well as the host.",
+        "Because the ports differ, the frontend and the API are two different origins.",
+        "By default, the browser does not let a page read a response from another origin unless the server allows it with an Access-Control-Allow-Origin header.",
+        "So the error appears because browsers block cross-origin requests by default. The frontend port is not wrong and the backend need not have crashed; the backend only has to send CORS headers."
+      ]
+    },
+    "se2002-2026-t1-endterm-fn-q4": {
+      "steps": [
+        "response.text is a str such as '{\"name\": \"Asha\"}'. Think about what you need before you can write data['name'].",
+        "response.json() parses this string, just like json.loads(response.text), and gives Python objects.",
+        "Here you get {'name': 'Asha'}, so response.json()['name'] returns 'Asha'. No second call is made to the API.",
+        "So it converts the JSON string into a Python dictionary (a list if the JSON is an array). It does not repair bad formatting; invalid JSON raises an error."
+      ]
+    },
+    "se2002-2026-t1-endterm-fn-q7": {
+      "steps": [
+        "The five requests run concurrently, so their times overlap. Do not add them. Ask when gather can return its full list of results.",
+        "gather() returns only after all the tasks are complete. The four 1-second requests finish early and wait.",
+        "Total = max(1, 1, 1, 1, 10) = 10 seconds. Running them one by one would take 1+1+1+1+10 = 14 seconds.",
+        "So it takes about 10 seconds, set by the slowest request. gather() does not stop after the first result and has no automatic timeout."
+      ]
+    },
+    "se2002-2026-t1-endterm-fn-q8": {
+      "steps": [
+        "Think about what happens to a key written in a .py file when you push the project to GitHub.",
+        "The key becomes part of the code and its Git history, so anyone who can see the repository can copy and misuse it.",
+        "If the key is in .env, the code only reads it by name, for example os.getenv('API_KEY'). You add .env to .gitignore so that Git does not upload it.",
+        "So the reason is to prevent secret keys from being uploaded when you share code. It gives no speed or caching benefit. Without the .gitignore entry, .env could still be pushed by mistake."
+      ]
+    },
+    "se2002-2026-t1-endterm-fn-q9": {
+      "steps": [
+        "Haversine: a = sin^2(dlat/2) + cos(lat1) x cos(lat2) x sin^2(dlon/2). Notice that latitude and longitude play different roles here.",
+        "The cos(lat) terms shrink the east-west part, because longitude lines come closer near the poles. If [longitude, latitude] is passed, the function takes the cosine of the longitude and also swaps dlat and dlon.",
+        "Example near Delhi (28.6, 77.2): a point 15 km to the north has dlat of about 0.135 degrees. After the swap, this is treated as a longitude change at latitude 77.2, and the result is only about 3.3 km.",
+        "So the distance is wrong because the formula uses latitude in its trig calculations, and swapping gives incorrect angles. The function cannot detect a swap, and sine does not turn negative just because an angle is above 90 degrees."
+      ]
+    },
+    "se2002-2026-t1-endterm-fn-q11": {
+      "steps": [
+        "A container starts with only what is in its base image. Your laptop's installed packages are not inside it. The Dockerfile here only copies code and runs it.",
+        "requests is a third-party library, not part of standard Python, so import requests raises ModuleNotFoundError.",
+        "The library must be installed while building the image: list requests in requirements.txt, copy that file, then use RUN pip install -r requirements.txt.",
+        "So the missing part is the RUN pip install command. PYTHONPATH only points to a folder where requests still does not exist, and EXPOSE 8000 only documents a port."
+      ]
+    },
+    "se2002-2026-t1-endterm-fn-q13": {
+      "steps": [
+        "Read the header word by word: public tells who may cache the response, and max-age gives the time in seconds.",
+        "3600 seconds = 1 hour. public allows shared caches such as CDNs and proxies to keep a copy, not only the user's own browser.",
+        "So when many users ask for the same URL within that hour, the cache can answer them without contacting your server.",
+        "So the main benefit is that proxies and CDNs serve cached copies for 1 hour, which reduces load on the origin server. The header does not batch requests, prefetch linked files or start HTTP/2 push."
+      ]
+    },
+    "se2002-2026-t1-endterm-fn-q14": {
+      "steps": [
+        "The field is declared as age: int and the value received is \"25\". Think about whether Pydantic only checks types or also tries to convert them.",
+        "In its default (lax) mode, Pydantic tries a safe conversion first. The string \"25\" is a clean whole number, so it can become an int.",
+        "For class M(BaseModel): age: int, the call M(age=\"25\").age gives the integer 25.",
+        "So the string is automatically converted to 25. A value like \"abc\" would raise a ValidationError, and strict mode would reject \"25\" also."
+      ]
+    },
+    "se2002-2026-t1-endterm-fn-q19": {
+      "steps": [
+        "Look at the number in max-age=7200 and recall the unit used by this directive.",
+        "max-age is always in seconds, not milliseconds or minutes.",
+        "7200 / 60 = 120 minutes, and 120 / 60 = 2 hours.",
+        "So the cache holds the data for 2 hours. This is why the bad LLM answer in the passage can keep going to other users for up to 2 hours."
+      ]
+    },
+    "se2002-2026-t1-endterm-fn-q20": {
+      "steps": [
+        "json.loads needs the entire string to be valid JSON, starting from its first character. Look at how the LLM output starts.",
+        "The output is Result: {\"score\": 10}. The parser sees the letter R first, and no JSON value can start with R.",
+        "Running it gives JSONDecodeError: Expecting value: line 1 column 1 (char 0).",
+        "So it throws JSONDecodeError because the extra text breaks the JSON syntax. json.loads does not skip the word Result: for you, and it has no link to the LLM to ask again."
+      ]
+    },
+    "se2002-2026-t1-endterm-fn-q21": {
+      "steps": [
+        "A cache decides whether it has seen a request by comparing its cache key, which usually includes the full URL and query string.",
+        "The same question gives the same URL, so the stored bad answer is returned until it expires.",
+        "Adding ?time=1234 with a new value each time makes a new URL. The cache finds no match and sends the request to the API.",
+        "So a random query parameter that changes the cache key forces a new request. Pressing F5 once is a normal refresh, and a shared cache can still answer it. Restarting wifi does not touch the cache."
+      ]
+    },
+    "se2002-2026-t1-endterm-fn-q24": {
+      "steps": [
+        "Look at def analyze(text): there is no type, no length rule and no response model, and the function returns \"positive\" for any input. List what the code should check by itself.",
+        "Define the input: class SentimentIn(BaseModel) with text: str = Field(min_length=1, max_length=5000), and strip spaces so that \"   \" is also rejected. FastAPI then sends a clear 422 error for a missing or empty text.",
+        "Define the output: class SentimentOut(BaseModel) with label: Literal['positive', 'negative', 'neutral'] and score: float between 0 and 1. Use response_model=SentimentOut so that the contract appears in /docs.",
+        "Replace the fixed {\"label\": \"positive\", \"score\": 0.95} with a real model call, and raise HTTPException(503) if the model fails. Together, type hints, validation and explicit errors make the endpoint reliable."
+      ]
+    },
+    "se2002-2026-t1-endterm-fn-q25": {
+      "steps": [
+        "Compare where the text travels in each method: in the URL for GET, and in the request body for POST. Then think of a long review.",
+        "GET puts the text in the query string. Many servers and proxies limit URL length to around 8 KB, and special characters must be URL-encoded. URLs are also saved in logs and browser history, so private text can leak.",
+        "In REST, GET is for fetching an existing resource and is safe and cacheable. Inference sends data to be processed, which fits POST. A POST JSON body can hold long text and extra fields, and Pydantic can validate it.",
+        "So choose POST, for example POST /sentiment with {\"text\": \"...\"}. GET is acceptable only for short, non-sensitive text where URL caching is useful."
+      ]
+    },
+    "se2002-2026-t1-endterm-fn-q26": {
+      "steps": [
+        "The request reaches api.streamflix.com first. Ask which part looks at the path and decides where the request should go.",
+        "The gateway already has rules like /users/* to the profile service, /videos/* to the content service and /billing/* to the payment service.",
+        "For the new endpoint, you add one more rule: if the path matches /payments/*, forward it to the payment service.",
+        "So the gateway's routing rules and path-matching logic handle it. The mobile app only knows the single gateway address, and token validation checks identity, not the destination."
+      ]
+    },
+    "se2002-2026-t1-endterm-fn-q27": {
+      "steps": [
+        "In the incident, all backend services were running, but the platform was still down for 12 minutes. Find the single component that every request must pass through.",
+        "One gateway instance is a single point of failure: when it crashes, no request can reach any of the 80+ services.",
+        "If several gateway instances run behind a load balancer with health checks, traffic goes only to the healthy ones and the spike load is also shared.",
+        "So deploying multiple gateway instances with load balancing prevents a complete outage. Larger database pools do not help when requests never reach the services, and removing authentication creates a security hole."
+      ]
+    },
+    "se2002-2026-t1-endterm-fn-q28": {
+      "steps": [
+        "Trace the path of the request: client, then api.streamflix.com, then the service behind /videos/*. A 500 error can start at any server-side point on this path.",
+        "The gateway could have a wrong route or could fail while validating the OAuth token. The incident report in the passage names routing logic and authentication middleware as possible sources.",
+        "After the gateway, the video service itself may crash, or the network between the gateway and the service may fail.",
+        "So check gateway routing, authentication middleware, the video service and network connectivity. Options that check only one place, such as the app, the database or the CDN, can miss the real cause."
+      ]
+    }
+  }
+}

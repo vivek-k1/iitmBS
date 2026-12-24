@@ -1,0 +1,132 @@
+<!-- Sources: Week 8 notes (second half), transcripts. Own numbers in the examples. Course slide misprint: AR(1) forecast with a minus (104.55); with positive memory and a last value above the average it must lie above, 105.94.
+The course's "sensor.csv" (105 months, January 1964 to September 1972) is the well-known series of French champagne sales minus 800; in it lag-12 differences and ARIMA(2,0,1) gave a test error of 389 against 428 for ARIMA(0,0,4).
+Dickey-Fuller statistics of the demo series: -1.37 before, -8.61 after the yearly difference (no extra lags; 5 % limit about -2.9).
+Google Flu Trends: Lazer, Kennedy, King, Vespignani, Science 2014, doi 10.1126/science.1248506 (too high in 100 of 108 weeks; projecting two- or three-week-old CDC data did better; both together better still).
+M competitions: Makridakis and Hibon 1979; Makridakis et al. 1982 and 2000 (simple methods as good as ARIMA); Petropoulos et al. 2022, arXiv 2012.03854. Opened 2026-12-24. -->
+
+<section id="memory">
+<h2>Yesterday is still in the air</h2>
+<h3 id="ar">A pull back to the average</h3>
+<p>A pump runs at 50 degrees on average. Today it is 58. What will tomorrow be? Not 58, and not 50 either. Some of the difference stays, because metal cools slowly. If 60 % of it stays, the forecast is $50+0.6\cdot8=54.8$.</p>
+<div class="key">$$F_{t+1}=\mu+\phi\,(D_t-\mu)$$</div>
+<p>This is a model with memory, AR(1), for autoregressive. $\mu$ is the average, $\phi$ the memory. Two days ahead it is $\phi^2$, three days $\phi^3$. So the forecast returns to the average, as long as $\phi$ lies between $-1$ and 1. At exactly 1 it stays at the last value.</p>
+<div class="demo" id="d-memory"><h4>How long does it remember?</h4><p class="hint">What does the forecast look like with little memory? And what happens at exactly 1?</p><div class="body"></div></div>
+<div class="warn"><h4>Check the direction</h4><p>If the memory is positive and the last value is above the average, the forecast must lie above it too. If your result lies below, a sign is wrong.</p></div>
+<h3 id="ma">Memory for surprises</h3>
+<p>Another kind of memory: not the value stays, but the surprise. After a strike, goods are missing today, and tomorrow some of the orders are made up. With the last error $\epsilon_t=D_t-F_t$, the MA(1) model says</p>
+<div class="key">$$F_{t+1}=\mu-\theta\,\epsilon_t$$</div>
+<p>After one step the surprise is forgotten. The minus is a convention. Some programs write a plus, and then $\theta$ has the opposite sign.</p>
+<div class="ex"><h4>Example: a surprise</h4><p>Average 200, $\theta=0.5$. The forecast was 200, but only 180 came, so $\epsilon=180-200=-20$. The next forecast is $200-0.5\cdot(-20)=210$.</p></div>
+<p>Both together are called ARMA.</p>
+{{M:memory}}
+{{Q:arq}}
+{{Q:maq}}
+</section>
+
+<section id="still">
+<h2>Stationarity and differencing</h2>
+<h3 id="stationary">What "stationary" means</h3>
+<p>The models above need a fixed average. A series with a trend has none. A series is stationary if its average, its spread and its memory are the same early and late. Most real series are not.</p>
+<h3 id="difference">Take differences</h3>
+<p>Do not look at the values, but at the changes: today minus yesterday. A steady rise becomes a constant. Against a season, subtract the value of the same month last year.</p>
+<div class="demo" id="d-diff"><h4>What is left?</h4><p class="hint">The dashed lines are the averages of both halves. Which difference brings them together, and removes the waves too?</p><div class="body"></div></div>
+<p>The I in ARIMA stands for "integrated". It means that differences have been taken, and that the forecast is added up again at the end. ARIMA$(p,d,q)$ has $p$ memories of values, $d$ differences and $q$ memories of surprises.</p>
+<h3 id="adf">Dickey–Fuller unit-root test</h3>
+<p>The augmented Dickey–Fuller (ADF) test has a unit root as its null hypothesis. The demo uses the ordinary Dickey–Fuller regression with a constant, no linear time trend and no lagged differences. An ADF specification can include lagged differences to account for autocorrelation.</p>
+<ul>
+<li>At the 5% significance level, a p-value above 0.05 means the test fails to reject the unit-root hypothesis.</li>
+<li>A p-value of 0.05 or less means the test rejects the unit-root hypothesis under the chosen regression specification.</li>
+</ul>
+<p>Use the test alongside the time plot and autocorrelation. Seasonal behaviour may require a separate check. For the demo, compare the statistic with the approximate 5% critical value of −2.9. A more negative statistic rejects the unit-root hypothesis for this specification.</p>
+{{M:still}}
+{{Q:adfq}}
+{{Q:diffq}}
+</section>
+
+<section id="orders">
+<h2>How much memory?</h2>
+<h3 id="acf">Autocorrelation: two pictures</h3>
+<p>Compare the series with itself, shifted by one, two, three steps. This gives the autocorrelation, ACF. The partial one, PACF, shows only what each step adds that nearer steps have not already explained.</p>
+<div class="demo" id="d-acf"><h4>Read the pictures</h4><p class="hint">Which picture stops suddenly, and which one fades? Which bars fall outside the approximate reference bounds?</p><div class="body"></div></div>
+<div class="scroll"><table><thead><tr><th></th><th>ACF</th><th>PACF</th></tr></thead><tbody>
+<tr><td>AR(p)</td><td>Fades</td><td>Stops after $p$</td></tr>
+<tr><td>MA(q)</td><td>Stops after $q$</td><td>Fades</td></tr>
+<tr><td>Both</td><td>Fades</td><td>Fades</td></tr></tbody></table></div>
+<h3 id="aic">Selecting ARIMA orders with AIC</h3>
+<p>Today one often tries all small combinations. A number such as AIC rewards a good fit and punishes each additional parameter. The smallest one wins. Compare only models with the same $d$: after another difference, the numbers belong to other data. Then look at what is left: if the errors still have a memory, something is missing.</p>
+{{M:orders}}
+{{Q:pacfq}}
+</section>
+
+<section id="test">
+<h2>Test it honestly</h2>
+<h3 id="overfit">The past is easy</h3>
+<p>Any curve can be bent until it fits the old data. This says nothing about tomorrow.</p>
+<div class="demo" id="d-fit"><h4>Old data, new data</h4><p class="hint">Only the left part is used for fitting. Which flexibility is best for the left, and which for the right?</p><div class="body"></div></div>
+<h3 id="backtest">Never mix up the times</h3>
+<p>With pictures of cats you may shuffle and test on some of them. With time you may not: whoever knows Tuesday and Thursday easily guesses Wednesday. Always learn from the past and test on what comes after. Then move the border forward and repeat. This is called backtesting. Either the training part grows, or it moves along as a window of fixed length.</p>
+<h3 id="metrics">Measuring forecast error</h3>
+<div class="scroll"><table><thead><tr><th>Measure</th><th>Says</th><th>Careful</th></tr></thead><tbody>
+<tr><td>MAE</td><td>Mean absolute error in the original units</td><td>Scale differs across products</td></tr>
+<tr><td>RMSE</td><td>Root mean squared error in the original units</td><td>Gives more weight to large errors</td></tr>
+<tr><td>MAPE</td><td>Mean absolute percentage error</td><td>Undefined if any actual is zero</td></tr>
+<tr><td>WAPE</td><td>Sum of absolute errors divided by the sum of absolute actuals</td><td>Undefined if all actuals are zero</td></tr></tbody></table></div>
+<p>Too much and too little often cost different amounts. Then the measure should know that. And give a range with each forecast, not only a number: "between 80 and 130" helps with <a href="network.html#rop">safety stock</a>.</p>
+<div class="ex"><h4>From practice</h4><p>A sharp peak may look like a mistake in the data, and be the busiest shopping day of the year. Never delete outliers before someone from the business has seen them. Track forecast errors over time and investigate large changes with the people who use the forecasts.</p></div>
+{{M:test}}
+{{Q:mapeq}}
+</section>
+
+<section id="cases">
+<h2>Influenza from search words, and an angry audience</h2>
+<h3 id="flu">Google Flu Trends</h3>
+<p>From 2008 Google estimated from search words how many people had influenza, faster than the health authority, whose numbers came two weeks late. It was celebrated as proof that large data replace theory. Then the estimates drifted away. From August 2011 they were too high in 100 of 108 weeks.</p>
+<p>Researchers compared them with something very simple: take the official numbers of two or three weeks ago and project them forward. This was better. The best was a combination of both.</p>
+<div class="ex"><h4>What to take from it</h4><p>The simple projection is a model with memory, as at the beginning of this chapter. And the errors of Google had a memory too: too high last week, too high this week. Whoever had looked at them would have noticed it. Look at your errors, not only at their average.</p></div>
+<h3 id="contest">The competitions</h3>
+<p>At the end of the 1970s, Spyros Makridakis let methods compete on many real series. Simple smoothing was about as good as the elaborate models of Box and Jenkins. When he presented this to statisticians, many said that he had used the models badly. So he invited everybody to take part. The result was similar in 1982, and again in 2000.</p>
+<div class="ex"><h4>What to take from it</h4><p>A model that explains the past better need not forecast better. This can only be found out with data that nobody has seen before. Good test habits are worth more than a clever model.</p></div>
+{{M:cases}}
+{{Q:fluq}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>What do the three numbers in ARIMA mean?</summary>
+<p>"p is how many past values it remembers, d how many times I take differences so that the series stands still, q how many past forecast errors it remembers. ARIMA(1,1,0) means: tomorrow's change depends on today's change."</p></details>
+<details class="more"><summary>What is a stationary series, and how do you check it?</summary>
+<p>"For a weakly stationary series, the mean and variance stay constant, and autocovariance depends only on the lag. I start with a time plot and use a unit-root test with a suitable regression specification. Then I assess whether regular or seasonal differencing is needed."</p></details>
+<details class="more"><summary>How do you test a forecast model?</summary>
+<p>"Always forward in time. I train up to a date, forecast the next weeks, move the date on, and repeat. I never shuffle. I compare with a simple method, such as last week's value, and I look at the errors over time, not only at one number."</p></details>
+<details class="more"><summary>ARIMA or machine learning?</summary>
+<p>"For one series with a few hundred points and no other information, ARIMA or smoothing. For thousands of products with prices, holidays and promotions, tree models trained on all of them together. In both cases the simple method stays as a comparison."</p></details>
+<details class="more"><summary>Your model was good for a year and is suddenly bad. What do you do?</summary>
+<p>"First check the data: is a sensor broken, has a unit changed? Then ask whether the world has changed, as with COVID. If so, I weight new data more, train on a shorter window, and tell the users openly that the range has become wider."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Take a monthly series that interests you, such as air passengers, electricity or rainfall. With the package <code>statsmodels</code>, draw it, test it, take differences, and fit three small models. Test each over the last three years, always one month ahead. Add "the same as last year" as an opponent. Write down in one table which one wins. This table, with the simple opponent in it, is what convinces people in an interview.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

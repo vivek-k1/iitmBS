@@ -1,0 +1,42 @@
+/* learning a curve in order or shuffled */
+(()=>{
+  const f=x=>.5+.33*Math.sin(7*x)+.12*Math.sin(17*x),N=4000,W=620,H=240,pic=svg(W,H,'True curve and what the network learned'),m=say(),R=Math.random;let fit=null;
+  function learn(order){const n=mkNet(1,24,1,R,false),q=[0];for(let i=0;i<24;i++){const a=(R()<.5?-1:1)*(6+10*R());n.w[2*i]=a;n.w[2*i+1]=-a*(R()*2-1)}for(let t=0;t<N;t++){const u=order?t/N*4%1:R(),x=[u*2-1];n.f(x,q);n.back(x,0,f(u)-q[0]);n.step(.02,1,false)}fit=Array.from({length:201},(_,i)=>n.f([i/100-1],q)[0]);draw(order)}
+  function draw(order){const X=x=>44+x*560,Y=v=>H-34-(Math.max(-1.3,Math.min(1.5,v))+1.3)/2.8*(H-48);pic.replaceChildren(S('path',{d:`M44 12V${H-34}H604`,class:'axis'}));[-1,0,1].forEach(t=>pic.append(S('text',{x:38,y:Y(t)+4,class:'tick','text-anchor':'end'},neg(t,0))));pic.append(S('text',{x:324,y:H-10,class:'tick','text-anchor':'middle'},'input'));const line=g=>'M'+Array.from({length:201},(_,i)=>X(i/200)+' '+Y(g(i)).toFixed(1)).join('L');pic.append(S('path',{d:line(i=>f(i/200)),class:'c-truth'}));
+    if(!fit){m.textContent='The network has not learned anything yet.';return}pic.append(S('path',{d:line(i=>fit[i]),class:order?'c-o':'c-b'}));const er=(a,b)=>{let s=0;for(let i=a;i<=b;i++)s+=(fit[i]-f(i/200))**2;return Math.sqrt(s/(b-a+1)).toFixed(2)};
+    m.textContent=`${order?'In order':'Shuffled'}: typical error ${er(0,100)} in the left half, ${er(101,180)} in the next part, ${er(181,200)} in the last tenth. `+(order?'It knows best what it saw last, and has forgotten much of the rest.':'It is about equally good everywhere.')}
+  draw();body('d-order').append(pic,row(btn('Learn in order',()=>learn(true)),btn('Learn shuffled',()=>learn(false))),m);
+})();
+
+/* deep Q-learning on the pole, with and without the two remedies */
+(()=>{
+  const N=20000,B=1000,g=.98;let rep=0,tar=0,job=0,runs=[];const W=300,H=200,pa=svg(W,H,'Steps balanced'),pb=svg(W,H,'Highest value'),tb=el('table',{class:'nums'}),m=say(),sc=s=>[s[0]/2.4,s[1]/2,s[2]/.21,s[3]/2];
+  function chart(p,key,hi,lim){const X=k=>40+k/(N/B)*246,Y=v=>H-36-Math.min(v,hi)/hi*(H-52);p.replaceChildren(S('path',{d:`M40 10V${H-36}H288`,class:'axis'}));[0,hi/2,hi].forEach(t=>p.append(S('text',{x:35,y:Y(t)+4,class:'tick','text-anchor':'end'},t)));p.append(S('text',{x:164,y:H-14,class:'tick','text-anchor':'middle'},'0 to 20,000 steps'));if(lim)p.append(S('line',{x1:40,x2:288,y1:Y(lim),y2:Y(lim),class:'c-truth'}));runs.forEach((r,i)=>{const L=r[key];if(L.length>1)p.append(S('path',{d:'M'+L.map((v,k)=>X(k+1).toFixed(1)+' '+Y(v).toFixed(1)).join('L'),class:i?'c-truth':'c-b',opacity:i?.25:1}))})}
+  function draw(){chart(pa,'len',200);chart(pb,'top',120,50);tb.replaceChildren(el('thead',{},el('tr',{},...['Run','Replay','Target network','Steps at the end','Highest value'].map(x=>el('th',{text:x})))),el('tbody',{},...runs.map((r,i)=>el('tr',{},...[runs.length-i,r.rep?'yes':'no',r.tar?'yes':'no',r.done?Math.round(r.end):'',r.top.length?Math.round(Math.max(...r.top)):''].map(x=>el('td',{text:x}))))))}
+  function run(){const id=++job;runs=[{rep,tar,len:[],top:[]},...runs.filter(r=>r.done)].slice(0,6);const r=runs[0],net=mkNet(4,32,2,Math.random),T=Float64Array.from(net.w),D=[],q=[0,0],q2=[0,0],env=mkCart(),late=[];let s=sc(env.reset()),len=0,t=0,top=0,ep=[];
+    const block=()=>{if(id!==job)return;for(let k=0;k<B;k++,t++){const eps=Math.max(.05,1-t/(N*.25));net.f(s,q);top=Math.max(top,q[0],q[1]);const a=Math.random()<eps?+(Math.random()<.5):+(q[1]>q[0]),[n0,end]=env.step(a),n=sc(n0);len++;D.push([s,a,end?0:1,n,end]);
+        if(D.length>=64||!r.rep){const c=r.rep?16:Math.min(16,D.length);for(let j=0;j<c;j++){const[x,b,w,y,z]=r.rep?D[Math.floor(Math.random()*D.length)]:D[D.length-1-j];let u=w;if(!z){net.f(y,q2,r.tar?T:net.w);u+=g*Math.max(q2[0],q2[1])}net.f(x,q);net.back(x,b,u-q[b])}net.step(.002,c)}
+        if(r.tar&&t%200===0)T.set(net.w);if(end||len>=200){ep.push(len);if(t>N*.75)late.push(len);len=0;s=sc(env.reset())}else s=n}
+      r.len.push(ep.length?ep.reduce((a,b)=>a+b)/ep.length:r.len[r.len.length-1]||0);r.top.push(top);ep=[];top=0;
+      if(t<N){m.textContent=`Learning: ${t.toLocaleString('en')} of 20,000 steps.`;draw();setTimeout(block,0)}else{r.done=true;r.end=late.reduce((a,b)=>a+b,0)/Math.max(1,late.length);const M=Math.max(...r.top);m.textContent=`At the end the pole stays up for ${Math.round(r.end)} of 200 steps on average. The highest value was ${Math.round(M)}. `+(M>60?'That is impossible: no value can be above 50.':M>50.5?'That is a little too high, because the limit is 50.':'That is within the limit of 50.');draw()}};block()}
+  draw();m.textContent='No run yet.';body('d-pole').append(row(choice('Replay buffer',[['No replay',0],['Replay',1]],0,v=>{rep=v}),choice('Target network',[['No target network',0],['Target network',1]],0,v=>{tar=v})),row(btn('Run 20,000 steps',run)),el('div',{class:'two'},el('div',{},el('h5',{text:'Steps balanced'}),pa),el('div',{},el('h5',{text:'Highest value, limit dashed'}),pb)),m,el('div',{class:'scroll'},tb));
+})();
+
+/* choose with one network, judge with another */
+(()=>{
+  let n=4,ro=.3,A=[],B=[],k=0,sd=0,sm=0;const W=460,H=220,pic=svg(W,H,'Noisy values of both networks'),m=say(),G=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random()),im=L=>L.indexOf(Math.max(...L));
+  const one=()=>{A=Array.from({length:n},G);B=A.map(a=>ro*a+Math.sqrt(1-ro*ro)*G());k++;sm+=Math.max(...B);sd+=B[im(A)]};
+  function draw(){const w=430/n,Y=v=>104-Math.max(-2.9,Math.min(2.9,v))*30;pic.replaceChildren(S('path',{d:'M16 104H446',class:'axis'}));const c=im(A),b=im(B);for(let i=0;i<n;i++){const x=16+i*w+w/2;[[A[i],-1,'f-o'],[B[i],1,'f-b']].forEach(([v,s,k])=>{const y=Y(v),bw=Math.min(22,w/2-3);pic.append(S('rect',{x:s<0?x-bw-1:x+1,y:Math.min(y,104),width:bw,height:Math.abs(y-104),class:k}))});pic.append(S('text',{x,y:212,class:'tick','text-anchor':'middle'},i===c&&i===b?'both':i===c?'Double':i===b?'DQN':''))}
+    m.textContent=`This time DQN uses ${neg(B[b],2)}, and Double DQN uses ${neg(B[c],2)}. Average over ${k.toLocaleString('en')} draw${k>1?'s':''}: DQN ${neg(sm/k,2)}, Double DQN ${neg(sd/k,2)}. The right answer is 0.`}
+  const go=c=>{for(let i=0;i<c;i++)one();draw()},reset=()=>{k=sd=sm=0;go(1)};reset();
+  body('d-judge').append(el('p',{class:'say'},el('span',{class:'xr',text:'Orange'}),': online network. ',el('span',{class:'xt',text:'Blue'}),': target network. The names below the bars show whose action it is.'),pic,row(btn('Draw 1',()=>go(1)),btn('Draw 1,000',()=>go(1000)),btn('Start over',reset,'btn quiet')),m,slider('Number of actions',2,10,1,n,x=>x.toFixed(0),x=>{n=x;reset()}),slider('How alike the two networks are',0,1,.1,ro,x=>x.toFixed(1),x=>{ro=x;reset()}));
+})();
+
+/* joining value and advantages */
+(()=>{
+  let c=0,mode='s';const V0=3,A0=[2,0,-2,4],W=460,H=236,pic=svg(W,H,'Action values after joining'),m=say(),tb=el('table',{class:'nums'});
+  function draw(){const V=V0-c,A=A0.map(a=>a+c),b=mode==='s'?0:mode==='m'?A.reduce((x,y)=>x+y)/4:Math.max(...A),Q=A.map(a=>V+a-b),Y=v=>120-v*12;pic.replaceChildren(S('path',{d:'M16 120H350',class:'axis'}));Q.forEach((q,i)=>{const x=36+i*82,y=Y(q);pic.append(S('rect',{x,y:Math.min(y,120),width:46,height:Math.abs(y-120),class:'f-b'}),S('text',{x:x+23,y:q>=0?(Y(V)<y&&y-Y(V)<22?Y(V):y)-6:(Y(V)>y&&Y(V)-y<22?Y(V):y)+16,class:'tick','text-anchor':'middle'},neg(q,1)),S('text',{x:x+23,y:226,class:'lab','text-anchor':'middle'},'ABCD'[i]))});pic.append(S('line',{x1:16,x2:350,y1:Y(V),y2:Y(V),class:'c-truth'}),S('text',{x:358,y:Y(V)+4,class:'lab'},'V = '+neg(V,1)));
+    tb.replaceChildren(el('thead',{},el('tr',{},...['','V','A','B','C','D'].map(x=>el('th',{text:x})))),el('tbody',{},el('tr',{},...['Branches',V,...A].map((x,i)=>el('td',{text:i?neg(x,1):x}))),el('tr',{},...['Joined','',...Q].map((x,i)=>el('td',{text:i>1?neg(x,1):x})))));
+    m.textContent=mode==='s'?'Plain sum: the action values stay the same wherever you put the constant. Training could never tell the branches apart.':mode==='m'?`Minus the mean: a constant in the advantages has no effect. The action values follow V alone, and their mean is V (${neg(V,1)}).`:`Minus the largest: a constant in the advantages has no effect. The best action has exactly the value V (${neg(V,1)}).`}
+  draw();body('d-split').append(row(choice('How to join',[['Plain sum','s'],['Minus the mean','m'],['Minus the largest','x']],'s',v=>{mode=v;draw()})),pic,el('div',{class:'scroll'},tb),m,slider('Constant moved to the advantages',-3,3,.5,c,x=>neg(x,1),x=>{c=x;draw()}));
+})();

@@ -1,0 +1,182 @@
+<!-- Sources: transcripts 16 to 19 (tuning part), slides week 5, LaTeX notes w05.tex, Seek practice assignment 5. Code run with Optuna 5.1, MLflow 3.19 and scikit-learn 1.10 on 2026-12-23. d-knn: fixed simulated data (seeded), computed in the page. d-search: computed in the page; checked with 20000 runs (one important and one unimportant setting: 9 trials 19% against 44%, 16 trials 26% against 65%, 25 trials 32% against 81% reach 0.9 of the best gain). d-lucky: checked with 4000 runs (true accuracy 0.80, 200 validation rows: best of 10 is 0.844, of 50 0.863, of 200 0.877).
+Bergstra and Bengio, Random search for hyper-parameter optimization, JMLR 13, 2012.
+Cases. ImageNet: announcement of 2 June 2015 at image-net.org (at least 30 accounts, at least 200 submissions between 28 November 2014 and 13 May 2015, limit of two a week, more than 40 within 5 days in March 2015, asked to stay away for a year). AlphaGo: Chen et al., Bayesian Optimization in AlphaGo, arXiv 1812.06855 (win rate in self-play from 50% to 66.5% before the match with Lee Sedol). Hyperopt: no longer maintained, Databricks documentation recommends Optuna or Ray Tune.
+Project example: own weekly pipeline, decision tree grid of the MLflow week. -->
+
+<section id="what">
+<h2>Settings that are not learned</h2>
+<h3 id="hyper">Parameters and hyperparameters</h3>
+<p>Training finds the parameters of a model, for example the weights of a network. Hyperparameters are the settings that you fix before training: the depth of a tree, the learning rate, the number of layers. Training cannot choose them. If it could, a tree would always choose the greatest depth, because that fits the training data best.</p>
+<p>So you need a second judge. You train with several settings and compare the results on validation data that the training has not seen.</p>
+<div class="key">$$\lambda^*=\arg\max_{\lambda}\ \text{score}_{\text{validation}}\big(\text{model trained with }\lambda\big)$$</div>
+<p>Read it like this: of all settings $\lambda$, take the one whose trained model does best on the validation data.</p>
+{{M:hyper}}
+<h3 id="between">Between too simple and too complex</h3>
+<p>Many hyperparameters control how closely a model follows the training data. The method in the next picture looks at the $k$ nearest training examples and lets them vote. With $k=1$ it repeats every accident in the data. With a very large $k$ it looks at everybody and sees no details.</p>
+<div class="demo" id="d-knn"><h4>Too simple, too complex</h4><p class="hint">The background shows the prediction, the points are training examples. Move the slider and compare the two numbers.</p><div class="body"></div></div>
+{{Q:which}}
+</section>
+
+<section id="blind">
+<h2>Grid and random search</h2>
+<h3 id="grid">All combinations</h3>
+<p>A grid search tries every combination of the values you list. It is simple, and all runs can work at the same time. But the number of runs explodes. With 5 values each, two settings need 25 runs, four settings need 625.</p>
+<div class="key">$$\text{runs}=n_1\times n_2\times\dots\times n_d$$</div>
+<h3 id="random">Random points</h3>
+<p>A random search draws each setting by chance from a range. This sounds careless, but it is usually better. The reason is that often only one or two settings really matter, and you do not know which ones. A grid of 16 points tests only 4 different values of the important setting and repeats each of them 4 times. Sixteen random points test 16 different values.</p>
+{{M:random}}
+<div class="demo" id="d-search"><h4>Grid against random</h4><p class="hint">Only the setting from left to right matters here. The curve on top shows how good each value is. Which method comes closer to the peak?</p><div class="body"></div></div>
+<h3 id="log">The right scale</h3>
+<p>Some settings work in powers of ten. For a learning rate, the step from 0.001 to 0.01 is as large as the step from 0.01 to 0.1. If you draw evenly between 0.0001 and 0.1, nine out of ten values are above 0.01. So search such settings on a logarithmic scale.</p>
+{{M:log}}
+{{Q:runs}}
+</section>
+
+<section id="informed">
+<h2>Search with a memory</h2>
+<h3 id="bayes">Bayesian optimisation</h3>
+<p>Grid and random search learn nothing from earlier runs. Bayesian optimisation does. After each run it updates a guess about the whole curve, with an uncertainty for each place. The next run goes where the guess is high or where little is known. This balances using what is good and exploring what is unknown.</p>
+<div class="demo" id="d-bayes"><h4>Choose the next run</h4><p class="hint">The grey band shows what is possible after the runs so far. Let the method choose the next run, or draw one by chance. At the end, look at the true curve.</p><div class="body"></div></div>
+<p>It needs fewer runs, which pays off when a run takes hours. The price is that runs have to wait for each other. If a hundred machines are free, random search uses them all at once, while Bayesian search starts almost blindly.</p>
+{{M:bayes}}
+<h3 id="evolution">Evolutionary search</h3>
+<p>Here a group of settings competes. The best ones survive, are combined and changed a little, and compete again. It copes with strange search spaces, but it needs many runs.</p>
+<h3 id="optuna">In code</h3>
+<pre><code>import optuna
+
+def objective(trial):
+    depth = trial.suggest_int("max_depth", 1, 12)
+    alpha = trial.suggest_float("ccp_alpha", 1e-5, 1e-1, log=True)
+    model = DecisionTreeClassifier(max_depth=depth, ccp_alpha=alpha,
+                                   random_state=0)
+    return cross_val_score(model, X_train, y_train, cv=5).mean()
+
+study = optuna.create_study(direction="maximize")
+study.optimize(objective, n_trials=50)
+print(study.best_params)</code></pre>
+<p>Optuna uses a Bayesian method by default. The space may also have conditions: if the program chooses a network, it draws the number of layers, and if it chooses a tree, the depth. Older material often shows Hyperopt for the same job. It is no longer maintained, so take Optuna or Ray Tune for new projects.</p>
+<h3 id="methods">Which method when</h3>
+<div class="scroll"><table><thead><tr><th>Method</th><th>Good when</th><th>Weak when</th></tr></thead><tbody>
+<tr><td>Grid</td><td>One or two settings with few values, or a complete table is wanted</td><td>There are more than three settings</td></tr>
+<tr><td>Random</td><td>There are many settings and many machines</td><td>Each run is very expensive</td></tr>
+<tr><td>Bayesian</td><td>Runs are expensive and few</td><td>Hundreds of runs should start at once</td></tr>
+<tr><td>Evolutionary</td><td>The space is irregular, and there is a lot of computing power</td><td>The budget is small</td></tr>
+</tbody></table></div>
+{{Q:method}}
+</section>
+
+<section id="stop">
+<h2>Stopping bad runs early</h2>
+<h3 id="early">Early stopping</h3>
+<p>Early stopping watches the validation result during one training. If it has not improved for some rounds, the training ends and keeps the best state. The number of rounds you wait is called patience. This saves time and prevents a model from learning the training data by heart.</p>
+<h3 id="halving">Successive halving</h3>
+<p>The same idea works for a whole search. Start many settings with a tiny budget, keep the best third, give them three times as much, and so on.</p>
+<div class="scroll"><table class="nums"><thead><tr><th>Round</th><th>Settings</th><th>Epochs each</th><th>Epochs in total</th></tr></thead><tbody>
+<tr><td>1</td><td>27</td><td>1</td><td>27</td></tr>
+<tr><td>2</td><td>9</td><td>3</td><td>27</td></tr>
+<tr><td>3</td><td>3</td><td>9</td><td>27</td></tr>
+<tr><td>4</td><td>1</td><td>27</td><td>27</td></tr>
+</tbody></table></div>
+<p>That makes $4\times27=108$ epochs. Training all 27 settings to the end would need $27\times27=729$.</p>
+{{M:halving}}
+<h3 id="slow">The danger for slow starters</h3>
+<p>Some settings start badly and win in the end. A small learning rate is the typical example. If you stop too early, you throw them away. Hyperband reduces this risk. It runs successive halving several times, sometimes with many settings and a tiny start, sometimes with few settings and a generous one.</p>
+{{Q:halving}}
+</section>
+
+<section id="honest">
+<h2>Why the best result is too good</h2>
+<h3 id="lucky">The luckiest of many</h3>
+<p>Suppose fifty settings are all equally good, with a true accuracy of 80 per cent. On 200 validation examples each of them scores a little more or less by chance. You pick the best, and it shows about 86 per cent. The setting is not better. It was lucky. On new data it returns to 80.</p>
+<div class="demo" id="d-lucky"><h4>The luckiest of many</h4><p class="hint">All settings have a true accuracy of 80 per cent. Each point is one validation result. Try more settings, then try more validation examples.</p><div class="body"></div></div>
+{{M:lucky}}
+<h3 id="three">Three sets of data</h3>
+<ul>
+<li>The training set finds the parameters.</li>
+<li>The validation set chooses the hyperparameters.</li>
+<li>The test set is used once at the end and tells you what to expect.</li>
+</ul>
+<p>As soon as you decide something with the test set, it has become a validation set. Then its number is too good as well.</p>
+<h3 id="cv">Cross-validation</h3>
+<p>With little data, a single validation set is a matter of luck. In 5-fold cross-validation you split the data into five parts. Each part is the validation set once, and you average the five results. This is steadier and costs five times as much. For data with a time order, always validate on a later period than you train on.</p>
+{{Q:test}}
+</section>
+
+<section id="practice">
+<h2>A search in practice</h2>
+<h3 id="plan">A plan that works</h3>
+<ol>
+<li>Train a simple model with standard settings. This is your baseline.</li>
+<li>Choose the two to five settings that matter most, and give each a wide range.</li>
+<li>Run a random search with a small budget, on a sample if the data is large.</li>
+<li>Narrow the ranges around the good results and search again, now with a method that has a memory.</li>
+<li>Train the winner on training and validation data together, and test it once.</li>
+</ol>
+<p>Decide in advance when to stop: after a number of runs, after a sum of money, or when the last twenty runs brought nothing. Write every run into the tracking tool, one parent run for the search and a child run for each setting.</p>
+{{M:plan}}
+<h3 id="many">Many machines</h3>
+<p>Runs that do not need each other can be spread over many machines. Three problems grow with the number. The data has to reach every machine. A search with a memory has to wait for results or work with old ones. And with a hundred machines, one of them will fail, so runs must save their state and be able to continue.</p>
+<h3 id="worth">Is it worth it?</h3>
+<p>Tuning usually brings a few points. Better data or a better feature often brings more. When a search has used a lot of money and moves only the third decimal place, it is time to look at the errors of the model.</p>
+</section>
+
+<section id="cases">
+<h2>What happened in real companies</h2>
+<h3 id="imagenet">Two hundred looks at the test</h3>
+<p>In the ImageNet competition a server compares submitted results with a secret test set. Each team could submit twice a week, so that nobody could tune on it. In 2015 the organisers found that a team at Baidu had used at least 30 accounts and made at least 200 submissions within half a year, more than 40 of them in five days.</p>
+<p>With so many tries, a tiny lead can be pure luck. The result was no longer comparable, the team was asked to stay away for a year, and a researcher lost his job.</p>
+<p>In a company nobody checks this from outside. The same thing happens there quietly, when a team looks at the test set after every experiment.</p>
+<h3 id="alphago">AlphaGo: tuning before the great match</h3>
+<p>The program AlphaGo had many settings for its search. DeepMind tuned them with Bayesian optimisation. One comparison needs many complete games, so each run was expensive, and the results were noisy. This is just the case for a search with a memory. Before the match with Lee Sedol, the tuned version won 66.5 per cent of its games against the version without tuning. Equal versions would win 50.</p>
+{{Q:games}}
+<h3 id="bergstra">Why random search became normal</h3>
+<p>In 2012 Bergstra and Bengio compared random search with careful grids for neural networks on several datasets. Random search found equally good or better models in a small part of the computing time. For each dataset only a few settings mattered, and they were different ones each time. So you cannot simply leave out the unimportant ones in advance.</p>
+{{M:cases}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Why is random search often better than grid search?</summary>
+<p>"Because usually only a few settings matter, and I do not know which. A grid of 25 points with two settings tests only five values of the important one. Random search tests 25 different values with the same budget. I can also stop at any time or add more runs. I still use a grid if there are only one or two settings with few values."</p></details>
+<details class="more"><summary>You have 20 runs, and each takes 6 hours. How do you search?</summary>
+<p>"With so few and expensive runs I use Bayesian optimisation. I begin with about five random points, and I put the learning rate on a logarithmic scale. First I look for good ranges on a small sample of the data. Bad runs are stopped early, which gives me more than 20 starts for the same time."</p>
+<p>They may ask next: and with 200 machines? Then I would run random search with successive halving, because waiting for results would waste the machines.</p></details>
+<details class="more"><summary>Your tuned model has 0.92 on validation and 0.87 on the test set. What happened?</summary>
+<p>"I probably tuned on the validation set for too long. The best of many tries is partly luck, more so with a small validation set. I report 0.87. For the next time I would try fewer settings, use cross-validation or a larger validation set. I would also check whether the test data is different, for example from a later month."</p></details>
+<details class="more"><summary>How do you choose the search space?</summary>
+<p>"I start with values from the documentation or from papers, about ten times smaller and larger. If the best result lies at the edge of a range, I move the range. Settings that work in powers of ten get a logarithmic scale. I begin with few settings, since each additional one makes the space larger."</p></details>
+<details class="more"><summary>What is the risk of early stopping?</summary>
+<p>"A setting that starts slowly is thrown away, although it would win. I give each run a minimum budget, choose the patience from a few complete runs, and check by hand whether the early ranking agrees with the final one. Hyperband helps, because some of its rounds begin with a larger budget."</p></details>
+<details class="more"><summary>When do you stop tuning?</summary>
+<p>"I set a budget before I start. I also stop when the improvement is smaller than the noise between two seeds. Then I look at the errors. If the model fails for one group of customers, more data for that group helps more than another hundred runs."</p></details>
+<h3 id="project">Talking about your project</h3>
+<div class="ex"><h4>An example with a small grid</h4>
+<p>"I tuned a decision tree: the splitting criterion, the depth and the minimal size of a leaf. There were few values, so I used a grid and logged every run in MLflow.</p>
+<p>The dataset was small, and many runs had the same score. I did not pretend that the first one was the best. Among equal runs I chose the simplest tree, because it is easier to explain and less likely to depend on accidents in the data.</p>
+<p>With a larger model I would not use a grid. I would take Optuna, stop bad runs early, and keep a separate test set that I look at only once."</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each line from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Choose an answer and press Check. If it is wrong, the page tells you which mistake you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

@@ -1,0 +1,221 @@
+<!-- Sources: transcripts 21 to 24, slides week 6, LaTeX notes w06.tex, Seek practice assignment 6. The printed service was run on 2026-12-23 with FastAPI 0.168, Pydantic 2.14, scikit-learn 1.10 (status codes 200, 422, 404, 405, 307 as described). d-async: measured with uvicorn 0.58, one process, 8 requests at once, 0.3 s each: async def 0.33 to 2.44 s and health 2.44 s; def with computing 2.1 to 2.4 s and health 0.43 s; def with waiting 0.31 s and health 0.05 s. 120 waiting requests of 2 s: a health check in def waited 5.2 s, in async def 0.2 s (thread pool of 40). d-layers: cache rule checked with Docker 29.10 and a small image without base (code change keeps the requirements layer, requirements change rebuilds it and everything after it); the seconds are examples. The complete Dockerfile was not built, because the sandbox cannot reach Docker Hub.
+Cases. Booking.com: Bernardi et al., KDD 2019, summary at blog.acolyer.org (30% more latency, about 0.5% conversion; copies, fewer parameters, batching, pre-computation, caching). Roblox: about.roblox.com, May 2020 (BERT 330 ms, DistilBERT, dynamic shapes, 8-bit weights, over 30 times better, under 20 ms, 25000 requests a second, cache hit rate 40%, CPU about 6 times cheaper per request than GPU, F1 drop under 1% each). Docker images with secrets: Dahlmanns et al., arXiv 2307.03958 (337171 images, 8.5% with secrets, 52107 private keys, 3158 API secrets).
+Project example: own weekly pipeline, plan of the FastAPI and Docker week. -->
+
+<section id="modes">
+<h2>Three ways to use a model</h2>
+<h3 id="three">Batch, real time, stream</h3>
+<div class="scroll"><table><thead><tr><th></th><th>Batch</th><th>Real time</th><th>Stream</th></tr></thead><tbody>
+<tr><td>Runs</td><td>At fixed times, for many rows</td><td>When a request arrives</td><td>For each event as it happens</td></tr>
+<tr><td>Answer after</td><td>Hours</td><td>Milliseconds to seconds</td><td>Seconds</td></tr>
+<tr><td>Example</td><td>Newsletter for each customer, once a week</td><td>Is this card payment fraud?</td><td>Sensor values of a machine</td></tr>
+<tr><td>Main difficulty</td><td>Results can be out of date</td><td>Must be fast and always available</td><td>Must keep up without a pause</td></tr>
+</tbody></table></div>
+<p>Take the simplest one that is good enough. If a prediction may be a few hours old, a nightly job that writes into a table is cheaper than a service that has to run day and night.</p>
+{{M:modes}}
+<div class="demo" id="d-mode"><h4>Batch, real time or stream?</h4><p class="hint">Six situations. How soon is the answer needed, and who asks for it?</p><div class="body"></div></div>
+<h3 id="measure">Two different speeds</h3>
+<p>Latency is how long one request takes. Throughput is how many requests are finished per second. Larger groups of requests raise the throughput on a graphics card, but each single request waits longer. Do not look at the average latency only. The 95th percentile tells you what the slowest five per cent of requests have to endure.</p>
+<div class="key">$$\text{requests in progress}=\text{requests per second}\times\text{seconds per request}$$</div>
+<p>With 50 requests a second of 0.2 seconds each, ten are in progress at any moment. If one copy of the service can handle four at a time, you need at least three copies.</p>
+{{Q:copies}}
+</section>
+
+<section id="api">
+<h2>A web service around the model</h2>
+<h3 id="why">Why not just send the file?</h3>
+<p>If every program loads the model file itself, each needs the same Python packages, and each new version has to be installed everywhere. With a web service the model lives in one place. Any program in any language sends a request and gets an answer. The agreement on how to ask is called an API.</p>
+<h3 id="fastapi">FastAPI</h3>
+<pre><code>from fastapi import FastAPI
+from pydantic import BaseModel, Field
+import joblib
+
+app = FastAPI()
+model = joblib.load("model/model.joblib")   # once, at the start
+
+class Flower(BaseModel):
+    petal_length: float = Field(gt=0, lt=20)
+    petal_width: float = Field(gt=0, lt=20)
+
+@app.post("/predict")
+def predict(f: Flower):
+    y = model.predict([[f.petal_length, f.petal_width]])[0]
+    return {"species": str(y), "model_version": "7"}
+
+@app.get("/health")
+async def health():
+    return {"status": "ok"}</code></pre>
+<ul>
+<li>The model is loaded once at the start. Loading it for each request would make every answer slow.</li>
+<li>The class <code>Flower</code> describes a valid input. The library Pydantic checks it before your code runs.</li>
+<li>The answer contains the model version, so that each prediction can be traced later.</li>
+<li>The address <code>/health</code> tells other systems whether the service is alive.</li>
+<li>FastAPI writes a web page at <code>/docs</code> where you can try everything.</li>
+</ul>
+{{M:load}}
+<h3 id="codes">What the answer codes say</h3>
+<div class="scroll"><table><thead><tr><th>Code</th><th>Meaning</th><th>Whose mistake</th></tr></thead><tbody>
+<tr><td>200</td><td>All right</td><td></td></tr>
+<tr><td>404</td><td>This address does not exist</td><td>Caller</td></tr>
+<tr><td>405</td><td>The address exists, but not with this method, for example GET instead of POST</td><td>Caller</td></tr>
+<tr><td>422</td><td>The input does not fit the description</td><td>Caller</td></tr>
+<tr><td>500</td><td>The code of the service crashed</td><td>You</td></tr>
+</tbody></table></div>
+<div class="demo" id="d-request"><h4>Send a request</h4><p class="hint">Put a request together for the service above and guess the answer code before you send it.</p><div class="body"></div></div>
+<h3 id="types">Valid is not the same as sensible</h3>
+<p>The check finds missing fields, text and forbidden ranges. It does not find a length in inches where the model expects centimetres. Set the limits as narrow as the training data allows, and log the inputs, so that you notice when they change.</p>
+{{M:valid}}
+{{Q:code422}}
+</section>
+
+<section id="waiting">
+<h2>Who has to wait?</h2>
+<h3 id="loop">One waiter, many guests</h3>
+<p>The server program Uvicorn takes the requests and calls your functions. With <code>async def</code>, one worker serves all guests. While one request waits for a database, the worker looks after another. This is excellent as long as nobody holds the worker up. A long calculation inside an <code>async def</code> does exactly that, and everybody waits, even the health check.</p>
+<p>With a plain <code>def</code>, FastAPI passes the function to a thread, one of 40. The worker stays free. So use a plain <code>def</code> for a model that computes, and <code>async def</code> for functions that only wait with <code>await</code> or do almost nothing.</p>
+{{M:async}}
+<div class="demo" id="d-async"><h4>Who has to wait?</h4><p class="hint">Eight requests arrive together, and each needs 0.3 seconds. A health check comes right after them. The bars show times measured on a test machine with one process.</p><div class="body"></div></div>
+<h3 id="gil">Threads do not add computing power</h3>
+<p>In ordinary Python only one thread computes at a time. Threads help when the work consists of waiting. For computing you need several processes or several copies of the service, each with its own model in memory. Many numerical libraries are an exception, because they compute outside Python and release the lock meanwhile.</p>
+<h3 id="health">A health check that tells the truth</h3>
+<p>Other systems ask <code>/health</code> every few seconds and restart a service that does not answer. If the check has to queue behind predictions, a busy service looks dead. It is restarted, its work moves to the others, and they become too busy as well. So keep the check short and <code>async</code>.</p>
+{{Q:async}}
+</section>
+
+<section id="docker">
+<h2>Why containers</h2>
+<h3 id="works">"It works on my machine"</h3>
+<p>Your service needs Python 3.12, eleven packages in certain versions and a system library. The server has something else. A container solves this by shipping the service together with everything it needs, except the kernel of the operating system.</p>
+<ul>
+<li>An image is the finished, unchangeable package.</li>
+<li>A container is a running copy of an image. You can start many from one image.</li>
+<li>A Dockerfile is the recipe for the image.</li>
+<li>A registry is a storage for images, for example Docker Hub or the registry of your cloud.</li>
+</ul>
+{{M:image}}
+<h3 id="vm">Container or virtual machine?</h3>
+<div class="scroll"><table><thead><tr><th></th><th>Container</th><th>Virtual machine</th></tr></thead><tbody>
+<tr><td>Contains</td><td>The program and its packages</td><td>A complete operating system</td></tr>
+<tr><td>Starts in</td><td>About a second</td><td>Often a minute</td></tr>
+<tr><td>Size</td><td>Megabytes to a few gigabytes</td><td>Many gigabytes</td></tr>
+<tr><td>Separation</td><td>Shares the kernel with its neighbours</td><td>Stronger, with its own kernel</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="image">
+<h2>Building a good image</h2>
+<h3 id="file">The recipe</h3>
+<pre><code>FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY model/ model/
+COPY main.py .
+EXPOSE 8000
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]</code></pre>
+<p>The commands run from top to bottom. <code>RUN</code> works while the image is built, <code>CMD</code> when a container starts. The host 0.0.0.0 means "accept requests from outside". With the usual 127.0.0.1 the service would talk only to itself inside the container. <code>EXPOSE</code> is only a note and opens nothing.</p>
+<h3 id="layers">Layers and the cache</h3>
+<p>Each command that changes files creates a layer, and Docker keeps it. At the next build it reuses all layers up to the first change. From there on, everything is built again. So what rarely changes belongs to the top. This is why the packages are installed before your code is copied.</p>
+{{M:layers}}
+<div class="demo" id="d-layers"><h4>What is built again?</h4><p class="hint">Choose an order and a change. The seconds are typical examples.</p><div class="body"></div></div>
+<h3 id="small">Small and safe</h3>
+<ul>
+<li>Start from a slim base image. Less software also means fewer security holes.</li>
+<li>With several stages, you build with all tools in the first and copy only the result into the last.</li>
+<li>Write exact versions into <code>requirements.txt</code>. Otherwise the same recipe gives a different image next month.</li>
+<li>Exclude data, keys and the Git folder with <code>.dockerignore</code>.</li>
+<li>Never copy a password into an image. Deleting it in a later layer does not help, since the earlier layer is still in the image. Pass it when the container starts.</li>
+<li>Let the service run as a normal user, not as administrator.</li>
+</ul>
+{{M:small}}
+<h3 id="where">Where does the model go?</h3>
+<p>If you put the model into the image, code and model are one unit. Each image does the same everywhere, but a new model needs a new image. If the service loads the model from the registry at its start, a new model needs only a restart, but the start depends on another system. Large models of many gigabytes are usually kept outside the image.</p>
+{{Q:layer}}
+</section>
+
+<section id="run">
+<h2>Running and delivering</h2>
+<h3 id="commands">From the image to the service</h3>
+<pre><code>docker build -t iris-api:3f2a9c1 .
+docker run -d -p 80:8000 iris-api:3f2a9c1
+docker logs CONTAINER
+
+docker tag iris-api:3f2a9c1 REGISTRY/iris-api:3f2a9c1
+docker push REGISTRY/iris-api:3f2a9c1</code></pre>
+<p>The option <code>-p 80:8000</code> connects port 80 of the machine with port 8000 in the container. The machine is on the left. <code>-d</code> lets the container run in the background.</p>
+{{M:port}}
+<h3 id="tags">A name that means something</h3>
+<p>The tag here is the start of the commit hash. It leads from the running service back to the code. The tag <code>latest</code> is only a default name. It does not guarantee the newest image, and two machines with <code>latest</code> may run different versions.</p>
+<h3 id="delivery">The pipeline goes on</h3>
+<p>After the tests pass, the pipeline builds the image, starts it, sends one test request, and pushes it into the registry. Then the platform replaces the old containers with new ones. A platform in the cloud may start more copies when many requests arrive and none at night. The first request after a pause then waits for the start, which is called a cold start and hurts with large models.</p>
+<p>A containerised service can run almost anywhere, on a small server, in a managed service or in a cluster.</p>
+{{Q:port}}
+</section>
+
+<section id="cases">
+<h2>What happened in real companies</h2>
+<h3 id="booking">Booking.com: slow answers cost bookings</h3>
+<p>Booking.com wanted to know what waiting costs. In an experiment it made pages slower on purpose. About 30 per cent more waiting time cost roughly half a per cent of the bookings. For a company of this size that is a lot of money, and a better model can lose more by its slowness than it gains by its accuracy.</p>
+<p>So the company distributes copies of its models, prefers models with fewer parameters, computes results in advance and stores frequent answers.</p>
+<h3 id="roblox">Roblox: a billion requests a day without graphics cards</h3>
+<p>The game platform Roblox wanted to classify texts with BERT within 20 milliseconds. The first version needed 330. The team did not buy larger machines. It made the work smaller:</p>
+<ul>
+<li>one thread per process, so that processes do not disturb each other</li>
+<li>DistilBERT, a smaller model trained to imitate the large one</li>
+<li>no more filling of short texts up to a fixed length</li>
+<li>weights stored with 8 bits, which was the largest single step</li>
+<li>a memory for frequent texts, which answered 40 per cent of all requests</li>
+</ul>
+<p>In the test the result was more than 30 times faster, and the quality fell by less than one point with each change of the model. Processors were even about six times cheaper per request than graphics cards, because the requests come one by one and cannot wait to be grouped.</p>
+{{Q:roblox}}
+<h3 id="secrets">Keys in public images</h3>
+<p>In 2023 researchers of RWTH Aachen examined more than 337 thousand images from Docker Hub and other registries. In 8.5 per cent of them they found secrets, among them about 52 thousand private keys. Whoever downloads such an image has the key. One careless <code>COPY . .</code> in a folder that also holds a key is enough.</p>
+{{M:cases}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>How would you bring a trained model into production?</summary>
+<p>"First I ask how fast the answer is needed. If hours are fine, a nightly job writes the predictions into a table. If somebody waits for the answer, I build a small web service with input checks, a health address and the model version in the answer. It goes into an image with fixed versions, the pipeline tests the image, and the platform replaces the old copies step by step, with a way back."</p></details>
+<details class="more"><summary>Your service gets slow under load. How do you find the reason?</summary>
+<p>"I measure before I change anything: latency at the 95th percentile, use of processor and memory, and the time inside the model against the time outside it. Typical causes are a long calculation in an async function, a model that is loaded for each request, a slow database, or too few copies. If the model itself is the problem, I make it smaller or store frequent answers."</p></details>
+<details class="more"><summary>When do you use def and when async def in FastAPI?</summary>
+<p>"async def, when the function mostly waits and I can await it, for example with an asynchronous database client. A plain def for a prediction that computes, because FastAPI then runs it in a thread and the event loop stays free. A blocking call inside async def is the worst case, since it stops all other requests. For more computing power I add processes or copies, not threads."</p></details>
+<details class="more"><summary>Your Docker build takes eight minutes for each small change. What do you do?</summary>
+<p>"I look at the order in the Dockerfile. Probably the code is copied before the packages are installed, so that each change invalidates the cache. I copy requirements.txt first, install, and copy the code last. Then I exclude unnecessary files with .dockerignore. In the pipeline I also need a cache between runs, because each runner starts empty."</p></details>
+<details class="more"><summary>What is the difference between an image and a container?</summary>
+<p>"The image is the finished package, unchangeable and with a tag. The container is a running copy with its own writable layer, and I can start many of them. When a container is deleted, the files it wrote are gone. So results and logs belong outside, into a database or a mounted storage."</p></details>
+<details class="more"><summary>Batch or real time for product recommendations?</summary>
+<p>"I would begin with batch: compute recommendations each night and read them from a fast store. This is cheap and robust. It fails for new visitors and for what somebody has clicked a minute ago. If an experiment shows that this matters, I add a small real-time step that sorts the prepared candidates again."</p>
+<p>They may ask next: what if the real-time step fails? Then the page shows the nightly list, and nobody sees an error.</p></details>
+<h3 id="project">Talking about your project</h3>
+<div class="ex"><h4>An example with an API in a container</h4>
+<p>"I put my model behind a FastAPI service and packed it into an image based on python:3.12-slim. The pipeline fetched the model from storage, built the image and tagged it with the commit hash, not with latest.</p>
+<p>Two mistakes would have cost me time later. The list of packages did not contain pandas, although the code imported it. On my laptop nobody notices, but the container would have crashed at the start. And no versions were fixed, although a saved scikit-learn model needs the version that wrote it.</p>
+<p>I also made the health check an async function. Under load, a check in a plain def had to queue behind the predictions, and the platform could have restarted a healthy service."</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each line from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Choose an answer and press Check. If it is wrong, the page tells you which mistake you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

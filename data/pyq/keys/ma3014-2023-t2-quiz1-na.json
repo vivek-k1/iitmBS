@@ -1,0 +1,83 @@
+{
+  "paperId": "ma3014-2023-t2-quiz1-na",
+  "questions": {
+    "ma3014-2023-t2-quiz1-na-q158": {
+      "steps": [
+        "Compare f(x) with the ordinary Poisson pmf e^(-lambda) lambda^x / x!. See which values of x receive extra probability on top of it.",
+        "Extra mass alpha is added at x = 0 and extra mass beta at x = 1; the rest (1 - alpha - beta) goes to the Poisson. So in general X is zero-and-one-inflated, not only one-inflated.",
+        "With alpha = 0 and beta = 0 the pmf becomes e^(-lambda) lambda^x / x! for all x, which is Poisson(lambda). With alpha = 0 alone, extra mass stays only at x = 1, so it is one-inflated.",
+        "With beta = 0 the extra mass is only at x = 0, which is zero-inflated, not one-inflated. So the true statements are the Poisson case (both zero) and the one-inflated case (alpha = 0)."
+      ]
+    },
+    "ma3014-2023-t2-quiz1-na-q159": {
+      "steps": [
+        "In ratio-of-uniforms, points are drawn uniformly in the box and kept if they fall in C. Think about what the box must do for the kept points to be uniform over C.",
+        "The box [a, b] x [c, d] must contain all of C, with b at least the maximum of sqrt(f(x)). If b is halved, the right part of C can fall outside the box.",
+        "Points in the cut-off part are never proposed, so accepted points are uniform only over a piece of C. Their ratio v/u then need not follow F, so the method need not produce samples from F. Speed is not the issue, because correctness itself is lost."
+      ]
+    },
+    "ma3014-2023-t2-quiz1-na-q160": {
+      "steps": [
+        "The question asks about two things together: being U(0, 1) and being i.i.d. Ask which of these a histogram can actually show.",
+        "The 10 bars have heights from about 90 to 112, close to the expected 1000/10 = 100 each. So the marginal distribution does look like U(0, 1).",
+        "But a histogram ignores the order of the draws. A sorted or strongly patterned sequence would give the same picture, so independence cannot be judged from it.",
+        "We would also need something like a trace plot or an autocorrelation plot. So the information is insufficient; answering Yes is tempting but it checks only uniformity."
+      ]
+    },
+    "ma3014-2023-t2-quiz1-na-q161": {
+      "steps": [
+        "Normal(0, 1) takes values on the whole real line and its CDF has no closed form. Test each method against these two facts.",
+        "An exponential(1) proposal gives only positive values, so it cannot cover the negative half of N(0, 1). Direct accept-reject with it is not valid (it works for |Z|, but needs an extra random sign step).",
+        "Inverse transform needs F^(-1)(u), and the normal CDF has no closed-form inverse, so the standard method is not usable by hand; only numerical approximation is possible.",
+        "Box-Muller uses two uniforms: Z = sqrt(-2 log U1) * cos(2*pi*U2), which is exactly N(0, 1). So Box-Muller is the answer, and 'all of these' fails."
+      ]
+    },
+    "ma3014-2023-t2-quiz1-na-q163": {
+      "steps": [
+        "Acceptance probability in accept-reject is 1/c, where c is the largest value of f(x)/g(x) on the support.",
+        "Here g(x) = 1 on (0, 1), so f(x)/g(x) = 10x^9. This increases with x, so its supremum is at x = 1.",
+        "So c = 10*1^9 = 10 and the acceptance probability is 1/10 = 0.10. On average only 1 in 10 proposals is accepted."
+      ]
+    },
+    "ma3014-2023-t2-quiz1-na-q164": {
+      "steps": [
+        "Efficiency means acceptance probability 1/c, where c is the maximum of f(x)/g(x). Compute c for both proposals and compare.",
+        "For U(0, 1): f/g = 10x^9, so c = 10 and the acceptance probability is 0.10.",
+        "For Beta(2, 1): g(x) = 2x, so f/g = 10x^9/(2x) = 5x^8. Its maximum is c = 5, so the acceptance probability is 0.20.",
+        "The acceptance probability doubles from 0.10 to 0.20, so by this working the change increases efficiency and the advice is good. Note: the official key differs; it says No, because the change will reduce the efficiency."
+      ]
+    },
+    "ma3014-2023-t2-quiz1-na-q165": {
+      "steps": [
+        "In ratio-of-uniforms, C is the set of (u, v) with 0 <= u <= sqrt(f(v/u)). The box needs b = sup sqrt(f(x)) and d = sup x*sqrt(f(x)); a = 0 and c = 0 since x >= 0.",
+        "sqrt(f) = x^((alpha-1)/2) e^(-x/2). Setting the derivative of its log to zero gives x = alpha - 1, so b = ((alpha-1)/e)^((alpha-1)/2).",
+        "x*sqrt(f) = x^((alpha+1)/2) e^(-x/2) is largest at x = alpha + 1, so d = ((alpha+1)/e)^((alpha+1)/2). Swapping these two, or using exponent (1-alpha)/2 for b, is wrong.",
+        "Acceptance probability = (Gamma(alpha)/2)/(b*d). It falls from about 0.711 at alpha = 2 to about 0.628 at alpha = 3, so it does not increase with alpha. Only the statement with b from alpha-1 and d from alpha+1, both with positive exponents, is correct."
+      ]
+    },
+    "ma3014-2023-t2-quiz1-na-q166": {
+      "steps": [
+        "Acceptance probability = area of C divided by area of the box, and area of C = (1/2) * integral of f(x) dx. Here the box is [0, b] x [0, d].",
+        "For alpha = 3: b = (2/e)^1 and d = (4/e)^2, so the box area is b*d = 32/e^3. With e = 2.723 this is about 1.585.",
+        "The given f(x) = x^2 e^(-x) integrates to Gamma(3) = 2, so area of C = (1/2)*2 = 1. The acceptance probability is e^3/32 = about 0.631.",
+        "If f is wrongly treated as already integrating to 1, area of C is taken as 1/2 and we get e^3/64 = about 0.315. Note: the official key is 0.314 (tolerance 0.004), which matches this 1/2 version and is half of the correct value 0.631."
+      ]
+    },
+    "ma3014-2023-t2-quiz1-na-q167": {
+      "steps": [
+        "rg(u) turns a uniform number into a draw from the proposal, so it is the inverse CDF of g. Undo it to get the CDF, then differentiate.",
+        "Put x = (9u - 1)^(1/3), so x^3 = 9u - 1 and u = (x^3 + 1)/9. The ifelse only handles the cube root of negative numbers. So G(x) = (x^3 + 1)/9.",
+        "u = 0 gives x = -1 and u = 1 gives x = 2, so the support is [-1, 2]. The density is g(x) = G'(x) = 3x^2/9 = x^2/3.",
+        "Hence function (1) is x^2/3 on [-1, 2], and it integrates to (8 + 1)/9 = 1. The expression (x^3+1)/9 is tempting but it is the CDF, not the density used in f(y)/(c*g(y))."
+      ]
+    },
+    "ma3014-2023-t2-quiz1-na-q168": {
+      "steps": [
+        "Look at two places: how y is generated by rg(runif(1)), and what the if condition does with y. Each belongs to one sampling algorithm.",
+        "rg is the inverse CDF of g (G(x) = (x^3+1)/9 on [-1, 2]), so y <- rg(runif(1)) is inverse transform. The test u < f(y)/(c*g(y)) is the accept-reject step. So both algorithms are implemented, as the key says.",
+        "The supports are not the same: g lives on [-1, 2] and f on [0, 1]. Also inverse transform is applied to the CDF of g, not of f. So the statements giving those two reasons are false.",
+        "Note: the official key marks only that both algorithms are implemented, but the statement that this accept-reject is incorrect for f and g also holds strictly. With g(x) = x^2/3, f/g = 18(1-x)/x has no upper bound near x = 0, so no finite c exists."
+      ]
+    }
+  }
+}

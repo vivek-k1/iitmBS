@@ -1,0 +1,203 @@
+<!-- Markov decision processes. Text follows the Week 2 LaTeX notes. Sources: lecture transcripts and slides of that week, Sutton & Barto 2nd ed. Ch. 3. The grid values were checked by solving the linear system. -->
+
+<section id="delayed">
+<h2>When rewards are delayed</h2>
+<p>A bandit is one choice, repeated. Most problems are not like that, and three things change.</p>
+<ul>
+<li>You take a sequence of actions instead of a single one.</li>
+<li>The reward may come much later than the action that earned it.</li>
+<li>The next situation depends on what you just did.</li></ul>
+<p>The third is the deepest. The next visitor to a web page does not depend on the advert you showed the last one. In the full problem your action decides which problem you face next, so the agent’s own behaviour shapes the data it learns from.</p>
+<h3 id="distance">Acting now, paid later</h3>
+<figure class="fig">
+<svg viewBox="0 0 700 250" role="img" aria-label="From S1 the mouse goes left to S2 or right to S3. At S2 left pays 4 and right pays 2. At S3 left pays 0 and right pays 2."><path class="ln" d="M330 212L212 150" marker-end="url(#ah)"/><path class="ln" d="M370 212L488 150" marker-end="url(#ah)"/><path class="ln" d="M178 112L118 58" marker-end="url(#ah)"/><path class="ln" d="M208 110L262 58" marker-end="url(#ah)"/><path class="ln" d="M492 110L438 58" marker-end="url(#ah)"/><path class="ln" d="M522 112L582 58" marker-end="url(#ah)"/><circle cx="350" cy="222" r="24" class="nd"/><text x="350" y="227" class="mid"><tspan class="mi">S</tspan><tspan dy="5" font-size="11">1</tspan><tspan dy="-5">​</tspan></text><circle cx="192" cy="132" r="24" class="nd"/><text x="192" y="137" class="mid"><tspan class="mi">S</tspan><tspan dy="5" font-size="11">2</tspan><tspan dy="-5">​</tspan></text><circle cx="508" cy="132" r="24" class="nd"/><text x="508" y="137" class="mid"><tspan class="mi">S</tspan><tspan dy="5" font-size="11">3</tspan><tspan dy="-5">​</tspan></text><rect x="84" y="20" width="44" height="34" class="pay"/><text x="106" y="43" class="mid strong">4</text><rect x="250" y="20" width="44" height="34" class="pay"/><text x="272" y="43" class="mid strong">2</text><rect x="406" y="20" width="44" height="34" class="pay"/><text x="428" y="43" class="mid strong">0</text><rect x="572" y="20" width="44" height="34" class="pay"/><text x="594" y="43" class="mid strong">2</text><text x="250" y="196" class="end">left</text><text x="452" y="196">right</text><text x="136" y="94" class="end">left</text><text x="248" y="94">right</text><text x="456" y="94" class="end">left</text><text x="566" y="94">right</text></svg>
+<figcaption>A maze with three decisions. The first one, at the bottom, pays nothing by itself.</figcaption></figure>
+<p>Going left at $S_1$ pays nothing. Its quality depends on what the mouse does afterwards. If the mouse always goes left at $S_2$, it collects 4. If it goes left half the time, it collects $\tfrac12\times4+\tfrac12\times2=3$ on average. The maze has not changed, only the behaviour.</p>
+<p>So use the prediction as if it were an immediate reward. If you know what you will collect from $S_2$ onwards, the choice at $S_1$ is a bandit again. Solve the last decision first, then the one before it, and work backwards. This idea grows into dynamic programming.</p>
+{{M:back}}
+{{Q:distance}}
+</section>
+
+<section id="mdp">
+<h2>The Markov decision process</h2>
+<h3 id="steps">Steps, actions, rewards</h3>
+<p>At each step ($t$) the agent sees a state ($S_t$) and picks an action ($A_t$). One step later it receives a reward ($R_{t+1}$) and finds itself in the next state ($S_{t+1}$).</p>
+<figure class="fig">
+<svg viewBox="0 0 700 96" role="img" aria-label="State and action at time t, then reward and next state at time t plus 1."><rect x="10" y="22" width="190" height="52" class="bx"/><rect x="255" y="22" width="190" height="52" class="bx"/><rect x="500" y="22" width="190" height="52" class="bx"/><path class="ln" d="M200 48H251" marker-end="url(#ah)"/><path class="ln" d="M445 48H496" marker-end="url(#ah)"/><text x="105" y="45" class="mid">at time <tspan class="mi">t</tspan></text><text x="105" y="64" class="mid"><tspan class="mi">S</tspan><tspan dy="5" font-size="11">t</tspan><tspan dy="-5">​</tspan> and <tspan class="mi">A</tspan><tspan dy="5" font-size="11">t</tspan><tspan dy="-5">​</tspan></text><text x="350" y="45" class="mid">environment pays</text><text x="350" y="64" class="mid"><tspan class="mi">R</tspan><tspan dy="5" font-size="11">t+1</tspan><tspan dy="-5">​</tspan></text><text x="595" y="45" class="mid">agent observes</text><text x="595" y="64" class="mid"><tspan class="mi">S</tspan><tspan dy="5" font-size="11">t+1</tspan><tspan dy="-5">​</tspan></text></svg>
+<figcaption>One step. The reward and the next state are decided together, so both carry the later time.</figcaption></figure>
+{{M:index}}
+<p>Steps count decisions, not seconds. A game of tic-tac-toe has at most five steps for you, whether you think for a second or an hour.</p>
+<h3 id="markov">The Markov property</h3>
+<p>A state is Markov if it holds everything about the past that matters for the future:</p>
+$$P(S_{t+1},R_{t+1}\mid S_t,A_t)=P(S_{t+1},R_{t+1}\mid S_t,A_t,\ \text{everything before})$$
+{{M:markov}}
+<p>This is a demand on how you choose the state, not on the world. If one sensor reading is not enough, put the last few readings into the state. The property must hold for every state and every history. If even one state needs its past, the model is not Markov.</p>
+{{Q:markov}}
+<h3 id="tuple">The four parts</h3>
+<div class="def"><h4>Markov decision process</h4>
+<p>A Markov decision process (MDP) consists of the states ($S$), the actions ($A$), the transition probabilities ($p$) and the expected rewards ($r$). The actions on offer may differ from state to state. The process is finite if the sets of states, actions and rewards are finite.</p></div>
+{{M:tuple}}
+<p>One function can carry both the transitions and the rewards. It gives the probability of each next state and reward together, and the simpler quantities follow by adding up:</p>
+<div class="key">$$p(s'\mid s,a)=\sum_r p(s',r\mid s,a),\qquad r(s,a)=\sum_{s',\,r} r\;p(s',r\mid s,a)$$</div>
+{{M:sums}}
+<p>Chance enters for two reasons: you cannot measure everything, and an exact model may cost too much to compute. It often reflects the limits of the description, not randomness in the world.</p>
+{{Q:tuple}}
+<h3 id="policies">Policies</h3>
+<p>A policy ($\pi$) gives the probability of each action in each state, $\pi(a\mid s)$. A deterministic policy always picks the same action in a state and is written $\pi(s)=a$. The environment can be random while the policy is not, and the other way round.</p>
+</section>
+
+<section id="setup">
+<h2>Setting up a problem</h2>
+<h3 id="stateact">States and actions</h3>
+<p>The state must contain enough to decide well. Raw input often does not: one sonar reading will not tell a robot where it is, but the last ten may.</p>
+<p>Choosing the actions means choosing a level. Driving can be described by muscle movements, by steering angle and pedals, by manoeuvres such as “turn left”, or by routes. Changing the level of the actions usually changes the states you need.</p>
+<h3 id="rewards">Rewards say what, not how</h3>
+<p>The reward tells the agent what you want, not how to get it. A chess player should be rewarded for winning. Reward it for capturing pieces as well, and it may learn to capture pieces and lose.</p>
+{{M:reward}}
+<div class="ex"><h4>The bicycle that rode in circles</h4>
+<p>In 1998 two researchers in Copenhagen wanted a simulated cyclist to ride to a goal a kilometre away. By chance it would practically never get there. So they added a small reward for every moment in which it rode towards the goal. The cyclist learned to ride in circles around its starting point. For half of every circle it was heading for the goal and collected reward. The other half cost nothing, because riding away was not punished. When they subtracted something for riding away, a full circle no longer paid, and it learned the way to the goal.</p></div>
+{{Q:rewards}}
+<h3 id="boundary">Where the agent ends</h3>
+<p>Whatever the agent cannot change at will belongs to the environment, including a robot’s own motors and the reward itself. The line marks the limit of control, not of knowledge. You can know exactly how a Rubik’s cube works and still find it hard.</p>
+<p>You choose the states, the actions and the rewards. You do not need to know the transition probabilities. Learning without them is the point of most of the methods to come.</p>
+</section>
+
+<section id="examples">
+<h2>Three examples</h2>
+<h3 id="grid">A grid with a cliff</h3>
+<p>This grid returns in later chapters, so get to know it. The states are the cells and the actions are the four directions. An ordinary move pays −1, the move into the goal pays 10, and a fall off the cliff pays −20. The goal and the cliff end the episode.</p>
+<div class="demo" id="d-drive"><h4>Drive the agent</h4><p class="hint">Use the buttons, or click the grid and press the arrow keys. When the episode ends, each cell on your path shows the return from there. Then add some slipping and see if you still want to walk along the edge.</p><div class="body"></div></div>
+<h3 id="robot">The recycling robot</h3>
+<p>A robot collects cans and runs on a battery. Its state is the battery level, high or low. With a high battery it can search or wait. With a low battery it can also recharge. Recharging is not offered when the battery is high, so the set of actions depends on the state.</p>
+<figure class="fig">
+<svg viewBox="0 0 700 326" role="img" aria-label="Transitions of the recycling robot between high and low battery."><circle cx="170" cy="170" r="34" class="nd"/><text x="170" y="175" class="mid">high</text><circle cx="530" cy="170" r="34" class="nd"/><text x="530" y="175" class="mid">low</text><circle cx="350" cy="50" r="6.5" class="ac"/><circle cx="350" cy="150" r="6.5" class="ac"/><circle cx="350" cy="274" r="6.5" class="ac"/><circle cx="50" cy="170" r="6.5" class="ac"/><circle cx="650" cy="170" r="6.5" class="ac"/><path class="ln" d="M194 146L345 54"/><path class="ln" d="M496 167L357 151"/><path class="ln" d="M518 202L356 271"/><path class="ln" d="M57 170H136"/><path class="ln" d="M643 170H564"/><path class="ln-b" d="M344 47C260 16 182 60 172 132" marker-end="url(#ahb)"/><path class="ln-b" d="M357 52C430 68 492 108 511 138" marker-end="url(#ahb)"/><path class="ln-r" d="M343 151L209 166" marker-end="url(#ahr)"/><path class="ln-b" d="M353 157C385 226 480 228 508 200" marker-end="url(#ahb)"/><path class="ln-b" d="M343 273C280 266 215 238 191 201" marker-end="url(#ahb)"/><path class="ln-b" d="M48 163C42 105 120 100 149 139" marker-end="url(#ahb)"/><path class="ln-b" d="M652 163C658 105 580 100 551 139" marker-end="url(#ahb)"/><text x="350" y="32" class="mid strong">search</text><text x="350" y="134" class="mid strong">search</text><text x="350" y="298" class="mid strong">recharge</text><text x="50" y="196" class="mid strong">wait</text><text x="650" y="196" class="mid strong">wait</text><text x="212" y="42" class="sm end"><tspan class="mi">α</tspan>, search pay</text><text x="452" y="72" class="sm">1 − <tspan class="mi">α</tspan>, search pay</text><text x="268" y="144" class="sm mid">1 − <tspan class="mi">β</tspan>, −3</text><text x="438" y="190" class="sm mid"><tspan class="mi">β</tspan>, search pay</text><text x="232" y="262" class="sm end">1, 0</text><text x="88" y="98" class="sm mid">1, wait pay</text><text x="612" y="98" class="sm mid">1, wait pay</text><text x="350" y="322" class="mid sm">Each arrow: probability, reward</text></svg>
+<figcaption>The recycling robot. Open circles are states and filled dots are actions. The red arrow is a flat battery: the robot is rescued and starts again fully charged.</figcaption></figure>
+<p>Searching finds more cans than waiting. It keeps a high battery high with probability $\alpha$ and leaves a low battery running with probability $\beta$. If the battery runs flat, the robot is rescued at a cost of 3.</p>
+<div class="demo" id="d-robot"><h4>Choose a policy for the robot</h4><p class="hint">Searching pays 3 cans on average and waiting pays 1. Which of the six fixed policies will earn most? Decide first, then test them.</p><div class="body"></div></div>
+<div class="warn"><h4>Common mistake</h4><p>Finding 2 cans on one search is a sample. The reward in the model is the average over many searches. The two are not the same number.</p></div>
+{{Q:robot}}
+<h3 id="house">The haunted house</h3>
+<p>A letter describes a house haunted by laughter. Playing the organ or burning incense affects it, and what happens in one minute depends only on the minute before. That sentence is the Markov property. The house is either laughing or silent, so there are two states and two actions.</p>
+<figure class="fig">
+<svg viewBox="0 0 700 206" role="img" aria-label="The haunted house. Organ switches between laughter and silence. Incense keeps the house as it is."><circle cx="210" cy="100" r="42" class="nd"/><text x="210" y="105" class="mid">laughter</text><circle cx="490" cy="100" r="42" class="nd"/><text x="490" y="105" class="mid">silence</text><circle cx="350" cy="44" r="6.5" class="ac"/><circle cx="350" cy="156" r="6.5" class="ac"/><circle cx="96" cy="100" r="6.5" class="ac"/><circle cx="604" cy="100" r="6.5" class="ac"/><path class="ln" d="M242 72C275 50 310 44 343 44"/><path class="ln-g" d="M357 44C392 46 425 52 455 74" marker-end="url(#ahg)"/><path class="ln" d="M458 128C425 150 390 156 357 156"/><path class="ln-r" d="M343 156C308 154 275 148 245 126" marker-end="url(#ahr)"/><path class="ln" d="M168 100H103"/><path class="ln-r" d="M92 94C70 40 150 30 188 60" marker-end="url(#ahr)"/><path class="ln" d="M532 100H597"/><path class="ln-g" d="M608 94C630 40 550 30 512 60" marker-end="url(#ahg)"/><text x="350" y="30" class="mid">organ, +1</text><text x="350" y="184" class="mid">organ, −1</text><text x="84" y="128" class="mid">incense, −1</text><text x="616" y="128" class="mid">incense, +1</text></svg>
+<figcaption>The haunted house. Every move is certain. Arriving in silence pays +1 and arriving in laughter pays −1.</figcaption></figure>
+<p>Play the organ when there is laughter, and burn incense when it is quiet. From then on every minute pays 1.</p>
+</section>
+
+<section id="returns">
+<h2>Returns</h2>
+<h3 id="tasks">Tasks that end and tasks that do not</h3>
+<p>An episodic task ends: a game, a trip through a maze. Its last step ($T$) can differ from one episode to the next. The return is the sum of the rewards still to come. A continuing task has no natural end, and there a plain sum could grow without limit.</p>
+<h3 id="discount">Discounting</h3>
+<p>A discount rate ($\gamma$), between 0 and 1, makes later rewards count less:</p>
+<div class="key">$$G_t=R_{t+1}+\gamma R_{t+2}+\gamma^2R_{t+3}+\cdots=\sum_{k=0}^{\infty}\gamma^kR_{t+k+1}$$</div>
+{{M:return}}
+<p>If rewards are bounded and $\gamma<1$, the sum stays finite. A constant reward of 1 for ever gives</p>
+$$1+\gamma+\gamma^2+\cdots=\frac{1}{1-\gamma}$$
+{{M:series}}
+<p>With $\gamma=0.9$ this is 10. It is also the value of the quiet house above.</p>
+<div class="demo" id="d-gamma"><h4>Three now, or more later?</h4><p class="hint">A reward of 3 now competes with a larger one that comes later. Guess the discount at which waiting starts to pay, then move the slider.</p><div class="body"></div></div>
+<div class="warn"><h4>Common mistake</h4><p>With $\gamma=0$ the agent cares only about the next reward, but the problem does not turn into a bandit. Its action still decides which state comes next. And $\gamma=1$ is safe only when the episode is sure to end, after a finite number of steps on average.</p></div>
+{{Q:discount}}
+<h3 id="backwards">Work backwards</h3>
+<p>Every return contains the next one:</p>
+<div class="key">$$G_t=R_{t+1}+\gamma\,G_{t+1},\qquad G_T=0$$</div>
+{{M:recursion}}
+<div class="ex"><h4>Rewards −1, 2, 6, 3, 2 with discount 0.5</h4>
+$$\begin{aligned}G_4&=2\\ G_3&=3+0.5\times2=4\\ G_2&=6+0.5\times4=8\\ G_1&=2+0.5\times8=6\\ G_0&=-1+0.5\times6=2\end{aligned}$$</div>
+<p>If the rewards become constant after a while, add the first few and then the tail. A tail of rewards $c$ that starts after $k$ rewards is worth $\gamma^kc/(1-\gamma)$.</p>
+{{M:tail}}
+{{Q:backwards}}
+<h3 id="design">What the return rewards</h3>
+<p>Suppose a maze pays 1 at the exit and nothing before, with $\gamma=1$. Then every way out has return 1, however long it takes, and the agent has no reason to hurry. Either discount, or charge −1 for every step.</p>
+<p>Adding a constant to every reward is harmless in a continuing task with $\gamma<1$, because every return grows by the same $c/(1-\gamma)$. In an episodic task it is not harmless, because longer episodes collect the constant more often.</p>
+{{Q:design}}
+</section>
+
+<section id="values">
+<h2>Value functions</h2>
+<h3 id="statevalue">State values</h3>
+<div class="key">$$v_\pi(s)=\mathbb E_\pi\big[\,G_t\mid S_t=s\,\big]$$</div>
+{{M:v}}
+<p>The state-value function ($v_\pi$) is the expected return when you start in a state and follow the policy. It is an average over many possible futures, and it always belongs to a policy. The value of a terminal state is 0.</p>
+<figure class="fig">
+<svg viewBox="0 0 700 276" role="img" aria-label="Left: a five by five grid with jumps from A to A prime paying 10 and from B to B prime paying 5. Right: the value of every cell under a random policy."><rect x="60" y="14" width="46" height="46" class="g0"/><rect x="106" y="14" width="46" height="46" class="g0"/><text x="129" y="42" class="mid strong">A</text><rect x="152" y="14" width="46" height="46" class="g0"/><rect x="198" y="14" width="46" height="46" class="g0"/><text x="221" y="42" class="mid strong">B</text><rect x="244" y="14" width="46" height="46" class="g0"/><rect x="60" y="60" width="46" height="46" class="g0"/><rect x="106" y="60" width="46" height="46" class="g0"/><rect x="152" y="60" width="46" height="46" class="g0"/><rect x="198" y="60" width="46" height="46" class="g0"/><rect x="244" y="60" width="46" height="46" class="g0"/><rect x="60" y="106" width="46" height="46" class="g0"/><rect x="106" y="106" width="46" height="46" class="g0"/><rect x="152" y="106" width="46" height="46" class="g0"/><rect x="198" y="106" width="46" height="46" class="g0"/><text x="221" y="134" class="mid strong">B′</text><rect x="244" y="106" width="46" height="46" class="g0"/><rect x="60" y="152" width="46" height="46" class="g0"/><rect x="106" y="152" width="46" height="46" class="g0"/><rect x="152" y="152" width="46" height="46" class="g0"/><rect x="198" y="152" width="46" height="46" class="g0"/><rect x="244" y="152" width="46" height="46" class="g0"/><rect x="60" y="198" width="46" height="46" class="g0"/><rect x="106" y="198" width="46" height="46" class="g0"/><text x="129" y="226" class="mid strong">A′</text><rect x="152" y="198" width="46" height="46" class="g0"/><rect x="198" y="198" width="46" height="46" class="g0"/><rect x="244" y="198" width="46" height="46" class="g0"/><path class="ln-b" d="M120 50C96 110 96 170 118 208" marker-end="url(#ahb)"/><path class="ln-b" d="M212 50C232 74 232 92 214 112" marker-end="url(#ahb)"/><text x="94" y="134" class="sm end cb">+10</text><text x="236" y="84" class="sm cb">+5</text><rect x="410" y="14" width="46" height="46" class="g0"/><text x="433" y="42" class="mid num">3.3</text><rect x="456" y="14" width="46" height="46" class="g0"/><text x="479" y="42" class="mid num">8.8</text><rect x="502" y="14" width="46" height="46" class="g0"/><text x="525" y="42" class="mid num">4.4</text><rect x="548" y="14" width="46" height="46" class="g0"/><text x="571" y="42" class="mid num">5.3</text><rect x="594" y="14" width="46" height="46" class="g0"/><text x="617" y="42" class="mid num">1.5</text><rect x="410" y="60" width="46" height="46" class="g0"/><text x="433" y="88" class="mid num">1.5</text><rect x="456" y="60" width="46" height="46" class="g0"/><text x="479" y="88" class="mid num">3.0</text><rect x="502" y="60" width="46" height="46" class="g0"/><text x="525" y="88" class="mid num">2.3</text><rect x="548" y="60" width="46" height="46" class="g0"/><text x="571" y="88" class="mid num">1.9</text><rect x="594" y="60" width="46" height="46" class="g0"/><text x="617" y="88" class="mid num">0.5</text><rect x="410" y="106" width="46" height="46" class="g0"/><text x="433" y="134" class="mid num">0.1</text><rect x="456" y="106" width="46" height="46" class="g0"/><text x="479" y="134" class="mid num">0.7</text><rect x="502" y="106" width="46" height="46" class="g0"/><text x="525" y="134" class="mid num">0.7</text><rect x="548" y="106" width="46" height="46" class="g0"/><text x="571" y="134" class="mid num">0.4</text><rect x="594" y="106" width="46" height="46" class="g0"/><text x="617" y="134" class="mid num co">−0.4</text><rect x="410" y="152" width="46" height="46" class="g0"/><text x="433" y="180" class="mid num co">−1.0</text><rect x="456" y="152" width="46" height="46" class="g0"/><text x="479" y="180" class="mid num co">−0.4</text><rect x="502" y="152" width="46" height="46" class="g0"/><text x="525" y="180" class="mid num co">−0.4</text><rect x="548" y="152" width="46" height="46" class="g0"/><text x="571" y="180" class="mid num co">−0.6</text><rect x="594" y="152" width="46" height="46" class="g0"/><text x="617" y="180" class="mid num co">−1.2</text><rect x="410" y="198" width="46" height="46" class="g0"/><text x="433" y="226" class="mid num co">−1.9</text><rect x="456" y="198" width="46" height="46" class="g0"/><text x="479" y="226" class="mid num co">−1.3</text><rect x="502" y="198" width="46" height="46" class="g0"/><text x="525" y="226" class="mid num co">−1.2</text><rect x="548" y="198" width="46" height="46" class="g0"/><text x="571" y="226" class="mid num co">−1.4</text><rect x="594" y="198" width="46" height="46" class="g0"/><text x="617" y="226" class="mid num co">−2.0</text><text x="175" y="268" class="mid sm">the grid and its jumps</text><text x="525" y="268" class="mid sm">value of each cell</text></svg>
+<figcaption>From A every action pays 10 and jumps to A′. From B every action pays 5 and jumps to B′. Bumping into the wall pays −1. The agent moves at random and the discount is 0.9.</figcaption></figure>
+<p>Two cells are worth a closer look. A is worth 8.8, less than the 10 it pays, because the agent lands at the bottom edge, where it keeps bumping into the wall. B is worth 5.3, more than the 5 it pays, because it lands in the middle, where the future is slightly good.</p>
+<h3 id="actionvalue">Action values</h3>
+<div class="key">$$q_\pi(s,a)=\mathbb E_\pi\big[\,G_t\mid S_t=s,\ A_t=a\,\big]$$</div>
+{{M:q}}
+<p>The action-value function ($q_\pi$) fixes the first action and follows the policy after that. State values compare states. Action values compare actions in one state, which is what you need to improve a policy.</p>
+<figure class="fig"><div class="pair"><svg viewBox="0 0 300 190" role="img" aria-label="State value: the policy chooses the first action."><text x="150" y="18" class="mid strong">state value</text><circle cx="150" cy="46" r="19" class="nd"/><text x="150" y="51" class="mid"><tspan class="mi">s</tspan></text><path class="ln" d="M150 65L80 112"/><circle cx="80" cy="119" r="6.5" class="ac"/><path class="ln" d="M80 126V160" marker-end="url(#ah)"/><path class="ln" d="M150 65L150 112"/><circle cx="150" cy="119" r="6.5" class="ac"/><path class="ln" d="M150 126V160" marker-end="url(#ah)"/><path class="ln" d="M150 65L220 112"/><circle cx="220" cy="119" r="6.5" class="ac"/><path class="ln" d="M220 126V160" marker-end="url(#ah)"/><text x="252" y="96" class="sm">policy</text><text x="150" y="182" class="mid sm">then follow the policy</text></svg><svg viewBox="0 0 300 190" role="img" aria-label="Action value: the first action is given."><text x="150" y="18" class="mid strong">action value</text><circle cx="150" cy="46" r="6.5" class="ac"/><text x="166" y="51"><tspan class="mi">s</tspan>, <tspan class="mi">a</tspan> given</text><path class="ln" d="M150 53L80 100" marker-end="url(#ah)"/><circle cx="80" cy="112" r="11" class="nd"/><path class="ln" d="M80 124V160" marker-end="url(#ah)"/><path class="ln" d="M150 53L150 100" marker-end="url(#ah)"/><circle cx="150" cy="112" r="11" class="nd"/><path class="ln" d="M150 124V160" marker-end="url(#ah)"/><path class="ln" d="M150 53L220 100" marker-end="url(#ah)"/><circle cx="220" cy="112" r="11" class="nd"/><path class="ln" d="M220 124V160" marker-end="url(#ah)"/><text x="298" y="78" class="sm end">environment</text><text x="150" y="182" class="mid sm">then follow the policy</text></svg></div><figcaption>The only difference is the first action. For the state value the policy picks it. For the action value you do.</figcaption></figure>
+{{Q:actionvalue}}
+<h3 id="vq">From one to the other</h3>
+<div class="key">$$v_\pi(s)=\sum_a\pi(a\mid s)\,q_\pi(s,a)$$ $$q_\pi(s,a)=\sum_{s',\,r}p(s',r\mid s,a)\,\big[\,r+\gamma\,v_\pi(s')\,\big]$$</div>
+{{M:vq}}
+<p>The first needs only the policy, which you have. The second steps through the environment, so it needs the transition probabilities. This is why methods without a model learn action values.</p>
+{{Q:vq}}
+<h3 id="experience">Values from experience</h3>
+<p>You can estimate a value the way you estimated an arm: average what you observed. The only change is that you now average returns, not single rewards.</p>
+<div class="demo" id="d-mc"><h4>Average many episodes</h4><p class="hint">Which policy gives the start the higher value: the short path along the edge, or the long one along the top? Guess, run 200 episodes of each, then change the slipping.</p><div class="body"></div></div>
+</section>
+
+<section id="optimal">
+<h2>Optimal policies</h2>
+<h3 id="ordering">Comparing policies</h3>
+<p>One policy is at least as good as another if its value is at least as high in every state. Two policies may not be comparable: each can win in some states. Even so, a finite MDP always has at least one policy that is at least as good as every other. That is an optimal policy ($\pi_*$).</p>
+<h3 id="many">Many policies, one value</h3>
+<p>All optimal policies share the same values, $v_*$ and $q_*$. Where two actions tie for the best action value, you may take either, or mix them in any proportion.</p>
+{{M:optimal}}
+<div class="warn"><h4>Common mistake</h4><p>There is always a deterministic optimal policy. That does not mean that every optimal policy is deterministic.</p></div>
+<p>To solve an MDP is to find an optimal policy, either directly or by finding the optimal values and picking the best action in each state. What is still missing is a way to compute the values. The Bellman equations supply it.</p>
+{{Q:optimal}}
+</section>
+
+<section id="cases">
+<h2>What happened in practice</h2>
+<h3 id="story">The boat that did not want to win</h3>
+<p>In 2016 OpenAI trained an agent on the boat race CoastRunners. People want to finish the race, if possible in front of the others. The game does not reward progress on the course directly. It gives points for hitting targets along the way. The team took the points as the reward and assumed that they went together with winning.</p>
+<p>The agent found a small lagoon with three targets that come back after a while. There it drove in a circle and hit them again and again, just as they returned. It crashed into other boats, caught fire and went the wrong way. It never finished the race. Its score was on average 20 % higher than that of human players.</p>
+<div class="ex"><h4>What to take from it</h4><p>The algorithm did nothing wrong. It maximised exactly what it was given. Before training, ask how somebody without any good will could collect this reward. And look at the behaviour, not only at the score: the score said that everything was fine.</p></div>
+{{Q:lesson}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>What are the parts of a Markov decision process?</summary>
+<p>"States, actions, transition probabilities and rewards, and usually a discount. The transitions say where an action leads, the rewards what it pays. The Markov property says that the current state is enough to predict what comes next. In practice, choosing states and rewards is the hard part."</p></details>
+<details class="more"><summary>Your state is a single camera picture. Is it Markov?</summary>
+<p>"Usually not, because a picture shows no speed. The common cure is to put several pictures into the state, or to keep a memory, for example with a recurrent network. If something stays hidden even then, it is a partially observable problem, and the agent works with an estimate of the situation."</p></details>
+<details class="more"><summary>What does the discount do, and how do you choose it?</summary>
+<p>"It decides how much later rewards count. As a rule of thumb, the agent looks about one over one minus gamma steps ahead: 10 steps for 0.9, 100 for 0.99. I choose it so that the important consequences lie inside this horizon. Larger is not always better, because learning then gets slower and noisier."</p></details>
+<details class="more"><summary>How would you design the reward for a delivery robot?</summary>
+<p>"I would reward the delivered parcel and subtract costs that are real: time, energy, damage. I would avoid rewards for steps that I only believe are useful, such as driving fast. Then I would ask how the reward could be collected without delivering, and watch recordings of the behaviour before I trust the numbers."</p></details>
+<details class="more"><summary>Can you add hints to the reward without changing the best policy?</summary>
+<p>"Yes, if the hint is a difference of potentials: gamma times the potential of the next state minus the potential of this one. On any path these hints add up to something that depends only on the start and the end, so going in circles earns nothing. A plain bonus for progress does not have this property."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Take the grid with the cliff and add a bonus of 0.5 for every step that brings the agent closer to the goal, without a penalty for steps away from it. Compute the best policy for several discounts and find out when it starts to walk back and forth. Then replace the bonus with a difference of potentials and show that the best path returns.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part of the chapter. Hide the leaves to see how much you can recall, then click one to check it.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>These questions cover the whole chapter. Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made. Calculations come back with new numbers when you start again.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

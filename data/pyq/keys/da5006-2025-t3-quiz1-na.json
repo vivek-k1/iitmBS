@@ -1,0 +1,159 @@
+{
+  "paperId": "da5006-2025-t3-quiz1-na",
+  "questions": {
+    "da5006-2025-t3-quiz1-na-q182": {
+      "steps": [
+        "Contrast stretching is a linear map, so the mean of the new pixels is the same map applied to the old mean. That saves transforming all nine pixels.",
+        "Minimum = 10, maximum = 90, so new = (old - 10) / 80 * 255. The old mean is (10 + 20 + ... + 90) / 9 = 450 / 9 = 50.",
+        "New mean = (50 - 10) / 80 * 255 = 0.5 * 255 = 127.50. The old mean is exactly halfway between min and max, so the new mean is halfway between 0 and 255."
+      ]
+    },
+    "da5006-2025-t3-quiz1-na-q184": {
+      "steps": [
+        "Test each statement against a definition: separability, correlation versus convolution, linearity, and isotropy (same response in all directions).",
+        "A direct k x k filter needs k^2 multiplications per pixel. A separable one does a pass of k and then another pass of k, which is 2k. For k = 5 that is 10 instead of 25.",
+        "Convolution flips the kernel, correlation does not. Gaussian filtering is a weighted sum, so it is linear and shift invariant. Sobel only approximates the gradient on a small grid, so its response changes slightly with edge direction.",
+        "So the only true statement is the one about the separable filter costing O(2k) per pixel instead of O(k^2)."
+      ]
+    },
+    "da5006-2025-t3-quiz1-na-q185": {
+      "steps": [
+        "The result must equal the centre pixel for every possible image. So what weights must the eight neighbours have?",
+        "If any neighbour has a non-zero weight, changing that neighbour changes the output. So all neighbour weights must be 0 and the centre weight must be 1.",
+        "That is the identity kernel, with a single 1 in the middle and 0 elsewhere. It returns the centre pixel exactly.",
+        "The 1/9 kernel averages, the kernel with 4 in the centre gives 0 on a flat image, and the kernel with 5 in the centre sharpens: it keeps the centre on flat areas but not for every image."
+      ]
+    },
+    "da5006-2025-t3-quiz1-na-q186": {
+      "steps": [
+        "Compute the pre-activation z once, then use it in all six functions. The sign of z decides the Indicator, ReLU and Leaky-ReLU outputs.",
+        "z = 0.5*1 + (-0.25)*(-2) + 0.1*0.5 + 0.8*4 - 0.2 = 0.5 + 0.5 + 0.05 + 3.2 - 0.2 = 4.05.",
+        "z is positive, so Linear, ReLU and Leaky-ReLU all give 4.05 and the Indicator gives 1.",
+        "Sigmoid = 1/(1 + e^(-4.05)) = 0.9829 and Softplus = ln(1 + e^4.05) = 4.0673. The list is 0.9829, 4.05, 1, 4.0673, 4.05, 4.05."
+      ]
+    },
+    "da5006-2025-t3-quiz1-na-q190": {
+      "steps": [
+        "Look at the negative side first. ReLU and Leaky ReLU differ only in their slope for x < 0.",
+        "ReLU is flat for x < 0, so its slope is 0 then 1: 1 goes with i. Leaky ReLU is 0.1x for x < 0, so its slope is 0.1 then 1: 2 goes with ii.",
+        "tanh has derivative 1 - f(x)^2, so 3 goes with iii. Sigmoid has derivative f(x)(1 - f(x)), so 4 goes with iv.",
+        "The matching is 1-i, 2-ii, 3-iii, 4-iv. The option that swaps the first two gives plain ReLU a leak, which is wrong."
+      ]
+    },
+    "da5006-2025-t3-quiz1-na-q193": {
+      "steps": [
+        "The formula is already given, so just substitute sigma. Remember to square sigma first.",
+        "sigma^2 = 1.5^2 = 2.25, so 2*pi*sigma^2 = 6.2832 * 2.25 = 14.137.",
+        "G(0, 0) = 1 / 14.137 = 0.0707, which is about 0.071."
+      ]
+    },
+    "da5006-2025-t3-quiz1-na-q194": {
+      "steps": [
+        "Sort the filters by what they compute: a blur, a first derivative, or a second derivative.",
+        "The Gaussian filter only blurs, so 1 goes with iii. Sobel computes horizontal and vertical gradients, so 2 goes with iv (gradient-based edge detection), which is more exact than plain edge detection.",
+        "The first derivative of Gaussian has its peak at an edge, so 3 goes with v (gradient is high). The Laplacian is a second derivative and changes sign at an edge, so 4 goes with ii (zero-crossing).",
+        "The matching is 1-iii, 2-iv, 3-v, 4-ii. The option that swaps the last two mixes up first and second derivative behaviour."
+      ]
+    },
+    "da5006-2025-t3-quiz1-na-q195": {
+      "steps": [
+        "Imagine shifting a small window around the pixel. In which directions does the content of the window change?",
+        "Flat region: all pixels are similar, so nothing changes in any direction, and 1 goes with iii.",
+        "Edge pixel: sliding along the edge shows no change, only sliding across it does, so 2 goes with i. Corner pixel: every shift changes the window a lot, so 3 goes with ii.",
+        "The matching is 1-iii, 2-i, 3-ii. The option giving a corner no change along the edge has swapped edge and corner."
+      ]
+    },
+    "da5006-2025-t3-quiz1-na-q196": {
+      "steps": [
+        "Test the tanh identity with a number such as x = 1. For the others, look at the slope of each function.",
+        "tanh(1) = 0.762 but 2*sigma(1) - 1 = 0.462, so that identity is false. The correct one is tanh(x) = 2*sigma(2x) - 1.",
+        "Differentiating 1/(1 + e^(-x)) gives sigma(x)(1 - sigma(x)), so that is true. ReLU has slope 0 or 1, so |ReLU(a) - ReLU(b)| <= |a - b|, which means it is 1-Lipschitz.",
+        "Swish goes from -0.142 at x = -3 down to about -0.278 near x = -1.28, then up to 0 at x = 0, so it is non-monotonic. All statements except the tanh one are true."
+      ]
+    },
+    "da5006-2025-t3-quiz1-na-q197": {
+      "steps": [
+        "Take the statements one at a time: output size, gradient of the weights, parameters in pooling, and output depth.",
+        "With stride 1 the output is n + 2p - k + 1. This equals n when p = (k - 1)/2, which is floor(k/2) for odd k. For example, k = 5 needs p = 2.",
+        "In CNN layers Y[i, j] is the sum of X[i+m, j+n] * W[m, n]. So dL/dW[m, n] is the sum over i, j of X[i+m, j+n] * dL/dY[i, j], which is the cross-correlation of X with dL/dY.",
+        "Max or average pooling is a fixed operation with nothing to learn, and each filter produces exactly one feature map. So all four statements are true."
+      ]
+    },
+    "da5006-2025-t3-quiz1-na-q198": {
+      "steps": [
+        "Recall the convolution theorem, and that multiplying DFTs gives circular convolution, which wraps around the borders.",
+        "The convolution theorem says F{a * b} = F{a} . F{b}. Padding with zeros to a larger size leaves room for the full result, so wrap-around does not spoil it and circular convolution matches the linear one.",
+        "Correlation is convolution without the flip. For real signals the missing flip becomes a complex conjugate in frequency, so correlation is elementwise multiplication with one spectrum conjugated.",
+        "Since F{a} . F{b} = F{b} . F{a}, a * b = b * a, so convolution is commutative. The statement that it is not commutative is false and the other three are true."
+      ]
+    },
+    "da5006-2025-t3-quiz1-na-q199": {
+      "steps": [
+        "A kernel is separable when it is a column vector times a row vector, meaning all its rows are multiples of one row (rank 1).",
+        "Kernel with rows 1 2 3, 2 4 6, 3 6 9: the rows are 1, 2, 3 times [1, 2, 3]. Kernel with 1s only at the four corners: the rows are 1, 0, 1 times [1, 0, 1]. Both have rank 1.",
+        "Kernel with rows 2 0 -2, 4 0 -4, 6 0 -6: the rows are 1, 2, 3 times [2, 0, -2], so it also has rank 1.",
+        "Kernel with rows 1 2 1, 0 0 0, 1 2 2: [1, 2, 2] is not a multiple of [1, 2, 1], so it has rank 2. It is the only one that is not separable."
+      ]
+    },
+    "da5006-2025-t3-quiz1-na-q201": {
+      "steps": [
+        "With a 3x3 window and no padding, the output of a 5x5 image is 3x3. Find which input window gives output position (3, 3), counting from 1.",
+        "Output (3, 3) is the last position, so the window covers rows 3-5 and columns 3-5: 19, 26, 28, 22, 17, 18, 24, 20, 27.",
+        "Sorted: 17, 18, 19, 20, 22, 24, 26, 27, 28. The 5th value is 22, so the answer is 22.",
+        "Do not centre the window on input pixel (3, 3). That window gives output (2, 2)."
+      ]
+    },
+    "da5006-2025-t3-quiz1-na-q202": {
+      "steps": [
+        "Each kernel entry is the coefficient of the matching pixel in the formula. The middle entry belongs to the pixel (x, y) itself.",
+        "The sum skips (u, v) = (0, 0), so f(x, y) does not appear in it. It only gives -1 to each of the 8 neighbours.",
+        "The separate term 8f(x, y) gives the centre its weight, so the middle element is 8. Check: 8 - 8*1 = 0, so the response on a flat region is zero, as it should be for a Laplacian."
+      ]
+    },
+    "da5006-2025-t3-quiz1-na-q203": {
+      "steps": [
+        "You need the two eigenvalues of M. Use trace and determinant: their sum is the trace and their product is the determinant.",
+        "Trace = 5 + 2 = 7 and det = 5*2 - 1*1 = 9. So L^2 - 7L + 9 = 0, which gives L = (7 +/- sqrt(49 - 36)) / 2 = (7 +/- sqrt(13)) / 2, that is 5.303 and 1.697.",
+        "L_min - L_max = -sqrt(13) = -3.606 and L_max + L_min = 7.",
+        "Straightness = -3.606 / 7 = -0.515. It is negative because the formula puts L_min first in the numerator."
+      ]
+    },
+    "da5006-2025-t3-quiz1-na-q204": {
+      "steps": [
+        "The gradient dL/dX has one value for each input pixel. So its spatial size is the same as the size of X.",
+        "In the forward pass with stride 1 and no padding, output size = input size - 5 + 1. dL/dY has the size of the output Y, which is 24.",
+        "24 = n - 4, so n = 28. Hence dL/dX is 28 x 28 and k = 28."
+      ]
+    },
+    "da5006-2025-t3-quiz1-na-q206": {
+      "steps": [
+        "Each filter must cover the full input depth, and there is one filter for every output channel.",
+        "One filter has k * k * M = 3 * 3 * 64 = 576 weights.",
+        "With N = 128 filters the total is 576 * 128 = 73728. Bias is ignored; including it would add 128 more."
+      ]
+    },
+    "da5006-2025-t3-quiz1-na-q207": {
+      "steps": [
+        "Update the velocity first, then the parameter. Watch the sign, because the gradient is negative.",
+        "v_t = gamma * v_(t-1) + gradient = 0.9 * 0.3 + (-0.5) = 0.27 - 0.5 = -0.23.",
+        "theta_(t+1) = 1.2 - 0.1 * (-0.23) = 1.2 + 0.023 = 1.223. The velocity is negative, so theta increases."
+      ]
+    },
+    "da5006-2025-t3-quiz1-na-q208": {
+      "steps": [
+        "Does alias = arr create a new array, or only a second name for the same one?",
+        "In Python, plain assignment copies nothing. alias and arr refer to the same NumPy array in memory.",
+        "alias[1, 1] = 0 changes the entry in the second row and second column, which was 6. Reading arr[1, 1] shows the same memory, so the value is 0.",
+        "The value would have stayed 6 only with alias = arr.copy()."
+      ]
+    },
+    "da5006-2025-t3-quiz1-na-q209": {
+      "steps": [
+        "Two points to check: is ravel() a view or a copy here, and which 2D position matches flat index 3?",
+        "arr is [[0, 1, 2], [3, 4, 5]]. It is contiguous in memory, so arr.ravel() returns a view and writing to v also changes arr.",
+        "With 3 columns, position (r, c) has flat index 3*r + c. So flat index 3 is r = 1, c = 0, that is arr[1, 0].",
+        "v[3] = 99 therefore makes arr[1, 0] = 99. With flatten() it would have stayed 3."
+      ]
+    }
+  }
+}

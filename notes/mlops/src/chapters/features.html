@@ -1,0 +1,220 @@
+<!-- Sources: slides "Week 3 - Data Management: Feature Store"; transcripts 08 to 11; LaTeX notes w03.tex; Seek practice assignment 3 and 4 (worked out, no official key). The Feast code on this page was run with Feast 0.69.0 on 2026-12-23: join at 10:59 gives the row of 10:00, a row at exactly the event time counts, 13:30 with a TTL of 2 hours gives an empty value, online values are empty until materialised, materialize-incremental on a new view starts at now minus TTL and therefore skips older rows.
+d-skew: spend per day normal around a customer mean between 250 and 370, limit 300. d-leak: simulated customers, logistic regression with two inputs, quality is the area under the ROC curve; 400 runs: newest value test 0.993, live 0.724; point in time 0.782 and 0.783.
+Cases. Gojek: gojek.io/blog/feast-bridging-ml-models-and-data (millions of customers and hundreds of thousands of drivers a day, transformations rewritten for serving, little reuse, inconsistent definitions); Google Cloud blog 2019-01-18 (developed jointly). Airbnb: Strange Loop 2019 abstract of Zipline (about 60% of time on collecting data and writing transformations, months to days). DoorDash: careersatdoordash.com 2020 and 2022 (tens of millions of key-value reads per second, Redis), 2023 (number of features grew more than tenfold from 2021 to 2022, part moved to CockroachDB, 75% lower cost per value). Leakage: Kapoor and Narayanan, Patterns 2023 (294 papers, 17 fields; civil war prediction). Project example: own machine sensor project (15 minute mean temperature, 5 minute vibration, 10 minute speed change, target 10 minutes ahead, Feast output compared with the pipeline output). -->
+
+<section id="why">
+<h2>One feature, two programs</h2>
+<h3 id="feature">From data to feature</h3>
+<p>Raw data is rarely what a model reads. A list of orders becomes "average spend in the last 30 days", a list of trips becomes "trips today". Such a computed input is called a feature. Finding good ones is a large part of the work, and it is work that several people in a company do at the same time without knowing it.</p>
+<h3 id="skew">Training-serving skew</h3>
+<p>A data scientist computes the features for training in one big job over years of data, for example in Spark or pandas. The live service needs the same features for one customer within milliseconds. So an engineer writes the calculation again, in another language on another system. Now two programs claim to compute the same number.</p>
+<p>Small differences creep in. One program skips days without an order, the other counts them as zero. One rounds, the other does not. One uses local time, the other world time. The model was trained on the first version and is fed the second. This is called training-serving skew. The test looked good, production is worse, and no log shows an error.</p>
+<div class="key">$$\text{feature in training}\ \neq\ \text{feature in serving}\ \Rightarrow\ \text{wrong predictions without an error}$$</div>
+{{M:skew}}
+<div class="demo" id="d-skew"><h4>Two programs, one feature</h4><p class="hint">A customer is accepted if the average daily spend is at least 300. The two programs treat empty days differently. Guess how many of 1000 decisions change.</p><div class="body"></div></div>
+<h3 id="dup">Two teams, one name</h3>
+<p>In a bank, the credit team estimates a person's income to decide about loans. The marketing team also has an "estimated income", computed with an older formula, to choose whom to write to. Marketing invites people whom the credit team then rejects. When a regulator asks what "estimated income" means, there are two answers.</p>
+<h3 id="lineage">Where did this value come from?</h3>
+<p>Two years after a loan was granted, the customer stops paying. The auditor asks how the estimated income was computed back then. The author has left the company. Without a record of the formula, the source and the date, nobody can answer. The path from source to feature to model is called feature lineage.</p>
+{{Q:pains}}
+</section>
+
+<section id="benefits">
+<h2>What a feature store does</h2>
+<h3 id="def">One place for features</h3>
+<p>A feature store is a central place where features are defined once, stored, found and served. It gives the same feature in two forms: with full history for training, and as the latest value for live predictions.</p>
+<figure class="fig slim"><svg viewBox="0 0 460 190" role="img" aria-label="One transformation fills a feature store. Its offline part feeds training, its online part feeds the live model.">
+<rect x="6" y="68" width="112" height="54" rx="8" class="f-m"/><text x="62" y="91" text-anchor="middle" class="lab strong" style="fill:var(--bg)">Transform</text><text x="62" y="110" text-anchor="middle" class="tick" style="fill:var(--bg)!important">source data</text>
+<path d="M122 84L172 48M122 106L172 142" class="axis" marker-end="url(#ah)"/>
+<rect x="176" y="18" width="130" height="54" rx="8" class="f-b"/><text x="241" y="41" text-anchor="middle" class="lab strong" style="fill:var(--bg)">Offline store</text><text x="241" y="60" text-anchor="middle" class="tick" style="fill:var(--bg)!important">full history</text>
+<rect x="176" y="118" width="130" height="54" rx="8" class="f-b"/><text x="241" y="141" text-anchor="middle" class="lab strong" style="fill:var(--bg)">Online store</text><text x="241" y="160" text-anchor="middle" class="tick" style="fill:var(--bg)!important">latest values</text>
+<path d="M241 76V114" class="axis" marker-end="url(#ah)"/>
+<path d="M310 45H346M310 145H346" class="axis" marker-end="url(#ah)"/>
+<text x="354" y="50" class="lab strong">Training</text><text x="354" y="150" class="lab strong">Live model</text>
+</svg><figcaption>Both stores are filled from the same transformation. That is what removes the skew.</figcaption></figure>
+<ul>
+<li>The same values for training and serving.</li>
+<li>Versions and lineage, from the source to the prediction.</li>
+<li>Reuse. Teams search for a feature before they build it again.</li>
+<li>Fast answers for live models.</li>
+<li>Overview: which features exist, who uses them, which are used by nobody.</li>
+</ul>
+{{M:store}}
+<h3 id="not">When you do not need one</h3>
+<p>A feature store is one more system to run. If one small team builds, trains and serves everything, a shared Python function does the job. If your model only runs in a nightly batch, there is usually no second program and so little risk of skew. If you send plain text to a hosted language model, you may have no features at all.</p>
+{{M:not}}
+{{Q:need}}
+</section>
+
+<section id="feast">
+<h2>Feast</h2>
+<h3 id="concepts">The parts</h3>
+<p>Feast is an open source feature store, started by the Indonesian company Gojek together with Google Cloud. It does not bring its own database. It is a thin layer over storage that you already have. The transformation happens outside, in any tool you like.</p>
+<div class="scroll"><table><thead><tr><th>Term</th><th>Meaning</th><th>Example</th></tr></thead><tbody>
+<tr><td>Entity</td><td>The thing that features describe, with its key</td><td>Driver, key <code>driver_id</code></td></tr>
+<tr><td>Feature</td><td>One column with a value per entity and time</td><td><code>trips_today</code></td></tr>
+<tr><td>Data source</td><td>The table or file with these columns and a timestamp</td><td>A table in BigQuery</td></tr>
+<tr><td>Feature view</td><td>A group of features from one source, linked to entities</td><td><code>driver_stats</code></td></tr>
+<tr><td>Registry</td><td>The catalogue of all definitions</td><td>What <code>feast apply</code> writes</td></tr>
+<tr><td>Project</td><td>A separate space with its own names</td><td>dev, staging, prod</td></tr>
+</tbody></table></div>
+<p>The timestamp is not optional. It says when a value became valid, and the most important function of a feature store depends on it.</p>
+{{M:view}}
+<h3 id="code">In code</h3>
+<pre><code>driver = Entity(name="driver", join_keys=["driver_id"])
+
+source = FileSource(path="data/driver_stats.parquet",
+                    timestamp_field="event_timestamp")
+
+driver_stats = FeatureView(
+    name="driver_stats",
+    entities=[driver],
+    ttl=timedelta(hours=2),
+    schema=[Field(name="trips_today", dtype=Int64)],
+    source=source,
+)</code></pre>
+<p>The command <code>feast apply</code> reads such files and writes the definitions into the registry. The files themselves live in Git, so a changed definition is reviewed like any other code.</p>
+</section>
+
+<section id="pit">
+<h2>The point-in-time join</h2>
+<h3 id="idea">What was known at that moment?</h3>
+<p>To train, you need examples from the past: at 12:30 on that day this customer asked for a loan, and later he did or did not pay. For each example you need the features as they were at 12:30. A value from 14:00 did not exist yet. If you use it, the model learns from the future. This is called data leakage.</p>
+<p>A point-in-time join does it right. For each event it takes the newest feature row at or before the time of the event. The time to live (TTL) sets how old this row may be. If there is no row that is recent enough, the feature stays empty.</p>
+<div class="key">$$x(t)=\text{newest value with}\quad t-\text{TTL}\ \le\ \text{timestamp}\ \le\ t$$</div>
+{{M:pit}}
+<div class="demo" id="d-pit"><h4>Join at the right moment</h4><p class="hint">Each circle is a feature row: the orders of a customer so far today, written at that time. Move the event. Which row should the training example get?</p><div class="body"></div></div>
+{{Q:pit}}
+<h3 id="history">Get training data</h3>
+<pre><code>events = pd.DataFrame({
+    "driver_id": [7, 7],
+    "event_timestamp": [...],      # when the trip started
+    "trip_ok": [1, 0],             # the label
+})
+train = store.get_historical_features(
+    entity_df=events,
+    features=["driver_stats:trips_today"],
+).to_df()</code></pre>
+<p>You bring the events with their time and label, and Feast adds the features. Writing this join yourself in SQL is possible and easy to get wrong.</p>
+<h3 id="leak">What leakage does to a model</h3>
+<p>Take a model for late loans. One feature is the number of late payments. Today's customer table shows many late payments for exactly those people who later failed to pay. A model trained on that table looks brilliant in the test, because the answer is hidden in the input. On the day of the application, the number was still low.</p>
+<div class="demo" id="d-leak"><h4>How data leakage changes ROC AUC</h4><p class="hint">ROC AUC gives the probability that a randomly selected positive case ranks above a randomly selected negative case, with half credit for ties. Compare the test and simulated production scores.</p><div class="body"></div></div>
+<p>The data and deployment conditions are simulated. Across 400 repetitions, the model trained with leakage averaged 0.99 ROC AUC on the contaminated test and 0.72 in simulated production. Using point-in-time features during training and evaluation gave about 0.78 in both settings.</p>
+{{M:leak}}
+</section>
+
+<section id="stores">
+<h2>Offline and online</h2>
+<h3 id="two">Two stores, two questions</h3>
+<div class="scroll"><table><thead><tr><th></th><th>Offline store</th><th>Online store</th></tr></thead><tbody>
+<tr><td>Question</td><td>What was the value at each past event?</td><td>What is the value now?</td></tr>
+<tr><td>Used for</td><td>Training, nightly scoring</td><td>Live predictions</td></tr>
+<tr><td>Holds</td><td>Full history</td><td>Latest value per entity</td></tr>
+<tr><td>Speed</td><td>Seconds to minutes</td><td>Milliseconds</td></tr>
+<tr><td>Typical system</td><td>BigQuery, Snowflake, Parquet files</td><td>Redis, DynamoDB, SQLite for tests</td></tr>
+<tr><td>Feast call</td><td><code>get_historical_features</code></td><td><code>get_online_features</code></td></tr>
+</tbody></table></div>
+<h3 id="mat">Filling the online store</h3>
+<p>Values from a table do not appear online by themselves. A job copies the latest ones. Feast calls this materialising, and you schedule it, for example every hour.</p>
+<pre><code>feast materialize-incremental $(date -u +%Y-%m-%dT%H:%M:%S)
+
+store.get_online_features(
+    features=["driver_stats:trips_today"],
+    entity_rows=[{"driver_id": 7}],
+).to_dict()</code></pre>
+<p>If online values are empty, check three things. Has the job run at all? Does its time window contain the timestamps of the data? Does the key have the same type on both sides, 7 and not "7"?</p>
+<p>Streams work the other way round. New events are pushed into the store as they arrive, so values are seconds old instead of hours. The same event can arrive twice, so writing it twice must not change the result.</p>
+{{M:mat}}
+{{Q:fresh}}
+</section>
+
+<section id="design">
+<h2>Designing feature views</h2>
+<h3 id="star">From business tables to features</h3>
+<p>Many companies keep their data as a star: one table of events in the middle, tables of customers, products and channels around it. These are the <a href="data.html#kinds">facts and dimensions</a> of data management. The way to a feature store is always the same.</p>
+<ol>
+<li>Each dimension becomes an entity: customer, product, channel.</li>
+<li>The facts are aggregated over time windows: spend in 30 days, purchases per channel in 7 days.</li>
+<li>The aggregated table, with a timestamp, becomes a feature view linked to its entities.</li>
+</ol>
+<p>A single purchase is not a feature. It is an event from which features are made.</p>
+{{M:star}}
+<div class="demo" id="d-star"><h4>Design a feature view</h4><p class="hint">Eight things from an online shop. Which role does each one get?</p><div class="body"></div></div>
+<h3 id="agree">Agree on the definition first</h3>
+<p>Suppose sales and finance both forecast revenue and get different numbers, because one counts orders and the other counts payments. A better model does not help. The two teams must agree what revenue is, put this one definition into the feature store, and build both forecasts on it.</p>
+</section>
+
+<section id="vector">
+<h2>Feature stores and language models</h2>
+<h3 id="vdb">Look up or look around</h3>
+<p>A vector database stores embeddings, which are long lists of numbers that stand for the meaning of a text or a picture. Its question is "what is similar to this?". A feature store answers "what do we know about customer 7?". Many systems need both: the feature store supplies the preferences of a user, the vector database finds products like the one on the screen.</p>
+{{M:vector}}
+<h3 id="gen">Uses with generative models</h3>
+<ul>
+<li>A chatbot looks up verified facts about a customer or a product before it answers, which leaves less room for invention.</li>
+<li>A search over company documents is narrowed first by stored fields such as department or language.</li>
+<li>A shopping assistant reads past purchases, so it does not offer a laptop to someone who bought one last week.</li>
+</ul>
+</section>
+
+<section id="cases">
+<h2>How real companies got there</h2>
+<h3 id="gojek">Gojek: matching drivers and customers</h3>
+<p>Gojek assigns millions of customers to hundreds of thousands of drivers every day. One of its first machine learning systems chose the right driver. The features were written in Python for training and then written again for serving. That cost double work and produced skew. Other teams could not find or reuse them. Feast grew out of these problems.</p>
+<h3 id="airbnb">Airbnb: most of the time went into plumbing</h3>
+<p>Airbnb found that its people spent about 60 per cent of their machine learning time on collecting data and writing transformations. Its own platform lets them describe a feature once. The system then builds the correct history for training and serves the live value. Work that had taken months took days. Point-in-time correctness was a central part of it.</p>
+<h3 id="doordash">DoorDash: speed has a price</h3>
+<p>The delivery company DoorDash ranks shops and dishes while you scroll. In 2022 its models read tens of millions of stored values per second. The store was Redis, which keeps everything in memory. When the number of features grew more than tenfold within a year, memory became expensive. Moving part of the features to a database on disk cut the cost per value by about 75 per cent, with little extra delay. Not every feature needs the fastest store.</p>
+{{Q:memory}}
+<h3 id="science">Leakage in 294 papers</h3>
+<p>Two researchers at Princeton collected reviews from many sciences. They found data leakage in 294 papers from 17 fields. In one field, the prediction of civil wars, complex models seemed far better than a simple old method. After the leaks were repaired, they were not substantially better.</p>
+<p>These papers were written by experts and checked by experts. When a result looks too good, look for the future in your features before you celebrate.</p>
+{{M:cases}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>What is training-serving skew, and how do you prevent it?</summary>
+<p>"It means that the model gets different inputs in production than in training, although both should be the same feature. It often happens because the calculation was written twice. I prevent it with one definition for both, either a shared function or a feature store. And I check it: I log the live features, compute the same rows offline and compare them."</p>
+<p>They may ask next: is this the same as drift? No. With drift the world changes. With skew our own code disagrees with itself, often from the first day.</p></details>
+<details class="more"><summary>Explain a point-in-time join.</summary>
+<p>"For every training example I take the newest feature value that existed at the moment of the prediction, never a later one. For a loan request at 12:30 I use the row from 11:00 and not the one from 14:00. A time to live excludes values that are too old. Without it I leak the future into training, and the test result becomes too good."</p></details>
+<details class="more"><summary>Your model has an accuracy of 99 per cent in testing. What do you think?</summary>
+<p>"I am suspicious. First I compare with a trivial rule, because with rare events 99 per cent may be easy. Then I look for leakage. I check the most important feature and ask whether it was known at the time of the decision. I check whether the same customer is in training and test, and whether the split follows time. Leakage was found in 294 papers across 17 fields, so it happens to experts too."</p></details>
+<details class="more"><summary>When would you not use a feature store?</summary>
+<p>"With one small team, a few models or only batch predictions. Then a shared, tested function is cheaper than another system. I would introduce a store when a second team needs the same features, or when a model has to answer live and needs history as well."</p></details>
+<details class="more"><summary>Live predictions became slow. The feature lookup takes most of the time. What do you do?</summary>
+<p>"I measure first: how many lookups per request, and how large are they? Then I fetch all features of a request in one call instead of many, keep very frequent entities in a small cache in the service, and remove features that the model hardly uses. If the slowness comes each morning, I look at the job that refills the store and let it write only what changed."</p></details>
+<details class="more"><summary>Online features come back empty for some users. How do you search?</summary>
+<p>"I follow the value backwards. Is it in the source? Did the last materialisation run, and did its window include this timestamp? Is the value older than its time to live? Does the key match in type and spelling? New users have no history, so the model needs a sensible default for them, and the same default must have been used in training."</p></details>
+<h3 id="project">Talking about your project</h3>
+<div class="ex"><h4>An example with overheating machines</h4>
+<p>"My model warned ten minutes before a machine overheats. The features were the mean temperature of the last 15 minutes, the variation of the vibration over 5 minutes, and the change in speed over 10 minutes.</p>
+<p>All windows look backwards in time. The label is the temperature exactly ten minutes later, so it was easy to leak it by mistake. I kept the label out of the feature view and added it only when I built the training table, with the time of the prediction. Feast then joined the values that were known at that moment.</p>
+<p>I also compared the values from Feast with the output of my own pipeline for every row and stopped the run if they differed. For the test I used the last 20 per cent of the time line, not a random sample."</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each line from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Choose an answer and press Check. If it is wrong, the page tells you which mistake you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

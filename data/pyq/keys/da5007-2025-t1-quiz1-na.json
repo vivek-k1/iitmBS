@@ -1,0 +1,113 @@
+{
+  "paperId": "da5007-2025-t1-quiz1-na",
+  "questions": {
+    "da5007-2025-t1-quiz1-na-q193": {
+      "steps": [
+        "Compare what the two methods do while exploring: epsilon-greedy picks uniformly among all arms, while softmax uses the Q-values. Test each statement against this.",
+        "Statement 1 holds: higher estimates get higher probability, so clearly bad actions are rarely tried. (Strictly, the probability is proportional to e^(Q/T), not to Q.)",
+        "Statement 2 is false: if the temperature drops too sharply, softmax becomes greedy early and can lock on to a wrong arm. The temperature must also be decayed slowly.",
+        "Statement 3 holds: actions with Q close to the maximum get nearly equal chances, while epsilon-greedy treats them like any other non-greedy action. So 1 and 3 are correct."
+      ]
+    },
+    "da5007-2025-t1-quiz1-na-q194": {
+      "steps": [
+        "Recall the difference between v_pi(s) and q_pi(s,a): which one fixes the first action?",
+        "q_pi(s,a) = E[G_t | S_t = s, A_t = a], with pi followed after the first action.",
+        "So the expected return from s, after taking a and then following pi, is 2.5. If a is not fixed, the quantity is v_pi(s), which can be different.",
+        "An expected value need not occur in any episode. For example, returns of 0 and 5 with equal chance average 2.5, so statements about 'some episodes' are not always true."
+      ]
+    },
+    "da5007-2025-t1-quiz1-na-q197": {
+      "steps": [
+        "For a true average, Q_k must equal (r_1 + ... + r_k)/k. Try to write this in terms of Q_(k-1).",
+        "The sum of the first k-1 rewards is (k-1)*Q_(k-1). So Q_k = [(k-1)*Q_(k-1) + r_k]/k = Q_(k-1) + (1/k)*(r_k - Q_(k-1)).",
+        "Comparing with the given formula, alpha = 1/k. Check k = 1: Q_1 = 0 + 1*(r_1 - 0) = r_1, as expected.",
+        "1/(k-1) is undefined at k = 1, and 1/(k+1) would give Q_1 = r_1/2, which is not the average."
+      ]
+    },
+    "da5007-2025-t1-quiz1-na-q198": {
+      "steps": [
+        "UCB picks the arm with the largest estimate plus exploration bonus, not the largest estimate alone. The UCB1 bonus with c = 1 is c*sqrt(2 ln t / n), with t = 100.",
+        "2 ln 100 = 9.21. The bonuses are sqrt(9.21/25) = 0.607, sqrt(9.21/24) = 0.619, sqrt(9.21/36) = 0.506 and sqrt(9.21/15) = 0.784.",
+        "Totals: Arm 1 = 3.107, Arm 2 = 3.419, Arm 3 = 3.406, Arm 4 = 3.384.",
+        "Arm 2 has the largest total, so it is sampled next. The result depends on the formula: the version without the 2 inside the root gives Arm 3 (3.258 against 3.238)."
+      ]
+    },
+    "da5007-2025-t1-quiz1-na-q202": {
+      "steps": [
+        "Write G0 = R1 + gamma*R2 + gamma^2*R3 + ... with R_t = 2t. The rewards grow, but the discount shrinks faster, so the sum is finite.",
+        "G0 = 2*(1 + 2*0.8 + 3*0.8^2 + ...), and the standard sum 1 + 2x + 3x^2 + ... equals 1/(1 - x)^2.",
+        "G0 = 2/(1 - 0.8)^2 = 2/0.04 = 50."
+      ]
+    },
+    "da5007-2025-t1-quiz1-na-q203": {
+      "steps": [
+        "Each policy repeats a cycle of 2 steps and comes back to the top state. So compare the discounted reward of one cycle for each policy.",
+        "Left gives +1 and then 0, so one cycle is worth 1 + gamma*0 = 1. Right gives 0 and then +2, so one cycle is worth 0 + 2*gamma.",
+        "Over all cycles, v_left = 1/(1 - gamma^2) and v_right = 2*gamma/(1 - gamma^2).",
+        "Both are optimal when these are equal: 1 = 2*gamma, so gamma = 0.5. Above 0.5 going right is better, and below 0.5 going left is better."
+      ]
+    },
+    "da5007-2025-t1-quiz1-na-q204": {
+      "steps": [
+        "Compare the number of arms (10000) with the number of pulls (10000). Ask what each method does with its first pulls.",
+        "UCB1 must try every arm once before using its bounds. That takes all 10000 pulls, so its average reward is only about (10 + 100)/2 = 55.",
+        "Softmax with tau = 1000 is almost uniform: e^(100/1000) = 1.105 and e^(10/1000) = 1.010, so it also averages about 55 to 57.",
+        "0.1-greedy soon finds an arm with mean near 100 and uses it in about 90% of pulls. Its average is roughly 0.9*100 + 0.1*55 = 95.5, so it accumulates the most."
+      ]
+    },
+    "da5007-2025-t1-quiz1-na-q205": {
+      "steps": [
+        "Now there are only 10 arms and 10000 pulls, so trying every arm once costs almost nothing. Compare how much each method keeps exploring after that.",
+        "0.1-greedy explores in 10% of pulls for ever, and half of those hit arms with mean near 10. Its average is about 0.9*100 + 0.1*55 = 95.5.",
+        "Softmax with tau = 1000 is nearly uniform, so it averages about 57. UCB1 tries each arm once, and its bonus of at most about 4 can never cover the gap of about 90, so it stays with arms near 100.",
+        "So UCB1 with c = 1 should accumulate the most (a simulation gave about 101 per pull against 96 to 97 for 0.1-greedy). Note: the official key differs, as it says 0.1-greedy, which fits the 10000-arm case but not 10 arms."
+      ]
+    },
+    "da5007-2025-t1-quiz1-na-q206": {
+      "steps": [
+        "A stochastic policy can be optimal only if two actions in some state are equally good. So compare 'right' and 'self' in states 1 and 2.",
+        "Going right each time: v*(2) = -1 and v*(1) = -1 + 0.9*(-1) = -1.9.",
+        "In state 2, self gives -1 + 0.9*(-1) = -1.9, worse than -1. In state 1, self gives -1 + 0.9*(-1.9) = -2.71, worse than -1.9.",
+        "'Right' is strictly better in both states, so any chance given to 'self' lowers the value. State 3 is terminal, so there is no real choice there, and the statement is FALSE."
+      ]
+    },
+    "da5007-2025-t1-quiz1-na-q207": {
+      "steps": [
+        "Every move before state 3 costs -1, so the optimal policy takes the shortest path: right, then right.",
+        "State 3 has value 0, so v*(2) = -1 + 0.9*0 = -1.",
+        "v*(1) = -1 + 0.9*v*(2) = -1 - 0.9 = -1.9."
+      ]
+    },
+    "da5007-2025-t1-quiz1-na-q208": {
+      "steps": [
+        "A label like -1/0.9 means reward -1 with probability 0.9. From state 2, moving right succeeds with 0.9 and returns to state 2 with 0.1.",
+        "Moving right is optimal, since 'self' only wastes a step. So v(2) = -1 + 0.9*(0.9*v(3) + 0.1*v(2)), with v(3) = 0.",
+        "v(2) = -1 + 0.09*v(2), so 0.91*v(2) = -1 and v(2) = -1.0989, about -1.1."
+      ]
+    },
+    "da5007-2025-t1-quiz1-na-q209": {
+      "steps": [
+        "From state 1, moving right reaches state 2 with probability 0.8 and falls back to state 1 with 0.2, with reward -1 each time. You need v*(2) first.",
+        "For state 2: v(2) = -1 + 0.9*0.1*v(2), so v(2) = -1/0.91 = -1.0989.",
+        "For state 1: v(1) = -1 + 0.9*(0.8*v(2) + 0.2*v(1)) = -1 - 0.7912 + 0.18*v(1).",
+        "So 0.82*v(1) = -1.7912 and v(1) = -2.184, about -2.18."
+      ]
+    },
+    "da5007-2025-t1-quiz1-na-q210": {
+      "steps": [
+        "For each trajectory, find the first time s3 appears and add up the discounted rewards from there. The boxed s4 is terminal.",
+        "s3 appears once in each trajectory, just before the end. So its return is only the next reward: 6, 8 and 6.",
+        "v(s3) = (6 + 8 + 6)/3 = 20/3 = 6.666..., which matches the key 6.66."
+      ]
+    },
+    "da5007-2025-t1-quiz1-na-q211": {
+      "steps": [
+        "Every-visit MC uses each occurrence of s1. Count them: the first trajectory has two and the others have one each, so there are 4 returns.",
+        "Trajectory 1, first visit: 4 + 0.9*2 + 0.81*6 + 0.729*6 = 15.034. Second visit: 6 + 0.9*6 = 11.4.",
+        "Trajectory 2: 3 + 0.9*8 = 10.2. Trajectory 3: 7 + 0.9*6 = 12.4.",
+        "Average = (15.034 + 11.4 + 10.2 + 12.4)/4 = 49.034/4 = 12.26, which is within the accepted range around 12.25."
+      ]
+    }
+  }
+}

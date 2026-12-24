@@ -1,0 +1,98 @@
+{
+  "paperId": "cs3004-2025-t2-quiz2-na",
+  "questions": {
+    "cs3004-2025-t2-quiz2-na-q264": {
+      "steps": [
+        "Training loss tells you about bias, and the gap between validation and training loss tells you about variance. Read both values at the end of 50 epochs for each plot.",
+        "M2 has both losses rising with epochs, so gradient descent is diverging, which points to a learning rate that is too high. M3 has very low training loss but rising validation loss, which is overfitting: low bias and high variance.",
+        "M1 ends with both losses very low and close together: low bias and low variance. M4 flattens with training loss still high and validation loss near it: high bias and low variance.",
+        "So the pairing is M1 to (C), M2 to (A), M3 to (B), M4 to (D)."
+      ]
+    },
+    "cs3004-2025-t2-quiz2-na-q266": {
+      "steps": [
+        "Let the input layer have n neurons, so the hidden layer has 0.3n. Count the weights that must be saved in each network.",
+        "Network-1 has two separate matrices, each with n * 0.3n = 0.3n^2 weights, so n1 = 0.6n^2.",
+        "In Network-2, W2 is just the transpose of W1, so only W1 needs to be saved and n2 = 0.3n^2.",
+        "n1/n2 = 0.6/0.3 = 2. The 30% figure cancels out, so it does not affect the ratio."
+      ]
+    },
+    "cs3004-2025-t2-quiz2-na-q267": {
+      "steps": [
+        "With noisy labels, every class has a non-zero target. So the cross entropy -sum(y_i * ln(yhat_i)) has five terms, not only the true class term.",
+        "True class term: -0.9 * ln(0.6) = 0.9 * 0.5108 = 0.4597.",
+        "The other four terms: 4 * 0.025 * (-ln(0.1)) = 0.1 * 2.3026 = 0.2303.",
+        "Loss = 0.4597 + 0.2303 = 0.69. Note: the official key is shown as 37.32 with tolerance 36.68, which is a range of 0.64 to 74; 0.69 is inside it, but 37.32 itself is not the correct loss."
+      ]
+    },
+    "cs3004-2025-t2-quiz2-na-q271": {
+      "steps": [
+        "The minimum of L_D is where both partial derivatives are zero. You can also complete the squares.",
+        "L_D = (w1 - 1)^2 + (w2 - 1)^2, because expanding this gives w1^2 + w2^2 - 2w1 - 2w2 + 2.",
+        "This is a sum of squares, so its minimum value 0 occurs at w1 = 1 and w2 = 1. So the answer is (1, 1); at (0, 0) the loss is 2."
+      ]
+    },
+    "cs3004-2025-t2-quiz2-na-q272": {
+      "steps": [
+        "At w* the gradient of the total loss L = L_D + (lambda/2)*||w||^2 is zero. Write this condition for one coordinate.",
+        "For w1: 2*w1 - 2 + lambda*w1 = 0. The equation for w2 has the same form.",
+        "Put w1 = 0.5: 1 - 2 + 0.5*lambda = 0, so lambda = 2."
+      ]
+    },
+    "cs3004-2025-t2-quiz2-na-q273": {
+      "steps": [
+        "Find w* as a formula in lambda and compare its length with that of w_D*. Remember that lambda is strictly positive.",
+        "Setting the gradient of L_D to zero gives w_D* = (1, 1), with norm sqrt(2). Setting the gradient of L to zero gives 2w - 2 + lambda*w = 0, so each entry of w* is 2/(2 + lambda).",
+        "For any lambda > 0, 2/(2 + lambda) is less than 1, so ||w*|| = sqrt(2)*2/(2 + lambda) is less than sqrt(2).",
+        "So there is no lambda > 0 for which ||w*|| > ||w_D*||. L2 regularization pulls the weights towards the origin."
+      ]
+    },
+    "cs3004-2025-t2-quiz2-na-q274": {
+      "steps": [
+        "Follow the signal from x = 1 through the layers. Check whether any ReLU cuts it off when k > 0.",
+        "h1 = max(0, k*1) = k, then h2 = max(0, k*k) = k^2, and so on. All values are positive, so ReLU does not change anything.",
+        "After the n - 1 hidden layers the value is k^(n-1). The linear output neuron multiplies by w_n = k once more.",
+        "So yhat = k^n. The value k^(n-1) is only the output of the last hidden layer."
+      ]
+    },
+    "cs3004-2025-t2-quiz2-na-q275": {
+      "steps": [
+        "All the ReLU units are active for k > 0 and x = 1, so yhat = w1*w2*...*wn. Use dL/dw1 = (yhat - y) * dyhat/dw1.",
+        "With y = 0 and all weights equal to k, yhat - y = k^n.",
+        "dyhat/dw1 = w2*w3*...*wn = k^(n-1), as there are n - 1 weights left.",
+        "dL/dw1 = k^n * k^(n-1) = k^(2n-1)."
+      ]
+    },
+    "cs3004-2025-t2-quiz2-na-q276": {
+      "steps": [
+        "The output is yhat = w_n * h_(n-1), with no ReLU at the output. Since w_n is not 0, see what yhat = 0 says about h_(n-1).",
+        "h_(n-1) must be 0, so some hidden ReLU received an input that was not positive. If w1, ..., w_(n-1) were all positive, then with x = 1 every hidden value would be positive.",
+        "No weight is zero, so at least one of w1, ..., w_(n-1) must be negative. This is the statement that some w_j < 0 with 1 <= j < n.",
+        "One negative hidden weight is enough, so not all weights need to be negative. A positive weight is also not needed: with all weights negative, h1 = 0 and yhat is still 0."
+      ]
+    },
+    "cs3004-2025-t2-quiz2-na-q277": {
+      "steps": [
+        "A 3x3 kernel on a 4x4 input with S = 1 and P = 0 gives a 2x2 output. W has 1s at top-middle, top-right, middle-left, middle-right and bottom-middle.",
+        "Top-left = 0 + 2 + 0 + 1 + 2 = 5. Top-right = 2 + 0 + 1 + 0 + 0 = 3.",
+        "Bottom-left = 1 + 1 + 0 + 0 + 1 = 3. Bottom-right = 1 + 0 + 2 + 1 + 0 = 4.",
+        "All values are positive, so ReLU changes nothing and the output is [[5, 3], [3, 4]]. The 3x3 choice is just a patch of X, not a convolution output."
+      ]
+    },
+    "cs3004-2025-t2-quiz2-na-q278": {
+      "steps": [
+        "First find the 2x2 output of the conv+relu layer. Then a max-pool with F = 2 covers that whole output in one window.",
+        "Sliding W over X gives [[5, 3], [3, 4]]. For example, the top-left value is 0 + 2 + 0 + 1 + 2 = 5. ReLU leaves these positive values unchanged.",
+        "yhat = max(5, 3, 3, 4) = 5."
+      ]
+    },
+    "cs3004-2025-t2-quiz2-na-q279": {
+      "steps": [
+        "Max pooling sends the gradient only to the position that had the maximum. So find which 3x3 window of X produced yhat.",
+        "The conv+relu output is [[5, 3], [3, 4]], so yhat = 5 comes from the top-left window. Then dL/dyhat = yhat - y = 5 - 4 = 1.",
+        "In that window, W13 (top-right weight) multiplies the entry in row 1, column 3 of X, which is 2. ReLU is active, so its slope is 1.",
+        "dL/dW13 = 1 * 1 * 2 = 2."
+      ]
+    }
+  }
+}

@@ -1,0 +1,270 @@
+<!-- Sources: slides "Week 1 - Introduction to MLOps"; transcripts 01-04 (self-driving car, bank loan traceability, naive Bayes assumption, mobile-store vs home loan, landscape, ML in practice with human steps, Google hidden technical debt paper); LaTeX notes w01.tex; Seek week 1 Questions to Ponder. Demo d-decay: classes N(-1,1) and N(+1,1), threshold at the training midpoint, accuracy 0.5*(Phi(1-s)+Phi(1+s)) for shift s. Demo d-champ: 600 runs per setting.
+Cases. Knight Capital: SEC press release 2013-222 and The Register 2013-10-23 on the SEC order (eighth server, 97 emails, >4 million orders for 212 customer orders, 45 minutes, >460 million dollars, no second review). FICO and Unity: Reuters via nbcnews.com rcna52079 (threshold 850 to 900, 20 analysts, 9,000 institutions, 2 billion cards; Unity 110 million dollars). Zillow: Q3 2021 shareholder letter, 10-Q (304.4 million write-down, about 25% of staff). Epic sepsis model: JAMA Intern Med 2021, PMC8218233, sensitivity 33%, specificity 83%, PPV 12%, 7% prevalence, AUC 0.63 against 0.76 to 0.83 from the vendor (Fierce Healthcare); a later single-system study, PMC10317482, found sensitivity 86%. Uber: Meet Michelangelo (2017) and From Predictive to Generative (2024). Zomato: Rootconf Delhi 2020 talk proposal (1 to 2 months to go live, Flink, MLflow, Redis feature store). Google: Sculley et al., NIPS 2015. The five incidents in d-oncall are invented. Project example: own course pipeline, facts from Graded_Assignment/CLAUDE.md. -->
+
+<section id="why">
+<h2>Why models need operations</h2>
+<h3 id="define">The definition</h3>
+<p>MLOps is the set of operational processes that manage machine learning models, the code that produces them and the data they rely on. The aim is that a model applied to a real problem is reliable and can be trusted.</p>
+<div class="key">$$\text{MLOps manages}\quad\text{models}\ +\ \text{code}\ +\ \text{data}$$</div>
+{{M:define}}
+<p>Think of a self-driving car. Its models were trained with certain assumptions about roads, traffic and weather. Every street tests those assumptions. A car trained in one country and driven in another meets rules, signs and habits it never saw, and its models become wrong without any line of code changing.</p>
+<h3 id="layers">Data, features and models all change</h3>
+<p>The source data changes as fast as the business that produces it. From each version of the data you extract several variants of features, and from each set of features you try several models. So in practice there are many more models than feature sets, and many more feature sets than changes to the source. All three layers move all the time, and so does the code between them.</p>
+<figure class="fig slim"><svg viewBox="0 0 460 150" role="img" aria-label="Three layers: few data versions, more feature sets, many models">
+<text x="10" y="34" class="lab strong">Data</text><text x="10" y="80" class="lab strong">Features</text><text x="10" y="126" class="lab strong">Models</text>
+<rect x="110" y="18" width="60" height="24" rx="4" class="f-m"/>
+<rect x="110" y="64" width="40" height="24" rx="4" class="f-b"/><rect x="160" y="64" width="40" height="24" rx="4" class="f-b"/><rect x="210" y="64" width="40" height="24" rx="4" class="f-b"/>
+<rect x="110" y="110" width="22" height="24" rx="4" class="f-o"/><rect x="140" y="110" width="22" height="24" rx="4" class="f-o"/><rect x="170" y="110" width="22" height="24" rx="4" class="f-o"/><rect x="200" y="110" width="22" height="24" rx="4" class="f-o"/><rect x="230" y="110" width="22" height="24" rx="4" class="f-o"/><rect x="260" y="110" width="22" height="24" rx="4" class="f-o"/><rect x="290" y="110" width="22" height="24" rx="4" class="f-o"/>
+<text x="330" y="34" class="tick">one change</text><text x="330" y="80" class="tick">a few sets</text><text x="330" y="126" class="tick">many</text>
+</svg><figcaption>Each layer multiplies the one above it, and every box needs a version.</figcaption></figure>
+<h3 id="trace">Which model made this decision?</h3>
+<p>Banks must be able to explain a loan decision. If a customer complains to the regulator that a rejection was unfair, the bank has to show which input variables were used and which model ran on them, for example model version 15.3 on 15 March at 9:00. A bank that cannot show this can be fined, and such fines have reached billions of dollars.</p>
+<p>So everything behind a production result must be logged: the code that ran, the hyperparameters, the data inputs and the model version. A Jupyter notebook is fine for exploring, but it is not a trustworthy record. Cells run out of order and variables are overwritten.</p>
+{{M:trace}}
+<h3 id="pains">Four problems MLOps solves</h3>
+<ul>
+<li>Tracking runs: which code change, parameters and data inputs produced a result?</li>
+<li>Dependencies: libraries for models are notorious for version conflicts, on top of the usual need for version control.</li>
+<li>Packaging is an art. Some teams ship one large bundle (an "uber jar"), others ship the base code and rebuild the environment, for example in a container, and ship the model separately.</li>
+<li>Evolving models: after a model goes live it keeps changing, and you must track which version runs and promote the next one.</li>
+</ul>
+<div class="ex"><h4>Uber before and after a platform</h4>
+<p>Around 2015, data scientists at Uber built models in notebooks, and engineers wrote a separate one-off system to serve each one. There was no standard place to store training results and no set path to production. Models could not be larger than what fitted on a desktop machine. Uber built one platform, Michelangelo, that covers managing data, training, evaluating, deploying, predicting and monitoring. By 2024 it ran more than 5000 models in production and served 10 million predictions per second at peak.</p></div>
+<div class="ex"><h4>Zomato and the slow road to production</h4>
+<p>Zomato predicts how long a kitchen needs for an order, which depends on how busy that kitchen is right now. In 2019 its engineers said that taking one model live took one to two months. They built a platform with live features computed from event streams, a store for those features, MLflow for tracking models and a standard way to deploy.</p></div>
+<p>Both stories have the same shape. The models were fine. The way from notebook to production was the problem.</p>
+<p>Data assumptions matter too. A naive Bayes classifier assumes the features are independent. If correlations appear in new data, it still returns labels and accuracy figures, but they are wrong, and only a test on the data would tell you.</p>
+{{Q:pains}}
+</section>
+
+<section id="devops">
+<h2>DevOps and MLOps</h2>
+<h3 id="cars">Building cars and self-driving cars</h3>
+<p>DevOps is a set of practices that join software development with IT operations, so that delivering software is automated and deployments are reliable. Its picture is a car factory. You design the car, test every part and the whole (continuous integration), ship it (continuous delivery) and later send updates. The car is deterministic: turn the wheel right and it goes right, for every driver, every time.</p>
+<p>A self-driving car learns its behaviour from data instead of fixed rules. Traffic, road works and weather change, so it needs monitoring and retraining. Even if its software pipeline is perfect, it can make poor decisions when it meets something new, such as snow on a road it was never trained for.</p>
+{{M:drift}}
+<div class="demo" id="d-decay"><h4>A model ages</h4><p class="hint">The input data moves a little every month. Before you start, guess how the model's accuracy changes if nobody retrains it.</p><div class="body"></div></div>
+<h3 id="fico">When shopping habits changed overnight</h3>
+<p>FICO's fraud models score card payments for about 9000 banks and other institutions. Early in the pandemic, people suddenly bought almost everything online. In the old data, online payments were fraudulent more often, so honest shoppers got high fraud scores. The software advised banks to refuse millions of good purchases. No code had changed and no server was down.</p>
+<p>A team of about 20 analysts watched the models and was alerted. Habits were moving too fast to retrain, so they advised banks in the United States to refuse only payments scoring above 900 instead of 850. That is a useful lesson: the first response to drift is not always retraining. Moving a threshold is faster, and it can be undone.</p>
+<h3 id="compare">What MLOps adds</h3>
+<div class="scroll"><table class="nums"><thead><tr><th>Aspect</th><th>DevOps</th><th>MLOps</th></tr></thead><tbody>
+<tr><td>Focus</td><td>Software development and operations</td><td>The machine learning life cycle</td></tr>
+<tr><td>Artifacts</td><td>Code, binaries, infrastructure</td><td>Code, data, models, hyperparameters</td></tr>
+<tr><td>Versioning</td><td>Code</td><td>Code, data, models and experiments</td></tr>
+<tr><td>Deployment</td><td>Application deployment with CI/CD</td><td>CI/CD plus continuous training of models</td></tr>
+<tr><td>Monitoring</td><td>Logs, uptime, application performance</td><td>Accuracy, data drift, bias, explainability</td></tr>
+</tbody></table></div>
+{{M:plus}}
+<p>MLOps does not replace DevOps. Version control, automated tests, infrastructure as code and uptime monitoring all still apply, and you will use them in every hands-on step. MLOps adds what only a learned system needs.</p>
+<p>An experiment is a good example of something only MLOps versions. The model that is live is the champion. A newly trained model, the challenger, gets a share of the traffic, for example 20 per cent, and the outputs of both are compared before anyone promotes the challenger.</p>
+{{Q:compare}}
+</section>
+
+<section id="workflow">
+<h2>The MLOps workflow</h2>
+<h3 id="steps">Three key steps</h3>
+<ol>
+<li>Track model runs with their data, parameters and results.</li>
+<li>Package the ML code so it runs the same in every environment.</li>
+<li>Manage the model artifacts: versions, weights, documentation and deployment to serving interfaces.</li>
+</ol>
+<p>Tracking is harder than it sounds. Data volumes and speeds are high, so the outputs are too. In a regulated setting you still have to log every single outcome.</p>
+<h3 id="deploy">One model, two deployments</h3>
+<p>A credit model can be needed in two very different ways. A shopper buying a phone on instalments waits at the counter, so the decision must come in seconds, in real time. A home loan takes days anyway, because someone checks the house, so the model can run offline in a batch and be more thorough. The use case decides the deployment, not the algorithm.</p>
+{{Q:deploy}}
+</section>
+
+<section id="landscape">
+<h2>The landscape of MLOps</h2>
+<h3 id="debt">Most of the work is not the model</h3>
+<p>A well-known paper from Google engineers in 2015 drew the work around a production ML system as boxes sized by effort. The box for model code was small and in the middle. Around it were large boxes for collecting and cleaning data, configuration, provisioning infrastructure, serving and monitoring. MLOps is about those large boxes.</p>
+<p>The paper also gave a name to a daily annoyance: change anything, change everything. Inputs to a model are mixed together, so removing or rescaling one feature shifts the weight of all the others. In ordinary software you can often change one part and leave the rest alone.</p>
+<h3 id="areas">Six areas</h3>
+<div class="scroll"><table class="nums"><thead><tr><th>Area</th><th>Purpose</th><th>Concepts</th><th>Tools</th></tr></thead><tbody>
+<tr><td>Data management</td><td>Handle the data ML needs</td><td>Data versioning, feature stores, ETL, pipelines</td><td>DVC, Pachyderm, Feast, Ray, Spark</td></tr>
+<tr><td>Model versioning and delivery</td><td>Store and manage versions of trained models</td><td>Model versioning, validation and testing, automated delivery</td><td>Git, MLflow</td></tr>
+<tr><td>Development and experimentation</td><td>Build better, reproducible models</td><td>Pipelines, experiment tracking, hyperparameter tuning, scalable training</td><td>MLflow, Ray, Horovod</td></tr>
+<tr><td>Deployment and serving</td><td>Run models for real use</td><td>Containers, orchestration, cloud, edge and hybrid, inference</td><td>TF Serving, Triton, Ray, Docker, Kubernetes</td></tr>
+<tr><td>Monitoring and optimisation</td><td>Track and improve performance</td><td>Observability, troubleshooting, scaling</td><td>Evidently, MLflow</td></tr>
+<tr><td>Security and governance</td><td>Secure, trustworthy runs</td><td>ML security operations, explainability, fairness and bias</td><td>SHAP, LIME</td></tr>
+</tbody></table></div>
+{{M:areas}}
+<p>Security for models goes beyond access control. Someone can feed data that pushes a model to wrong answers, or send inputs from a group that was barely present in training. The output still looks valid, a loan accepted or rejected, but its meaning is wrong.</p>
+<div class="demo" id="d-land"><h4>Sort the tools</h4><p class="hint">Pick a tool, then the area it belongs to. Some tools fit more than one area.</p><div class="body"></div></div>
+</section>
+
+<section id="loop">
+<h2>A model's life in production</h2>
+<h3 id="practice">ML in practice</h3>
+<ol>
+<li>Feature engineering.</li>
+<li>Model training and selection. A person makes the final choice.</li>
+<li>Publishing the model as a pickle file, an API or inside a program.</li>
+<li>Scoring, usually online. Outputs are recorded.</li>
+<li>Monitoring for bias and drift.</li>
+<li>Retraining when needed. A person decides to retrain.</li>
+<li>Publishing the new model as a challenger.</li>
+<li>Experimenting, for example an A/B test or splitting live traffic between champion and challenger.</li>
+<li>Promoting the challenger if it is better. A person approves it, and the old champion is kept as a previous version.</li>
+</ol>
+<p>Then the loop returns to step 5. Steps 2 and 3 and steps 5 to 9 sit inside MLOps and can be automated apart from the three human decisions. Feature engineering is ordinary pipeline code, and scoring itself is the application running.</p>
+{{M:loop}}
+{{Q:loop}}
+<h3 id="split">Why the challenger needs enough traffic</h3>
+<p>A challenger that is truly a little better can still lose a short comparison by chance. The fewer requests it sees, the more often chance decides.</p>
+{{M:champ}}
+<div class="demo" id="d-champ"><h4>Champion or challenger</h4><p class="hint">The challenger is truly 2 points more accurate. Guess how often it wins when it gets 20 per cent of 1000 requests a day for one day.</p><div class="body"></div></div>
+</section>
+
+<section id="workbench">
+<h2>A first lab: train, save, reload</h2>
+<p>Train an Iris classifier, save the fitted model in Cloud Storage and reload it for inference. It uses the public scikit-learn Iris dataset and a fixed train–test split. Google’s current documentation lists the notebook service as <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/create">Agent Platform Workbench</a>.</p>
+<h3 id="lab-setup">Set up the notebook and bucket</h3>
+<ol>
+<li>Use a project in which you are authorised to create a Workbench instance. Follow the setup guide to enable the required API and launch a CPU instance. Open JupyterLab from the Workbench console.</li>
+<li>Use an approved Cloud Storage bucket and a dedicated prefix for the run. The Workbench identity needs permission to write and read objects in the lab bucket. Keep the bucket private.</li>
+<li>Create a Python notebook. If necessary, install <code>scikit-learn</code>, <code>pandas</code> and <code>joblib</code> in its kernel. The training code can also run locally and uses no Google Cloud credentials.</li>
+</ol>
+<h3 id="lab-train">Train and record the run</h3>
+<p>Keep the test split out of training. Save the classifier with the feature order and package version needed to reload it. Pin the packages to those versions when repeating the exercise.</p>
+<pre><code>from pathlib import Path
+import json
+
+import joblib
+import pandas
+import sklearn
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+
+iris = load_iris(as_frame=True)
+x_train, x_test, y_train, y_test = train_test_split(
+    iris.data, iris.target, test_size=0.2, stratify=iris.target, random_state=42
+)
+model = DecisionTreeClassifier(max_depth=3, random_state=42)
+model.fit(x_train, y_train)
+
+output = Path("iris-lab")
+output.mkdir(exist_ok=True)
+joblib.dump(model, output / "model.joblib")
+run = {
+    "dataset": "scikit-learn Iris",
+    "features": list(iris.feature_names),
+    "classes": iris.target_names.tolist(),
+    "test_rows": len(x_test),
+    "test_accuracy": model.score(x_test, y_test),
+    "test_example": x_test.iloc[0].tolist(),
+    "expected_class": int(model.predict(x_test.iloc[[0]])[0]),
+    "parameters": model.get_params(),
+    "packages": {
+        "scikit-learn": sklearn.__version__,
+        "pandas": pandas.__version__,
+        "joblib": joblib.__version__,
+    },
+}
+(output / "run.json").write_text(json.dumps(run, indent=2), encoding="utf-8")
+print(run["test_rows"], run["test_accuracy"])</code></pre>
+<h3 id="lab-infer">Upload, reload and predict</h3>
+<p>In JupyterLab’s terminal, run the commands below from the notebook directory. Replace the bucket and run placeholders with values for your lab. Use a new run prefix to keep previous artefacts available. See Google’s <a href="https://docs.cloud.google.com/storage/docs/uploading-objects">Cloud Storage upload guide</a>.</p>
+<pre><code>gcloud storage cp iris-lab/model.joblib iris-lab/run.json gs://YOUR_BUCKET/iris/YOUR_RUN/
+mkdir -p downloaded
+gcloud storage cp gs://YOUR_BUCKET/iris/YOUR_RUN/model.joblib gs://YOUR_BUCKET/iris/YOUR_RUN/run.json downloaded/</code></pre>
+<p>In a new Python kernel, run the cell below to verify that the downloaded artefact gives the same prediction. For a local-only run, use <code>Path("iris-lab")</code> in place of <code>Path("downloaded")</code>. Load model artefacts from trusted sources because <code>joblib</code> deserialises Python objects.</p>
+<pre><code>from pathlib import Path
+import json
+
+import joblib
+import pandas as pd
+
+download = Path("downloaded")
+run = json.loads((download / "run.json").read_text(encoding="utf-8"))
+model = joblib.load(download / "model.joblib")
+sample = pd.DataFrame([run["test_example"]], columns=run["features"])
+prediction = int(model.predict(sample)[0])
+assert prediction == run["expected_class"]
+print(run["classes"][prediction])</code></pre>
+<p>Record the run prefix, held-out accuracy and prediction. Stop the Workbench instance when you finish, and remove cloud resources that you no longer need.</p>
+</section>
+
+<section id="cases">
+<h2>What went wrong in real companies</h2>
+<h3 id="knight">Knight Capital: a deployment failure</h3>
+<p>In 2012 the trading firm Knight Capital updated its order software on eight servers. A technician missed one. Nobody reviewed the rollout, and no written procedure asked for a review. When the market opened, the eighth server still held old code that a reused switch now turned on. In 45 minutes the system sent more than 4 million orders while trying to fill 212 customer orders. The loss was over 460 million dollars. Before the market opened, the router generated 97 automated error emails. Those messages did not trigger a response that day.</p>
+<p>There was no machine learning in this failure. It is what DevOps exists to prevent: automated identical rollouts, a check that every server runs the same version, alerts that reach someone, and a fast way back.</p>
+<h3 id="zillow">Zillow: a model that decides with money</h3>
+<p>Zillow bought houses at prices guided by its forecasts and planned to resell them. The pandemic first froze the market and then pushed prices up at a rate never seen before. In late 2021 Zillow said it could not forecast prices well enough. It wrote down about 304 million dollars on houses bought for more than it expected to get, closed the business and cut about a quarter of its staff.</p>
+<p>A wrong forecast on a website is embarrassing. A wrong forecast that buys a house costs money every time. When a model spends money, watch the error against real outcomes, and limit how much it may decide while that error rises.</p>
+<h3 id="sepsis">External validation of the Epic Sepsis Model</h3>
+<p>Two hospitals evaluated the Epic Sepsis Model. The <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8218233/">Michigan study</a> reported 33% sensitivity and 12% positive predictive value at a score threshold of at least 6. The <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10317482/">South Carolina study</a> reported 86% sensitivity and about 34% positive predictive value at a threshold of at least 5. Sensitivity is the share of cases detected. Positive predictive value is the share of positive results that were cases.</p>
+<p>The evaluations differed in their populations, methods and thresholds. The reported difference cannot isolate the effect of any one of these factors. Use local validation to assess model performance in the intended setting.</p>
+{{Q:sepsis}}
+<h3 id="unity">Unity: learning from broken data</h3>
+<p>In 2022 the games company Unity expected about 110 million dollars less in sales, because its tool for choosing adverts had become less accurate. One of the reasons it gave was that the model had learned from corrupted data. Retraining on a schedule would not have helped here, since it would have fed the model the same bad data. Check data before training on it.</p>
+{{M:cases}}
+<div class="scroll"><table><thead><tr><th>Case</th><th>What failed</th><th>What would have helped</th></tr></thead><tbody>
+<tr><td>Knight Capital</td><td>Rollout of code</td><td>Automated deployment, alerts, rollback</td></tr>
+<tr><td>FICO</td><td>The inputs moved</td><td>Monitoring and a quick threshold change (they had both)</td></tr>
+<tr><td>Zillow</td><td>The market moved</td><td>Tracking real error, limits on decisions</td></tr>
+<tr><td>Sepsis model</td><td>Different patients</td><td>Testing on local data before use</td></tr>
+<tr><td>Unity</td><td>Corrupted training data</td><td>Data checks before training</td></tr>
+</tbody></table></div>
+<h3 id="oncall">Find what changed</h3>
+<p>When something looks wrong, ask what changed: the code, the incoming data, the world or the load. Each has its own first action, and the wrong one costs time. Look at the signals before you act.</p>
+{{M:incident}}
+<div class="demo" id="d-oncall"><h4>You are on call</h4><p class="hint">Five invented incidents. Read the signals, name the cause, then choose what to do first.</p><div class="body"></div></div>
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="frame">How to answer</h3>
+<p>For a definition, give one sentence, one contrast and one example. For an incident, walk through five steps: who is affected, which version is serving, what changed, the safest action now, and how to stop it from happening again. Interviewers listen for the order. A candidate who says "I would retrain the model" before asking what changed has skipped the diagnosis.</p>
+{{M:frame}}
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>What is MLOps, and why is DevOps not enough?</summary>
+<p>"MLOps is how you run models reliably in production. DevOps versions and deploys code, and code behaves the same until someone changes it. A model also depends on data, so it can get worse with no code change. In early 2020, FICO's fraud models started flagging honest shoppers because everyone moved online. So on top of DevOps I need data and model versions, experiment tracking, drift monitoring and a safe way to retrain and promote."</p>
+<p>They may ask next: which part of the life cycle needs no MLOps? Feature engineering is ordinary pipeline code, so DevOps practice covers it.</p></details>
+<details class="more"><summary>A model did well in testing but does badly in production. What do you suspect?</summary>
+<p>"First I check that production computes the features the same way as training, because a mismatch there is common. Then I check whether the test data was realistic: did information from the future leak in, and are the live users like the training users? The sepsis model used in many hospitals is a good example. It looked strong in the vendor's tests and caught a third of the cases in Michigan. I would log live inputs, compare their distributions with the training data, and score the same records through both paths."</p>
+<p>They may ask next: what if the true labels arrive months later? Then watch the inputs and the predictions, and label a small sample by hand.</p></details>
+<details class="more"><summary>A drift alert fires. Do you retrain?</summary>
+<p>"Not yet. I first check whether the data is broken, for example a field that became empty after another team's release. Retraining on bad data makes things worse. If the change is real, I ask whether it hurts the results. If it does and I need relief today, I may move a threshold or fall back to a simpler rule. Then I retrain on recent data and bring the new model in as a challenger."</p></details>
+<details class="more"><summary>How do you release a new model safely?</summary>
+<p>"It has to pass checks against the current champion on the same data. Then it runs in shadow, where it scores live traffic but nobody sees the result. After that it gets a small share of real traffic while I watch errors, speed and the business number. A person approves the promotion, and the old version stays ready so that going back is one step."</p>
+<p>They may ask next: how long should the test run? Long enough to see the difference. To tell 82 per cent accuracy from 80 per cent you need roughly 6000 cases for each model, so 200 requests a day would take a month.</p></details>
+<details class="more"><summary>A regulator asks why a customer was refused a loan last year. Can you answer?</summary>
+<p>"Yes, if the system was built for it. Each decision is logged with a request number, the input values, the model version and the time. The model version points to its training run, which points to the code commit and the data version. So I can load that model, repeat the decision and explain which inputs drove it."</p></details>
+<details class="more"><summary>You join a team that deploys models by hand from notebooks. What do you fix first?</summary>
+<p>"I would not start with Kubernetes. I would take one model that matters and make it repeatable: code in Git, data versioned, runs tracked, training as a script. Then an automatic test and a deployment with a way back, then monitoring. Once that works for one model, I turn it into a template for the others. Uber and Zomato both built shared platforms because every team was solving the same path to production again."</p></details>
+<h3 id="project">Talking about your project</h3>
+<p>A small model can still be a strong project if you talk about the system around it. Name the problem, what you built, one thing that broke, how you found the cause and what you would do next.</p>
+<div class="ex"><h4>An example with a flower classifier</h4>
+<p>"I built the full path to production around a simple Iris classifier, so I could focus on the operations. Data is versioned with DVC, and every pull request runs tests and posts a report through GitHub Actions. MLflow tracks the runs, and the pipeline deploys the champion as a FastAPI container on Google Kubernetes Engine.</p>
+<p>The interesting part was the load test. Under heavy traffic, healthy containers were being restarted. The health check was waiting in the same queue as the predictions, so Kubernetes thought the service was dead. I made the health check asynchronous, and the restarts stopped. I also saw that new containers got no traffic, because the test tool kept its old connections open.</p>
+<p>The model is a toy and the traffic was synthetic. I have tested drift reports on stored data. Next I would run them on live inputs."</p></div>
+<p>Say openly what was small or synthetic. It costs nothing, and it makes the rest easier to believe.</p>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each line from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Choose an answer and press Check. If it is wrong, the page tells you which mistake you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

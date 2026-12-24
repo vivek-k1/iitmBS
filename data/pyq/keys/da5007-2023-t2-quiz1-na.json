@@ -1,0 +1,131 @@
+{
+  "paperId": "da5007-2023-t2-quiz1-na",
+  "questions": {
+    "da5007-2023-t2-quiz1-na-q137": {
+      "steps": [
+        "Policies are ordered by their value functions. pi1 >= pi2 only if v_pi1(s) >= v_pi2(s) in every state, so compare the two vectors entry by entry.",
+        "State by state: 1.5 vs 1.2, 10 vs 9.8, -3 vs -3.1, and -1 vs -1.5. Be careful with the negatives: -3 is larger than -3.1.",
+        "pi1 has the strictly larger value in all 4 states, so pi1 > pi2. They would be non-comparable only if each policy were better in some state, which does not happen here."
+      ]
+    },
+    "da5007-2023-t2-quiz1-na-q138": {
+      "steps": [
+        "PAC means Probably Approximately Correct. Epsilon is the 'approximately' part (how close the arm is) and delta is the 'probably' part (the chance of failure).",
+        "The guarantee is P( q(a) >= q(a*) - epsilon ) >= 1 - delta, where a* is the optimal arm. So delta bounds the probability that the returned arm is NOT epsilon close.",
+        "So arm a is epsilon close to the optimal arm with probability at least (1 - delta). Saying it is exactly (1 - delta) is wrong, because the guarantee is only a lower bound."
+      ]
+    },
+    "da5007-2023-t2-quiz1-na-q140": {
+      "steps": [
+        "Synchronous means every state is updated using only the old values from sweep k. Think about what would happen if you overwrote v(s) in the middle of a sweep.",
+        "The update is v_(k+1)(s) = sum over a of pi(a|s) * sum over s', r of p(s',r|s,a) * [r + gamma * v_k(s')]. The right side needs v_k for all successor states until the sweep ends.",
+        "So we keep one array for v_k and write the new values into another array for v_(k+1). The statement is TRUE; a single array is used in the in-place (asynchronous) version."
+      ]
+    },
+    "da5007-2023-t2-quiz1-na-q141": {
+      "steps": [
+        "Look at what is fixed at the start in each statement: only the state, or both the state and the first action.",
+        "Statement (1) fixes state s and first action a, and follows pi only after that. This is E[G_t | S_t = s, A_t = a], which is q_pi(s, a).",
+        "Statement (2) fixes only s, and even the first action comes from pi. This is E[G_t | S_t = s] = v_pi(s), so the match is (1): q_pi(s, a) and (2): v_pi(s)."
+      ]
+    },
+    "da5007-2023-t2-quiz1-na-q142": {
+      "steps": [
+        "Compute the sample-average estimates just before each step. A step was certainly random only if the chosen action did not have the highest estimate at that time.",
+        "Step 1: all estimates are 0, so any action is greedy. Step 2: Q = [-1, 0, 0, 0], and action 2 is tied for the best. Step 3: Q = [-1, 1, 0, 0], and action 2 is the greedy choice.",
+        "Step 4: Q(2) = (1 - 2)/2 = -0.5, so Q = [-1, -0.5, 0, 0]. The greedy actions are 3 and 4, but action 2 was taken. Step 5: Q(2) = (1 - 2 + 2)/3 = 0.33, so action 2 is greedy, but action 3 was taken.",
+        "So a non-greedy action was certainly chosen at time steps 4 and 5. Steps 1, 2 and 3 can be explained by greedy choices, so we cannot be certain about them."
+      ]
+    },
+    "da5007-2023-t2-quiz1-na-q143": {
+      "steps": [
+        "q_*(s, a) is the best expected return when the first action a is already fixed. So a correct expression must still depend on the given a, and be optimal after that.",
+        "By definition, q_*(s, a) = max over pi of q_pi(s, a). One-step expansion with a fixed gives sum over s', r of p(s', r | s, a) * [r + gamma * v_*(s')].",
+        "These two expressions are correct. Taking the max over a' of the one-step sum removes the dependence on a and gives v_*(s), and the max over a of q_pi(s, a) uses pi, which need not be optimal."
+      ]
+    },
+    "da5007-2023-t2-quiz1-na-q144": {
+      "steps": [
+        "Read which action is used inside p(s', r | s, pi(s)) and which value function follows it. The first action is pi(s), and v_pi is used after that.",
+        "The Bellman form of the action value is q_pi(s, a) = sum over s', r of p(s', r | s, a) * [r + gamma * v_pi(s')]. Putting a = pi(s) gives exactly q_pi(s, pi(s)).",
+        "For a deterministic policy, v_pi(s) = sum over a of pi(a|s) * q_pi(s, a) = q_pi(s, pi(s)). So the expression equals both v_pi(s) and q_pi(s, pi(s)).",
+        "It is not q_pi(s, a) for an arbitrary a, because the action is fixed to pi(s). It is not v_*(s) or q_*(s, a) either, because pi is not said to be optimal."
+      ]
+    },
+    "da5007-2023-t2-quiz1-na-q146": {
+      "steps": [
+        "Use G_0 = R_1 + gamma*R_2 + gamma^2*R_3 + gamma^3*R_4 + ... The rewards from t = 4 onwards are all 1, so that part is a geometric series.",
+        "First three terms: 1 + 0.9*2 + 0.81*3 = 1 + 1.8 + 2.43 = 5.23.",
+        "Tail: 0.9^3 * (1 + 0.9 + 0.9^2 + ...) = 0.729 * 1/(1 - 0.9) = 7.29.",
+        "G_0 = 5.23 + 7.29 = 12.52."
+      ]
+    },
+    "da5007-2023-t2-quiz1-na-q147": {
+      "steps": [
+        "As time tends to infinity every arm is tried infinitely often, so the estimates become correct and the greedy arm is the optimal arm. Now count all the ways epsilon-greedy can pick it.",
+        "With probability 1 - 0.1 = 0.9 it exploits and picks the optimal arm. With probability 0.1 it picks uniformly from all 5 arms, which gives 0.1/5 = 0.02 for the optimal arm.",
+        "Total = 0.9 + 0.02 = 0.92. Answering 0.90 is a common mistake, because exploration can also land on the optimal arm."
+      ]
+    },
+    "da5007-2023-t2-quiz1-na-q148": {
+      "steps": [
+        "Write one Bellman equation per non-terminal state, with probability 1/4 for each action. Note that states 1 and 3 are symmetric: each has one move into 4, one move into 2 and two moves that hit a wall.",
+        "Bellman equations, with v(4) = 0: v(1) = -1 + (1/4)[2v(1) + v(2) + 0], because N and W stay in 1, S goes to 2 and E goes to 4. Also v(2) = -1 + (1/4)[2v(2) + v(1) + v(3)].",
+        "By symmetry v(3) = v(1), so the second equation gives v(2) = v(1) - 2. The first one gives 2v(1) = -4 + v(2).",
+        "Substituting, 2v(1) = -4 + v(1) - 2, so v_pi(1) = -6."
+      ]
+    },
+    "da5007-2023-t2-quiz1-na-q149": {
+      "steps": [
+        "State 2 is not next to the terminal state: N goes to 1, E goes to 3, and W and S hit walls and stay in 2. Write its Bellman equation with probability 1/4 per action.",
+        "v(2) = -1 + (1/4)[2v(2) + v(1) + v(3)]. States 1 and 3 are symmetric, so v(1) = v(3), and this becomes v(2) = v(1) - 2.",
+        "For state 1: v(1) = -1 + (1/4)[2v(1) + v(2) + 0], so 2v(1) = -4 + v(2). Using v(1) = v(2) + 2 gives 2v(2) + 4 = -4 + v(2).",
+        "So v_pi(2) = -8. It is lower than v(1) = v(3) = -6, which makes sense because state 2 is farther from the terminal state."
+      ]
+    },
+    "da5007-2023-t2-quiz1-na-q150": {
+      "steps": [
+        "From state 3: N reaches the terminal state 4, W goes to 2, and E and S hit walls and stay in 3. Each action has probability 1/4.",
+        "v(3) = -1 + (1/4)[2v(3) + v(2) + 0], so 2v(3) = -4 + v(2).",
+        "State 1 has the same structure, so v(1) = v(3). Then v(2) = -1 + (1/4)[2v(2) + 2v(3)] gives v(2) = v(3) - 2.",
+        "Substituting, 2v(3) = -4 + v(3) - 2, so v_pi(3) = -6."
+      ]
+    },
+    "da5007-2023-t2-quiz1-na-q151": {
+      "steps": [
+        "Check what kind of state 4 is in the figure (the shaded cell), and recall that a value is the expected sum of FUTURE rewards.",
+        "State 4 is terminal, so the episode ends there. No more steps are taken and no more -1 rewards are collected.",
+        "So v_pi(4) = 0 for any policy, including the equiprobable one. The -1 for entering state 4 is counted in the value of the state you came from."
+      ]
+    },
+    "da5007-2023-t2-quiz1-na-q152": {
+      "steps": [
+        "With reward -1 per step and gamma = 1, the optimal value of a state is minus the smallest number of steps needed to reach state 4.",
+        "State 1 reaches 4 in one step (E), and state 3 reaches 4 in one step (N). State 2 needs two steps, through 1 or through 3. State 4 is already terminal.",
+        "So v_*(1) = -1, v_*(2) = -2, v_*(3) = -1 and v_*(4) = 0. The sum is -1 - 2 - 1 + 0 = -4."
+      ]
+    },
+    "da5007-2023-t2-quiz1-na-q153": {
+      "steps": [
+        "A deterministic optimal policy picks one optimal action in each non-terminal state. So count the optimal actions in states 1, 2 and 3 and multiply.",
+        "State 1 has only one optimal action, E, which goes directly to 4. State 3 has only one, N, which also goes directly to 4.",
+        "State 2 has two: N (2 to 1 to 4) and E (2 to 3 to 4). Both take 2 steps, so both have value -2.",
+        "Number of deterministic optimal policies = 1 * 2 * 1 = 2."
+      ]
+    },
+    "da5007-2023-t2-quiz1-na-q154": {
+      "steps": [
+        "First-visit MC uses only the return from the FIRST time s2 appears in each trajectory, and then averages over the trajectories.",
+        "T1: s2 is first seen at the start, so the return is -1 + 2 = 1. T2: s2 is first seen after the reward 2, so the return is 3 + 1 = 4. T3: the return is 4.",
+        "V(s2) = (1 + 4 + 4)/3 = 3. In T1 the second visit to s2 (return 2) is ignored, and in T2 the reward 2 comes before s2, so it is not counted."
+      ]
+    },
+    "da5007-2023-t2-quiz1-na-q155": {
+      "steps": [
+        "Every-visit MC uses the return from EVERY occurrence of s2. Count how many times s2 appears across the three trajectories.",
+        "T1 has two visits: returns -1 + 2 = 1 and 2. T2 has one visit: return 3 + 1 = 4. T3 has one visit: return 4.",
+        "V(s2) = (1 + 2 + 4 + 4)/4 = 11/4 = 2.75. First-visit MC would give 3, because it skips the second visit in T1."
+      ]
+    }
+  }
+}

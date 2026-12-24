@@ -1,0 +1,181 @@
+{
+  "paperId": "se2002-2026-t1-endterm-an",
+  "questions": {
+    "se2002-2026-t1-endterm-an-q2": {
+      "steps": [
+        "The file .github/workflows/main.yml is a YAML file. Think about how YAML shows nesting, for example steps inside a job.",
+        "YAML uses indentation for structure, so jobs, steps and run must line up exactly. The YAML specification does not allow tab characters for indentation.",
+        "If you indent a line with a tab, the YAML parser throws a scanner error and the GitHub Actions workflow does not run.",
+        "So the rule is to use spaces, not tabs. YAML lists use - or [ ], curly braces are for mappings, and neither semicolons nor script tags are needed."
+      ]
+    },
+    "se2002-2026-t1-endterm-an-q3": {
+      "steps": [
+        "SQLite has no separate server. A database is just one file, and the command opens the file name you give it.",
+        "When you run sqlite3 data.db, it opens data.db if it is present. If not, it treats the name as a new database and does not show an error.",
+        "You then get the sqlite> prompt with no tables. In many versions the file appears on disk only after the first statement that writes, but it is still a new empty database.",
+        "So the matching answer is that SQLite creates a new empty database file data.db. It never asks for a schema; you create tables yourself with CREATE TABLE."
+      ]
+    },
+    "se2002-2026-t1-endterm-an-q5": {
+      "steps": [
+        "Files listed in .gitignore are not tracked by Git. For each file, ask: is it secret, or is it generated automatically?",
+        ".env usually stores API keys and passwords, so pushing it to a public repository would leak them.",
+        "__pycache__/ holds compiled .pyc files that Python creates again by itself, so committing it only adds noise.",
+        "So .env and __pycache__/ should be ignored. README.md is the project documentation and src/main.py is the real source code, so both must be committed."
+      ]
+    },
+    "se2002-2026-t1-endterm-an-q6": {
+      "steps": [
+        "Look at the symbol between script.py and output.json. A single > is an output redirection operator in the shell.",
+        "Whatever the script prints goes to standard output (stdout), and > sends that stream to output.json instead of the screen.",
+        "A single > empties the file first, so old contents are lost. To add at the end you would use >>.",
+        "So stdout is written to output.json, replacing existing contents. Error messages (stderr) still show on the terminal; merging them needs 2>&1, and input would need <."
+      ]
+    },
+    "se2002-2026-t1-endterm-an-q7": {
+      "steps": [
+        "Check the type each one gives you: one is the body as received, and the other is the body after parsing.",
+        "For a body like {\"ok\": true}, resp.text is a str containing exactly those characters, so resp.text['ok'] would fail.",
+        "resp.json() parses the same text into Python objects, giving {'ok': True}, so resp.json()['ok'] works.",
+        "So resp.text returns the raw string and resp.json() decodes it to a dictionary (or a list, if the JSON is an array). It has nothing to do with running JavaScript."
+      ]
+    },
+    "se2002-2026-t1-endterm-an-q10": {
+      "steps": [
+        "Hypothesis generates many random inputs. An invariant is a property that must be true for every one of them.",
+        "A correct sort must satisfy two things: the output is in order, so each element <= the next one, and nothing is lost, added or changed.",
+        "For example, [3, 1, 1] must become [1, 1, 3]. Checking only the order is not enough, because a function that returns [] would also pass.",
+        "So same elements as the input, with no element exceeding its successor, is the valid invariant. Running time and in-place modification are implementation details; sorted() for example returns a new list."
+      ]
+    },
+    "se2002-2026-t1-endterm-an-q11": {
+      "steps": [
+        "Recall how SQL aggregate functions such as SUM and AVG treat a NULL value inside a column.",
+        "NULL means unknown, so AVG(latency) skips that row in both the sum and the count.",
+        "Example: for latencies 100, 200 and NULL, AVG gives (100 + 200) / 2 = 150, not 300 / 3 = 100.",
+        "So DuckDB ignores the NULL and uses only the valid rows. The result would be NULL only if every latency were NULL, and no IS NOT NULL filter is required."
+      ]
+    },
+    "se2002-2026-t1-endterm-an-q13": {
+      "steps": [
+        "The page is on client.com and the data is on api.backend.com. These are different origins, so the browser applies its CORS check.",
+        "The browser looks at the response headers from the backend to see whether client.com may read the response. So the fix must be done on the server.",
+        "Adding Access-Control-Allow-Origin: * to the backend response tells the browser that any origin can read it. In production you can name only https://client.com.",
+        "So adding this response header resolves the error. Setting mode: 'no-cors' in fetch only hides the error, because the response becomes opaque and your code cannot read the data."
+      ]
+    },
+    "se2002-2026-t1-endterm-an-q14": {
+      "steps": [
+        "Think about what pip installs today and what it may install six months later if you write only requests.",
+        "Without a version, pip picks the latest release at install time. A new release may change or remove something your code uses.",
+        "With requests==2.31.0, every machine, CI run and Docker build gets the same version of that package.",
+        "So pinning gives reproducible pipelines and stops updates from breaking the code. It does not change download speed, and unpinned packages do run in Docker."
+      ]
+    },
+    "se2002-2026-t1-endterm-an-q16": {
+      "steps": [
+        "A fall from 99.2% in testing to 52% in production suggests that the test score was inflated. Look for information that would not be available at real prediction time.",
+        "Rolling statistics were computed on the full dataset before splitting. So some feature values can mix in information from outside the training period, which is feature leakage. The fix is to split first and compute features using past data only.",
+        "The hardware option and the claim that historical models always fail do not explain a near-perfect test score. High accuracy alone also does not prove overfitting. So leakage is the best explanation.",
+        "Note: the official key also blames shuffle=False for temporal leakage, and that part is not right. For chronological data, shuffle=False keeps time order and helps prevent leakage; shuffle=True is what mixes future rows into training."
+      ]
+    },
+    "se2002-2026-t1-endterm-an-q17": {
+      "steps": [
+        "Compare the two times: the job needs 40 seconds, but it stops at 10 seconds with 504 Gateway Timeout.",
+        "A 504 means the gateway stopped waiting for a reply. It is a time problem, not a bug such as a duplicate row in the data.",
+        "Serverless platforms put a maximum duration on each function call. Here the limit is hit at 10 seconds, so the remaining 30 seconds of work never happen.",
+        "So the cause is the strict timeout limit of the serverless edge. Long log processing should go to a background job or queue, or be split into smaller pieces."
+      ]
+    },
+    "se2002-2026-t1-endterm-an-q18": {
+      "steps": [
+        "An origin is made of scheme + host + port. Compare http://localhost:3000 with http://localhost:8000.",
+        "The host is the same but the ports differ, so the browser treats this as a cross-origin request.",
+        "The browser needs an Access-Control-Allow-Origin header from FastAPI. The passage says the error is about missing headers, so the backend is not sending it.",
+        "So the backend lacks CORSMiddleware for cross-port traffic. The fix is app.add_middleware(CORSMiddleware, allow_origins=['http://localhost:3000']). Browsers do not block all localhost traffic."
+      ]
+    },
+    "se2002-2026-t1-endterm-an-q19": {
+      "steps": [
+        "Read the header in two parts: public says who may store the response, and max-age=3600 says for how long. The unit of max-age is seconds.",
+        "3600 seconds / 60 = 60 minutes, which is 1 hour.",
+        "public means that browsers and shared caches such as CDNs or proxies may store the response. During that time, a repeat request for the same movie need not call the LLM again.",
+        "So the header authorizes caches to store and serve the data for 60 minutes. It is not a delay of 3,600 ms, and a one-user limit would be closer to private."
+      ]
+    },
+    "se2002-2026-t1-endterm-an-q20": {
+      "steps": [
+        "Separate two things: whether the output is valid JSON in form, and whether the content is true.",
+        "An LLM writes one token at a time. With Structured Outputs, tokens that would break the JSON schema are not allowed at each step.",
+        "For example, after {\"summary\": the model can only continue with a token that keeps the JSON valid. It cannot add text like \"Here is your answer\".",
+        "So it restricts token generation to prevent JSON syntax violations. It does not guarantee facts: a perfectly valid JSON object can still contain a wrong summary."
+      ]
+    },
+    "se2002-2026-t1-endterm-an-q21": {
+      "steps": [
+        "asyncio.gather() runs tasks together, but ask when it gives its results back: after the first task or after the last one?",
+        "It returns one list with the results of all the awaited tasks, so it cannot return while any task is still pending.",
+        "Total time is the maximum, not the sum: max(1, 1, 1, 1, 60) = 60 seconds. The four fast results are ready at 1 second but have to wait.",
+        "So gather waits 60 seconds for all nodes before returning. It has no default timeout and does not fill in None; to limit the wait, wrap calls with asyncio.wait_for()."
+      ]
+    },
+    "se2002-2026-t1-endterm-an-q22": {
+      "steps": [
+        "A cache finds a stored response using a key, and the key normally includes the full URL with its query string.",
+        "If the URL is the same within the 3600 seconds, the cache finds a match and returns the old copy.",
+        "If you add ?nonce=12345, the URL is different, so the cache has no entry for it and must forward the request to the backend.",
+        "So appending a unique query parameter to change the cache key gets fresh data. git pull only updates source code, and refreshing a tab may still be answered by a cache."
+      ]
+    },
+    "se2002-2026-t1-endterm-an-q23": {
+      "steps": [
+        "This is prompt injection: text typed in the Movie Title field is trying to act like an instruction. Think about how to keep rules and user data apart.",
+        "If rules and the title are joined into one string, the model cannot tell which part is trusted.",
+        "Chat APIs provide separate roles. Put the fixed rules in the system message and pass the movie title only in the user message, as data.",
+        "So isolating the core rules in the System Role is the right defence here. A 20-character limit in React can be bypassed by calling the API directly, and encryption does not separate instructions from data. Role separation lowers the risk but is not a full guarantee."
+      ]
+    },
+    "se2002-2026-t1-endterm-an-q24": {
+      "steps": [
+        "Look at the order of COPY . . and RUN pip install in the Dockerfile. Ask which of the two changes more often.",
+        "Docker makes one layer per instruction and reuses it only if the instruction, its input files and all earlier layers are unchanged. Once one layer changes, every layer after it is rebuilt.",
+        "Here COPY . . comes first, so even a one-line edit in app.py changes that layer. Then pip install transformers fastapi runs again and downloads heavy packages, although no dependency changed.",
+        "Fix: COPY requirements.txt first, then RUN pip install -r requirements.txt, and only then COPY . . for the code. Now a code edit rebuilds only the last small layer, and the dependency layer comes from the cache."
+      ]
+    },
+    "se2002-2026-t1-endterm-an-q25": {
+      "steps": [
+        "Look at the line model = pipeline(\"text-classification\") in app.py. It is outside any function, so ask when it runs and what it has to do.",
+        "It runs when app.py starts, and the weights are not in the Docker image. So the container must download the model files over the network, then read them from disk, build the model and load the weights into RAM.",
+        "Until this finishes, the app cannot serve any request. Space storage is not persistent by default, so a restarted container may download everything again. Slow network or low memory at this stage can also cause a startup crash.",
+        "Fix: download the model during docker build with a RUN step so the weights are inside the image, name a specific small model, or use persistent storage for the cache. Then startup only loads from local disk, which cuts the cold start."
+      ]
+    },
+    "se2002-2026-t1-endterm-an-q26": {
+      "steps": [
+        "The passage says that animations stop and buttons do not respond for 10 seconds. Ask which browser thread handles both of these.",
+        "JavaScript, clicks and page rendering share one main thread. WebAssembly called from the page runs on this same thread unless you move it elsewhere.",
+        "The DuckDB query keeps the thread busy for 10 seconds, so clicks wait in the event queue and no new frame is drawn.",
+        "So the freeze happens because WASM executes on the main thread and blocks UI events. Running the query in a Web Worker solves it. There is no server involved here, and the engine is DuckDB, not SQLite."
+      ]
+    },
+    "se2002-2026-t1-endterm-an-q27": {
+      "steps": [
+        "os.system() asks the operating system to start a shell command. Think about whether a web page is allowed to do that.",
+        "Pyodide runs Python inside the browser's WebAssembly sandbox. There is no shell, and the code cannot start processes or reach the real disk and hardware.",
+        "So the operating system calls that os.system() depends on have nothing to connect to. This isolation protects users from websites running commands on their computers.",
+        "So it fails because browsers are sandboxes without native OS bindings. The os module is not removed from Python 3, and sudo would not help because there is no OS shell to use it in."
+      ]
+    },
+    "se2002-2026-t1-endterm-an-q28": {
+      "steps": [
+        "Compare what EXPOSE 8080 does with what docker run my-image does. Which of them opens a port on your own machine?",
+        "EXPOSE only records in the image that the app inside listens on 8080. It does not publish the port to the host.",
+        "The container has its own network, so localhost:8080 on your laptop does not reach it until you map the port.",
+        "Run docker run -p 8080:8080 my-image, where the format is host:container. So the missing part is explicit port mapping with -p; no VPN or SSL certificate is needed."
+      ]
+    }
+  }
+}

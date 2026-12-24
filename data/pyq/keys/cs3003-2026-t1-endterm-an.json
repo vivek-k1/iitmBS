@@ -1,0 +1,211 @@
+{
+  "paperId": "cs3003-2026-t1-endterm-an",
+  "questions": {
+    "cs3003-2026-t1-endterm-an-q3": {
+      "steps": [
+        "Each move pours from one jug to another until the source is empty or the target is full (capacities 5, 3, 2). Do a breadth-first search from 212, so the first time you reach 131 the path is shortest.",
+        "The goal needs 3L in jug b and 1L in jug c. From 212, pour c into a: a becomes 2+2 = 4, giving 410.",
+        "From 410, pour b into c: the 1L moves over, giving 401. From 401, top up b from a: a gives 3L, leaving 131.",
+        "The path is 212,410,401,131. A full breadth-first search shows that no path with fewer than 3 moves exists, and this is the only one with 3 moves."
+      ]
+    },
+    "cs3003-2026-t1-endterm-an-q4": {
+      "steps": [
+        "First find the shortest state path from 212 to 131, then name each move. E means the source jug becomes empty, T means the target jug becomes full, ET means both.",
+        "212 to 410: c pours its 2L into a. Jug c is empty and a has 4L out of 5L, so it is not full. The move is cEa.",
+        "410 to 401: b pours its 1L into c. Jug b is empty and c has 1L out of 2L, so the move is bEc.",
+        "401 to 131: a fills b with 3L and still has 1L left, so the move is aTb. The sequence is cEa,bEc,aTb."
+      ]
+    },
+    "cs3003-2026-t1-endterm-an-q8": {
+      "steps": [
+        "The subtree root is MIN and its two children are MAX nodes, with alpha = 1 and beta = 3. A MAX node stops looking as soon as one leaf value is >= beta.",
+        "To prune B, leaf A must be >= 3. To prune D, leaf C must also be >= beta, which is still 3 after the first child. So A and C must be the values 3 and 4.",
+        "B and D then take the values 1 and 2, and both are pruned. Two pruned leaves is the maximum, because the first leaf under each MAX node must be seen here.",
+        "One such assignment is A=3, B=1, C=4, D=2, so the answer is 3,1,4,2. Other orders with A and C from {3,4}, such as 4,2,3,1, prune just as many leaves; this is the one in the official key."
+      ]
+    },
+    "cs3003-2026-t1-endterm-an-q9": {
+      "steps": [
+        "First fix the best assignment. The root is MIN over two MAX nodes with beta = 3, so a cut happens in a MAX node when its first leaf is >= 3.",
+        "To cut both times, A and C must be 3 and 4, and B and D must be 1 and 2. For example the evals are 3,1,4,2.",
+        "The left MAX node is max(3,1) = 3 and the right MAX node is max(4,2) = 4.",
+        "The MIN root takes min(3,4) = 3. The value is 3 even if A and C are swapped."
+      ]
+    },
+    "cs3003-2026-t1-endterm-an-q10": {
+      "steps": [
+        "The name of a cut depends on where it happens. A cut inside a MAX node (value >= beta) is a beta-cut; a cut inside a MIN node (value <= alpha) is an alpha-cut.",
+        "With alpha = 1, beta = 3 and evals 3,1,4,2, leaf A = 3 >= beta, so the left MAX node is cut. That is one beta-cut.",
+        "Leaf C = 4 >= beta, so the right MAX node is also cut. That is the second beta-cut.",
+        "The MIN root never gets a value <= 1, so there is no alpha-cut. The answer is 0,2."
+      ]
+    },
+    "cs3003-2026-t1-endterm-an-q11": {
+      "steps": [
+        "Use the best assignment: the first leaf under each MAX node should be large enough (>= beta = 3) to stop the search there.",
+        "With evals 3,1,4,2, leaf A = 3 is >= beta, so the left MAX node stops and its second leaf B is not seen.",
+        "Beta stays 3 at the MIN root. In the right MAX node, C = 4 >= 3, so D is not seen.",
+        "The pruned leaves are B,D. A and C are always evaluated because they are the first leaf under each MAX node."
+      ]
+    },
+    "cs3003-2026-t1-endterm-an-q12": {
+      "steps": [
+        "Build the initial clusters: keep all children at MAX nodes and only the leftmost child at MIN nodes. This gives the first set of leaves.",
+        "The initial leaves are A, C, E, G, I, J. They are all live with h = infinity, so each one comes to the top and gets solved: A=5, C=4, E=3, G=6, I=2, J=1.",
+        "G = 6 is the highest. Its MIN parent has another child, so H is added as live with bound 6. H becomes solved with min(6,7) = 6.",
+        "H is on top and solves its MIN parent, and then the nodes above it up to the root with value 6. So the solved leaves are A,C,E,G,H,I,J; B, D and F are never opened."
+      ]
+    },
+    "cs3003-2026-t1-endterm-an-q13": {
+      "steps": [
+        "First get the solved leaves: A=5, C=4, E=3, G=6, I=2, J=1. Then see which ones are still in the queue when a MAX node above them gets solved.",
+        "G = 6 is taken from the top and replaced by its sibling H, which is solved with min(6,7) = 6. H then solves its MIN parent. So G and H are used up, not pruned.",
+        "Next the MAX node above E, F, G, H is solved with 6, which removes E. Then the root MAX is solved with 6, which removes everything left in the queue: A, C, I, J.",
+        "So the correct run prunes A,C,E,I,J. Note: the official key is A,E,I,J and leaves out C, although C (value 4) is solved and is still in the queue when the root is solved."
+      ]
+    },
+    "cs3003-2026-t1-endterm-an-q14": {
+      "steps": [
+        "AO* repeatedly follows the best marked choice from S, expands an unsolved node there, and sends the new cost up. Every edge costs 2, and an arc means AND (add all the branches).",
+        "Expand S: A = 16+2 = 18, B = 20+2 = 22, C = 14+2 = 16, so go to C. Expand C: (10+2)+(8+2) = 22, so C now costs 24 at S and A (18) is best.",
+        "Expand A: (14+2)+(10+2) = 28, so A costs 30 at S and B (22) is best. Expand B: (10+2)+(10+2)+(8+2) = 34, so B costs 36 and C (24) is best again.",
+        "Under C, H is primitive and already solved, so expand F: 10+2 = 12. Now C = 12+14 = 26, S = 28 and it is solved. The order is S,C,A,B,F."
+      ]
+    },
+    "cs3003-2026-t1-endterm-an-q15": {
+      "steps": [
+        "After each expansion, S gets the minimum of (child cost + 2) over A, B and C. Track these three numbers step by step.",
+        "Expand S: A 18, B 22, C 16, so S = 16. Expand C: C = (10+2)+(8+2) = 22, giving 24 at S, so S = min(18,22,24) = 18.",
+        "Expand A: A = (14+2)+(10+2) = 28, giving 30, so S = min(30,22,24) = 22. Expand B: B = 12+12+10 = 34, giving 36, so S = min(30,36,24) = 24.",
+        "Expand F: F = 10+2 = 12, so C = 12+14 = 26 and S = min(30,36,28) = 28, now solved. The values are 16,18,22,24,28."
+      ]
+    },
+    "cs3003-2026-t1-endterm-an-q16": {
+      "steps": [
+        "The heuristic is admissible if each node's estimate is not more than its true solution cost. Work out the true costs from the primitive nodes G = 20 and H = 10 upwards.",
+        "Lower nodes: D = 20+2 = 22, F = 10+2 = 12, E = min(20+2, 10+2) = 12. The estimates are 14, 8 and 10, all smaller.",
+        "Upper nodes: A = 24+14 = 38, B = 14+12+14 = 40, C = 12+14 = 26, S = min(40,42,28) = 28. The estimates are 16, 20, 14 and 10, all smaller.",
+        "No node is overestimated, so the heuristic is admissible. Admissible is a statement about all nodes together, so it cannot be only sometimes true."
+      ]
+    },
+    "cs3003-2026-t1-endterm-an-q17": {
+      "steps": [
+        "For each rule, follow the path in the net to see which WMEs reach the last alpha nodes. Then join them at the beta node only if the specimen <n> is the same.",
+        "R1 needs a Mushroom with odour NONE and an existing sp-colour that is not GREEN: only 107. R2 joins habitat LEAVES (103, 104) with a WHITE Cap (102): specimen A25 matches 102 with 104.",
+        "R3 joins odour NONE (103, 104, 107) with a Stalk having br-surface SCALY and ar-colour not BROWN (106): specimen X16 matches 103. R4 joins root BULBOUS (105) with a SMOOTH RED Cap (101): both are C36.",
+        "The conflict set is R1,107; R2,102,104; R3,103,106; R4,101,105. The tuples R2,102,103 and R3,104,106 fail because their specimens differ (A25 against X16)."
+      ]
+    },
+    "cs3003-2026-t1-endterm-an-q18": {
+      "steps": [
+        "Specificity prefers the rule with the most conditions. First find the conflict set, then count the tests on each rule's path in the net.",
+        "The conflict set is R1,107; R2,102,104; R3,103,106; R4,101,105. The tuples R2,102,103 and R3,104,106 are not in it, because their specimens do not match.",
+        "Count tests including class and specimen: R1 has 4 (class, specimen, odour, sp-colour). R2 has 3+3 = 6.",
+        "R3 has 3+4 = 7 (odour on one side, br-surface and ar-colour on the other). R4 also has 3+4 = 7. So R3,103,106 and R4,101,105 tie as the most specific and both qualify."
+      ]
+    },
+    "cs3003-2026-t1-endterm-an-q19": {
+      "steps": [
+        "Recency prefers the rule instance that uses the newest WME, that is, the one with the largest timestamp. Only tuples in the conflict set count.",
+        "The conflict set is R1,107; R2,102,104; R3,103,106; R4,101,105.",
+        "The newest timestamps are 107 for R1, 104 for R2, 106 for R3 and 105 for R4.",
+        "The largest is 107, so R1,107 qualifies. WMEs 108 and 109 are newer, but they do not match any rule."
+      ]
+    },
+    "cs3003-2026-t1-endterm-an-q23": {
+      "steps": [
+        "FSSP moves forward from the start state, so an action is applicable if all its preconditions are true there. Notice that the arm is holding D.",
+        "Putdown(D) needs only holding(D), which is true. Stack(D,E) needs holding(D) and clear(E), and Stack(D,C) needs holding(D) and clear(C). All of these are true.",
+        "Stack(A,D) needs holding(A), which is false. Unstack(E,B) and Unstack(C,A) need armEmpty, which is false because the arm holds D.",
+        "So the applicable actions are Putdown(D), Stack(D,E) and Stack(D,C)."
+      ]
+    },
+    "cs3003-2026-t1-endterm-an-q24": {
+      "steps": [
+        "BSSP moves backward from the goal { on(D,E), on(A,D) }. An action is relevant if it adds at least one goal predicate and does not delete any goal predicate.",
+        "Stack(A,D) adds on(A,D). Stack(D,E) adds on(D,E). Their delete lists contain only holding and clear facts, so no goal is destroyed.",
+        "Putdown(D) adds armEmpty and onTable(D), and Stack(D,C) adds on(D,C); none of these are goals. The two Unstack actions add only clear and holding facts.",
+        "So the relevant actions are Stack(A,D) and Stack(D,E). Relevance does not require the action to be possible in the start state."
+      ]
+    },
+    "cs3003-2026-t1-endterm-an-q25": {
+      "steps": [
+        "Two actions in a layer are mutex if one deletes a precondition or an add effect of the other, or if their preconditions are mutex. Also check that both actions exist in layer 1.",
+        "Stack(D,E) deletes holding(D) and clear(E). The nop for holding(D) needs and produces holding(D), so the two interfere.",
+        "Putdown(D) needs holding(D), which Stack(D,E) deletes, so they are also mutex. The arm cannot do both with the same block.",
+        "The nop for clear(C) is not affected by Stack(D,E). armEmpty is not in the start state, so it has no nop in layer 1. The mutex pairs are Stack(D,E) with nop for holding(D), and Stack(D,E) with Putdown(D)."
+      ]
+    },
+    "cs3003-2026-t1-endterm-an-q26": {
+      "steps": [
+        "Two propositions in a layer are mutex if every way of producing one is mutex with every way of producing the other. List the layer 1 actions that add each proposition.",
+        "armEmpty comes from Putdown(D), Stack(D,E) or Stack(D,C), and all of these delete holding(D). holding(D) comes only from its nop, so armEmpty and holding(D) are mutex.",
+        "on(D,E) comes only from Stack(D,E) and onTable(D) only from Putdown(D). Both use up holding(D), so these two propositions are mutex.",
+        "clear(C) comes from its nop, which does not conflict with Stack(D,E). So clear(C) can hold together with armEmpty and with on(D,E), and those pairs are not mutex."
+      ]
+    },
+    "cs3003-2026-t1-endterm-an-q27": {
+      "steps": [
+        "An action enters layer 2 if all its preconditions are present in proposition layer 1 and no two of them are mutex. First see what layer 1 adds.",
+        "Layer 1 keeps all the start facts through nops, and adds armEmpty, onTable(D), on(D,E) and on(D,C).",
+        "Pickup(D) needs armEmpty, clear(D) and onTable(D), all possible together after Putdown(D). Unstack(E,B) and Unstack(C,A) need armEmpty, a clear top block and the on fact, also possible together after Putdown(D).",
+        "Putdown(C) needs holding(C), but nothing in layer 1 can pick up C, so it is not applicable. The answer is Pickup(D), Unstack(E,B) and Unstack(C,A)."
+      ]
+    },
+    "cs3003-2026-t1-endterm-an-q28": {
+      "steps": [
+        "Try to build the goal tower with E at the bottom, D on it and A on top. Check whether each Stack can get its preconditions.",
+        "The arm already holds D and E is clear, so Stack(D,E) works at once and gives on(D,E). clear(D) is in the start state and stays true.",
+        "A is under C, so do Unstack(C,A) and Putdown(C). Then do Pickup(A) and Stack(A,D), which needs clear(D), and that is true.",
+        "All goal facts are reached, so the answer is Yes, a plan exists."
+      ]
+    },
+    "cs3003-2026-t1-endterm-an-q29": {
+      "steps": [
+        "The arm holds D at the start and A is covered by C. Work out the actions needed for on(D,E) and on(A,D), remembering that there is only one arm.",
+        "Stack(D,E) reaches the first goal immediately and frees the arm. Then A must be freed: Unstack(C,A) and Putdown(C).",
+        "Now Pickup(A) and Stack(A,D) reach the second goal.",
+        "The plan is Stack(D,E), Unstack(C,A), Putdown(C), Pickup(A), Stack(A,D), so its length is 5. The arm can do only one of these at a time and a search over all states finds nothing shorter."
+      ]
+    },
+    "cs3003-2026-t1-endterm-an-q30": {
+      "steps": [
+        "R_AC contains pairs (A,C) with A = mod(2C,3). Try each value of C from 1 to 4 and keep the pair only if A is in the domain {1,2,3,4}.",
+        "C=1: A = mod(2,3) = 2. C=2: A = mod(4,3) = 1. C=3: A = mod(6,3) = 0, which is not in the domain. C=4: A = mod(8,3) = 2.",
+        "So R_AC = {(2,1), (1,2), (2,4)}. The pair (4,2) is not possible because mod(4,3) is 1, not 4; a remainder by 3 can never be 4."
+      ]
+    },
+    "cs3003-2026-t1-endterm-an-q31": {
+      "steps": [
+        "R_BA contains pairs (B,A) with B written first, where B = mod(2A,7). Try A = 1, 2, 3, 4.",
+        "A=1: B = 2. A=2: B = 4. A=3: B = 6, which is outside the domain {1,2,3,4}. A=4: B = mod(8,7) = 1.",
+        "So R_BA = {(2,1), (4,2), (1,4)}. The pair (3,1) is wrong because A = 1 gives B = 2, not 3."
+      ]
+    },
+    "cs3003-2026-t1-endterm-an-q32": {
+      "steps": [
+        "In an arc-consistent CSP, every value of every variable has a matching partner in each constraint. Look for one value with no partner.",
+        "Take R_AC with A = mod(2C,3). For C = 1, 2, 3, 4 the results are 2, 1, 0, 2, so A can only be 1 or 2.",
+        "The values A = 3 and A = 4 have no partner in C, and C = 3 has no partner in A because it gives 0.",
+        "These values are still in the domains, so the CSP is not arc-consistent. The answer is No."
+      ]
+    },
+    "cs3003-2026-t1-endterm-an-q33": {
+      "steps": [
+        "First remove values with no partner, using R_AC = {(2,1),(1,2),(2,4)}, R_BA = {(2,1),(4,2),(1,4)} and R_CB = {(2,1),(4,2),(1,4)}.",
+        "From R_AC, A is in {1,2}. Then from R_BA, B is in {2,4}. Then from R_CB, C is in {4,1}, since B=2 gives C=4 and B=4 gives C=1.",
+        "Now C=4 and C=1 both give A=2 only, so A = {2}. This forces B = {4} and then C = {1}.",
+        "Each domain has one value, and A=2, B=4, C=1 satisfies all three constraints, so every allowed pair extends to the third variable. The network is path consistent. A cycle in the graph does not stop us from checking this."
+      ]
+    },
+    "cs3003-2026-t1-endterm-an-q34": {
+      "steps": [
+        "Use the constraints as a chain: B depends on A, C depends on B, and A must come back to the same value from C.",
+        "From A = mod(2C,3), A can only be 1 or 2. Try A=1: B = mod(2,7) = 2, C = mod(4,7) = 4, and then A = mod(8,3) = 2, which contradicts A=1.",
+        "Try A=2: B = mod(4,7) = 4, C = mod(8,7) = 1, and then A = mod(2,3) = 2, which agrees.",
+        "So the only solution is A=2, B=4, C=1, entered as 2,4,1."
+      ]
+    }
+  }
+}

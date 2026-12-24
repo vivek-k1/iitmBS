@@ -1,0 +1,173 @@
+<!-- Function approximation. Text follows the Week 7 LaTeX notes, parts I to III, and the scenarios of that week. Sources: lecture transcripts and slides of that week, Sutton & Barto 2nd ed. Ch. 9, 10 and Sec. 11.1 to 11.3. -->
+
+<section id="tables">
+<h2>Tables do not scale</h2>
+<h3 id="break">Why a table breaks</h3>
+<p>So far every state had its own entry in a table. An update changed this one entry and nothing else. For large problems this fails:</p>
+<ul><li>There may be far too many states. A game screen has more possible pictures than you could ever store.</li><li>Some states are not countable at all, like the angle of a pole.</li><li>You would hardly ever see exactly the same state twice, so most entries would never be learned.</li></ul>
+<h3 id="generalise">Learn from similar states</h3>
+<p>The last point hurts most. If the ball in a game moves by one pixel, almost nothing changes. But a table treats this as a completely new state. What you want is generalisation: what you learn in one state should also help in similar ones.</p>
+{{M:general}}
+<p>There is a price. If one update changes many states, then improving one of them can make another one worse. With a table this never happens.</p>
+{{Q:general}}
+</section>
+
+<section id="features">
+<h2>Values from features</h2>
+<h3 id="linear">A few numbers instead of a table</h3>
+<p>Describe a state by a list of numbers, its features ($\mathbf x(s)$). For a car they could be its position and its speed. Then keep one weight for each feature ($\mathbf w$), multiply and add:</p>
+<div class="key">$$\hat v(s,\mathbf w)=\mathbf w^{\top}\mathbf x(s)=\sum_i w_i\,x_i(s)$$</div>
+<figure class="fig slim">
+<svg viewBox="0 0 460 176" role="img" aria-label="Three features are multiplied by three weights and added up. The result is the value of the state."><text x="8" y="36">state <tspan class="mi">s</tspan></text><path class="ln" d="M62 32Q90 32 112 32" marker-end="url(#ah)"/><circle cx="136" cy="32" r="22" class="nd"/><text x="136" y="37" class="mid"><tspan class="mi">x</tspan><tspan dy="5" font-size="11">1</tspan><tspan dy="-5">​</tspan></text><path class="ln-b" d="M158 32L286 77" marker-end="url(#ahb)"/><text x="212" y="44" class="mid cb"><tspan class="mi">w</tspan><tspan dy="5" font-size="11">1</tspan><tspan dy="-5">​</tspan></text><path class="ln" d="M62 32Q90 32 112 88" marker-end="url(#ah)"/><circle cx="136" cy="88" r="22" class="nd"/><text x="136" y="93" class="mid"><tspan class="mi">x</tspan><tspan dy="5" font-size="11">2</tspan><tspan dy="-5">​</tspan></text><path class="ln-b" d="M158 88L286 86" marker-end="url(#ahb)"/><text x="212" y="80" class="mid cb"><tspan class="mi">w</tspan><tspan dy="5" font-size="11">2</tspan><tspan dy="-5">​</tspan></text><path class="ln" d="M62 32Q90 32 112 144" marker-end="url(#ah)"/><circle cx="136" cy="144" r="22" class="nd"/><text x="136" y="149" class="mid"><tspan class="mi">x</tspan><tspan dy="5" font-size="11">3</tspan><tspan dy="-5">​</tspan></text><path class="ln-b" d="M158 144L286 95" marker-end="url(#ahb)"/><text x="212" y="138" class="mid cb"><tspan class="mi">w</tspan><tspan dy="5" font-size="11">3</tspan><tspan dy="-5">​</tspan></text><circle cx="310" cy="86" r="22" class="nd"/><text x="310" y="91" class="mid">+</text><path class="ln" d="M332 86H372" marker-end="url(#ah)"/><text x="382" y="91" class="strong">value</text><text x="136" y="172" class="mid"></text></svg>
+<figcaption>The features describe the state. The weights are what the agent learns. There are few weights and many states.</figcaption></figure>
+<p>This is linear function approximation. The hat on $\hat v$ says that it is an approximation. The agent no longer learns the values themselves. It learns the weights.</p>
+{{Q:linear}}
+<h3 id="linearin">Linear in what?</h3>
+<p>Linear means linear in the weights. The features may be as curved as you like. With the features $1,\ s,\ s^2$ the value is $w_1+w_2s+w_3s^2$. That is a curve in $s$, but still linear function approximation.</p>
+{{M:linear}}
+<h3 id="onehot">A table is a special case</h3>
+<p>Give every state its own feature, which is 1 in this state and 0 everywhere else. Then $\hat v(s)$ is simply the weight of this state, and an update changes only this weight. This is exactly a table.</p>
+<h3 id="actions">And the actions?</h3>
+<p>For control you need $\hat q(s,a,\mathbf w)$. There are two common ways:</p>
+<ul><li>Keep one list of weights per action, all with the same features of the state. An update then changes only the list of the action you took.</li><li>Put the action into the features. Then the actions share weights, and an update changes the values of other actions too.</li></ul>
+{{Q:actions}}
+</section>
+
+<section id="weights">
+<h2>Learning the weights</h2>
+<h3 id="descent">Reduce the error a little</h3>
+<p>Suppose somebody told you the right value for a state (the target $U_t$). The error is the target minus your prediction. Change each weight a little in the direction that makes the squared error smaller. This is gradient descent:</p>
+<div class="key">$$\mathbf w\leftarrow\mathbf w+\alpha\,\big[\,U_t-\hat v(S_t,\mathbf w)\,\big]\,\nabla\hat v(S_t,\mathbf w)$$</div>
+<p>The gradient ($\nabla\hat v$) says how much the prediction changes with each weight. In the linear case it is just the list of features, $\mathbf x(S_t)$.</p>
+{{M:update}}
+<h3 id="semi">What to use as the target</h3>
+<p>Nobody tells you the right value. So use the same targets as before:</p>
+<ul><li>Monte Carlo uses the return ($G_t$). It does not depend on the weights, so this is a true gradient step.</li><li>TD uses $R_{t+1}+\gamma\,\hat v(S_{t+1},\mathbf w)$. This target contains the weights too, but you treat it as a fixed number.</li></ul>
+<p>Because TD ignores half of the dependence on the weights, it is called a semi-gradient method. This is on purpose. The prediction should move towards the target, and not the target towards the prediction.</p>
+{{M:semi}}
+<h3 id="tdupdate">The linear TD update</h3>
+<div class="key">$$\delta_t=R_{t+1}+\gamma\,\mathbf w^{\top}\mathbf x(S_{t+1})-\mathbf w^{\top}\mathbf x(S_t),\qquad\mathbf w\leftarrow\mathbf w+\alpha\,\delta_t\,\mathbf x(S_t)$$</div>
+<div class="ex"><h4>One update by hand</h4><p>The weights are $(1,\ 0.5)$. The state has features $(1,\ 2)$ and the next one $(2,\ 0)$. The reward is 3, $\gamma=0.5$ and $\alpha=0.1$.</p><ul><li>Prediction: $1\times1+0.5\times2=2$</li><li>Next state: $1\times2+0.5\times0=2$</li><li>Error: $3+0.5\times2-2=2$</li><li>New weights: $(1,\ 0.5)+0.1\times2\times(1,\ 2)=(1.2,\ 0.9)$</li></ul><p>The prediction is now $1.2+1.8=3$. It moved from 2 towards the target of 4.</p></div>
+{{Q:update}}
+<h3 id="control">For control</h3>
+<p>Nothing new is needed. Take the error of SARSA or Q-learning and multiply it by the features:</p>
+$$\delta=R+\gamma\max_a\hat q(S',a,\mathbf w)-\hat q(S,A,\mathbf w),\qquad\mathbf w\leftarrow\mathbf w+\alpha\,\delta\,\mathbf x(S,A)$$
+<div class="warn"><h4>Common mistakes</h4><ul><li>Multiply by the features of the state you are updating, not of the next one.</li><li>The sign is plus. The minus of gradient descent has already been used up.</li><li>At the end of an episode there is no next state. The target is just the reward.</li></ul></div>
+</section>
+
+<section id="coding">
+<h2>Building features</h2>
+<h3 id="aggregate">One grid</h3>
+<p>How do you turn a position into features? The simplest way is to cut the space into cells. Each cell is a feature: 1 if you are in it, 0 if not. All states in a cell share one value. This is state aggregation.</p>
+<p>It has a weak spot at the borders. Two states right next to each other, but on different sides of a border, share nothing.</p>
+<h3 id="coarse">Overlapping areas</h3>
+<p>Let the areas overlap. Put many circles over the space, each one a feature. A state in three circles has three active features, and its value is the sum of three weights. If you move a little, you leave one circle and stay in the others, so the value changes gently. This is coarse coding. But some states lie in many circles and others in few, or even in none. A state in no circle always has the value 0.</p>
+<h3 id="tile">Tile coding</h3>
+<p>Tile coding is the tidy version. Lay several complete grids over the space, each shifted a little. Each grid is called a tiling.</p>
+<figure class="fig slim">
+<svg viewBox="0 0 460 166" role="img" aria-label="Three rows of tiles, each shifted a little. The state lies in exactly one tile of each row."><text x="8" y="35" class="sm">tiling 1</text><rect x="100" y="18" width="92" height="24" class="g0"/><rect x="192" y="18" width="92" height="24" class="f-b"/><rect x="284" y="18" width="92" height="24" class="g0"/><rect x="376" y="18" width="64" height="24" class="g0"/><text x="8" y="71" class="sm">tiling 2</text><rect x="100" y="54" width="72" height="24" class="g0"/><rect x="172" y="54" width="92" height="24" class="f-b"/><rect x="264" y="54" width="92" height="24" class="g0"/><rect x="356" y="54" width="84" height="24" class="g0"/><text x="8" y="107" class="sm">tiling 3</text><rect x="100" y="90" width="31" height="24" class="g0"/><rect x="131" y="90" width="92" height="24" class="g0"/><rect x="223" y="90" width="92" height="24" class="f-b"/><rect x="315" y="90" width="92" height="24" class="g0"/><rect x="407" y="90" width="33" height="24" class="g0"/><line x1="250" x2="250" y1="10" y2="130" class="cur"/><text x="250" y="152" class="mid cb">the state</text></svg>
+<figcaption>Each row covers all states. The state switches on one tile per row, and its value is the sum of these three weights.</figcaption></figure>
+{{M:tile}}
+<ul><li>In every state, exactly one tile of each tiling is on.</li><li>The number of features is the number of all tiles together.</li><li>It is fast: find the active tiles and add their weights.</li></ul>
+<div class="demo" id="d-tiles"><h4>Learn a curve</h4><p class="hint">The dashed line is the truth. First make one update and see which other states move along. Then start over with narrower tiles. What do you win, and what do you lose?</p><div class="body"></div></div>
+<p>Wide tiles spread each lesson far, so learning starts quickly. But they cannot follow sharp bends if there is only one tiling. Narrow tiles can, but they need more data. Several wide tilings together give you both: a wide spread and fine steps.</p>
+{{Q:tile}}
+</section>
+
+<section id="tilings">
+<h2>Who learns together</h2>
+<h3 id="shared">Count the shared tiles</h3>
+<p>An update in one state changes another state by the features they share:</p>
+<div class="key">$$\Delta\hat v(s')=\alpha\,\delta\;\mathbf x(s)^{\top}\mathbf x(s')$$</div>
+<p>With tiles, $\mathbf x(s)^{\top}\mathbf x(s')$ is just the number of tiles that both states are in.</p>
+<h3 id="shift">How to shift the grids</h3>
+<div class="demo" id="d-shift"><h4>The footprint of one update</h4><p class="hint">One state in the middle is updated. The darker a place, the more it learns from it. Use several tilings and switch the way they are shifted. Which footprint would you prefer?</p><div class="body"></div></div>
+<p>If every grid is shifted by the same amount to the right and up, the footprint stretches along the diagonal. There is no reason to prefer the diagonal. So shift by different amounts, for example one unit to the right and three up. Random shifts work well too.</p>
+<h3 id="others">Other features</h3>
+<div class="scroll"><table><thead><tr><th>Features</th><th>What they are</th><th>Good to know</th></tr></thead><tbody>
+<tr><td>Polynomials</td><td>$1,\ s_1,\ s_2,\ s_1s_2,\ s_1^2,\ \dots$</td><td>their number explodes with the size of the state</td></tr>
+<tr><td>Fourier</td><td>cosines of different frequencies</td><td>low ones give the shape, high ones the detail</td></tr>
+<tr><td>Radial basis functions</td><td>soft circles that fade with the distance</td><td>smooth values, more computing</td></tr>
+<tr><td>Yes or no</td><td>“is the gripper empty?”</td><td>good if you know the problem well</td></tr></tbody></table></div>
+<p>With all of these the values are still linear in the weights. A neural network goes further and learns the features as well. That is the next chapter.</p>
+</section>
+
+<section id="overshoot">
+<h2>Choose the step size</h2>
+<h3 id="many">Many weights move at once</h3>
+<p>With $n$ active features, all $n$ weights move by $\alpha\,\delta$. So the prediction moves by $n$ times as much. Four tilings, prediction 3, target 5, step size 0.5: each weight gains 1, and the prediction jumps to 7. It has overshot the target.</p>
+{{M:step}}
+<div class="demo" id="d-step"><h4>Hit the target</h4><p class="hint">The same state is updated again and again. Find a step size that reaches the target in a single update. Then find one that never gets there.</p><div class="body"></div></div>
+<p>In general an update removes the share $\alpha\,\|\mathbf x\|^2$ of the error, where $\|\mathbf x\|^2$ is the sum of the squared features. If it is above 1, you overshoot. If it is above 2, the error grows with every update.</p>
+{{Q:step}}
+</section>
+
+<section id="triad">
+<h2>When learning explodes</h2>
+<h3 id="good">What works</h3>
+<p>With linear features and data from the policy itself, TD settles down, if the step sizes are suitable. But in general it does not reach the best possible weights, the ones with the smallest average squared error. How far off it ends depends on the features and on the discount: with $\gamma$ close to 1 it can be a lot. Monte Carlo does approach the best ones, but it is often slower. With a table both reach the true values.</p>
+<h3 id="twostates">Two states, one weight</h3>
+<figure class="fig slim">
+<svg viewBox="0 0 460 132" role="img" aria-label="State A has value w. It leads to state B, whose value is twice w."><circle cx="110" cy="60" r="28" class="nd"/><text x="110" y="65" class="mid">A</text><circle cx="320" cy="60" r="28" class="nd"/><text x="320" y="65" class="mid">B</text><path class="ln" d="M138 60H290" marker-end="url(#ah)"/><text x="214" y="50" class="mid">reward 0</text><path class="ln" d="M348 60H400" marker-end="url(#ah)"/><rect x="402" y="42" width="50" height="36" class="gg"/><text x="427" y="65" class="mid strong">end</text><text x="110" y="116" class="mid cb">value <tspan class="mi">w</tspan></text><text x="320" y="116" class="mid cb">value 2<tspan class="mi">w</tspan></text></svg>
+<figcaption>Two states share one weight. All rewards are 0, so the right answer is w = 0.</figcaption></figure>
+<p>Update only A, again and again. The target is $\gamma\times2w$ and the prediction is $w$. Start with a positive $w$. If $\gamma$ is above 0.5, the target is always larger than the prediction. You raise $w$, and the target runs away nearly twice as fast. A negative $w$ runs away in the other direction.</p>
+<div class="demo" id="d-diverge"><h4>Chasing your own target</h4><p class="hint">The weight starts at 1 and should go to 0. Predict for each of the three ways of learning whether it will get there. Then lower the discount.</p><div class="body"></div></div>
+<p>If you follow the policy, you visit B as often as A. In B the prediction is too high, and the update there pulls $w$ down again. If you learn from data that contains A but not B, nothing pulls it down.</p>
+<h3 id="three">The deadly triad</h3>
+<p>Learning can explode when three things come together:</p>
+<ol><li>Function approximation: states share weights.</li><li>Bootstrapping: the target contains your own guess.</li><li>Off-policy data: it does not come from the policy you learn about.</li></ol>
+{{M:triad}}
+<p>Without any one of them there are safe methods. With all three there is no guarantee. It does not always go wrong, but it can. Q-learning with a neural network has all three. The next chapter is about how to make it work anyway.</p>
+{{Q:triad}}
+</section>
+
+<section id="cases">
+<h2>What happened in practice</h2>
+<h3 id="story">How deep does it have to be?</h3>
+<p>When a deep network learned to play dozens of Atari games, the comparison was with older methods that used linear features, and the network was far ahead. In 2016 four researchers asked whether that was due to the depth. They looked at what the network has built in: it treats all places on the screen alike, it sees several pictures in a row, and it notices small moving objects.</p>
+<p>They turned these ideas into fixed features that anybody can compute, for example “there is a spot of this colour at this distance from a spot of that colour”. On top came the simplest thing in this chapter: SARSA with traces and one weight per feature. With the same amount of play, this linear method came close to the original deep network. Its middle run was better in 21 of 49 games. The authors call it competitive, but probably slightly worse overall.</p>
+<div class="ex"><h4>What to take from it</h4><p>A good part of the success came from the right view of the problem, and less from depth as such. Later networks clearly went beyond this. But a linear method with thoughtful features is quick, easy to check, and shows how much a network really adds.</p></div>
+{{Q:lesson}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Why do we need function approximation?</summary>
+<p>"Because there are more states than I can ever visit or store. I describe a state by features or let a network do it, and learn weights. Then an update also changes similar states. That is the gain, and it is also the danger, because improving one state can spoil another."</p></details>
+<details class="more"><summary>What does semi-gradient mean?</summary>
+<p>"The TD target contains the weights that I am learning. I treat it as a fixed number and differentiate only my prediction. So it is not the true gradient of any error. I do this on purpose: the prediction should follow the target, not the other way round."</p></details>
+<details class="more"><summary>What is the deadly triad?</summary>
+<p>"Function approximation, bootstrapping and off-policy data. Any two of them can be handled, but with all three the values can grow without limit. A small example has two states that share one weight. In practice I weaken one of them, for example with a target network, or with data that stay close to the current policy."</p></details>
+<details class="more"><summary>How do you choose the step size with tile coding?</summary>
+<p>"I divide the share of the error that I want to remove by the number of tilings, because so many weights move at once. With 8 tilings and a tenth of the error, that is 0.1 divided by 8. More generally I divide by the sum of the squared features."</p></details>
+<details class="more"><summary>Linear features or a neural network: how do you decide?</summary>
+<p>"I start linear if I can name the important quantities. It is fast, I can read the weights, and with on-policy data it is stable. I take a network if the input is raw, such as pictures, or if the linear version has clearly reached its limit. Then the linear result is my comparison."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Solve the Mountain Car task of Gymnasium with SARSA and tile coding, using 8 tilings of 8 by 8 tiles. Draw the learned cost for each position and speed as a coloured map. Then use one single tiling with the same number of weights and compare the maps and the learning curves.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part of the chapter. Hide the leaves to see how much you can recall, then click one to check it.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>These questions cover the whole chapter. Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made. Calculations come back with new numbers when you start again.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>
+

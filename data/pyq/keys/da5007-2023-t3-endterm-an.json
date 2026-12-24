@@ -1,0 +1,118 @@
+{
+  "paperId": "da5007-2023-t3-endterm-an",
+  "questions": {
+    "da5007-2023-t3-endterm-an-q152": {
+      "steps": [
+        "Advantage tells how much better action a is compared with the average behaviour of the policy in state s. Think of it as a difference of two value functions.",
+        "By definition, A_pi(s, a) = q_pi(s, a) - v_pi(s).",
+        "Moving v_pi(s) to the other side gives q_pi = A_pi(s, a) + v_pi(s), which is the correct option. The form A = q + v has the wrong sign, and v = q + A would mean A = v - q, which is also reversed."
+      ]
+    },
+    "da5007-2023-t3-endterm-an-q155": {
+      "steps": [
+        "An eligibility trace remembers how recently and how often a state was visited. Ask by what factor it fades at each step, and what is added when the state is visited.",
+        "At every step, the trace of every state decays by gamma*lambda, not by gamma alone or lambda alone.",
+        "For the current state s = s_t, we also add 1 on top of the decayed trace. This adding is why it is called 'accumulating'.",
+        "So e_t(s) = gamma*lambda*e_(t-1)(s) if s is not s_t, and gamma*lambda*e_(t-1)(s) + 1 if s = s_t."
+      ]
+    },
+    "da5007-2023-t3-endterm-an-q160": {
+      "steps": [
+        "J(theta) is the performance (expected return) of the policy. Decide whether we want to increase it or decrease it.",
+        "We want to maximise J, so we move in the direction of the gradient. This is gradient ascent, so the sign is plus.",
+        "The step size is controlled by a learning rate alpha, so theta <- theta + alpha * grad J(theta). The minus sign would be gradient descent, which reduces the return, and the versions without alpha have no step size."
+      ]
+    },
+    "da5007-2023-t3-endterm-an-q161": {
+      "steps": [
+        "For a bandit, J(theta) is the expected reward when arms are picked using the parameterised policy. So write it as an expectation over arms.",
+        "Arm a is chosen with probability pi_theta(a), and its true expected reward is q*(a). The expectation multiplies the two and sums over all arms.",
+        "So J(theta) = sum over a of q*(a) * pi_theta(a). Without the sum it covers only one arm, and without theta in pi the objective does not depend on the parameter we want to learn. Plain q(a) is not the true arm value q*(a)."
+      ]
+    },
+    "da5007-2023-t3-endterm-an-q162": {
+      "steps": [
+        "The options estimate the gradient of J(theta). Start from grad J = sum over a of q*(a) * grad pi_a(theta), and try to turn it into an expectation over arms sampled from pi.",
+        "Multiply and divide by pi_a(theta): grad J = sum over a of pi_a * q*(a) * (grad pi_a / pi_a). This is the expected value of r * grad pi_a / pi_a when arms are drawn from the policy.",
+        "Replace the expectation by the average of N samples: (1/N) * sum over i of r_i * grad pi_a(theta) / pi_a(theta).",
+        "Dropping the 1/N gives a sum and not an average, dropping r_i ignores the reward, and dropping the division by pi_a ignores that arms were sampled from pi."
+      ]
+    },
+    "da5007-2023-t3-endterm-an-q163": {
+      "steps": [
+        "Start from the usual theorem: grad J is proportional to sum over s of mu(s) * sum over a of q_pi(s, a) * grad pi(a|s, theta). Think about where a baseline can be subtracted without changing the result.",
+        "Subtract a baseline b(s) from q_pi(s, a). It adds no bias, because sum over a of b(s) * grad pi(a|s, theta) = b(s) * grad(1) = 0. This works because b(s) does not depend on the action.",
+        "So grad J is proportional to sum over s of mu(s) * sum over a of (q_pi(s, a) - b(s)) * grad pi(a|s, theta).",
+        "Using v_pi(s) in place of q_pi(s, a) makes the whole sum zero. Swapping the two sums is wrong because mu(s) belongs with the sum over states, and a plain constant b is only a special case of the general b(s)."
+      ]
+    },
+    "da5007-2023-t3-endterm-an-q164": {
+      "steps": [
+        "UCT is UCB applied to trees: pick the action with the best 'value estimate plus exploration bonus'. Think about when the bonus should be large.",
+        "The bonus must be added, and it should be large for actions tried few times. So N(s, a) goes in the denominator, and the log of the parent count N(s) goes in the numerator.",
+        "So UCT picks argmax over a in A(s) of [ Q(s, a) + 2c * sqrt( 2 ln N(s) / N(s, a) ) ].",
+        "With a minus sign, rarely tried actions would be penalised. With N(s) and N(s, a) swapped, the bonus would grow for actions that are already tried a lot."
+      ]
+    },
+    "da5007-2023-t3-endterm-an-q165": {
+      "steps": [
+        "Think about what the agent knows at time t, what it can still do, and when the real objective (influence in the whole graph G*) can be measured.",
+        "State: the sub-graph G_t discovered after t queries, as the Note in the question defines it. Action: pick a node of G_t that has not been queried yet, because querying a node again gives nothing new.",
+        "Reward: given at the end, based on I_G*(G_T), the number of nodes influenced in G* using the discovered graph. A small reward per discovered node would optimise graph size, not influence.",
+        "Note: the official key marks the option with un-queried nodes as actions and the end reward I_G*(G_T), but that option calls G_t the 'undiscovered graph', while by the question's own Note it is the discovered graph. This looks like a wording mistake in the option."
+      ]
+    },
+    "da5007-2023-t3-endterm-an-q166": {
+      "steps": [
+        "Recall what it means for a policy to be optimal: its value function equals v_* in every state. Then test each statement using an MDP where two actions tie in a state.",
+        "Both pi and pi' are optimal, so v_pi = v_pi' = v_*. This makes the statement about equal value functions true.",
+        "Neither policy has to be deterministic: if two actions tie, any random mix of them is also optimal. So both policies can be stochastic.",
+        "Equal action values do not force equal probabilities. If a1 and a2 tie and both policies always pick a1, then q_pi(s, a1) = q_pi'(s, a2), but pi(a1|s) = 1 and pi'(a2|s) = 0. Note: the official key also marks this statement (pi(a1|s) = pi'(a2|s)) as true, but this counterexample shows that only the equal value functions statement holds."
+      ]
+    },
+    "da5007-2023-t3-endterm-an-q167": {
+      "steps": [
+        "Monte-Carlo updates a state using the actual return observed after visiting it. So check which states appear in the sampled trajectory.",
+        "The trajectory is S1 -> S3 -> S5 -> S2 -> terminal. It reaches the terminal state, so a full return is available for S1, S3, S5 and S2.",
+        "Among the options, S1 and S2 were visited, so they can be updated. S4 and S6 never appear, so there is no return for them; MC does not bootstrap, so they get no update."
+      ]
+    },
+    "da5007-2023-t3-endterm-an-q169": {
+      "steps": [
+        "The theorem has a sum over states weighted by mu(s), a sum over actions, and the unknown q_pi(s, a). MC must replace each of these by something seen in an episode.",
+        "States: following pi visits states according to mu(s), so mu(s) is what gives the sampling of states. Actions: the sum over a becomes an expectation by sampling A_t from pi, which gives the grad pi / pi term.",
+        "Value: q_pi(S_t, A_t) is unknown, but the expected value of G_t given S_t and A_t is q_pi(S_t, A_t). So we replace it with the sampled return G_t, and the baseline is then subtracted from G_t.",
+        "So the correct changes are: states sampled through mu(s) under pi, actions sampled from pi, and q_pi replaced by G_t. Saying that states are sampled from the policy pi is wrong, because pi(a|s) is a distribution over actions, not over states."
+      ]
+    },
+    "da5007-2023-t3-endterm-an-q176": {
+      "steps": [
+        "Synchronous evaluation starts with v_0 = 0 everywhere, and each sweep uses only the values from the previous sweep. State 2 is not next to the gray terminal cell.",
+        "Sweep 1: every action costs -1 and v_0 = 0, so v_1 = -1 for all non-terminal states.",
+        "Sweep 2 for state 2: up goes to 1, right goes to 3, down goes to 4 and left stays in 2. All four have v_1 = -1, so v_2(2) = -1 + (1/4)(-1 - 1 - 1 - 1) = -2."
+      ]
+    },
+    "da5007-2023-t3-endterm-an-q177": {
+      "steps": [
+        "For state 5: up goes to 3, left goes to 4, and right and down stay in 5. So v_3(5) needs v_2 of states 3, 4 and 5, starting from v_0 = 0.",
+        "Sweep 1 gives v_1 = -1 for all non-terminal states. In sweep 2, state 3 can move up into the terminal cell (value 0), so v_2(3) = -1 + (1/4)(0 - 1 - 1 - 1) = -1.75. States 4 and 5 have no terminal neighbour, so v_2(4) = v_2(5) = -2.",
+        "Sweep 3: v_3(5) = -1 + (1/4)(-1.75 - 2 - 2 - 2) = -1 - 7.75/4 = -2.9375.",
+        "Note: the official key is -2.93, which is -2.9375 cut off after two decimals; proper rounding gives -2.94."
+      ]
+    },
+    "da5007-2023-t3-endterm-an-q178": {
+      "steps": [
+        "First-visit MC uses only the return from the first time the state is seen in the episode. Find when the nonterminal state is first visited here.",
+        "There is just one nonterminal state, so the episode starts in it. The return from the first step is the whole episode: 10 steps with reward +1 each and gamma = 1.",
+        "There is one episode and one first visit, so the estimate is 10/1 = 10. The later 9 visits are ignored."
+      ]
+    },
+    "da5007-2023-t3-endterm-an-q179": {
+      "steps": [
+        "Every-visit MC averages the returns from all visits to the state. In a 10-step episode, the single nonterminal state is visited 10 times.",
+        "With +1 per step and gamma = 1, the return from the first visit is 10, from the second is 9, and so on down to 1 from the last visit.",
+        "Average = (10 + 9 + ... + 1)/10 = 55/10 = 5.5. The first-visit estimate would be 10, because it uses only the first return."
+      ]
+    }
+  }
+}

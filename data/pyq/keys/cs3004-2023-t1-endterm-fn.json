@@ -1,0 +1,109 @@
+{
+  "paperId": "cs3004-2023-t1-endterm-fn",
+  "questions": {
+    "cs3004-2023-t1-endterm-fn-q113": {
+      "steps": [
+        "Each fully connected layer has (inputs x neurons) weights plus one bias per neuron. The ReLU and softmax activations add no parameters.",
+        "Input to h1: 900 x 10 + 10 = 9010.",
+        "There are 4 hidden-to-hidden connections (h1 to h2, up to h4 to h5), each with 10 x 10 + 10 = 110, giving 440. Last hidden layer to output: 10 x 20 + 20 = 220.",
+        "Total = 9010 + 440 + 220 = 9670. Forgetting the biases would give 9600, which is not what is asked."
+      ]
+    },
+    "cs3004-2023-t1-endterm-fn-q114": {
+      "steps": [
+        "With all weights and biases equal to zero, think about what goes into the softmax layer. The output layer has 20 neurons, as given in the first sub-question on this network.",
+        "Each ReLU hidden neuron outputs 0, and the next layer weights are also zero. So all 20 pre-activations at the output are 0.",
+        "Softmax of 20 equal values gives probability 1/20 = 0.05 for every class, including the true class 0.",
+        "Cross entropy loss = -ln(1/20) = ln(20) = 2.996, about 3."
+      ]
+    },
+    "cs3004-2023-t1-endterm-fn-q115": {
+      "steps": [
+        "Zero parameters do not automatically mean zero gradients. Check the output layer, especially its bias.",
+        "The softmax gives 1/20 for each of the 20 classes while y is one-hot. So (y_hat - y) is -0.95 for the true class and 0.05 for the rest.",
+        "All ReLU hidden outputs are 0, so the output weight gradient (y_hat - y) h5^T is zero. But the output bias gradient is just (y_hat - y), which is not zero.",
+        "At least the output biases have non-zero gradient, so the statement that all gradients are zero is FALSE."
+      ]
+    },
+    "cs3004-2023-t1-endterm-fn-q112": {
+      "steps": [
+        "Count two parts separately: the weights from the one-hot input to h, and the weights from h to the output words. Notice how many output boxes the figure has.",
+        "Input to hidden: W_word is 5 x 100 = 500 weights.",
+        "The figure has 4 outputs (he, sat, a, chair), each a distribution over 100 words. Counting a separate 5 x 100 matrix for each output gives 4 x 500 = 2000 weights.",
+        "Total = 500 + 2000 = 2500, which matches the key. Be careful: this counts the four output connections separately. In standard word2vec one W_context is shared by all outputs, and that would give only 1000 distinct parameters."
+      ]
+    },
+    "cs3004-2023-t1-endterm-fn-q119": {
+      "steps": [
+        "The vocabulary is the set of unique words across both sentences, so a repeated word is counted only once.",
+        "From the first sentence: in, science, if, you, know, what, are, doing, should, not, be, it. That is 12 unique words.",
+        "The second sentence adds only two new words: engineering and do. 'do' is a different token from 'doing'.",
+        "So |V| = 12 + 2 = 14."
+      ]
+    },
+    "cs3004-2023-t1-endterm-fn-q108": {
+      "steps": [
+        "Find the threshold where all 8 data points are correct. The function is then exactly what the neuron computes at that threshold.",
+        "NCC reaches 8 at theta = 1. At theta = 1 the neuron outputs 1 whenever at least one of the three inputs is 1, which is OR.",
+        "Check with OR: at theta = 2 the three single-one inputs go wrong, so 8 - 3 = 5. At theta = 3 three more go wrong, giving 2, and at theta = 4 only the all-zero input is right, giving 1. The graph shows 5, 2, 1.",
+        "So the function is OR. AND would peak at theta = 3 instead. One flaw in the graph: at theta = 0 the neuron always outputs 1, so OR should give 7 there, not the 1 that is drawn."
+      ]
+    },
+    "cs3004-2023-t1-endterm-fn-q109": {
+      "steps": [
+        "Think about what is finally used as the word representation in CBOW: is it computed fresh for each sentence, or read from a learned matrix?",
+        "The vocabulary holds unique words, so 'bank' has only one index and one one-hot vector, even though it appears in both sentences.",
+        "Its representation is the single column of the weight matrix at that index. The river context and the balance context both update this same column during training.",
+        "After training, 'bank' gets the same vector in both sentences, so the statement that it differs by context is FALSE. CBOW embeddings are static, not contextual."
+      ]
+    },
+    "cs3004-2023-t1-endterm-fn-q110": {
+      "steps": [
+        "First find y_hat = sigmoid(wx + b). Then use the chain rule on the squared loss: dL/db = (y_hat - y) y_hat (1 - y_hat), and dL/dw is the same thing times x.",
+        "wx + b = 0.1 x 10 + 0.1 = 1.1, so y_hat = sigmoid(1.1) = 0.7503.",
+        "dL/db = (0.7503 - 1) x 0.7503 x 0.2497 = -0.0468, and dL/dw = 10 x (-0.0468) = -0.468.",
+        "With eta = 1: w = 0.1 + 0.468 = 0.568 and b = 0.1 + 0.0468 = 0.1468. Sum = 0.715, within the accepted 0.7 plus or minus 0.02."
+      ]
+    },
+    "cs3004-2023-t1-endterm-fn-q111": {
+      "steps": [
+        "Parameters in a convolution layer = number of kernels x (kernel height x width x input channels + 1 bias). The image size 100 x 100 does not matter.",
+        "First layer: the image has 1 channel, so 30 x (3 x 3 x 1 + 1) = 30 x 10 = 300.",
+        "Its output has 30 channels, so every 5 x 5 kernel in the second layer has depth 30: 20 x (5 x 5 x 30 + 1) = 20 x 751 = 15020.",
+        "Total = 300 + 15020 = 15320. A common mistake is to forget the depth of 30 in the second layer."
+      ]
+    },
+    "cs3004-2023-t1-endterm-fn-q116": {
+      "steps": [
+        "Read the contour labels while moving across the plot from the top-left corner to the bottom-right corner. See where values rise and where they fall.",
+        "Values go from -0.8 at the top left, up through 0 to 0.8 near the central diagonal band, then back down through 0 to -0.8 at the bottom right.",
+        "The highest values form one flat band along the diagonal through the origin, where the contours are widely spaced. So there is one flat maximum.",
+        "On both sides the surface drops to widely spaced contours near -0.8, so there might be two flat minima, one at each corner. That rules out two maxima or only one minimum."
+      ]
+    },
+    "cs3004-2023-t1-endterm-fn-q117": {
+      "steps": [
+        "The 2 in the question belongs to L2: a penalty on squared weights is added to the loss. The model earlier fitted the training data perfectly, which suggests overfitting.",
+        "With the penalty, training no longer minimises only the data error. Training error is already 0 and cannot go lower, so it can only stay the same or increase.",
+        "L2 pushes less important weights close to zero, which reduces the effective complexity of the model. Lower variance can then reduce test error.",
+        "So these hold: training error might increase, test error might decrease, and complexity reduces. 'Training error might decrease' is impossible because it is already zero."
+      ]
+    },
+    "cs3004-2023-t1-endterm-fn-q121": {
+      "steps": [
+        "Do the forward pass for two time steps, apply softmax to V s2, and take -ln of the probability of the true class. Here y = [0, 1], so the second class is true.",
+        "s1 = tanh(U x1 + W s0). Since s0 = 0, U x1 = [1, -1], so s1 = [0.76, -0.76]. U x2 = [-1, 1] and W s1 = [1.52, -1.52], so s2 = tanh([0.52, -0.52]) = [0.47, -0.47].",
+        "V s2 = [0.94, -0.94]. exp gives 2.55 and 0.39, so the probability of the second class is 0.39 / 2.94 = 0.13.",
+        "Loss = -ln(0.13) = 2.04, which is within the accepted range around 2.05. The loss is large because the model prefers the wrong first class."
+      ]
+    },
+    "cs3004-2023-t1-endterm-fn-q122": {
+      "steps": [
+        "For softmax with cross entropy, grad V = (y_hat - y) s2^T, an outer product. You only need its two diagonal entries.",
+        "s1 = tanh(U x1 + W s0). Since s0 = 0, U x1 = [1, -1], so s1 = [0.76, -0.76]. U x2 = [-1, 1] and W s1 = [1.52, -1.52], so s2 = tanh([0.52, -0.52]) = [0.47, -0.47].",
+        "V s2 = [0.94, -0.94], exp gives 2.55 and 0.39, so y_hat = [0.86, 0.13]. Then y_hat - y = [0.86, -0.87].",
+        "Diagonal entries: 0.86 x 0.47 = 0.404 and (-0.87) x (-0.47) = 0.409. Their sum is about 0.81, inside the accepted range 0.86 plus or minus 0.06."
+      ]
+    }
+  }
+}

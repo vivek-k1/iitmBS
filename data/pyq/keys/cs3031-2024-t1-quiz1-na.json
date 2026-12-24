@@ -1,0 +1,85 @@
+{
+  "paperId": "cs3031-2024-t1-quiz1-na",
+  "questions": {
+    "cs3031-2024-t1-quiz1-na-q124": {
+      "steps": [
+        "Notice whether the two bases are powers of 2. If so, convert through binary: a hex digit is 4 bits and an octal digit is 3 bits.",
+        "Try base 8 for 32121: 011 010 001 010 001. Regroup in 4 bits from the right: 011 0100 0101 0001 = 3451 in base 16.",
+        "Check in decimal: 3*4096 + 4*256 + 5*16 + 1 = 13393, and 3*4096 + 2*512 + 1*64 + 2*8 + 1 = 13393.",
+        "So a = 16 and b = 8. Base a = 4 is impossible because the digits 4 and 5 are used, and a = 10 gives only 3451, not 13393."
+      ]
+    },
+    "cs3031-2024-t1-quiz1-na-q125": {
+      "steps": [
+        "Work gate by gate from the left. Use: X XNOR X = 1, 1 XNOR X = X, and X XOR X = 0.",
+        "The first XNOR gets X on both inputs, so its output is 1.",
+        "The second XNOR gets 1 and X, so its output is X.",
+        "The last XOR gets X and X, which are always equal, so the output is 0 for any value of X."
+      ]
+    },
+    "cs3031-2024-t1-quiz1-na-q126": {
+      "steps": [
+        "Simplify F first: the 1's are at XYZ = 000, 001 and 010, all with X = 0. So use X as the select line of the final mux.",
+        "When X = 1, F = 0. When X = 0, F = Y' + Z', which is not a constant or a single variable, so one mux is not enough.",
+        "Mux 1: select Y, input 0 = 1, input 1 = Z', which gives Y' + Z'. Mux 2: select X, input 0 = output of mux 1, input 1 = 0.",
+        "So 2 multiplexers are needed. This assumes Z' is available as an input. With only uncomplemented inputs, two would not be enough."
+      ]
+    },
+    "cs3031-2024-t1-quiz1-na-q127": {
+      "steps": [
+        "Read the mux data 1, 0, 0, 1 as a truth table for select values 00, 01, 10, 11.",
+        "The output is 1 when the two select lines are equal, so the first mux gives A XNOR B.",
+        "The second mux has the same data, with selects (A XNOR B) and C. So Y = (A XNOR B) XNOR C.",
+        "So Y = A XNOR B XNOR C. Note: the official key marks only this form, but the same three variables in another order (C, B, A or B, C, A), and even A XOR B XOR C, give the same truth table."
+      ]
+    },
+    "cs3031-2024-t1-quiz1-na-q128": {
+      "steps": [
+        "The gate is a NOR of decoder outputs D0, D3, D5 and D6. So Y is 0 for these minterms and 1 for the rest.",
+        "Y = 1 for minterms 1, 2, 4 and 7, that is ABC = 001, 010, 100 and 111.",
+        "These are exactly the inputs with an odd number of 1's, so Y = A XOR B XOR C.",
+        "With 2-input XOR gates, one gate makes A XOR B and another XORs it with C. One gate cannot take all three inputs, so the minimum is 2."
+      ]
+    },
+    "cs3031-2024-t1-quiz1-na-q129": {
+      "steps": [
+        "Read the timing diagram as a truth table: the eight time slots are ABC = 000, 001, 010, ..., 111. Note the slots where Y is high.",
+        "Y is high only in slots ABC = 001 and 101. In both, B = 0 and C = 1, and A does not matter. So Y = B'C.",
+        "In NOR form, B'C = NOR(B, C'). The input C' is made with one NOR gate: C' = NOR(C, C).",
+        "So 2 NOR gates are needed: one as an inverter for C and one for the final output."
+      ]
+    },
+    "cs3031-2024-t1-quiz1-na-q130": {
+      "steps": [
+        "PI(0, 1, 2, 4) lists the rows where f = 0. Write these rows in binary and count the 1's in each.",
+        "The zero rows are 000, 001, 010 and 100. Each has at most one 1.",
+        "So f = 1 for 011, 101, 110 and 111, which are the rows with two or three 1's (the majority function).",
+        "So f is always 1 when 2 or more inputs are at logic 1. 'Any odd number of 1's' fails because 001 has one 1 but gives f = 0."
+      ]
+    },
+    "cs3031-2024-t1-quiz1-na-q131": {
+      "steps": [
+        "PI(1, 2, 3) lists where F = 0. So F = 1 for the remaining minterms 0, 4, 5, 6 and 7.",
+        "Minterm 0 is x'y'z'. Minterms 4 and 5 combine to xy', and minterms 6 and 7 combine to xy.",
+        "So F = x'y'z' + xy' + xy, which matches exactly these five minterms. The option starting with x'yz' has minterm 2 instead of 0, and the one ending with x'y includes 2 and 3, which must be 0.",
+        "Note: the official key is this expression and it is equivalent, but it is not fully minimized. xy' + xy = x, so the true minimum is x + y'z'."
+      ]
+    },
+    "cs3031-2024-t1-quiz1-na-q132": {
+      "steps": [
+        "Write the two AND outputs that feed the final OR gate, and look for a common factor.",
+        "Upper part: x'y(w'z + z') = x'y(w' + z'). Lower part: y(x'wz + x) = x'ywz + xy.",
+        "Add the x'y terms: x'y(w' + z' + wz) = x'y, because w' + z' and wz are complements. So f = x'y + xy = y.",
+        "f depends only on y, which is 1 in half of the cases. So the probability is 0.50."
+      ]
+    },
+    "cs3031-2024-t1-quiz1-na-q133": {
+      "steps": [
+        "Take the common factor z out of x'yz + xz, because z goes directly into GT2.",
+        "f = z(x'y + x). Using x + x'y = x + y, this becomes f = (x + y)z.",
+        "So GT1 combines x and y with OR, and GT2 combines that result with z using AND.",
+        "The answer is OR, AND. The reverse order, AND then OR, would give xy + z, which is 1 for x=0, y=0, z=1 where f should be 0."
+      ]
+    }
+  }
+}

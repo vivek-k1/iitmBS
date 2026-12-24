@@ -1,0 +1,140 @@
+{
+  "paperId": "cs2007-2026-t1-endterm-an",
+  "questions": {
+    "cs2007-2026-t1-endterm-an-q2": {
+      "steps": [
+        "Class-conditional independence gives a Bernoulli naive Bayes model for a binary label and five binary features.",
+        "The class prior has one free parameter.",
+        "Each feature has one Bernoulli parameter in each of the two classes, which adds ten parameters.",
+        "The model has 11 free parameters in total."
+      ]
+    },
+    "cs2007-2026-t1-endterm-an-q18": {
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "One feature is an exact linear combination of the others, so the least-squares design does not have full column rank.",
+        "The unregularised normal equations then have more than one solution, and every such solution attains the minimum training squared error.",
+        "Ridge regression adds a penalty, so its training squared error is at least that large, and the L2 penalty leaves the coefficients nonzero.",
+        "Lasso can drive some of those coefficients exactly to zero."
+      ]
+    },
+    "cs2007-2026-t1-endterm-an-q3": {
+      "steps": [
+        "Without biases, the parameters are just the weights on the connections between consecutive layers. Each pair of layers needs (size of left layer) x (size of right layer) weights.",
+        "The layer sizes are 10, 30, 30, 1. So the weights are 10*30 = 300, 30*30 = 900 and 30*1 = 30.",
+        "Total = 300 + 900 + 30 = 1230. A common miss is forgetting the 900 weights between the two hidden layers."
+      ]
+    },
+    "cs2007-2026-t1-endterm-an-q4": {
+      "steps": [
+        "The Beta prior is conjugate to the Bernoulli. So the posterior is also a Beta, with the count of 1s added to alpha and the count of 0s added to beta.",
+        "There are 15 ones and 20 - 15 = 5 zeros. With prior Beta(3, 2), the posterior is Beta(3 + 15, 2 + 5) = Beta(18, 7).",
+        "The posterior mean is 18 / (18 + 7) = 18/25 = 0.72. The plain MLE would be 15/20 = 0.75; the prior pulls it down slightly."
+      ]
+    },
+    "cs2007-2026-t1-endterm-an-q5": {
+      "steps": [
+        "First think of a single draw: what is the chance that this one draw does not pick the point (x_i, y_i)?",
+        "One draw picks the point with probability 1/n, so it misses the point with probability 1 - 1/n.",
+        "The bag needs n draws with replacement, so the draws are independent. All n must miss the point, giving (1 - 1/n)^n.",
+        "1 - (1 - 1/n)^n is the opposite event: the point appears in the bag at least once."
+      ]
+    },
+    "cs2007-2026-t1-endterm-an-q6": {
+      "steps": [
+        "Look at two things in the figure: the shape of the dashed margin curves, and whether any points sit on the wrong side of them.",
+        "The dashed curves are S-shaped, not straight. So a linear boundary does not suit this data and a kernel is needed.",
+        "Several red points lie among the greens in the upper-left region, and some greens lie among the reds in the lower-right. A hard margin allows no such violations, so slack is needed.",
+        "Both needs together give a soft-margin kernel SVM with a suitable kernel. A hard-margin kernel SVM would have to fit every noisy point and would overfit."
+      ]
+    },
+    "cs2007-2026-t1-endterm-an-q7": {
+      "steps": [
+        "In a soft-margin SVM each point satisfies (w^T x)y + xi >= 1, with xi >= 0. At the optimum, xi is as small as possible because it is penalised.",
+        "So xi* = max(0, 1 - (w*^T x)y), which is the hinge loss of the point.",
+        "Here (w*^T x)y = 0.7, so xi* = max(0, 1 - 0.7) = 0.3. The point is correctly classified but lies inside the margin."
+      ]
+    },
+    "cs2007-2026-t1-endterm-an-q8": {
+      "steps": [
+        "Check whether this point has a positive slack. Then use the complementary slackness conditions, which link the slack to the multiplier.",
+        "Since (w*^T x)y = 0.7 < 1, the slack is xi* = 0.3 > 0.",
+        "If beta is the multiplier for xi >= 0, then beta* xi* = 0 forces beta* = 0. Stationarity gives alpha* + beta* = C.",
+        "So alpha* = C = 0.5. Every point that strictly violates the margin has its alpha at the upper limit C."
+      ]
+    },
+    "cs2007-2026-t1-endterm-an-q9": {
+      "steps": [
+        "Write the kernel out: a polynomial kernel of degree p is k(x, y) = (x^T y + 1)^p. Test each statement on this form.",
+        "If p is even, an even power of a real number is never negative, so k(x, y) >= 0 always. Also x^T y = y^T x, so k(x, y) = k(y, x).",
+        "If x and y are orthogonal, x^T y = 0 and k = 1^p = 1, not 0. And k can be zero: it happens when x^T y = -1.",
+        "So the true statements are non-negativity for even p, and symmetry."
+      ]
+    },
+    "cs2007-2026-t1-endterm-an-q10": {
+      "steps": [
+        "Use the values at u = 0 and u = 1, and the shape of each curve. One curve has straight pieces with a corner, the other is smooth.",
+        "The green curve is a straight line through (0, 1) that hits zero at u = 1 and stays zero. That is max(0, 1 - u), the hinge loss.",
+        "The red curve is smooth, always decreasing and never exactly zero. At u = 0 it is about 0.69 = ln 2, which matches log(1 + e^(-u)), the logistic loss.",
+        "Squared loss (1 - u)^2 would rise again for u > 1, and 0-1 loss would be a step at u = 0. Neither shape is in the graph."
+      ]
+    },
+    "cs2007-2026-t1-endterm-an-q11": {
+      "steps": [
+        "Use the shape of X: it is d x n, so each column is one data-point. The covariance matrix C must be d x d.",
+        "X^T X is n x n, so it cannot be the covariance matrix. The correct form is C = (1/n) X X^T.",
+        "For centered data, the variance along a unit vector w_i is w_i^T C w_i. Also, principal components are orthonormal eigenvectors of the symmetric matrix C, so w_i^T w_j = 0 for i != j.",
+        "The strict claim w_i^T C w_i > 0 fails because an eigenvalue can be 0, for example when the data lies in a lower-dimensional subspace. Also there are only d components, not n. So the variance and orthogonality statements are the true ones."
+      ]
+    },
+    "cs2007-2026-t1-endterm-an-q12": {
+      "steps": [
+        "Only one leaf in the tree outputs 0. Trace the path from the root to that leaf and note every condition on the way.",
+        "The path is: x1 <= 1 (Yes), x1 <= -1 (No), x2 <= 3 (Yes), x2 <= -2 (No).",
+        "So the region is -1 < x1 <= 1 and -2 < x2 <= 3, which is a rectangle.",
+        "Its width is 1 - (-1) = 2 and its height is 3 - (-2) = 5. The area is 2 * 5 = 10."
+      ]
+    },
+    "cs2007-2026-t1-endterm-an-q13": {
+      "steps": [
+        "Logistic regression gives P(y = 1 | x) = 1 / (1 + e^(-z)), where z = w^T x. Try to write the given probability in this form.",
+        "Multiplying top and bottom by e^z gives the same thing as e^z / (1 + e^z).",
+        "Compare this with e^2 / (1 + e^2). The sigmoid is strictly increasing, so only one z fits: w^T x_test = 2."
+      ]
+    },
+    "cs2007-2026-t1-endterm-an-q14": {
+      "steps": [
+        "Recall the constraint that a hard-margin SVM puts on every training point.",
+        "The constraint is (w^T x_i) y_i >= 1 for all i. Because D is linearly separable with a positive margin, the optimal w exists and satisfies it for all ten points.",
+        "D1 collects points with (w^T x_i) y_i < 1, which would break this constraint. So D1 is empty and |D1| = 0."
+      ]
+    },
+    "cs2007-2026-t1-endterm-an-q15": {
+      "steps": [
+        "D1, D2 and D3 split the dataset by whether (w^T x_i) y_i is less than, greater than or equal to 1. Every point falls in exactly one of them.",
+        "So |D1| + |D2| + |D3| = 10. The hard-margin constraint (w^T x_i) y_i >= 1 holds for every point, so |D1| = 0.",
+        "Hence |D2| + |D3| = 10. We cannot find |D2| and |D3| separately, but their sum is fixed."
+      ]
+    },
+    "cs2007-2026-t1-endterm-an-q16": {
+      "steps": [
+        "D3 holds the points exactly on the margin hyperplanes, and D2 holds the points strictly beyond them. Ask what must happen for every possible dataset, not just a typical picture.",
+        "At least one point must lie on the margin. If all points had (w^T x_i) y_i > 1, we could shrink w and still satisfy the constraints, so w would not be optimal. So |D3| >= 1.",
+        "|D3| need not be 2, since more points can lie on the margin. In fact all ten points could lie exactly on the two margin lines, and then |D2| = 0.",
+        "So |D2| >= 1 is not guaranteed, while |D2| >= 0 always holds because a set size cannot be negative. The true statements are |D3| >= 1 and |D2| >= 0."
+      ]
+    },
+    "cs2007-2026-t1-endterm-an-q17": {
+      "steps": [
+        "Compute the weight vector from each method separately: SVM fully trained, and just one update from (0, 0) for the other two.",
+        "SVM: we need w1 >= 1 from both points, with the smallest norm. This gives w* = (1, 0).",
+        "Perceptron: at w = (0, 0) both points are predicted as 1, so only (-1, 0) is wrong. The update is w = (0, 0) + (-1)*(-1, 0) = (1, 0).",
+        "Logistic regression: both probabilities are 0.5, so the gradient is (1 - 0.5)*(1, 0) + (0 - 0.5)*(-1, 0) = (1, 0). With step size 1, w = (1, 0). So all three classifiers output w*."
+      ]
+    }
+  }
+}

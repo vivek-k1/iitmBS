@@ -1,0 +1,121 @@
+{
+  "paperId": "se2001-2025-t1-quiz1-an",
+  "questions": {
+    "se2001-2025-t1-quiz1-an-q241": {
+      "steps": [
+        "Track the directory after each cd. Check what || does when the first command succeeds.",
+        "mkdir does not change the directory. cd app succeeds, so the command after || is not run, and we are in /home/user1/app.",
+        "touch creates index.html there. cd .. then moves one level up, to /home/user1.",
+        "mv only moves a file and does not change the directory. So the final directory is /home/user1."
+      ]
+    },
+    "se2001-2025-t1-quiz1-an-q242": {
+      "steps": [
+        "Look at the first character of the file names, and remember what plain ls does with such names.",
+        ".file-{1..3}{a..c} expands to 3 x 3 = 9 names, from .file-1a to .file-3c. So 9 files are created.",
+        "All of them start with a dot, so they are hidden and ls without -a does not list them.",
+        "ls gives no lines, so wc -l prints 0. You would get 9 with ls -A."
+      ]
+    },
+    "se2001-2025-t1-quiz1-an-q243": {
+      "steps": [
+        "An inode number identifies the actual file on disk. Think about which type of link is just another name for the same inode.",
+        "ln without -s makes a hard link. So example_a.txt points to the same inode as example.txt.",
+        "ln -s makes a soft link, which is a separate small file that stores a path. So example_b.txt has its own inode number.",
+        "So example.txt and example_a.txt have the same inode number. You can check this with ls -i."
+      ]
+    },
+    "se2001-2025-t1-quiz1-an-q244": {
+      "steps": [
+        "Write the needed permission for owner, group and others as three digits, using read = 4, write = 2, execute = 1.",
+        "Owner needs rwx = 4+2+1 = 7. Group also needs rwx = 7. Others need nothing = 0.",
+        "So the command is chmod 770 script.sh. 750 gives the group only read and execute, 740 gives the group only read, and 600 gives nobody execute."
+      ]
+    },
+    "se2001-2025-t1-quiz1-an-q245": {
+      "steps": [
+        "These are special shell parameters. Recall the one you print just after a command to see if it succeeded.",
+        "For example, after ls /nofile, echo $? prints a non-zero number. After a successful command it prints 0.",
+        "So $? holds the return code of the last command. $! is the PID of the last background process, $1 is the first argument and $0 is the script or shell name."
+      ]
+    },
+    "se2001-2025-t1-quiz1-an-q246": {
+      "steps": [
+        "Track the two streams separately: where stdout goes, and where stderr goes.",
+        "cat hello.txt succeeds and sends Hello to stdout, and > output.txt puts it in the file.",
+        "/blah.txt does not exist, so cat sends an error message to stderr. 2>> output.txt appends this message to the same file.",
+        "cat handles the files in the given order, so output.txt has Hello first and then cat: /blah.txt: No such file or directory."
+      ]
+    },
+    "se2001-2025-t1-quiz1-an-q247": {
+      "steps": [
+        "The answer needs two things: the .txt files must be left out, and the result must be a count and not a list.",
+        "find with -not -name *.txt selects the entries whose name does not end in .txt, and wc -l counts them.",
+        "find -name *.txt and grep \"(txt)$\" without -v select the matching names, not the others. ls with grep -v has no wc -l, so it prints lines and not a count.",
+        "So find /home/user1 -not -name *.txt | wc -l is the best choice. In practice, quote '*.txt' and add -maxdepth 1 -type f, because find also counts directories and goes into subdirectories."
+      ]
+    },
+    "se2001-2025-t1-quiz1-an-q248": {
+      "steps": [
+        "egrep -o [[:digit:]]+ pulls out only the numbers. Then check the sort direction together with head or tail.",
+        "The numbers are 26803, 8629, 27799 and 4749. sort -n gives 4749, 8629, 26803, 27799, and sort -nr gives the reverse.",
+        "The highest is first after sort -nr, so use head -n 1. It is last after sort -n, so use tail -n 1.",
+        "Both of these print 27799. sort -n with head, and sort -nr with tail, print the lowest number 4749."
+      ]
+    },
+    "se2001-2025-t1-quiz1-an-q249": {
+      "steps": [
+        "Two conditions are needed: the time must be 5 minutes, and the command must run in the background.",
+        "sleep uses seconds by default, so sleep 5 is only 5 seconds. 5m and 300s both mean 5 minutes.",
+        "& at the end sends a command to the background, and coproc also runs a command in the background. sleep 5m; alone runs in the foreground and blocks the shell.",
+        "So sleep 5m & and coproc sleep 300s are the two ways. Note: the official key accepts sleep 5m &; as printed, but typing &; in bash gives a syntax error, so leave out the semicolon after &."
+      ]
+    },
+    "se2001-2025-t1-quiz1-an-q250": {
+      "steps": [
+        "A valid code is # followed by exactly 6 hex digits and nothing else. So look for the #, an exact count, and both anchors ^ and $.",
+        "One hex digit repeated 6 times is correct. A pair of hex digits repeated 3 times is also 6 digits, so it is correct too.",
+        "The pattern with + does not fix the length at 6. The pattern without # and anchors can match 6 hex digits inside any longer text.",
+        "So the two patterns with counts 6 and 3 are the intended ones. Note: the official key follows basic regex (BRE) syntax, where brackets and braces are escaped; in extended regex, as the question says, they should be written without backslashes, or these patterns fail."
+      ]
+    },
+    "se2001-2025-t1-quiz1-an-q251": {
+      "steps": [
+        "Compare the number 8 with the listing: there are only 2 files, and their sizes are 96 and 88 bytes.",
+        "So 8 is not the file count (2), and not the size in bytes (96 + 88 = 184).",
+        "Disk space is given in blocks. Each small file usually takes one 4 KB disk block, which is 4 blocks of 1 KB in ls, so 2 files give 4 + 4 = 8.",
+        "So total 8 is the total number of blocks used by the listed files. The link count is the separate column showing 1."
+      ]
+    },
+    "se2001-2025-t1-quiz1-an-q252": {
+      "steps": [
+        "Split -rwxr-xr-- into owner rwx, group r-x and others r--. See which permission the group needs for editing.",
+        "The group has read and execute but no write. Editing a file needs write permission.",
+        "In chmod, g means group, + adds and w means write. So g+w changes the group part from r-x to rwx.",
+        "So chmod g+w script.sh is correct. g+x is already set, g-w removes write, and 700 removes all group permissions."
+      ]
+    },
+    "se2001-2025-t1-quiz1-an-q253": {
+      "steps": [
+        "Find the size column in ls -l. It comes just after the owner and group names, before the date.",
+        "For example.txt the line has admin, work, 96, Jan 16. So the size value is 96.",
+        "ls -l shows this size in bytes unless you add an option like -h. So the size is 96 bytes. Blocks are used only for the total line at the top."
+      ]
+    },
+    "se2001-2025-t1-quiz1-an-q254": {
+      "steps": [
+        "Two things to check: whether tail reads from the start or the end, and whether -n counts lines or characters.",
+        "tail shows the end part of a file, while head shows the beginning. -n 10 means 10 lines; -c would count bytes.",
+        "So tail -n 10 example.txt prints the last 10 lines of example.txt. If the file has fewer than 10 lines, the whole file is printed."
+      ]
+    },
+    "se2001-2025-t1-quiz1-an-q255": {
+      "steps": [
+        "Skip the first - in -rwxr-xr-- and split the rest into three groups of three: owner, group, others.",
+        "Owner has rwx, group has r-x and others have r--.",
+        "r is present in all three, so all users can read it. The group has x, so group users can execute it.",
+        "Others have no x, so it is false that all users can execute. The group has no w, so group users cannot edit it."
+      ]
+    }
+  }
+}

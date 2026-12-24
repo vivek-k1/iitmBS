@@ -1,0 +1,76 @@
+{
+  "paperId": "da5013-2026-t1-quiz2-na",
+  "questions": {
+    "da5013-2026-t1-quiz2-na-q2": {
+      "steps": [
+        "Look at the shapes: last_hidden_state is (batch_size, sequence_length, hidden_size), and mean(dim=1) averages over sequence_length.",
+        "After pooling, the shape is (batch_size, hidden_size). For wav2vec2-base this is one 768-dimensional vector per audio clip.",
+        "Different clips have different numbers of frames, but a classifier needs input of fixed size. The average over frames gives one vector for the whole utterance.",
+        "So the purpose is to turn a variable-length sequence into a single fixed-length representation. It averages all frames, so it does not pick amplitude peaks (that is closer to max pooling), and it does not change the sampling rate."
+      ]
+    },
+    "da5013-2026-t1-quiz2-na-q3": {
+      "steps": [
+        "By default PyTorch records every operation so that backward() can be called later. We want to switch off this recording for one block of code.",
+        "with torch.no_grad(): turns off gradient tracking inside the block. No computation graph is kept, so memory and time are saved.",
+        "With no gradients there is nothing for an optimizer to use to update the weights. So wrapping the extraction code in torch.no_grad() is the correct choice.",
+        "model.train() only switches on training behaviour like dropout, and squeeze() only changes the shape. Setting requires_grad in a loop before every forward pass is repeated extra work."
+      ]
+    },
+    "da5013-2026-t1-quiz2-na-q6": {
+      "steps": [
+        "The array has one value for each audio sample, and the sampling rate says how many samples make one second.",
+        "Duration = number of samples / sampling rate = 13,440,000 / 48,000.",
+        "13,440,000 / 48,000 = 280, so the audio is 280 seconds long (4 minutes 40 seconds)."
+      ]
+    },
+    "da5013-2026-t1-quiz2-na-q7": {
+      "steps": [
+        "WER = (substitutions + deletions + insertions) / number of words in the actual sentence. First align the two sentences word by word.",
+        "'the' became 'a' (substitution), 'brown' became 'hungry' (substitution), and the 'a' before 'lazy' is missing (deletion). The other words match.",
+        "Errors = 2 + 1 = 3. The actual sentence has 9 words.",
+        "WER = 3 / 9 = 0.33. Dividing by the 8 predicted words would be wrong, because the reference length is always used."
+      ]
+    },
+    "da5013-2026-t1-quiz2-na-q11": {
+      "steps": [
+        "See what the call receives: the column name \"audio\" and a new feature type Audio(sampling_rate=16000). We need the method that changes the type of one column.",
+        "In the datasets library, cast_column(column, feature) does exactly this. After it, every audio is decoded and resampled to 16 kHz when it is read.",
+        "So blank (A) is cast_column. Whisper needs 16 kHz audio, so this step is important.",
+        "batch_decode is a tokenizer method that turns ids into text, and apply and transform are not methods of a DatasetDict for this purpose."
+      ]
+    },
+    "da5013-2026-t1-quiz2-na-q12": {
+      "steps": [
+        "Look at the variable name on the left and how it is used later: tokenizer(batch[\"sentence\"]).input_ids.",
+        "It must turn Assamese text into label ids. The arguments language=\"Assamese\" and task=\"transcribe\" decide the special prefix tokens added to the labels.",
+        "The class for this is WhisperTokenizer, loaded with from_pretrained(model_id, ...).",
+        "WhisperProcessor combines the feature extractor and the tokenizer, but here the two are created separately. WhisperForConditionalGeneration is the model, and Seq2SeqTrainingArguments holds the training settings."
+      ]
+    },
+    "da5013-2026-t1-quiz2-na-q13": {
+      "steps": [
+        "See what goes in and what comes out of the call: audio[\"array\"] and sampling_rate go in, and .input_features[0] comes out.",
+        "Audio samples must become a log-mel spectrogram, which is what Whisper takes as input. In step 2 the object made for this is feature_extractor.",
+        "So blank (C) is feature_extractor, and its output field is input_features.",
+        "The tokenizer works on text and returns input_ids, as used in the next line for the labels. A collator pads examples into a batch later, during training."
+      ]
+    },
+    "da5013-2026-t1-quiz2-na-q14": {
+      "steps": [
+        "print(vocabs) shows 2 rows, so there are two separate vocab lists, one per sentence. Characters like 't' and 's' appear in both.",
+        "Each row stores [vocab], a list inside a list. So v[0] is needed to reach the characters, and extend(v[0]) adds them to one common list.",
+        "After the loop the list still has repeats from the two rows. list(set(vocab_list)) removes them and leaves only unique characters.",
+        "The loop without set() keeps duplicates. The comprehension without v[0] collects whole lists instead of characters, and dict() does not work on this nested list."
+      ]
+    },
+    "da5013-2026-t1-quiz2-na-q15": {
+      "steps": [
+        "vocab_list should hold every different character found in both sentences, counted once. Do not forget the space.",
+        "From \"this is first sentence\": t, h, i, s, space, f, r, e, n, c. That is 10 characters.",
+        "\"this is second sentence\" adds only two new ones: o and d.",
+        "Total = 10 + 2 = 12. If you leave out the space you get 11, but the space is a character in the text, so it is in the set."
+      ]
+    }
+  }
+}

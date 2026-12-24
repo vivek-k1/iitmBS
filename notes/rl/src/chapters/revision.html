@@ -1,0 +1,82 @@
+<!-- Revision page for all chapters. The four patterns follow the formula pattern sheet. The drill takes its cards from the cheat sheet on this page. -->
+
+<section id="patterns">
+<h2>Four patterns</h2>
+<p>There are many formulas in this course, but only a few ideas behind them. If you know the pattern, you can rebuild the formula.</p>
+<h3 id="p1">1. Every update</h3>
+<div class="key">$$\text{new}=\text{old}+\text{step}\times(\text{target}-\text{old})$$</div>
+{{M:p1}}
+<p>Bandits, Monte Carlo, TD, SARSA, Q-learning and the critic all learn with this line. Only the target changes. The bracket is the error, and in TD methods it is called $\delta$.</p>
+<h3 id="p2">2. The target</h3>
+<div class="key">$$\text{target}=\text{reward now}+\gamma\times\text{value next}$$</div>
+{{M:p2}}
+<p>The name of the method tells you which next value it uses:</p>
+<div class="scroll"><table><thead><tr><th>Method</th><th>Value next</th><th>In words</th></tr></thead><tbody>
+<tr><td><a href="sarsa.html">SARSA</a></td><td>$Q(S',A')$</td><td>the action you really take next</td></tr>
+<tr><td><a href="q-learning.html">Q-learning</a></td><td>$\max_aQ(S',a)$</td><td>the best action</td></tr>
+<tr><td><a href="q-learning.html#average">Expected SARSA</a></td><td>$\sum_a\pi(a\mid S')\,Q(S',a)$</td><td>the average over the policy</td></tr>
+<tr><td><a href="q-learning.html#tables">Double Q-learning</a></td><td>$Q_2(S',\arg\max_aQ_1(S',a))$</td><td>one table chooses, the other judges</td></tr>
+<tr><td><a href="monte-carlo.html">Monte Carlo</a></td><td>none</td><td>wait for the whole return $G$</td></tr></tbody></table></div>
+<p>If the reward covers several steps, the next value is further away. After $n$ steps it gets $\gamma^n$. This holds for $n$-step methods and for options.</p>
+<h3 id="p3">3. With weights</h3>
+<div class="key">$$\text{weights}\leftarrow\text{weights}+\alpha\times\text{signal}\times\text{gradient}$$</div>
+{{M:p3}}
+<p>For values, the signal is the error $\delta$ and the gradient is that of the value. With linear values it is just the feature vector. For policies, the gradient is that of $\ln\pi$, and the signal says how good the action was: $G$, $G-b$ or $\delta$.</p>
+<h3 id="p4">4. Bellman equations</h3>
+<div class="key">$$\text{value}(s)=\text{average of }\big[\,r+\gamma\,\text{value}(s')\,\big]$$</div>
+{{M:p4}}
+<p>For a fixed policy, average over the actions as well. For the best policy, take the maximum over the actions instead. The chances of the environment are always averaged.</p>
+{{Q:patterns}}
+</section>
+
+<section id="drill">
+<h2>Five minutes a day</h2>
+<h3 id="how">Say it before you see it</h3>
+<p>You remember a formula when you have to fetch it from your head, not when you read it again. So take the name, write the formula on paper, and only then look. What you did not know comes back after a few cards.</p>
+<div class="demo" id="d-cards"><h4>Formula cards</h4><p class="hint">The cards come from the cheat sheet below. Choose one pattern or all of them.</p><div class="body"></div></div>
+</section>
+
+<section id="choose">
+<h2>Which method when?</h2>
+<h3 id="questions">Ask these questions</h3>
+<div class="scroll"><table><thead><tr><th>Question</th><th>If yes</th><th>If no</th></tr></thead><tbody>
+<tr><td>Is there only one state?</td><td><a href="bandits.html">bandit methods</a></td><td>go on</td></tr>
+<tr><td>Do you know all probabilities, and are the states few?</td><td><a href="dynamic-programming.html">dynamic programming</a></td><td>learn from samples</td></tr>
+<tr><td>Can you simulate, and is there time before each move?</td><td><a href="monte-carlo-tree-search.html">tree search</a></td><td>learn in advance</td></tr>
+<tr><td>Can you wait for the end of each episode?</td><td><a href="monte-carlo.html">Monte Carlo</a> is possible</td><td><a href="temporal-difference-learning.html">TD methods</a></td></tr>
+<tr><td>Does somebody else’s behaviour create the data, and does it cover everything?</td><td><a href="q-learning.html">Q-learning</a> or <a href="off-policy-learning.html">importance sampling</a></td><td><a href="sarsa.html">SARSA</a> works, too</td></tr>
+<tr><td>Are there too many states for a table?</td><td><a href="function-approximation.html">function approximation</a>, <a href="deep-q-networks.html">DQN</a></td><td>keep the table</td></tr>
+<tr><td>Are the actions continuous?</td><td><a href="policy-gradients.html">policy gradients</a>, <a href="actor-critic.html">actor-critic</a></td><td>values are enough</td></tr>
+<tr><td>Do the same small tasks come up again and again?</td><td><a href="options.html">options</a></td><td>single actions</td></tr></tbody></table></div>
+<h3 id="pairs">Easy to mix up</h3>
+<ul>
+<li>On-policy or off-policy: does the agent learn about the policy it follows, or about another one?</li>
+<li>Prediction or control: do you want the values of a given policy, or a better policy?</li>
+<li>Bootstrapping or not: does the target contain an estimate of a later value? TD and dynamic programming do this, Monte Carlo does not.</li>
+<li>Bias or noise: an estimate in the target brings bias, many random steps bring noise.</li>
+<li>Policy evaluation or value iteration: average over the actions, or take the maximum?</li>
+</ul>
+{{Q:choose}}
+</section>
+
+<section id="map">
+<h2>Map of the course</h2>
+<p>Click a leaf to open its chapter. Hide the leaves first and try to name the chapters of each part. Every chapter has its own, more detailed map.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>The most important formulas, arranged by pattern. A click on a name opens the place where it is explained.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Mixed questions</h2>
+<p>In the chapters you always know which method is meant. Here you do not. That makes it harder, and better practice.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

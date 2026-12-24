@@ -1,0 +1,157 @@
+{
+  "paperId": "cs3004-2025-t2-endterm-an",
+  "questions": {
+    "cs3004-2025-t2-endterm-an-q104": {
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Zero training loss can come from memorizing the training set, so it does not guarantee good performance on unseen data.",
+        "A regularization term pulls the fit away from that minimum and can raise training loss.",
+        "The same penalty often lowers generalization error by discouraging overly complex solutions.",
+        "Statement 1 is false and statement 2 is true."
+      ]
+    },
+    "cs3004-2025-t2-endterm-an-q105": {
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Layer-wise unsupervised pretraining fits each layer to the unlabeled data before the supervised pass.",
+        "The resulting weights already encode useful structure, so supervised training starts from a better initialization.",
+        "That initialization is what makes gradients easier to propagate, not an inserted skip connection or a swap from sigmoid to ReLU."
+      ]
+    },
+    "cs3004-2025-t2-endterm-an-q106": {
+      "steps": [
+        "For one sample the gradient for w_j is 2*(yhat - y)*x_j. Look at what happens to this when the feature value x_j is 0.",
+        "If x_j = 0, the gradient is 0 and w_j does not change for that sample. So count the non-zero entries in each column of X.",
+        "Non-zero counts: column 0 has 4, column 1 has 3 (2, 1, -1), column 2 has 1 (the 3), column 3 has 2 (5, 1), column 4 has 1 (the last 1 in row 3).",
+        "The smallest count is 1, so w2 and w4 are updated the fewest times, once each."
+      ]
+    },
+    "cs3004-2025-t2-endterm-an-q107": {
+      "steps": [
+        "Use the chain rule: dL/dK11 = dL/dyhat * dyhat/dB * dB/dK11. First check whether B is positive, because that decides the ReLU derivative.",
+        "The convolution gives A = [[3, -1], [4, 4]], so B = 10/4 = 2.5. This is positive, so the ReLU derivative is 1.",
+        "The centre element K11 multiplies the middle 2x2 part of X: 1, -1, 2, 1. Their sum is 3, so dB/dK11 = 3/4 = 0.75.",
+        "dL/dK11 = 2 * 1 * 0.75 = 1.5."
+      ]
+    },
+    "cs3004-2025-t2-endterm-an-q108": {
+      "steps": [
+        "Uatt and Watt are identity matrices, so the input to tanh is just s_(t-1) + h1. Vatt = [1, 1] then adds the two tanh values.",
+        "s_(t-1) + h1 = [1, 2] + [1, 0] = [2, 2].",
+        "tanh(2) = 0.964, so the score = 0.964 + 0.964 = 1.928, which is 1.93."
+      ]
+    },
+    "cs3004-2025-t2-endterm-an-q109": {
+      "steps": [
+        "Find the score of all three hidden states first, then apply softmax. As Uatt and Watt are identity, each score is the sum of tanh over the entries of s_(t-1) + h_j.",
+        "h1: tanh(2) + tanh(2) = 1.928. h2: tanh(1) + tanh(3) = 0.762 + 0.995 = 1.757. h3: tanh(2) + tanh(3) = 0.964 + 0.995 = 1.959.",
+        "Exponentials: exp(1.928) = 6.876, exp(1.757) = 5.793, exp(1.959) = 7.093. Their sum is 19.762.",
+        "alpha_t1 = 6.876/19.762 = 0.348, about 0.35. This lies within the accepted range 0.34 plus or minus 0.04."
+      ]
+    },
+    "cs3004-2025-t2-endterm-an-q110": {
+      "steps": [
+        "The context vector is a weighted sum of h1, h2, h3 using the softmax weights. So you need all three attention weights.",
+        "The scores are 1.928, 1.757 and 1.959, and softmax gives weights of about 0.348, 0.293 and 0.359.",
+        "c_t = 0.348*[1, 0] + 0.293*[0, 1] + 0.359*[1, 1] = [0.707, 0.652].",
+        "Sum of the elements = 0.707 + 0.652 = 1.36. Shortcut: the weights add to 1 and h3 has two 1s, so the sum is 1 + 0.359."
+      ]
+    },
+    "cs3004-2025-t2-endterm-an-q111": {
+      "steps": [
+        "Track the matrix shapes. Q = W_Q X and K = W_K X have t columns, and V = W_V X has shape d_v x t.",
+        "Q^T K has shape t x t = 32 x 32, and softmax does not change the shape.",
+        "V^T has shape t x d_v = 32 x 16, so the product is (32 x 32)(32 x 16) = 32 x 16.",
+        "Total elements = 32 * 16 = 512. Note that d_v = 16 is used here, not d_model/h = 32."
+      ]
+    },
+    "cs3004-2025-t2-endterm-an-q112": {
+      "steps": [
+        "Each head has its own W_Q, W_K and W_V, and there is one shared output matrix W_o. First find d_k = d_q = 64/2 = 32.",
+        "One head: W_Q has 32*64 = 2048, W_K has 32*64 = 2048, and W_V has 16*64 = 1024 weights. The total is 5120.",
+        "Two heads give 2 * 5120 = 10240. W_o has shape 64 x (2*16), so it has 64*32 = 2048 weights.",
+        "Total = 10240 + 2048 = 12288. The sequence length t = 32 does not affect the parameter count."
+      ]
+    },
+    "cs3004-2025-t2-endterm-an-q113": {
+      "steps": [
+        "Count the entries of W1, W2, b1 and b2. A bias vector has one entry for each output of its linear layer.",
+        "W1 is 64 x 256 = 16384 and W2 is 256 x 64 = 16384, so the weights total 32768.",
+        "b1 has 256 entries and b2 has 64 entries, so the biases total 320.",
+        "Total = 32768 + 320 = 33088."
+      ]
+    },
+    "cs3004-2025-t2-endterm-an-q114": {
+      "steps": [
+        "In CBOW, take the context word's vector from C and find its dot product with every word vector in W. Then apply softmax over the three words.",
+        "The context vector of good is (1, 1). Dot products with W: good = 1 - 1 = 0, bad = 0 + 1 = 1, ugly = -1 + 0 = -1.",
+        "P(bad | good) = e^1 / (e^0 + e^1 + e^-1) = 2.718 / (1 + 2.718 + 0.368).",
+        "This is 2.718/4.086 = 0.665, which is 0.67."
+      ]
+    },
+    "cs3004-2025-t2-endterm-an-q115": {
+      "steps": [
+        "Softmax keeps the order of the scores, so at each step just pick the word with the largest dot product. The input word uses its column in C and the output words use the columns of W.",
+        "Input good, C vector (1, 1): the scores are good 0, bad 1, ugly -1, so word1 is bad.",
+        "Input bad, C vector (-1, -1): the scores are good 0, bad -1, ugly 1, so word2 is ugly. Input ugly, C vector (1, -1): the scores are good 2, bad -1, ugly -1, so word3 is good.",
+        "The sentence is bad ugly good. The starting word good is only the input and is not part of the output."
+      ]
+    },
+    "cs3004-2025-t2-endterm-an-q116": {
+      "steps": [
+        "For softmax with cross entropy, the gradient for the true word's vector is (p - 1) * h. Here h is the context vector of the input word.",
+        "The context vector of good is h = (1, 1). The scores are 0, 1, -1, so p(good | good) = 1/(1 + 2.718 + 0.368) = 0.245.",
+        "Gradient for the word embedding of good = (0.245 - 1)*(1, 1) = (-0.755, -0.755).",
+        "Update with learning rate 1: (1, -1) - (-0.755, -0.755) = (1.755, -0.245), so the closest choice is (1.76, -0.24). The true word's vector moves towards h, so both entries increase."
+      ]
+    },
+    "cs3004-2025-t2-endterm-an-q117": {
+      "steps": [
+        "The first hidden state is s1 = sigmoid(w*s0 + u*x1). Put in s0 = 0, u = 1 and x1 = -log_e(3).",
+        "The input to the sigmoid is 1*0 + 1*(-ln 3) = -ln 3.",
+        "sigmoid(-ln 3) = 1/(1 + e^(ln 3)) = 1/(1 + 3) = 0.25."
+      ]
+    },
+    "cs3004-2025-t2-endterm-an-q118": {
+      "steps": [
+        "The second hidden state uses the first one: s2 = sigmoid(w*s1 + u*x2). So find s1 first.",
+        "s1 = sigmoid(0 - ln 3) = 1/(1 + 3) = 0.25.",
+        "The input at step 2 is 1*0.25 + 1*(-1/4) = 0, so s2 = sigmoid(0) = 0.5."
+      ]
+    },
+    "cs3004-2025-t2-endterm-an-q119": {
+      "steps": [
+        "The output neuron is linear, so yhat = v*s2 with no sigmoid at the end. Work forward through s1 and s2.",
+        "s1 = sigmoid(-ln 3) = 0.25, and s2 = sigmoid(0.25 - 0.25) = sigmoid(0) = 0.5.",
+        "yhat = 2 * 0.5 = 1."
+      ]
+    },
+    "cs3004-2025-t2-endterm-an-q120": {
+      "steps": [
+        "Write yhat = v*sigmoid(w*s1 + u*x2), where s1 = sigmoid(w*s0 + u*x1). The weight w appears in both time steps, so check both paths.",
+        "The forward pass gives s1 = 0.25, s2 = 0.5, yhat = 1. So dL/dyhat = yhat - y = 1, dyhat/ds2 = v = 2, and the sigmoid slope at step 2 is 0.5*0.5 = 0.25.",
+        "The derivative of (w*s1 + u*x2) with respect to w is s1 + w*ds1/dw. As ds1/dw = s1*(1 - s1)*s0 and s0 = 0, the second term is 0 and only s1 = 0.25 remains.",
+        "dL/dw = 1 * 2 * 0.25 * 0.25 = 0.125."
+      ]
+    },
+    "cs3004-2025-t2-endterm-an-q121": {
+      "steps": [
+        "Work left to right. Each plus node adds the ReLU output to the value that entered that block.",
+        "First block: a = 1 + max(0, 1*1) = 2.",
+        "Second block: the ReLU output is max(0, -5*2) = max(0, -10) = 0, so f(1) = 2 + 0 = 2. The skip connection passes 2 through even though the second ReLU is off."
+      ]
+    },
+    "cs3004-2025-t2-endterm-an-q122": {
+      "steps": [
+        "Let a = x + max(0, w1*x) and f = a + max(0, w2*a). Check which ReLU units are active at the given values.",
+        "w1*x = 1 > 0, so the first ReLU is on and da/dw1 = x = 1. Here a = 2.",
+        "w2*a = -10 < 0, so the second ReLU is off and has slope 0. Then df/da = 1 + 0 = 1, which comes only from the skip connection.",
+        "df/dw1 = 1 * 1 = 1. Without the skip connection this gradient would have been 0."
+      ]
+    }
+  }
+}

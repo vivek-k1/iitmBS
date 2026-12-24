@@ -1,0 +1,152 @@
+{
+  "paperId": "cs3004-2022-t3-endterm-fn",
+  "questions": {
+    "cs3004-2022-t3-endterm-fn-q62": {
+      "steps": [
+        "The initial weight is not given, so take the usual start w = [0, 0]. Note that the rule outputs 1 when w^T x = 0, and that x2 = -x1.",
+        "Iteration 1: w^T x1 = 0 >= 0, so the output is 1, which is correct for x1. No update.",
+        "Iteration 2: w^T x2 = 0 >= 0, so the output is 1, but x2 is negative. Update w = w - x2 = 0 + x1 = [a, a]. Since a > 0, w points into the first quadrant, same as x1.",
+        "Now w^T x1 = 2a^2 > 0 and w^T x2 = -2a^2 < 0 (true for a > 0), so both points are correct. The weights are updated 1 time, and there is no oscillation."
+      ]
+    },
+    "cs3004-2022-t3-endterm-fn-q63": {
+      "steps": [
+        "Plain gradient descent (full batch) uses all the training samples to make one update. Decide how many updates that gives in one epoch.",
+        "One pass over the 10000 samples gives one gradient, so there is one weight update per epoch.",
+        "Line search tries the 5 learning rates for that same gradient, but only the one giving the lowest loss is finally used. Trying 5 values is not 5 updates.",
+        "So 10 epochs give 10 updates. 50 wrongly counts every trial learning rate, and 100000 (10000 * 10) is the count for stochastic gradient descent."
+      ]
+    },
+    "cs3004-2022-t3-endterm-fn-q64": {
+      "steps": [
+        "Each corner of the cube is one input combination (x1, x2, x3). Count the corners, then look at how the labels change along each edge.",
+        "A cube has 8 corners, so there are 2^3 = 8 input points. 12 is the number of edges, not of inputs. (Strictly there are 3 input variables, so the option means 8 input combinations.)",
+        "Reading the labels: (0,0,0) is 1; the three corners with a single 1 are 0; the three corners with two 1s are 1; (1,1,1) is 0. So every edge joins a 0 and a 1.",
+        "This is an even-parity function (like XNOR). Points (0,0,0) and (1,1,0) are labelled 1 while (1,0,0) and (0,1,0) are labelled 0, and both pairs have the same midpoint, so no plane can split them. The function has 8 inputs and is not linearly separable."
+      ]
+    },
+    "cs3004-2022-t3-endterm-fn-q65": {
+      "steps": [
+        "The neuron fires only when the sum of the four binary inputs is strictly greater than theta. Think about the smallest sum for which OR must give 1.",
+        "OR gives 0 only when all inputs are 0 (sum 0). It must give 1 as soon as one input is 1 (sum 1 or more).",
+        "So we need 1 > theta and 0 <= theta. Only theta = 0 fits. With theta = 1 the neuron would wrongly give 0 when exactly one input is on."
+      ]
+    },
+    "cs3004-2022-t3-endterm-fn-q66": {
+      "steps": [
+        "Find the midpoint of the curve, where f(x) = 0.5. This happens when w*x + b = 0, so x = -b/w. Then remember that w is negative here.",
+        "With w < 0, -b/w = b/|w|. For example, with w = -1 the midpoint is x = b, so a bigger b moves the curve to the right.",
+        "The slope at the midpoint is w/4, so steepness is |w|/4. Increasing a negative w, say from -5 to -1, brings it closer to 0 and makes |w| smaller.",
+        "So increasing b shifts the curve right, and increasing w decreases the steepness. The opposite statements are true only when w is positive."
+      ]
+    },
+    "cs3004-2022-t3-endterm-fn-q67": {
+      "steps": [
+        "Check the shape of the term grad(a3) * (h2)^T: it is a column vector times a row vector. Also check what happens to u at the first few steps when it starts from 0.",
+        "grad(a3) has 4 entries, one per output neuron, and h2^T is a row vector, so the outer product is a matrix with the same shape as W3. By backpropagation this product is exactly the gradient of W3, so the given rule is not wrong.",
+        "With u = 0 at the start, the first step gives u = (1 - beta) * gradient. For beta = 0.9 that is only 0.1 of the gradient, so early values are pulled towards zero.",
+        "So u3 is a matrix, and it needs bias correction, that is, division by (1 - beta^t). It cannot be a vector because it is subtracted from the matrix W3."
+      ]
+    },
+    "cs3004-2022-t3-endterm-fn-q68": {
+      "steps": [
+        "Compare this rule with standard Adam. Here the current gradient has coefficient 1, not (1 - beta1), and the squared gradient has coefficient 1, not (1 - beta2).",
+        "Start from m0 = 0 and v0 = 0. Then m1 = grad(w1) and v1 = grad(w1)^2 in full, so they are not shrunk towards zero, and m_t and v_t do not need the usual bias correction.",
+        "Unrolling gives m_t = sum of beta1^(t-i) * grad(w_i), and the same form for v_t with squared gradients. So they are exponentially weighted accumulations of the past gradients and squared gradients.",
+        "A beta above 1 would indeed weight old gradients more, but the question itself fixes 0 <= beta1 < 1 and 0 <= beta2 < 1, so that statement is not valid. Note: the official key differs, as it marks all four statements correct, including the one that allows beta values greater than one."
+      ]
+    },
+    "cs3004-2022-t3-endterm-fn-q71": {
+      "steps": [
+        "In a fully connected layer every neuron has one weight per input plus one bias. So the count is (inputs + 1) * neurons for each layer.",
+        "The layer sizes are 10, 100, 100, 50, 3. First layer: (10 + 1) * 100 = 1100. Second layer: (100 + 1) * 100 = 10100.",
+        "Third layer: (100 + 1) * 50 = 5050. Output layer: (50 + 1) * 3 = 153.",
+        "Total = 1100 + 10100 + 5050 + 153 = 16403. Without the 253 biases you would get 16150, which is not what is asked."
+      ]
+    },
+    "cs3004-2022-t3-endterm-fn-q72": {
+      "steps": [
+        "Softmax turns each score into exp(score) divided by the sum of all the exponentials. The third element uses the score 0, not -1.",
+        "exp(1) = 2.71, exp(-1) = 0.36, exp(0) = 1 (truncated to two decimals). Their sum is 4.07.",
+        "Third element = 1 / 4.07 = 0.245, so the answer is about 0.24. Picking exp(-1) by mistake would give 0.09, which is the second element."
+      ]
+    },
+    "cs3004-2022-t3-endterm-fn-q73": {
+      "steps": [
+        "Think about what softmax guarantees for its output vector, whatever the input scores are.",
+        "All 1000 scores are 1, so each output is e / (1000 * e) = 1/1000 = 0.001.",
+        "Sum = 1000 * 0.001 = 1. Softmax outputs always form a probability distribution, so the sum is 1 for any input and any number of classes."
+      ]
+    },
+    "cs3004-2022-t3-endterm-fn-q74": {
+      "steps": [
+        "Use the chain rule: dL/dW4 = delta * h3^T, where delta_k = (yhat_k - y_k) * yhat_k * (1 - yhat_k). The last two factors come from the sigmoid.",
+        "yhat = sigmoid([1, 0, -1]) = [0.731, 0.5, 0.269]. So delta = [0.731*0.1966, 0.5*0.25, -0.731*0.1966] = [0.1437, 0.125, -0.1437], and its sum is 0.125.",
+        "The sum of all elements of an outer product is (sum of delta) * (sum of h3). Here the sum of h3 is 1 + 1 - 1 + 1 = 2, so the total is 0.125 * 2 = 0.25.",
+        "The first and third delta values cancel, so the sum of the gradient matrix is 0.25. Note: the official key differs, as it gives 0.33 with tolerance 0.03, which does not include 0.25."
+      ]
+    },
+    "cs3004-2022-t3-endterm-fn-q75": {
+      "steps": [
+        "A weight changes only if its gradient is not zero after clipping. The gradient is (yhat - y) * yhat * (1 - yhat) * x_i, and every x_i is 1.",
+        "With b and all ten weights equal to 0.1, z = 11 * 0.1 = 1.1 and yhat = sigmoid(1.1) = 0.75.",
+        "The gradient is 0.75 * 0.75 * 0.25 = about 0.14, which is far above 10^-5, so nothing is clipped. It is the same for every weight because all inputs are 1.",
+        "All 10 weights and the bias b get modified, so the count is 11. Do not forget b, which acts as the weight of x0."
+      ]
+    },
+    "cs3004-2022-t3-endterm-fn-q76": {
+      "steps": [
+        "The neuron is still logistic with n = 10 and all inputs 1. Find z for the new weights and ask where that lies on the sigmoid curve.",
+        "z = 10 + 10 * 10 = 110, so yhat = sigmoid(110), which is 1 for all practical purposes. The neuron is saturated.",
+        "The gradient is (yhat - 0) * yhat * (1 - yhat) * 1. Here 1 - yhat is about 10^-48, which is much smaller than 10^-5, so the gradient is clipped to 0.",
+        "So 0 weights change, even though the prediction 1 is totally wrong for the label 0. This is the vanishing gradient problem of a saturated sigmoid."
+      ]
+    },
+    "cs3004-2022-t3-endterm-fn-q77": {
+      "steps": [
+        "Now the activation is ReLU. Its derivative is 1 for any positive z, so check the sign of z first.",
+        "With n = 10, all inputs 1 and all weights and bias 10, z = 10 + 10 * 10 = 110 > 0. So yhat = 110 and the ReLU derivative is 1.",
+        "The gradient for each weight is (yhat - y) * 1 * x_i = 110 * 1 * 1 = 110, far above the clipping limit 10^-5.",
+        "All 10 weights and the bias are updated, so the answer is 11. The sigmoid saturated at z = 110 and updated nothing, but ReLU does not saturate for positive z."
+      ]
+    },
+    "cs3004-2022-t3-endterm-fn-q83": {
+      "steps": [
+        "The network has only two weight matrices. Wcontext maps the one-hot input to h, and Wword maps h to the output. Find the size of each from the text, not from the number of boxes drawn.",
+        "The one-hot input has |V| = 15 entries and h has 5 entries, so Wcontext is 5 x 15 = 75 weights.",
+        "The output has one score per vocabulary word, so Wword connects 5 units to 15 units: another 75 weights.",
+        "Total without bias = 75 + 75 = 150."
+      ]
+    },
+    "cs3004-2022-t3-endterm-fn-q84": {
+      "steps": [
+        "The input x is a one-hot column vector and h = Wcontext * x. Think about what a matrix times a one-hot column vector picks out.",
+        "Wcontext has shape 5 x 15. For the 2nd word, x has a 1 only in position 2, so the product keeps only column 2 of Wcontext.",
+        "So h, the 5-dimensional representation of the word, is the 2nd column of Wcontext. A row of Wcontext has 15 entries, so it cannot be a word vector in R^5. Wword is used later, to score the output words."
+      ]
+    },
+    "cs3004-2022-t3-endterm-fn-q85": {
+      "steps": [
+        "Look at what goes inside exp in the prediction formula. If the hidden layer had an activation such as sigmoid or tanh, it would have to appear there.",
+        "With a one-hot input, h = Wcontext * x is just the vector u_c. The output score for word w is the plain dot product of h with v_w, that is, u_c . v_w.",
+        "The formula has exp(u_c . v_w), not exp(g(u_c) . v_w) for some non-linear g. So the hidden layer is linear and the statement is TRUE. The only non-linearity is the softmax at the output."
+      ]
+    },
+    "cs3004-2022-t3-endterm-fn-q86": {
+      "steps": [
+        "Unroll the network: compute s1, s2, s3 one after another with s_t = tanh(w * s_prev + u * x), starting from state 0. Then yhat = sigmoid(v * s3).",
+        "s1 = tanh(2*0.1) = 0.197. s2 = tanh(-2*0.197 + 2*0.2) = tanh(0.005) = 0.005. s3 = tanh(-2*0.005 + 2*0.3) = tanh(0.59) = 0.530.",
+        "yhat = sigmoid(1 * 0.530) = 0.629.",
+        "L = 0.5 * (0.629 - 1)^2 = 0.5 * 0.137 = 0.069, which is about 0.07."
+      ]
+    },
+    "cs3004-2022-t3-endterm-fn-q87": {
+      "steps": [
+        "v is used only at the output: yhat = sigmoid(v * s3). So dL/dv = (yhat - y) * yhat * (1 - yhat) * s3, and you need s3 from the forward pass.",
+        "Forward pass: s1 = tanh(0.2) = 0.197, s2 = tanh(-0.395 + 0.4) = 0.005, s3 = tanh(-0.010 + 0.6) = 0.530, and yhat = sigmoid(0.530) = 0.629.",
+        "dL/dv = (0.629 - 1) * 0.629 * 0.371 * 0.530 = -0.046. So v = 1 - 1 * (-0.046) = 1.046, about 1.05.",
+        "Note: the official key differs, as it gives 1.08 with tolerance 0.02. A value near 1.086 comes only if the factor s3 = 0.530 is left out of the gradient."
+      ]
+    }
+  }
+}

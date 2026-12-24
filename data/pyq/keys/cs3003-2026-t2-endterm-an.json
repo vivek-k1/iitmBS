@@ -1,0 +1,171 @@
+{
+  "paperId": "cs3003-2026-t2-endterm-an",
+  "questions": {
+    "cs3003-2026-t2-endterm-an-q3": {
+      "steps": [
+        "A TSP tour along grid edges is a cycle that visits every node exactly once. Count the grid points on each side of the plane.",
+        "The side D is odd, so each row and each column has D+1 grid points, which is an even number.",
+        "With an even number of rows, go along the first column, then sweep the rest of the grid in a zigzag row by row. An even number of rows brings you back next to the start, so the cycle closes.",
+        "So a tour using only graph edges exists and the answer is Yes. It would be impossible only if both sides had an odd number of points."
+      ]
+    },
+    "cs3003-2026-t2-endterm-an-q4": {
+      "steps": [
+        "BFS visits nodes in order of their edge distance from S. Ask which node of the grid is farthest from S.",
+        "Let D = 2m+1. S is at (m,m) because it is the south west corner of the central square, and G is at (2m+1, 2m+1). So G is at distance (m+1)+(m+1) = D+1.",
+        "Every other node is closer: the other corners are at distance D or less. So G is the only node in the last BFS level.",
+        "When G is inspected, all other nodes are already in CLOSED and nothing new can be added. OPEN holds only G, so its size is 1. Running BFS on small grids with D = 3, 5, 7 also gives 1."
+      ]
+    },
+    "cs3003-2026-t2-endterm-an-q5": {
+      "steps": [
+        "Each edge costs e^(-|h(X)-h(Y)|), where h is the squared distance to G. See how much h changes in one step towards G.",
+        "If a step reduces the distance along one axis from a to a-1, h falls by a^2 - (a-1)^2 = 2a-1. So that edge costs e^(-(2a-1)).",
+        "h drops by at least 1 each such step and the edge cost is below 1, so A* keeps moving towards G. The path uses n = (D+1)/2 steps along each axis, with a = n, ..., 2, 1.",
+        "Cost = 2(e^-1 + e^-3 + e^-5 + ...) = 2e^-1(1 - e^(-2n))/(1 - e^-2), which is always less than 0.86. It does not grow with D, so the cost is O(1)."
+      ]
+    },
+    "cs3003-2026-t2-endterm-an-q6": {
+      "steps": [
+        "Compare h(X), the squared Euclidean distance to G, with the real cheapest path cost from X to G.",
+        "Each edge costs e^(-|h(X)-h(Y)|). Going straight to G these form a geometric series, so the whole path from S costs less than 1.",
+        "But h(S) = 2 * ((D+1)/2)^2, which is astronomically large for this D.",
+        "Since h(S) is far more than the true cost, the heuristic overestimates and is inadmissible."
+      ]
+    },
+    "cs3003-2026-t2-endterm-an-q7": {
+      "steps": [
+        "Split the short form into two parts: DC is a general problem solving technique, and BFHS is a memory saving search algorithm.",
+        "BFHS stands for Breadth First Heuristic Search. It explores layer by layer but prunes nodes whose f-value is above an upper bound.",
+        "DC stands for Divide and Conquer. It stores only a middle relay layer and then solves the two halves again to rebuild the path.",
+        "So DC BFHS is Divide and Conquer Breadth First Heuristic Search."
+      ]
+    },
+    "cs3003-2026-t2-endterm-an-q9": {
+      "steps": [
+        "Squares are MAX and circles are MIN. The window starts at alpha = 30, beta = 40, so a MAX node is cut as soon as a child returns 40 or more.",
+        "First inner MAX node: A = 60 >= 40, so B is pruned. Second inner MAX node: C = 72 >= 40, so D and E are pruned.",
+        "Both children of the left MIN node are at or above 40, so it returns 40 or more to the root. The root is also a MAX node with beta = 40, so standard Alpha-Beta makes a beta cut there and never visits F, G and H.",
+        "This gives B,D,E,F,G,H as the pruned leaves. Note: the official key differs, it lists only B,D,E and leaves out F, G and H."
+      ]
+    },
+    "cs3003-2026-t2-endterm-an-q10": {
+      "steps": [
+        "In SSS*, a solved leaf gets the value min(h, eval). Here h = 30 comes from above, so no node in this subtree can have a value more than 30.",
+        "The root is MAX, so both MIN children enter the queue with 30. By the tie rule the left one is taken first and its first child A is added.",
+        "A is SOLVED with min(30,63) = 30. It still ties at 30 with the right part, so it is taken first, and its sibling B is added with 30.",
+        "B is SOLVED with min(30,70) = 30, which solves the left MIN node and then the root at 30. The right side never needs solving, so the solved leaves are A,B."
+      ]
+    },
+    "cs3003-2026-t2-endterm-an-q11": {
+      "steps": [
+        "At each step expand a node on the marked best path, then propagate costs up to S. Add 2 per edge, take the sum at AND arcs and the minimum at OR choices.",
+        "Expand S: through A the cost is 38+2 = 40, and through B and C together it is 20+22+4 = 46. So S = 40 and A is marked.",
+        "Expand A (AND of G and F): 10+20+4 = 34, so S = 36. Expand F, the costlier branch: H and I give 10+10+4 = 24, so A = 10+24+4 = 38 and S = 40.",
+        "Expand G: H gives 10+2 = 12, so A = 12+24+4 = 40 and S = 42, now SOLVED. This is still below 46, so AO* stops. The values of S are 40,36,40,42."
+      ]
+    },
+    "cs3003-2026-t2-endterm-an-q12": {
+      "steps": [
+        "AO* is sure to be optimal only when the heuristic never overestimates. So find the real cost of the option it rejected, B and C together.",
+        "AO* stops with S = 42 through A, because B and C looked like 20+22+4 = 46.",
+        "Real costs: B goes directly to I for 10+2 = 12. E goes to J for 6+2 = 8, so C through E costs 8+2 = 10.",
+        "The B and C option really costs 12+10+4 = 26, much less than 42. The estimates 20 and 22 were too high, so AO* did not return the optimal solution (answer: No)."
+      ]
+    },
+    "cs3003-2026-t2-endterm-an-q13": {
+      "steps": [
+        "Drop each WME down the network and note the alpha nodes it satisfies. A rule fires only if every input of its beta node has a WME with the same pno.",
+        "Timestamps by alpha node: 201 is at A13 and A14, 202 at A12 (HIG but no school, so not A17), 203 at A16, 204 at A8, 205 at A15 (its layout 2BHK also passes A9), 206 at A14.",
+        "B3 needs gym, layout 2BHK and MIG with bus-stop: for pno 1X these are 206, 205 and 203. B4 needs layout 3BHK and college: for pno 2Y these are 204 and 202.",
+        "B1 fails because the 3BHK is 2Y but the MIG bus-stop locality is 1X. B2 fails because no locality has a school. So the conflict set is R3,203,205,206 and R4,202,204, and either tuple is accepted."
+      ]
+    },
+    "cs3003-2026-t2-endterm-an-q14": {
+      "steps": [
+        "Specificity prefers the rule with the most conditions, because it matches the situation most closely. First find which rules are in the conflict set.",
+        "The conflict set is R3 with 203, 205, 206 (all pno 1X) and R4 with 202, 204 (both pno 2Y). R1 and R2 are not fully matched.",
+        "R3 joins three patterns: amenity with parking and gym, property with 2BHK, locality with MIG and bus-stop. R4 joins only two: property with 3BHK, and locality with college.",
+        "R3 has more conditions, so the tuple that qualifies is R3,203,205,206."
+      ]
+    },
+    "cs3003-2026-t2-endterm-an-q15": {
+      "steps": [
+        "Recency prefers the rule instance that uses the newest working memory elements, meaning the highest timestamps.",
+        "The conflict set is R3 with 203, 205, 206 (pno 1X) and R4 with 202, 204 (pno 2Y).",
+        "Compare the newest timestamp in each: R3 has 206 and R4 has 204.",
+        "206 is more recent, so the tuple that qualifies is R3,203,205,206."
+      ]
+    },
+    "cs3003-2026-t2-endterm-an-q16": {
+      "steps": [
+        "Identify the actions from their precondition sets. {holding(B), clear(C)} is for Stack(B,C), and {armEmpty, clear(B), on(B,D)} is for Unstack(B,D).",
+        "So ACTION-2 is Unstack(B,D). Its preconditions are pushed left to right, so on(B,D) is on top, then clear(B), then armEmpty.",
+        "ACTION-3 has the precondition holding(A), so it is Putdown(A), pushed to make armEmpty true. The planner reaches armEmpty only after the two goals above it are popped as true.",
+        "So clear(B) and on(B,D) must both hold in the current state. The answer is clear(B),on(B,D)."
+      ]
+    },
+    "cs3003-2026-t2-endterm-an-q17": {
+      "steps": [
+        "Name the actions from their preconditions: ACTION-1 is Stack(B,C), ACTION-2 is Unstack(B,D) and ACTION-3 is Putdown(A). Then look at what is on top of the stack.",
+        "The top is holding(A), the precondition of Putdown(A). If it is true in the current state, it is popped and Putdown(A) is popped into the plan.",
+        "Putdown(A) makes armEmpty true. With clear(B) and on(B,D) already true, Unstack(B,D) is popped, and this gives holding(B) and clear(C).",
+        "Those are exactly what Stack(B,C) needs, so it pops next. The whole chain is triggered by one proposition: holding(A)."
+      ]
+    },
+    "cs3003-2026-t2-endterm-an-q18": {
+      "steps": [
+        "An action can enter the next layer if all its preconditions are in Pk and no two of them are mutex. Test each operator this way.",
+        "Putdown(A) and Putdown(D) need only holding, which is present. Pickup(D) needs armEmpty, clear(D), onTable(D), all present with no mutex among them.",
+        "For Stack, Stack(A,B), Stack(A,D) and Stack(D,A) are fine. Stack(D,B) is blocked because clear(B) and holding(D) are mutex.",
+        "Unstack(A,B) is fine, but Unstack(B,C) is blocked because clear(B) and armEmpty are mutex. So the valid answers are Putdown(A), Putdown(D), Pickup(D), Stack(A,B), Stack(A,D), Stack(D,A), Unstack(A,B); any one is accepted."
+      ]
+    },
+    "cs3003-2026-t2-endterm-an-q19": {
+      "steps": [
+        "New propositions are add effects of the applicable actions that are not already in Pk. So list the add effects first.",
+        "Applicable actions are Putdown(A), Putdown(D), Pickup(D), Stack(A,B), Stack(A,D), Stack(D,A) and Unstack(A,B).",
+        "Putdown(A) adds onTable(A), Stack(A,D) adds on(A,D) and Stack(D,A) adds on(D,A). None of these are in Pk.",
+        "The other add effects, such as armEmpty, onTable(D), holding(D), on(A,B), holding(A) and clear(B), are already in Pk. So the new ones are on(A,D), on(D,A), onTable(A), and any one is accepted."
+      ]
+    },
+    "cs3003-2026-t2-endterm-an-q23": {
+      "steps": [
+        "3-consistency means that every consistent pair of values for two variables can be extended to some value of the third. One pair that cannot be extended is enough to say no.",
+        "R_AB from B = mod(3A,4): (0,0), (2,2), (4,0), (6,2). R_CA from A = mod(2C,3), as (C,A): (4,2), (6,0). C = 2 gives 1, which is not in the domain of A.",
+        "Take the allowed pair A = 4, B = 0. No value of C gives A = 4, because mod(2C,3) is always less than 3.",
+        "This pair cannot be extended to C, so the network is not 3-consistent. A 4th variable is not needed; 3-consistency is about any 3 variables."
+      ]
+    },
+    "cs3003-2026-t2-endterm-an-q24": {
+      "steps": [
+        "C decides both A and B through mod(2C,3), so try each value of C and then check the R_AB constraint.",
+        "C = 2 gives mod(4,3) = 1, which is not in the domains of A and B. C = 4 gives mod(8,3) = 2, so A = B = 2. C = 6 gives mod(12,3) = 0, so A = B = 0.",
+        "Check B = mod(3A,4): for A = 2 it gives mod(6,4) = 2, which matches B = 2. For A = 0 it gives 0, which matches B = 0.",
+        "So the solutions (A,B,C) are (2,2,4) and (0,0,6), and the count is 2."
+      ]
+    },
+    "cs3003-2026-t2-endterm-an-q25": {
+      "steps": [
+        "Take one variable per queen (for example one per column), and ask which pairs of queens restrict each other.",
+        "Every queen must avoid the row and diagonals of every other queen. So there is one binary relation for each pair of the 8 variables.",
+        "Number of pairs = 8C2 = 8*7/2 = 28. So the constraint set has 28 binary relations; the relation between Q1 and Q2 is not counted again as Q2 and Q1."
+      ]
+    },
+    "cs3003-2026-t2-endterm-an-q26": {
+      "steps": [
+        "Think about extending partial solutions: you already have consistent values for i-1 variables and want to add one more.",
+        "Check the idea on small cases. For i = 2 (arc consistency), each value of one variable must have a matching value in any other variable; for i = 3, each consistent pair must extend to any third variable.",
+        "Model answer: a CSP network is i-consistent if every consistent assignment to any i-1 variables can be extended to any other (i-th) variable, meaning that variable has at least one value in its domain that satisfies all the constraints among these i variables."
+      ]
+    },
+    "cs3003-2026-t2-endterm-an-q27": {
+      "steps": [
+        "The Waltz algorithm labels the lines of a 2D drawing by constraint propagation. Compare it with the simpler Huffman-Clowes labelling, which is only for trihedral objects without cracks or shadows.",
+        "Waltz extended the set of line labels to include cracks and shadow edges, and extended the junction catalogue to vertices where more than 3 edges meet.",
+        "So it can process drawings with cracks and shadows, and it can handle vertices with more than 3 edges. Once lines are labelled as cracks or shadows, they can be separated out from the real object edges, so it can remove them from the drawing.",
+        "The statements that it cannot handle cracks and shadows, or handles only trihedral objects without them, describe the older method. The log running time is also wrong: every line and vertex must be read at least once, and in practice the time grows roughly linearly with the drawing size."
+      ]
+    }
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "paperId": "da5013-2024-t3-quiz1-na",
+  "questions": {
+    "da5013-2024-t3-quiz1-na-q295": {
+      "steps": [
+        "Look at what is special in the target format: tokens like [CLS], [IMG], [REF] and [EOS] are added around and between the normal tokens.",
+        "The Hugging Face pipeline runs in this order: normalization (clean the text), pre-tokenization (split into words), the tokenization algorithm (split into subwords), then post-processing.",
+        "The post processor works on the final token list and inserts special tokens using a template, for example with TemplateProcessing.",
+        "So the Post Processor gives this format. The decoder does the opposite job: it turns ids back into text."
+      ]
+    },
+    "da5013-2024-t3-quiz1-na-q301": {
+      "steps": [
+        "Recall what map() does when the function returns a dictionary with a new key: the result is merged with the existing columns.",
+        "get_num_words returns {'num_words': ...} for each row, and example['text'] is a string, so split() and len() work without any error.",
+        "So ds keeps text and label and gains num_words. That is three columns, not only num_words.",
+        "map() processes rows one by one and does not drop any, so ds still has 25000 samples. The two correct statements are the three-column one and the 25000-sample one."
+      ]
+    },
+    "da5013-2024-t3-quiz1-na-q302": {
+      "steps": [
+        "concatenate_datasets needs a list of Dataset objects. Check for each statement whether the items are Dataset objects or a whole DatasetDict, then add the rows.",
+        "ds3 passes ds1 and ds2 themselves, which are DatasetDicts, so it raises an error. It does not join split by split, so the statement about ds3 is false.",
+        "ds4 = 25000 + 8530 = 33,530 and ds5 = 25000 + 1066 = 26,066, so both of these statements are true. For ds6 the intended sum is 25000 + 25000 + 8530 + 1066 = 59,596.",
+        "Note: the official key marks the ds6 statement as correct, but the figure names ds2's third split 'unsupervised', so ds2['validation'] would raise a KeyError as printed. The key fits only if that split is meant to be 'validation'."
+      ]
+    },
+    "da5013-2024-t3-quiz1-na-q303": {
+      "steps": [
+        "See what the split argument does: 'train[0:10000]' names one split and also slices it.",
+        "The slice 0:10000 takes rows 0 to 9999, which is 10000 samples out of the 25000 training rows.",
+        "load_dataset returns a DatasetDict only when no split is given. With one split given, it returns a Dataset.",
+        "So the correct statements are that it has 10000 samples and that its type is Dataset."
+      ]
+    },
+    "da5013-2024-t3-quiz1-na-q304": {
+      "steps": [
+        "encode_batch returns a list of Encoding objects, one per input text. Ask which names describe one encoded text and which describe the tokenizer itself.",
+        "An Encoding stores ids, tokens, offsets (character positions), attention_mask, the special tokens mask and type_ids (segment ids).",
+        "vocab_size is a property of the tokenizer, obtained with get_vocab_size(). It does not change with the input text.",
+        "So everything in the list except vocab_size is returned."
+      ]
+    },
+    "da5013-2024-t3-quiz1-na-q305": {
+      "steps": [
+        "The token embedding layer is a table with one row per vocabulary token and one column per hidden dimension. Find these two numbers in the config.",
+        "The config gives vocab_size = 50257 and hidden_size = 2048.",
+        "Parameters = 50257 x 2048 = 102,926,336, which is about 102.93 million. This is inside the accepted range 102 to 103.",
+        "This counts only the token embeddings. The position embedding table (2048 x 2048, about 4.19 million) is separate and is not included in the key."
+      ]
+    },
+    "da5013-2024-t3-quiz1-na-q306": {
+      "steps": [
+        "Context length is the maximum number of token positions the model can handle. Look for the config field about positions.",
+        "The field is max_position_embeddings, and its value is 2048.",
+        "So the context length is 2048. hidden_size is also 2048 here, but that is the vector size, and window_size = 256 is only the range of the local attention layers."
+      ]
+    },
+    "da5013-2024-t3-quiz1-na-q307": {
+      "steps": [
+        "One step here means one optimizer update. Find how many samples go into one update, and note the gradient_accumulation_steps setting.",
+        "Samples per step = per_device_train_batch_size x gradient_accumulation_steps = 16 x 2 = 32. Each sample has 2048 tokens.",
+        "Tokens per step = 32 x 2048 = 65,536.",
+        "After 1000 steps: 65,536,000 tokens = 65.53 million. If you ignore gradient accumulation you get only 32.77 million."
+      ]
+    },
+    "da5013-2024-t3-quiz1-na-q308": {
+      "steps": [
+        "One epoch means going through all 10 billion tokens once. So first find how many tokens one optimizer step uses.",
+        "Tokens per step = 16 (batch) x 2 (gradient accumulation) x 2048 (context length) = 65,536.",
+        "Steps = 10,000,000,000 / 65,536 = 152,587.9.",
+        "In thousands this is about 152.6, or 152 after rounding down. Both are inside the accepted range 152 to 153."
+      ]
+    },
+    "da5013-2024-t3-quiz1-na-q309": {
+      "steps": [
+        "There are two selections one after another. The load gives the first 10000 rows, and then select() picks rows by the index list you give it.",
+        "range(0, 1000, 2) gives 0, 2, 4, ..., 998, which is every second number below 1000.",
+        "The count is 1000 / 2 = 500. All these indices are below 10000, so there is no error and small_imdb_ds has 500 samples."
+      ]
+    }
+  }
+}

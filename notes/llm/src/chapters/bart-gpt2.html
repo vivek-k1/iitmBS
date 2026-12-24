@@ -1,0 +1,147 @@
+<!-- Sources: own chapter notes ch06.tex (first half), slides 5-BART-GPT2-T5, graded assignment 7, second quizzes. BART: Lewis et al. 2019, arXiv 1910.13461 (30 % of tokens hidden, Poisson lambda 3, table 1 and 3, claim about "Science"). GPT-2: Radford et al. 2019 (CNN/DM average ROUGE 21.40 with TL;DR, 15.03 without, 20.98 random three, 31.55 first three, 32.75 best; BLEU 5 and 11.5 against 33.5; 10 MB French; 4.1 % and 63.1 %; WebText 45 M links, 8 M documents, 40 GB).
+Sizes 124M, 355M, 774M, 1558M as in the releases; the paper's table says 117M to 1542M. Parameter count recomputed: 50257*1600+1024*1600+48*(12*1600^2+13*1600)+3200=1557611200.
+Release: openai.com/index/gpt-2-1-5b-release (5 Nov 2019; credibility 6.07, 6.72, 6.91; detector about 95 %; no strong evidence of misuse). Apple: TechCrunch, CBC, advanced-television 16 and 17 Jan 2025. Opened 2026-12-24. -->
+
+<section id="denoise">
+<h2>Damage it, then repair it</h2>
+<h3 id="halves">The best of two worlds</h3>
+<p><a href="bert.html#mlm">BERT</a> reads in both directions but cannot write. <a href="gpt.html#lm">GPT</a> writes but only looks back. The first Transformer had both halves, an <a href="encoder.html#stack">encoder</a> that reads and a <a href="decoder.html#next">decoder</a> that writes. Can such a model also learn from plain text, without pairs of sentences?</p>
+<p>It can, with a trick. Take a text and damage it. The encoder reads the damaged version, and the decoder has to write the original.</p>
+<figure class="fig slim"><svg viewBox="0 0 440 150" role="img" aria-label="A damaged text goes into the encoder, the decoder writes the original"><rect x="8" y="50" width="120" height="50" class="g0"/><text x="68" y="80" class="lab" text-anchor="middle">damaged text</text><path d="M130 75H158" class="ln" marker-end="url(#ah)"/><rect x="164" y="50" width="76" height="50" class="f-b" style="fill-opacity:.25"/><text x="202" y="80" class="lab" text-anchor="middle">encoder</text><path d="M242 75H262" class="ln" marker-end="url(#ah)"/><rect x="268" y="50" width="76" height="50" class="f-o" style="fill-opacity:.25"/><text x="306" y="80" class="lab" text-anchor="middle">decoder</text><path d="M346 75H366" class="ln" marker-end="url(#ah)"/><text x="402" y="80" class="lab" text-anchor="middle">original</text><path d="M68 48V18H402V58" class="ln" stroke-dasharray="4 5"/><text x="235" y="12" class="lab" text-anchor="middle">same text before the damage</text></svg><figcaption>No person has to label anything. The original is the correct answer.</figcaption></figure>
+<div class="def"><h4>Denoising autoencoder</h4><p>A model that receives a damaged input and learns to give back the undamaged one.</p></div>
+<p>BART, published in 2019, is exactly this. Its name stands for bidirectional and autoregressive: it reads like BERT and writes like GPT.</p>
+{{M:denoise}}
+{{Q:fit}}
+</section>
+
+<section id="noise">
+<h2>Five ways to spoil a text</h2>
+<h3 id="five">What each damage teaches</h3>
+<div class="scroll"><table><thead><tr><th>Damage</th><th>What the model must find out</th></tr></thead><tbody>
+<tr><td>Hide tokens</td><td>Which word was here?</td></tr><tr><td>Delete tokens</td><td>Which word is missing, and where?</td></tr><tr><td>Hide spans</td><td>Which words were here, and how many?</td></tr><tr><td>Shuffle sentences</td><td>What is the sensible order?</td></tr><tr><td>Rotate the document</td><td>Where did it begin?</td></tr></tbody></table></div>
+<h3 id="spans">One gap, any number of words</h3>
+<p>When BART hides a span, a single [M] stands for the whole span. It may cover three words, one, or none at all. The decoder has to decide about the length itself. BERT never has to do this, because there each [MASK] is exactly one token.</p>
+<div class="demo" id="d-noise"><h4>Damage a text</h4><p class="hint">Which kind of damage leaves the fewest traces? Look at the damaged text first and try to repair it yourself.</p><div class="body"></div></div>
+<h3 id="best">Which damage works best?</h3>
+<p>The authors tried them one by one. Hidden spans gave the best results over all tasks. Rotating the document and shuffling sentences were weak on their own. The large model was trained with a mixture: 30 per cent of the tokens hidden in spans, and all sentences shuffled.</p>
+{{M:noise}}
+{{Q:gap}}
+</section>
+
+<section id="whole">
+<h2>The loss counts every word</h2>
+<h3 id="every">Not only the holes</h3>
+<p>BERT is judged only at the hidden places. BART writes the whole text again, so every word it writes counts, the easy ones too:</p>
+<div class="key">$$\mathcal L=-\frac1T\sum_{t=1}^{T}\ln p(x_t\mid x_{\lt t},\ \text{damaged text})$$</div>
+<p>During training the decoder receives the correct words so far. This is <a href="decoder.html#teacher">teacher forcing</a>, as before.</p>
+<div class="ex"><h4>Example: seven words</h4>
+<p>The original is "astronomy is a character building experience [end]". Hidden were "is", "a" and "experience". The model gives the correct words the probabilities 0.41, 0.43, 0.29, 0.48, 0.29, 0.23 and 0.30.</p>
+<p>The seven values of $-\ln p$ add up to 7.62. So the loss is $7.62/7=1.09$. If you counted only the three hidden places, you would get $3.552/3=1.184$.</p></div>
+<div class="demo" id="d-whole"><h4>Which places count?</h4><p class="hint">Make the model surer about "character", which was not hidden. Whose loss changes?</p><div class="body"></div></div>
+{{M:whole}}
+{{Q:loss}}
+</section>
+
+<section id="ask">
+<h2>GPT-2: just ask</h2>
+<h3 id="copies">One finished copy for each task</h3>
+<p>BERT, GPT and BART all need a second training for each task, with thousands of labelled examples, and at the end you have one model for each task. People do not work like that. You give them a text and say what you want.</p>
+<h3 id="condition">The task becomes part of the text</h3>
+<p>In 2019 the authors of GPT-2 asked whether a language model can do the same. An ordinary model for one task learns $P(\text{output}\mid\text{input})$. A general one needs one more piece of information:</p>
+<div class="key">$$P(\text{output}\mid\text{input},\ \text{task})$$</div>
+<p>And a task can be described in words. So it is simply more text in front of the gap. For a summary, they wrote "TL;DR:" under an article, as people do in internet forums before a short version. For a translation, they wrote a few lines of the form "English sentence = French sentence" and then an English sentence with "=".</p>
+<div class="def"><h4>Zero-shot</h4><p>The model solves a task without a single training step for it. Not one weight is changed.</p></div>
+<h3 id="why">Why should this work at all?</h3>
+<p>Because such patterns occur on the web by themselves. Somewhere a person writes a sentence in English and its French version in brackets. Somewhere there is a long post with a short version below. Whoever wants to predict the next word well has to understand these patterns.</p>
+{{M:ask}}
+{{Q:zero}}
+</section>
+
+<section id="webtext">
+<h2>What GPT-2 is made of</h2>
+<h3 id="karma">Text that somebody liked</h3>
+<p>The authors did not simply take the whole web. They collected the links in Reddit posts that had received at least 3 points from other users. So a person had found each page useful. After removing copies, 8 million documents with 40 GB of text were left. Wikipedia was removed as well, because many tests are built from it.</p>
+<h3 id="sizes">Four sizes</h3>
+<div class="scroll"><table class="nums"><thead><tr><th>Weights</th><th>Layers</th><th>Width</th></tr></thead><tbody>
+<tr><td>124M</td><td>12</td><td>768</td></tr><tr><td>355M</td><td>24</td><td>1024</td></tr><tr><td>774M</td><td>36</td><td>1280</td></tr><tr><td>1558M</td><td>48</td><td>1600</td></tr></tbody></table></div>
+<p>It reads 1024 tokens at once and has a vocabulary of 50257 entries made with <a href="bpe.html#bytes">BPE on bytes</a>. The norm now stands <a href="stack.html#place">before each part</a>. Otherwise it is GPT, only larger.</p>
+<div class="ex"><h4>Example: check the largest one</h4>
+<p>The table of words has $50257\cdot1600=80411200$ weights, that of the positions $1024\cdot1600=1638400$.</p>
+<p>One layer has about $12d^2$ weights, with $d=1600$: $12\cdot1600^2=30720000$. For 48 layers: $48\cdot30720000=1474560000$.</p>
+<p>Together about 1557 million. The small rest are biases and norms.</p></div>
+<div class="warn"><p>You will also read 117M, 345M, 762M and 1542M. These are the numbers in the first version of the paper. It is the same four models.</p></div>
+{{M:webtext}}
+{{Q:params}}
+</section>
+
+<section id="shown">
+<h2>What it could do, and what not</h2>
+<h3 id="mixed">Honest results</h3>
+<p>As a language model GPT-2 was the best of its time on seven of eight test texts, without having trained on them. As an all-round helper it was weak.</p>
+<div class="demo" id="d-asked"><h4>Three tasks without training</h4><p class="hint">How good will the summaries be? Compare them with a program that takes three random sentences.</p><div class="body"></div></div>
+<h3 id="direction">Two hints for the future</h3>
+<ul>
+<li>The larger the model, the better it was at every one of these tasks. The smallest one hardly beat guessing.</li>
+<li>Even the largest one still had not learned everything its training text offers. It could have used more weights and more time.</li>
+</ul>
+<p>So the way forward seemed clear: larger. How much larger, and what it brings, can even be predicted. That is the subject of <a href="scaling.html">scaling laws</a>.</p>
+{{M:shown}}
+{{Q:tldr}}
+</section>
+
+<section id="cases">
+<h2>When summaries invent</h2>
+<h3 id="headlines">Headlines that nobody wrote</h3>
+<p>In late 2024 Apple's phones began to combine several messages into one short summary, news included. In December the BBC complained. A summary with its logo said that the man accused of killing the head of an insurance company had shot himself. He had not. Another one announced the winner of a darts final before it had been played. In January 2025 Apple switched the feature off for news apps and set the remaining summaries in italics.</p>
+<p>This risk is as old as the method. A decoder writes the most probable continuation, and nothing in its training forces it to stay with the source. The BART paper shows an example of its own: a summary said that a study had appeared in the journal Science. The text did not say so. It only sounded like it.</p>
+<div class="ex"><h4>What helps</h4><p>Shorten only where a mistake is harmless. Compare names and numbers with the original automatically: each one in the summary must also stand in the source. And show the reader who wrote the sentence, a person or a program.</p></div>
+<h3 id="staged">Too dangerous to publish?</h3>
+<p>When GPT-2 was ready in February 2019, OpenAI released only the smallest version, because the large one might be used for false news. The others followed step by step until November. In the meantime people rated how credible its texts were: 6.07 out of 10 for the second size, 6.72 for the third and 6.91 for the largest. The last step hardly made a difference. OpenAI also wrote that it had seen no strong evidence of misuse so far.</p>
+<p>Some thought the delay was sensible caution, others called it advertising. Both sides agree about one result: a program that recognises such texts was right in about 95 per cent of cases, and OpenAI itself said this was not enough to rely on alone.</p>
+<div class="ex"><h4>Example: why 95 per cent is not enough</h4><p>Assume it finds 95 per cent of the machine texts and wrongly accuses 5 per cent of the human ones. Among 1000 essays, 20 are from a machine. It finds $0.95\cdot20=19$ of them and accuses $0.05\cdot980=49$ people wrongly. So only $19/68=0.28$ of the accusations are correct.</p></div>
+{{M:cases}}
+{{Q:detector}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>How does BART differ from BERT?</summary>
+<p>"BERT is only an encoder and fills single gaps. BART has an encoder and a decoder and writes the whole text again, so it can also generate. Its gaps may hide any number of tokens, and the loss covers all positions, not only the hidden ones. For summaries or for repairing noisy text I would take BART, for classification BERT is smaller."</p></details>
+<details class="more"><summary>What was new about GPT-2 if the architecture was almost the same as GPT?</summary>
+<p>"The claim. GPT was pre-trained and then fine-tuned for each task. GPT-2 showed that a larger model on more varied text can do some tasks with no training at all, only because the task is described in the input. The results were still weak, but they grew with the size, and that led to GPT-3."</p></details>
+<details class="more"><summary>Why does adding "TL;DR:" work?</summary>
+<p>"The model continues text. After this mark, people on the web write a short version, so a summary is the most probable continuation. In the paper the average score fell from 21.4 to 15.0 without it. But three random sentences from the article got 21.0, so it was a proof of the idea and not a good summariser."</p></details>
+<details class="more"><summary>We summarise customer calls. How do you check that nothing is invented?</summary>
+<p>"First I define what may never be wrong, such as names, amounts and promises. These I extract from the source and from the summary and compare. Then I let people judge a sample sentence by sentence: supported or not. I would track the share of unsupported sentences, because an overlap score like ROUGE does not see an invented fact."</p></details>
+<details class="more"><summary>You have scanned documents with many reading errors. Which model corrects them?</summary>
+<p>"That is a repair task, so a denoising model with encoder and decoder fits. I would create training pairs by adding typical scanning errors to clean text, fine-tune on them, and measure the share of wrong characters before and after. I would also count correct words that the model spoils."</p></details>
+<details class="more"><summary>When would you still fine-tune instead of writing a prompt?</summary>
+<p>"If I have some thousand good examples, a fixed task and high volume. A small fine-tuned model is then often cheaper and more even. For a new or changing task I begin with a prompt, because I have a result within an hour and learn what the difficult cases are."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Load the small GPT-2 and twenty news articles. Let it write a summary once with "TL;DR:" and once without, and compute ROUGE against the first three sentences of each article. Do the same with a small finished BART for news. Then mark in ten summaries of each every sentence that the article does not support. You will have seen the difference between fluent and faithful with your own eyes.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

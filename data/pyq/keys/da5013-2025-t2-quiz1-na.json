@@ -1,0 +1,91 @@
+{
+  "paperId": "da5013-2025-t2-quiz1-na",
+  "questions": {
+    "da5013-2025-t2-quiz1-na-q216": {
+      "steps": [
+        "Look at the 'single' template: \"[CLS] $A [SEP]\". $A stands for the tokens of the input sentence.",
+        "The post-processor puts [CLS] before the tokens and [SEP] after them. Lowercase() has already changed the text to \"hello world\".",
+        "So the ids list becomes: id of [CLS], ids for \"hello world\", id of [SEP]. This shows the action of the template directly.",
+        "word_ids come from the word split and overflowing tokens come from truncation. Type ids that are all 0 are the default for one sequence, so they do not show what the template did."
+      ]
+    },
+    "da5013-2025-t2-quiz1-na-q217": {
+      "steps": [
+        "add_length does not return only the new key. It adds a key to the same example and returns the full example.",
+        "For the first row it returns {'text': 'example one', 'length': 2}, and similarly for the second row.",
+        "map() builds the new dataset with the old columns plus the new key, so column_names is ['text', 'length'].",
+        "Returning a dictionary is exactly what map expects, so there is no error."
+      ]
+    },
+    "da5013-2025-t2-quiz1-na-q220": {
+      "steps": [
+        "The question is only about when checkpoints are written. Look for arguments whose job is saving.",
+        "save_strategy chooses the saving schedule: \"no\", \"steps\" or \"epoch\". save_steps=500 sets the gap between saves when the schedule is \"steps\".",
+        "So save_strategy=\"epoch\" and save_steps=500 are the correct choices.",
+        "evaluation_strategy controls how often evaluation runs, learning_rate controls update size, and load_best_model_at_end only decides which saved checkpoint is loaded at the end."
+      ]
+    },
+    "da5013-2025-t2-quiz1-na-q221": {
+      "steps": [
+        "The vocabulary starts with 4 symbols: a, b, c and </w>. Think about how many new tokens one BPE merge creates.",
+        "Count adjacent pairs: (a, b) = 5 + 3 = 8, (c, </w>) = 5 + 2 = 7, (b, c) = 5, (b, </w>) = 3, (a, a) = 2, (a, c) = 2.",
+        "The most frequent pair is (a, b), so the new token 'ab' is added. The old symbols a and b stay in the vocabulary.",
+        "New size = 4 + 1 = 5."
+      ]
+    },
+    "da5013-2025-t2-quiz1-na-q222": {
+      "steps": [
+        "filter() keeps a row only when the lambda returns True. Here the text must have more than 2 words.",
+        "Word counts: \"short one\" = 2, \"a very long sentence indeed\" = 5, \"medium example three\" = 3, \"tiny\" = 1.",
+        "Only 5 and 3 are greater than 2. \"short one\" fails because 2 > 2 is False.",
+        "So filtered_dataset has 2 samples."
+      ]
+    },
+    "da5013-2025-t2-quiz1-na-q223": {
+      "steps": [
+        "There are two linear layers: 768 to 3072 and 3072 to 768. Each has in x out weights plus one bias per output. GELU has no parameters.",
+        "First layer: 768 x 3072 + 3072 = 2,362,368. Second layer: 3072 x 768 + 768 = 2,360,064.",
+        "Total = 4,722,432, which is about 4.7 million."
+      ]
+    },
+    "da5013-2025-t2-quiz1-na-q224": {
+      "steps": [
+        "The passage says 'Causal Language Model'. First decide which model family is causal (decoder-only), then check the numbers.",
+        "GPT-2 is a decoder-only causal model. BERT is encoder-only, T5 is encoder-decoder, and the AutoConfig line loads an encoder-decoder model.",
+        "GPT2Config uses its own names: n_embd = 1024 (d_model), n_layer = 24 (blocks), n_head = 16 (heads), vocab_size = 32000. All match the passage.",
+        "So the GPT2Config line is right. The BertConfig line has the same numbers but the wrong type of model."
+      ]
+    },
+    "da5013-2025-t2-quiz1-na-q225": {
+      "steps": [
+        "The token embedding table has one row for each vocabulary token, and each row is a vector of size d_model. Pick these two values from the configuration.",
+        "vocab_size = 32,000 and d_model = 1024. The number of blocks (24) and heads (16) do not affect this layer.",
+        "Parameters = 32,000 x 1024 = 32,768,000, which is 32.8 million after rounding."
+      ]
+    },
+    "da5013-2025-t2-quiz1-na-q226": {
+      "steps": [
+        "The first words of the configuration give the model type: 'Causal Language Model'. Think about what 'causal' means for attention.",
+        "Causal means each token sees only the tokens before it, and the model is trained to predict the next token. This is what a decoder-only model like GPT does.",
+        "So it is a decoder-only model pre-trained with a Causal Language Modeling objective.",
+        "Masked Language Modeling belongs to encoder-only models like BERT, and sequence-to-sequence belongs to encoder-decoder models like T5. The configuration gives no context length, so the edge device claim has no support."
+      ]
+    },
+    "da5013-2025-t2-quiz1-na-q227": {
+      "steps": [
+        "Adam keeps two extra numbers for every parameter: the first moment (mean of gradients) and the second moment (mean of squared gradients).",
+        "So the bytes per parameter for optimizer states = 2 x 4 = 8 bytes.",
+        "Memory = 350 x 10^6 x 8 = 2.8 x 10^9 bytes. With 1 GB = 10^9 bytes, this is 2.8 GB.",
+        "The parameters themselves (1.4 GB) and the gradients (1.4 GB) are extra and are not asked here."
+      ]
+    },
+    "da5013-2025-t2-quiz1-na-q228": {
+      "steps": [
+        "Think about what BPE does with a new word that is not stored as a whole in its vocabulary.",
+        "BPE starts from characters or bytes and applies the merges it has learnt. A rare word may become pieces such as 'token' + 'ization', where every piece is in the vocabulary.",
+        "So out-of-vocabulary words can be represented as sequences of known subword units, and the model can still process them.",
+        "Common words stay as one or a few tokens, so not everything is split into characters. Languages with little training data usually need more tokens, so equal counts across languages are not ensured."
+      ]
+    }
+  }
+}

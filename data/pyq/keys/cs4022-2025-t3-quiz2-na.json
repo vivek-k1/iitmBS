@@ -1,0 +1,91 @@
+{
+  "paperId": "cs4022-2025-t3-quiz2-na",
+  "questions": {
+    "cs4022-2025-t3-quiz2-na-q6": {
+      "steps": [
+        "Look at the initial value turn = 1 and check which process can pass its lock loop with this value.",
+        "Process 1 waits only while turn == 2, so it passes at once. Process 2 waits while turn == 1, so it is blocked even if it is scheduled first.",
+        "Process 2 can enter only after Process 1 leaves its critical section and sets turn = 2. So Process 1 always enters before Process 2.",
+        "They cannot be inside together, because turn has only one value at a time. There is no deadlock either, since for any value of turn one of the two loops ends."
+      ]
+    },
+    "cs4022-2025-t3-quiz2-na-q7": {
+      "steps": [
+        "Recall the three conditions: mutual exclusion (at most one inside), progress (if the critical section is free, someone who wants it gets in), and bounded waiting (a limit on how many times others can go ahead of you).",
+        "Here nobody is inside the critical section, but P1 and P2 both want to enter and wait for each other forever. This is a deadlock.",
+        "The critical section is free but no process is able to enter, so progress is not satisfied.",
+        "Mutual exclusion still holds, as there is never more than one inside. Bounded waiting is about others repeatedly entering before you, and here no one is entering at all."
+      ]
+    },
+    "cs4022-2025-t3-quiz2-na-q8": {
+      "steps": [
+        "An ELF file starts with a fixed 4 byte magic number: the byte 0x7F followed by the letters E, L, F in ASCII.",
+        "Convert the decimal hints to hex: E = 69 = 4*16 + 5 = 0x45, L = 76 = 4*16 + 12 = 0x4C, F = 70 = 4*16 + 6 = 0x46.",
+        "So the file must begin with 7F 45 4C 46, and only 7F 45 4C 46 02 01 01 00 does. The one starting 7F 45 4D 50 is a trap: it spells E, M, P."
+      ]
+    },
+    "cs4022-2025-t3-quiz2-na-q9": {
+      "steps": [
+        "Find 'Load page fault' in the table and note two values: the interrupt bit and the exception code.",
+        "The row shows Interrupt = 0 and Exception Code = 13. The interrupt bit is the top bit (bit 63), so a value of 0 means the hex number does not start with 8.",
+        "13 in decimal is D in hex, so scause = 0x000000000000000D. The value ending in F is 15, which is a store/AMO page fault."
+      ]
+    },
+    "cs4022-2025-t3-quiz2-na-q11": {
+      "steps": [
+        "Decide what goes into argv[0]. By convention it is the program itself, and the actual arguments start from argv[1].",
+        "So argv[0] is the program /process_data, argv[1] = \"input1.csv\", argv[2] = \"input2.csv\" and argv[3] = \"output.csv\".",
+        "There are 4 entries, so argc = 4 and argv[2] = \"input2.csv\". Forgetting to count the program name gives the wrong pair 3 and \"output.csv\".",
+        "This follows the question's simplified form of exec. In real code, functions like execl need the program name repeated as the second argument to fill argv[0]."
+      ]
+    },
+    "cs4022-2025-t3-quiz2-na-q12": {
+      "steps": [
+        "Look at two things in the call: how the arguments are passed (separately or as an array), and whether the program is given with a full path.",
+        "The arguments are written one by one and end with NULL, so we need an 'l' (list) version. This removes execvp, which needs an array.",
+        "The program is only \"grep\", not a full path like /bin/grep, so we need a 'p' version that searches the PATH directories. This removes execl.",
+        "The call with both features is execlp. (In real code \"grep\" would be written twice, as the file to find and as argv[0], but the choice of function is the same.)"
+      ]
+    },
+    "cs4022-2025-t3-quiz2-na-q13": {
+      "steps": [
+        "For each event, ask where it comes from: an external device, a deliberate instruction in the program, or an error during execution.",
+        "The timer is a hardware device that signals the CPU at regular intervals, so it is a hardware interrupt.",
+        "A system call is made on purpose by a program using a special instruction (ecall in RISC-V), so it is a software interrupt. A segmentation fault is an illegal memory access found while running an instruction, so it is an exception.",
+        "So the match is timer - hardware interrupt (1), system call - software interrupt (3), segmentation fault - exception (2)."
+      ]
+    },
+    "cs4022-2025-t3-quiz2-na-q18": {
+      "steps": [
+        "Each program does read, modify, write in three separate steps. A context switch between the read and the write can make one update get lost.",
+        "If one program finishes fully before the other starts, both updates count: 100 + 10 - 30 = 80.",
+        "If both read 100 before either writes, then A writes 110 and B writes 70. Whichever writes last decides the final value, so it is 110 or 70.",
+        "So the possible values are 70, 80 and 110. The value 100 is impossible because the last write always stores a changed value, and 90 or 120 cannot come from +10 and -30."
+      ]
+    },
+    "cs4022-2025-t3-quiz2-na-q19": {
+      "steps": [
+        "Look at which function changes num[3] when the process leaves the critical section.",
+        "Process 4 uses index 3 and has num[3] = 2, the smallest non-zero number, so it is the first to enter the critical section.",
+        "After finishing, it calls unlock(3), which runs num[3] = 0.",
+        "So the new value is 0, which means it no longer wants the lock. The MAX + 1 line would run only if it called lock(3) again."
+      ]
+    },
+    "cs4022-2025-t3-quiz2-na-q20": {
+      "steps": [
+        "Response time = first time on CPU - arrival time. All processes arrive at 0, so only the first round matters.",
+        "Every burst is more than 4, so each process uses its full 4 unit slice in the first round.",
+        "First start times are P1 = 0, P2 = 4, P3 = 8, P4 = 12, P5 = 16.",
+        "Average = (0 + 4 + 8 + 12 + 16) / 5 = 40 / 5 = 8."
+      ]
+    },
+    "cs4022-2025-t3-quiz2-na-q21": {
+      "steps": [
+        "FCFS goes by arrival time, not by process number. Sort the arrivals first: P1 (0), P4 (3), P3 (6), P2 (8).",
+        "P1 runs 0 to 8, P4 runs 8 to 18, P3 runs 18 to 25, and P2 runs 25 to 31.",
+        "Waiting times (start - arrival) are P1 = 0, P4 = 8 - 3 = 5, P3 = 18 - 6 = 12, P2 = 25 - 8 = 17.",
+        "Average = (0 + 5 + 12 + 17) / 4 = 34 / 4 = 8.5. The key is 8 with a tolerance of 1, so 8.5 is accepted."
+      ]
+    }
+  }
+}

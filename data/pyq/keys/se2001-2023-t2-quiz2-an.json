@@ -1,0 +1,141 @@
+{
+  "paperId": "se2001-2023-t2-quiz2-an",
+  "questions": {
+    "se2001-2023-t2-quiz2-an-q230": {
+      "steps": [
+        "cd - swaps the current directory with the previous one. So just before the loop, note which directory is current and which is previous.",
+        "Current is /var and previous is /home/pinky. The 1st cd - goes to /home/pinky, and the 2nd comes back to /var.",
+        "So odd numbered turns end in /home/pinky and even numbered turns end in /var.",
+        "The loop runs 10 times, which is even, so pwd prints /var."
+      ]
+    },
+    "se2001-2023-t2-quiz2-an-q231": {
+      "steps": [
+        "Keep the two files apart: file1 in the main directory and dir1/file1. Follow which one each command touches.",
+        "cp ../file1 . inside dir1 makes a separate copy with content 1. It is a new file with its own inode, not a link.",
+        "echo 2 > file1 is also run inside dir1, so it overwrites only this copy. After that, only links are made in dir1, and links do not change content.",
+        "So cat ./dir1/file1 prints 2. The main file1 is still 1."
+      ]
+    },
+    "se2001-2023-t2-quiz2-an-q232": {
+      "steps": [
+        "Check how file1_h1 was made: ln without -s creates a hard link. Think about what a hard link shares with the original file.",
+        "file1 and file1_h1 are two names for the same inode, so they have the same data. Before the extra command this data is 1.",
+        "echo 3 > file1_h1 truncates and writes into that same inode. It does not create a new file.",
+        "So cat ./file1 prints 3."
+      ]
+    },
+    "se2001-2023-t2-quiz2-an-q233": {
+      "steps": [
+        "Check carefully whether file1_s1 exists inside dir1. See where each soft link was created.",
+        "ln -s file1 file1_s1 was run in the main directory. Inside dir1 the script created only file1_s2, file1_s3 and file1_s4, along with the copy file1.",
+        "So echo 4 > ./dir1/file1_s1 is not writing through any link. It simply creates a new normal file dir1/file1_s1 with content 4.",
+        "The main file1 is untouched, so cat ./file1 prints 1."
+      ]
+    },
+    "se2001-2023-t2-quiz2-an-q234": {
+      "steps": [
+        "Find where dir1/file1_s3 points. It was created inside dir1 with ln -s ../file1 file1_s3.",
+        "A relative soft link is resolved from the directory holding the link. So ../file1 from dir1 means the main directory's file1, not dir1/file1.",
+        "echo 5 > ./dir1/file1_s3 therefore changes the main file1 to 5.",
+        "dir1/file1 is a separate copy that was set to 2 by echo 2 > file1. So cat ./dir1/file1 prints 2."
+      ]
+    },
+    "se2001-2023-t2-quiz2-an-q235": {
+      "steps": [
+        "Find where dir1/file1_s3 points. It was created inside dir1 with ln -s ../file1 file1_s3.",
+        "The link path is taken relative to dir1, so ../file1 is the file1 in the main directory.",
+        "Writing to a soft link with > writes to its target. So echo 6 > ./dir1/file1_s3 replaces the content 1 of the main file1 by 6.",
+        "cat ./file1 prints 6."
+      ]
+    },
+    "se2001-2023-t2-quiz2-an-q236": {
+      "steps": [
+        "awk does not see shell variables directly, as the program is inside single quotes. It gives environment variables through a built-in array called ENVIRON.",
+        "The array index must be the string HOME, and strings in awk are written with double quotes. So we need ENVIRON[\"HOME\"].",
+        "Using single quotes around HOME closes the shell quoting, so awk sees ENVIRON[HOME], where HOME is an empty awk variable, and prints a blank line. $HOME in awk means field number 0 here, which is empty in BEGIN.",
+        "${HOME} inside the index is a syntax error in awk. So the command with ENVIRON[\"HOME\"] is the correct one."
+      ]
+    },
+    "se2001-2023-t2-quiz2-an-q237": {
+      "steps": [
+        "$? stores the exit status of the last command: 0 means true or success, 1 means the test is false.",
+        "First line: a = a is true and 1 -ne 2 is true, so the status is 0 and v1 = 0.",
+        "Second line: a = a is true but 2 -ne 2 is false, so the whole [[ ]] is false and v2 = 1.",
+        "echo prints v2 - v1 = 1 - 0 = 1. Taking true as 1 would give -1, which is the usual mistake."
+      ]
+    },
+    "se2001-2023-t2-quiz2-an-q238": {
+      "steps": [
+        "Follow the vi keys one at a time from the first character of line 1: $, j, dd, k, 0, dw.",
+        "$ goes to the end of line 1 and j moves down to line 2. dd deletes the whole line mnop qrst uvw, and the cursor lands on xyz.",
+        "k moves up to line 1, 0 goes to its start, and dw deletes the word abcd with the space after it. Line 1 becomes efgh ijkl.",
+        "The result is two lines: efgh ijkl and xyz. The Emacs keys give the same: the two Ctrl-k remove the newline and line 2, then Alt-d and Ctrl-d remove abcd and the space."
+      ]
+    },
+    "se2001-2023-t2-quiz2-an-q239": {
+      "steps": [
+        "The sed pattern finds a digit followed by the same digit, and replaces the pair by one copy. See which numbers from 1 to 50 have two equal digits together.",
+        "These are 11, 22, 33 and 44. They become 1, 2, 3 and 4. All other numbers stay the same.",
+        "After sort -n, the new 1, 2, 3, 4 sit next to the original 1, 2, 3, 4, so uniq removes 4 duplicates.",
+        "The count is 50 - 4 = 46."
+      ]
+    },
+    "se2001-2023-t2-quiz2-an-q240": {
+      "steps": [
+        "Study the regex ^[0-9].*[0-9]*$ part by part. See which part is compulsory and which can match nothing.",
+        "^[0-9] forces the line to start with a digit. .* matches anything, and [0-9]* can match zero digits, so the ending has no real restriction.",
+        "arr[FILENAME]++ counts the matching lines of each file, and END prints each filename with its count.",
+        "So the count includes all lines starting with a number, and this also covers lines that start and end with a number. A line like abc5 ends with (and has) a number but is not counted."
+      ]
+    },
+    "se2001-2023-t2-quiz2-an-q241": {
+      "steps": [
+        "The output must include the lines that contain <PRE> and </PRE>, not only the text between them. A range pattern start,end includes both end lines.",
+        "sed -n with the range /<PRE>/ to /</PRE>/ and p prints from the <PRE> line up to the </PRE> line, both included.",
+        "In awk, a range pattern with no action prints every line of the range by default. So the awk command gives the same output.",
+        "The sed with nested ! conditions skips the two tag lines and prints only the inner text. The one with !, between two patterns is invalid sed syntax. So the plain sed range with p and the awk range are correct."
+      ]
+    },
+    "se2001-2023-t2-quiz2-an-q242": {
+      "steps": [
+        "Compare how much data each script keeps in memory while reading the file. The number of blocks does not matter.",
+        "Script 1 stores every line's first field in the array seq. For a file above 4 GB, this array grows with the number of lines and may not fit in 1 GB RAM.",
+        "Script 2 keeps only prev and count. It compares each value with the previous one while reading, so its memory use stays constant.",
+        "Both count consecutive equal values, but Script 2 is more optimal in terms of memory."
+      ]
+    },
+    "se2001-2023-t2-quiz2-an-q243": {
+      "steps": [
+        "A correct regex needs six pairs of hex digits with five colons. Each position must allow 0-9, A-F and a-f, and the brackets must follow one style, BRE or ERE.",
+        "In BRE, groups and counts are escaped. The pattern with an escaped group of two hex digits and a colon repeated 5 times, followed by two hex digits, is a proper BRE.",
+        "In ERE, {2} works without escaping. The pattern that writes [0-9A-Fa-f]{2} six times with colons is a proper ERE. Both match 1A:2b:3C:4d:5E:6f.",
+        "The [[:digit:]] pattern misses letters A-F. The one with dots mixes escaped group brackets with unescaped {5}, so it works in neither BRE nor ERE, and dots would accept non-hex characters too."
+      ]
+    },
+    "se2001-2023-t2-quiz2-an-q244": {
+      "steps": [
+        "sed uses basic regular expressions unless -E is given. Think about how 'or' is written there.",
+        "In basic regex a plain | is an ordinary character. So the command with an unescaped | looks for a literal | in the line and does not remove the required lines.",
+        "In GNU sed the escaped | means 'or', so ^# or ^$ with d deletes both comment lines and empty lines.",
+        "The command with two parts, /^#/ d and then /^$/ d separated by a semicolon, deletes the same lines one rule at a time. So these two commands are correct."
+      ]
+    },
+    "se2001-2023-t2-quiz2-an-q245": {
+      "steps": [
+        "Each line needs two removals: spaces at the start (anchor ^) and spaces at the end (anchor $). The lines themselves must remain separate.",
+        "The two sed commands do this in two -e steps, one with ^ and one with $. One uses a space and tab set, the other uses [[:space:]]. (The extra quote printed in the [[:space:]] command looks like a typing slip.)",
+        "The awk command uses gsub with /^ +| +$/ to remove spaces at either end, and then prints $0.",
+        "cat with xargs joins all lines into one line and also squeezes the spaces between words. So it does not work line by line, and only the two sed commands and the awk command are correct."
+      ]
+    },
+    "se2001-2023-t2-quiz2-an-q246": {
+      "steps": [
+        "Only commands ending in a single & run in the background. For each one, compare its running time with 5 seconds.",
+        "sleep 1 and sleep 2 are over before 5 seconds, and echo two finishes immediately.",
+        "The line with && and || runs in the foreground and finishes at once, as those symbols are logical operators, not &.",
+        "sleep 6 and sleep 12 are still running after 5 seconds, so the answer is 2."
+      ]
+    }
+  }
+}

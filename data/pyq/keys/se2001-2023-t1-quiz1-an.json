@@ -1,0 +1,125 @@
+{
+  "paperId": "se2001-2023-t1-quiz1-an",
+  "questions": {
+    "se2001-2023-t1-quiz1-an-q243": {
+      "steps": [
+        "Look at which variables are actually set before echo runs. Only ALPHA and GAMMA are assigned.",
+        "Inside double quotes, $ALPHA becomes A and $GAMMA becomes G. The $ sign ends one name and starts the next, so there is no confusion between names.",
+        "BETA was never set. By default the shell expands an unset variable to an empty string, without any error.",
+        "So the output is A, nothing, G, that is AG. ABG would need BETA=\"B\" to be set."
+      ]
+    },
+    "se2001-2023-t1-quiz1-an-q244": {
+      "steps": [
+        "cat a b prints file a first and then file b. The output has two lines, so decide which line came from which file.",
+        "echo 5 > a puts 5 in file a. So the second line, apples, must be the content of file b.",
+        "The missing command must therefore create b and write the word apples in it. That needs output redirection to b.",
+        "echo apples > b does this. touch b would only make an empty file, and echo apples would print on the screen without creating b."
+      ]
+    },
+    "se2001-2023-t1-quiz1-an-q245": {
+      "steps": [
+        "Check each line for whether it writes to backup.sh, and whether it writes any actual bytes.",
+        "cat with cut only reads backup.sh and prints to the terminal. cp only reads it and writes a different file, backup.2023.sh.",
+        "echo -n >> backup.sh does open the file for append, but echo -n with no text prints nothing, so the contents stay the same.",
+        "echo hello world > backup.sh truncates the file and writes hello world. This is the line that modifies the contents."
+      ]
+    },
+    "se2001-2023-t1-quiz1-an-q246": {
+      "steps": [
+        "Two facts matter here: the target is a directory, and the pen drive at /mount is a separate file system from his home directory.",
+        "A hard link is another name for an inode, and an inode number has meaning only within one file system. Also, Linux does not allow normal hard links to directories.",
+        "A soft link stores only the path /mount/bio/phase-2/project-312, so it can point across file systems and to a directory. The command is ln -s /mount/bio/phase-2/project-312 followed by the link name.",
+        "So he can use a soft link. Hard link fails for both reasons, so 'either' is also wrong."
+      ]
+    },
+    "se2001-2023-t1-quiz1-an-q247": {
+      "steps": [
+        "The intended idea is integer addition of shell variables. First find c, then use it to find d.",
+        "With arithmetic, c = a + b = 12 + 56 = 68.",
+        "Then d = a + c = 12 + 68 = 80. In bash this must be written with double brackets: c=$((a + b)) and d=$((a + c)).",
+        "Note: the official key is 80, but the script as printed uses single brackets $(a + b), which tries to run a command called a. Run exactly as printed, bash says command not found and d is empty."
+      ]
+    },
+    "se2001-2023-t1-quiz1-an-q248": {
+      "steps": [
+        "touch creates a file only if it does not already exist. So count the different file names, not the number of arguments.",
+        "touch a b c d creates 4 files. touch a e d finds a and d already there, updates only their timestamps, and creates one new file e.",
+        "echo $RANDOM >> b appends a random number to b, which already exists, so no new file is made.",
+        "The files are a, b, c, d, e, so 5 files are created."
+      ]
+    },
+    "se2001-2023-t1-quiz1-an-q249": {
+      "steps": [
+        "Match the five fields 5 0 * 8 * with the diagram: minute, hour, day of month, month, day of week.",
+        "Minute = 5 and hour = 0, so the time is 00:05, just after midnight.",
+        "Day of month = * means every day, month = 8 means August, and day of week = * means no weekday limit.",
+        "So it runs every day at 00:05 in August. 05:00 comes from swapping minute and hour, and May comes from reading 5 as the month."
+      ]
+    },
+    "se2001-2023-t1-quiz1-an-q250": {
+      "steps": [
+        "Two jobs are needed: first keep only the id=\"...\" part of each line, then pick the text between the double quotes.",
+        "grep with -o and the pattern id=\".*\" prints only the matched part, such as id=\"container-secondary\".",
+        "cut with \" as delimiter splits this into id= (field 1) and container-secondary (field 2). So -f2 gives just the value: container-secondary, load-preview-button, play-video-button.",
+        "Without -o, the whole div line goes to cut and field 2 is the class value container, which is wrong. Without cut, id= and quotes remain. The pattern id=\".\" allows only a one-character id, so it matches nothing."
+      ]
+    },
+    "se2001-2023-t1-quiz1-an-q251": {
+      "steps": [
+        "A five digit palindrome looks like x y z y x: the 1st and 5th digits are equal, and the 2nd and 4th are equal. All must be digits.",
+        "Capture the first digit as group 1 and the second digit as group 2, then allow any digit in the middle. In BRE, groups are written with escaped brackets.",
+        "After the middle digit, use backreference 2 and then backreference 1 to repeat the digits in reverse order. ^ and $ fix the length at exactly five.",
+        "So the pattern with [0-9] in all three places and then backreferences 2 and 1 is right: it accepts 12321 and rejects 12345. The same pattern with dots also accepts abcba, which is not made of digits."
+      ]
+    },
+    "se2001-2023-t1-quiz1-an-q252": {
+      "steps": [
+        "Read the pattern ^@.*# as a regex: the string must start with @, then have any characters (even none), then a #.",
+        "@# starts with @, .* matches nothing, and then # matches. So it fits this pattern.",
+        "The input !@#$ starts with !, and #@ starts with #, so ^@ fails for both. arch has no @ at all.",
+        "Note: the official key is @#, but in the printed script \"$pat\" is in quotes, and bash (3.2 and later) then compares it as plain text, so all four inputs print NOT MATCH. The key is correct when the test is written as =~ $pat without quotes."
+      ]
+    },
+    "se2001-2023-t1-quiz1-an-q253": {
+      "steps": [
+        "Split the regex into parts: (+91|0)? then [6-9] then [[:digit:]]{9}. The + here is meant as the plain plus sign of +91.",
+        "[6-9] is one digit from 6 to 9, and [[:digit:]]{9} is nine more digits. Together that is a ten digit number starting with 6, 7, 8 or 9.",
+        "The ? makes the prefix optional, so the number may have no prefix, a 0 prefix, or a +91 prefix.",
+        "So all three cases that start with 6, 7, 8 or 9 match. 'Any ten digit mobile number' is wrong, because 1234567890 does not match."
+      ]
+    },
+    "se2001-2023-t1-quiz1-an-q254": {
+      "steps": [
+        "Read the permission string -rw-rw-r-- in three groups after the first dash: owner, group, others. Then see who the owner and group are.",
+        "Owner is abdul with rw-, and group is student with rw-. Others have r--, which is read only.",
+        "abdul can write as the owner. ankit can write as a member of the group student.",
+        "catherine is not in student, so only read is allowed. jina's group is named abdul, but abdul here is the owner user and not the file's group, so jina is also in others. The answer is abdul and ankit."
+      ]
+    },
+    "se2001-2023-t1-quiz1-an-q255": {
+      "steps": [
+        "All three tests are joined by &&, so echo runs only if every test is true. Write each test as a condition on A.",
+        "-gt 10 means A > 10 and -lt 15 means A < 15. So A can be 11, 12, 13 or 14.",
+        "A % 3 equal to 0 means A is divisible by 3. The remainders of 11, 12, 13, 14 are 2, 0, 1, 2.",
+        "Only 12 passes all three tests, so A = 12."
+      ]
+    },
+    "se2001-2023-t1-quiz1-an-q256": {
+      "steps": [
+        "The test -f is true only for regular files. The first character of each ls -l line tells the type: - for a regular file, d for a directory.",
+        "docker_notes.txt, emacs_notes.txt and vim_notes.txt start with -, so -f succeeds and echo prints their names.",
+        "vim, x, y and z start with d, so they are directories. -f fails and && skips the echo.",
+        "So the output is the three notes files. Size and the x permission do not matter: the 2-byte docker_notes.txt and the executable emacs_notes.txt are still regular files."
+      ]
+    },
+    "se2001-2023-t1-quiz1-an-q257": {
+      "steps": [
+        "The loop reads pattern.txt one line at a time and echoes each line. So it displays the file on the terminal and does not change it.",
+        "cat pattern.txt also prints all lines. grep . pattern.txt prints every line having at least one character, so for a file without blank lines it shows the same text.",
+        "cat > pattern.txt does the opposite: it empties the file and waits for keyboard input. Piping cat into cat > pattern.txt also writes to the file and shows nothing on the terminal.",
+        "Note: the official key accepts both cat and grep with the dot, but strictly grep with the dot drops empty lines while the loop prints them. It is equivalent only when the file has no blank lines."
+      ]
+    }
+  }
+}

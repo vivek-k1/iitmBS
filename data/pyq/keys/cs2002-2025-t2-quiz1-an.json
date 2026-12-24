@@ -1,0 +1,134 @@
+{
+  "paperId": "cs2002-2025-t2-quiz1-an",
+  "questions": {
+    "cs2002-2025-t2-quiz1-an-q49": {
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Binary search halves the remaining interval at every comparison, so the worst case takes about log base 2 of n comparisons.",
+        "Doubling the length of the list adds exactly one to that logarithm, because log2 of 2n equals log2 of n plus 1.",
+        "The worst-case number of comparisons therefore increases by 1."
+      ]
+    },
+    "cs2002-2025-t2-quiz1-an-q47": {
+      "steps": [
+        "Sequential means one after another, so the times are added, not multiplied.",
+        "Total = O(n log n) + O(n) + O(log n). For large n the biggest term decides the order.",
+        "n log n is bigger than n, and n is bigger than log n. So the overall complexity is O(n log n)."
+      ]
+    },
+    "cs2002-2025-t2-quiz1-an-q48": {
+      "steps": [
+        "The inner loop runs i times, and i doubles each round. Add the actual inner loop counts instead of multiplying the worst cases.",
+        "i takes the values 1, 2, 4, 8, ... up to n, so the total operations are 1 + 2 + 4 + ... + (largest power of 2 that is <= n).",
+        "This geometric sum is less than 2 * n. For example, n = 8 gives 1 + 2 + 4 + 8 = 15.",
+        "So the complexity is O(n). O(n log n) is tempting because the outer loop runs log n times, but most of those rounds do far less than n work."
+      ]
+    },
+    "cs2002-2025-t2-quiz1-an-q50": {
+      "steps": [
+        "Look at the while loop: it keeps swapping while L[j] < L[j-1]. Ask which input makes this loop run the longest for every i.",
+        "In a descending list, each new element is smaller than everything before it. So element i is compared with and moved past all i earlier elements.",
+        "Total swaps = 1 + 2 + ... + (n-1) = n(n-1)/2, which is O(n^2). So the reverse sorted order is the worst case.",
+        "A sorted list stops after one comparison per element, which is O(n). Duplicates stop the loop early because the test is strict <. Random order needs only about half of the maximum shifts on average."
+      ]
+    },
+    "cs2002-2025-t2-quiz1-an-q51": {
+      "steps": [
+        "Stable means that equal elements keep their original order. Ask which half held the earlier elements in the original array.",
+        "Everything in the left subarray came before everything in the right subarray. So when L[i] == R[j], L[i] was originally first.",
+        "To keep that order, the merge step must place L[i] before R[j] on a tie, for example by using the test L[i] <= R[j].",
+        "So the element from the left subarray is chosen first. Taking the right one first would reverse equal elements, and divide-and-conquer alone does not guarantee stability."
+      ]
+    },
+    "cs2002-2025-t2-quiz1-an-q52": {
+      "steps": [
+        "The cost of quicksort depends on how evenly the pivot splits the list. O(n^2) needs a very uneven split at every call.",
+        "If the pivot is always the smallest or the largest value, one side is empty and the other side has n-1 elements.",
+        "Then T(n) = T(n-1) + O(n) = n + (n-1) + ... + 1, which is O(n^2). This is guaranteed for any input.",
+        "Choosing the first or last position is bad only for some inputs, such as sorted lists, so it does not guarantee the worst case. A median pivot or equal halves gives O(n log n)."
+      ]
+    },
+    "cs2002-2025-t2-quiz1-an-q53": {
+      "steps": [
+        "In a singly linked list each node stores only its data and a link to the next node. Ask what can be reached from p_current_node by following next.",
+        "You can change its own data. You can insert after it by changing its next link, and you can delete the following node with next = next.next.",
+        "The previous node is not stored anywhere in p_current_node, and no link goes backwards.",
+        "So modifying the data of the preceding node is impossible without traversing from the head."
+      ]
+    },
+    "cs2002-2025-t2-quiz1-an-q54": {
+      "steps": [
+        "The level of a node is its shortest distance from s. Think about what an edge (u, v) says about these two distances.",
+        "If u is at level k, you can reach v in at most k + 1 steps by using the edge (u, v). So level(v) <= level(u) + 1.",
+        "The graph is undirected, so the same holds the other way: level(u) <= level(v) + 1. Together, |level(u) - level(v)| <= 1.",
+        "So the levels are the same or differ by exactly 1. 'Must be the same' is too strict: v can be one level below u but discovered earlier by another parent."
+      ]
+    },
+    "cs2002-2025-t2-quiz1-an-q55": {
+      "steps": [
+        "Compute each key mod 10. If the slot is full, try the next index. Do this for all six keys first, then place 23.",
+        "12 goes to 2. 42 (home 2) goes to 3. 35 goes to 5. 28 goes to 8.",
+        "63 (home 3) finds 3 full and goes to 4. 55 (home 5) finds 5 full and goes to 6.",
+        "23 has home 3, but 3, 4, 5 and 6 are full, so it is stored at index 7."
+      ]
+    },
+    "cs2002-2025-t2-quiz1-an-q56": {
+      "steps": [
+        "See what one pass of the outer loop does: it finds the smallest value in L[i..n-1] and swaps it into position i.",
+        "After k passes, positions 0 to k-1 hold the 1st, 2nd, ..., k-th smallest values. These are never touched again, so they are in their final sorted positions.",
+        "All other values are in L[k..n-1]. They are the n-k largest values, but they have not been sorted yet.",
+        "So these two statements are always true. L[k] need not be the (k+1)-th smallest, since that is settled only in the next pass. 'May not be the k smallest' describes insertion sort."
+      ]
+    },
+    "cs2002-2025-t2-quiz1-an-q57": {
+      "steps": [
+        "Test each statement by trying to build a counterexample. Think of disconnected graphs and graphs with isolated vertices.",
+        "Connected with n-1 edges is the minimum needed to connect n vertices, so no edge is extra and there is no cycle: true. In a tree, two different paths between the same vertices would form a cycle, so the path is unique: true.",
+        "If every degree is at least 2, you can always leave a vertex by a new edge. As the vertices are finite, you must meet an old vertex again, giving a cycle: true.",
+        "'n-1 edges means connected' is false: a triangle plus an isolated vertex has 4 vertices and 3 edges. 'A forest has exactly n-1 edges' is false: two isolated vertices have 0 edges."
+      ]
+    },
+    "cs2002-2025-t2-quiz1-an-q58": {
+      "steps": [
+        "Run BFS from 0 with a queue. An edge is in the BFS tree only if it is the one that first discovers a vertex.",
+        "From 0 discover 1 and 2: tree edges (0,1), (0,2). From 1 discover 4 and 5: tree edges (1,4), (1,5).",
+        "From 2 nothing is new because 4 is already visited. From 4 discover 3: tree edge (3,4). From 5 nothing is new.",
+        "The unused edges are (2,4), (3,5) and (4,5). (3,4) is in the tree because 4 leaves the queue before 5."
+      ]
+    },
+    "cs2002-2025-t2-quiz1-an-q59": {
+      "steps": [
+        "Draw the call tree of fun(4). Each call with n > 1 makes two more calls, and calls with n <= 1 stop.",
+        "fun(4) calls fun(3) and fun(2). fun(3) calls fun(2) and fun(1). Each fun(2) calls fun(1) and fun(0).",
+        "Counts below fun(4): fun(3) once, fun(2) twice, fun(1) three times, fun(0) twice.",
+        "Total = 1 + 2 + 3 + 2 = 8 recursive calls. Including the first fun(4) it would be 9, but the question excludes it."
+      ]
+    },
+    "cs2002-2025-t2-quiz1-an-q60": {
+      "steps": [
+        "In a complete directed graph every pair of nodes has an edge in both directions. First see what shape the DFS tree takes.",
+        "From node 1, DFS can always go to an unvisited node, so the tree is a single path of 5 nodes. Every earlier node on the path is an ancestor of every later one.",
+        "For each pair of nodes, the edge from the later node to the earlier node goes to an ancestor still on the recursion stack. So each pair gives one back edge.",
+        "The number of pairs is 5*4/2 = 10, so there are 10 back edges. The other 10 edges go downwards: 4 tree edges and 6 forward edges."
+      ]
+    },
+    "cs2002-2025-t2-quiz1-an-q61": {
+      "steps": [
+        "In a topological ordering every arrow goes from an earlier vertex to a later one. Start with the vertices that have no incoming arrows.",
+        "Only 0 has no incoming edge, so it is first. After removing 0, both 1 and 2 are free, and either can come first.",
+        "4 needs both 1 and 2, so it comes after them. Then 3 needs 4, and 5 needs 1, 4 and 3, so the end is fixed as 4, 3, 5.",
+        "The only choice is the order of 1 and 2. The orderings are 0,1,2,4,3,5 and 0,2,1,4,3,5, so the answer is 2."
+      ]
+    },
+    "cs2002-2025-t2-quiz1-an-q62": {
+      "steps": [
+        "Track both structures step by step. The queue removes from the front (oldest), and the stack removes from the top (newest).",
+        "After steps 1-4: Q = [10, 20, 30], S = [5]. Step 5 moves 10: Q = [20, 30], S = [5, 10].",
+        "Steps 6-7 push 15, pop it and enqueue it. With step 8, Q = [20, 30, 15, 40] and S = [5, 10].",
+        "Step 9 pushes 20 and step 10 pops it again. Step 11 dequeues 30 and pushes it, so S = [5, 10, 30] and the top is 30."
+      ]
+    }
+  }
+}

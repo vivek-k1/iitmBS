@@ -1,0 +1,145 @@
+{
+  "paperId": "se2001-2026-t1-endterm-fn",
+  "questions": {
+    "se2001-2026-t1-endterm-fn-q2": {
+      "steps": [
+        "Match the five fields with the format: minute = 30, hour = 8-10, day of month = *, month = *, day of week = 1-5.",
+        "Minute 30 is one fixed minute, not every 30 minutes (that would be */30). The range 8-10 includes hours 8, 9 and 10.",
+        "Day of week 1-5 is Monday to Friday. So the job runs at 8:30, 9:30 and 10:30 only on weekdays."
+      ]
+    },
+    "se2001-2026-t1-endterm-fn-q3": {
+      "steps": [
+        "tr puts each letter on its own line: a, b, a, a, b. Remember that uniq removes only adjacent repeated lines, and there is no sort here.",
+        "The only equal neighbours are the third and fourth lines (a, a), so they become one. The result is a, b, a, b.",
+        "wc -l counts 4 lines. The answer would be 2 only if sort was used before uniq."
+      ]
+    },
+    "se2001-2026-t1-endterm-fn-q4": {
+      "steps": [
+        "With -E, each pair of parentheses is a capture group. Find which part of 2025-12-31 goes into groups 1, 2 and 3.",
+        "Group 1 = 2025 (four digits), group 2 = 12, group 3 = 31.",
+        "The replacement writes group 3, then /, then group 2, then /, then group 1. The slashes are escaped only because / is also the delimiter of the s command.",
+        "The result is 31/12/2025, that is day/month/year. The form 12/31/2025 would need group 2 written first."
+      ]
+    },
+    "se2001-2026-t1-endterm-fn-q5": {
+      "steps": [
+        "Read the three commands: 1!G appends the hold space to every line except the first, h copies the pattern space to the hold space, and $!d deletes without printing for all lines except the last.",
+        "Try lines 1, 2, 3. After line 1 the hold has 1. At line 2, G gives 2,1 and h saves it.",
+        "At line 3, G gives 3,2,1. This is the last line, so $!d does not apply and it is printed.",
+        "Every new line is placed above the earlier ones, so the script reverses the order of lines, like tac. This puts the latest log entries at the top."
+      ]
+    },
+    "se2001-2026-t1-endterm-fn-q6": {
+      "steps": [
+        "Here :a is a label, N appends the next line, and $!ba jumps back to the label if this is not the last line. See what the pattern space holds when the loop ends.",
+        "After the loop, the whole file is in the pattern space with newline characters between the lines.",
+        "The last command, s with the g flag, works on that text: every newline inside the pattern space is changed to a space, so lines 1, 2, 3 become 1 2 3.",
+        "So the script joins all lines into one. It does not remove the final newline; sed still prints one at the end."
+      ]
+    },
+    "se2001-2026-t1-endterm-fn-q7": {
+      "steps": [
+        "$? holds the exit status of the last command, which is ping. Redirecting output to /dev/null hides the text but does not change the exit status.",
+        "ping returns 0 if it receives a reply, 1 if it receives no reply, and 2 for other errors such as an unknown host name.",
+        "192.0.2.1 is a valid address, but the host is unreachable, so the 1 packet sent gets no reply. The script prints 1."
+      ]
+    },
+    "se2001-2026-t1-endterm-fn-q8": {
+      "steps": [
+        "tolower($1) converts the key to lowercase before counting. So a and A increase the same array element.",
+        "The input is a, b, a, c, b, A. After lowercase it becomes a, b, a, c, b, a.",
+        "count[\"a\"] is 3, count[\"b\"] is 2 and count[\"c\"] is 1. END prints only count[\"a\"], so the output is 3. Without tolower it would be 2."
+      ]
+    },
+    "se2001-2026-t1-endterm-fn-q9": {
+      "steps": [
+        "First check whether the if condition is true for 1800 lines. Then see how many lines the tail command keeps.",
+        "lines = 1800 and MAX = 1000. Since 1800 -gt 1000 is true, the then part runs.",
+        "tail -n 500 writes only the last 500 lines to tmp, and mv replaces app.log with tmp. So 500 lines remain. 1000 is just the limit that triggers the cleanup, not the number kept."
+      ]
+    },
+    "se2001-2026-t1-endterm-fn-q10": {
+      "steps": [
+        "Think about what Bash does with a wildcard pattern when no file name matches it.",
+        "By default (nullglob is off), an unmatched pattern is not removed. Bash leaves it as the literal text *.txt.",
+        "So the loop runs once with f=*.txt. Because $f is quoted, echo prints *.txt. It would print nothing only if nullglob was turned on."
+      ]
+    },
+    "se2001-2026-t1-endterm-fn-q11": {
+      "steps": [
+        "Follow the count of items: seq gives 100 numbers, but head -n 10 passes only the first 10. Then see how xargs groups them.",
+        "xargs -n 3 gives at most 3 arguments to each echo: 1 2 3, then 4 5 6, then 7 8 9, then 10.",
+        "Each echo prints one line. 10 items in groups of 3 need 4 echo calls, the last one with only the number 10. So 4 lines are printed."
+      ]
+    },
+    "se2001-2026-t1-endterm-fn-q12": {
+      "steps": [
+        "(( )) evaluates arithmetic but prints nothing. Its result is seen through the exit status.",
+        "If the value of the expression is non-zero, the exit status is 0 (true). If the value is zero, the exit status is 1 (false).",
+        "5-5 is 0, so the exit status is 1 and echo $? prints 1. Do not confuse the value of the expression with the exit status."
+      ]
+    },
+    "se2001-2026-t1-endterm-fn-q13": {
+      "steps": [
+        "-n stops auto-printing, so only P gives output. First remove the lines deleted by the first two rules: the line starting with # and the empty line.",
+        "$!N keeps two neighbouring lines together. P prints the first one only if the two are different, and D slides to the next line.",
+        "The pair apple, apple is equal, so nothing is printed; the second apple is printed later. Same way, the first banana is dropped and the second is printed.",
+        "banana and Banana differ because matching is case-sensitive, so Banana is also printed. The output is apple, banana, Banana: 3 lines."
+      ]
+    },
+    "se2001-2026-t1-endterm-fn-q14": {
+      "steps": [
+        "Count three kinds of commits: the initial one, the developers' own commits, and the extra ones made by merging.",
+        "Developer commits = 5 x 3 = 15. With no fast-forward merge, Git always makes a new merge commit, so 5 branches give 5 merge commits.",
+        "Total = 1 + 15 + 5 = 21. With fast-forward there may be fewer merge commits, which is why the no fast-forward detail matters."
+      ]
+    },
+    "se2001-2026-t1-endterm-fn-q15": {
+      "steps": [
+        "The while loop is on the right side of a pipe. Think about which process runs it in Bash.",
+        "By default Bash runs each part of a pipeline in a subshell. So total is increased only in the subshell's copy.",
+        "When the loop finishes, that copy is lost. In the parent shell total was never changed, so echo $total prints empty (or 0 if it was 0 before).",
+        "So the loop runs in a subshell and the final total is not the line count. Using < file avoids the pipe and keeps the loop in the main shell, so it does not work the same."
+      ]
+    },
+    "se2001-2026-t1-endterm-fn-q16": {
+      "steps": [
+        "The variable stores the literal text *.txt, because quotes in the assignment stop expansion. The difference is whether $files is quoted in echo.",
+        "In echo $files there are no quotes, so after substitution Bash expands *.txt to matching names. c.c does not match, so it prints a.txt b.txt.",
+        "In echo \"$files\" the double quotes allow the variable but block wildcard expansion. So it prints *.txt.",
+        "So the first prints a.txt b.txt and the second prints *.txt."
+      ]
+    },
+    "se2001-2026-t1-endterm-fn-q17": {
+      "steps": [
+        "The regex captures one or more characters in a group, and the back-reference needs the same text again. ^ and $ force the whole line to be exactly these two copies.",
+        "abab = ab + ab, so it matches. abcabc = abc + abc, so it matches.",
+        "abba splits into ab and ba, which are not the same, so it is not printed. The output lines are abab and abcabc."
+      ]
+    },
+    "se2001-2026-t1-endterm-fn-q18": {
+      "steps": [
+        "NR is the total record number across all inputs, while FNR is the record number inside the current file. Write both for each line.",
+        "For f1 the output is 1 1 and 2 2. For f2 it is 3 1 and 4 2.",
+        "There are 4 input lines, so 4 output lines. The first line of f2 prints 3 1, because NR continues to 3 while FNR resets to 1.",
+        "So the statements giving 5 lines or 3 3 are false. The other four statements are correct."
+      ]
+    },
+    "se2001-2026-t1-endterm-fn-q20": {
+      "steps": [
+        "The bonus is calculated only inside the block if (days[id] >= minDays), where minDays is 20. Look up each employee's days in the attendance file.",
+        "Alice has 22, Bob 18, Carol 25, David 10 and Eve 30. Only values of 20 or more pass.",
+        "Alice, Carol and Eve pass, with bonuses 500, 650 and 600 (10% of salary). So 3 employees receive bonuses."
+      ]
+    },
+    "se2001-2026-t1-endterm-fn-q21": {
+      "steps": [
+        "absent++ runs in the else part, that is, when days[id] is less than minDays = 20.",
+        "The days are 101: 22, 102: 18, 103: 25, 104: 10, 105: 30. Mark the ones below 20.",
+        "Only 102 (Bob, 18) and 104 (David, 10) are below 20. So absent = 2, and the other 3 are counted in present."
+      ]
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "paperId": "ma3014-2023-t2-endterm-an",
+  "questions": {
+    "ma3014-2023-t2-endterm-an-q236": {
+      "steps": [
+        "This is a written question. For EM, bring in a hidden label z_i telling which component made x_i, and use the pmf p(1-p)^(x-1), x = 1, 2, ... The E-step replaces each label by its probability gamma_{i,c}.",
+        "Q = sum over i and c of gamma_{i,c} * [log pi_c + log p_c + (x_i - 1) log(1 - p_c)]. Setting dQ/dp_c = sum gamma/p_c - sum gamma (x_i - 1)/(1 - p_c) = 0 gives p_c = sum gamma / sum x_i gamma. With a Lagrange multiplier for pi_1 + pi_2 = 1, pi_c = sum gamma / n. Second derivatives are negative, so these are maxima.",
+        "EM: start with theta_(0), compute gamma, update p_c and pi_c, repeat until the change is tiny. For question 2, the printed F is not a valid CDF as F(0) is not 0; it must be (e^x - 1)/(e - 1). Inverse transform: draw U ~ U(0,1) and return X = log(1 + U(e - 1)).",
+        "Accept-reject: f(x) = e^x/(e - 1), proposal U(0,1), c = e/(e - 1). Draw Y and U from U(0,1), accept Y if U <= e^(Y-1), else repeat. For question 3, E_G[f f~/g] is the integral of f f~ over [-1, 1]; with f the N(0,1) density, 2 f~ must be 1, so f~(x) = 1/2 on [-1, 1], the U(-1,1) density. On the portal, mark that you have written the answers on the answer sheets."
+      ]
+    },
+    "ma3014-2023-t2-endterm-an-q237": {
+      "steps": [
+        "This is a written question. In accept-reject, the proposal must cover the full support of the target. For ratio-of-uniforms, check that both sqrt(f(x)) and |x|*sqrt(f(x)) stay bounded.",
+        "The square (-m, m) x (-m, m) must contain the circle of radius 3, which reaches from -3 to 3 in each direction. So we need m >= 3, and m = 3, 4 and 10 work, while smaller m cuts off part of the circle. (The printed constant 1/(3m^2) looks like a misprint: the square has area 4m^2, so the density should be 1/(4m^2).)",
+        "Beta(0.5, 0.5): f blows up near 0 and 1, so sqrt(f) is unbounded and it fails. For x*e^(-1/x), f grows without limit as x goes to infinity (it is not even integrable), so it fails too.",
+        "Standard Cauchy: sqrt(f) <= 1/sqrt(pi) and |x|*sqrt(f) < 1/sqrt(pi), so it works. For 1/x^2 with x >= 1: sqrt(f) = 1/x <= 1 and x*sqrt(f) = 1, so it works. These two can be sampled by ratio-of-uniforms. On the portal, mark that you have written the answers on the answer sheets."
+      ]
+    },
+    "ma3014-2023-t2-endterm-an-q238": {
+      "steps": [
+        "This is a written question. MM for minimisation means Majorize-Minimize. For the variance part, look at the ratio x^k f(x)/g(x) when g is the optimal proposal.",
+        "At each step MM builds a function that lies above the objective and touches it at the current point, then minimises it. So the statement about finding a majorizing function and minimising it is true. The objective goes down at each step (descent, not ascent), and only a local minimum may be reached, so the other statements are false.",
+        "Here x^k f(x) is proportional to x^(alpha+k-1) (1-x)^(beta-1), which is exactly the shape of the Beta(alpha+k, beta) density. So x^k f(x)/g(x) is a constant, equal to E[X^k], for every x.",
+        "The estimator is an average of identical constants, so its variance is zero. The other expressions are just the variances of the Beta(alpha+k, beta) and Beta(alpha, beta) distributions themselves, not of the estimator. On the portal, mark that you have written the answers on the answer sheets."
+      ]
+    },
+    "ma3014-2023-t2-endterm-an-q239": {
+      "steps": [
+        "This is a written question. Look at the line that computes update: it is current plus jump times something. Compare that something with the derivative of the objective function with respect to mu.",
+        "generate uses tan(pi*(U - 0.5)) + mu, the inverse transform for a Cauchy with location mu. objective is the log-likelihood of Cauchy(mu, 1): -n log(pi) - sum log(1 + (X - mu)^2).",
+        "Its derivative is sum 2(X - mu)/(1 + (X - mu)^2), exactly the term in update. So the code moves along the gradient with fixed step 0.002: this is gradient ascent. Newton-Raphson would also divide by a second derivative, which is absent here.",
+        "output$approx is the final iterate, i.e. the numerical maximum likelihood estimate of the Cauchy location mu from the 1000 samples. Its value 9.994792 is very close to the true mu = 10 used to generate the data, even though the start was 20. On the portal, mark that you have written the answers on the answer sheets."
+      ]
+    }
+  }
+}

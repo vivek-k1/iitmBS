@@ -1,0 +1,139 @@
+{
+  "paperId": "cs4022-2025-t3-quiz1-na",
+  "questions": {
+    "cs4022-2025-t3-quiz1-na-q119": {
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Each hart runs _entry and points sp at its own slice of stack0.",
+        "The statement is true."
+      ]
+    },
+    "cs4022-2025-t3-quiz1-na-q121": {
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "fork copies the parent trapframe into the child.",
+        "The child gets a freshly allocated kernel stack.",
+        "The statement is true."
+      ]
+    },
+    "cs4022-2025-t3-quiz1-na-q122": {
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A timer interrupt preempts the running process.",
+        "xv6 marks it RUNNABLE and picks another.",
+        "The transition is Running → Runnable."
+      ]
+    },
+    "cs4022-2025-t3-quiz1-na-q123": {
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "exit does not free the proc until the parent wait()s.",
+        "The process becomes ZOMBIE."
+      ]
+    },
+    "cs4022-2025-t3-quiz1-na-q125": {
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "2048 bytes from 0x20001000 end at 0x20001000+2047.",
+        "The last address is 0x200017FF."
+      ]
+    },
+    "cs4022-2025-t3-quiz1-na-q130": {
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The code reads trapframe→a7 as syscall_num.",
+        "a7 holds the requested syscall number.",
+        "The return value is written to a0, not a7."
+      ]
+    },
+    "cs4022-2025-t3-quiz1-na-q120": {
+      "steps": [
+        "Think about which of these registers holds privilege mode information at all. epc and an accumulator have other jobs.",
+        "epc holds the program counter at which the trap happened, and RISC-V has no special accumulator register. So these two are out.",
+        "mstatus is the status register. Its MPP field records the privilege mode the processor was in just before the trap, and it is used by mret to go back to that mode.",
+        "Note: the official key is mstatus, but strictly it stores the previous mode (MPP), not the current one; RISC-V has no register that software can read for the current mode."
+      ]
+    },
+    "cs4022-2025-t3-quiz1-na-q124": {
+      "steps": [
+        "Trace how xv6 starts: which function runs first after boot, and which one picks a process to run?",
+        "main() on the boot CPU does the kernel setup, calls userinit() to create the first process, and ends by calling scheduler(). So main comes first, followed by scheduler.",
+        "scheduler finds the RUNNABLE process and calls switch. The new process has context.ra = forkret, so it starts in forkret, which goes to usertrapret, and then userret enters user mode to run initcode.",
+        "So the real order is main, scheduler, switch, forkret, usertrapret, userret. Note: the official key instead starts with forkret and puts main, scheduler and switch at the end, which does not match the xv6 code."
+      ]
+    },
+    "cs4022-2025-t3-quiz1-na-q126": {
+      "steps": [
+        "The access size depends on the pointer's data type, not on the address or the value written.",
+        "data_reg is declared as uint16_t *, so each access is 16 bits = 2 bytes. dir_reg is declared as uint32_t *, so each access is 32 bits = 4 bytes.",
+        "So data_reg is 2-byte and dir_reg is 4-byte. The value 0xFF written to dir_reg fits in one byte, but the store is still 4 bytes wide."
+      ]
+    },
+    "cs4022-2025-t3-quiz1-na-q127": {
+      "steps": [
+        "After fork() there are two processes running independently. Check whether anything forces one of them to print before the other.",
+        "The child gets pid 0 and prints 'Child process'. The parent gets a positive pid and prints 'Parent process'. So both lines appear.",
+        "The parent calls wait(0) only after its own printf, so wait does not control the printing order. The scheduler may run either process first.",
+        "So the order is non-deterministic. If wait(0) came before the parent's printf, the child line would always be first."
+      ]
+    },
+    "cs4022-2025-t3-quiz1-na-q128": {
+      "steps": [
+        "Think about the order in fork() of proc.c. The child must have somewhere to keep its data before anything can be copied, and it must be fully ready before it can be scheduled.",
+        "fork() first calls allocproc() to get a new proc structure. Then uvmcopy() copies the parent's user memory into the child's page table.",
+        "Next it copies the parent's trapframe and sets the child's a0 = 0, so that fork returns 0 in the child.",
+        "Finally it sets the state to RUNNABLE, which makes the child ready to be scheduled. So the order is allocate proc, copy memory, set up trapframe, add to ready queue: (i), (ii), (iii), (iv)."
+      ]
+    },
+    "cs4022-2025-t3-quiz1-na-q129": {
+      "steps": [
+        "Think about who frees the proc entry of a process that has exited, and why its exit status must be kept for some time.",
+        "exit() stores the exit status and sets the state to ZOMBIE. It does not free the proc entry, because the parent may still want the status.",
+        "The cleanup (freeproc) happens inside the parent's wait(). If the parent does not call wait(), the entry stays in the table.",
+        "So the child remains a zombie. Adoption by init happens when the parent itself exits, which is a different situation."
+      ]
+    },
+    "cs4022-2025-t3-quiz1-na-q131": {
+      "steps": [
+        "The shell must survive after the command finishes. So think about which process should be replaced by the cat program.",
+        "The shell first calls fork() to create a child, because exec replaces the whole program of the process that calls it.",
+        "The child calls exec to load cat with the argument file.txt. Meanwhile the parent shell calls wait() until the child exits, and then shows the prompt again.",
+        "So the sequence is fork, exec, wait. Calling exec first would replace the shell itself, and there would be nothing to come back to."
+      ]
+    },
+    "cs4022-2025-t3-quiz1-na-q132": {
+      "steps": [
+        "A single page table has one entry for each virtual page. So the number of entries equals the number of pages.",
+        "Virtual space = 4 GB = 2^32 bytes, and there are 2^20 pages.",
+        "Page size = 2^32 / 2^20 = 2^12 bytes = 4096 bytes. A frame has the same size as a page, so each frame is 4 KB."
+      ]
+    },
+    "cs4022-2025-t3-quiz1-na-q133": {
+      "steps": [
+        "Page frames are pieces of RAM, so divide the physical memory by the page size. The 32-bit virtual address space is not needed.",
+        "64 MB = 2^6 * 2^20 = 2^26 bytes, and 16 KB = 2^4 * 2^10 = 2^14 bytes.",
+        "Number of frames = 2^26 / 2^14 = 2^12 = 4096. Using 2^32 instead would give the number of virtual pages, 2^18."
+      ]
+    },
+    "cs4022-2025-t3-quiz1-na-q134": {
+      "steps": [
+        "Work out the value each process prints. After fork(), each process has its own copy of x, so changes in one are not seen by the other.",
+        "The first child starts with x = 5 and prints Child 1: 5 + 3 = 8. The parent prints Parent 1: 5 + 7 = 12.",
+        "The second fork happens after x became 12. So the second child prints 12 + 10 = 22, and the parent prints 12 + 15 = 27.",
+        "The order can vary, but the values must be 8, 12, 22 and 27, with Parent 1 before Child 2 and Parent 2. Only the output Parent 1: 12, Child 1: 8, Child 2: 22, Parent 2: 27 has these values."
+      ]
+    }
+  }
+}

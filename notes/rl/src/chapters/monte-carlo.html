@@ -1,0 +1,152 @@
+<!-- Monte Carlo methods. Text follows the Week 4 (prediction) and Week 5 (epsilon-soft policies) LaTeX notes. Sources: lecture transcripts and slides of those weeks, Sutton & Barto 2nd ed. Ch. 5. The behaviour described for the cliff grid was measured over 40 runs of 10,000 episodes per setting. -->
+
+<section id="nomodel">
+<h2>Learning without a model</h2>
+<h3 id="sample">Samples are enough</h3>
+<p>Dynamic programming needs the probability of every outcome. Often you do not have it. What you can usually do is try things and see what happens, in the real world or in a simulator.</p>
+<p>Simulating is often much easier than writing down probabilities. A program that shuffles and deals cards is short. The exact chance that the next card is the ace of hearts, given everything you have seen, is hard to work out. The program draws cards with the right chances without ever computing them.</p>
+<p>There is still a Markov decision process behind it all. You just do not get to see it.</p>
+<h3 id="idea">Average what you saw</h3>
+<p>A value is an expected return. To estimate an expected value, take samples and average them. So run whole episodes, note the return that followed each state, and take the average. This is the Monte Carlo (MC) method. It uses no Bellman equation and no model.</p>
+{{M:sample}}
+{{Q:sample}}
+</section>
+
+<section id="predict">
+<h2>Estimating the values of a policy</h2>
+<h3 id="returns">From episodes to values</h3>
+<p>Follow the policy until the episode ends. Then walk back from the last step, carrying the return ($G$):</p>
+<div class="key">$$G\leftarrow R_{t+1}+\gamma\,G$$</div>
+{{M:back}}
+<p>This gives the return after every step in one pass. The estimate ($V$) for a state is the average of the returns ($G_i$) that followed it:</p>
+<div class="key">$$V(s)=\frac1{N(s)}\sum_{i=1}^{N(s)}G_i$$</div>
+<p>Here $N(s)$ counts the returns collected for that state.</p>
+{{Q:returns}}
+<h3 id="visits">First visit or every visit</h3>
+<p>An episode can pass through the same state more than once. Then you have a choice.</p>
+<figure class="fig slim">
+<svg viewBox="0 0 460 150" role="img" aria-label="Episode 1 visits the state twice, with rewards 1 and 2, then ends. Episode 2 visits it once, with reward 4, then ends."><text x="8" y="41" class="sm">Episode 1</text><circle cx="110" cy="36" r="18" class="nd"/><text x="110" y="41" class="mid"><tspan class="mi">s</tspan></text><path class="ln" d="M128 36H202" marker-end="url(#ah)"/><text x="165" y="27" class="mid">+1</text><circle cx="222" cy="36" r="18" class="nd"/><text x="222" y="41" class="mid"><tspan class="mi">s</tspan></text><path class="ln" d="M240 36H314" marker-end="url(#ah)"/><text x="277" y="27" class="mid">+2</text><rect x="314" y="18" width="44" height="36" class="gg"/><text x="336" y="41" class="mid strong">end</text><text x="8" y="113" class="sm">Episode 2</text><circle cx="110" cy="108" r="18" class="nd"/><text x="110" y="113" class="mid"><tspan class="mi">s</tspan></text><path class="ln" d="M128 108H202" marker-end="url(#ah)"/><text x="165" y="99" class="mid">+4</text><rect x="202" y="90" width="44" height="36" class="gg"/><text x="224" y="113" class="mid strong">end</text></svg>
+<figcaption>Two episodes, no discount. In episode 1 the state is visited twice: the returns that follow are 3 and 2. In episode 2 the return is 4.</figcaption></figure>
+<ul><li>First-visit MC uses only the return after the first visit in each episode: $V(s)=\tfrac12(3+4)=3.5$.</li>
+<li>Every-visit MC uses all of them: $V(s)=\tfrac13(3+2+4)=3$.</li></ul>
+{{M:visits}}
+{{Q:visits}}
+<h3 id="which">Which one is better?</h3>
+<p>Both converge to the true value, if the policy stays the same and the state is visited again and again. They differ when there are only a few episodes. First-visit returns come from separate episodes, so their average is right on average: it is unbiased. Every-visit MC uses more returns, but those from the same episode overlap. In the example above, the reward of 2 is counted twice. Its average can be biased, although the bias disappears as episodes add up.</p>
+<div class="demo" id="d-visits"><h4>Few episodes, many times</h4><p class="hint">In this state the agent gets 1 for every step and stays with probability 0.8, so the true value is 5. Each estimate uses only a few episodes. Which method will be closer to 5 on average? And which will make the smaller error in a single try?</p><div class="body"></div></div>
+<p>Being right on average is not the same as being close. With very few episodes, every-visit MC is too low here, and still often makes the smaller error, because its estimates vary less. Move the slider up, and first-visit MC takes the lead in this example.</p>
+{{Q:which}}
+</section>
+
+<section id="running">
+<h2>Updating as you go</h2>
+<h3 id="incremental">A running average</h3>
+<p>You do not need to store the returns. Keep an average and move it a little after every episode, exactly as for an arm of a bandit:</p>
+<div class="key">$$V(S_t)\leftarrow V(S_t)+\alpha\,\big[\,G_t-V(S_t)\,\big]$$</div>
+{{M:run}}
+<p>With the step size $\alpha=1/N(S_t)$ this is the plain average. With a constant step size, recent episodes count more. That helps when the policy keeps changing.</p>
+<div class="warn"><h4>Common mistake</h4><p>The update waits until the episode is over, because only then is $G_t$ known. A task that never ends cannot be learned this way. If you cut it into pieces, the rest of the return is missing.</p></div>
+{{Q:incremental}}
+</section>
+
+<section id="explore">
+<h2>Action values and exploration</h2>
+<h3 id="whyq">Why action values</h3>
+<p>To improve a policy you must compare actions. With state values alone you would have to look one step ahead, and that needs the model. So estimate the action values: average the returns that followed each pair of state and action. Then the best action is simply the one with the largest estimate.</p>
+{{M:q}}
+{{Q:whyq}}
+<h3 id="starts">The missing actions</h3>
+<p>There is a catch. If the policy always takes the same action in a state, you never see a return for the others, and their estimates never improve. You have to make sure that every action keeps being tried.</p>
+{{M:starts}}
+<p>One way is exploring starts: begin each episode with a random state and a random action, so that every pair gets its turn. That works in a simulator. With a real robot you usually cannot choose where to begin.</p>
+<h3 id="soft">Policies that keep exploring</h3>
+<p>The other way is to leave some chance in the policy itself. A policy is epsilon-soft if, in every state, each of the $k$ actions has at least this probability:</p>
+<div class="key">$$\pi(a\mid s)\ge\frac{\varepsilon}{k}$$</div>
+{{M:soft}}
+<p>Epsilon-greedy is the usual choice. It gives the best action $1-\varepsilon+\varepsilon/k$ and every other action $\varepsilon/k$. If you know the action values of an epsilon-soft policy, being epsilon-greedy for them is never worse. But you now improve only among policies that explore, so you end up with the best of those and not with the best of all.</p>
+{{Q:soft}}
+</section>
+
+<section id="control">
+<h2>Finding a good policy</h2>
+<h3 id="loop">Play, average, improve</h3>
+<p>This is generalised policy iteration again, now with samples:</p>
+<ol><li>Play an episode with the current policy.</li>
+<li>Walk back through it and update $Q(s,a)$ for every pair you visited.</li>
+<li>Make the policy epsilon-greedy for the new $Q$.</li>
+<li>Repeat.</li></ol>
+{{M:control}}
+<p>Evaluation is far from finished when you improve, because one episode says little. It works anyway, as with value iteration: the values do not have to be right for the policy to get better.</p>
+<h3 id="learncliff">Learn the cliff grid</h3>
+<div class="demo" id="d-control"><h4>Learn from episodes alone</h4><p class="hint">The agent knows nothing about the grid. Predict which way of exploring finds the best path and which one gets stuck. Run a few thousand episodes of each. An episode is stopped after 200 steps. The chart shows what the learned policy is worth once it stops exploring, and the path is drawn for moves that do not slip.</p><div class="body"></div></div>
+<p>Without exploration the agent usually gets stuck. It soon finds that walking into a wall is better than falling, and never finds out that there is a goal. With exploring starts it finds the best path, along the edge. With epsilon-greedy and $\varepsilon=0.2$ it usually stays away from the edge, even though no move slips. The danger is its own exploration: one random step at the edge is a fall. For a policy that has to keep exploring, the detour is the right choice. With a small enough $\varepsilon$, such as 0.1, the risk shrinks and the edge would be the better path again, but the agent then needs many more episodes to find that out.</p>
+<p>To come closer to the best policy of all, let $\varepsilon$ shrink slowly while learning.</p>
+{{Q:learncliff}}
+</section>
+
+<section id="compare">
+<h2>Compared with dynamic programming</h2>
+<h3 id="backups">Wide or deep</h3>
+<figure class="fig"><div class="pair"><svg viewBox="0 0 300 250" role="img" aria-label="Dynamic programming looks at every action and every next state, one step deep."><text x="150" y="18" class="mid strong">dynamic programming</text><rect x="24" y="30" width="252" height="112" rx="8" class="hl"/><circle cx="150" cy="52" r="15" class="nd"/><text x="150" y="57" class="mid"><tspan class="mi">s</tspan></text><path class="ln" d="M150 67L80 96"/><circle cx="80" cy="100" r="6.5" class="ac"/><path class="ln" d="M80 106L48 122" marker-end="url(#ah)"/><circle cx="48" cy="132" r="8" class="nd"/><path class="ln fd" d="M45 141L34 186M51 141L62 186"/><path class="ln" d="M80 106L112 122" marker-end="url(#ah)"/><circle cx="112" cy="132" r="8" class="nd"/><path class="ln fd" d="M109 141L98 186M115 141L126 186"/><path class="ln" d="M150 67L220 96"/><circle cx="220" cy="100" r="6.5" class="ac"/><path class="ln" d="M220 106L188 122" marker-end="url(#ah)"/><circle cx="188" cy="132" r="8" class="nd"/><path class="ln fd" d="M185 141L174 186M191 141L202 186"/><path class="ln" d="M220 106L252 122" marker-end="url(#ah)"/><circle cx="252" cy="132" r="8" class="nd"/><path class="ln fd" d="M249 141L238 186M255 141L266 186"/><text x="150" y="214" class="mid sm">every branch, one step</text><text x="150" y="232" class="mid sm">then use the current values</text></svg><svg viewBox="0 0 300 250" role="img" aria-label="Monte Carlo follows one path to the end of the episode."><text x="150" y="18" class="mid strong">Monte Carlo</text><rect x="122" y="30" width="56" height="162" rx="8" class="hl"/><circle cx="150" cy="50" r="13" class="nd"/><text x="150" y="55" class="mid"><tspan class="mi">s</tspan></text><path class="ln" d="M150 63V74"/><circle cx="150" cy="80" r="6.5" class="ac"/><path class="ln" d="M150 87V98" marker-end="url(#ah)"/><circle cx="150" cy="108" r="9" class="nd"/><path class="ln" d="M150 117V127"/><circle cx="150" cy="133" r="6.5" class="ac"/><path class="ln" d="M150 140V152" marker-end="url(#ah)"/><rect x="132" y="154" width="36" height="28" class="gg"/><text x="150" y="173" class="mid sm">end</text><path class="ln fd" d="M144 61L98 89M156 61L202 89"/><path class="ln fd" d="M144 115L98 143M156 115L202 143"/><text x="150" y="214" class="mid sm">one path, to the end</text><text x="150" y="232" class="mid sm">uses only real rewards</text></svg></div><figcaption>The shaded part is what one update looks at. Dynamic programming is wide and shallow. Monte Carlo is narrow and deep.</figcaption></figure>
+{{M:axes}}
+<p>Two questions tell the methods apart. Does the update average over all outcomes, or use one sample? And does it use the current estimate of another state? The second is called bootstrapping.</p>
+<div class="scroll"><table><thead><tr><th></th><th>Needs a model</th><th>Samples</th><th>Bootstraps</th></tr></thead><tbody>
+<tr><td>Dynamic programming</td><td>yes</td><td>no</td><td>yes</td></tr>
+<tr><td>Monte Carlo</td><td>no</td><td>yes</td><td>no</td></tr>
+<tr><td>Temporal-difference learning</td><td>no</td><td>yes</td><td>yes</td></tr></tbody></table></div>
+<h3 id="tradeoff">What each choice costs</h3>
+<p>Sampling makes the estimates noisy. Returns can vary a lot from one episode to the next, so it may take many episodes. Bootstrapping lets errors spread: a wrong value for one state makes its neighbours wrong as well.</p>
+<p>Because Monte Carlo does not bootstrap, the estimate of one state does not depend on the others. You can study a single state that interests you and ignore all the rest. The price is that you must wait for the end of the episode. Temporal-difference learning, in the next chapter, does not wait.</p>
+{{Q:backups}}
+</section>
+
+<section id="cases">
+<h2>Where it began</h2>
+<h3 id="story">A game of patience in 1946</h3>
+<p>In 1946 the mathematician Stanislaw Ulam was recovering from an illness and played Canfield solitaire to pass the time. He wondered how likely it is that a game works out. He tried to calculate it, but there are far too many ways to lay out 52 cards. Then he asked himself whether it would not be more practical to lay out a hundred games and count the successes.</p>
+<p>He saw at once that the same idea fits other problems, such as the paths of neutrons. There too, every single step is simple, but the sum over all possibilities is hopeless. He described it to John von Neumann, and soon the two were planning calculations on the first electronic computers. A colleague suggested the name Monte Carlo, after the casino.</p>
+<div class="ex"><h4>What to take from it</h4><p>A question about an average does not need a formula. It needs a way to produce honest samples. This is exactly how this chapter estimates a value: play, note the return, take the average.</p></div>
+{{Q:lesson}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>How does Monte Carlo prediction work?</summary>
+<p>"I play whole episodes with the policy. For each state I note the return that followed and average these returns. It needs no model and uses no other estimates. But I have to wait for the end of each episode, and the returns can be very noisy."</p></details>
+<details class="more"><summary>First visit or every visit?</summary>
+<p>"First visit uses one return per episode, so the returns are independent and the average is unbiased. Every visit uses more returns, but those from one episode overlap, which gives a small bias that fades. Both converge. With little data, every visit is often closer, because its estimates vary less."</p></details>
+<details class="more"><summary>Why does Monte Carlo control need exploration?</summary>
+<p>"If the policy never takes an action, I never see a return for it, and its estimate stays wrong. So I start episodes with random pairs, or I keep the policy a little random. In the second case I end at the best policy that still explores. To get closer to the best of all, I let the exploring shrink."</p></details>
+<details class="more"><summary>When do you prefer Monte Carlo to TD learning?</summary>
+<p>"If episodes are short, if I need only the value of a few states, or if the state hides something, so that the value of the next state is not reliable. Monte Carlo does not lean on other estimates, so their errors cannot spread. If episodes are long or never end, I take TD."</p></details>
+<details class="more"><summary>The returns vary a lot. How do you get a usable estimate?</summary>
+<p>"More episodes help, but only with the root of their number. Better is to remove noise: compare two policies with the same random numbers, use a baseline, or cut the return and use a value for the rest. And I always report the uncertainty, not only the average."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Play blackjack with fixed rules in a simulator: draw a card below 17, otherwise stop. Estimate the average result with 1,000 and with 100,000 hands, each with an error bar. Then learn action values with a little exploring and compare the policy with a published table of basic strategy.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part of the chapter. Hide the leaves to see how much you can recall, then click one to check it.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>These questions cover the whole chapter. Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made. Calculations come back with new numbers when you start again.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>
+

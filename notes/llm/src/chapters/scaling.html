@@ -1,0 +1,151 @@
+<!-- Sources: own chapter notes ch07.tex, slides 6-BigPicture, graded assignment 8, second quizzes. Kaplan et al. 2020 (constants as in the lecture). Hoffmann et al. 2022, arXiv 2203.15556 (more than 400 models; Chinchilla 70B with 1.4T tokens, Gopher 280B with 300B; MMLU 67.6 against 60.0). Published fit 406.4, 0.34, 410.7, 0.28, 1.69.
+Besiroglu et al. 2024, arXiv 2404.10102 and epoch.ai: 482.01, 0.3478, 2085.43, 0.3658, 1.8172; published fit contradicts the 20 tokens for each weight and its own other methods; intervals far too narrow.
+Recomputed here: for the compute of Chinchilla (5.88e23) the published fit gives an optimum of 32B weights and 93 tokens for each weight, the corrected one 73B and 18.
+Sardana et al. 2024, arXiv 2401.00448 (13B with 2T tokens of use: a 7B model saves 17 % of all computing; Llama 3 on 15T tokens). Opened 2026-12-24. Demo d-life uses the corrected fit and 2N operations for each generated or read token. -->
+
+<section id="power">
+<h2>A straight line through everything</h2>
+<h3 id="question">Before you spend ten million</h3>
+<p>A large model can be trained once, perhaps twice. Nobody can try out twenty versions of it. So you want to know beforehand: how good will it be? And if there is money for twice the computing time, should the model become larger, or should it read more?</p>
+<p>In 2020 a group at OpenAI trained many small models of different sizes and drew their loss on new text. On axes that count in powers of ten, the points lay on straight lines, over many powers of ten.</p>
+<h3 id="law">What a power law says</h3>
+<p>If the text is unlimited and only the number of weights $N$ grows:</p>
+<div class="key">$$L(N)=\left(\frac{8.8\cdot10^{13}}{N}\right)^{0.076}$$</div>
+<p>The number itself is not important. What matters is the shape: each time the model becomes ten times larger, the loss is multiplied by the same factor.</p>
+<div class="ex"><h4>Example: ten times as large</h4>
+<p>The factor is $10^{-0.076}=0.84$. So the loss falls by 16 per cent, from 10 million to 100 million weights just as from 10 billion to 100 billion.</p>
+<p>For ten times as much text and a model of unlimited size it is $10^{-0.095}=0.80$.</p></div>
+<p>There is good and bad news in this. The good news: the improvement does not stop. The bad news: each further step costs ten times as much as the one before.</p>
+{{M:power}}
+{{Q:factor}}
+</section>
+
+<section id="both">
+<h2>Weights and text together</h2>
+<h3 id="kaplan">Two brakes</h3>
+<p>In reality neither is unlimited. The law for both has one term for each:</p>
+<div class="key">$$L(N,D)=\left[\left(\frac{N_c}{N}\right)^{0.8}+\frac{D_c}{D}\right]^{0.095}$$</div>
+<p>$N$ is the number of weights without the embedding, $D$ the number of tokens. $N_c=8.8\cdot10^{13}$ and $D_c=5.4\cdot10^{13}$ are measured constants. The exponent 0.8 is $0.076/0.095$.</p>
+<p>The two terms are like two brakes. If one of them is much larger, it alone decides. Loosening the other is then of no use.</p>
+<div class="ex"><h4>Example: which brake is on?</h4>
+<p>One billion weights and one billion tokens. The model term is $88000^{0.8}=9028$, the text term $54000$. The text is the brake.</p>
+<p>$L=63028^{0.095}=2.857$.</p>
+<p>With ten times as many weights, the loss falls only to 2.823. With ten times as much text, it falls to 2.484.</p></div>
+<div class="demo" id="d-law"><h4>Two brakes</h4><p class="hint">Begin with a small text and make only the model larger. When does it stop helping?</p><div class="body"></div></div>
+<h3 id="limits">What the law does not say</h3>
+<ul>
+<li>It is about the loss on new text, not on the training text. That one can be brought down by memorising.</li>
+<li>The new text must be of the same kind as the training text. For another field, nothing is promised.</li>
+<li>It holds in the range that was measured. Beyond it, it is a guess.</li>
+</ul>
+{{M:both}}
+{{Q:kaplan}}
+{{Q:memorise}}
+</section>
+
+<section id="compute">
+<h2>What does training cost?</h2>
+<h3 id="six">Six times weights times tokens</h3>
+<p>For each token, each weight is used for about 2 operations when computing forwards, one multiplication and one addition. Going backwards costs about twice as much again. Together that is 6:</p>
+<div class="key">$$C\approx 6\,N\,D$$</div>
+<div class="ex"><h4>Example: GPT-3</h4><p>175 billion weights, 300 billion tokens: $C=6\cdot1.75\cdot10^{11}\cdot3\cdot10^{11}=3.15\cdot10^{23}$ operations.</p>
+<p>If a chip really achieves $3\cdot10^{14}$ of them in a second, one chip would need $1.05\cdot10^9$ seconds, more than 33 years. With 10000 chips it takes a little over a day.</p></div>
+<p>In practice it takes longer, because chips wait for each other and fail. But this formula is enough for a first plan on a napkin, and it is a favourite in interviews.</p>
+{{M:compute}}
+{{Q:flops}}
+</section>
+
+<section id="split">
+<h2>How to split the budget</h2>
+<h3 id="equal">Both grow equally</h3>
+<p>The computing time is fixed. Then a larger model means less text, and the other way round. Where is the best point in between?</p>
+<p>From the first study people concluded that most of the money should go into size. So the models became huge, but all of them read about 300 billion tokens. In 2022 a group at DeepMind repeated the question with more than 400 models. Their answer: weights and text should grow together. Since $C\approx6ND$, each of them then grows with the root:</p>
+<div class="key">$$N\propto\sqrt C,\qquad D\propto\sqrt C$$</div>
+<p>As a rule of thumb, there should be about 20 tokens for each weight.</p>
+<div class="ex"><h4>Example: four times the budget</h4><p>$\sqrt4=2$. So twice as many weights and twice as much text, not four times as many weights.</p></div>
+<div class="demo" id="d-split"><h4>One budget, one curve</h4><p class="hint">The computing time is fixed. Where on the curve do you expect a model with 280 billion weights?</p><div class="body"></div></div>
+<h3 id="rule">From budget to size</h3>
+<p>With $D=20N$ the formula becomes $C=120N^2$. So for a given budget:</p>
+<div class="key">$$N=\sqrt{\frac{C}{120}}$$</div>
+<div class="ex"><h4>Example: a small budget</h4><p>$C=1.2\cdot10^{22}$ operations. $N=\sqrt{10^{20}}=10^{10}$, so 10 billion weights, and $D=20\cdot10^{10}=2\cdot10^{11}$, so 200 billion tokens.</p></div>
+{{M:split}}
+{{Q:four}}
+{{Q:size}}
+</section>
+
+<section id="beyond">
+<h2>Loss is not everything</h2>
+<h3 id="jumps">Abilities that seem to jump</h3>
+<p>The loss falls evenly. But some abilities, such as adding three-digit numbers, are absent for a long time and then seem to appear suddenly. They are called emergent abilities.</p>
+<p>How sudden they really are is disputed. Part of the effect comes from the way of measuring. If an answer of five digits only counts when all five are right, and each digit is right with probability 0.5, then only $0.5^5=0.031$ of the answers are right. With 0.9 for each digit it is $0.9^5=0.590$. The skill grows evenly, the score jumps.</p>
+<h3 id="walls">What sets the limits</h3>
+<ul>
+<li>Good text is finite. When it has been read once, repeating it helps only for a while.</li>
+<li>Each step costs ten times as much and brings the same factor.</li>
+<li>Better text shifts the whole line downwards. So <a href="webdata.html">cleaning</a> can be worth as much as a larger model.</li>
+</ul>
+<p>In the last years another axis has been added: letting the model compute longer for each answer. You find it in <a href="assistant.html#vote">another chapter</a>.</p>
+{{M:beyond}}
+{{Q:digits}}
+</section>
+
+<section id="cases">
+<h2>Small beats large</h2>
+<h3 id="chinchilla">Chinchilla against Gopher</h3>
+<p>DeepMind put its rule to the test. Gopher had 280 billion weights and had read 300 billion tokens. For about the same computing time they trained Chinchilla, with a quarter of the weights and more than four times as much text. In a large set of exam questions it reached 67.6 instead of 60.0 per cent. And because it is smaller, every single answer costs a quarter.</p>
+<h3 id="mismatch">A formula that contradicts its own rule</h3>
+<p>The paper contains three ways to the rule. The third is a formula for the loss, and it was copied into hundreds of articles:</p>
+<div class="key">$$L=\frac{406.4}{N^{0.34}}+\frac{410.7}{D^{0.28}}+1.69$$</div>
+<p>In 2024 four researchers of the institute Epoch AI read the points off the plots and fitted them again. The published numbers did not suit the points well. And if you compute the best split from them, you do not get 20 tokens for each weight, but more than 90. With their corrected numbers it comes to about 20, just as the other two ways say. You can check it above: switch the demo to the published formula and look for the lowest point.</p>
+<div class="ex"><h4>What to take from it</h4><p>The rule was right, the formula was not. It stood in one of the most cited papers of the field for two years. Whoever inserts the example of the paper itself, 70 billion weights, into the formula could have noticed. This test takes five minutes and is worth doing with every formula you copy.</p></div>
+<h3 id="llama">Why Llama reads far too much</h3>
+<p>Llama 3 with 8 billion weights read 15000 billion tokens. That is 1875 for each weight instead of 20. A mistake?</p>
+<p>No, another goal. The rule asks for the best model for a fixed training budget. But a model that many people use costs more in use than in training. Then a smaller one that has been trained for longer is cheaper over its whole life.</p>
+<div class="demo" id="d-life"><h4>The whole life of a model</h4><p class="hint">All points on the curve are equally good models. How does the cheapest one change if it is used more?</p><div class="body"></div></div>
+<p>Researchers worked this out in 2024. A model of 13 billion weights that is to process 2000 billion tokens in use could be replaced by one of 7 billion that has read more. That saves 17 per cent of all the computing. The demo uses the corrected formula, so its numbers are a little different.</p>
+{{M:cases}}
+{{Q:goal}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>What is a scaling law, and what is it good for?</summary>
+<p>"It describes how the loss falls with weights, tokens or computing time, as a power law over many orders of magnitude. The use is planning: I train a few small models, fit the line and choose size and data for the expensive run without guessing."</p></details>
+<details class="more"><summary>What did Chinchilla change?</summary>
+<p>"Before, models grew and the text stayed at about 300 billion tokens. Chinchilla showed that both should grow in the same proportion, about 20 tokens for each parameter. With the same compute, a 70 billion model beat one with 280 billion."</p></details>
+<details class="more"><summary>You have 10<sup>24</sup> operations. How large a model do you train?</summary>
+<p>"With C = 6ND and D = 20N, C is 120N². So N is the root of 10<sup>24</sup>/120, about 91 billion, and about 1.8 trillion tokens. Then I would ask whether we have so much good text, and how much the model will be used. With heavy use I would go smaller and train for longer."</p></details>
+<details class="more"><summary>Why does nobody train exactly at the Chinchilla point today?</summary>
+<p>"Because that point only minimises training cost. If a model serves billions of tokens, inference dominates, and a smaller model with more training tokens is cheaper in total. It also fits on smaller hardware. The loss still falls beyond the optimum, only more slowly."</p></details>
+<details class="more"><summary>Your loss follows the line, but the users see no progress. Why?</summary>
+<p>"The law is about the average next token on similar text. My users have certain tasks. I would measure these tasks directly, look at the language and type of our texts, and check whether the gain is in places they never use. Perhaps better data or fine-tuning helps more than size."</p></details>
+<details class="more"><summary>How would you use the idea in a small project without a cluster?</summary>
+<p>"I train on 1, 2, 4 and 8 per cent of my data and draw the error against the amount on logarithmic axes. If it is a line, I can estimate what twice as many labels would bring, before anybody pays for labelling. If it flattens, the model or the labels are the limit."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Take a small classifier and a data set with ten thousand examples. Train on 100, 300, 1000 and 3000 of them, three times each, and draw the error on logarithmic axes. Fit a straight line and predict the error for 10000. Then train on all of them and compare. If you were wrong, find out why. This prediction, written down before the last run, is more convincing in a conversation than any formula.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

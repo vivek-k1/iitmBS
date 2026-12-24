@@ -1,0 +1,40 @@
+import { notFound } from "next/navigation";
+import { CourseHub } from "@/components/course-hub";
+import { ResourceStatusProvider } from "@/components/resource-status";
+import { courseByStem, loadCourses, loadDates, loadGrading, loadTerm } from "@/lib/content";
+import { notesByCode } from "@/lib/notes";
+import { decodeText } from "@/lib/utils";
+
+export function generateStaticParams() {
+  return loadCourses().map((course) => ({ stem: course.stem }));
+}
+
+export function generateMetadata({ params }: { params: Promise<{ stem: string }> }) {
+  return params.then(({ stem }) => {
+    const course = courseByStem(stem);
+    return { title: course ? `${course.code} ${decodeText(course.title)}` : "Course" };
+  });
+}
+
+export default async function CoursePage({ params }: { params: Promise<{ stem: string }> }) {
+  const { stem } = await params;
+  const course = courseByStem(stem);
+  if (!course) notFound();
+  const term = loadTerm();
+  const dates = loadDates();
+  const exams: Record<string, string> = {};
+  (term.term === dates.term ? dates.items : []).forEach((item) => {
+    if (item.title === "Quiz 1") exams.quiz1 = item.date;
+    if (item.title === "Quiz 2") exams.quiz2 = item.date;
+    if (item.title === "End term exam") exams.endterm = item.date;
+  });
+  const grading = loadGrading();
+  const hasGrading = grading.levels.some((level) => level.courses.some((item) => item.code === course.code));
+  const gradingDoc = grading.term === term.term ? grading.source.url : "";
+  const resourceUrls = [...course.resources, ...(course.extra_tabs || []).flatMap((tab) => tab.links || [])].map((resource) => resource.url);
+  return (
+    <ResourceStatusProvider urls={resourceUrls}>
+      <CourseHub course={course} notes={notesByCode(course.code)} calendar={term.courses[course.code] || null} termName={term.term} examDates={exams} examSource={dates.source} hasGrading={hasGrading} gradingDoc={gradingDoc} />
+    </ResourceStatusProvider>
+  );
+}

@@ -1,0 +1,103 @@
+{
+  "paperId": "cs3004-2025-t3-quiz1-na",
+  "questions": {
+    "cs3004-2025-t3-quiz1-na-q45": {
+      "steps": [
+        "The score is w0 - 2*x1 - x2, and the output is 1 when this score is >= 0. Turn each of the four table rows into a condition on w0.",
+        "Row (0,0) has y = 0, so the score w0 must be negative: w0 < 0.",
+        "Row (0,1) has y = 1, so w0 - 1 >= 0, i.e. w0 >= 1. Rows (1,0) and (1,1) need w0 >= 2 and w0 >= 3.",
+        "w0 cannot be below 0 and also at least 3, so no possible value of w0 works. The range [3, infinity) satisfies the three positive rows but gets (0,0) wrong."
+      ]
+    },
+    "cs3004-2025-t3-quiz1-na-q46": {
+      "steps": [
+        "Think about step size: a tiny learning rate moves slowly, a suitable one drops the loss quickly, and a very large one overshoots the minimum.",
+        "Graph C keeps swinging between about 0.55 and 1.0 without settling. This is overshooting, so it belongs to the largest rate, 1.0.",
+        "Graph A is smooth but is still near 0.33 after 50 epochs, while Graph B falls to about 0.1. So A has the smaller rate 0.001 and B has 0.01.",
+        "The match is A -> 0.001, B -> 0.01, C -> 1.0. Swapping A and B is wrong because, between two stable rates, the larger one converges faster."
+      ]
+    },
+    "cs3004-2025-t3-quiz1-na-q49": {
+      "steps": [
+        "You need three numbers at w0 = 0: the value, the first derivative and the second derivative of ln(1 + w).",
+        "L(0) = ln(1) = 0. L'(w) = 1/(1 + w), so L'(0) = 1. L''(w) = -1/(1 + w)^2, so L''(0) = -1.",
+        "Substitute: 0 + 1*w + (-1/2)*w^2 = w - w^2/2. The version with a plus sign misses that the second derivative is negative."
+      ]
+    },
+    "cs3004-2025-t3-quiz1-na-q51": {
+      "steps": [
+        "Write when NOR gives 1: only when all three inputs are 0. Any single input being 1 must make the output 0.",
+        "In an MP neuron, an inhibitory input that is 1 forces the output to 0. A normal (excitatory) input can only raise the sum g, so it can never turn the output off.",
+        "So x1, x2 and x3 must each be inhibitory. With threshold theta = 0, the input (0,0,0) gives g = 0 >= 0, so the output is 1 as needed.",
+        "Hence 3 inhibitory inputs are required. If any one were not inhibitory, setting only that input to 1 would still give output 1."
+      ]
+    },
+    "cs3004-2025-t3-quiz1-na-q52": {
+      "steps": [
+        "The gradient of (w + 3)^2 is 2(w + 3). In each iteration, evaluate it at the current w, update u first, then update w.",
+        "Iteration 1: gradient at w0 = 5 is 16, so u1 = 0.8*0 - 16 = -16 and w1 = 5 + 0.2*(-16) = 1.8.",
+        "Iteration 2: gradient at 1.8 is 2*4.8 = 9.6, so u2 = 0.8*(-16) - 9.6 = -22.4.",
+        "w2 = 1.8 + 0.2*(-22.4) = 1.8 - 4.48 = -2.68."
+      ]
+    },
+    "cs3004-2025-t3-quiz1-na-q53": {
+      "steps": [
+        "The hidden layer has one sigmoid neuron and no bias. First find its pre-activation a1 from W1 and x.",
+        "a1 = W1 * x = 1 * 2 = 2.",
+        "h1 = sigmoid(2) = 1/(1 + e^-2) = 1/(1 + 0.135) = 0.88. The value 2 is only the pre-activation, not the output."
+      ]
+    },
+    "cs3004-2025-t3-quiz1-na-q54": {
+      "steps": [
+        "Cross entropy with a one-hot label uses only the predicted probability of the true class. Here y = [0, 1, 0], so you need the second softmax output.",
+        "h1 = sigmoid(2) = 0.88, so a2 = W2 * h1 = [-0.88, 0.88, 1.76].",
+        "The exponentials are about 0.41, 2.41 and 5.81, with sum 8.63. So the second probability is 2.41/8.63 = 0.28.",
+        "Loss = -ln(0.28) = 1.27. Without rounding in between it is 1.28, which is also inside the accepted range."
+      ]
+    },
+    "cs3004-2025-t3-quiz1-na-q55": {
+      "steps": [
+        "w231 connects the hidden neuron to the third output neuron. For softmax with cross entropy, dL/da2 is simply y_hat - y.",
+        "Forward pass: h1 = sigmoid(2) = 0.88 and a2 = [-0.88, 0.88, 1.76]. Softmax gives y_hat of about [0.05, 0.28, 0.67].",
+        "The third class has y = 0, so its error is 0.67 - 0 = 0.67.",
+        "Gradient = error * h1 = 0.67 * 0.88 = 0.59 (0.58 when nothing is rounded), which matches the key."
+      ]
+    },
+    "cs3004-2025-t3-quiz1-na-q56": {
+      "steps": [
+        "W1 affects the loss through the hidden neuron and then all three outputs. So the chain is: output errors, back through W2, then the sigmoid derivative, then x.",
+        "Forward pass: h1 = 0.88 and y_hat is about [0.05, 0.28, 0.67]. The errors y_hat - y are about [0.05, -0.72, 0.67].",
+        "Send the errors back through W2 = [-1, 1, 2]: -0.05 - 0.72 + 1.34 = 0.57. The sigmoid derivative is 0.88*(1 - 0.88) = 0.11.",
+        "Gradient = 0.57 * 0.11 * 2 = about 0.12. Do not forget the last factor x = 2."
+      ]
+    },
+    "cs3004-2025-t3-quiz1-na-q57": {
+      "steps": [
+        "The if block should run only when the picked point is misclassified. Points in P have label 1.",
+        "The perceptron predicts 1 when the sum of w_i*x_i is >= 0. So a point of P is wrong when this sum is on the other side of 0.",
+        "Hence blank a is: sum of w_i*x_i < 0. The options with only the sum of x_i or only the sum of w_i are not the perceptron's score."
+      ]
+    },
+    "cs3004-2025-t3-quiz1-na-q58": {
+      "steps": [
+        "Blank b runs when x is in P (label 1) but w.x is negative. Ask which change to w will make w.x larger.",
+        "If w becomes w + x, the new score is (w + x).x = w.x + ||x||^2, which is larger than before.",
+        "So the update is w = w + x. Using w - x would push the score further negative, and the gradient-based rules belong to gradient descent, not this algorithm."
+      ]
+    },
+    "cs3004-2025-t3-quiz1-na-q59": {
+      "steps": [
+        "Points in N have label 0. The if block must catch the case where such a point is wrongly predicted as 1.",
+        "The perceptron predicts 1 exactly when the sum of w_i*x_i is >= 0, including when it equals 0.",
+        "So blank c is: sum of w_i*x_i >= 0. The other options use only the x values or only the weights, so they do not tell us the prediction."
+      ]
+    },
+    "cs3004-2025-t3-quiz1-na-q60": {
+      "steps": [
+        "Blank d runs when x is in N (label 0) but w.x is >= 0. The score is too high, so w must change to make w.x smaller.",
+        "If w becomes w - x, the new score is (w - x).x = w.x - ||x||^2, which is lower than before.",
+        "So the update is w = w - x. The rule w = w + x is for misclassified points of P, and the learning-rate rules are gradient descent, not the perceptron algorithm."
+      ]
+    }
+  }
+}

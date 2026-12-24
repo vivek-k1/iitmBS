@@ -1,0 +1,157 @@
+<!-- Sources: own chapter notes ch05.tex, slides 4-tokenizers and Week 5, graded assignment 5, second quizzes. WordPiece: Schuster and Nakajima 2012; Unigram: Kudo 2018; SentencePiece: Kudo and Richardson 2018.
+Scores weighted by the number of occurrences, as in the lecture. One official key counts each word once (see CLAUDE.md, section 6).
+The "knowing" example of the notes has probabilities that add up to more than 1, so an own example is used. Viterbi table for "without": own values.
+Medicine: Gu et al. 2021 (PubMedBERT), arXiv 2007.15779, tables 1, 7 and 8 (naloxone: na-lo-xon-e, lymphoma: l-ym-ph-oma; BLURB 79.96 against 81.16 with whole-word masking; DDI 106.0 against 75.9 pieces). Counterpoint: Gutierrez et al. 2023, arXiv 2306.17649 (48.5 against 19.2 F1 in splitting, nearly the same quality).
+Llama 3: arXiv 2407.21783 (128K tokens, 100K from tiktoken and 28K more, 3.17 to 3.94 characters per token on English). Llama 2: 32000 tokens, SentencePiece. Opened 2026-12-24. -->
+
+<section id="score">
+<h2>WordPiece: who belongs together?</h2>
+<h3 id="problem">Frequent is not the same as close</h3>
+<p>BPE merges the most frequent pair. But a pair can be frequent only because both parts are frequent anyway. In English, "e" and "s" often stand next to each other, simply because both are everywhere.</p>
+<p>WordPiece, the method of BERT, asks a different question. If one of the two appears, how often is the other beside it?</p>
+<div class="key">$$\text{score}(a,b)=\frac{\text{count}(ab)}{\text{count}(a)\cdot\text{count}(b)}$$</div>
+<p>The pair with the largest score is merged. The rest of the training works as in <a href="bpe.html#merge">BPE</a>.</p>
+<p>This is the rule taught in most courses. Google never published its training program, so nobody outside can say that it works exactly like this. The cutting of new words is known: always the longest piece that is in the vocabulary.</p>
+<div class="ex"><h4>Example: the same five words</h4>
+<p>sing (3), king (5), sending (4), ending (6), bending (2). BPE began with "i n", which occurs 20 times.</p>
+<p>"i" occurs 20 times and "n" 32 times, so its score is $20/(20\cdot32)=0.0313$.</p>
+<p>"b" occurs 2 times, "e" 12 times, and the pair "b e" 2 times: $2/(2\cdot12)=0.0833$. This is the largest of all. Every "b" is followed by an "e".</p></div>
+<div class="demo" id="d-score"><h4>Two methods, two choices</h4><p class="hint">Which pair will WordPiece choose in the second text? The most frequent pair there is "u n".</p><div class="body"></div></div>
+<div class="warn"><p>We count each word as often as it occurs. Some exercises count each word only once. The chosen pair is often the same, but the value of the score is not. Check what is asked.</p></div>
+{{M:score}}
+{{Q:scoreq}}
+</section>
+
+<section id="match">
+<h2>Cutting with WordPiece</h2>
+<h3 id="longest">The longest piece first</h3>
+<p>WordPiece keeps no rules, only the finished vocabulary. To cut a word, it takes the longest entry that fits at the beginning, then the longest that fits the rest, and so on.</p>
+<h3 id="hash">Two signs for a continuation</h3>
+<p>Pieces that do not stand at the beginning of a word begin with <code>##</code>. So "capitalization" becomes capital, ##ization. If no piece fits, the whole word becomes the unknown token, [UNK].</p>
+<div class="demo" id="d-longest"><h4>The longest piece wins</h4><p class="hint">Follow the cuts. For which word does the greedy choice lead into a dead end?</p><div class="body"></div></div>
+{{M:match}}
+{{Q:players}}
+</section>
+
+<section id="uni">
+<h2>Unigram: every cut has a probability</h2>
+<h3 id="many">Many ways to cut a word</h3>
+<p>With the pieces h, e, l, o, he, el, lo, ll and hell, "hello" can be cut into he, ll, o or into hell, o or into h, el, lo. BPE takes what its rules happen to give. The unigram method asks which cut is the most probable.</p>
+<p>Each piece $x$ gets a probability $p(x)$, and all of them add up to 1. The pieces are treated as independent, so the probabilities are multiplied:</p>
+<div class="key">$$P(x_1,\dots,x_n)=\prod_{i=1}^{n}p(x_i)$$</div>
+<div class="ex"><h4>Example: three ways</h4>
+<p>Let $p(\text{un})=0.1$, $p(\text{do})=0.2$, $p(\text{undo})=0.05$, $p(\text{u})=0.04$ and $p(\text{ndo})=0.01$. The rest belongs to other pieces.</p>
+<p>un, do: $0.1\cdot0.2=0.02$. In one piece: 0.05. And u, ndo: $0.04\cdot0.01=0.0004$.</p>
+<p>The whole word wins.</p></div>
+<p>Each further piece multiplies by a number below 1. So this method prefers few and long pieces.</p>
+<h3 id="viterbi">The best cut without trying them all</h3>
+<p>A word with ten letters can be cut in $2^9=512$ ways. The Viterbi algorithm is faster. It goes through the word from left to right and remembers for each place only the best way to get there. Let $B(j)$ be the best sum of logarithms for the first $j$ letters:</p>
+<div class="key">$$B(j)=\max_{i\lt j}\big[B(i)+\ln p(\text{letters }i+1\text{ to }j)\big],\qquad B(0)=0$$</div>
+<p>At the end you go back from right to left and read off the pieces.</p>
+<div class="demo" id="d-viterbi"><h4>Step by step through "without"</h4><p class="hint">The logarithms of the pieces are given. Will the best cut be with, out?</p><div class="body"></div></div>
+{{M:uni}}
+{{Q:cut}}
+{{Q:ways}}
+</section>
+
+<section id="prune">
+<h2>From large to small</h2>
+<h3 id="remove">Throwing away what is not missed</h3>
+<p>BPE and WordPiece begin small and grow. The unigram method begins with far too many pieces and shrinks:</p>
+<ol>
+<li>Take a large vocabulary, for example all frequent parts of words.</li>
+<li>Estimate the probability of each piece from how often it is used.</li>
+<li>Cut the whole text with these probabilities.</li>
+<li>Check for each piece how much worse the text would be without it.</li>
+<li>Remove the 10 to 20 per cent that are missed least. Single letters always stay.</li>
+<li>Repeat until the wanted size is reached.</li>
+</ol>
+<h3 id="em">Which came first?</h3>
+<p>There is a circle in this. To know the probabilities, you need the cuts. To know the cuts, you need the probabilities. The way out is to begin with a guess and improve both in turn. This procedure is called expectation maximisation (EM).</p>
+{{M:prune}}
+</section>
+
+<section id="sp">
+<h2>SentencePiece</h2>
+<h3 id="stream">The space is a sign like any other</h3>
+<p>All methods so far first cut the text at the spaces. SentencePiece does not. It treats the text as one long row of signs and writes the space as ▁. "Hello world" becomes ▁Hello, ▁world.</p>
+<ul>
+<li>It works for languages without spaces, such as Japanese, and needs no special program for each language.</li>
+<li>The spaces survive. If you join the pieces and turn ▁ back into a space, you get the text that was cut.</li>
+</ul>
+<p>This is not always the text you typed. Before cutting, SentencePiece tidies up by default: several spaces become one, and special signs such as ① become ordinary ones. For program code this can matter, and it can be switched off.</p>
+<p>SentencePiece is a frame, not a third method. Inside, it learns either with BPE or with unigram. T5 and Llama 2 use it.</p>
+<h3 id="regular">Cutting differently on purpose</h3>
+<p>Since the unigram method knows several cuts with their probabilities, it can also draw one at random. During training, the model then sees the same word in different pieces and becomes less sensitive to typing errors. This is called subword regularisation.</p>
+{{M:sp}}
+{{Q:back}}
+</section>
+
+<section id="compare">
+<h2>All of them side by side</h2>
+<h3 id="table">Three methods</h3>
+<div class="scroll"><table><thead><tr><th></th><th>BPE</th><th>WordPiece</th><th>Unigram</th></tr></thead><tbody>
+<tr><td>Begins with</td><td>Letters or bytes</td><td>Letters</td><td>Too many pieces</td></tr><tr><td>Step</td><td>Merge the most frequent pair</td><td>Merge the pair with the best score</td><td>Remove what is missed least</td></tr><tr><td>Keeps</td><td>Rules in order</td><td>A list of pieces</td><td>Pieces with probabilities</td></tr><tr><td>Cuts a word by</td><td>Applying the rules</td><td>Longest piece first</td><td>The most probable way</td></tr><tr><td>Used by</td><td>GPT, Llama 3</td><td>BERT</td><td>T5</td></tr></tbody></table></div>
+<h3 id="real">Real vocabularies</h3>
+<div class="scroll"><table><thead><tr><th>Model</th><th>Entries</th><th>What stands out</th></tr></thead><tbody>
+<tr><td>BERT</td><td>30522</td><td>The common version turns everything into lower case</td></tr><tr><td>T5</td><td>32100</td><td>▁ for the space</td></tr><tr><td>GPT-2</td><td>50257</td><td>Bytes, nothing is unknown</td></tr><tr><td>Llama 3</td><td>128000</td><td>28000 entries for other languages than English</td></tr></tbody></table></div>
+{{M:compare}}
+{{Q:whichone}}
+</section>
+
+<section id="cases">
+<h2>What a new vocabulary brings</h2>
+<h3 id="medicine">na-lo-xon-e</h3>
+<p>Naloxone is an emergency medicine against an overdose of opioids. The vocabulary of BERT comes from Wikipedia and novels, and cuts the word into na, lo, xon, e. "Lymphoma" becomes l, ym, ph, oma. In medical texts this happens all the time.</p>
+<p>In 2020 researchers at Microsoft trained a model of the same kind only on medical articles, with a vocabulary from these articles. Both words stay whole. The texts became shorter, for example from 106 to 76 pieces on average for sentences about interactions of medicines. The average score over a set of medical tasks was 81.2 instead of 80.0 when only the vocabulary was changed.</p>
+<p>So it helped, but not by much. A later study goes further. It built a vocabulary that cuts medical words much more sensibly, into meaningful parts, and the finished model was hardly better. A model can apparently learn to deal with strange pieces if it sees them often enough. A good vocabulary saves length and money first of all, and quality only to a small extent.</p>
+<h3 id="llama">From Llama 2 to Llama 3: another tokenizer</h3>
+<p>Llama 2 used SentencePiece with 32000 entries. For Llama 3 in 2024, Meta took 100000 entries from the open tokenizer of OpenAI and added 28000 for other languages. In English, a token now covers 3.94 letters on average instead of 3.17.</p>
+<div class="ex"><h4>Example: what that means</h4><p>A text of 12000 letters had $12000/3.17=3785$ tokens. Now it has $12000/3.94=3046$. That is about 20 per cent fewer.</p></div>
+<p>The model answers faster and can read longer texts, without a single change to its attention. The price is a four times larger table. With width 4096 it has $128000\cdot4096=524288000$ weights. In a model of 8 billion this is bearable. In a tiny model it would not be.</p>
+{{M:cases}}
+{{Q:shorter}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>What is the difference between BPE and WordPiece?</summary>
+<p>"Both grow a vocabulary by merging pairs. BPE takes the most frequent pair, WordPiece the pair with the highest count divided by the product of the counts of its parts, so it prefers parts that rarely occur without each other. They also differ in use: BPE applies its merges in order, WordPiece matches the longest entry first."</p></details>
+<details class="more"><summary>How does the unigram tokenizer find the best segmentation?</summary>
+<p>"Each piece has a probability, a segmentation is the product. Viterbi goes through the word and stores for each position the best log probability and the last piece. So the time grows with the length of the word times the longest piece, not exponentially."</p></details>
+<details class="more"><summary>Is SentencePiece an algorithm like BPE?</summary>
+<p>"Not quite. It is a library that works on raw text, with the space as an ordinary symbol, and trains either BPE or unigram inside. That makes it independent of the language and fully reversible. People often say SentencePiece and mean the unigram model."</p></details>
+<details class="more"><summary>We build a model for legal texts in Hindi. Do we need our own tokenizer?</summary>
+<p>"I would measure first: tokens per word on our texts for some existing tokenizers. If one is good enough, I keep the model that belongs to it, because a new tokenizer means a new embedding table and much more training. Only if I pre-train anyway, or the ratio is very bad, would I train my own."</p></details>
+<details class="more"><summary>A user writes a name, and the search with BERT finds nothing. What could the tokenizer have to do with it?</summary>
+<p>"The name may be split into pieces that say little, and spelling variants give completely different pieces. If a character is not in the vocabulary, the whole word becomes [UNK]. I would look at the tokens of some failing names and combine the vector search with an ordinary keyword search, which is strong for names."</p></details>
+<details class="more"><summary>Why not make the vocabulary as large as possible?</summary>
+<p>"The embedding and the softmax grow with it, rare entries are hardly trained, and the gain gets smaller, since the frequent words are already whole. For a small model the table can be most of the parameters. I would choose the size by the length of my texts, the size of the model and the languages it must cover."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Write Viterbi for the word "without" with the table of this chapter; it takes about ten lines. Then train a small SentencePiece model on a book, once with BPE and once with unigram, both with 2000 entries. Compare how they cut twenty rare words, and compute the average number of pieces. You can then say from your own test where the methods differ, and where they do not.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

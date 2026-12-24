@@ -1,0 +1,114 @@
+{
+  "paperId": "da5007-2026-t1-endterm-fn",
+  "questions": {
+    "da5007-2026-t1-endterm-fn-q3": {
+      "steps": [
+        "An option is a temporally extended action. Think of three questions: where can it start, how does it act, and when does it stop?",
+        "Where it can start is the initiation set I. How it acts is the option policy pi. When it stops is the termination function beta(s).",
+        "So the triple is initiation set, option policy, termination function. State space, action space and reward or transition models describe the MDP, not an option."
+      ]
+    },
+    "da5007-2026-t1-endterm-fn-q4": {
+      "steps": [
+        "The target network is used to compute y = r + gamma*Q'(s', mu'(s')). Think about what happens to y if theta' changes a lot at every step.",
+        "The critic would then be chasing a goal that keeps moving, and training can oscillate or diverge.",
+        "With tau much smaller than 1, theta' keeps most of its old value (1 - tau) at each update, so y changes slowly.",
+        "So the reason is to stabilise training by stopping the TD target from changing too rapidly. It has nothing to do with the replay buffer data or matching learning rates."
+      ]
+    },
+    "da5007-2026-t1-endterm-fn-q9": {
+      "steps": [
+        "The advantage is A(s,a) = Q(s,a) - V(s): how much better an action is than the average in that state. Check whether each expression estimates this.",
+        "Q(s,a) - V(s) is the definition itself. In r + gamma*V(s') - V(s), the first part r + gamma*V(s') is a one-step sample of Q(s,a), so it is valid.",
+        "The n-step version replaces Q by n discounted rewards plus gamma^n*V(s_(t+n)), so it is also a valid estimator.",
+        "log pi(a|s) only says how likely the policy is to choose a. It has no reward or value information, so it is the one that is not valid."
+      ]
+    },
+    "da5007-2026-t1-endterm-fn-q10": {
+      "steps": [
+        "Q1 decides the policy at s' and Q2 gives the values. Start by finding the greedy action from the Q1 column, not the Q2 column.",
+        "Q1(s',.) = 6, 2, 4, so the greedy action is a1. With epsilon = 0.3 and 3 actions, pi2(a1) = 0.7 + 0.1 = 0.8 and the other two get 0.1 each. So the claim that a2 is greedy is wrong.",
+        "The expected Q2 value is 0.8*3 + 0.1*7 + 0.1*5 = 3.6. Then Y = 2 + 0.9*3.6 = 5.24, and Q1(s,a) = 4 + 0.1*(5.24 - 4) = 4.124.",
+        "Double Q-learning uses only Q2(s',a1) = 3, so its target is 2 + 0.9*3 = 4.7, not 5.24. The two targets become equal only when epsilon = 0. So the correct statements are the 0.8/0.1 probabilities, the value 3.6, Y = 5.24 with 4.124, and the epsilon = 0 case."
+      ]
+    },
+    "da5007-2026-t1-endterm-fn-q11": {
+      "steps": [
+        "The return of an option discounts the rewards collected while it runs: r1 + gamma*r2 + gamma^2*r3.",
+        "With rewards 1, 2, 1 and gamma = 0.9, the terms are 1, 0.9*2 = 1.8 and 0.81*1 = 0.81.",
+        "The total is 1 + 1.8 + 0.81 = 3.61, which lies within the accepted range of 3.615 +/- 0.015."
+      ]
+    },
+    "da5007-2026-t1-endterm-fn-q13": {
+      "steps": [
+        "Compare the expectations in the two formulas. See which variables are sampled in SPG and which in DPG.",
+        "SPG averages over s and also over a drawn from pi(a|s). DPG averages only over s, because the action is fixed as a = mu(s).",
+        "With a 6-dimensional continuous action, covering the action space needs many samples. DPG skips this and uses grad_a Q to know the direction directly.",
+        "So the reason is that DPG integrates over states only, while SPG integrates over states and actions. Target networks belong to DDPG, not to the DPG theorem, and removing exploration noise is a drawback, not the source of efficiency."
+      ]
+    },
+    "da5007-2026-t1-endterm-fn-q14": {
+      "steps": [
+        "Two facts matter: the data comes only from mu itself, and mu gives a single fixed action in each state. Ask what the agent will never get to see.",
+        "There is no variation in actions, so exploration is insufficient. Rarely visited states are poorly covered, so Q is not accurate there. Both these statements are correct.",
+        "Maximisation bias comes from a max over noisy Q estimates, which this on-policy setup does not use. And grad_a Q can be computed from any differentiable critic, so the last claim is false. In practice an off-policy, noisy behaviour policy is used to fix the coverage problem.",
+        "Note: the official key also marks as correct that the DPG theorem requires an off-policy behaviour policy. Strictly, the theorem is stated on-policy, with s drawn from rho^mu as in the given formula, so off-policy data is a practical need for exploration and not a condition of the theorem."
+      ]
+    },
+    "da5007-2026-t1-endterm-fn-q16": {
+      "steps": [
+        "Write the softmax for a = 1 with two actions: exp(h1)/(exp(h0) + exp(h1)). Then use the given difference h1 - h0 = theta^T x.",
+        "Divide the top and bottom by exp(h1): P_t = 1/(1 + exp(-(h1 - h0))) = 1/(1 + exp(-theta^T x)).",
+        "Dividing by exp(h0) instead gives exp(z)/(1 + exp(z)) with z = theta^T x. This is the same sigmoid function, so both of these forms are correct.",
+        "The form 1/(1 + exp(+theta^T x)) is the probability of action 0. The plain linear form theta^T x is not what softmax gives."
+      ]
+    },
+    "da5007-2026-t1-endterm-fn-q18": {
+      "steps": [
+        "Look at the estimator: G_t multiplies grad log pi at every step. Ask how the spread of G_t changes as the episode gets longer.",
+        "G_t adds up all future rewards from t to T. In text generation there are many tokens, and each random token choice changes later rewards, so the noise builds up.",
+        "This large variance in G_t directly scales the gradient estimate, so the gradient is noisy. That is the correct reason.",
+        "Monte Carlo returns are unbiased, so the claim that they are biased is wrong. The policy gradient theorem also holds for episodic tasks with gamma < 1."
+      ]
+    },
+    "da5007-2026-t1-endterm-fn-q19": {
+      "steps": [
+        "First find the scalar alpha*(G_0 - b(s_0)). Then multiply the gradient vector by it and take the length.",
+        "The scalar is 0.01*(8 - 5) = 0.03. So the update is 0.03*[2.0, -1.0] = [0.06, -0.03].",
+        "The norm is sqrt(0.06^2 + 0.03^2) = sqrt(0.0045) = 0.0671.",
+        "Note: the official key is 0.00675 +/- 0.00005, which is about 10 times smaller than the correct 0.0671. It looks like a decimal point slip in the key."
+      ]
+    },
+    "da5007-2026-t1-endterm-fn-q20": {
+      "steps": [
+        "The key identity is: the sum over a of pi(a|s)*grad log pi(a|s) = grad(1) = 0. Check whether the baseline in each statement can be taken out of this sum.",
+        "b(s_t) does not depend on the action, so E[b(s_t)*grad log pi] = b(s_t)*0 = 0. This statement correctly justifies the claim.",
+        "G_t depends on the action taken, so b = G_t is not a function of the state alone and is not a counter-example to the claim. Q(s_t,a_t) also depends on the action, so it can add bias.",
+        "Using an estimated V does not add bias, because any function of the state works even if it is inexact. So only the zero-expectation statement is correct."
+      ]
+    },
+    "da5007-2026-t1-endterm-fn-q21": {
+      "steps": [
+        "Compare when Q(s,omega) is changed: Algorithm A waits for the full k-step return, while Algorithm B uses a one-step rule.",
+        "The option moves right until state 5. Starting from state 1, SMDP Q-learning makes one update after 4 steps. Intra-option learning makes an update on each of those 4 transitions.",
+        "So the advantage is updating at every time step, which uses experience more efficiently, especially for long options.",
+        "Algorithm B's formula contains beta(s_(t+1)), so the termination function is still needed. A policy over options is also still needed to choose among them."
+      ]
+    },
+    "da5007-2026-t1-endterm-fn-q22": {
+      "steps": [
+        "Use delta = r + gamma*[(1 - beta)*Q(2,omega) + beta*max Q(2,omega')] - Q(1,omega). First put in beta(omega,2) = 0.",
+        "With beta = 0 the max term vanishes and the bracket is just Q(2,omega) = 4.0.",
+        "delta = 0.5 + 0.9*4.0 - 3.0 = 0.5 + 3.6 - 3.0 = 1.1.",
+        "Using 4.5 (the max over options) would be wrong, because the option does not end at state 2."
+      ]
+    },
+    "da5007-2026-t1-endterm-fn-q23": {
+      "steps": [
+        "Use Q(1,omega) <- Q(1,omega) + alpha*delta. You need delta for the move from state 1 to 2.",
+        "Since beta(omega,2) = 0, delta = 0.5 + 0.9*4.0 - 3.0 = 1.1.",
+        "Q(1,omega) = 3.0 + 0.1*1.1 = 3.11."
+      ]
+    }
+  }
+}

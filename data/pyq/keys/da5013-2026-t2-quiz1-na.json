@@ -1,0 +1,61 @@
+{
+  "paperId": "da5013-2026-t2-quiz1-na",
+  "questions": {
+    "da5013-2026-t2-quiz1-na-q3": {
+      "steps": [
+        "See which of the two settings, truncation or padding, actually acts when the text is longer than max_length.",
+        "The document has 220 tokens and max_length=128. With truncation=True, the sequence is cut down to 128 tokens.",
+        "padding=\"max_length\" adds pad tokens only when a sequence is shorter than 128. After truncation the length is already 128, so no padding is added.",
+        "So input_ids has exactly 128 tokens from the document. The option with 128 tokens plus extra padding is wrong because the total length would exceed max_length."
+      ]
+    },
+    "da5013-2026-t2-quiz1-na-q8": {
+      "steps": [
+        "The comment shows that the result has type list, and the question wants only IDs. Think about what each tokenizer method returns.",
+        "tokenizer.tokenize(text) returns a list, but of token strings like 'token' and '##ization', not integer IDs.",
+        "__call__ and encode_plus return a dictionary-like BatchEncoding with input_ids, attention_mask and so on, not a plain list.",
+        "tokenizer.encode(text) returns just the list of integer token IDs (with [CLS] and [SEP] added), so encode fills the blank."
+      ]
+    },
+    "da5013-2026-t2-quiz1-na-q9": {
+      "steps": [
+        "Write out the 4x4 matrix from torch.triu(..., diagonal=0) and check whether the main diagonal is included.",
+        "diagonal=0 keeps the main diagonal and everything above it. So position (i, i) is True and gets -inf, which means a token cannot attend to itself.",
+        "In row 0 all four positions are True, so all scores are -inf. Softmax then becomes 0/0 and gives NaN for that row.",
+        "So the current token is also masked and the first row can become NaN. The correct mask needs diagonal=1, which hides only future tokens; the code itself runs without a RuntimeError."
+      ]
+    },
+    "da5013-2026-t2-quiz1-na-q10": {
+      "steps": [
+        "Work out what each setting does: gradient_accumulation_steps=8 with a batch size of 2, and fp16=True.",
+        "Gradients from 8 small batches are added before one update. Effective batch size = 2 * 8 = 16 per device, so accumulation simulates a larger batch.",
+        "The optimizer therefore steps once in every 8 batches, not after every batch. fp16 stores activations in 16 bits, so training memory is lower than in FP32.",
+        "So the correct statements are: effective batch size above 2, lower memory than FP32, and accumulation simulating larger batches. Optimizer states are normally still kept in FP32, so they are not automatically halved."
+      ]
+    },
+    "da5013-2026-t2-quiz1-na-q11": {
+      "steps": [
+        "To stack sequences of different lengths into one tensor, the collator must pad. Check whether GPT 2's tokenizer has a pad token by default.",
+        "GPT 2 has no pad token, so the claim that it already defines [PAD] is false. When the collator tries to pad unequal sequences, it raises an error asking for a pad token.",
+        "Setting pad_token = eos_token is the usual fix. Setting pad_token_id = 0 is risky because ID 0 is a real token in GPT 2's vocabulary (the \"!\" character).",
+        "So the true statements are the collator failure, ID 0 being a real vocabulary token, and EOS reuse being common. Decoder only models do need padding when a batch has unequal lengths."
+      ]
+    },
+    "da5013-2026-t2-quiz1-na-q13": {
+      "steps": [
+        "Notice that the label \"Positive\" is written as text after \"Answer:\". Compare this with a classification head that outputs a fixed set of class scores.",
+        "The model reads the instruction and input, then generates the answer as text. So it learns to follow instructions, and training is next token prediction.",
+        "The output is chosen from the full language model vocabulary, so it stays open ended. It could even generate a word other than Positive or Negative.",
+        "So instruction following, open ended output and next token prediction are true. Predefined class IDs and a logistic regression objective describe a traditional classification head, not this setup."
+      ]
+    },
+    "da5013-2026-t2-quiz1-na-q18": {
+      "steps": [
+        "The attention mask has 1 for real tokens and 0 for padding. Count the tokens in each sentence, including the special tokens BERT adds.",
+        "\"Hi\" becomes [CLS] hi [SEP], which is 3 tokens. \"Hello beautiful world\" becomes [CLS] hello beautiful world [SEP], which is 5 tokens.",
+        "padding=True pads to the longest sequence in the batch, so the first sentence is padded from 3 to 5. Its mask is [1, 1, 1, 0, 0].",
+        "mask.count(0) counts the padding positions, 5 - 3 = 2, so the code prints 2."
+      ]
+    }
+  }
+}

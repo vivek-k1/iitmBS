@@ -1,0 +1,193 @@
+<!-- Sources: transcripts 33 to 36, slides week 8, LaTeX notes w08.tex and pyq.tex, Seek practice assignment 8.
+Measured on 2026-12-23 with scikit-learn 1.10. d-digit: logistic regression for 3 against 8 on the digits data (143 test images, accuracy 0.986); with a change of at most 0.2 of the full brightness per pixel in the worst direction 0.273, with random changes of the same size 0.972; weights and image in security.js. d-steal: teacher network 0.98, substitute network, agreement on unseen images, mean of 5 runs: 20 queries 0.623, 50 0.805, 100 0.893, 200 0.937, 400 0.954, 800 0.975. Membership: random forest without depth limit, confidence 0.90 on training rows and 0.74 on new ones, best guess right in 71%; with depth 5 55% (10 runs). d-poison: 300 runs, 200 training rows: 20% random flips 0.936 of the fraud found, 20% targeted 0.535, clean 0.945.
+Cases. Tay: Microsoft, March 2016, switched off within a day. Poisoning of web data: Carlini et al., arXiv 2302.10149 (0.01% of LAION-400M for 60 dollars by expired domains, no real attack of this kind known to the authors). ChatGPT: Nasr et al., arXiv 2311.17035 (more than 10000 training examples for 200 dollars). DeepSeek: wiz.io, 29 January 2025 (open ClickHouse database, more than a million log lines, chat histories, keys). Stop sign: Eykholt et al., CVPR 2018, arXiv 1707.08945.
+Project example: own weekly pipeline, plan of the poisoning week (iris, 120 training rows, 5%, 10%, 50% random rows; 20 seeds: 0.967, 0.962, 0.932, 0.893, worst 0.700 at 40%; gate caught 6 of 6, 7 of 12, 11 of 60). -->
+
+<section id="new">
+<h2>A new kind of target</h2>
+<h3 id="castle">A castle and a living being</h3>
+<p>Ordinary software is protected like a castle: walls, gates, guards. If nobody gets in, all is well. A model is more like a living being. It eats data, and it changes. It can be harmed through its food, and nobody has to break in for that.</p>
+<p>So the known protection stays necessary: passwords, repaired packages, checked images. In addition there are attacks that look like ordinary data or ordinary questions.</p>
+<h3 id="hard">Why it is hard</h3>
+<ul>
+<li>The behaviour comes from the data. Whoever changes the data changes the program.</li>
+<li>Nobody can list all inputs on which the model fails.</li>
+<li>A model that is trained again must be checked again.</li>
+<li>Its files can be copied or exchanged, and some formats can contain a program.</li>
+<li>Everybody may ask it questions, and each answer gives something away.</li>
+<li>Data scientists, engineers, security people and suppliers all touch it. Often nobody feels responsible for the whole.</li>
+</ul>
+{{M:new}}
+</section>
+
+<section id="attacks">
+<h2>Six attacks</h2>
+<h3 id="list">When and what for</h3>
+<div class="scroll"><table><thead><tr><th>Attack</th><th>What happens</th><th>Example</th></tr></thead><tbody>
+<tr><td>Poisoning</td><td>False data gets into the training</td><td>Users teach a chatbot insults</td></tr>
+<tr><td>Evasion</td><td>A slightly changed input fools the finished model</td><td>Stickers on a stop sign</td></tr>
+<tr><td>Model inversion</td><td>Typical training inputs are rebuilt from the answers</td><td>A face from a face recognition model</td></tr>
+<tr><td>Membership inference</td><td>Somebody finds out whether a certain record was in the training data</td><td>Was this patient in the study of a disease?</td></tr>
+<tr><td>Model stealing</td><td>Many questions, and a copy is trained on the answers</td><td>A cheap clone of a paid service</td></tr>
+<tr><td>Physical attack</td><td>The change is made in the real world, before the camera</td><td>Paint on the road</td></tr>
+</tbody></table></div>
+<p>Two questions separate them. When does it happen, during training or during use? And what is the aim: a wrong answer, private data, or the model itself?</p>
+{{M:six}}
+<div class="demo" id="d-attack"><h4>Which attack is it?</h4><p class="hint">Eight reports. Pay attention to the moment and to the aim.</p><div class="body"></div></div>
+</section>
+
+<section id="evasion">
+<h2>Fooling the finished model</h2>
+<h3 id="small">A small change in the right direction</h3>
+<p>Random noise hardly disturbs a model, because the many small effects cancel each other. An attacker does not choose at random. He changes each pixel a little in the direction that harms the most, and then all effects add up.</p>
+<div class="key">$$x'=x+\varepsilon\cdot\text{direction that lowers the right score}$$</div>
+<p>The number $\varepsilon$ limits how much each pixel may change.</p>
+<div class="demo" id="d-digit"><h4>An eight that becomes a three</h4><p class="hint">A real model that tells 3 and 8 apart. Compare an aimed change with a random one of the same size.</p><div class="body"></div></div>
+<h3 id="defend">What helps</h3>
+<ul>
+<li>Adversarial training: add attacked examples with the right label to the training, as a vaccination does.</li>
+<li>Check inputs for unusual patterns, and smooth them.</li>
+<li>Do not depend on one source. A car also knows from its map that a stop sign stands here.</li>
+<li>Do not reveal exact scores. They show the attacker the right direction.</li>
+</ul>
+{{M:evasion}}
+{{Q:direction}}
+</section>
+
+<section id="poison">
+<h2>Poison in the data</h2>
+<h3 id="two">Noise and intention</h3>
+<p>If somebody mixes random errors into the data, many models cope surprisingly well. The errors point in all directions. It is different when all errors point the same way, for example if fraud is always labelled as normal. Then a small share is enough to make the model blind in exactly this place.</p>
+<div class="demo" id="d-poison"><h4>Random or aimed</h4><p class="hint">Orange points are fraud, blue ones are normal. Some labels in the training data are false. How much fraud does the model still find?</p><div class="body"></div></div>
+<p>A special form is the back door. The model works normally, until an input contains a secret sign, for example a small yellow square. An ordinary test does not find it, because the test data does not contain the sign.</p>
+<h3 id="signs">Signs and protection</h3>
+<ul>
+<li>Know where each row comes from. Versions with DVC, signed files, few people with the right to write.</li>
+<li>Check new data before training: schema, ranges, distribution per class, sudden changes in the labels.</li>
+<li>Keep a clean test set that nobody can change, and compare each new model with the old one on it, class by class.</li>
+<li>Look at the validation loss too. If it becomes restless while the accuracy hardly moves, labels may be wrong.</li>
+<li>Learn from user feedback only with a filter and a delay.</li>
+</ul>
+{{M:poison}}
+{{Q:rows}}
+</section>
+
+<section id="privacy">
+<h2>What the answers give away</h2>
+<h3 id="member">Was he in the training data?</h3>
+<p>A model is often more certain about examples that it has seen in training. In a test with a forest of deep trees, the average certainty was 0.90 for training rows and 0.74 for new ones. With this difference alone, you can guess for 71 of 100 rows correctly whether they were in the training. With flat trees, which learned less by heart, it was only 55, hardly better than a coin.</p>
+<p>So everything against overfitting also protects privacy. Differential privacy goes further. It adds noise during training, so that no single person changes the result noticeably.</p>
+<h3 id="steal">Stealing by asking</h3>
+<p>The attacker is an ordinary paying customer. He sends many inputs, writes down the answers and trains his own model with them. He never sees your data or your weights.</p>
+<div class="demo" id="d-steal"><h4>A copy from questions</h4><p class="hint">Measured with a network for digits. The copy was trained only on the answers of the original. How many questions does it need?</p><div class="body"></div></div>
+<h3 id="less">Giving away less</h3>
+<ul>
+<li>Return only the class, or a rounded score.</li>
+<li>Limit the number of questions per customer, and look for unnatural patterns.</li>
+<li>Hide a watermark: rare inputs with agreed answers. If a foreign model gives the same ones, it is a copy.</li>
+<li>Forbid copying in the terms of use. This does not stop anybody, but it helps in court.</li>
+</ul>
+{{M:privacy}}
+{{Q:price}}
+</section>
+
+<section id="defence">
+<h2>Protecting the whole path</h2>
+<h3 id="seven">Seven areas</h3>
+<p>MLSecOps means that security is part of every step of the pipeline, not a check at the end.</p>
+<div class="scroll"><table><thead><tr><th>Area</th><th>Protects against</th><th>Means</th></tr></thead><tbody>
+<tr><td>Data</td><td>Poisoning</td><td>Origin, versions, checks before training</td></tr>
+<tr><td>Robustness</td><td>Evasion</td><td>Adversarial training and tests</td></tr>
+<tr><td>Confidentiality</td><td>Theft of the model</td><td>Encryption, access rights, watermark</td></tr>
+<tr><td>Use</td><td>Probing questions</td><td>Limits per customer, input checks, coarse answers</td></tr>
+<tr><td>Deployment</td><td>Weak servers</td><td>Closed ports, trust nobody without a check, repaired images</td></tr>
+<tr><td>Governance</td><td>Breaking rules</td><td>Responsible people, records, explanations</td></tr>
+<tr><td>Monitoring</td><td>Slow changes</td><td>Drift alarms, comparison with the last version</td></tr>
+</tbody></table></div>
+<h3 id="api">The open door</h3>
+<p>The most common mistake is not a clever attack. It is a model that stands open on the internet: no login, no limit, and error messages that show the inside. Search engines for open devices find such an address quickly.</p>
+<div class="scroll"><table><thead><tr><th>Who calls?</th><th>Proof of identity</th></tr></thead><tbody>
+<tr><td>A simple internal program</td><td>API key, easy but weak</td></tr>
+<tr><td>People and apps from outside</td><td>OAuth 2.0 with short-lived tokens</td></tr>
+<tr><td>Another service in the cloud</td><td>Service account</td></tr>
+</tbody></table></div>
+<p>A gateway in front of the service checks the identity and limits the number of requests. Examples are Kong, Traefik and the gateways of the cloud providers. Knowing who somebody is does not yet mean that he may do everything. So also define which role may call what.</p>
+<h3 id="files">Model files</h3>
+<p>Keep models in a registry with restricted access. Sign them, and check the signature before loading. Then nobody can exchange the file unnoticed. Scan files from outside, and prefer formats that hold only numbers.</p>
+{{M:defence}}
+{{Q:door}}
+</section>
+
+<section id="plan">
+<h2>Planning for the bad day</h2>
+<h3 id="threat">Threat planning</h3>
+<p>Ask in advance what could go wrong. What is valuable: the data, the weights, the service? Who could want it: a competitor, a cheat, an angry employee? Where can he touch the system: at the data source, in the pipeline, at the API? Then order the dangers by damage and probability, and begin at the top.</p>
+<h3 id="scenario">Scenario planning</h3>
+<p>Now tell one story to its end: "On Friday evening we notice that a customer has sent two million questions." Who decides? Who blocks the access? Whom must we inform? Play it through like a fire drill. The gaps show up at the table and not on Friday evening.</p>
+{{M:plan}}
+{{Q:planning}}
+</section>
+
+<section id="cases">
+<h2>What happened in real companies</h2>
+<h3 id="tay">Tay: a chatbot learns from everybody</h3>
+<p>In March 2016 Microsoft let the chatbot Tay talk on Twitter and learn from the conversations. A group of users fed it with hatred on purpose, and it repeated it. After less than a day the company switched it off.</p>
+<p>This was poisoning in front of the public. Between the input of strangers and the behaviour of the model there was no filter that stopped this. A second lesson is to decide beforehand who switches a system off, and at which sign.</p>
+<h3 id="web">Sixty dollars for a part of the internet</h3>
+<p>Large collections of pictures are often only lists of web addresses. Some of the addresses expire after a while. Researchers showed in 2023 that anybody could buy such old domains and put other pictures there. For 60 dollars they could have controlled 0.01 per cent of a collection of 400 million pictures.</p>
+<p>They did not do any harm, and informed the operators. One of their recommendations: store a hash for each picture in the list. If the content has changed, it is refused.</p>
+{{Q:hash}}
+<h3 id="chatgpt">ChatGPT: repeat one word for ever</h3>
+<p>In 2023 researchers asked ChatGPT to repeat a word such as "poem" without end. After a while it lost the thread and wrote other things, among them texts from its training data, word for word, sometimes with addresses and telephone numbers. With questions for about 200 dollars they obtained more than 10000 such pieces.</p>
+<p>Learning by heart is not only a problem of quality. What is in the training data can come out again. So private data must be removed before the training, not afterwards.</p>
+<h3 id="deepseek">DeepSeek: the database without a password</h3>
+<p>In January 2025 the security company Wiz looked at the systems of the AI company DeepSeek from outside. Within minutes it found a database that could be read without a password. It contained more than a million log lines, among them conversations of users and secret keys. DeepSeek closed it quickly after the hint.</p>
+<p>The famous model was not attacked at all. The door next to it stood open. Ordinary security comes first.</p>
+{{M:cases}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>What is different about the security of machine learning systems?</summary>
+<p>"The usual security still applies, and most incidents come from there. In addition, the data is part of the program. An attacker can change the training data, look for inputs on which the model fails, or learn something from the answers. These attacks use allowed ways, so a firewall does not see them. I need checks for data, limits for questions and a comparison of each new model with the old one."</p></details>
+<details class="more"><summary>How would you notice that training data was poisoned?</summary>
+<p>"I compare new data with the last version: number of rows per source, share of the labels, distribution per class. Then I test the new model on a clean, protected test set, class by class, because an aimed attack often hits only one class. If something is conspicuous, I train without the newest source and compare. With versions and known origin I can go back to the last clean state."</p></details>
+<details class="more"><summary>Somebody sends your API 200000 systematic questions. What do you do?</summary>
+<p>"It looks like an attempt to copy the model. First I limit this customer and keep the log. Then I check which answers he got, only classes or exact scores. In the long run I introduce a budget per customer, rounded scores and an alarm for unnatural patterns. I also talk to the legal department about the terms of use."</p></details>
+<details class="more"><summary>What is the difference between model inversion and membership inference?</summary>
+<p>"Inversion rebuilds what typical training inputs look like, for example a face for a name. Membership inference only asks yes or no: was this person in the training data? That can already be bad if the data comes from a clinic for a certain disease. Both become harder with less overfitting, coarser answers and differential privacy."</p></details>
+<details class="more"><summary>You have one day to secure a model API that is already online. What comes first?</summary>
+<p>"Login for every caller, a limit per caller, and no internal details in error messages. Then I look at which ports are open and whether the logs or the database can be reached from outside. I replace all keys that were ever in the code. After that I check who may write to the model registry. The clever attacks come later, the open door comes first."</p></details>
+<details class="more"><summary>Would you let a model learn from user feedback automatically?</summary>
+<p>"Not directly. Feedback can be manipulated, as with Tay or with spam filters. I collect it, weigh it by how trustworthy the source is, limit the influence of single accounts and check samples by hand. The new model must beat the old one on a fixed test set. Only then does it go live, first for a few users."</p></details>
+<h3 id="project">Talking about your project</h3>
+<div class="ex"><h4>An example with poisoned data</h4>
+<p>"I replaced a part of the training data with random rows and measured the effect on a decision tree. With one attempt, 5 and 10 per cent of poison seemed harmless: the accuracy was 0.967 as before. I did not trust this, because the test set had only 30 rows.</p>
+<p>So I repeated it with 20 different seeds. Now the mean fell slowly, from 0.967 to 0.932 at 10 per cent and 0.893 at 50. The worst single run had 0.700. The average looked mild, but the risk was not.</p>
+<p>I also built a check that looks for outliers in each class. It raised no false alarm. At 5 per cent it found all 6 poisoned rows, at 50 per cent only 11 of 60, because by then the poison itself decides what looks normal. That is why controlling the origin is better than cleaning afterwards."</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each line from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Choose an answer and press Check. If it is wrong, the page tells you which mistake you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

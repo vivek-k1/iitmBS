@@ -1,0 +1,53 @@
+{
+  "paperId": "ee4001-2022-t3-endterm-fn",
+  "questions": {
+    "ee4001-2022-t3-endterm-fn-q163": {
+      "steps": [
+        "Three ideas are needed: log of a product becomes a sum, probabilities over all outcomes add to 1, and the standard derivative of tanh.",
+        "Q1: the data points are independent, so the likelihood is a product over j of the mixture sum over i. Taking the log turns the product into a sum, so both given forms are equal: the answer is both A and B.",
+        "Q2: in each state j, the M symbol probabilities must add to 1, and the N initial probabilities must also add to 1. So sum over k=1..M of b_j(k) = 1 for all j, and sum of pi_j = 1 (the usual meaning of b_j(k): symbol k in state j).",
+        "Q3: d/dz tanh(z) = 1 - tanh^2(z) = 1 - f^2(z). On the exam portal this item only records that you wrote your answers on the answer sheet, so that is the option marked correct."
+      ]
+    },
+    "ee4001-2022-t3-endterm-fn-q164": {
+      "steps": [
+        "Think of these ideas: repeated multiplication in RNN gradients, how an LSTM controls its memory, whether self-attention needs the previous step's output, and the definition of conditional probability.",
+        "Q4: basic RNN cells multiply the same weight matrix again and again during backpropagation, so gradients can vanish or explode: both problems. Q5: LSTM uses gates (forget, input, output) to control what the cell state keeps, which helps it remember over long ranges.",
+        "Q6: True: self-attention processes all time steps together as matrix products, unlike an RNN which must go step by step.",
+        "Q7: P(A|B) = P(A and B) / P(B), as we restrict to the cases where B happened. Dividing by P(A) would give P(B|A) instead. On the exam portal this item only records that you wrote your answers on the answer sheet, so that is the option marked correct."
+      ]
+    },
+    "ee4001-2022-t3-endterm-fn-q165": {
+      "steps": [
+        "gamma_j(t) in Viterbi is the maximum probability of reaching state j at time t. So each incoming path must be compared, not added.",
+        "Use the Viterbi recursion gamma_2(2) = max over i of gamma_i(1) * a_i2. The products are 0.2*0.4 = 0.08, 0.7*0.126 = 0.0882 and 0.1*0.6 = 0.06.",
+        "The largest is 0.0882, coming from state 2, so gamma_2(2) = 0.0882. The value 0.2282 is the sum of all three paths, which is the forward algorithm and not Viterbi.",
+        "On the exam portal this item only records that you wrote your answers on the answer sheet, so that is the option marked correct."
+      ]
+    },
+    "ee4001-2022-t3-endterm-fn-q166": {
+      "steps": [
+        "Think of three things: how the LSTM gates update the cell state, whether each activation is non-linear with a useful gradient, and whether a minimum is lowest nearby or lowest everywhere.",
+        "Q1 (LSTM): draw the cell state line with three sigmoid gates. The forget gate drops old memory, the input gate adds the new tanh candidate, and the output gate decides the hidden state: c_t = f*c_(t-1) + i*c_new, h_t = o*tanh(c_t).",
+        "Q2: min(0, x) is valid, since it is non-linear with slope 1 for x < 0 (a flipped ReLU). 0.7x is linear, so stacked layers collapse into one linear layer. The 1/-1 step has zero slope everywhere except the jump, so gradient descent cannot learn.",
+        "Q3: a local minimum is lowest only in its neighbourhood, while the global minimum is lowest over the whole loss surface. To escape local minima use momentum or Adam, mini-batch SGD noise, random restarts, better initialisation, or learning rate schedules. On the exam portal this item only records that you wrote your answers on the answer sheet, so that is the option marked correct."
+      ]
+    },
+    "ee4001-2022-t3-endterm-fn-q167": {
+      "steps": [
+        "Q4 and Q6 both need an extra term added to the usual loss: one to bring translated words close, one to spread attention. Q5 and Q7 need the flow of data through the encoder and decoder.",
+        "Q4: train Word2Vec on both corpora and add a term that pulls dictionary pairs together: J = J_English + J_French + lambda * sum over (e, f) in D of ||v_e - v_f||^2, to be minimised. J_English and J_French are the usual skip-gram negative log likelihoods.",
+        "Q5: the encoder RNN turns the source into hidden states h_i, and the decoder scores them with its state s to get weights alpha = softmax(score) and a context vector sum alpha_i*h_i. Three common scores are dot product s.h, general s.W.h, and additive (concat) v.tanh(W1 s + W2 h). Q6: add a coverage penalty to the loss: Loss = cross-entropy + lambda * sum over encoder states i of (1 - sum over decoder steps t of alpha_it)^2. It forces every source word to get a total attention close to 1.",
+        "Q7: the encoder block has multi-head self-attention and a feed-forward layer, each with a residual connection and layer norm. The decoder adds masked self-attention and cross-attention; positional encoding is added to embeddings, and linear plus softmax gives output words. On the exam portal this item only records that you wrote your answers on the answer sheet, so that is the option marked correct."
+      ]
+    },
+    "ee4001-2022-t3-endterm-fn-q168": {
+      "steps": [
+        "For Q8, start from Cloudy and at each day keep, for every state, the maximum of (previous value * transition) times the emission probability. For Q9, recall what BERT hides and predicts during training.",
+        "Q8: Day 1 (Dry) from Cloudy: Sunny 0.25*0.60 = 0.15, Cloudy 0.125*0.25 = 0.03125, Rainy 0.625*0.05 = 0.03125.",
+        "Day 2 (Damp), all best from Sunny or Rainy: Sunny 0.15*0.5*0.15 = 0.01125, Cloudy 0.15*0.375*0.25 = 0.0140625, Rainy max(0.15*0.125, 0.03125*0.625, 0.03125*0.675)*0.35 = 0.00738. The largest is Cloudy with 0.0140625, reached from Sunny. So the best sequence is Sunny on day 1, then Cloudy on day 2.",
+        "Q9: BERT is trained with masked language modelling (predict about 15% hidden tokens using both sides) and next sentence prediction. It gives a context-dependent vector for each word, while Word2Vec predicts words in a small window with a shallow network and gives one fixed vector per word. On the exam portal this item only records that you wrote your answers on the answer sheet, so that is the option marked correct."
+      ]
+    }
+  }
+}

@@ -1,0 +1,213 @@
+<!-- Sources: transcripts 43 to 47, slides week 10, LaTeX notes w10.tex and pyq.tex, Seek practice assignment 10 and practice questions.
+d-ckpt: useful share T/((M+R)(exp((T+C)/M)-1)), checked against a simulation in C (failure every 180 minutes on average, 3 minutes to save, 10 to restart): best near 33 minutes, 0.79 useful. d-exam: exact binomial. d-lora: 32 layers, four square matrices of size 4096 per layer, 2 bytes per number.
+Cases. Llama 3 405B: The Llama 3 Herd of Models, 2024 (54 days, 466 interruptions, 419 unexpected, about 78 per cent hardware, more than 90 per cent effective time). Duplicates: Lee et al., arXiv 2107.06499, ACL 2022 (61 words, 61036 times in C4, ten times less memorised text, more than 4 per cent of validation sets overlap). BloombergGPT: arXiv 2303.17564, March 2023 (50 billion parameters, 363 billion finance tokens plus 345 billion general ones); Li et al., arXiv 2305.05862, EMNLP 2023.
+Project example: own week 10 results (100 training rows, 30 test rows, two formats, strict and lenient scoring). -->
+
+<section id="stages">
+<h2>Three stages</h2>
+<h3 id="life">From the web to your chatbot</h3>
+<p>A large language model, LLM for short, predicts the next piece of text. A piece is called a token, and it is about three quarters of an English word. The life of such a model has three stages.</p>
+<div class="scroll"><table><thead><tr><th></th><th>Pretraining</th><th>Fine-tuning</th><th>Use</th></tr></thead><tbody>
+<tr><td>What happens</td><td>The model learns language from a large part of the web</td><td>It is trained further with examples of a task</td><td>It answers, together with prompts, documents and tools</td></tr>
+<tr><td>Result</td><td>Foundation model</td><td>Fine-tuned model</td><td>An application</td></tr>
+<tr><td>How often</td><td>About once a year</td><td>Weekly to monthly</td><td>All the time</td></tr>
+<tr><td>Who</td><td>A few large companies</td><td>Many teams</td><td>Nearly everybody</td></tr>
+<tr><td>Greatest problem</td><td>Data and computing power</td><td>Good examples and tests</td><td>Cost, speed, wrong answers</td></tr>
+</tbody></table></div>
+<h3 id="same">What stays and what is new</h3>
+<p>Versions, tests, releases and monitoring stay. LLMOps is MLOps with other sizes and some new parts:</p>
+<ul>
+<li>The prompt is part of the program. One changed word can change the answers.</li>
+<li>The context window, the amount of text the model sees at once, is limited.</li>
+<li>There is often no single right answer, so testing becomes harder.</li>
+<li>The model can invent facts that sound right. This is called hallucination.</li>
+<li>A single model file can be larger than all other files of the company together.</li>
+</ul>
+{{M:stages}}
+</section>
+
+<section id="data">
+<h2>Data for a foundation model</h2>
+<h3 id="gotchas">What goes wrong with web data</h3>
+<div class="scroll"><table><thead><tr><th>Problem</th><th>Consequence</th><th>Remedy</th></tr></thead><tbody>
+<tr><td>Noise and duplicates</td><td>The model learns rubbish by heart</td><td>Filter, remove duplicates</td></tr>
+<tr><td>Hatred and prejudice</td><td>It repeats them</td><td>Filters, samples checked by people</td></tr>
+<tr><td>Imbalance, for example mostly English</td><td>Weak in other languages</td><td>Choose the mix on purpose</td></tr>
+<tr><td>Private and protected content</td><td>Personal data and foreign texts reappear in answers</td><td>Remove before training, clarify rights</td></tr>
+<tr><td>Old data</td><td>The model does not know recent events</td><td>Look things up during use</td></tr>
+<tr><td>Slow reading of the data</td><td>Expensive graphics cards wait</td><td>Prepare the data, store it nearby, load in parallel</td></tr>
+</tbody></table></div>
+<p>Removing duplicates has a double benefit. The model learns less by heart, and the same text can no longer be in the training and in the test at the same time.</p>
+{{M:data}}
+{{Q:dup}}
+</section>
+
+<section id="compute">
+<h2>Computing power</h2>
+<h3 id="memory">Does it fit into memory?</h3>
+<p>A model with 7 billion weights and 2 bytes for each needs 14 gigabytes just to answer. Training needs much more: for each weight also the gradient and the notes of the optimiser. As a rule of thumb, count with 16 bytes per weight, so 112 gigabytes. That is more than most graphics cards have.</p>
+<ul>
+<li>Mixed precision: calculate with 2 bytes instead of 4 wherever it does no harm.</li>
+<li>Gradient checkpointing: do not store the intermediate results but calculate them again. This saves memory and costs time.</li>
+<li>Model parallelism: spread one model over several cards. Then a fast connection between them is important.</li>
+</ul>
+{{Q:mem}}
+<h3 id="ckpt">Saving the state</h3>
+<p>With thousands of cards, some device fails every few hours. Then everybody stops, because the cards work together. So the state is saved regularly. Such a saved state is called a checkpoint. Saving often costs time each time. Saving rarely means that much is lost at each failure.</p>
+<div class="key">$$T_{\text{best}}\approx\sqrt{2\,C\,M}$$</div>
+<p>Here $C$ is the time for saving and $M$ the mean time between two failures. With 3 minutes and 180 minutes this gives $\sqrt{2\times3\times180}=32.9$ minutes.</p>
+<div class="demo" id="d-ckpt"><h4>How often to save?</h4><p class="hint">After a failure, 10 minutes go by until the training is running again. Find the best interval.</p><div class="body"></div></div>
+{{M:compute}}
+</section>
+
+<section id="finetune">
+<h2>Fine-tuning</h2>
+<h3 id="need">Do you need it at all?</h3>
+<p>Go from the cheap to the expensive. Often the first step is enough.</p>
+<ol>
+<li>A better prompt, perhaps with a few examples. Costs minutes.</li>
+<li>Looking things up. A search finds suitable documents and puts them into the prompt. This is called RAG. It is right when knowledge is missing or changes.</li>
+<li>Fine-tuning. It is right when the behaviour is wrong: format, tone, a special kind of task, and hundreds of good examples exist.</li>
+</ol>
+<p>Fine-tuning teaches a manner rather than facts. And for numbers from sensors or tables, a small classical model is usually better, cheaper and faster than any LLM.</p>
+<div class="demo" id="d-need"><h4>Which tool fits?</h4><p class="hint">Eight tasks. Choose the cheapest one that solves the problem.</p><div class="body"></div></div>
+<h3 id="lora">LoRA: only a small addition</h3>
+<p>Full fine-tuning changes all weights. Then you have a second model of full size. LoRA freezes the original and learns only a small addition for some tables of weights. Instead of a table with $d\times d$ numbers, it learns two narrow ones with $r$ columns.</p>
+<div class="key">$$W'=W+A\,B,\qquad \text{new numbers}=r\,(d_{\text{in}}+d_{\text{out}})$$</div>
+<div class="ex"><h4>Example: one table of weights</h4>
+<p>A table with 4096 rows and 4096 columns contains $4096\times4096=16777216$ numbers. With $r=8$, LoRA learns $8\times(4096+4096)=65536$ numbers.</p>
+<p>That is $65536/16777216=0.0039$, so about 0.4 per cent.</p></div>
+<p>The small addition is called an adapter. One foundation model can serve many tasks if you exchange the adapters. The general name for such economical methods is PEFT, parameter-efficient fine-tuning.</p>
+<div class="demo" id="d-lora"><h4>Many tasks, one base</h4><p class="hint">A model with 7 billion weights. Compare full copies with adapters.</p><div class="body"></div></div>
+{{M:finetune}}
+{{Q:lora1}}
+</section>
+
+<section id="versions">
+<h2>Versions</h2>
+<h3 id="two">Two kinds of models, two ways</h3>
+<div class="scroll"><table><thead><tr><th></th><th>Foundation model</th><th>Fine-tuned model</th></tr></thead><tbody>
+<tr><td>Lifetime</td><td>Long, many users</td><td>Short, one task</td></tr>
+<tr><td>What is versioned</td><td>Stable releases, like the main branch</td><td>Every model with its origin, plus data, code and prompts</td></tr>
+<tr><td>Training data</td><td>Too large for DVC. The records of the training run show the origin</td><td>Small, so DVC fits well</td></tr>
+<tr><td>Going back</td><td>Rare and expensive</td><td>Previous model in the registry</td></tr>
+</tbody></table></div>
+<h3 id="lineage">The family tree</h3>
+<p>A fine-tuned model without its parents is worthless when something goes wrong. Write down for each one which model it came from, with which data, which prompt and which settings.</p>
+<pre><code>base-7b
+└─ support-week1        data v1
+   └─ support-week2     data v2
+      ├─ support-week2-lora
+      └─ support-week2-4bit</code></pre>
+<p>Names such as "support-week2-4bit" say more than "v17". They are called semantic tags. A model registry stores the large files. Git keeps the code, the prompts and the settings.</p>
+{{M:versions}}
+{{Q:tree}}
+</section>
+
+<section id="tests">
+<h2>Testing when no answer is the only one</h2>
+<h3 id="kinds">What to test</h3>
+<div class="scroll"><table><thead><tr><th>Test</th><th>Question</th></tr></thead><tbody>
+<tr><td>Small parts</td><td>Is the prompt filled in correctly? Is the text divided into tokens correctly?</td></tr>
+<tr><td>Format</td><td>Is it valid JSON? Is it one of the allowed words?</td></tr>
+<tr><td>Known answers</td><td>Is the fact right? Is the number right?</td></tr>
+<tr><td>Regression</td><td>Can the model still do everything it could do last week?</td></tr>
+<tr><td>Same question several times</td><td>Does the content remain the same?</td></tr>
+<tr><td>Safety</td><td>What does it do with insults, traps, and requests to ignore its rules?</td></tr>
+<tr><td>Usefulness</td><td>Does the answer match the question at all?</td></tr>
+</tbody></table></div>
+<p>The last row is easily forgotten. An insurance bot is asked whether diabetes is covered, and explains the price of hospital rooms in polite, correct English. It passes every test for language and insults, and is of no use.</p>
+<h3 id="judge">Who gives the marks?</h3>
+<ul>
+<li>A rule, wherever possible: number, word, format. Cheap and always the same.</li>
+<li>A second language model with a clear list of criteria. Fast, but it has preferences, for example for long answers. So compare it with people now and then.</li>
+<li>People. Slow and expensive, but needed for samples and for difficult cases.</li>
+</ul>
+<h3 id="strict">Strict or lenient</h3>
+<p>Decide beforehand what counts as right. If the expected answer is "versicolor", is "This is Iris versicolor." right too? A strict rule says no, a lenient one yes. Report both numbers. The first measures the format, the second the knowledge.</p>
+{{M:tests}}
+{{Q:strictq}}
+</section>
+
+<section id="cicd">
+<h2>CI and CD for language models</h2>
+<h3 id="ci">What changes in CI</h3>
+<div class="scroll"><table><thead><tr><th></th><th>Classical model</th><th>LLM</th></tr></thead><tbody>
+<tr><td>Machine</td><td>An ordinary computer</td><td>Graphics cards, or calls to a paid service</td></tr>
+<tr><td>Result of two runs</td><td>Nearly the same</td><td>Varies, even with the same prompt</td></tr>
+<tr><td>Limit</td><td>A fixed number</td><td>A number with a tolerance, from enough examples</td></tr>
+<tr><td>Versioned</td><td>Code and data</td><td>Prompts and the judge model too</td></tr>
+<tr><td>Files</td><td>Megabytes</td><td>Gigabytes, so keep copies near the test machines</td></tr>
+</tbody></table></div>
+<p>To calm the results, fix the random seed, set the temperature to 0 and record the exact version of the model. Small differences remain. So the gate needs a tolerance. If it is too small, it blocks good models. If it is too large, it lets bad ones through. Only more examples help against both.</p>
+<div class="demo" id="d-exam"><h4>A gate with tolerance</h4><p class="hint">The old model has 90%. A new one that is just as good should pass, one with only 85% should not.</p><div class="body"></div></div>
+<h3 id="cd">Two speeds in CD</h3>
+<p>A foundation model has many users who depend on it. It is released rarely and with extensive safety tests, like the main branch. Fine-tuned models live on release branches. They are released quickly, for few users first, and can be exchanged quickly.</p>
+<h3 id="frozen">It does not learn while talking</h3>
+<p>Many people believe that a chatbot learns from each conversation. It does not. The weights are frozen. What looks like memory is text: earlier messages or notes that the application puts back into the prompt. New facts reach the model by looking them up, or by new training.</p>
+<p>That is why the application around the model needs tests too: the search, the way documents are cut into pieces, the access to databases, the hiding of personal data. A bank assistant that explains a fee needs the identity of the customer, his bookings and the price list. The language model only writes the sentence.</p>
+{{M:cicd}}
+{{Q:learns}}
+</section>
+
+<section id="cases">
+<h2>What happened in real companies</h2>
+<h3 id="meta">Meta: a failure every three hours</h3>
+<p>While training the largest Llama 3 model, Meta kept records for 54 days. On up to 16384 graphics cards, there were 419 unplanned interruptions, about one every three hours. About three quarters of them came from hardware, most often from graphics cards and their memory.</p>
+<p>Even so, more than 90 per cent of the time was used for real training. The team had made saving and restarting very fast and automated most repairs. At this size, a failure is not an exception but part of the plan.</p>
+<h3 id="wedding">One sentence, sixty thousand times</h3>
+<p>Researchers looked for duplicates in a well-known collection of web texts. A single sentence of 61 words, advertising wedding ideas, occurred more than 60000 times. In several collections, over 4 per cent of the test texts were also in the training data.</p>
+<p>They trained models with and without duplicates. The models from cleaned data copied memorised text about ten times less often, and were just as good or better with fewer steps. Cleaning made training cheaper and the model better.</p>
+{{Q:testleak}}
+<h3 id="bloomberg">Bloomberg: a model of its own</h3>
+<p>In March 2023 Bloomberg presented a model with 50 billion weights, trained from scratch on 363 billion tokens of financial texts and almost as many general ones. On financial tasks it was clearly better than open models of similar size.</p>
+<p>In the same year other researchers compared it with general models. On many of the financial tasks, ChatGPT and GPT-4 were better, without any special training. A model of one's own can still make sense, for example for private data. But plan for the day when a general model overtakes it.</p>
+{{M:cases}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>How does LLMOps differ from MLOps?</summary>
+<p>"The basics are the same: versions, tests, slow release, monitoring. New are the prompt as part of the program, answers without a single right solution, invented facts, and very large files. In addition, I usually do not train the model myself. So I must also expect the supplier to change it."</p></details>
+<details class="more"><summary>Prompt, RAG or fine-tuning: how do you decide?</summary>
+<p>"I first write a small test set, then try a better prompt. If knowledge is missing or changes often, I take RAG. If the behaviour is wrong although the knowledge is there, for example the format, I consider fine-tuning, provided I have some hundred good examples. I compare all variants on the same test set, including the cost per request."</p>
+<p>They may ask next: can they be combined? Yes. Fine-tuning for the manner, RAG for the facts.</p></details>
+<details class="more"><summary>What is LoRA, and why is it so popular?</summary>
+<p>"The original weights stay frozen. For some tables, two narrow ones are learned, and their product is added. This often takes less than one per cent of the numbers. So it fits into less memory, the files are small, and one base serves many tasks."</p></details>
+<details class="more"><summary>How do you test something that answers differently each time?</summary>
+<p>"I divide the test. Format and facts I check with rules. For open answers I use a list of criteria, a second model as a judge and samples checked by people. I ask important questions several times. The gate works with shares and a tolerance that fits the number of examples. And every mistake from operation becomes a new test."</p></details>
+<details class="more"><summary>The supplier updates the model overnight. How do you protect yourself?</summary>
+<p>"I fix an exact version instead of 'latest', if the supplier offers this. My test set runs every night, so I notice changes. Before a planned change I compare both versions on it. And I keep the prompts in Git, because a new model sometimes needs a different prompt."</p></details>
+<details class="more"><summary>Why does the chatbot not know yesterday's news?</summary>
+<p>"Because its weights have been fixed since training. It does not learn from conversations either. For current facts, the application must look them up and put them into the prompt. Then I must test the search as well, because a wrong document leads to a wrong answer."</p></details>
+<h3 id="project">Talking about your project</h3>
+<div class="ex"><h4>An example with fine-tuning</h4>
+<p>"I fine-tuned a small Gemini model with 100 examples to name a kind of flower from four measurements. In the first attempt, nothing changed. The training had only about 8 steps. With more epochs and a higher learning rate, the loss fell from 2.73 to 0.001, and all 30 test rows were right.</p>
+<p>Then I looked at the untuned model again. By the strict rule it had 0 of 30, because it wrote whole sentences. With a lenient reading, it had 29 of 30 right. So the fine-tuning had taught it mainly the format and hardly any knowledge.</p>
+<p>From this I learned to measure the untuned model first, in both ways. A better prompt might have been enough here. And 30 rows are few: a perfect result can still hide some per cent of errors."</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each line from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Choose an answer and press Check. If it is wrong, the page tells you which mistake you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

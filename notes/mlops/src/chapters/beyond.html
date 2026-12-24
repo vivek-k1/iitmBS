@@ -1,0 +1,186 @@
+<!-- Sources: transcripts 53 to 55, slides week 12, LaTeX notes w12.tex.
+d-fed: eight devices with quadratic losses, exact local steps, checked in Node. d-dp: Laplace noise with scale 1/epsilon on a count.
+Cases. Gboard: Hard et al. 2018; Xu et al., arXiv 2305.18465, ACL 2023 (more than twenty models with formal guarantees); Google Research blog, February 2024 (all next word models). Hospitals: Pati et al., Nature Communications 13, 7346, 2022 (71 sites, 6 continents, 6314 patients, 33 per cent better outline of the operable tumour than a model from public data). Census: Abowd et al., arXiv 2312.11283 (single records rebuilt from the tables of 2010, differential privacy for 2020). UniSuper: joint statement with Google Cloud, 8 May 2024, Google blog 24 May 2024 (more than half a million members, about a week, the joint statement speaks of both geographies, the later Google report corrects this to one private cloud over two zones in one region, backups in Cloud Storage and third-party backup software survived).
+The interview section has no story of an own project, because there is no own result for this topic. -->
+
+<section id="fed">
+<h2>The model travels, the data stays</h2>
+<h3 id="idea">Learning without collecting</h3>
+<p>Usually all data is brought to one place, and the model learns there. Sometimes this is not possible. Nobody wants to send his messages to a company, and hospitals may not simply pass on pictures of patients. Federated learning turns it round. The model goes to the data.</p>
+<ol>
+<li>The server sends the current model to some devices.</li>
+<li>Each device trains it a little with its own data.</li>
+<li>It sends back only the changed weights, not the data.</li>
+<li>The server takes the average and begins the next round.</li>
+</ol>
+<div class="key">$$w=\frac{n_1w_1+n_2w_2+\dots+n_Kw_K}{n_1+n_2+\dots+n_K}$$</div>
+<p>Here $w_k$ are the weights from device $k$, and $n_k$ is the number of its examples. Whoever has more data has more influence. The method is called federated averaging.</p>
+{{Q:avg}}
+<h3 id="hard">What makes operation difficult</h3>
+<ul>
+<li>Devices come and go. Phones take part only when they are charging, on Wi-Fi and not in use.</li>
+<li>Some are slow. The server does not wait for the last one, but only for enough of them.</li>
+<li>Some are out of date. A laptop that was off for a week trains an old model. Such results are thrown away or count less.</li>
+<li>The data is not alike. Each person writes differently. Experts say it is not independent and identically distributed, or non-IID for short.</li>
+<li>You cannot look at the data to find a mistake.</li>
+</ul>
+<p>Many training steps on the device save rounds, because less has to be sent. But if the data differs, each device runs off in its own direction, and the average ends up in the wrong place.</p>
+<div class="demo" id="d-fed"><h4>Eight phones learn together</h4><p class="hint">The map shows two weights of the model. Orange points: the best place for each phone. Green ring: the best place for all together. Blue path: the common model.</p><div class="body"></div></div>
+{{M:fed}}
+</section>
+
+<section id="secret">
+<h2>Keeping the secret</h2>
+<h3 id="secagg">Only the sum is visible</h3>
+<p>Weights can give away something about the data too. With secure aggregation, the server sees only the sum. Every two devices agree on a random number. One adds it, the other subtracts it. Each single message looks like noise, but in the sum all these numbers cancel.</p>
+<div class="demo" id="d-mask"><h4>Three phones and their masks</h4><p class="hint">Each phone hides its number. What does the server learn?</p><div class="body"></div></div>
+<h3 id="dp">Differential privacy</h3>
+<p>Even a sum or an average can betray somebody, if you know everything about all the others. Differential privacy adds just enough chance that nobody can tell whether a certain person was included or not.</p>
+<div class="key">$$P(\text{result with me})\le e^{\varepsilon}\cdot P(\text{result without me})$$</div>
+<p>The number $\varepsilon$ (epsilon) is the privacy budget. Small means strong protection and much noise. If you count people, noise with the scale $1/\varepsilon$ is enough, because one person changes a count by at most 1. With each further question to the same data, the budgets add up.</p>
+<div class="demo" id="d-dp"><h4>How many are ill?</h4><p class="hint">In a village, 40 people have an illness. The office publishes the number with noise. Your neighbour moves in. Can anybody tell from the number whether he is ill?</p><div class="body"></div></div>
+{{Q:eps}}
+<h3 id="crypto">Calculating with locked data</h3>
+<p>With homomorphic encryption, a computer calculates with encrypted numbers. It sees neither the input nor the result. Only the owner of the key can open the result. This is very safe and very slow. So it is used for small, sensitive parts, for example when several hospitals add up results.</p>
+<h3 id="names">Removing names is not enough</h3>
+<p>Whoever deletes only names has not made data anonymous. Date of birth, postcode and gender together often fit only one person. Replacing names with numbers protects against curious looks, but not against somebody with a second list.</p>
+{{M:secret}}
+{{Q:which}}
+</section>
+
+<section id="edge">
+<h2>Models on the device</h2>
+<h3 id="why">Why at the edge</h3>
+<p>Edge means that the model runs where the data is created: in the phone, the car, the camera, the machine. A car cannot wait for an answer from a data centre before it brakes. There are three reasons: speed, privacy, and work without a network. The price is little memory, little power and a limited battery. That is why models are <a href="optimisation.html#smaller">made smaller</a> beforehand.</p>
+<h3 id="updates">Updates for a million devices</h3>
+<p>On a server, you replace the model in a minute. A device in a drawer gets the new one only when it is switched on again. So several versions are in use at the same time for weeks.</p>
+<ul>
+<li>Release in stages: 1 per cent, then 10, then all, with a stop button.</li>
+<li>Sign the file, and check it on the device before loading.</li>
+<li>Keep the old model on the device, in case the new one fails.</li>
+<li>Report the version with every message, otherwise you cannot interpret any number.</li>
+<li>The server must still understand old versions.</li>
+</ul>
+<div class="demo" id="d-fleet"><h4>How long until everybody has it?</h4><p class="hint">Part of the devices is online each day. Some are hardly ever switched on. Watch the last ones.</p><div class="body"></div></div>
+<h3 id="offline">Without a network</h3>
+<p>Decide beforehand what the device does offline. It should decide by itself, store results and send them later. And there must be a safe state if the model fails, for example a simple fixed rule.</p>
+{{M:edge}}
+{{Q:fleet1}}
+</section>
+
+<section id="clouds">
+<h2>Several clouds</h2>
+<h3 id="multi">How it comes about, and what it costs</h3>
+<p>Large companies rarely use only one place. One department began with Amazon, another with Google, and the clinical data must stay in the company's own data centre. This is called multi-cloud, or hybrid if own computers are included.</p>
+<div class="scroll"><table><thead><tr><th>Advantage</th><th>Price</th></tr></thead><tbody>
+<tr><td>You do not depend on one supplier</td><td>Several systems for access rights</td></tr>
+<tr><td>Each cloud for what it does best</td><td>Data traffic between clouds costs money and time</td></tr>
+<tr><td>Data can stay in the country</td><td>Monitoring is spread over many places</td></tr>
+<tr><td>Protection if one fails</td><td>Only if you really practise moving</td></tr>
+</tbody></table></div>
+<h3 id="portable">What stays portable</h3>
+<p>Containers and Kubernetes hide the differences between computers. Open formats and tools help too: Parquet for data, ONNX for models, MLflow for experiments, Prometheus for monitoring. Ready-made special services of a cloud save work at the beginning but bind you to it. Both can be right. Decide on purpose.</p>
+{{M:clouds}}
+</section>
+
+<section id="truth">
+<h2>Good labels</h2>
+<h3 id="labels">Labelling is work for a pipeline</h3>
+<p>The best model learns only what the labels say. For language models, people write model answers, compare two answers, or mark mistakes. There are companies that live from this alone. An orderly process looks like this:</p>
+<ol>
+<li>Write clear rules with examples of difficult cases.</li>
+<li>Let a model suggest labels, and let people check them.</li>
+<li>Give a part of the cases to several people, and measure how often they agree.</li>
+<li>If they disagree, ask an expert and improve the rules.</li>
+<li>Mix in cases with known answers to check quality.</li>
+</ol>
+<h3 id="majority">Three heads are better than one</h3>
+<p>If three people decide independently and each is right with probability $p$, the majority is right with probability $p^3+3p^2(1-p)$. With $p=0.8$ this gives $0.8^3+3\times0.8^2\times0.2=0.896$. It costs three times as much, though. So it is used mainly for difficult cases.</p>
+{{Q:vote}}
+<h3 id="active">Which cases first?</h3>
+<p>With active learning, the model chooses for itself what is labelled next: the cases where it is most uncertain. A thousand well-chosen examples can help more than ten thousand random ones. But keep a random sample for testing. A test set with only difficult cases gives a wrong picture.</p>
+{{M:truth}}
+</section>
+
+<section id="future">
+<h2>Where it is going</h2>
+<h3 id="software">From rules to agents</h3>
+<div class="scroll"><table><thead><tr><th>Stage</th><th>Who writes the behaviour?</th><th>Example of a spam filter</th></tr></thead><tbody>
+<tr><td>Software 1.0</td><td>People write rules</td><td>"If the sender ends in this address, then spam"</td></tr>
+<tr><td>Software 2.0</td><td>A model learns it from data</td><td>A classifier trained on marked mails</td></tr>
+<tr><td>Software 3.0</td><td>People describe it in plain language, and agents build it</td><td>"Sort out advertising, but never mails from my family"</td></tr>
+<tr><td>AI solves it directly</td><td>No program is left to deploy</td><td>The assistant reads the mail and decides</td></tr>
+</tbody></table></div>
+<p>Each stage makes building easier and checking more important. If a sentence is enough to make a program, then tests, rights, traces and responsibility decide whether it may be used. That is exactly what operations is about.</p>
+<h3 id="trends">What to watch</h3>
+<ul>
+<li>Agents talk to each other and to tools. Common interfaces such as MCP describe what a tool can do, so that a model can choose it by itself.</li>
+<li>Ready-made platforms are good for small companies. Large ones often build their own from open parts.</li>
+<li>Good data of one's own becomes more valuable, because everybody can get the models.</li>
+</ul>
+{{M:future}}
+</section>
+
+<section id="cases">
+<h2>What happened in real companies</h2>
+<h3 id="gboard">Gboard: a keyboard that learns in secret</h3>
+<p>The keyboard Gboard suggests the next word. For this, it must learn how people write, without reading their messages. Google trains the models on the phones, and only updates leave the device. In 2023 the company reported more than twenty such models with a guarantee by differential privacy. Since then, this has been a condition for new ones.</p>
+<p>The work behind it lies in operation. Which phones may take part, and how often? How long must one pause before it takes part again? These rules decide how strong the privacy guarantee can be.</p>
+<h3 id="tumour">71 hospitals, one model</h3>
+<p>Glioblastoma is a rare tumour of the brain. No hospital sees enough patients for a good model. In 2022, 71 institutions on six continents trained one together, with the pictures of 6314 patients, and no picture left its hospital.</p>
+<p>The common model outlined the operable part of the tumour 33 per cent better than one trained on public data. Before that, however, everybody had to agree on the same rules for drawing the outlines and prepare the pictures in the same way. The technical part was only half of the work.</p>
+{{Q:hospital}}
+<h3 id="census">A census that gave too much away</h3>
+<p>After the census of 2010, the American statistical office published only tables, no single persons. Later its own researchers tried an attack. From the many tables they could calculate back the records of single people, and find some of them again with the help of other lists.</p>
+<p>For 2020 the office therefore used differential privacy. This was disputed, because the noise makes numbers for small places less exact. It is an open trade: protection or accuracy. With $\varepsilon$ it can at least be stated in a number.</p>
+<h3 id="unisuper">UniSuper: one mistake, all copies in reach</h3>
+<p>The Australian pension fund UniSuper ran its systems in a private cloud of Google, spread over two zones, so that one could fail. In May 2024 this whole private cloud was deleted. When it was set up, an employee of Google had left one field empty. So the system gave it an end date one year later, and nobody was warned. More than half a million members could not see their accounts for about a week.</p>
+<p>Backups that did not hang on this private cloud made the recovery possible, among them copies made with the software of another provider. Two zones protect against a fire or a power cut. They do not protect against a mistake in the one thing that both belong to.</p>
+{{M:cases}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>When would you use federated learning?</summary>
+<p>"When the data must not or cannot leave its place, but a common model would help: phones, hospitals, banks. If it may be collected, I would do that, because it is much simpler. The price is devices that come and go, different data in each place, and errors that I cannot look at."</p></details>
+<details class="more"><summary>Is federated learning private by itself?</summary>
+<p>"No. The data stays where it is, but the weights can still reveal something. I combine it with secure aggregation, so that the server sees only sums, and with differential privacy, so that even the finished model does not depend noticeably on one person."</p></details>
+<details class="more"><summary>Explain differential privacy without a formula.</summary>
+<p>"I publish a result with a little chance added, just so much that it would look practically the same with or without you. Then nobody can conclude anything about you, even if he knows a lot. The strength is set by a number. More protection means less accurate results, and every further question uses up some of the protection."</p></details>
+<details class="more"><summary>How do you update a model on a million devices?</summary>
+<p>"In stages, signed, and with the old model kept on the device. I watch errors and quality for each version, and can stop. I expect some devices to be weeks behind, so the server must understand several versions. For urgent cases I have a switch that turns the model off and uses a simple rule."</p></details>
+<details class="more"><summary>Should we use several clouds?</summary>
+<p>"Not for its own sake. It costs knowledge, data traffic and more complicated rights. Good reasons are laws, a special service, or a backup that does not hang on the same account. I would at least keep it possible to move, with containers and open formats, and have an independent copy of the most important data."</p></details>
+<details class="more"><summary>Our labels contradict each other. What do you do?</summary>
+<p>"I give the same cases to several people and measure how often they agree. Then I look at the cases of disagreement. Often a rule is missing. I add it with examples, train the people and mix in cases with known answers. If experts also disagree, the task is not clear enough, and then no model can be better either."</p></details>
+<h3 id="project">Talking about your project</h3>
+<div class="ex"><h4>If you have not built it yourself</h4>
+<p>"I have not used federated learning in a project yet, but I can say how I would begin. I would take a small dataset, divide it among five simulated devices, once evenly and once so that each has almost only one class. Then I would compare the common model with one trained on all data.</p>
+<p>From my own pipeline I know versions, tests, monitoring and gradual release. All this is also needed here, only that I cannot see the data. So I would plan first how I notice a mistake without looking at examples."</p>
+<p>Such an answer is honest and still shows how you work. If you have an evening, do the experiment, and replace the first sentence.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each line from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Choose an answer and press Check. If it is wrong, the page tells you which mistake you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

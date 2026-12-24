@@ -1,0 +1,103 @@
+{
+  "paperId": "da5004-2026-t1-endterm-an",
+  "questions": {
+    "da5004-2026-t1-endterm-an-q2": {
+      "steps": [
+        "During training the whole target sentence is fed to the decoder at once. Think about what the decoder could wrongly look at.",
+        "Without a mask, position t could attend to later target tokens, including the very word it must predict. The mask sets those scores to -infinity, so their weights become 0.",
+        "So the mask preserves the auto-regressive property: the prediction for position t depends only on outputs before t. Ignoring padding is the job of a separate padding mask."
+      ]
+    },
+    "da5004-2026-t1-endterm-an-q3": {
+      "steps": [
+        "T5 trains the decoder to output only the removed text, with sentinels showing which gap each piece belongs to.",
+        "In \"Thank you for <X> me to your <Y> last week.\", <X> stands for \"inviting\" and <Y> stands for \"party\".",
+        "Write each sentinel followed by its missing text, then a final sentinel to end: <X> inviting <Y> party <Z>.",
+        "Reproducing the full sentence is what BART does. The version that also contains \"me\" and \"last week\" is wrong because those words were never masked."
+      ]
+    },
+    "da5004-2026-t1-endterm-an-q4": {
+      "steps": [
+        "Cost O(cTd) means each token looks at only c neighbours instead of all T tokens. Think about what information it cannot see.",
+        "If a relevant word is farther away than the window, one layer has no connection to it, so no attention weight can be given to it.",
+        "So the limitation is a small receptive field with no direct long-range dependencies. Many layers must be stacked to pass information further. Memory actually goes down, and windows can still be computed in parallel."
+      ]
+    },
+    "da5004-2026-t1-endterm-an-q6": {
+      "steps": [
+        "Recall how BERT inputs are prepared: length limit, type of text used, tokenizer, and special tokens. Check each statement against this.",
+        "BERT has learned position embeddings for 512 positions, so the maximum length is 512 tokens. It is trained on long contiguous text (books and Wikipedia), because next sentence prediction needs sentences in their real order.",
+        "Every input starts with [CLS], and [SEP] separates the sentences.",
+        "These three statements are correct. The BPE statement is wrong because BERT uses a WordPiece vocabulary of about 30,000 tokens; BPE is used by GPT-style models."
+      ]
+    },
+    "da5004-2026-t1-endterm-an-q8": {
+      "steps": [
+        "Top-p sampling keeps the smallest set of most probable tokens whose cumulative probability reaches p. Here p = 0.75.",
+        "Add from the top: apple = 0.40, then apple + banana = 0.65. This is still below 0.75.",
+        "Adding cherry gives 0.80, which crosses 0.75, so stop here. The pool is apple, banana, cherry, which is 3 tokens."
+      ]
+    },
+    "da5004-2026-t1-endterm-an-q9": {
+      "steps": [
+        "Every step processes one batch, so tokens per step = batch size x sequence length.",
+        "Tokens per step = 2048 x 512 = 1,048,576.",
+        "Over 10^6 steps this is 1,048,576 x 10^6 = 1.048576 x 10^12 tokens.",
+        "One billion is 10^9, so this is 1048.576 billion, or about 1048 (B), within the accepted range."
+      ]
+    },
+    "da5004-2026-t1-endterm-an-q10": {
+      "steps": [
+        "The score matrix has one entry for each pair of tokens, so its size depends on T x T and not on d_model.",
+        "After doubling, the size is (2T) x (2T) = 4 T^2. For example, 1024 x 1024 = 1,048,576 against 512 x 512 = 262,144.",
+        "The ratio is 4, so memory grows 4 times. The answer 2 would hold only for linear growth."
+      ]
+    },
+    "da5004-2026-t1-endterm-an-q11": {
+      "steps": [
+        "Temperature sampling divides every logit by T before softmax. Here T = 2.0, which makes the distribution flatter.",
+        "Scaled logits: apple 1, banana 0.5, cherry 0, date -0.5.",
+        "Exponentials: 2.718, 1.649, 1.000, 0.607. Their sum is 5.974.",
+        "P(apple) = 2.718 / 5.974 = 0.455, about 0.46. Without temperature it would be about 0.64, so T = 2 has reduced its lead."
+      ]
+    },
+    "da5004-2026-t1-endterm-an-q12": {
+      "steps": [
+        "Each attention score is a dot product of two vectors of size d. So count the scores first, then the multiplications per score.",
+        "With local attention each of the T = 1000 tokens is compared with c = 10 tokens, giving 1000 x 10 = 10,000 scores.",
+        "Each score takes d = 64 multiplications, so the total is 10,000 x 64 = 640,000. This is the c x T x d cost; full attention would need 1000 x 1000 x 64 = 64,000,000. Edge effects are ignored."
+      ]
+    },
+    "da5004-2026-t1-endterm-an-q14": {
+      "steps": [
+        "The causal mask only tells the model which tokens are in the past. Ask whether it says how far back each one is.",
+        "Dot-product attention itself does not use order: among visible past tokens, a word 1 step back and the same word 10 steps back get the same score. The model gets only a weak, indirect hint from the mask.",
+        "RoPE or sinusoidal encodings give position or distance directly. This strong inductive bias helps the model learn structure and distance-based relations more efficiently.",
+        "Memory of K and V is not reduced by this, and attending to future tokens is the opposite of what a causal LLM needs."
+      ]
+    },
+    "da5004-2026-t1-endterm-an-q15": {
+      "steps": [
+        "GQA lies between multi-head attention (each query head has its own K/V) and multi-query attention (all query heads share one K/V).",
+        "The H query heads are divided into G groups, and all query heads in one group share a single Key/Value head.",
+        "So one K/V head per group gives G Key/Value heads, with 1 < G < H. G = 1 would be MQA and G = H would be ordinary MHA."
+      ]
+    },
+    "da5004-2026-t1-endterm-an-q17": {
+      "steps": [
+        "In RPE, final logit = content logit + b(d), where d = i - j. The order matters: query position minus key position.",
+        "For key 3: d = 5 - 3 = 2, so the bias is b(2) = 0.4. For key 7: d = 5 - 7 = -2, so the bias is b(-2) = -0.6.",
+        "Final values: s(5,3) = 1.0 + 0.4 = 1.4 and s(5,7) = 1.0 - 0.6 = 0.4.",
+        "The swapped pair (0.4 and 1.4) comes from wrongly using d = j - i."
+      ]
+    },
+    "da5004-2026-t1-endterm-an-q18": {
+      "steps": [
+        "The ALiBi bias is slope times distance, m x |i - j|. The question says to use absolute distance, so direction does not matter.",
+        "With i = 5, the distances to keys 3, 5 and 8 are 2, 0 and 3.",
+        "Multiply by m = -0.2: -0.4, 0 and -0.6.",
+        "So the bias values are [-0.4, 0, -0.6]: farther keys are penalised more and the same position gets no penalty. A mix of signs would mean the absolute value was not taken."
+      ]
+    }
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "paperId": "se2001-2022-t3-endterm-fn",
+  "questions": {
+    "se2001-2022-t3-endterm-fn-q164": {
+      "steps": [
+        "Check the options of each echo. -n stops the newline at the end, and -e makes backslash n act as a real new line.",
+        "First echo prints star and space, with no newline. So the next output continues on the same line.",
+        "The second echo uses -ne: it prints a star, new line, a star, new line, then star and space. The third echo adds one more star on that last line.",
+        "So the lines are: two stars, one star, two stars. The version with visible backslash-n text would appear only if -e was missing."
+      ]
+    },
+    "se2001-2022-t3-endterm-fn-q165": {
+      "steps": [
+        "Two facts matter here: the target is a directory, and it sits on a different file system (the pen drive mounted at /mount) from the home directory.",
+        "A hard link is another name for the same inode. Inode numbers are valid only inside one file system, and Linux also does not let users hard link directories.",
+        "A soft link just stores the path /mount/bio/phase-2/project-312 as text, so it can cross file systems and can point to a directory. For example: ln -s /mount/bio/phase-2/project-312 ~/project-312.",
+        "So only a soft link works. Hard link fails on both counts, which also rules out the 'either' choice."
+      ]
+    },
+    "se2001-2022-t3-endterm-fn-q166": {
+      "steps": [
+        "Track where the selection starts and ends. In vi, G$ goes to the end of the last line and gg0 goes to the very first character.",
+        "In vi, v starts the selection at the end and gg0 stretches it to the start, so the whole document is selected, not one paragraph. Then y copies it without deleting anything.",
+        "Next, G moves to the last line and p pastes the copied text there. The Emacs keys do the same job by the question's hint: mark at the end, go to the start, copy, paste.",
+        "The original stays and one more copy is added, so the document is copied and pasted, giving two copies. (In default Emacs, Ctrl-w actually cuts, but the question's hint tells you to treat it as copy.)"
+      ]
+    },
+    "se2001-2022-t3-endterm-fn-q167": {
+      "steps": [
+        "Follow where the standard output of the loop goes. There are two places competing for it: > file2 and the pipe to tee.",
+        "The redirection > file2 on the loop is applied after the pipe is connected, so stdout goes to file2 and not into the pipe. file2 gets the lines of file1.",
+        "tee therefore receives no input. It prints nothing on the terminal and creates file3 with no content.",
+        "So the correct statement is that file3 will be empty. file2 is not empty, and nothing from file1 is shown on the terminal."
+      ]
+    },
+    "se2001-2022-t3-endterm-fn-q168": {
+      "steps": [
+        "The same character must appear three times, but the question does not say the three must be together. So gaps should be allowed.",
+        "(.) captures one character and backreference 1 matches that same character again. Putting .* between them allows anything, or nothing, in the gap.",
+        "So we need (.) then .* then backreference 1 then .* then backreference 1. It matches abaca, xabacay and also aaa.",
+        "The pattern without .* needs the three to be consecutive. The one with ^ and $ forces the string to start and end with that character, so it misses xabacay."
+      ]
+    },
+    "se2001-2022-t3-endterm-fn-q169": {
+      "steps": [
+        "Count how many lines are in the pattern space when the s command runs. sed reads one line by itself before running the script.",
+        "Each N appends one more line. With two N commands, the pattern space holds 1 + 2 = 3 lines joined by newline characters.",
+        "s with the g flag then deletes both newlines. For input 1 to 9 the output is 123, 456, 789.",
+        "So it merges every three consecutive lines into one. Saying two is the common mistake of forgetting the line that sed reads first."
+      ]
+    },
+    "se2001-2022-t3-endterm-fn-q170": {
+      "steps": [
+        "For each input line, first arr[$0]++ runs, and then the condition arr[$0] == 2 is checked. Think about when the count of a line equals 2.",
+        "The count for a line passes through 2 exactly once, at its second appearance. That is when it is printed.",
+        "A line appearing twice is printed once. A line appearing 4 times is also printed once, at the second time; later counts print nothing.",
+        "So the output is the lines repeated twice or more. 'Exactly twice' is wrong because awk prints while reading and cannot know if more copies will come."
+      ]
+    },
+    "se2001-2022-t3-endterm-fn-q171": {
+      "steps": [
+        "The new name needs three parts: the old file name, an underscore, and the time in the form 2022-10-20T14:52:58. Compare this with what stat gives: 2022-10-20 14:52:58.738413991 +0530.",
+        "${creation_time%%.*} removes the longest suffix starting at a dot, so .738413991 +0530 goes away and 2022-10-20 14:52:58 is left.",
+        "${temp/ /T} replaces the first space by T, giving 2022-10-20T14:52:58.",
+        "Then mv \"$file\" \"${file}_$temp\" gives myfile_2022-10-20T14:52:58, as required. The similar script that moves to \"$temp\" alone loses the original name, and the one-line mv choices keep the fraction and time zone and also lose the name."
+      ]
+    },
+    "se2001-2022-t3-endterm-fn-q172": {
+      "steps": [
+        "The cron order is minute, hour, day of month, month, day of week. The hour uses the 24-hour clock, so convert the pm times first.",
+        "10:00 pm is hour 22 and 9:00 pm is hour 21, both with minute 0. Day of month is *, and Monday to Friday is 1-5 in the last field.",
+        "January to June: 0 22 * 1-6 1-5. July to December: 0 21 * 7-12 1-5.",
+        "So the correct pair has hour 22 with months 1-6 and hour 21 with months 7-12. Using hours 9 and 10 would run in the morning, and the pair with 21 first swaps the two halves of the year."
+      ]
+    },
+    "se2001-2022-t3-endterm-fn-q173": {
+      "steps": [
+        "For each config file, the source must be the plain file name inside backup_config (the current directory) and the destination must be the full absolute path read from the file named files.",
+        "Take file=/etc/x/app.conf as a test. ${file##*/} removes the longest prefix ending in /, giving app.conf. The replace-all form that deletes the pattern 'anything up to a slash' also gives app.conf.",
+        "So both while-read scripts run cp ./app.conf /etc/x/app.conf, which is a correct restore.",
+        "The script with ${file/*/} fails because * matches the whole path and leaves an empty source name. The script with cp \"$file\" \"./${file##*/}\" copies in the wrong direction, from the lost location into the backup."
+      ]
+    },
+    "se2001-2022-t3-endterm-fn-q174": {
+      "steps": [
+        "The patterns are joined by 'any of', so a line type is correct if every such line is matched by at least one of the three patterns.",
+        "^$ matches an empty line. ^([[:digit:]]){3,}$ matches a line made only of 3 or more digits. ^[^.]+$ matches a non-empty line that has no dot anywhere.",
+        "An empty line matches the first. A line of only four digits matches the second. A line without a dot matches the third (or the first if it is empty).",
+        "10.1 and any line with a dot fail all three. Lines without a space, with three spaces, or starting with two digits may still contain a dot, so they are not guaranteed to match. The answer is: empty line, only four consecutive numbers, line without a dot."
+      ]
+    },
+    "se2001-2022-t3-endterm-fn-q175": {
+      "steps": [
+        "Look at what happens for each match: grep -o gives one loop turn per ~ITER~ in the line, and each turn does count++ and then replaces the first ~ITER~ still left.",
+        "So every occurrence in a line gets replaced, not only the first. count is never reset, so the numbers go 1, 2, 3, ... across lines and are not constant.",
+        "count goes up once per occurrence, and the loop reads with < data (no pipe, so no subshell). Hence the final count equals the total number of ~ITER~ in the file. This statement is true.",
+        "Note: the official key also marks the grep -q / sed script as giving the same result, but that differs from my check. As printed it names no file and has no -i, and even with those added, sed puts the same number in the first match of every line (two lines with one ~ITER~ each both get 1, not 1 and 2)."
+      ]
+    },
+    "se2001-2022-t3-endterm-fn-q176": {
+      "steps": [
+        "echo runs only if neither continue is reached. Check what value f has when the second if is tested.",
+        "f is reset to 0 at the start of every turn. For i = 3, 6, 9 it becomes 1, but the first continue immediately skips the rest of that turn.",
+        "So whenever the second if is reached, f is 0. Its condition f equal to 1 is false, and that continue never runs.",
+        "Only 3 values out of 10 are skipped, so 10 - 3 = 7 lines are printed."
+      ]
+    },
+    "se2001-2022-t3-endterm-fn-q177": {
+      "steps": [
+        "Work out what each s command does to a single digit, and how that changes the character count.",
+        "The first command replaces every digit by two copies of itself. The 47 digits become 94, so the total becomes 53 + 94 = 147.",
+        "The second command finds a digit followed by the same digit and replaces the pair by one copy. Each doubled pair becomes a single digit again, so 47 characters are removed.",
+        "147 - 47 = 100 characters. Even repeated digits are safe: 11 becomes 1111 and then 11 again."
+      ]
+    },
+    "se2001-2022-t3-endterm-fn-q178": {
+      "steps": [
+        "Identify the formula: num is the sum of (x-mean x)(y-mean y), and it is divided by the square roots of the two sums of squares. This is the Pearson correlation coefficient.",
+        "The data rows are (1,2), (3,4), (5,6), (7,8). Column sums are 16 and 20 with NR=4, so mean x = 4 and mean y = 5.",
+        "Deviations of x are -3, -1, 1, 3 in some order, and y has exactly the same deviations because y = x + 1 in each row. So num = 20, denx_2 = 20, deny_2 = 20.",
+        "The script prints 20 / (sqrt(20) * sqrt(20)) = 1. This makes sense, since y = x + 1 is a perfect increasing straight line."
+      ]
+    }
+  }
+}

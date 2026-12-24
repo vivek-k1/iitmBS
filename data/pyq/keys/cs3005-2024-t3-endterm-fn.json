@@ -1,0 +1,136 @@
+{
+  "paperId": "cs3005-2024-t3-endterm-fn",
+  "questions": {
+    "cs3005-2024-t3-endterm-fn-q86": {
+      "steps": [
+        "Compare the two operators in z = x++ + --y: post-increment gives the old value, pre-decrement gives the new value.",
+        "x++ gives 2 (x becomes 3 later). --y first makes y = 4 and gives 4.",
+        "z = 2 + 4 = 6, so 6 is printed. Getting 7 means you used x = 3 or y = 5 by mistake."
+      ]
+    },
+    "cs3005-2024-t3-endterm-fn-q87": {
+      "steps": [
+        "Look at the first condition: a > b || a > c. For a to be the largest, should it beat only one of the others or both?",
+        "With ||, the code prints a even if a is greater than only one number. It fails when a is bigger than one number but smaller than the other.",
+        "For a = 3, b = 2, c = 4: 3 > 2 is true, so it prints 3, but the largest is 4.",
+        "So a = 3, b = 2, c = 4 gives the incorrect output. The other inputs give the right results 5, 4 and 3. The fix is to use && in place of ||."
+      ]
+    },
+    "cs3005-2024-t3-endterm-fn-q88": {
+      "steps": [
+        "See when the function adds 1 and when it just calls itself with n - 1.",
+        "If n % 2 != 0 (odd), it adds nothing. If n is even, it returns 1 + recursiveFun(n - 1). The base case n = 0 returns 0.",
+        "Try n = 6: 6, 4 and 2 add 1 each, and 5, 3, 1 add 0, so the result is 3.",
+        "So it counts the even numbers from 1 to n. It is not their sum, which would be 2 + 4 + 6 = 12 for n = 6."
+      ]
+    },
+    "cs3005-2024-t3-endterm-fn-q89": {
+      "steps": [
+        "To use arr[i][j] with int **arr, arr must point to an array of row pointers, and each row pointer must point to its own block of ints.",
+        "There are m rows, so the first malloc needs m * sizeof(int *) bytes.",
+        "Each row holds n columns, so a loop from i = 0 to m - 1 must do arr[i] = malloc(n * sizeof(int)).",
+        "The code that allocates m row pointers and then n ints per row is correct. The version with m and n swapped builds n rows of m columns, and a single malloc of m * n ints gives one flat block with no row pointers, so arr[i][j] will not work."
+      ]
+    },
+    "cs3005-2024-t3-endterm-fn-q90": {
+      "steps": [
+        "Write the values in binary, 6 = 0110 and 4 = 0100, then solve the two brackets separately.",
+        "x | y = 0110 | 0100 = 0110 (6). ~y flips every bit of 0100, so its last four bits are 1011.",
+        "0110 & 1011 = 0010 = 2, so 2 is printed. In simple words, & (~y) switches off the bits that are 1 in y, so the 4 is removed from 6."
+      ]
+    },
+    "cs3005-2024-t3-endterm-fn-q91": {
+      "steps": [
+        "The macro is SQUARE(x) x * x with no brackets. Put the text a + 1 in place of x exactly as written.",
+        "The line becomes result = a + 1 * a + 1. Multiplication is done before addition.",
+        "With a = 5: 5 + (1 * 5) + 1 = 11, so the output is 11. The value 36 would need the macro to be written as (x) * (x)."
+      ]
+    },
+    "cs3005-2024-t3-endterm-fn-q92": {
+      "steps": [
+        "The ternary operator picks the part before the colon if the condition is true, and the part after it if false. Check a > b with a = 5, b = 10.",
+        "5 > 10 is false, so the second part (a - b) is used.",
+        "result = 5 - 10 = -5, so -5 is printed. The value 15 would come only if a > b was true."
+      ]
+    },
+    "cs3005-2024-t3-endterm-fn-q93": {
+      "steps": [
+        "Check how a is passed to test(): it is a plain int parameter, not a pointer.",
+        "C passes by value, so test() works on its own copy. a += 10 makes the copy 15, and the copy disappears when the function ends.",
+        "The a in main remains 5, so the output is 5. To get 15 the function would need the address of a."
+      ]
+    },
+    "cs3005-2024-t3-endterm-fn-q94": {
+      "steps": [
+        "This time main calls func(&a), so think about what ptr points to inside the function.",
+        "ptr holds the address of a, so *ptr is a itself. *ptr += 5 changes a from 10 to 15.",
+        "After the call main prints a = 15. It would stay 10 only if a was passed by value."
+      ]
+    },
+    "cs3005-2024-t3-endterm-fn-q95": {
+      "steps": [
+        "Split 0xDEADBEEF into bytes from most to least significant: DE, AD, BE, EF. Then recall which end little-endian stores first.",
+        "Little-endian stores the least significant byte at the lowest address, so EF goes to 0x2000.",
+        "The next bytes follow at consecutive addresses: BE at 0x2001, AD at 0x2002, DE at 0x2003.",
+        "So the layout is EF, BE, AD, DE from 0x2000 to 0x2003. The order DE, AD, BE, EF at the same addresses is big-endian, and addresses never jump by 4 for single bytes."
+      ]
+    },
+    "cs3005-2024-t3-endterm-fn-q96": {
+      "steps": [
+        "ptr = arr makes ptr point to arr[0]. For an int pointer, adding 2 moves it by 2 elements, not 2 bytes.",
+        "After ptr += 2, ptr points to arr[2].",
+        "arr = {1, 2, 3, 4, 5}, so arr[2] = 3 and the output is 3."
+      ]
+    },
+    "cs3005-2024-t3-endterm-fn-q97": {
+      "steps": [
+        "In a union, i and f share the same memory. But arr has two separate unions, so check whether arr[0] and arr[1] affect each other.",
+        "arr[0].i = 42 is written and later read back as i. arr[1].f = 3.14 is written and later read back as f.",
+        "Each element is read using the same member that was last written, so there is no undefined behaviour. The output is arr[0]: 42, arr[1]: 3.14, with %.2f giving two decimals."
+      ]
+    },
+    "cs3005-2024-t3-endterm-fn-q98": {
+      "steps": [
+        "Think of a file that already has some data. What happens to that old data when you open it with w, and with a?",
+        "Mode w clears the file to zero length, so writing starts from the beginning. Mode a keeps the old data, and every write goes to the end.",
+        "So w writes at the beginning and a writes at the end. It is wrong to say both append, because w is an overwrite mode, and binary mode needs the letter b (wb, ab)."
+      ]
+    },
+    "cs3005-2024-t3-endterm-fn-q100": {
+      "steps": [
+        "Check each statement against how #ifdef, #elif and #endif work, and look for the one that breaks a rule.",
+        "Conditional compilation does include or exclude code, #elif does add more conditions, and every #if or #ifdef block must be closed with #endif. These three are true.",
+        "The remaining statement is that #ifdef can be used without defining the macro. #ifdef tests whether a macro is defined; if it is not, the test is false and the block is skipped, with no error.",
+        "Note: the official key marks this #ifdef statement as false, but in standard C it is actually true, so strictly none of the four statements is false. The key seems to mean that the block is not compiled unless the macro is defined."
+      ]
+    },
+    "cs3005-2024-t3-endterm-fn-q104": {
+      "steps": [
+        "ptrA points to a and ptrB points to b, so *ptrA is a and *ptrB is b.",
+        "*ptrA += *ptrB is therefore the same as a = a + b.",
+        "a = 5 + 10 = 15, and printf prints a, so the output is 15."
+      ]
+    },
+    "cs3005-2024-t3-endterm-fn-q105": {
+      "steps": [
+        "In an enum, a name without a value takes the previous value plus 1. An explicit value restarts the counting.",
+        "RED = 3 and BLUE = 4, then GREEN = 7 is given explicitly.",
+        "YELLOW = 8 and ORANGE = 9, so the output is 9. Counting straight from RED would wrongly give 7."
+      ]
+    },
+    "cs3005-2024-t3-endterm-fn-q106": {
+      "steps": [
+        "In arr[2][1] the first index is the row and the second is the column, and both start from 0.",
+        "Row 2 is the third row: {7, 8, 9}.",
+        "Column 1 is the second element of that row, so arr[2][1] = 8."
+      ]
+    },
+    "cs3005-2024-t3-endterm-fn-q107": {
+      "steps": [
+        "fgetc() reads one character per loop and count increases by 1 each time, until EOF comes.",
+        "So count is the number of characters in the file. Remember that the space is also a character.",
+        "Hello has 5, the space is 1 and World has 5, so count = 5 + 1 + 5 = 11. If you got 10, you missed the space."
+      ]
+    }
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "paperId": "se2002-2023-t2-endterm-fn",
+  "questions": {
+    "se2002-2023-t2-endterm-fn-q149": {
+      "steps": [
+        "Look at the column types in the table, not at how many columns there are. What must Tableau know about a column before it offers a map?",
+        "Tableau enables maps only when some field has a geographic role such as Country/Region, State or City. Here Country is stored as a plain String and Population as an Integer.",
+        "Changing Country from String to the geographic role Country/Region makes Tableau generate the latitude and longitude itself, so separate coordinate columns are not needed.",
+        "So the problem is column type incompatibility. The dataset is not incomplete: country names plus populations are enough for a map once the type is fixed."
+      ]
+    },
+    "se2002-2023-t2-endterm-fn-q156": {
+      "steps": [
+        "Compare the two styles: static anonymization masks a copy of the data once, while dynamic anonymization masks data on the fly each time it is queried.",
+        "A one-time need, such as sharing a single snapshot of a dataset, has no later updates or repeated live queries to handle.",
+        "One masked copy therefore does the full job, so the statement is TRUE. Dynamic anonymization is useful when data keeps changing or different users need different views."
+      ]
+    },
+    "se2002-2023-t2-endterm-fn-q157": {
+      "steps": [
+        "See what the table does: the single variable X became three columns AA, BB, CC, with exactly one 1 in each row.",
+        "This is one-hot (dummy) encoding. Row 1 is CC so it is 0 0 1, row 2 is AA so it is 1 0 0, and so on.",
+        "In pandas, get_dummies on the values CC, AA, BB, AA creates exactly these indicator columns (use dtype=int to display 0/1 in newer versions).",
+        "So the answer is pandas.get_dummies. BinaryEncoder does not exist in sklearn.preprocessing, and just importing numpy or seaborn encodes nothing."
+      ]
+    },
+    "se2002-2023-t2-endterm-fn-q161": {
+      "steps": [
+        "Read the formula in words: take |y_i - y_hat_i| for each record, add all 100 of them, then divide by 100.",
+        "Adding n values and dividing by n is a mean, and the values here are absolute errors. There is no division by y_i, so it is not a percentage error.",
+        "So the needed function is mean_absolute_error from sklearn.metrics. median_absolute_error would take the middle error instead of the average, and the two percentage names listed are not sklearn functions."
+      ]
+    },
+    "se2002-2023-t2-endterm-fn-q170": {
+      "steps": [
+        "Google Studio here means Google Data Studio, now called Looker Studio. Think about what kind of output people make in it.",
+        "It connects to sources like Google Sheets, BigQuery or CSV files and lets you drag charts, tables and filters onto a shareable report page.",
+        "So it is used to create dashboards for small scale projects. Network data is usually handled in tools like Gephi, and it is not a photo, video or comic editor."
+      ]
+    },
+    "se2002-2023-t2-endterm-fn-q172": {
+      "steps": [
+        "Separate two jobs: building the URL string with its query parameters, and sending the HTTP request to that URL.",
+        "Python's urllib has urllib.parse with functions like urlencode and urljoin. For example urlencode({'q': 'Chennai'}) gives q=Chennai, ready to attach after the ? in an API URL.",
+        "So Urllib is the library used to construct API urls. Requests is tempting, but its main job is to send the request and get the response; BeautifulSoup parses HTML and Pandas handles tables."
+      ]
+    },
+    "se2002-2023-t2-endterm-fn-q183": {
+      "steps": [
+        "Think of the three Tableau items from smallest to largest: one chart, a page of charts, and a guided sequence.",
+        "A worksheet holds a single view with shelves, legends and the Data pane, so 1 matches b. A dashboard collects views from multiple worksheets, so 2 matches c.",
+        "A story is a sequence of worksheets or dashboards that together convey information, so 3 matches a.",
+        "The correct matching is 1b, 2c, 3a."
+      ]
+    },
+    "se2002-2023-t2-endterm-fn-q184": {
+      "steps": [
+        "Look at which part of the two circles between Patron and Contact is shaded.",
+        "Only the overlapping middle region is coloured. Neither the rest of the Patron circle nor the rest of the Contact circle is shaded.",
+        "The overlap means only rows that have a match in both tables are kept, which is an inner join. A left or right join would shade one full circle, and an outer join would shade both."
+      ]
+    },
+    "se2002-2023-t2-endterm-fn-q189": {
+      "steps": [
+        "In geopy, note that distance is first of all the name of a module. A module itself cannot be called like a function.",
+        "Inside the module geopy.distance there is a class also called distance. So the call must be geopy.distance.distance(location1, location2).",
+        "That call returns a distance object, not a number. Since the list is named distances_km, add .km to get the numeric value in kilometres.",
+        "So the missing line is geopy.distance.distance(location1, location2).km. Calling geopy.distance(...) directly fails because it is a module, and the triple distance version also uses undefined names such as location1_coord."
+      ]
+    },
+    "se2002-2023-t2-endterm-fn-q190": {
+      "steps": [
+        "Find the class names that are different for the high block and the low block. Note the code has <B> in the high line and <A> in the low line.",
+        "wr-value--temperature--c and wr-value--temperature--f occur in both blocks, so they cannot separate high from low. The label classes only lead to the words High and Low, not the temperatures.",
+        "The block names that separate them are wr-day-temperaturehigh and wr-day-temperaturelow, so <A> = wr-day-temperaturelow and <B> = wr-day-temperaturehigh is the best pair offered.",
+        "Note: the official key is this pair, but in the given HTML these classes are on div tags, so find_all('span', ...) would return an empty list. In real code use 'div', or the span classes wr-day-temperature__high-value and wr-day-temperature__low-value."
+      ]
+    },
+    "se2002-2023-t2-endterm-fn-q191": {
+      "steps": [
+        "Trace each block line by line and check that every name is defined before it is used, and that every import is a real module.",
+        "The needed order is: requests.get(url).text, then BeautifulSoup(website_url, 'html.parser') to make soup, then soup.find_all('table')[0], then pd.read_html on that table.",
+        "One block uses soup without ever creating it. Another does import get and get.requests, which is reversed, and never defines required_table. The third never defines website_url and has a broken string python.html'.",
+        "Only the block that imports requests, builds soup with 'html.parser' and takes the table at index 0 has every step in place, so it is the one that runs."
+      ]
+    },
+    "se2002-2023-t2-endterm-fn-q192": {
+      "steps": [
+        "Check the syntax of the whole IF statement, not just the logic. How must every IF block in Tableau finish?",
+        "The Tableau form is IF test THEN value ELSEIF test THEN value ELSE value END. The given expression has the IF, ELSEIF and ELSE parts correctly.",
+        "But it stops at ELSE 'Loss' with no END keyword, so Tableau reports an error. The expression is not valid, so the answer is FALSE; adding END would fix it."
+      ]
+    },
+    "se2002-2023-t2-endterm-fn-q193": {
+      "steps": [
+        "Three things are needed in order: create a geocoder object, geocode the address, and print the latitude and longitude from the result.",
+        "With only the class Nominatim imported, you must first write locator = Nominatim(user_agent=\"myGeocoder\"), then location = locator.geocode(\"IIT Madras, Chennai, India\").",
+        "The print string has empty {} places, so .format(location.latitude, location.longitude) is needed to fill them.",
+        "Only the block with all three parts works (ignore the odd indentation from printing). The others miss creating locator, miss the .format call so {} is printed as it is, or never define location."
+      ]
+    },
+    "se2002-2023-t2-endterm-fn-q194": {
+      "steps": [
+        "Count how many 1s appear in each row of the table, and compare the column headers with the possible values of X.",
+        "Each category AA, BB, CC gets its own column. The value CC becomes 0 0 1, AA becomes 1 0 0 and BB becomes 0 1 0, so exactly one position is 1.",
+        "One 1 (hot) and the rest 0 is called one-hot encoding. Integer encoding would use a single column with codes like 0, 1, 2, and long format would keep the categories in one column."
+      ]
+    },
+    "se2002-2023-t2-endterm-fn-q195": {
+      "steps": [
+        "Ask what a sentiment model reads and what it produces. The input should be the text to be scored, not the label.",
+        "The review text is in column A, with the header review in A1 and ten reviews in A2 to A11. With My data has headers ticked, the input range is Sheet1!A1:A11.",
+        "The predicted scores should go in an empty column, so the output starts at C1, next to the existing data.",
+        "So input A1:A11 with output C1 is correct. Using B1:B11 would send the words positive and negative to the model instead of the reviews."
+      ]
+    },
+    "se2002-2023-t2-endterm-fn-q196": {
+      "steps": [
+        "Identify the widget in the picture: a label Hobbies, one chosen value, and a dropdown list with Dancing, Reading and Sports.",
+        "In Streamlit a single-choice dropdown is made by st.selectbox(label, options), where options is a list of choices.",
+        "So st.selectbox(\"Hobbies: \", ['Dancing', 'Reading', 'Sports']) produces it, with the first item Dancing selected by default.",
+        "Double curly braces are not a valid way to pass the choices (a set inside a set gives an error), and st.write only displays the content without any dropdown."
+      ]
+    }
+  }
+}

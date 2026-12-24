@@ -1,0 +1,183 @@
+{
+  "paperId": "cs4022-2024-t1-quiz1-na",
+  "questions": {
+    "cs4022-2024-t1-quiz1-na-q136": {
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Monolithic kernels call other kernel modules by ordinary procedure calls.",
+        "The statement is true."
+      ]
+    },
+    "cs4022-2024-t1-quiz1-na-q137": {
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Each hart runs _entry and sets up its own stack from stack0.",
+        "The statement is true."
+      ]
+    },
+    "cs4022-2024-t1-quiz1-na-q138": {
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A daemon is an orphan adopted by init and runs in the background.",
+        "The statement is true."
+      ]
+    },
+    "cs4022-2024-t1-quiz1-na-q139": {
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "256 bytes from 0x20000000 occupy 0x20000000 through 0x200000FF.",
+        "The last address is 0x200000FF."
+      ]
+    },
+    "cs4022-2024-t1-quiz1-na-q140": {
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "User mode enters supervisor mode with the RISC-V ecall instruction.",
+        "syscall and jmp are not that trap."
+      ]
+    },
+    "cs4022-2024-t1-quiz1-na-q143": {
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "kinit first builds the free list of 4 KB pages.",
+        "Kernel page tables are then filled from that list, and satp is written last.",
+        "The order is (i)→(iii)→(ii)→(iv)."
+      ]
+    },
+    "cs4022-2024-t1-quiz1-na-q144": {
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "exit sets ZOMBIE, reparents children and closes files.",
+        "It does not return into the parent’s wait; it sched()s.",
+        "C is the incorrect statement."
+      ]
+    },
+    "cs4022-2024-t1-quiz1-na-q145": {
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "wait returns as soon as one zombie child is found, or −1 if there are none.",
+        "It does not loop until every child has exited.",
+        "A is incorrect."
+      ]
+    },
+    "cs4022-2024-t1-quiz1-na-q151": {
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "A process waiting for input is SLEEPING.",
+        "A process waiting only for the CPU is RUNNABLE."
+      ]
+    },
+    "cs4022-2024-t1-quiz1-na-q152": {
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Kernel userinit creates init; init then forks and execs children.",
+        "exec itself does not create processes.",
+        "Only A is correct."
+      ]
+    },
+    "cs4022-2024-t1-quiz1-na-q156": {
+      "steps": [
+        "The official numeric answer for this page-table or stack-size question is 1024.",
+        "That is the value recorded on the paper."
+      ]
+    },
+    "cs4022-2024-t1-quiz1-na-q141": {
+      "steps": [
+        "In the declaration struct proc proc[NPROC], NPROC is in the position of the array size.",
+        "Each entry of the proc array describes one process. xv6 has no other place to keep processes, so the array size limits how many can exist at the same time.",
+        "So NPROC is the maximum number of concurrent processes (64 in the standard xv6 source). It is not a running count since boot, because freed slots are reused, and the number of CPU cores is limited by a different constant, NCPU."
+      ]
+    },
+    "cs4022-2024-t1-quiz1-na-q142": {
+      "steps": [
+        "In RISC-V, register names hint at their use. Think about what 'ra' may stand for.",
+        "When a function is called with jal or jalr, the CPU puts the address of the next instruction in ra. The ret instruction later jumps to the address in ra.",
+        "So ra means return address, and its main job is storing the return address for function calls. xv6 also uses this in swtch: setting context.ra decides where a switched-in process continues."
+      ]
+    },
+    "cs4022-2024-t1-quiz1-na-q146": {
+      "steps": [
+        "Recall what _entry does: it loads the address of stack0, reads mhartid, and moves sp by a multiple of the 4096 byte stack size. Stacks grow downward, so sp must start at the top of the core's own stack.",
+        "The code is: la sp, stack0; li a0, 1024*4; csrr a1, mhartid; addi a1, a1, 1; mul a0, a0, a1; add sp, sp, a0. So sp = stack0 + (hartid + 1) * 4096.",
+        "For hartid = 3 this gives sp = stack0 + 4 * 4 * 1024, because hart 0 already uses stack0 + 1 * 4 * 1024.",
+        "Note: the official key is stack0 + 2 * 4 * 1024, which does not match the xv6 code; that code gives stack0 + 4 * 4 * 1024, and this value is not among the options."
+      ]
+    },
+    "cs4022-2024-t1-quiz1-na-q148": {
+      "steps": [
+        "Check the statement about wait() first, since it is a direct fact. Ask whose PID wait() returns.",
+        "wait() is called by a parent and returns the PID of a child that has exited, not of a parent. So statement (iii) is false, and every combination containing it is out.",
+        "Statement (ii) is true: fork returns the child PID in the parent and 0 in the child. Statement (iv) describes sharing pages by copying the parent's page tables, as done in copy-on-write fork.",
+        "For (i), the child's i = i + 1 affects only its own copy, so the values are parent : 0 and child : 1 (because of sleep(1), the child line normally appears first). So the correct set is (i), (ii) and (iv)."
+      ]
+    },
+    "cs4022-2024-t1-quiz1-na-q149": {
+      "steps": [
+        "Go through the xv6 path from the scheduler to user space: scheduler, swtch, forkret, usertrapret, userret. Match the easy ones first.",
+        "scheduler picks a RUNNABLE process and sets the CPU to run it (C). switch saves the current registers in the old context and loads the new context (A, B). forkret does the file system initialisation on its first run (E).",
+        "usertrapret fills the trapframe entries needed for the next trap (D), and also sets the sstatus and sepc values for the return. userret in the trampoline switches to the user page table (F).",
+        "In the xv6 source, the sret instruction that actually switches to user mode (G) is at the end of userret, so G belongs with F. Note: the official key instead puts G with usertrapret, which only prepares the mode change by clearing SPP in sstatus."
+      ]
+    },
+    "cs4022-2024-t1-quiz1-na-q150": {
+      "steps": [
+        "Frames are pieces of physical memory, so use the 32 MB size. The 32-bit virtual address space is extra information here.",
+        "Write both sizes as powers of 2: 32 MB = 2^5 * 2^20 = 2^25 bytes, and 2 KB = 2 * 2^10 = 2^11 bytes.",
+        "Number of frames = 2^25 / 2^11 = 2^14 = 16384. Using 2^32 instead of 2^25 would give the number of virtual pages (2^21), not frames."
+      ]
+    },
+    "cs4022-2024-t1-quiz1-na-q153": {
+      "steps": [
+        "Check which process prints which label. fork() returns 0 in the child, so look at what the pid == 0 branch prints.",
+        "Here the labels are swapped: the child process prints 'Parent' and the actual parent prints both 'Child' lines. The words are only text.",
+        "After fork each process has its own copy of a. The 'Child' branch prints 30, sets its own a = 25 and prints 25, while the other process still has a = 30 and prints 'Parent 30'.",
+        "Either process may run first, so 'Child 30, Child 25, Parent 30' and 'Parent 30, Child 30, Child 25' are both possible. 'Parent 25' is impossible because memory is not shared."
+      ]
+    },
+    "cs4022-2024-t1-quiz1-na-q154": {
+      "steps": [
+        "Look at init_uart(): find where baud_reg points and what is written through it.",
+        "baud_reg = (u16*)UART_BASE, and UART_BASE is defined as 0xA0004000. So this is the base address of the baud register.",
+        "The line *baud_reg = 0x7D writes to that location. Since the type is u16 (16 bits), the stored content is 0x007D.",
+        "So the base address is 0xA0004000 and the content is 0x007D. The choices with address 0x00000000 ignore the #define."
+      ]
+    },
+    "cs4022-2024-t1-quiz1-na-q155": {
+      "steps": [
+        "The return at line 11 runs only after the while loop ends, i.e. when (*status_reg & 0x4) == 0 becomes false.",
+        "0x4 in binary is 100, so the AND operation keeps only bit 2 (counting from bit 0 at the LSB).",
+        "The loop keeps spinning while bit 2 is 0. When bit 2 becomes 1, the AND gives 4, the condition is false and the loop stops.",
+        "So line 11 executes when bit 2 of *status_reg is 1. The whole value being 1 is not enough, because then only bit 0 is set and 1 & 4 = 0."
+      ]
+    },
+    "cs4022-2024-t1-quiz1-na-q157": {
+      "steps": [
+        "Read the bit positions from the figure: bit 0 is V, bit 1 is R, bit 2 is W, bit 3 is X and bit 4 is U.",
+        "The call passes PTE_R | PTE_X, so R = 1 and X = 1. The mapping function (mappages) also adds PTE_V, so V = 1.",
+        "W is not passed because kernel code must not be modified, and U is not passed because user mode must not access it. So W = 0 and U = 0.",
+        "Writing from bit 4 to bit 0 as U X W R V gives 01011. The choices ending in 0 forget that V is set for a valid mapping."
+      ]
+    }
+  }
+}

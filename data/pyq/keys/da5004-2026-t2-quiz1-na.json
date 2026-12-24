@@ -1,0 +1,96 @@
+{
+  "paperId": "da5004-2026-t2-quiz1-na",
+  "questions": {
+    "da5004-2026-t2-quiz1-na-q3": {
+      "steps": [
+        "Tokens are the columns of X here, so Q = W_Q X and K = W_K X, and Q^T K is a 3 x 3 matrix. Notice what W_Q and W_K are.",
+        "Both are identity matrices, so Q = K = X and Q^T K = X^T X. The token vectors are learn = [1, 0], easy = [0, 1], math = [1, 1].",
+        "Each diagonal element is a token vector dotted with itself: learn = 1, easy = 1, math = 1 + 1 = 2.",
+        "The sum of the diagonal is 1 + 1 + 2 = 4."
+      ]
+    },
+    "da5004-2026-t2-quiz1-na-q4": {
+      "steps": [
+        "W_Q and W_K are identity matrices, so the score of two tokens is just the dot product of their columns in X.",
+        "The vectors are learn = [1, 0], easy = [0, 1], math = [1, 1].",
+        "Scores: learn-easy = 0, learn-math = 1, easy-math = 1, learn-learn = 1, easy-easy = 1.",
+        "The least score is 0 for \"learn\" and \"easy\", because their vectors are perpendicular. Scaling by sqrt(d_k) and softmax do not change which score is smallest in a row."
+      ]
+    },
+    "da5004-2026-t2-quiz1-na-q6": {
+      "steps": [
+        "The output of an encoder layer has the same shape as its input: batch x sequence length x d_model. Decide which given numbers are not needed.",
+        "The 6 layers run one after another and keep the shape. The 8 heads are concatenated back to 128. So neither changes the output size.",
+        "Total elements = 8 x 32 x 128 = 32,768, where 8 is the number of sentences and not the number of heads."
+      ]
+    },
+    "da5004-2026-t2-quiz1-na-q7": {
+      "steps": [
+        "The causal mask is a T x T matrix. Entries are -infinity where a token would look at a future token, which is strictly above the diagonal.",
+        "Row 1 has 127 future positions, row 2 has 126, and so on down to 0 in the last row.",
+        "Total = 128 x 127 / 2 = 8128. The diagonal is not masked, since a token can see itself. Vocabulary size and d_model are not needed."
+      ]
+    },
+    "da5004-2026-t2-quiz1-na-q8": {
+      "steps": [
+        "Pair the sine and cosine terms that share the same frequency and recall sin^2(x) + cos^2(x) = 1.",
+        "The 512 dimensions form 512 / 2 = 256 sine-cosine pairs.",
+        "In the squared norm each pair adds exactly 1, whatever the position. So for pos = 3 the squared norm is 256."
+      ]
+    },
+    "da5004-2026-t2-quiz1-na-q10": {
+      "steps": [
+        "Use the chain rule: multiply the probabilities along the path START, you, eat, apples in the tree.",
+        "The edges are P(you) = 0.4, P(eat | you) = 0.5 and P(apples | you eat) = 0.9. Be careful to follow the line from the right-side \"eat\" to \"apples\".",
+        "Joint probability = 0.4 x 0.5 x 0.9 = 0.18."
+      ]
+    },
+    "da5004-2026-t2-quiz1-na-q11": {
+      "steps": [
+        "For each sentence, multiply the three edge probabilities from START to the last word. Then compare the products.",
+        "\"i eat apples\" = 0.5 x 0.3 x 0.4 = 0.06. \"i eat bananas\" = 0.5 x 0.3 x 0.6 = 0.09.",
+        "\"you like bananas\" = 0.4 x 0.4 x 0.5 = 0.08. \"you like apples\" = 0.4 x 0.4 x 0.4 = 0.064. \"apples like You\" has no path in the tree, so no probability can be found for it here.",
+        "The highest among the choices is \"i eat bananas\" with 0.09. (\"i like apples\" would be 0.21, but it is not offered.)"
+      ]
+    },
+    "da5004-2026-t2-quiz1-na-q12": {
+      "steps": [
+        "P(apples | like) does not mention the first word. Check whether the tree gives \"apples\" after \"like\" alone, or only after a longer context.",
+        "The tree gives P(apples | i like) = 0.7 and P(apples | you like) = 0.4. To combine them we need every possible first word that can come before \"like\".",
+        "P(i) + P(you) = 0.5 + 0.4 = 0.9, so other first words carry the remaining 0.1. The question also says the vocabulary is larger and only some tokens are shown.",
+        "The part from those hidden paths is unknown, so the information is insufficient and the answer is -1."
+      ]
+    },
+    "da5004-2026-t2-quiz1-na-q14": {
+      "steps": [
+        "Greedy decoding takes the highest probability in each column, one timestep at a time.",
+        "The picks are: historic 0.38, castle 0.40, was 0.50, majestic 0.35, but 0.45, abandoned 0.40.",
+        "Multiply: 0.38 x 0.40 x 0.50 = 0.076, then x 0.35 = 0.0266, then x 0.45 x 0.40 = 0.004788.",
+        "Rounded to 3 decimals this is 0.005, and both 0.0048 and 0.005 are within the accepted range."
+      ]
+    },
+    "da5004-2026-t2-quiz1-na-q15": {
+      "steps": [
+        "In exhaustive search, every partial sequence must be fed to the decoder to get the next-token distribution. The vocabulary has 7 tokens.",
+        "Timestep 1 needs 1 run. Timestep 2 needs 7 runs, one per possible first token. Timestep 3 needs 7^2 = 49 runs.",
+        "Timestep 4 needs 7^3 = 343 runs, one for each 3-token prefix.",
+        "Total = 1 + 7 + 49 + 343 = 400. The number 7^4 = 2401 is the count of complete sequences, not the number of decoder runs."
+      ]
+    },
+    "da5004-2026-t2-quiz1-na-q16": {
+      "steps": [
+        "Look only at the t = 4 column and pick the 3 largest probabilities.",
+        "They are majestic = 0.35, abandoned = 0.30 and historic = 0.20. Their sum is 0.85.",
+        "Renormalise the largest one: 0.35 / 0.85 = 0.4118, which is 0.412 to three decimals."
+      ]
+    },
+    "da5004-2026-t2-quiz1-na-q17": {
+      "steps": [
+        "At each timestep, rank the partial sequences by total probability and find the rank of the prefix of \"the castle was abandoned\". The beam width must cover its worst rank.",
+        "Early steps: \"the\" (0.30) is 2nd after historic (0.38). \"the castle\" (0.12) is 2nd after \"historic castle\" (0.152). \"the castle was\" (0.060) is 2nd after \"historic castle was\" (0.076).",
+        "At t = 4, \"the castle was abandoned\" = 0.060 x 0.30 = 0.0180. The sequences above it are historic castle was majestic (0.0266), historic castle was abandoned (0.0228), the castle was majestic (0.0210) and historic historic was majestic (0.01995).",
+        "So it ranks 5th, and the minimum beam width is 5. With width 4 it is dropped at the last step, because \"historic historic was\" (0.057) is still in the beam and extends to a better sequence."
+      ]
+    }
+  }
+}

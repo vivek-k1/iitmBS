@@ -1,0 +1,120 @@
+<!-- Sources: Week 2 notes (second half) and Week 3 notes, transcripts. Example with A(1,2)7, B(2,3)1, C(3,5)3, D(4,1)5: cross-median segment (2,2) to (3,2), cost 35; centre of gravity (2.375, 2.3125), cost 37.5; straight-line optimum (1.25, 2.06), cost 28.002, checked with 3000 steps.
+Trap in the course: the centre of gravity is offered as the best place. It minimises squared distances. If one customer has more than half of the weight, the best place is at this customer.
+US Census Bureau 2020: mean centre of population near Hartville, Missouri; median centre in Gibson County, Indiana. FedEx: moved from Little Rock to Memphis in 1973 (central, weather, airport willing to help, hangars): FedEx history. Opened 2026-12-24. -->
+
+<section id="distance">
+<h2>Where should the depot stand?</h2>
+<h3 id="question">One place, many customers</h3>
+<p>A bakery delivers to four shops every day. Where should it stand, so that the vans drive as little as possible? We look for a point $(x,y)$ for which the sum of trips times distance is smallest:</p>
+<div class="key">$$\min_{x,y}\ \sum_i w_i\,d_i(x,y)$$</div>
+<p>$w_i$ is the weight of a customer: trips a day, tonnes, or orders.</p>
+<h3 id="metrics">As the crow flies, or round the corner?</h3>
+<p>What $d_i$ is depends on how one travels.</p>
+<div class="scroll"><table><thead><tr><th></th><th>Formula</th><th>Where</th></tr></thead><tbody>
+<tr><td>Straight line (Euclidean)</td><td>$\sqrt{(x-a)^2+(y-b)^2}$</td><td>Drones, cables, long roads</td></tr>
+<tr><td>Along streets (metropolitan)</td><td>$|x-a|+|y-b|$</td><td>City blocks, aisles in a warehouse</td></tr></tbody></table></div>
+<div class="ex"><h4>Example: two ways of measuring</h4><p>From $(1,2)$ to $(4,6)$ it is $\sqrt{3^2+4^2}=5$ in a straight line, but $3+4=7$ along the streets. In a high-bay warehouse, the height is a third part: with 2 more upwards, $3+4+2=9$.</p></div>
+<p>In this chessboard model, the way along the streets is never shorter, and at most $\sqrt2$ times as long. Real roads can be much longer: a river, a railway line, a one-way street. If this matters, take a table of real distances and compare the possible sites one by one.</p>
+{{M:distance}}
+{{Q:distq}}
+</section>
+
+<section id="median">
+<h2>First on one street</h2>
+<h3 id="pull">Left pulls, right pulls</h3>
+<p>All customers live on one street. Move the depot one kilometre to the right. Then all trips to the left become longer by one kilometre, and all to the right shorter. So moving right is worth it as long as more trips go to the right. You stop where both sides are equal: at the weighted median.</p>
+<div class="demo" id="d-line"><h4>A tug of war on a street</h4><p class="hint">Find the best place. Then give the last customer more and more trips. When does the depot move?</p><div class="body"></div></div>
+<div class="key"><p>Sort the customers, add up the weights, and stop where half of the total is reached.</p></div>
+<p>If the sum hits exactly half, every place between this customer and the next is equally good.</p>
+<h3 id="outlier">Why not simply the average?</h3>
+<div class="demo" id="d-far"><h4>One customer moves away</h4><p class="hint">Move the last customer further and further out. Who follows, the median or the mean?</p><div class="body"></div></div>
+<p>The median only asks on which side a customer lives, not how far. The mean is dragged along.</p>
+{{M:median}}
+{{Q:medq}}
+</section>
+
+<section id="cross">
+<h2>On a map with streets</h2>
+<h3 id="twice">Cross-median method</h3>
+<p>Along streets, east-west and north-south have nothing to do with each other. So you find the weighted median once for all $x$ and once for all $y$. This is the cross-median method.</p>
+<div class="ex"><h4>Example: four shops</h4><p>A at $(1,2)$ with 7 trips, B at $(2,3)$ with 1, C at $(3,5)$ with 3, D at $(4,1)$ with 5. Together 16 trips, so half is 8.</p>
+<p>From the west: A 7, then B makes 8. That is exactly half, so every $x$ from 2 to 3 is best. From the south: D 5, then A makes 12, more than half. So $y=2$.</p>
+<p>The best places form a short stretch of street from $(2,2)$ to $(3,2)$. The cost there is $7\cdot1+1\cdot1+3\cdot4+5\cdot3=35$.</p></div>
+<p>So the answer can be a point, a stretch of street, or a whole block. This is good news: among equal places you can choose the cheapest plot.</p>
+<div class="demo" id="d-map"><h4>Find the best place for the bakery</h4><p class="hint">Click on the map. Then switch to straight lines. Does the best place stay?</p><div class="body"></div></div>
+{{M:cross}}
+{{Q:crossq}}
+</section>
+
+<section id="straight">
+<h2>As the crow flies</h2>
+<h3 id="gravity">The centre of gravity is only a guess</h3>
+<p>The first idea of most people is the weighted average:</p>
+<div class="key">$$\bar x=\frac{\sum w_i a_i}{\sum w_i}\qquad \bar y=\frac{\sum w_i b_i}{\sum w_i}$$</div>
+<p>It is quickly computed. But it makes the sum of the squared distances small, not the sum of the distances. Far away customers count too much.</p>
+<div class="ex"><h4>Example: the four shops</h4><p>The centre of gravity is $\bar x=(7+2+9+20)/16=2.375$ and $\bar y=(14+3+15+5)/16=2.3125$. In straight lines this costs 29.38. The best place, close to A at $(1.25, 2.06)$, costs 28.00.</p></div>
+<div class="warn"><h4>A shortcut that is always right</h4><p>If one customer has more than half of all the weight, the best place is at this customer, whatever the others do. No calculation is needed. The centre of gravity misses this.</p></div>
+<h3 id="weiszfeld">Weiszfeld’s method</h3>
+<p>With straight lines there is no simple formula for the best place, but a simple repetition. Take the weighted average again, but let near customers count more, by dividing each weight by the present distance:</p>
+<div class="key">$$x\leftarrow\frac{\sum w_i a_i/d_i}{\sum w_i/d_i}\qquad y\leftarrow\frac{\sum w_i b_i/d_i}{\sum w_i/d_i}$$</div>
+<p>Recompute the distances after each step. This is Weiszfeld’s method, first published in 1937.</p>
+<div class="demo" id="d-steps"><h4>Feeling the way</h4><p class="hint">How large are the first steps, and how large the later ones? Does the start matter?</p><div class="body"></div></div>
+<p>With non-collinear customers and positive weights, the minimum is unique. If an iterate lands on a customer, the displayed update would divide by zero. The demo uses a modified step. It compares the combined pull of the other customers with the weight at the current location. If that weight is at least as large as the pull, the current location is optimal. Otherwise, the demo moves partway towards the weighted average of the other locations. It flags when the cost is within 0.0005 of its reference minimum.</p>
+{{M:straight}}
+{{Q:cogq}}
+{{Q:halfq}}
+</section>
+
+<section id="cases">
+<h2>The middle of America, and a hub for parcels</h2>
+<h3 id="census">Two middles of one country</h3>
+<p>The American census office computes the middle of the population in both ways. The mean lies near Hartville in Missouri, the median in Gibson County in Indiana, several hundred kilometres further east.</p>
+<p>The reason is what you have just seen. Many people in the distant west pull the mean strongly. The median only counts how many live on each side.</p>
+<div class="ex"><h4>What to take from it</h4><p>"The middle" is not one place. Before you compute it, say what should be small: distances, their squares, or perhaps the longest one, as with an ambulance.</p></div>
+<h3 id="fedex">Why Memphis?</h3>
+<p>FedEx brings all parcels to one place at night, sorts them and sends them on. The company began in Little Rock and moved to Memphis in 1973. Memphis lies near the centre of the population. But this was only one reason. The airport is rarely closed because of the weather, it was willing to rebuild for the young company, and it had free hangars.</p>
+<div class="ex"><h4>What to take from it</h4><p>The formula finds the region. The decision is made by weather, land, staff and helpful people. Since costs change little near the best place, there is room for such reasons.</p></div>
+{{M:cases}}
+{{Q:hubq}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>How would you find a place for a new warehouse?</summary>
+<p>"I collect the customers with coordinates and weights, for example tonnes a year. A quick start is the weighted median for each direction. Then I improve it with real road distances and costs, and look at a list of plots that are really for sale nearby. In the end I test how the answer changes if demand grows elsewhere."</p></details>
+<details class="more"><summary>Why is the centre of gravity not the best place?</summary>
+<p>"It minimises squared distances. A customer twice as far away counts four times. The cost of driving grows with the distance, not its square. It is a good starting point, no more."</p></details>
+<details class="more"><summary>Explain why the median is best on a line.</summary>
+<p>"If I move one step to the right, everybody on the left gets one step more, everybody on the right one less. So I move towards the side with more weight, until both sides are equal. It does not matter how far away they live."</p></details>
+<details class="more"><summary>When would you use which distance?</summary>
+<p>"Along streets for cities with a grid and for shelves in a warehouse. Straight lines for drones, or as a rough figure between cities, multiplied by a factor. For a real decision I take driving times from a map service, because of rivers, one-way streets and traffic."</p></details>
+<details class="more"><summary>How sensitive is the result?</summary>
+<p>"Usually not very. The cost curve is flat near the best place. I would draw the area in which the cost is at most 5 % higher, and show it to the people who know prices and land. They can choose freely inside it."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Write down ten places you go to, with visits per month, and take their coordinates from a map. Compute the median for both directions and the best place with straight lines, 15 lines of Python. Draw both on a map, with your home. How many kilometres a month does your home cost you more than the best place? This is a nice story, because everybody understands it at once.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

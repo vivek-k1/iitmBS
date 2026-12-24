@@ -1,0 +1,61 @@
+# Build the Next.js static export and deploy it to GitHub Pages.
+name: Deploy static content to Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Build
+        env:
+          BASE_PATH: ""
+          NEXT_PUBLIC_BASE_PATH: ""
+          NEXT_PUBLIC_SITE_URL: https://iitmbs.co.in/
+          # Public values (anon key is publishable). Override with repo Variables if needed.
+          NEXT_PUBLIC_SUPABASE_URL: https://fyryeekwkvropkqfshea.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_UaS6lZuoDCFTPKW7j9rtpA_p4ydEV_h
+          NEXT_PUBLIC_GOATCOUNTER: vikash60
+          NEXT_PUBLIC_GITHUB_OWNER: vivek-k1
+          NEXT_PUBLIC_GITHUB_REPO: iitmBS
+          # Optional remote host for PYQ papers/assets (mirrors public/pyq/).
+          NEXT_PUBLIC_PYQ_DATA_URL: https://pub-74da35472abf4a1e9deb45bcfe4811ad.r2.dev
+        run: npm run build
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,125 @@
+<!-- Sources: Week 8 notes and transcripts (maintenance strategies). The slide says 82 % of failures are random and 18 % depend on age (a survey of assets). Nowlan and Heap 1978, DTIC ADA066579: 89 % of the airline items had no wear-out zone, 11 % could gain from an age limit; items, not failures.
+Age demo: Weibull life with mean 100 days, planned change 1, breakdown 5; shape 1: no age worth it; 2: best about 58 days, 3.6 against 5.0 in 100 days; 4: about 59 days, 2.3.
+Limit demo: 1000 machine days with invented risks, 85 breakdowns expected; breakdown 5: best limit 20 %, cost 234 against 425 without visits and 293 at 50 %.
+Project case: Microsoft Azure predictive maintenance data (synthetic, 100 machines, 2015), last quarter as test. Costs 327.4 (187 visits, 27 breakdowns, 153 of 180 prevented), calendar of 60 days 805.2, visits after error messages 827.6, breakdowns only 900, perfect knowledge 216.4; visit 0.4, part 0.6, breakdown 5; limit 12 %, alone 20 %; three visits a day assumed; ROC-AUC table 0.830, logistic regression 0.881. Opened 2026-12-24. -->
+
+<section id="when">
+<h2>When should one repair?</h2>
+<h3 id="kinds">Four answers</h3>
+<div class="scroll"><table><thead><tr><th>Kind</th><th>Repair when</th><th>Good for</th></tr></thead><tbody>
+<tr><td>Breakdown</td><td>It no longer works</td><td>Bulbs, cheap things without consequences</td></tr>
+<tr><td>Calendar</td><td>So many days or kilometres have passed</td><td>Parts that wear out</td></tr>
+<tr><td>Condition</td><td>A measurement passes a limit</td><td>Tyres, brakes, oil</td></tr>
+<tr><td>Predictive</td><td>A model expects a failure soon</td><td>Expensive machines with sensors</td></tr></tbody></table></div>
+<div class="demo" id="d-kind"><h4>Which kind is it?</h4><p class="hint">Six cases from daily life and from a factory.</p><div class="body"></div></div>
+<h3 id="cost">A breakdown is more than a repair</h3>
+<p>The new bearing costs the same in both cases. But if it breaks during work, the line stands still, orders are late, other parts are damaged, and someone comes at night. So a breakdown easily costs five or ten times as much as a planned visit. On the other hand, each visit too early throws away life that was left in the part.</p>
+{{M:when}}
+{{Q:kindq}}
+</section>
+
+<section id="age">
+<h2>Does age matter?</h2>
+<h3 id="random">By chance or by wear</h3>
+<p>A stone through the window does not care how old the window is. A brake pad does. If failures come by chance, a new part is no safer than an old one. Then changing by the calendar is wasted money, and it may even do harm, because mistakes happen when parts are put in.</p>
+<div class="demo" id="d-age"><h4>Change early, or wait?</h4><p class="hint">The part lasts 100 days on average. A planned change costs 1, a breakdown 5. For which kind of failure is a calendar worth it?</p><div class="body"></div></div>
+<h3 id="share">How often does age decide?</h3>
+<p>Less often than most people think. In a well-known survey of machines, 82 % of failures had no pattern that depended on age, and only 18 % did. This is why one listens to the machine instead of looking at the calendar.</p>
+<div class="warn"><h4>Do not carry the number around</h4><p>It is different for a pump and a circuit board. A mining lorry wears out, a controller does not. Look at your own failures first: do they come after similar running times?</p></div>
+{{M:age}}
+{{Q:ageq}}
+</section>
+
+<section id="predict">
+<h2>From a warning to a decision</h2>
+<h3 id="target">What exactly is to be predicted?</h3>
+<p>"Will it fail?" is no question, because everything fails some day. "Will this part fail within the next 48 hours?" is one. The period must be long enough to act and short enough to mean something.</p>
+<ul>
+<li>As a yes-or-no question: learn from old data which signals came before failures.</li>
+<li>As a <a href="smoothing.html">forecast</a>: draw the temperature on and see when it reaches the limit.</li>
+</ul>
+<p>For learning, use only what was known at that time. An entry such as "repaired on 5 May" must not be known on 4 May. Such leaks give wonderful results that disappear in daily use.</p>
+<h3 id="limit">When does the predicted failure risk justify a maintenance visit?</h3>
+<p>A model gives a risk, for example 30 %. Is that much? If a visit costs $c$ and a breakdown $C$, a visit is worth it if</p>
+<div class="key">$$p\cdot C&gt;c\qquad\text{so from}\qquad p^*=\frac{c}{C}$$</div>
+<div class="demo" id="d-limit"><h4>Not at fifty per cent</h4><p class="hint">Find the limit with the lowest cost. How does it move if breakdowns become more expensive?</p><div class="body"></div></div>
+<p>This simple rule assumes that the visit really prevents the breakdown, and that nothing else is lost by going early. If a visit prevents only a part of the breakdowns, use this part of $C$. With $C=5c$ the limit is 20 %. So four of five visits near the limit turn out to have been unnecessary, and it is still right to go. Tell this to the people who drive there. Otherwise they soon stop trusting the system.</p>
+<h3 id="rare">Failures are rare</h3>
+<p>If one machine in a hundred fails, a model that always says "all is well" is right in 99 % of cases and useless. So do not ask for the share of right answers. Ask: how many failures did it find, how many alarms were false, and what did it all cost?</p>
+{{M:predict}}
+{{Q:limitq}}
+{{Q:rareq}}
+</section>
+
+<section id="plan">
+<h2>Three visits a day</h2>
+<h3 id="capacity">Many warnings, few hands</h3>
+<p>A list of risks is not yet a plan. The team can visit three machines a day. A technician can replace several parts in one visit. Suppose driving there costs 0.4, a part 0.6 and a breakdown 5. A single part is worth it from $(0.4+0.6)/5=20\,\%$. During the same visit, a further part is worth it from $0.6/5=12\,\%$.</p>
+<div class="demo" id="d-tour"><h4>Plan the day</h4><p class="hint">Each number is the risk of one part. Which machines do you visit? Compare B and C.</p><div class="body"></div></div>
+<p>With hundreds of machines, a yes-or-no program solves this, as with <a href="balance.html#program">the assembly line</a>: which machines, which parts, not more than three visits.</p>
+<h3 id="spares">Planning for spare-parts availability</h3>
+<p>The best warning is of no use if the bearing takes three weeks. How many spare parts to keep is a <a href="newsvendor.html">newsvendor</a> question: one too few stops a machine, one too many lies on the shelf. Predictions help here too, because one knows earlier what will be needed.</p>
+{{M:plan}}
+{{Q:tourq}}
+</section>
+
+<section id="cases">
+<h2>Aircraft, and a project with a hundred machines</h2>
+<h3 id="airline">What airlines learnt</h3>
+<p>Until the 1960s aircraft parts were overhauled after fixed hours. When engineers at United Airlines looked at the data, they were surprised. For 89 % of the parts examined, no age could be found from which failures became more frequent. An age limit could help only with the other 11 %.</p>
+<p>In 1978 Nowlan and Heap described this for the American Department of Defense. Since then one asks for each part first: how does it fail, what happens then, and can one see it coming?</p>
+<div class="ex"><h4>What to take from it</h4><p>More maintenance is not more safety. This was hard to accept, because it sounds wrong. The data decided. Whoever wants to change a rule needs exactly this: a table of failures against age.</p></div>
+<h3 id="project100">A year in the life of 100 machines</h3>
+<p>A student project used a public synthetic dataset for 100 machines. It estimated for each part the risk of the next 48 hours, and planned at most three visits each morning. It was tested on the last three months, which it had not seen. The cost of a normal visit is 1, of a breakdown 5:</p>
+<div class="scroll"><table><thead><tr><th>Rule</th><th>Modelled cost</th></tr></thead><tbody>
+<tr><td>Only after breakdowns</td><td>900</td></tr>
+<tr><td>After each error message</td><td>828</td></tr>
+<tr><td>Every 60 days</td><td>805</td></tr>
+<tr><td>By risk, three visits a day</td><td>327</td></tr>
+<tr><td>If one knew everything in advance</td><td>216</td></tr></tbody></table></div>
+<p>All costs are calculated, not paid: if a visit comes before a breakdown, it counts as prevented. Under that policy assumption, the simulation counts 153 of 180 breakdowns as avoided. A second model separated good and bad machines better, but the project kept a simple table that everybody could read.</p>
+<div class="ex"><h4>What to take from it</h4><p>The strongest lines of the table are the first and the last. They show how much could be gained at all, and how much of it was reached. And be honest about the limits: made-up data, and "three visits" was an assumption. What the gain would be with real machines, only a trial can tell.</p></div>
+{{M:cases}}
+{{Q:tableq}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>What is the difference between preventive and predictive maintenance?</summary>
+<p>"Preventive goes by a plan, for example every 60 days, whatever the machine is like. Predictive goes by the machine itself: signals such as vibration give a risk, and one comes when the risk is worth a visit. It needs data and a decision rule, not only a model."</p></details>
+<details class="more"><summary>Your model has 99 % accuracy. Is it good?</summary>
+<p>"Perhaps not. If 1 % of the machines fail, always saying no gives 99 %. I would look at how many failures it finds and how many alarms are false, and turn both into money. Then I compare with the calendar and with doing nothing."</p></details>
+<details class="more"><summary>How do you choose the alarm limit?</summary>
+<p>"From costs, not at 50 %. If a visit costs a fifth of a breakdown, I go from 20 % risk on. For this the risks have to be true: of the cases with 20 %, about one in five must really fail. I check that. If the team can only make a few visits, I take the largest savings first."</p></details>
+<details class="more"><summary>Tell me about a project in predictive maintenance.</summary>
+<p>"I start with the decision: three visits a day, which machines? Then the data, the 48-hour question, and a simple risk table. Then the test on three later months, against four simple rules. In the simulation, the policy cost about 60% less than the best simple rule. And I say what I assumed and what I would check first with real machines."</p></details>
+<details class="more"><summary>The technicians ignore the warnings. What do you do?</summary>
+<p>"I ask them why. Often there are too many false alarms, or the warning does not say what to look for. I would show the reason with each warning, let them report what they found, and use this to improve the model. And I explain beforehand that most visits near the limit find nothing, and why they are still right."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Take the free Azure data for predictive maintenance, or a data set of hard disks. Choose one failure and one period, for example 48 hours. Compute for "an error in the last day" and "none" how often a failure followed. This is a model with two lines. Turn it into costs, and compare it with the calendar. Only then try something larger. The table with all rules and their costs is what you show in the interview.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

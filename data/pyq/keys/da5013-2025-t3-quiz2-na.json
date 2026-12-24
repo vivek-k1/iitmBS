@@ -1,0 +1,36 @@
+{
+  "paperId": "da5013-2025-t3-quiz2-na",
+  "questions": {
+    "da5013-2025-t3-quiz2-na-q206": {
+      "steps": [
+        "For a 500GB dataset we want to read samples one by one over the network while iterating. Recall which load_dataset argument turns this on.",
+        "streaming=True returns an IterableDataset. It fetches and decodes each example only when needed, so nothing is fully downloaded first.",
+        "So streaming=True is correct. lazy_load and in_memory are not load_dataset arguments, and batch_size belongs to map() or a DataLoader and does not stop the full download."
+      ]
+    },
+    "da5013-2025-t3-quiz2-na-q208": {
+      "steps": [
+        "Use the length formula and see which way each parameter pushes it: L_out = floor((L + 2 x padding - dilation x (kernel - 1) - 1) / stride) + 1.",
+        "Stride is in the denominator, so a larger stride gives a shorter output. Padding is added, so a smaller padding gives a shorter output. The kernel is subtracted, so a larger kernel gives a shorter output.",
+        "Example with L = 100, kernel 3, padding 1, stride 1: output is 100. Stride 2 gives 50, padding 0 gives 98, and kernel 5 gives 98.",
+        "in_channels is not in the formula. It changes only the number of weights in each filter, so the other three are the correct choices."
+      ]
+    },
+    "da5013-2025-t3-quiz2-na-q209": {
+      "steps": [
+        "Take each part separately: the processor, the pre-training task, and the type of Transformer.",
+        "Wav2Vec2Processor wraps a feature extractor (for raw audio) and a CTC tokenizer (for text labels), so the statement that it handles both is true.",
+        "Pre-training is self-supervised: parts of the latent speech features are masked, and the model must pick the correct quantized representation with a contrastive loss. So the masked prediction statement is true.",
+        "The Transformer on top of the CNN feature encoder is encoder-only, which is also true. Pre-training uses no text at all, so the supervised Text-to-Speech statement is false."
+      ]
+    },
+    "da5013-2025-t3-quiz2-na-q211": {
+      "steps": [
+        "Effective batch size = per_device_train_batch_size x gradient_accumulation_steps. The GPU can hold only 8 samples at a time.",
+        "To get 64 with batches of 8, we need 64 / 8 = 8 accumulation steps. So gradient_accumulation_steps = 8 gives the target directly.",
+        "gradient_checkpointing = True saves VRAM by recomputing activations in the backward pass instead of storing them. This frees memory for a larger batch, so it also helps.",
+        "per_device_train_batch_size = 64 would run out of memory, since the GPU can handle only 8. learning_rate has no effect on memory or batch size."
+      ]
+    }
+  }
+}

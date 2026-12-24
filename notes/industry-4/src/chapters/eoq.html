@@ -1,0 +1,122 @@
+<!-- Sources: Week 5 notes, transcripts. Example rice shop invented: D 3600, order 200, keeping 4, best 600, cost 2400. Discount: 50 to 49 from 1200 pieces, totals 182400 and 179400.
+A widespread printed solution for D 24000, order 500, keeping 2 gives about 5773; correct is 3464 (the paper's own follow-up answers, 6 to 8 orders and holding cost 3464, confirm it).
+Harris 1913 "How many parts to make at once", rediscovered 1988: Erlenkotter 1990, doi 10.1287/opre.38.6.937. Changeover at Toyota: Kato interview, lean.org (four hours after the war, 15 minutes in 1962, 3 minutes in 1971 in the stamping department on average); Shingo: 1000-ton press from four hours to 1.5 hours, then 3 minutes (reliableplant.com). Changeover demo: batch proportional to the root of the changeover time, 900 pieces at 4 hours assumed. Opened 2026-12-24. -->
+
+<section id="costs">
+<h2>Often a little, or rarely a lot?</h2>
+<h3 id="question">A shop and its rice</h3>
+<p>A shop sells 3600 sacks of rice a year, about ten a day. How many should it order at once? If it orders rarely, the cellar is full and money lies around. If it orders often, it pays for the lorry again and again.</p>
+<h3 id="four">Four kinds of cost</h3>
+<div class="scroll"><table><thead><tr><th>Cost</th><th>For example</th><th>With larger orders</th></tr></thead><tbody>
+<tr><td>Goods</td><td>Price of the sacks</td><td>The same, unless there is a discount</td></tr>
+<tr><td>Ordering</td><td>Office, lorry, checking what arrives</td><td>Falls</td></tr>
+<tr><td>Inventory holding cost</td><td>Interest, space, theft, goods that become outdated</td><td>Rises</td></tr>
+<tr><td>Stockout cost</td><td>Lost profit, lost customer, lost trust</td><td>Is avoided here</td></tr></tbody></table></div>
+<p>Two of them are easily put in the wrong row. Checking a delivery belongs to ordering, because it is needed each time. Obsolescence belongs to holding cost.</p>
+<div class="demo" id="d-saw"><h4>Stock over a year</h4><p class="hint">Make the orders larger. What happens to the number of orders, and what to the average stock?</p><div class="body"></div></div>
+<p>The stock falls evenly from $Q$ to 0 and jumps up again. So on average there is $Q/2$ in the cellar.</p>
+{{M:costs}}
+{{Q:rowq}}
+</section>
+
+<section id="formula">
+<h2>The best order size</h2>
+<h3 id="curve">Two costs against each other</h3>
+<p>Let $D$ be annual demand in units, $C_o$ the cost per order, and $C_c$ the annual holding cost per unit. The sum of annual ordering and holding costs is</p>
+<div class="key">$$\frac{D}{Q}\,C_o+\frac{Q}{2}\,C_c$$</div>
+<div class="demo" id="d-curve"><h4>Down into the valley</h4><p class="hint">Find the lowest point of the orange curve. What do you notice about the other two there?</p><div class="body"></div></div>
+<h3 id="eoq">The formula</h3>
+<p>The economic order quantity (EOQ) minimises the sum. At that quantity, annual ordering and holding costs are equal.</p>
+<div class="key">$$Q^*=\sqrt{\frac{2\,D\,C_o}{C_c}}$$</div>
+<div class="ex"><h4>Example: the rice</h4><p>One order costs 200, keeping a sack for a year costs 4. So $Q^*=\sqrt{2\cdot3600\cdot200/4}=600$. This makes $3600/600=6$ orders a year. Ordering costs $6\cdot200=1200$, keeping $300\cdot4=1200$. Together 2400.</p></div>
+<div class="warn"><h4>Before you calculate</h4><p>All numbers must be for the same time. If demand is given for a month, multiply by 12. If annual holding cost is 20% of the unit price, multiply the unit price by 0.2. At the end, check whether both costs are equal. This finds slips in the calculation. It does not find a wrong unit: with the demand of a month instead of a year, both costs are equal too, and the result is still wrong.</p></div>
+<p>The formula assumes that demand is even and known. If it varies strongly from month to month, see <a href="dp.html">planning over time</a>.</p>
+{{M:formula}}
+{{Q:eoqq}}
+{{Q:equalq}}
+</section>
+
+<section id="flat">
+<h2>Nearly right is good enough</h2>
+<h3 id="ratio">A flat valley</h3>
+<p>What if only full pallets are delivered, or if you have estimated badly? If you order $k$ times the best quantity, the cost rises by the factor</p>
+<div class="key">$$\frac12\left(k+\frac1k\right)$$</div>
+<div class="demo" id="d-flat"><h4>How bad is a mistake?</h4><p class="hint">Which is worse, 50 % too much or 50 % too little?</p><div class="body"></div></div>
+<p>50 % too much costs only 8.3 % more. So round boldly to full pallets.</p>
+<h3 id="root">How EOQ changes when demand or costs change</h3>
+<p>If demand becomes four times as large, the best order only doubles, because $\sqrt4=2$. If an order costs 20 % more, the best quantity rises by $\sqrt{1.2}=1.095$, so by 9.5 %. That is why wrong estimates do little harm. It also means that a large shop needs less stock for each piece sold than ten small ones.</p>
+{{M:flat}}
+{{Q:rootq}}
+</section>
+
+<section id="more">
+<h2>In real life</h2>
+<h3 id="reorder">When to order?</h3>
+<p>If delivery takes $L$ days and $d$ pieces are sold each day, order as soon as the stock falls to $d\cdot L$. For the rice with ten days that is about $10\cdot10=100$ sacks. If demand or delivery varies, something is added for safety. This follows in <a href="network.html">stock in a network</a>.</p>
+<h3 id="discount">Discounts</h3>
+<p>Now the price of the goods counts too. A sack costs 50, but only 49 if you take at least 1200. Compare the complete costs of a year:</p>
+<ul>
+<li>With 600: $3600\cdot50+1200+1200=182\,400$.</li>
+<li>With 1200: $3600\cdot49+600+2400=179\,400$.</li>
+</ul>
+<p>The discount is worth it, although ordering and holding costs rise. But is there room for 1200 sacks, and will the rice keep that long?</p>
+<h3 id="setup">Better than calculating: making orders cheap</h3>
+<p>For a factory, "ordering" means changing the machine to the next product. The formula takes this cost as given. You can also ask: why does it take so long?</p>
+<div class="demo" id="d-setup"><h4>What if the change took three minutes?</h4><p class="hint">Three products on one press. What does a shorter change do to batches and stock?</p><div class="body"></div></div>
+{{M:more}}
+{{Q:reorderq}}
+</section>
+
+<section id="cases">
+<h2>A forgotten paper and a press</h2>
+<h3 id="harris">Ford Whitman Harris, 1913</h3>
+<p>The formula comes from an engineer without a university degree. In 1913 he published "How many parts to make at once" in a magazine for factory managers. The formula became famous, the paper was forgotten. For decades it was quoted wrongly, because nobody could find it. It turned up again in 1988.</p>
+<p>Harris saw his formula as a check. Whoever has the calculated size can still correct it for reasons the formula does not know.</p>
+<div class="ex"><h4>What to take from it</h4><p>The model is more than 100 years old and very simple. It is still useful, because the valley is flat. Nobody uses it to three decimal places. It gives the order of magnitude.</p></div>
+<h3 id="toyota">Toyota: from four hours to three minutes</h3>
+<p>Changing the dies of a large press took about four hours at Toyota after the war. Western car makers calculated large batches from that. Toyota did not have the money for large stocks. So they worked on the change itself: prepare everything while the press is still running, standard clamps, no more adjusting. In 1962 the average was 15 minutes, in 1971 three.</p>
+<div class="ex"><h4>What to take from it</h4><p>From 240 to 3 minutes is a factor of 80. If a change costs in proportion to its time, the best batch becomes $\sqrt{80}\approx9$ times smaller. The others found the best answer. Toyota changed the question. Whenever a formula has a number that "is just like that", ask who has tried to change it.</p></div>
+{{M:cases}}
+{{Q:pressq}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Explain the economic order quantity without a formula.</summary>
+<p>"Large orders save trips, but fill the store. Small ones are the other way round. Between them there is a size at which both cost the same, and this is the cheapest. Near it the cost hardly changes, so I can round to pallets."</p></details>
+<details class="more"><summary>What does the model assume, and what if it is not true?</summary>
+<p>"Even and known demand, fixed cost for each order, no shortages, one product. If demand is uncertain, I add safety stock. If it varies by season, I plan by periods. If products share lorries, I order them together. The model remains my first estimate."</p></details>
+<details class="more"><summary>Demand doubles. What happens to the stock?</summary>
+<p>"The order size and the average stock grow by the root of two, about 41 %, not by 100 %. So the stock lasts for a shorter time. If someone simply doubles the stock, he has too much."</p></details>
+<details class="more"><summary>The supplier offers 3 % for double the quantity. Do you accept?</summary>
+<p>"I compare whole years: goods, ordering, keeping. Doubling the best quantity raises ordering and keeping by 25 %, and this is often far less than 3 % of the value of the goods. Then I check space, shelf life and whether the money is needed elsewhere."</p></details>
+<details class="more"><summary>How do you estimate the cost of keeping?</summary>
+<p>"Interest on the money, often the largest part, then space, insurance, theft and loss of value. Together 20 to 30 % of the value a year is a usual figure. I would ask the accountants and calculate with a low and a high value. If the order size hardly changes, the exact number does not matter."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Choose something you buy regularly: rice, coffee, washing powder. Estimate a year's demand, the cost of one trip in time and money, and the cost of keeping it, space included. Calculate the best quantity and compare it with what you do. Then change each estimate by half and by double, and draw the results. You will see that the answer moves much less than your estimates. That is the real lesson of this formula.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

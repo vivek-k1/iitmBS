@@ -1,0 +1,137 @@
+{
+  "paperId": "da5007-2023-t2-endterm-an",
+  "questions": {
+    "da5007-2023-t2-endterm-an-q217": {
+      "steps": [
+        "Start with the inner sum over a'. What is the average of q_pi(s', a') when actions are picked by pi(a'|s')?",
+        "That inner sum is v_pi(s'). So the expression becomes the sum over s', r of p(s', r | s, a)*[r + gamma*v_pi(s')].",
+        "This is the expected return after taking a fixed action a in s and then following pi, which is q_pi(s, a). It is not v_pi(s), as there is no outer average over a, and it is not an optimal value, as there is no max."
+      ]
+    },
+    "da5007-2023-t2-endterm-an-q218": {
+      "steps": [
+        "SARSA is on-policy: it learns values for the epsilon-greedy policy it actually follows, including its random moves. What does a random DOWN cost when you walk just above the X cells?",
+        "Moving RIGHT from the ? cell puts the agent above another X cell. With epsilon = 0.1, a random DOWN there has probability 0.1/4 = 0.025 and costs -100, so about -2.5 on average.",
+        "Going UP first and then moving right keeps the agent one row away from the X cells. This costs only 2 extra steps of -1 each.",
+        "So the learnt values prefer the safer path, and the greedy action is UP. Q-learning would prefer RIGHT, since it learns the shortest path and ignores exploration risk."
+      ]
+    },
+    "da5007-2023-t2-endterm-an-q219": {
+      "steps": [
+        "The actor changes the policy parameters theta along the gradient of ln pi. In one-step actor-critic, what does the critic supply to scale this step?",
+        "The critic gives the one-step TD error: delta_t = R_(t+1) + gamma*V(S_(t+1)) - V(S_t). It replaces the full return G_t used in REINFORCE.",
+        "The gradient of ln pi equals grad pi / pi, so the update must contain this ratio.",
+        "The update is theta + alpha*delta_t*(grad pi / pi). The version with G_t is REINFORCE, and the version with delta_t but without dividing by pi is missing the 1/pi factor."
+      ]
+    },
+    "da5007-2023-t2-endterm-an-q220": {
+      "steps": [
+        "In an SMDP an action can take a random time tau. So think about two things: how the next value must be discounted, and what the probability should cover.",
+        "The next state is reached after tau steps, so its value is discounted by gamma^tau, not by gamma. This removes the two equations with plain gamma*V*(s').",
+        "Both s' and tau are random given s and a, so we must average over them using the joint probability P(s', tau | s, a).",
+        "The correct equation is the max over a of the sum over s', tau of P(s', tau | s, a)*(R(s, a, tau, s') + gamma^tau*V*(s')). The remaining one has gamma^tau but no sum over s' and tau."
+      ]
+    },
+    "da5007-2023-t2-endterm-an-q221": {
+      "steps": [
+        "TD error = target minus the current estimate V(S_t). For a 2-step return, how many real rewards come before we bootstrap?",
+        "Two rewards are used: R_(t+1) + gamma*R_(t+2). After these two steps the agent is in S_(t+2), whose value is discounted by gamma^2.",
+        "So the error is R_(t+1) + gamma*R_(t+2) + gamma^2*V(S_(t+2)) - V(S_t). The similar option with gamma^2*V(S_(t+1)) uses the wrong state, as S_(t+1) is only one step ahead."
+      ]
+    },
+    "da5007-2023-t2-endterm-an-q222": {
+      "steps": [
+        "Softmax gives pi(a) proportional to exp(Q(a)/tau). See what happens to Q(a)/tau when tau is very small and when it is very large.",
+        "As tau goes to 0, gaps between the Q values are blown up. The arm with the largest Q gets probability close to 1, so the policy becomes greedy and deterministic.",
+        "As tau goes to infinity, every Q(a)/tau goes to 0 and every exponential goes to 1. So each of the 5 arms gets probability 1/5.",
+        "So the true statements are: tau to 0 gives the greedy policy, and tau to infinity gives the equiprobable random policy."
+      ]
+    },
+    "da5007-2023-t2-endterm-an-q223": {
+      "steps": [
+        "First find which door is nearer to s1, and which door lies on the shortest path from s1 to s5. These are not the same door.",
+        "s5 is just next to Door B, so the shortest full path from s1 to s5 uses Door B. A flat optimal policy will therefore not go through Door A.",
+        "A hierarchically optimal policy is the best one overall that fits the hierarchy. The subtask 'Go to room 2' can end at either door, so it would also pick Door B.",
+        "A recursively optimal policy solves 'Go to room 2' on its own, without knowing the goal. Door A is nearer to s1, so it uses Door A and fits this trajectory. So the trajectory cannot be consistent with the hierarchical optimal and flat optimal policies."
+      ]
+    },
+    "da5007-2023-t2-endterm-an-q224": {
+      "steps": [
+        "Test each statement against plain REINFORCE and against the policy gradient theorem.",
+        "The policy pi(a|s, theta) picks actions directly from its parameters, so no value function is needed for choosing actions: that statement is true. REINFORCE learns from sampled returns G_t only, so saying a value function must be used is false.",
+        "The policy gradient theorem gives a gradient with grad pi only and no gradient of mu(s). That is its main benefit, so the statement about mu(s) is false.",
+        "A baseline b(s) keeps the gradient unbiased because the sum over a of b(s)*grad pi(a|s) = b(s)*grad(1) = 0. This needs b to not depend on the action, so the baseline statement is true."
+      ]
+    },
+    "da5007-2023-t2-endterm-an-q225": {
+      "steps": [
+        "The only reward is 10 at the goal, so the best return comes from the shortest path. Count its steps, going around the gray cells.",
+        "The gap in the gray wall is in row 2. Go up 3 cells from S, left 2 cells to column 3, down 3 cells to the bottom row, then left 2 cells to G: 3 + 2 + 3 + 2 = 10 steps.",
+        "The reward comes on the 10th step, so it is discounted 9 times: return = 0.8^9*10 = 0.1342*10 = 1.342.",
+        "Note: the official key is 0.135 (+/- 0.015), which matches 0.8^9 = 0.134 without multiplying by the reward of 10."
+      ]
+    },
+    "da5007-2023-t2-endterm-an-q226": {
+      "steps": [
+        "The state value is the average of the action values, weighted by the policy probabilities: v(s) = sum of pi(a|s)*q(s,a).",
+        "Multiply matching entries: 0.2*1 = 0.2, 0.5*4 = 2, and 0.3*(-1) = -0.3.",
+        "v(s) = 0.2 + 2 - 0.3 = 1.9. It is not 4, because taking the max gives the greedy value, not the value of this policy."
+      ]
+    },
+    "da5007-2023-t2-endterm-an-q227": {
+      "steps": [
+        "Every-visit MC uses the return from each occurrence of A, not only the first one in an episode. With gamma = 1, a return is the sum of all rewards after that visit.",
+        "Episode 1: -1 + 0 = -1. Episode 2: 1 + 2 + 2 = 5 and then 2. Episode 3: -1 - 1 = -2. Episode 4 has no A.",
+        "Episode 5 has three visits: -1 + 1 + 3 = 3, then 1 + 3 = 4, then 3.",
+        "The sum is -1 + 5 + 2 - 2 + 3 + 4 + 3 = 14 over 7 visits, so V(A) = 14/7 = 2."
+      ]
+    },
+    "da5007-2023-t2-endterm-an-q228": {
+      "steps": [
+        "The reward for arm 1 is negative, so theta = P(a=1) must go down. Then the probability of arm 0, which is 1 - theta, must go up from 0.5.",
+        "With the update theta = theta + rho*(r - b)*(a - theta), we get theta = 0.5 + 0.01*(-4)*(1 - 0.5) = 0.5 - 0.02 = 0.48.",
+        "So P(a=1) = 0.48 and P(a=0) = 1 - 0.48 = 0.52. If you use the plain gradient of ln(theta), which is 1/theta = 2, you get theta = 0.42 and P(a=0) = 0.58. Either way it goes above 0.5.",
+        "Note: the official key is 0.48, which is the new theta, that is P(a=1), and not the asked P(a=0)."
+      ]
+    },
+    "da5007-2023-t2-endterm-an-q229": {
+      "steps": [
+        "For a softmax policy, the update of the pulled arm is theta = theta + alpha*(r - b)*(1 - pi(arm)). So first find pi for arm 2.",
+        "All five theta values are equal to 1, so each arm has probability 1/5 = 0.2.",
+        "theta_2 = 1 + 0.1*(-4)*(1 - 0.2) = 1 - 0.32 = 0.68.",
+        "So theta_2 = 0.68. It goes down because the pulled arm gave a negative reward."
+      ]
+    },
+    "da5007-2023-t2-endterm-an-q230": {
+      "steps": [
+        "TD error = R_1 + gamma*(estimate at the next step) - (estimate at the current step). What are these estimates when all weights are zero?",
+        "The approximator is linear, so every estimate is w_0^T phi. With w_0 all zeros, both estimates are 0, whatever phi is.",
+        "TD error = 5 + 0.9*0 - 0 = 5. This is why the features of the next state were not needed."
+      ]
+    },
+    "da5007-2023-t2-endterm-an-q231": {
+      "steps": [
+        "The semi-gradient TD update is w_1 = w_0 + alpha*(TD error)*phi(s_0, a_0), since the gradient of a linear function w^T phi is phi.",
+        "All weights start at 0, so both value estimates are 0 and the TD error is just the reward, 5.",
+        "w_1 = 0.1*5*[2, 0, -1, 0] = [1, 0, -0.5, 0].",
+        "The sum of the components is 1 - 0.5 = 0.5."
+      ]
+    },
+    "da5007-2023-t2-endterm-an-q232": {
+      "steps": [
+        "For an accumulating trace, each visit to s0 does e = gamma*lambda*e + 1, where gamma*lambda = 0.8. How many visits are needed to cross 2?",
+        "After visit 1, e = 1. After visit 2, e = 0.8*1 + 1 = 1.8. After visit 3, e = 0.8*1.8 + 1 = 2.44, which is more than 2.",
+        "So s0 must be visited at least 3 times. The shortest such trajectory is s0, s0, s0, s1, T.",
+        "It has 5 states, counting the terminal state T, so the minimum length is 5."
+      ]
+    },
+    "da5007-2023-t2-endterm-an-q233": {
+      "steps": [
+        "A replacing trace is set to exactly 1 when a state is visited, and decays by gamma*lambda at every other step. So the state visited most recently has the highest trace.",
+        "Every trajectory ends as ... s0, s1, T. So s1 is the last non-terminal state, however many times s0 loops.",
+        "When s1 is visited, e(s1) = 1. At the same step, e(s0) has decayed from 1 by gamma*lambda = 1*0.8 = 0.8.",
+        "So s1 has the highest trace, with e(s1) = 1. The value 0.8 belongs to s0, not to s1."
+      ]
+    }
+  }
+}

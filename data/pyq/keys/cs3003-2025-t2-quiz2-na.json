@@ -1,0 +1,211 @@
+{
+  "paperId": "cs3003-2025-t2-quiz2-na",
+  "questions": {
+    "cs3003-2025-t2-quiz2-na-q9": {
+      "value": "AB",
+      "steps": [
+        "TSP branch-and-bound next includes or excludes the edge that most improves the bound at the root.",
+        "Either orientation of that undirected segment is accepted.",
+        "The first segment is AB. Other accepted strings are BA."
+      ]
+    },
+    "cs3003-2025-t2-quiz2-na-q13": {
+      "value": "D,E,F",
+      "steps": [
+        "A strategy for Max is the set of horizon nodes still reachable when Max plays the minimax move and Min answers it.",
+        "Nodes are reported in ascending label order.",
+        "The horizon nodes in that strategy are D,E,F."
+      ]
+    },
+    "cs3003-2025-t2-quiz2-na-q14": {
+      "value": "H,I",
+      "steps": [
+        "Alpha-beta prunes a remaining branch once a Max ancestor has a choice at least as good as this Min node can allow, or a Min ancestor has a choice at least as bad for Max.",
+        "The search examines children from left to right, so a cutoff drops every leaf that has not yet been evaluated under that branch.",
+        "The pruned horizon nodes, in ascending order, are H,I."
+      ]
+    },
+    "cs3003-2025-t2-quiz2-na-q15": {
+      "value": "A,D,G",
+      "steps": [
+        "SSS* begins with the cluster of leftmost horizon nodes that together represent every strategy, one leaf under each leftmost branch.",
+        "Those nodes are solved against an infinite upper bound before the algorithm looks further right.",
+        "The initial cluster, in ascending order, is A,D,G."
+      ]
+    },
+    "cs3003-2025-t2-quiz2-na-q16": {
+      "value": "E,F",
+      "steps": [
+        "SSS* marks a horizon node SOLVED when its backed-up value is good enough to be part of the current best Max strategy.",
+        "Nodes outside the initial cluster that later join the solved set are recorded in ascending order.",
+        "Those extra solved horizon nodes are E,F."
+      ]
+    },
+    "cs3003-2025-t2-quiz2-na-q17": {
+      "optionIds": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "An alpha cut is decided at a Min node when a child is no better than alpha, and the remaining children of that Min node are Max nodes.",
+        "A beta cut is decided at a Max node when a child is no worse than beta, and the remaining children of that Max node are Min nodes.",
+        "All four statements match that terminology."
+      ]
+    },
+    "cs3003-2025-t2-quiz2-na-q18": {
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Alpha is the best Max can already force, so a Min child that evaluates at most alpha cannot improve Max's choice.",
+        "That comparison is eval(child) <= Alpha, which is the trigger for an alpha cut.",
+        "The matching option is a."
+      ]
+    },
+    "cs3003-2025-t2-quiz2-na-q19": {
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A 2-ply tree has one Max decision at the root and then Min replies; Max's strategy is the choice of that single root move.",
+        "With branching factor 3 there are three such choices.",
+        "The number of Max strategies is 3."
+      ]
+    },
+    "cs3003-2025-t2-quiz2-na-q23": {
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Goal-stack planning pushes the compound goal first and leaves it on the stack until its conjuncts are achieved.",
+        "The conjuncts are pushed from left to right, so the last conjunct on(G,E) sits at the top.",
+        "With END on the right, that stack is option c."
+      ]
+    },
+    "cs3003-2025-t2-quiz2-na-q2": {
+      "steps": [
+        "Look at how many edges separate S and G on the direct route. Breadth First Search explores level by level and ignores edge costs.",
+        "The neighbours of S are A1 and G, so both are at depth 1. OPEN after expanding S is A1, G.",
+        "BFS inspects A1, adds A2 at the back of the queue, and then inspects G. So yes, it finds the path S,G; the infinite chain A1, A2, A3, ... does not trap it because the chain goes deeper one level at a time."
+      ]
+    },
+    "cs3003-2025-t2-quiz2-na-q3": {
+      "steps": [
+        "Best First Search always picks the node in OPEN with the smallest heuristic value h, ignoring path cost. Compare h for the two neighbours of S.",
+        "Expanding S puts A1 with h = 1 and G with h = 0 into OPEN.",
+        "G has the smaller h, so it is picked next. Yes, the path S,G is found immediately and the infinite A chain is never entered."
+      ]
+    },
+    "cs3003-2025-t2-quiz2-na-q4": {
+      "steps": [
+        "Branch and Bound always extends the cheapest partial path found so far. Compare the cost of the direct path S to G with the costs of paths along the circle.",
+        "The cost from S to An is 1/2 + 1/4 + ... + 1/2^n = 1 - 1/2^n, which is always less than 1. The path S,G costs 3.",
+        "There is always a partial path to some An with cost below 1, so the path of cost 3 is never picked. The search runs forever along A1, A2, A3, ... and the answer is No.",
+        "The usual guarantee of Branch and Bound fails here because the edge costs shrink towards 0, so infinitely many nodes cost less than 3."
+      ]
+    },
+    "cs3003-2025-t2-quiz2-na-q5": {
+      "steps": [
+        "A* picks the node with the smallest f = g + h. Work out f for G and for a general node An.",
+        "For G, f = 3 + 0 = 3. For An, g = 1/2 + 1/4 + ... + 1/2^n = 1 - 1/2^n and h = 1, so f = 2 - 1/2^n.",
+        "f(An) is always below 2, so some An is always chosen ahead of G, whose f is 3. A* goes on along the circle forever, so the answer is No.",
+        "An admissible heuristic is not enough here: the edge costs are not bounded below by a fixed positive number, so A* need not terminate."
+      ]
+    },
+    "cs3003-2025-t2-quiz2-na-q6": {
+      "steps": [
+        "Weighted A* uses f = g + w*h with w = 3. Compare f for A1 and G just after S is expanded.",
+        "For A1, f = 1/2 + 3*1 = 3.5. For G, f = 3 + 3*0 = 3.",
+        "G has the smaller f, so it is picked right after S and the path S,G is found. The answer is Yes: the weight 3 makes the A nodes look costlier than G, unlike plain A* where f(A1) = 1.5."
+      ]
+    },
+    "cs3003-2025-t2-quiz2-na-q7": {
+      "steps": [
+        "A heuristic is admissible if h(n) never exceeds the true cheapest cost from n to G. Find the true cost from each kind of node.",
+        "The only edge into G is S-G with cost 3. So the true cost is 3 from S, and for Ak it is the cost of going back to S plus 3, which is more than 3.",
+        "The estimates are h(S) = 1, h(Ak) = 1 and h(G) = 0. Each is at most the true cost (1 <= 3, 1 < 3 + something, 0 <= 0), so yes, the heuristic is admissible."
+      ]
+    },
+    "cs3003-2025-t2-quiz2-na-q8": {
+      "steps": [
+        "Every city in a tour touches exactly two segments. So take the two cheapest segments at each city, add them all, and halve the total because each segment is counted from both ends.",
+        "The two smallest per row are A: 30+32 = 62, B: 30+36 = 66, C: 32+36 = 68, D: 42+44 = 86, E: 40+42 = 82.",
+        "The sum is 62+66+68+86+82 = 364, and 364/2 = 182. So the lower bound at the root S0 is 182."
+      ]
+    },
+    "cs3003-2025-t2-quiz2-na-q10": {
+      "steps": [
+        "First identify XY: the algorithm branches on the cheapest segment in the sorted edge list. Then redo the two-cheapest-per-city sum without that segment.",
+        "The cheapest segment is AB (30), so XY = AB. Excluding it changes only rows A and B: A uses C and D, 32+68 = 100; B uses C and E, 36+40 = 76.",
+        "The other rows stay the same: C = 32+36 = 68, D = 42+44 = 86, E = 40+42 = 82.",
+        "The total is 100+76+68+86+82 = 412, and 412/2 = 206. So the node that excludes AB has cost 206."
+      ]
+    },
+    "cs3003-2025-t2-quiz2-na-q11": {
+      "steps": [
+        "Segments are tried in increasing order of cost. Read the sorted list to find xy, uv and rs.",
+        "The order is AB (30), AC (32), BC (36), so xy = AB, uv = AC and rs = BC. The node rs must include all three segments.",
+        "AB, AC and BC together form the closed triangle A-B-C-A, which leaves out D and E.",
+        "No tour of all 5 cities can contain this smaller loop, so node rs represents 0 tours."
+      ]
+    },
+    "cs3003-2025-t2-quiz2-na-q12": {
+      "steps": [
+        "Name the segments from the sorted list: xy = AB, uv = AC, rs = BC and pq = BE. The node ~pq includes AB and AC but excludes BC and BE.",
+        "B already has AB and cannot use BC or BE, so BD is forced. A is full with AB and AC, so AD and AE are out.",
+        "The path is now C-A-B-D. CD would close a loop without E, so C must use CE and D must use DE. The tour A-B-D-E-C-A is fully fixed.",
+        "Its cost is 30+44+42+72+32 = 220. Note: the official key says 320, which differs from the computed 220; even the costliest tour for this matrix is only 290, so the key looks like a typing error."
+      ]
+    },
+    "cs3003-2025-t2-quiz2-na-q20": {
+      "steps": [
+        "The tower must be built from the bottom: E goes on M first, then G on E. Check what is blocking M in the start state.",
+        "C sits on M, so clear M with Unstack(C,M) and Putdown(C). That is 2 actions.",
+        "Then Unstack(E,D), Stack(E,M), Pickup(G), Stack(G,E) are 4 more actions.",
+        "C, E and G must each be moved, and each move needs one action to lift and one to release. So the minimum is 3*2 = 6 actions."
+      ]
+    },
+    "cs3003-2025-t2-quiz2-na-q21": {
+      "steps": [
+        "An action is applicable if all its preconditions are true in the start state. The arm is empty, so check whether the block is clear and where it sits.",
+        "The clear blocks are G, C and E. G is on the table, C is on M and E is on D.",
+        "So Pickup(G), Unstack(C,M) and Unstack(E,D) all have their preconditions satisfied.",
+        "Pickup(D) and Pickup(M) fail because E is on D and C is on M, so D and M are not clear."
+      ]
+    },
+    "cs3003-2025-t2-quiz2-na-q22": {
+      "steps": [
+        "Relevant actions are found by looking backward from the goal. An action is relevant if it adds some goal predicate and does not delete any goal predicate.",
+        "The goal is { on(E,M), on(G,E) }. Only Stack actions add an on(X,Y) predicate.",
+        "Stack(E,M) adds on(E,M) and Stack(G,E) adds on(G,E), and neither deletes the other goal. These two are relevant.",
+        "Pickup(G), Unstack(C,M) and Unstack(E,D) are applicable in the start state, but they add only holding or clear predicates, which are not in the goal."
+      ]
+    },
+    "cs3003-2025-t2-quiz2-na-q24": {
+      "steps": [
+        "Goal Stack Planning works on whatever is at the top of the stack. The goal list is pushed left to right, so find which of on(E,M) and on(G,E) ends up on top.",
+        "on(G,E) is pushed last, so it is on top. It is false in the start state, so Stack(G,E) is pushed with its preconditions holding(G), clear(E).",
+        "clear(E) is on top and is already true, so it is popped. holding(G) is false, so Pickup(G) is pushed with armEmpty, clear(G), onTable(G).",
+        "All three of these are true in the start state, so they are popped and Pickup(G) is the first action popped. Stack(G,E) comes out only after it."
+      ]
+    },
+    "cs3003-2025-t2-quiz2-na-q25": {
+      "steps": [
+        "Check which subgoal gets solved first. The last goal in the list, on(G,E), is on top of the stack, but the tower should be built from the bottom.",
+        "The planner first does Pickup(G), Stack(G,E). Now E has G on top, although E still has to be moved onto M.",
+        "For on(E,M) it does Unstack(C,M), Putdown(C), and must then undo the earlier work with Unstack(G,E), Putdown(G). After that come Unstack(E,D), Stack(E,M).",
+        "on(G,E) is now broken, so Pickup(G), Stack(G,E) are repeated. That is 10 actions against the optimal 6, so the answer is No."
+      ]
+    },
+    "cs3003-2025-t2-quiz2-na-q26": {
+      "steps": [
+        "After swapping, the goal list is { on(G,E), on(E,M) }. The last one is on top of the stack, so on(E,M) is solved first.",
+        "For on(E,M), Stack(E,M) needs holding(E) and clear(M). clear(M) is on top, so the planner does Unstack(C,M), then Putdown(C) to free the arm, then Unstack(E,D) and Stack(E,M).",
+        "Next on(G,E) needs only Pickup(G) and Stack(G,E), and this does not disturb on(E,M).",
+        "The plan has 4 + 2 = 6 actions, which is the optimal length. So yes, this order gives an optimal plan because the tower is built from the bottom up."
+      ]
+    }
+  }
+}

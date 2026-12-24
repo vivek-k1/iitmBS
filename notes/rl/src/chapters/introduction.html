@@ -1,0 +1,216 @@
+<!-- Week 1. Text follows the Week 1 LaTeX notes (full version). Sources: lecture transcripts 001-006, slides Week 1.1 and 1.2, Sutton & Barto 2nd ed. Ch. 1-2, Auer et al. 2002, Even-Dar et al. 2006, Li et al. 2010. -->
+
+<section id="learning">
+<h2>The learning problem</h2>
+<p>Supervised learning starts from labelled examples: each input comes with its correct output, and the goal is to answer well on new inputs. Unsupervised learning starts from unlabelled data and looks for hidden structure. Neither describes how you learned to ride a bicycle.</p>
+<p>Nobody could tell you how far to lean at each instant, and an expert cyclist cannot describe it either, so the labels do not exist. You tried something, wobbled, and either stayed up or fell. The world told you how well the last attempt went, never what you should have done. Learning to walk and to talk works the same way.</p>
+<div class="def"><h4>Reinforcement learning</h4>
+<p>Learning what to do, that is, how to map situations to actions, so as to maximise a numerical reward. The learner is not told which actions to take. It finds out by trying them.</p></div>
+<p>Reinforcement learning (RL) still learns a function from inputs to outputs. On the bicycle, the inputs are the tilt, the speed and the handlebar angle, and the output is how you shift your weight. What makes it different is the kind of feedback used to learn that function.</p>
+
+<h3 id="feedback">Two kinds of feedback</h3>
+<figure class="fig">
+<div class="pair"><svg viewBox="35 0 260 262" role="img" aria-label="Supervised learning: the label reaches the learner whatever it predicted."><g class="t-head"><text x="165" y="20">Supervised: instructive</text></g><g class="node"><rect x="90" y="38" width="150" height="38"/><rect x="90" y="98" width="150" height="38"/><rect x="90" y="158" width="150" height="38"/></g><rect class="node-g" x="80" y="218" width="170" height="38"/><g class="t-mid"><text x="165" y="62">input</text><text x="165" y="122">learner</text><text x="165" y="182">prediction</text><text x="165" y="242">label: “do this”</text></g><g class="ln"><path d="M165 76V96" marker-end="url(#ah)"/><path d="M165 136V156" marker-end="url(#ah)"/></g><path class="ln-g" d="M80 237H48V117H88" marker-end="url(#ahg)"/></svg><svg viewBox="35 0 260 262" role="img" aria-label="Reinforcement learning: the reward depends on the action that was taken."><g class="t-head"><text x="165" y="20">Reinforcement: evaluative</text></g><g class="node"><rect x="90" y="38" width="150" height="38"/><rect x="90" y="98" width="150" height="38"/><rect x="90" y="158" width="150" height="38"/></g><rect class="node-o" x="80" y="218" width="170" height="38"/><g class="t-mid"><text x="165" y="62">situation</text><text x="165" y="122">agent</text><text x="165" y="182">action</text><text x="165" y="242">reward: “that was 5”</text></g><g class="ln"><path d="M165 76V96" marker-end="url(#ah)"/><path d="M165 136V156" marker-end="url(#ah)"/></g><path class="ln-o" d="M80 237H48V117H88" marker-end="url(#aho)"/><path class="ln-o" d="M165 196V216" marker-end="url(#aho)"/></svg></div>
+<figcaption>The label arrives whatever the learner predicted. The reward is a judgement on the action actually taken, so its arrow starts at the action.</figcaption></figure>
+<div class="def"><h4>Instructive and evaluative feedback</h4>
+<p>Instructive feedback gives the correct action, independently of the action you took. Evaluative feedback says how good the action you took was. It does not say whether a better one existed, and it says nothing about the actions you did not take.</p></div>
+{{M:feedback}}
+<p>Evaluative feedback is like sitting a test and being told only that you scored 5. You do not see the right answers, and you do not know the maximum mark. The one way to find out whether 5 is good is to sit the test again with different answers and compare.</p>
+<p>This single fact creates the need for exploration. Because feedback only ever reports on the action you took, you cannot learn about an action without trying it. Supervised learning has no such problem, since every label is handed over at the start.</p>
+
+<h3 id="paradigm">A third paradigm</h3>
+<p>RL uses no labels, but that does not make it unsupervised learning. Finding structure may help an agent, yet the goal is to maximise reward.</p>
+<div class="scroll"><table>
+<thead><tr><th></th><th>Supervised</th><th>Unsupervised</th><th>Reinforcement</th></tr></thead>
+<tbody>
+<tr><th>Data</th><td>labelled pairs</td><td>unlabelled inputs</td><td>experience made by acting</td></tr>
+<tr><th>Feedback</th><td>the correct output</td><td>none</td><td>a scalar reward</td></tr>
+<tr><th>Goal</th><td>generalise to new inputs</td><td>find structure</td><td>maximise total reward</td></tr>
+<tr><th>Exploration</th><td>not needed</td><td>not needed</td><td>unavoidable</td></tr>
+<tr><th>Data depends on the learner</th><td>no</td><td>no</td><td>yes, through its policy</td></tr>
+<tr><th>Timing of feedback</th><td>immediate</td><td>none</td><td>may be delayed many steps</td></tr>
+</tbody></table></div>
+<p>Two features set RL apart. The first is trial-and-error search: the agent must discover good actions by trying them. The second is delayed reward: an action can affect the next situation and, through it, every later reward.</p>
+
+{{Q:paradigm}}
+<h3 id="psych">Roots in psychology</h3>
+<p>The trial-and-error idea comes from the study of animal learning. Pavlov rang a bell each time a dog was fed, and in time the bell alone made the dog salivate: it had learned to predict food from a neutral signal. Thorndike’s Law of Effect (1911) says that responses followed by satisfaction become more likely to recur, and responses followed by discomfort become less likely.</p>
+<div class="warn"><h4>Common mistake</h4><p>RL is inspired by psychology, but it does not claim that agents learn exactly as animals do. The accurate claims are narrower: RL formalises learning from reward by trial and error, and temporal-difference learning in particular predicts <a href="#brain">dopamine activity</a> well.</p></div>
+</section>
+
+<section id="interface">
+<h2>Agent and environment</h2>
+<figure class="fig">
+<svg viewBox="0 0 700 200" role="img" aria-label="The agent sends an action to the environment. The environment returns the next state and a reward.">
+<g class="node"><rect x="255" y="20" width="190" height="50"/><rect x="255" y="130" width="190" height="50"/></g>
+<g class="t-mid strong"><text x="350" y="50">Agent</text><text x="350" y="160">Environment</text></g>
+<path class="ln-o" d="M445 45H570V155H449" marker-end="url(#aho)"/><path class="ln-b" d="M255 155H130V45H251" marker-end="url(#ahb)"/>
+<g class="t-start"><text x="582" y="104">action</text></g><g class="t-end"><text x="118" y="96">next state</text><text x="118" y="114">and reward</text></g>
+</svg>
+<figcaption>One time step. The agent observes a state, chooses an action, and receives a reward together with the next state.</figcaption></figure>
+<p>Three things must be present: the agent can sense the state of its environment, at least in part; it can take actions that affect that state; and it has a goal that relates to the state.</p>
+<p>The boundary lies at the limit of the agent’s absolute control, not at the skin of a machine. An agent that watches a robot’s battery and tells the robot when to recharge has the rest of the robot as part of its environment.</p>
+
+{{Q:interface}}
+<h3 id="elements">Four elements</h3>
+<dl class="terms">
+<dt>Policy ($\pi$)</dt><dd>The agent’s way of behaving: a mapping from states to actions, possibly with probabilities. The policy alone is enough to determine behaviour.</dd>
+<dt>Reward ($R_t$)</dt><dd>The single number the environment sends at each step. It defines the goal: the agent tries to maximise the total over the long run.</dd>
+<dt>Value function ($v(s)$ or $q(s,a)$)</dt><dd>The total reward the agent can expect to collect from a state, or from an action taken in a state, onwards.</dd>
+<dt>Model (optional)</dt><dd>Something that imitates the environment by predicting the next state and reward. It lets the agent plan before acting.</dd>
+</dl>
+
+<h3 id="value">Reward is not value</h3>
+<p>A reward is immediate and is given by the environment. A value is a prediction of future reward and has to be estimated, again and again, from experience. A state can pay little now and still have a high value because good states reliably follow it. The reverse also happens.</p>
+{{M:value}}
+<p>Rewards come first, since without them there would be nothing to predict. Yet actions are chosen by value: the agent looks for actions that lead to states of high value, because those bring the most reward in the end. Estimating values efficiently is the central part of almost every method in this course.</p>
+
+<h3 id="model">With and without a model</h3>
+<p>Model-based methods plan with a model. Model-free methods learn directly from trial and error, with no idea of how the environment will respond. A model only helps if it is accurate enough, so model-free methods win when a good model is hard to build. They come first in the course because model-based methods are built from them.</p>
+
+<h3 id="dilemma">Explore or exploit</h3>
+<p>To collect reward, an agent should <span class="xt">exploit</span> the actions that have worked. To find such actions, it must <span class="xr">explore</span> actions it has not tried. A player who has found a way to win 40% of games and never tries anything else will not discover the way that wins every game. A player who keeps trying random moves wastes what it has learned. Neither extreme works, and the <a href="bandits.html">next chapter</a> is about the balance.</p>
+{{M:dilemma}}
+
+{{Q:dilemma}}
+<h3 id="evolution">Methods without values</h3>
+<p>Evolutionary methods, such as genetic algorithms, solve RL problems without a value function. They run several fixed policies, keep the best, and vary them. They use only the final outcome: if a player wins, all of its behaviour gets the credit, even moves that never occurred. Value-function methods learn during the game and credit the states actually visited, which is usually far more efficient. Evolutionary methods remain useful when the space of policies is small or when the agent cannot sense the full state.</p>
+</section>
+
+<section id="ttt">
+<h2>Tic-tac-toe</h2>
+<p>Take an opponent who sometimes makes mistakes. How do you build a player that finds those mistakes and wins as often as possible? Here a draw counts as no better than a loss.</p>
+<p>Minimax, the classical game method, assumes a perfect opponent, so it avoids positions it could lose from even when this opponent would never punish them. Dynamic programming can find the best play, but it needs the probability of every move the opponent might make. A supervised learner needs an expert to label positions, and then it copies the expert rather than beating this opponent.</p>
+<p>The RL player is told which moves are legal and, at the end, how the game went. It is not even told that three in a row wins. It learns by playing many games.</p>
+
+<h3 id="menace">MENACE: learning with matchboxes</h3>
+<p>In 1961 Donald Michie built a tic-tac-toe player from matchboxes. Each board position has a box, and each legal move from that position has a bead colour. To move, you draw a bead at random from the box and play that move. When the game ends, every box that was opened is updated. In its simplest form:</p>
+<ul><li>after a win, the bead goes back with one more of the same colour;</li><li>after a loss, the bead is thrown away;</li><li>after a draw, the bead goes back.</li></ul>
+{{M:menace}}
+<div class="demo" id="d-menace"><h4>One matchbox</h4><p class="hint">Draw a bead, then decide how the game ended. The bead counts are the policy.</p><div class="body"></div></div>
+<p>Michie himself was more generous: a win brought three extra beads and a draw one. The idea is the same. Moves that lead to wins become more probable, which is the Law of Effect built from cardboard. MENACE waits until the game is over and learns from the actual result. That makes it a Monte Carlo style method, and the next step removes the waiting.</p>
+
+{{Q:menace}}
+<h3 id="vf">A value for every position</h3>
+<p>In the middle of a game you can often see that you are winning. You reason with the rules. In traffic or in Go such reasoning is hard or impossible, but you can remember instead: of all past games that passed through this position, what fraction did you win?</p>
+{{Q:fork}}
+<p>So keep a table with one number per position, the estimated probability of winning from it. This table is the value function ($V$). Playing X, it starts as</p>
+$$V(s)=\begin{cases}1 & \text{X has three in a row}\\ 0 & \text{O has three in a row, or the board is full}\\ 0.5 & \text{otherwise}\end{cases}$$
+{{M:position}}
+<p>To move, look at the position each legal move leads to. Most of the time, play the greedy move, the one with the highest value. Occasionally play another move at random, so that you see positions you would otherwise never reach.</p>
+
+<h3 id="td">The temporal-difference update</h3>
+<p>After each greedy move, shift the value of the earlier position a little towards the value of the later one:</p>
+<div class="key">$$V(S_t)\leftarrow V(S_t)+\alpha\,\big[\,V(S_{t+1})-V(S_t)\,\big]$$</div>
+{{M:td}}
+<p>where $S_t$ is the position before the move, $S_{t+1}$ the position after it, and the step size ($\alpha$) is a small positive fraction. The bracket is a difference between predictions at two successive times, which gives the method its name.</p>
+<div class="demo" id="d-td"><h4>Pull the earlier estimate towards the later one</h4><p class="hint">The first update moves 0.60 to 0.635. Press the button again and watch it close in.</p><div class="body"></div></div>
+<p>If you win 60% of games from one position and a move takes you to a position where you win 95%, that was a good move. You know this without waiting for the end of the game.</p>
+<div class="def"><h4>Bootstrapping</h4><p>The later prediction has seen one more real move, so it knows more. Learning a guess from a later guess is called bootstrapping.</p></div>
+{{M:boot}}
+<div class="scroll"><table>
+<thead><tr><th></th><th>Monte Carlo (MENACE)</th><th>Temporal difference</th></tr></thead><tbody>
+<tr><th>Target of the update</th><td>the final outcome</td><td>the value of the next state</td></tr>
+<tr><th>When it updates</th><td>when the episode ends</td><td>after every greedy move</td></tr>
+<tr><th>Works on endless tasks</th><td>no</td><td>yes</td></tr>
+<tr><th>Bootstraps</th><td>no</td><td>yes</td></tr>
+<tr><th>Who gets the credit</th><td>the whole game alike</td><td>each move by its own improvement</td></tr>
+</tbody></table></div>
+
+{{Q:td}}
+<h3 id="play">Train the player, then play it</h3>
+<div class="demo" id="d-ttt"><h4>A temporal-difference player</h4><p class="hint">It plays X and trains against an opponent that moves at random. You play O. The small numbers are the values it gave to the squares it could have taken.</p><div class="body"></div></div>
+<p>An untrained player gives every square 0.50, except one that wins at once. That is already enough to win about 8 games in 10 against a random opponent. After some thousands of games the numbers separate, and it wins nearly all of them. It has learned to beat that partner, not a perfect player, so careful play can still draw or even win.</p>
+<p>If the step size is reduced properly over time, and all positions keep coming up, the values converge, for a fixed opponent, to the true probabilities of winning under optimal play. If it is kept above zero, the player can also follow an opponent who slowly changes.</p>
+
+<h3 id="ttt-more">What the example teaches</h3>
+<dl class="terms qa">
+<dt>What if it plays against itself?</dt><dd>Both sides keep improving, so there are no fixed weaknesses to exploit. Play should approach perfect play, where every game is drawn. That is a different policy from the one learned against a weak opponent.</dd>
+<dt>Should symmetric positions share a value?</dt><dd>Sharing makes learning faster. But if the opponent plays badly only in one corner, symmetric positions really do have different values, and sharing hides that.</dd>
+<dt>Would a purely greedy player do better?</dt><dd>It could do worse. It may settle on a mediocre move early and never find the better one.</dd>
+<dt>What if it also learned from exploratory moves?</dt><dd>The values would converge to the chance of winning while exploration continues. Without those updates, they describe greedy play. If exploration never stops, the first set matches what really happens, so it can lead to more wins.</dd>
+</dl>
+<p>The method also reaches far beyond this game. It applies to tasks without an opponent, to tasks that never end, and to state spaces far too large for a table once a neural network does the generalising. The player looks one move ahead using the rules, but it has no model of its opponent, so with respect to the opponent it is model-free.</p>
+{{Q:model}}
+</section>
+
+<section id="background">
+<h2>Background</h2>
+<h3 id="why">When RL is the right tool</h3>
+<ul>
+<li>The dynamics are too complex to write a controller by hand, as in helicopter aerobatics.</li>
+<li>The workspace is cluttered or crowded, so explicit rules multiply.</li>
+<li>Sensors and motors are noisy, and the system must cope with uncertainty.</li>
+<li>A person is part of the loop.</li>
+<li>Behaviour must be personalised, and nobody could label the right choice for each user.</li>
+<li>The aim is to go beyond human knowledge, through self-play or by improving a known heuristic.</li></ul>
+<p>RL is one tool among many. In many robots only one skill is learned with RL, such as a kick, and classical methods handle the rest.</p>
+<h3 id="landmarks">Landmark systems</h3>
+<div class="scroll"><table><thead><tr><th>System</th><th>Years</th><th>Why it matters</th></tr></thead><tbody>
+<tr><th>TD-Gammon</th><td>1992 to 1995</td><td>Learned backgammon by self-play with temporal-difference learning and came close to the best human players.</td></tr>
+<tr><th>DQN on Atari</th><td>2013 to 2015</td><td>Learned many games from raw pixels with one architecture, and others could reproduce it.</td></tr>
+<tr><th>AlphaGo</th><td>2016</td><td>Beat Lee Sedol 4 to 1 at Go, where brute-force search is hopeless.</td></tr>
+<tr><th>AlphaZero</th><td>2017</td><td>One algorithm for Go, chess and shogi, trained by self-play with no human games.</td></tr>
+<tr><th>ChatGPT</th><td>2022</td><td>Human feedback supplied the reward used to improve a language model.</td></tr></tbody></table></div>
+<h3 id="brain">Temporal differences in the brain</h3>
+<p>A monkey sees a light, presses a button and gets juice a moment later, while electrodes record its dopamine neurons.</p>
+<figure class="fig">
+<svg viewBox="0 0 700 170" role="img" aria-label="Dopamine activity. Early in training it spikes at the juice. After learning it spikes at the light. If the juice is left out it dips at the time the juice was due.">
+<g class="t-mid strong"><text x="110" y="20">Early in training</text><text x="350" y="20">After learning</text><text x="590" y="20">Juice left out</text></g>
+<g class="ln-dot"><path d="M60 35V135M160 35V135M300 35V135M400 35V135M540 35V135M640 35V135"/></g>
+<g class="ln-o"><path d="M15 105H156L160 45L164 105H205"/><path d="M255 105H296L300 45L304 105H445"/><path d="M495 105H536L540 45L544 105H632L636 128H648L652 105H685"/></g>
+<g class="t-mid"><text x="60" y="155">light</text><text x="160" y="155">juice</text><text x="300" y="155">light</text><text x="400" y="155">juice</text><text x="540" y="155">light</text><text x="640" y="155">no juice</text></g></svg>
+<figcaption>A sketch of the response, not recorded data. The burst moves from the reward to the signal that predicts it, and a missing reward shows as a dip.</figcaption></figure>
+<p>The temporal-difference error shows the same three patterns: it is large when a reward is a surprise, zero when the reward was predicted, and negative when a predicted reward fails to come. This match is why the method is taken seriously as a model of learning in the brain.</p>
+{{Q:brain}}
+</section>
+
+<section id="cases">
+<h2>Where it began</h2>
+<h3 id="story">220 games against a pile of matchboxes</h3>
+<p>Donald Michie built his machine in 1961 from about 300 matchboxes and played 220 games against it, within two days. At first it lost easily. After about 20 games it drew again and again. Then Michie tried unusual moves. That worked for a while, until the machine had learned to answer those as well.</p>
+<p>One detail shows how much he had thought about it. The boxes for the first move held four beads of each colour, those for the last move only one. A lost game often goes wrong at the end, so the last move should be blamed most. With one bead in the box, taking it away removes the move for good. With four, the same loss changes only a little.</p>
+<div class="ex"><h4>What to take from it</h4><p>There were no labels, no rules of good play and no computer. The machine needed only a table, some chance, and a consequence at the end of each game. The question of which move deserves the credit was there from the start, and it runs through the whole subject.</p></div>
+{{Q:lesson}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Explain reinforcement learning to someone who knows machine learning.</summary>
+<p>"An agent acts, and its actions change what it sees next. It gets a number as feedback, not the right answer. So it has to try things to find out what works, and a good action may pay off only much later. The goal is a policy that collects as much reward as possible over time."</p></details>
+<details class="more"><summary>What is the difference between a reward and a value?</summary>
+<p>"The reward arrives now and comes from the environment. The value is what I expect to collect from here on, and I have to estimate it. I choose actions by value. A step with a small reward can be the best one if it leads to a good place."</p></details>
+<details class="more"><summary>When would you not use reinforcement learning?</summary>
+<p>"If I have labelled examples of the right decision, supervised learning is simpler. If decisions do not influence each other, a bandit is enough. If I have a good model and few states, I can plan. And if mistakes are expensive and I have neither a simulator nor good records, I would not let an agent learn by trying."</p></details>
+<details class="more"><summary>What does model-free mean? Does the agent know nothing?</summary>
+<p>"It means that it does not predict how the environment will react. It may still know a lot, for example which moves are legal. It learns values or a policy directly from experience. That is simpler, but it usually needs more data than planning with a good model."</p></details>
+<details class="more"><summary>A team wants to use reinforcement learning for its product. What do you ask first?</summary>
+<p>"What is the decision, and does it change what happens next? What exactly is the reward, and could it be earned in a way nobody wants? How many tries can we afford, and what does a bad one cost? And what does a simple rule achieve? Without that comparison I could not say whether the effort was worth it."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Write the tic-tac-toe player from this chapter in about 80 lines, with a table of values. Plot the share of wins against a random opponent after every 500 games. Then let it learn against an opponent that plays perfectly, and explain why the curve looks different.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part of the chapter. Hide the leaves to see how much you can recall, then click one to check it.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>These questions cover the whole chapter. Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made. Calculations come back with new numbers when you start again.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

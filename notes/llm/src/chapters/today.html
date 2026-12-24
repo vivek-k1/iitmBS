@@ -1,0 +1,148 @@
+<!-- Goes beyond the course (said in the introduction). State December 2026. Sources, opened 2026-12-24:
+DeepSeek-V3, arXiv 2412.19437 (671B weights, 37B active; 61 layers, width 7168, 128 heads of 128, KV compression 512, RoPE part 64, 256 experts, 8 active, 1 shared; 14.8T tokens; 2.788M GPU hours, 5.576M dollars at an assumed 2 dollars per hour, without earlier research and experiments; correction of the router by plus or minus gamma). MLA cache 512 + 64 = 576 numbers per token and layer, own calculation: 9.2 GB for 131072 tokens at 2 bytes, 524 GB without sharing.
+R1 on top: 294000 dollars (supplement of the Nature paper, via Scientific American). Kimi K3: arXiv 2607.24653 and sebastianraschka.com/llm-architecture-gallery (2.8T, 104B active, 896 experts, 16 active, 69 KDA + 24 MLA layers, NoPE, 27 KiB cache per token). Nemotron 3 Nano report, NVIDIA, December 2025 (31.6B, 3.2B active, 52 layers of which 6 attention, 128 experts, 6 active, no position embeddings, 3.3 times the throughput of Qwen3-30B-A3B, own measurement).
+MiniMax: "Why did M2 end up as a full attention model", 30 October 2025 (deficits of the earlier hybrid in multi-hop reasoning seen at larger scale; evaluation as the bottleneck; numerical precision); M3 with sparse attention announced in 2026.
+Speculative decoding: Leviathan et al. 2023, formula in arXiv 2604.19767. Own demos: 400 tokens, 8 experts, seed 5; memory of d numbers with random unit keys. -->
+
+<section id="experts">
+<h2>Many experts, few at work</h2>
+<h3 id="router">A choice for each token</h3>
+<p>More weights make a model better, but each weight costs time at every token. A mixture of experts (MoE) separates the two. Instead of one large <a href="stack.html">feed-forward layer</a>, there are many, the experts. A small router gives each expert a score and sends the token only to the best ones:</p>
+<div class="key">$$y=\sum_{i\in\text{top }k}g_i\,E_i(x)$$</div>
+<p>$g_i$ says how much expert $i$ counts. So there are two sizes: all weights, and the active ones for a token.</p>
+<div class="ex"><h4>Example: DeepSeek-V3</h4><p>671 billion weights, of which 37 billion work on a token: $37/671=5.5\,\%$. In most layers there are 256 experts, and the router chooses 8. One more always works along.</p></div>
+<p>The name is misleading. There is no expert for medicine and none for law. The router decides separately in every layer and for every token, and the division is often hard to interpret.</p>
+<h3 id="balance">Nobody may be idle</h3>
+<p>If the router likes one expert a little more, this one gets more tokens, learns more and is liked even more. The others stay idle. DeepSeek uses a simple remedy: whoever has too much work gets a small deduction on the score, whoever has too little a small bonus.</p>
+<div class="demo" id="d-balance"><h4>Fair work</h4><p class="hint">Which experts are overloaded? How many steps does it take until the load is even?</p><div class="body"></div></div>
+<h3 id="price">What it costs</h3>
+<p>Computing depends on the active weights, memory on all. Even if only 5 % work, all of them must be ready, because the next token may need others. So a mixture of experts is good for large services with many requests, and awkward for a laptop.</p>
+{{M:experts}}
+{{Q:active}}
+{{Q:memq}}
+</section>
+
+<section id="latent">
+<h2>Smaller notes: latent attention</h2>
+<h3 id="mla">Store the short version</h3>
+<p>You know the <a href="kv.html">cache for keys and values</a>. It becomes huge with long texts. Groups of heads that share keys make it smaller. Multi-head latent attention (MLA) takes another way: it stores one short summary $c$ for each token and derives keys and values of all heads from it.</p>
+<div class="key">$$c=h\,W_{\text{down}},\qquad K=c\,W_K,\quad V=c\,W_V$$</div>
+<div class="ex"><h4>Example: numbers for each token and layer</h4>
+<p>Use 128 heads of width 128 for an illustrative full multi-head cache. Storing both keys and values would take $2\cdot128\cdot128=32768$ numbers per token and layer.</p>
+<p>DeepSeek-V3’s MLA cache stores a 512-element latent vector and a 64-element component for <a href="rope.html">RoPE</a>. At equal precision, $32768/(512+64)\approx56.9$, so the illustrative full cache takes about 57 times as much memory for those cached values.</p></div>
+<div class="demo" id="d-cache"><h4>Memory for one conversation</h4><p class="hint">At which length does each method no longer fit on a card with 80 GB?</p><div class="body"></div></div>
+<p>At inference, the key and value up-projections can be absorbed into adjacent operations. An implementation can then compute attention using the compressed cache without explicitly reconstructing full per-head keys and values. The actual savings depend on the comparison architecture and implementation. See the <a href="https://arxiv.org/html/2412.19437v2#S2.SS1.SSS1">DeepSeek-V3 technical report</a>.</p>
+{{M:latent}}
+{{Q:cacheq}}
+</section>
+
+<section id="mixed">
+<h2>Layers that take notes</h2>
+<h3 id="linear">Attention without softmax</h3>
+<p>Attention looks back at every token. What if a layer only kept a fixed sheet of notes and updated it with each word? If you leave out the softmax, this is possible. The notes are a matrix $S$ of fixed size:</p>
+<div class="key">$$S_t=S_{t-1}+k_t^\top v_t,\qquad y_t=q_t\,S_t$$</div>
+<p>To read, you multiply with the query. The size of $S$ does not depend on the length of the text. A million tokens cost as much memory as ten.</p>
+<div class="ex"><h4>Example: two facts</h4><p>Keys $(1,0)$ and $(0,1)$, values 5 and 7. The notes are $(5,\ 7)$. The query $(1,0)$ returns $1\cdot5+0\cdot7=5$. That is exact, because the keys are at right angles to each other.</p><p>With the keys $(1,0)$ and $(0.6,\ 0.8)$, the notes are $(5+0.6\cdot7,\ 0.8\cdot7)=(9.2,\ 5.6)$. The query $(1,0)$ now returns 9.2 instead of 5. The facts disturb each other.</p></div>
+<div class="demo" id="d-state"><h4>A sheet of fixed size</h4><p class="hint">How many facts fit into 64 numbers before it goes wrong?</p><div class="body"></div></div>
+<p>Newer versions such as Mamba-2 and gated delta networks also learn to forget and to overwrite. They hold much more, but the principle stays: a fixed sheet cannot keep everything word for word.</p>
+<h3 id="mix">Mixing both</h3>
+<p>So today both kinds are combined. Most layers take notes, and every few layers one looks back exactly. In Kimi K3 the ratio is about three to one. Nemotron 3 Nano has only 6 attention layers among 52.</p>
+<p>Because the notes are taken in order, these layers know the order by themselves. This is why some of the models leave out <a href="alibi.html#leak">the position encoding</a>.</p>
+{{M:mixed}}
+{{Q:notes}}
+{{Q:disturb}}
+</section>
+
+<section id="guess">
+<h2>Guess and check</h2>
+<h3 id="draft">Speculative decoding</h3>
+<p>Generating is slow because every token needs a pass through the model. But checking several given tokens takes only one pass, because they are all known already. So a small model, or a small extra part of the large one, guesses the next few tokens. The large one checks them all at once. If it always takes the most probable token, the check is simple: it keeps the guesses up to the first one that it would not have written, and writes its own token there.</p>
+<p>Suppose each guess is accepted with the same probability $p$, independently of the others. If $k$ tokens are guessed, one pass gives on average</p>
+<div class="key">$$1+p+\cdots+p^k=\begin{cases}\dfrac{1-p^{k+1}}{1-p},&amp;0\le p&lt;1\\ k+1,&amp;p=1\end{cases}$$</div>
+<div class="demo" id="d-guess"><h4>How far does the guess carry?</h4><p class="hint">At 50% acceptance, compare the expected tokens per verification pass for different draft lengths.</p><div class="body"></div></div>
+<p>For exact speculative sampling, the target accepts a proposed token $x$ with probability $\min(1,p_{\text{target}}(x)/p_{\text{draft}}(x))$. At the first rejection, it samples a replacement with probabilities proportional to the positive part of $p_{\text{target}}-p_{\text{draft}}$. If all proposals are accepted, it samples one additional token from the target. This procedure preserves the target model’s sampling distribution. See <a href="https://proceedings.mlr.press/v202/leviathan23a.html">Leviathan et al.</a>.</p>
+{{M:guess}}
+{{Q:tokens}}
+</section>
+
+<section id="read">
+<h2>Reading a model description</h2>
+<h3 id="cards">Four models side by side</h3>
+<div class="scroll"><table><thead><tr><th></th><th>Llama 3.1 405B</th><th>DeepSeek-V3</th><th>Nemotron 3 Nano</th><th>Kimi K3</th></tr></thead><tbody>
+<tr><td>Year</td><td>2024</td><td>2024</td><td>2025</td><td>2026</td></tr>
+<tr><td>All weights</td><td>405 bn</td><td>671 bn</td><td>31.6 bn</td><td>2800 bn</td></tr>
+<tr><td>Active</td><td>405 bn</td><td>37 bn</td><td>3.2 bn</td><td>104 bn</td></tr>
+<tr><td>Experts</td><td>None</td><td>256, 8 active, and 1 shared</td><td>128, 6 active</td><td>896 routed, 16 selected per token, 2 shared</td></tr>
+<tr><td>Attention</td><td>Groups</td><td>Latent</td><td>Groups, in 6 of 52 layers</td><td>MLA in 24 of 93 layers</td></tr>
+<tr><td>Other layers</td><td>None</td><td>None</td><td>Mamba-2</td><td>Kimi Delta Attention (KDA) in 69 layers</td></tr>
+<tr><td>Position</td><td>RoPE</td><td>RoPE</td><td>None</td><td>No explicit positional embeddings. KDA encodes position implicitly.</td></tr></tbody></table></div>
+<p>As of December 2026. The figures are reported by the model developers. The <a href="https://arxiv.org/html/2607.24653v2">Kimi K3 report</a> gives the architecture in Table 1 and explains positional encoding in Section 3.4.</p>
+<h3 id="five">Five questions</h3>
+<ol>
+<li>How many parameters are there in total, and how many are active per token? Total parameters help estimate weight memory at a given precision. Active parameters help estimate compute per token.</li>
+<li>How large is the cache for each token?</li>
+<li>Which layers look back exactly, which take notes?</li>
+<li>How was it trained: how many tokens, which data, which <a href="assistant.html">training afterwards</a>?</li>
+<li>Who measured the advertised numbers?</li>
+</ol>
+<p>Names change every few months. These questions stay. And look at what has not changed since 2017: vectors for tokens, attention, feed-forward layers, a sum around each of them, and the next token as the goal.</p>
+{{M:read}}
+{{Q:ask}}
+</section>
+
+<section id="cases">
+<h2>A price and a step back</h2>
+<h3 id="million">"Trained for 5.6 million dollars"</h3>
+<p>In January 2025 this number went around the world, and shares fell. It comes from the report on DeepSeek-V3: 2.788 million GPU hours, at an assumed rent of 2 dollars each.</p>
+<p>The report says itself what is not included: earlier research, and all the experiments with architectures and data. The purchase of the computers, salaries and earlier models are not in it either. So the number is honest, but it answers a narrow question: what does the last run cost if you already know how it is done? The model R1 cost another 294 000 dollars, on top of V3.</p>
+<div class="ex"><h4>What to take from it</h4><p>With every number for costs, ask: which run, which hours, whose prices, and what is missing? In your own project too, the last training is often the smallest part.</p></div>
+<h3 id="back">MiniMax goes back to full attention</h3>
+<p>MiniMax had built one of the first large models with mostly linear attention. For the next generation M2, in 2025, they returned to ordinary attention. Many asked why. Their answer: the hybrid had looked good in the usual tests. Only at a larger scale did clear weaknesses appear in tasks that connect several steps. Better tests to see this early were missing, and the tools were less mature.</p>
+<p>Other teams went on with mixed layers, with other formulas, and Kimi K3 is one of the results. MiniMax itself announced a sparse method for its next model. The question is not settled.</p>
+<div class="ex"><h4>What to take from it</h4><p>Saving is easy to measure, loss is not. Before you replace a part by a cheaper one, write down in which task the difference would show, and test exactly that one.</p></div>
+{{M:cases}}
+{{Q:hours}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>What is a mixture of experts, and when would you not use one?</summary>
+<p>"The feed-forward layer is replaced by many, and a router picks a few for each token. So I get the capacity of many weights at the computing cost of few. I would not use it on a single device with little memory, because all weights must be loaded, or for small models, where the router and the balancing are more trouble than gain."</p></details>
+<details class="more"><summary>Compare GQA and MLA.</summary>
+<p>"Both make the cache smaller. GQA lets groups of heads share keys and values. MLA stores one compressed vector for each token, from which the keys and values of all heads follow. In DeepSeek-V3 that is 576 numbers for each token and layer instead of 32768. The price is more matrix products and a special treatment of RoPE."</p></details>
+<details class="more"><summary>What is the difference between linear attention and normal attention?</summary>
+<p>"Without the softmax I can swap the order of the products and keep a state of fixed size instead of all keys. Time grows linearly and memory not at all. But the state is a compressed sum, so facts can disturb each other, and exact recall over long distances gets worse. That is why such layers are mixed with a few normal ones."</p></details>
+<details class="more"><summary>How does speculative decoding work, and does the quality suffer?</summary>
+<p>"A cheap model proposes several tokens, the large one checks them in a single pass and keeps them up to the first rejection. With the right acceptance rule the distribution stays that of the large model. The gain depends on the acceptance rate, so code and fixed phrases profit more than creative text. With large batches the gain shrinks."</p></details>
+<details class="more"><summary>A new model is said to be three times faster. What do you want to know?</summary>
+<p>"Compared to what, on which hardware, with which batch size and which lengths of input and output? Did the manufacturer measure it? Then quality on my own task at the same price. I would repeat the measurement with our typical requests before I believe it."</p></details>
+<details class="more"><summary>What do you think will come after the Transformer?</summary>
+<p>"I see gradual changes rather than a replacement: experts in the feed-forward part, compressed caches, and cheap layers with state between a few attention layers. The basic frame with residual sums and next-token prediction has held since 2017. I would be careful with predictions, and I would name the test that could change my mind."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Replace the feed-forward layer in a tiny character model by four experts with a router that chooses one. Count after every hundred steps how many tokens each expert gets. Probably one takes almost everything. Then add the correction from the demo, five lines, and watch the load become even. Compare the loss with a normal layer of the same active size. Write down honestly if there is no gain: with tiny models, that is quite possible.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

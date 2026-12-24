@@ -1,0 +1,169 @@
+<!-- Options and hierarchical RL. Text follows the Week 11 LaTeX notes, parts I to V. Sources: lecture transcripts of that week, Sutton, Precup & Singh 1999. Four rooms: 13 x 13, a move goes in another direction with probability 1/3, reward 1 at the goal, discount 0.95, epsilon 0.1, step size 0.2, 100 episodes, 300 runs. -->
+
+<section id="skills">
+<h2>Skills instead of single steps</h2>
+<h3 id="reuse">How do you get to the station?</h3>
+<p>You would answer: leave the building, take the bus, then the train. Nobody answers with single steps of the left and the right foot. You split a long problem into parts, and you already know how to do most of them.</p>
+<figure class="fig slim">
+<svg viewBox="0 0 460 214" role="img" aria-label="Getting to the station is split into three skills, and one of them into smaller skills again."><rect x="150" y="8" width="160" height="38" class="bx"/><text x="230.0" y="32.0" class="mid strong">get to the station</text><rect x="8" y="86" width="136" height="38" class="bx"/><text x="76.0" y="110.0" class="mid">leave the building</text><rect x="162" y="86" width="136" height="38" class="bx"/><text x="230.0" y="110.0" class="mid">take the bus</text><rect x="316" y="86" width="136" height="38" class="bx"/><text x="384.0" y="110.0" class="mid">take the train</text><path class="ln" d="M230 46L76 86"/><path class="ln" d="M230 46L230 86"/><path class="ln" d="M230 46L384 86"/><rect x="8" y="164" width="62" height="38" class="bx"/><text x="39.0" y="188.0" class="mid">door</text><rect x="82" y="164" width="62" height="38" class="bx"/><text x="113.0" y="188.0" class="mid">stairs</text><path class="ln" d="M76 124L39 164"/><path class="ln" d="M76 124L113 164"/></svg>
+<figcaption>Every box is a skill. The skill “leave the building” is useful for many other trips as well.</figcaption></figure>
+<p>Hierarchical reinforcement learning does the same. The agent learns skills and then chooses between skills. The policy that makes this choice is sometimes called the meta-policy.</p>
+<h3 id="gains">What you gain</h3>
+<ul><li>Fewer decisions. A trip with thousands of steps becomes a handful of choices.</li><li>Smaller problems. To leave the building, you need not know where you are going afterwards. Each skill looks only at what matters for it.</li><li>Reuse. A skill learned once helps in many tasks.</li></ul>
+<p>Function approximation uses the fact that many states are alike. A hierarchy uses the fact that the same small problems come up again and again.</p>
+<h3 id="where">Where do skills come from?</h3>
+<p>There is no reliable recipe yet. Three common answers: an expert names them, you look for bottlenecks, or you compare the solutions of several tasks. A bottleneck is a place that many routes share, like the door of a building. “Go to the door” is then a good skill. In a maze such places are easy to see, in a video game they are not.</p>
+</section>
+
+<section id="option">
+<h2>What an option is</h2>
+<h3 id="triple">Three parts</h3>
+<p>An option ($o$) is a skill that is written down precisely. It has three parts:</p>
+<div class="key">$$o=\langle\,\mathcal I,\ \pi_o,\ \beta\,\rangle$$</div>
+<ul><li>The initiation set ($\mathcal I$): the states where the option may start.</li><li>The option’s policy ($\pi_o$): what it does while it runs.</li><li>The termination condition ($\beta$): $\beta(s)$ is the probability that it stops when it gets to state $s$.</li></ul>
+{{M:triple}}
+<p>Take “go to the right door”. It may start anywhere in the room, its policy walks towards the door, and it stops at the door. So $\beta$ is 1 at the door and 0 inside the room.</p>
+<h3 id="closed">Why not just a list of moves?</h3>
+<p>Because the world does not always do what you want. If you slip once, the rest of the list no longer fits. An option looks at the state before every move and can react.</p>
+<div class="demo" id="d-list"><h4>A list or an option?</h4><p class="hint">Both want to go from a random place in the first room to its right door. The list is made for a world without slipping. First guess how often the list will arrive if one move in ten goes wrong.</p><div class="body"></div></div>
+<h3 id="primitive">A single action is an option too</h3>
+<p>It can start wherever the action is allowed, it does this one action, and then it always stops ($\beta=1$). So you can put single actions and longer options into one list and let the agent choose from all of them.</p>
+<h3 id="markov">Does it need a memory?</h3>
+<p>In a Markov option, the next move depends only on the current state. In a semi-Markov option, it may also depend on what has happened since the option started. “Three steps forward, then right” is of the second kind, because the agent has to count.</p>
+<p>The test: could two runs of the option do different things in the same place, only because they started somewhere else? Then it is not Markov.</p>
+{{Q:option}}
+</section>
+
+<section id="time">
+<h2>Actions that take time</h2>
+<h3 id="smdp">The semi-Markov decision process</h3>
+<figure class="fig slim">
+<svg viewBox="0 0 460 176" role="img" aria-label="In the upper line there is a decision after every step. In the lower line one option lasts four steps and the next two."><text x="8" y="22" class="sm">single actions</text><path class="ln" d="M20 50H440"/><circle cx="20" cy="50" r="6.5" class="f-b"/><circle cx="80" cy="50" r="6.5" class="f-b"/><circle cx="140" cy="50" r="6.5" class="f-b"/><circle cx="200" cy="50" r="6.5" class="f-b"/><circle cx="260" cy="50" r="6.5" class="f-b"/><circle cx="320" cy="50" r="6.5" class="f-b"/><circle cx="380" cy="50" r="6.5" class="f-b"/><circle cx="440" cy="50" r="6.5" class="f-b"/><text x="8" y="96" class="sm">options</text><path class="ln" d="M20 124H440"/><circle cx="20" cy="124" r="6.5" class="f-b"/><circle cx="80" cy="124" r="3" class="f-m"/><circle cx="140" cy="124" r="3" class="f-m"/><circle cx="200" cy="124" r="3" class="f-m"/><circle cx="260" cy="124" r="6.5" class="f-b"/><circle cx="320" cy="124" r="3" class="f-m"/><circle cx="380" cy="124" r="6.5" class="f-b"/><circle cx="440" cy="124" r="3" class="f-m"/><path class="ln-b" d="M24 114Q140 84 254 114" marker-end="url(#ahb)"/><path class="ln-b" d="M264 114Q320 90 374 114" marker-end="url(#ahb)"/><text x="140" y="154" class="mid sm">4 steps</text><text x="320" y="154" class="mid sm">2 steps</text></svg>
+<figcaption>A blue dot is a moment of decision. With options there are fewer of them, and the time in between varies.</figcaption></figure>
+<p>If you treat a whole option as one action, this action takes a number of steps ($k$), and this number can be different every time. A decision process with such actions is called a semi-Markov decision process (SMDP). An MDP with options is an SMDP.</p>
+<p>The discount belongs to steps, not to decisions. If an option lasts $k$ steps, collect its rewards with the usual discounts:</p>
+$$R_o=R_{t+1}+\gamma R_{t+2}+\dots+\gamma^{k-1}R_{t+k}$$
+<p>What comes afterwards is $k$ steps away, so it gets the factor $\gamma^k$:</p>
+<div class="key">$$v_*(s)=\max_o\ \mathbb E\big[\,R_o+\gamma^{k}\,v_*(S_{t+k})\mid s,o\,\big]$$</div>
+{{M:time}}
+<p>With $k=1$ this is the ordinary Bellman equation. In many books the number of steps is called $\tau$.</p>
+<h3 id="duration">The average duration is not enough</h3>
+<div class="ex"><h4>Two steps on average</h4><p>An option always ends in a state with value 8. It takes 1 step half of the time, and 3 steps otherwise. There are no rewards on the way, and $\gamma=0.5$.</p><ul><li>Right: $0.5\times0.5\times8+0.5\times0.5^3\times8=2.5$</li><li>With the average of 2 steps: $0.5^2\times8=2$. That is wrong.</li></ul></div>
+<p>And where an option ends often has to do with how long it takes. If you leave by the far door, it takes longer. So a model of an option needs the probability of both together: $p(s',k\mid s,o)$.</p>
+<h3 id="model">A model of an option</h3>
+<p>For planning, you can put the discount into the model. For each option you store the expected reward $r(s,o)$ and the discounted probability of ending in $s'$:</p>
+$$p(s'\mid s,o)=\sum_{k\ge1}\gamma^k\,\Pr(\text{ends in }s'\text{ after }k\text{ steps})$$
+<div class="ex"><h4>Go to the door</h4><p>The door is always 4 steps away, each step costs 1, and $\gamma=0.9$. The value at the door is 10.</p><ul><li>Reward: $-(1+0.9+0.81+0.729)=-3.439$</li><li>Discounted probability of the door: $0.9^4=0.6561$</li><li>Value of the option: $-3.439+0.6561\times10=3.122$</li></ul></div>
+<p>There is no extra $\gamma$ in the last line, because it is already inside the model.</p>
+{{Q:time}}
+</section>
+
+<section id="learning">
+<h2>Learning which option to choose</h2>
+<h3 id="smdpq">SMDP Q-learning</h3>
+<p>Now the skills are given, and the agent learns when to use which. Choose an option, let it run until it stops, and then make one update:</p>
+<div class="key">$$Q(s,o)\leftarrow Q(s,o)+\alpha\Big[R_o+\gamma^{k}\max_{o'}Q(s',o')-Q(s,o)\Big]$$</div>
+<p>This is Q-learning, except that one step lasts $k$ steps. The maximum goes only over options that may start in $s'$.</p>
+<div class="ex"><h4>One update by hand</h4><p>An option runs for 3 steps, each with reward $-1$. Here $Q(s,o)=-6$, the best value in the final state is $-5$, $\gamma=0.9$ and $\alpha=0.5$.</p><ul><li>Rewards: $-1-0.9-0.81=-2.71$</li><li>Target: $-2.71+0.9^3\times(-5)=-6.355$</li><li>New value: $-6+0.5\times(-6.355+6)=-6.1775$</li></ul><p>If the option had ended the episode, the target would be just $-2.71$.</p></div>
+<h3 id="rooms">Four rooms</h3>
+<p>Four rooms are joined by four doors. In each room there is an option for each of its two doors. Moves go wrong one time in three.</p>
+<div class="demo" id="d-rooms"><h4>With or without door options</h4><p class="hint">Both kinds of agent can use the four single moves. One of them has the door options as well. Train with the goal in the middle of the last room. Then put it in the far corner, but make a prediction first.</p><div class="body"></div></div>
+<p>In 20,000 runs with the goal in the middle, the first episode took about 155 steps with options and 815 without. Whole rooms are crossed with one choice, so even random choices get far.</p>
+<p>In the far corner it is the other way round: about 3,560 steps with options, 1,140 without. The options take the agent from door to door, and it rarely stays in a room long enough to find the corner. So options help if they lead to useful places. If not, they get in the way.</p>
+<h3 id="interrupt">Stop early</h3>
+<p>Normally an option runs until it stops by itself. But if the values are known, you can check at every step whether another option is now better, that is, whether $Q(s,o)<\max_{o'}Q(s,o')$. If so, switch. With correct values, the new behaviour is at least as good as the old one. It is policy improvement again.</p>
+{{M:interrupt}}
+{{Q:learning}}
+</section>
+
+<section id="inside">
+<h2>Learning inside an option</h2>
+<h3 id="lessons">One run, many lessons</h3>
+<p>SMDP Q-learning makes one update per option, however long it runs. All the steps in between teach nothing. What a waste.</p>
+<p>If the option is Markov, every state on the way could have been the start. The option would have done just the same from there. So when the run is over, you can update all these states, each with its own discounted reward from there on.</p>
+<h3 id="intra">Intra-option Q-learning</h3>
+<p>You can even learn during the run, after every single step. Then you need a value for the next state, as in TD learning. Which value is right for the next state ($s'$)? That depends on whether the option goes on:</p>
+<div class="key">$$U(s',o)=\big(1-\beta(s')\big)\,Q(s',o)+\beta(s')\max_{o'}Q(s',o')$$</div>
+{{M:intra}}
+<p>If it goes on, you have no choice, so take the value of this option. If it stops, you may choose again, so take the best one. Then make an ordinary one-step update:</p>
+$$Q(s,o)\leftarrow Q(s,o)+\alpha\big[R+\gamma\,U(s',o)-Q(s,o)\big]$$
+<p>There is only one $\gamma$ here, because only one step has passed.</p>
+<div class="ex"><h4>The same run, two methods</h4><p>A corridor has the states 1 to 5. The option “right” runs from 1 to 5 and stops there. Each step costs 1, the value in state 5 is 0, $\gamma=0.9$ and $\alpha=0.5$.</p>
+<div class="scroll"><table class="nums"><thead><tr><th>State</th><th>Before</th><th>SMDP</th><th>Intra-option</th><th>True value</th></tr></thead><tbody><tr><td>1</td><td>−3</td><td>−3.2195</td><td>−2.9</td><td>−3.439</td></tr><tr><td>2</td><td>−2</td><td>−2</td><td>−2.4</td><td>−2.71</td></tr><tr><td>3</td><td>−2</td><td>−2</td><td>−1.95</td><td>−1.9</td></tr><tr><td>4</td><td>−1</td><td>−1</td><td>−1</td><td>−1</td></tr></tbody></table></div>
+<p>For state 2: $-1+0.9\times(-2)=-2.8$, and half of the way from $-2$ gives $-2.4$. State 1 moves in the wrong direction at first, because the value of state 2 was still wrong. More runs repair this.</p></div>
+<div class="demo" id="d-lessons"><h4>One run, how many lessons?</h4><p class="hint">The option “go to the door” starts at random places in a room. The door is worth 10, and the discount is 0.9. Three methods see the same runs: one update per run (SMDP), one for every state passed when the run is over, and one after every step. Which cells will have a value after one run? Switch to compare.</p><div class="body"></div></div>
+<p>Learning step by step is slow at first, because the value has to travel back cell by cell. But it never waits for the end of an option, and it lets other options learn too.</p>
+<h3 id="pupils">Several options learn at once</h3>
+<p>The update uses only the step itself: state, action, reward, next state. It does not matter which option chose the action. So every Markov option that would have done the same in this state can learn from it, even if it was not running.</p>
+<p>This is the simple case, where each option has one fixed move per state. If an option chooses the action only with some probability, weight its update by importance sampling: the probability of the option divided by that of the behaviour, which must cover it. This is off-policy learning.</p>
+{{Q:inside}}
+</section>
+
+<section id="best">
+<h2>What does “best” mean here?</h2>
+<h3 id="puzzle">Two rooms, two doors</h3>
+<p>The task is split into two parts: leave room 1, then go to the goal in room 2. What is the best way to leave room 1?</p>
+<p>If you look at this part alone, take the nearest door. If you look at the whole trip, take the door that makes the whole trip short. These are two different policies.</p>
+<div class="demo" id="d-doors"><h4>Which door?</h4><p class="hint">The goal is in the green corner. Click a cell to choose the start. From which cells is the nearest door a bad choice? Then switch on the laser, which makes it expensive to cross the middle of room 2, and start in room 2.</p><div class="body"></div></div>
+<h3 id="kinds">Three kinds of best</h3>
+<ul><li>Recursively optimal: every part is solved as well as possible on its own. The level above has to work with the result.</li><li>Hierarchically optimal: the best whole trip among all that keep to the given parts. A single part may look strange.</li><li>Flat optimal: the best of all policies. The parts are ignored.</li></ul>
+<p>Each kind has more freedom than the one before. So it can never do worse:</p>
+<div class="key">$$v_{\text{recursive}}\ \le\ v_{\text{hierarchical}}\ \le\ v_{\text{flat}}$$</div>
+{{M:order}}
+<p>They can also be equal. If a shortcut skips one of the parts, the flat policy may take it, and the other two may not.</p>
+<h3 id="which">Which one do you want?</h3>
+<p>Often the recursive one. A skill that is best on its own can be used in other tasks, and it can be learned without knowing the rest. The hierarchical one pays off if you solve exactly the same task many times, or if the recursive solution is really bad.</p>
+{{Q:best}}
+</section>
+
+<section id="cases">
+<h2>Where it is used</h2>
+<h3 id="story">“I spilled my drink, can you help?”</h3>
+<p>In 2022 a team at Google gave this sentence to a robot in an office kitchen. The robot had a set of learned skills, such as “find a sponge”, “pick up the sponge” or “go to the table”. Each skill has its own policy and stops when it is done, just like an option. The question was which skill should come next.</p>
+<p>The system, called SayCan, asks twice. A language model says how well each skill fits the request. A learned value function says how likely the skill is to succeed from here. The value comes from TD learning, with a reward of 1 for success and 0 otherwise. The two numbers are multiplied, and the best skill runs. Then the same question is asked again.</p>
+<p>In 101 tasks the best version chose a sensible plan in 84 % of the cases and carried it out completely in 74 %.</p>
+<div class="ex"><h4>What to take from it</h4><p>A language model alone would suggest a vacuum cleaner, even if there is none. The value function knows what the robot can do here and now. Good skills with a good estimate of success make a long task short: a handful of choices instead of thousands of movements.</p></div>
+{{Q:lesson}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>What is an option?</summary>
+<p>"A skill that is written down precisely, in three parts: where it may start, what it does while it runs, and when it stops. A single action is the smallest option. With options the agent decides less often and over longer times, and it can use a skill again in other tasks."</p></details>
+<details class="more"><summary>What changes in the Bellman equation if actions take different amounts of time?</summary>
+<p>"The next value is discounted once for each step that has passed, so with gamma to the power of k. The rewards on the way are discounted as well. It is a semi-Markov decision process. A common mistake is to use a single gamma per decision. Then long actions look better than they are."</p></details>
+<details class="more"><summary>Do options always help?</summary>
+<p>"No. They change where the agent explores. If they lead to useful places, such as doors, learning gets much faster. If the goal is somewhere the options do not lead to, they carry the agent past it again and again. That is why the single actions should stay available."</p></details>
+<details class="more"><summary>What is intra-option learning?</summary>
+<p>"I do not wait until the option has ended, but update after every step. If the option continues, the next value is its own. If it stops, it is that of the best option. And all other options that would have done the same can learn from the same step. So I get much more out of the same data."</p></details>
+<details class="more"><summary>Where do the skills come from?</summary>
+<p>"Often people define them, because they know the task. Automatically you can look for bottlenecks, that is places that many good paths share. Or you train skills to be as different as possible. A general and reliable method is still missing. In practice, a few well-tested skills are worth more than many unreliable ones."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Build a grid of four rooms with four doors. Compare Q-learning with single moves and with additional options that lead to the doors, for two places of the goal: in a doorway and in a corner. Count the steps to the goal in the first 50 episodes.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part of the chapter. Hide the leaves to see how much you can recall, then click one to check it.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>These questions cover the whole chapter. Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made. Calculations come back with new numbers when you start again.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>
+

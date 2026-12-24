@@ -1,0 +1,152 @@
+<!-- Sources: own chapter notes ch03.tex, slides 2-GPT-DecodingStratagies and Week 3, graded assignment 3, first quizzes.
+GPT-1: Radford et al. 2018 (12 layers, width 768, 12 heads, context 512, 40,478 merges and base symbols, BookCorpus).
+Sentiment unit: Radford, Jozefowicz, Sutskever 2017, arXiv 1704.01444 (82 million Amazon reviews, one-layer mLSTM with 4096 units, one month, IMDB 92.30 with the single unit and 92.88 with all, a dozen labelled examples match older baselines, 5 times more five-star than one-star reviews).
+Copilot: Peng et al. 2023, arXiv 2302.06590 (95 recruited, 35 and 35 finished, 71.17 against 160.89 minutes, 95% interval 21 to 89%, three of four authors from Microsoft or GitHub, quality not measured). METR 2025, arXiv 2507.09089 (16 developers, 246 tasks, 19% slower, interval 2 to 39%, expected 24% faster, believed 20% faster) and update of 24 February 2026 (18% faster, interval 38% faster to 9% slower; newly recruited 4% faster, 15% faster to 9% slower; authors call the data unreliable).
+All opened 2026-12-24. -->
+
+<section id="raw">
+<h2>Learning without labels</h2>
+<h3 id="costly">One model for each task is expensive</h3>
+<p>Do you want to sort reviews, summarise reports or answer questions? For a long time, each task needed its own model, trained from zero on examples that people had labelled by hand. Labels are slow and expensive, and for many tasks there are only a few hundred.</p>
+<p>Text without labels, however, is almost unlimited. And people do not start from zero either. If you can read, you know that "He likes to stay" is a sentence and that "He likes to sway" sounds odd, although nobody ever gave you labels for it.</p>
+<h3 id="twostage">Two stages</h3>
+<ul>
+<li>Pre-training: one large model learns the language from raw text. This is expensive, and it is done once.</li>
+<li>Fine-tuning: the finished model is adjusted to a task with a small number of labelled examples. This is cheap, and it is done for each task.</li>
+</ul>
+<p>What can a model learn from raw text? It can guess what comes next. The text itself contains the solution.</p>
+{{M:raw}}
+</section>
+
+<section id="lm">
+<h2>What is a language model?</h2>
+<h3 id="prob">A probability for every text</h3>
+<div class="def"><h4>Language model</h4><p>A language model gives every sequence of tokens, from $x_1$ to $x_T$, a probability. "I ate an apple" should get a larger one than "an apple ate I".</p></div>
+<p>By the chain rule, this probability is always a product of single steps:</p>
+<div class="key">$$P(x_1,\dots,x_T)=\prod_{t=1}^{T}P(x_t\mid x_1,\dots,x_{t-1})$$</div>
+<p>So it is enough to predict the next token from those before it. This task is called causal language modelling (CLM).</p>
+<h3 id="count">The simplest way: counting</h3>
+<p>Count in a text which word follows which. After "like" in our small text come "to" (2 times), "tea", "coffee" and "the" (once each). So "to" gets the probability $2/5=0.4$.</p>
+<div class="demo" id="d-bigram"><h4>A model that only counts</h4><p class="hint">It has read 13 short sentences and knows only the last word. Choose a word, then let it write. Where does it lose the thread?</p><div class="body"></div></div>
+<p>Counting ends quickly. With 40000 tokens there are 1.6 billion possible pairs, and for longer beginnings nearly every one is new. A Transformer replaces the table by one function with a fixed number of weights. It can also deal with beginnings that it has never seen.</p>
+{{M:lm}}
+{{Q:chain}}
+{{Q:count}}
+</section>
+
+<section id="ppl">
+<h2>How good is it?</h2>
+<h3 id="loss">The loss</h3>
+<p>Take a text that the model does not know. At each place, look at the probability $p_t$ it gave to the token that really came. The loss ($\mathcal L$) is the average of the negative logarithms:</p>
+<div class="key">$$\mathcal L=-\frac1T\sum_{t=1}^{T}\ln p_t,\qquad \text{PPL}=e^{\mathcal L}$$</div>
+<h3 id="meaning">Perplexity</h3>
+<p>The perplexity (PPL) is easier to imagine. With a perplexity of 10, the model is as unsure as if it had to choose among 10 equally probable tokens at each step. A model that knows nothing has the size of the vocabulary as its perplexity. Smaller is better, and 1 would be perfect.</p>
+<div class="ex"><h4>Example: five tokens</h4><p>The true tokens got the probabilities 0.4, 0.35, 0.45, 0.35 and 0.5. The logarithms add up to $-4.508$, so $\mathcal L=4.508/5=0.902$ and the perplexity is $e^{0.902}=2.46$.</p></div>
+<div class="demo" id="d-ppl"><h4>One bad guess</h4><p class="hint">Four tokens. Make a single probability very small. How strongly does it change the perplexity?</p><div class="body"></div></div>
+<div class="warn"><p>Compare perplexities only on the same text and with the same tokenizer. If one model cuts the text into longer pieces, each step is harder, and the numbers do not fit together.</p></div>
+{{M:ppl}}
+{{Q:ppl2}}
+</section>
+
+<section id="gpt1">
+<h2>GPT</h2>
+<h3 id="three">Three ways to cut a Transformer</h3>
+<div class="scroll"><table><thead><tr><th>Part</th><th>What it sees</th><th>Examples</th></tr></thead><tbody>
+<tr><td>Only the decoder</td><td>Everything before the current place</td><td>GPT, Llama</td></tr>
+<tr><td>Only the encoder</td><td>The whole text</td><td>BERT</td></tr>
+<tr><td>Both</td><td>Whole input, own output so far</td><td>BART, T5</td></tr>
+</tbody></table></div>
+<p>To predict the next token, the decoder fits. Its <a href="decoder.html#mask">causal mask</a> makes sure that no place sees the answer. There is no second text to consult, so the cross-attention is left out.</p>
+<h3 id="blocks">Twelve blocks</h3>
+<p>GPT means Generative Pre-trained Transformer. The first version from 2018 is a stack of twelve blocks, each with masked attention and a feed-forward network.</p>
+<div class="scroll"><table><tbody>
+<tr><td>Blocks</td><td>12</td></tr><tr><td>Width</td><td>768</td></tr><tr><td>Heads</td><td>12, each with width 64</td></tr>
+<tr><td>Inner width of the feed-forward network</td><td>3072</td></tr><tr><td>Vocabulary</td><td>40478 tokens</td></tr>
+<tr><td>Longest text</td><td>512 tokens</td></tr><tr><td>Positions</td><td>Learned, one vector for each place</td></tr><tr><td>Bend in the feed-forward network</td><td>GELU, a smooth relative of the ReLU</td></tr>
+</tbody></table></div>
+<p>It was trained on about 7000 unpublished books. Whole books matter: only in connected text can a model learn that a name on page 1 is important on page 3.</p>
+<h3 id="params">Where the 117 million come from</h3>
+<div class="ex"><h4>Example: counting GPT-1</h4>
+<p>Tokens: $40478\cdot768=31087104$. Positions: $512\cdot768=393216$.</p>
+<p>Attention in all blocks: $12\cdot4\cdot768\cdot768=28311552$.</p>
+<p>Feed-forward in all blocks: $12\cdot(2\cdot768\cdot3072+3072+768)=56669184$.</p>
+<p>The blocks have $28311552+56669184=84980736$ weights, tokens and positions $31087104+393216=31480320$.</p>
+<p>Together: $84980736+31480320=116461056$.</p></div>
+<p>The normalisations and the biases of the attention are left out here. The output matrix is not a new part: it is the table of tokens, used a second time. This is called weight tying.</p>
+{{M:gpt1}}
+{{Q:embed}}
+</section>
+
+<section id="train">
+<h2>Training twice</h2>
+<h3 id="pre">Pre-training</h3>
+<p>A batch of GPT-1 holds 64 pieces of 512 tokens. Every place is an exercise with its solution next to it: predict the token at the next place. With <a href="decoder.html#teacher">teacher forcing</a>, all places are trained at the same time.</p>
+<p>How many exercises are in a piece of $T$ tokens? If a start token stands in front, $T$. Without it $T-1$, because the first token has nothing to be predicted from.</p>
+<h3 id="fine">Fine-tuning</h3>
+<p>For a task with labels, keep all weights and replace only the last matrix by a small new one ($W_y$) with one output for each class. The answer is read from the last place:</p>
+<div class="key">$$\hat y=\text{softmax}(h_{\text{last}}W_y)$$</div>
+<p>Why the last one? With the causal mask it is the only place that has seen the whole text.</p>
+<div class="demo" id="d-format"><h4>One model, four tasks</h4><p class="hint">All tasks must become a single row of tokens. Where would you put the border between two texts?</p><div class="body"></div></div>
+<h3 id="rare">A rare word learns too</h3>
+<p>Suppose a word does not occur in a batch. Does its vector change? With weight tying, yes. The softmax gives every word a small probability at every place, and the correction presses it down a little. So the row of the rare word moves, although nobody has read the word.</p>
+{{M:train}}
+{{Q:targets}}
+{{Q:lastplace}}
+</section>
+
+<section id="cases">
+<h2>What prediction can do</h2>
+<h3 id="unit">A single number that knew the mood</h3>
+<p>In 2017, a year before GPT, OpenAI trained a recurrent model to predict the next character of 82 million product reviews. Nobody told it what praise or criticism is. Afterwards the researchers found one number among its 4096 that did almost nothing else: it showed whether the review so far was positive.</p>
+<p>With this one number alone, film reviews could be sorted correctly in 92.3 per cent of cases. All 4096 numbers together reached 92.9. A dozen labelled examples were enough to match older methods. The reason is simple. Whoever wants to predict how a review goes on must notice the mood.</p>
+<p>The limits were just as clear. The model knew only Amazon. For restaurants and shops, more labels helped it very little, since reviews of products say hardly anything about hospitality. What is not in the text cannot be learned from the text.</p>
+<h3 id="copilot">Code completion: faster or slower?</h3>
+<p>Programs are text, so a language model can continue them. In an experiment with GitHub Copilot, 70 developers wrote the same small web server. Those with help needed 71 minutes on average, the others 161. The uncertainty is large, from 21 to 89 per cent faster. Three of the four authors worked for Microsoft or GitHub, and the quality of the code was not measured.</p>
+<p>In 2025 an independent group, METR, tested 16 experienced developers on 246 real tasks in projects they had known for years. With the tools of early 2025 they were 19 per cent slower. The surprising part: afterwards they still believed they had been 20 per cent faster. A follow-up published in February 2026 pointed to a gain, but the group itself calls these data unreliable, because many developers no longer wanted to work without the tools.</p>
+<p>So the answer depends on the task, the person and the year. For your own team, measure the time. Do not ask only for impressions.</p>
+{{M:cases}}
+{{Q:measure}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>What is a language model?</summary>
+<p>"A model that assigns probabilities to sequences of tokens. In practice it predicts the next token from the previous ones, and the chain rule connects both views. The good thing is that any text provides labels for free, since the next token is the label."</p></details>
+<details class="more"><summary>What does a perplexity of 20 mean, and when may I compare two values?</summary>
+<p>"It is the exponential of the average negative log-likelihood. 20 means the model is as uncertain as with 20 equally likely choices. I compare only on the same held-out text and with the same tokenizer, because perplexity is per token. For different tokenizers I would convert to bits per character or byte."</p></details>
+<details class="more"><summary>Why did decoder-only models win?</summary>
+<p>"They need only one kind of sequence: prompt and answer are the same stream. Every position gives a training signal, any task can be written as a continuation, and the cache makes generation efficient. For pure classification or search a small encoder can still be the better and cheaper choice."</p></details>
+<details class="more"><summary>You have 500 labelled examples. Do you train from scratch, fine-tune, or use a prompt?</summary>
+<p>"Not from scratch. I start with a prompt and a small test set as a baseline, because it takes an hour. If it is not good enough, or too slow and expensive, I fine-tune a small pre-trained model and compare both on the same test set. 500 examples are little, so I would use cross-validation and look at the errors one by one."</p></details>
+<details class="more"><summary>What is weight tying, and why does it help?</summary>
+<p>"The embedding table is used again as the output matrix. It saves vocabulary times width parameters, about 31 million in GPT-1, a quarter of the model. It also makes sense, because a token's input vector and its output direction describe the same word. In very large models the saving is a small share, so some leave the matrices separate."</p></details>
+<details class="more"><summary>Your developers say the new code assistant makes them much faster. Do you believe them?</summary>
+<p>"I take it seriously, but I would measure. In the METR study, developers believed they were 20 per cent faster and were 19 per cent slower. I would assign tasks at random to with and without, record time until the change is accepted, and also count later corrections. The tools change quickly, so I would repeat it."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Take a book from Project Gutenberg. Build the counting model of this chapter with the last one word and then with the last two words. Compute the perplexity on a chapter you have not counted. You will notice at once that unseen pairs have the probability 0 and that the perplexity is then infinite. Add 1 to every count and compare again. Then you can explain from your own experience why neural models were needed.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

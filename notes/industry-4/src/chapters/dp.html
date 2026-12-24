@@ -1,0 +1,130 @@
+<!-- Sources: Week 5 and 6 notes, transcripts. Road map and lot sizes invented; road optimum A C E H 18 (unique), nearest town first A B F H 20. Lots: demand 20 50 10 40 20, change 60, keeping 1: best 20 60 0 60 0, cost 210, each month its own 300, all at once 330.
+Course four-month example: demand 1 3 2 4, setup 3, unit 1, holding 0.5, capacity 5: cost 20, plan 1 5 0 4. Second example (3 4 2 4, limit of 5 per order): one revision table uses an order of 6, which the limit forbids; f3(0) = 20.
+Wagner and Whitin, Management Science 1958. Bellman, Eye of the Hurricane (1984), on the choice of the name. Knuth and Plass, Breaking paragraphs into lines, 1981. Needleman and Wunsch, J. Mol. Biol. 1970. Opened 2026-12-24. -->
+
+<section id="back">
+<h2>Think from the end</h2>
+<h3 id="road">The way to H</h3>
+<p>You want to go from A to H by the shortest way. The obvious idea is to take the nearest town each time. Try it.</p>
+<div class="demo" id="d-route"><h4>From A to H</h4><p class="hint">Drive yourself first. Then solve it from the end, step by step.</p><div class="body"></div></div>
+<p>The nearest town first gives A, B, F, H with 20 km. The shortest way starts with a longer road and has 18.</p>
+<h3 id="principle">One sentence is enough</h3>
+<p>If the shortest way from A to H passes through C, then its last part must be the shortest way from C to H. Otherwise you could replace it by a shorter one. So for each town you need only one number: how far it still is from there.</p>
+<div class="key">$$f(\text{town})=\min_{\text{next}}\big\{\text{road}+f(\text{next})\big\}$$</div>
+<div class="ex"><h4>Example: town C</h4><p>From C you can go to E, F and G. The rest from there is 5, 7 and 4. So $f(C)=\min\{7+5,\ 8+7,\ 11+4\}=12$, by way of E. How you came to C does not matter any more.</p></div>
+<p>This is called dynamic programming. The equation is named after Richard Bellman.</p>
+{{M:back}}
+{{Q:stepq}}
+</section>
+
+<section id="parts">
+<h2>Four things to name</h2>
+<h3 id="four">Stage, state, action, value</h3>
+<ul>
+<li><strong>Stage:</strong> the step at which you decide. A month, a leg of the journey.</li>
+<li><strong>State:</strong> what you must know at the beginning of the step to decide well.</li>
+<li><strong>Action:</strong> what you can choose now.</li>
+<li><strong>Value:</strong> the best that is still possible from here to the end.</li>
+</ul>
+<div class="scroll"><table><thead><tr><th>Problem</th><th>Stage</th><th>State</th><th>Action</th></tr></thead><tbody>
+<tr><td>Shortest way</td><td>Leg of the journey</td><td>Town where you are</td><td>Next town</td></tr>
+<tr><td>Production plan</td><td>Month</td><td>Stock at the beginning</td><td>How much to make</td></tr>
+<tr><td>Staff plan</td><td>Week</td><td>Workers left from last week</td><td>How many to employ</td></tr>
+<tr><td>Investing in two banks</td><td>Year</td><td>Money at the beginning</td><td>How much to each bank</td></tr>
+<tr><td>Dropping eggs</td><td>Floors still open</td><td>Whole eggs in hand</td><td>From which floor</td></tr></tbody></table></div>
+<h3 id="state">How to find the state</h3>
+<p>Ask: if somebody else takes over now, what do I have to tell him? Not how far you have driven, not how many eggs are broken. Only what matters for the rest. If your state leaves something important out, the result is wrong. If it contains too much, the table becomes huge.</p>
+<h3 id="growth">Why it is so fast</h3>
+<div class="demo" id="d-grow"><h4>Try everything, or remember?</h4><p class="hint">How do the two bars change with more steps?</p><div class="body"></div></div>
+<p>Trying everything multiplies with each step. With a table, each step only adds a little. But every additional quantity in the state multiplies the size of the table. This is called the curse of dimensionality.</p>
+{{M:parts}}
+{{Q:stateq}}
+</section>
+
+<section id="lots">
+<h2>Demand that changes from month to month</h2>
+<h3 id="plan">Produce now or later?</h3>
+<p>The <a href="eoq.html">economic order quantity</a> needs even demand. Here it is known, but it changes: 20, 50, 10, 40, 20 pieces in five months. Setting up the machine costs 60 each time. Holding a piece for a month costs 1.</p>
+<div class="demo" id="d-lots"><h4>Make your own plan</h4><p class="hint">Can you beat 250? Then make the change cheaper or more expensive.</p><div class="body"></div></div>
+<h3 id="recursion">The equation for stock</h3>
+<p>Let $s$ be the stock at the beginning of month $t$, $a$ what you produce, $D_t$ the demand:</p>
+<div class="key">$$f_t(s)=\min_{a\ge0,\ s+a\ge D_t}\big\{K\,[a>0]+h\,(s+a-D_t)+f_{t+1}(s+a-D_t)\big\}$$</div>
+<p>Under the "min" stand the allowed actions: nothing negative, and always enough for the demand of the month. $[a>0]$ is 1 if anything is produced, otherwise 0. After the last month, $f=0$. So you begin at the end.</p>
+<div class="ex"><h4>Example: the last two months</h4><p>Demand 40 and 20, empty store. Two separate runs cost $60+60=120$. One run costs $60+20\cdot1=80$. So $f_4(0)=80$: produce 60 in month 4 and nothing in month 5.</p></div>
+<h3 id="rule">A rule that saves work</h3>
+<p>If there is no limit on production, the best plan never produces while something is left in the store. So each run covers exactly one, two or more whole months. This is why the best plan above is 20, 60, 0, 60, 0. Wagner and Whitin showed it in 1958.</p>
+<div class="warn"><h4>Do not forget the limits</h4><p>If at most 50 fit on the machine, or 40 into the store, some actions are forbidden. Cross them out before you look for the smallest number. A result with a forbidden action is worthless, however cheap it looks. And with limits, the rule above no longer holds.</p></div>
+{{M:lots}}
+{{Q:lotq}}
+</section>
+
+<section id="eggs">
+<h2>A puzzle for interviews</h2>
+<h3 id="drop">Two eggs, a hundred floors</h3>
+<p>From which floor does an egg break? You have two eggs and a building with 100 floors, and want as few tries as possible, even with bad luck. A whole egg may be used again.</p>
+<p>With one egg you must go up floor by floor. With many eggs you halve each time. Two eggs lie in between.</p>
+<div class="demo" id="d-eggs"><h4>How many tries?</h4><p class="hint">Guess for two eggs and 100 floors. How much does a third egg help?</p><div class="body"></div></div>
+<h3 id="turn">How many floors can you test with a fixed number of drops?</h3>
+<p>Instead of asking how many tries for $n$ floors, ask: how many floors can I check with $e$ eggs and $t$ tries? If the egg breaks, $e-1$ eggs and $t-1$ tries remain for below. If not, $e$ eggs and $t-1$ tries for above:</p>
+<div class="key">$$R(e,t)=R(e-1,t-1)+1+R(e,t-1)$$</div>
+<p>With two eggs this is $1+2+\dots+t$. For $t=13$ it is 91, for $t=14$ it is 105. So 14 tries are enough for 100 floors, and the first egg falls from floor 14.</p>
+{{M:eggs}}
+{{Q:eggq}}
+</section>
+
+<section id="cases">
+<h2>A name as camouflage, and a method you use every day</h2>
+<h3 id="bellman">Why "dynamic programming"?</h3>
+<p>Bellman invented the method around 1950 while working for a research institute that was paid by the Air Force. In his memoirs he tells that a minister there hated the word "research". So he looked for a name nobody could object to. "Programming" then meant planning, and "dynamic" sounded good. He called it an umbrella for his work. The story cannot be quite right: the minister he names took office in 1953, and Bellman had used the name in print in 1952.</p>
+<div class="ex"><h4>What to take from it</h4><p>Do not look for a deep meaning in the name. The idea is "solve small problems once, and remember the answers". If you say it like this in an interview, you have understood more than with any definition.</p></div>
+<h3 id="hidden">Where it works unnoticed</h3>
+<ul>
+<li>LaTeX looks for the best line breaks in a whole paragraph, not line by line. That is why its text looks calmer than that of many other programs.</li>
+<li>Biologists compare two genes by finding the cheapest way to turn one into the other, letter by letter.</li>
+<li>Spell checkers do the same with words, and route planners are built on the idea with the towns.</li>
+</ul>
+<div class="ex"><h4>What to take from it</h4><p>It is always the same pattern: a sequence of decisions, and a state that is small enough for a table. If you see it in a new problem, half of the work is done.</p></div>
+{{M:cases}}
+{{Q:patternq}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Explain dynamic programming to someone without mathematics.</summary>
+<p>"You plan a journey from the destination backwards. For each town you write down how far it still is. When you come to a town, you do not think again, you look at the note. So you solve each small problem once, not a thousand times."</p></details>
+<details class="more"><summary>When does it work, and when not?</summary>
+<p>"I need two things. The best whole must consist of best parts, and the same small problems must appear again and again. It fails if the state has to contain too much. With ten products in stock, the table has more entries than can be stored. Then I need approximations."</p></details>
+<details class="more"><summary>What is the difference to a greedy method?</summary>
+<p>"Greedy takes what is best now and never looks back. Dynamic programming asks what each choice means for the rest. Greedy is right only for special problems. In my example with the roads, taking the nearest town costs two kilometres more."</p></details>
+<details class="more"><summary>Solve the egg problem with two eggs and 36 floors.</summary>
+<p>"The first egg starts at floor t and goes up by one floor less each time, so that the worst case always stays the same. 1 + 2 + … + t must be at least 36. With t = 8 it is exactly 36. So eight tries, and the first from floor 8."</p></details>
+<details class="more"><summary>Would you use it for production planning in a company?</summary>
+<p>"For one product with known demand, yes, it is exact and quick. For many products on shared machines I would use a solver for mixed-integer programs. And because forecasts change, I would plan six months, carry out only the first, and calculate again next month."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Write the production plan in Python, once with a function that calls itself, and once with the decorator <code>functools.lru_cache</code> in front of it. Measure the time for 10, 20 and 25 months. One line of code changes hours into milliseconds. Then add a limit for the store, and check your result by trying all plans for five months.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

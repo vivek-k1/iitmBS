@@ -1,0 +1,173 @@
+<!-- Actor-critic methods. Text follows the Week 9 LaTeX notes, parts II to V. Sources: lecture transcripts and slides of that week, Sutton & Barto 2nd ed. Sec. 13.5, 13.6, Mnih et al. 2016, Silver et al. 2014, Lillicrap et al. 2016, Schulman et al. 2015 and 2017. Maze: reward -1 plus noise 1, discount 0.97, best of 10 (REINFORCE) and 8 (actor-critic) step size pairs, 3000 runs of 200 episodes. Reuse: bandit with means 1, 1.5, 2, noise 1, 20 rounds of 20 samples, step size 1, 600 runs. -->
+
+<section id="actorcritic">
+<h2>One acts, one judges</h2>
+<h3 id="wait">Why wait for the end?</h3>
+<p>REINFORCE plays a whole episode and then pushes every action by the return that followed. That is slow and noisy. But you know a way out: a learned value can stand in for the rest of the episode, as in TD learning.</p>
+<h3 id="roles">Two parts</h3>
+<ul><li>The actor is the policy $\pi(a\mid s,\theta)$. It chooses the actions.</li><li>The critic is a value function $\hat v(s,\mathbf w)$. It judges how things went.</li></ul>
+<figure class="fig slim">
+<svg viewBox="0 0 460 214" role="img" aria-label="The actor chooses an action. The environment answers with a reward and a new state. The critic turns them into a TD error, which teaches both."><rect x="8" y="12" width="130" height="58" class="bx"/><text x="73.0" y="37.0" class="mid strong">actor</text><text x="73.0" y="56.0" class="mid sm">the policy</text><path class="ln" d="M140 41H318" marker-end="url(#ah)"/><text x="229" y="31" class="mid sm">action</text><rect x="320" y="12" width="132" height="58" class="bx"/><text x="386.0" y="46.0" class="mid strong">environment</text><path class="ln" d="M386 72V138" marker-end="url(#ah)"/><text x="378" y="108" class="end sm">reward, next state</text><rect x="320" y="140" width="132" height="58" class="bx"/><text x="386.0" y="165.0" class="mid strong">critic</text><text x="386.0" y="184.0" class="mid sm">the values</text><path class="ln-b" d="M318 169H73V74" marker-end="url(#ahb)"/><text x="196" y="160" class="mid cb">TD error</text></svg>
+<figcaption>After every single step the critic says whether things went better or worse than expected. Both learn from the same number.</figcaption></figure>
+<h3 id="onestep">The update</h3>
+<p>Take REINFORCE with a baseline and use the critic twice: as the baseline, and in place of the rest of the return. What is left is the TD error:</p>
+<div class="key">$$\delta=R+\gamma\,\hat v(S',\mathbf w)-\hat v(S,\mathbf w)$$</div>
+<p>It teaches both parts:</p>
+$$\mathbf w\leftarrow\mathbf w+\alpha_w\,\delta\,\nabla\hat v(S,\mathbf w),\qquad\theta\leftarrow\theta+\alpha_\theta\,\delta\,\nabla\ln\pi(A\mid S,\theta)$$
+{{M:both}}
+<p>If the TD error is positive, things went better than the critic expected. The critic raises its value, and the actor takes this action more often. If it is negative, both go down. All of this happens after every step.</p>
+<div class="ex"><h4>One step by hand</h4><p>The critic says $\hat v(S)=2$ and $\hat v(S')=1.5$. Both actions have preference 0. The agent goes left and gets 1. Here $\gamma=0.9$, $\alpha_w=0.5$ and $\alpha_\theta=0.1$.</p><ul><li>TD error: $1+0.9\times1.5-2=0.35$</li><li>Critic: $\hat v(S)=2+0.5\times0.35=2.175$</li><li>Actor: the preference for left becomes $0.1\times0.35\times0.5=0.0175$, and for right $-0.0175$. Left now has probability 0.51.</li></ul></div>
+<div class="demo" id="d-watch"><h4>Watch the critic</h4><p class="hint">Every step costs 1. The numbers are the critic’s values, the arrows show the actor’s favourite action, darker if it is more certain. Make single steps first. Before each click, guess whether the critic will be pleased.</p><div class="body"></div></div>
+<p>With discounting, the exact update has one more factor $\gamma^t$ for the actor, as in REINFORCE. It is often left out.</p>
+{{Q:onestep}}
+</section>
+
+<section id="noise">
+<h2>Less noise, a little bias</h2>
+<h3 id="trade">What you gain, what you pay</h3>
+<p>The return contains all random rewards and actions until the end. The TD error contains only one of each. So it is far less noisy. The price is bias: as long as the critic is wrong, the updates point in a slightly wrong direction.</p>
+{{M:trade}}
+<div class="demo" id="d-wait"><h4>Judge now or judge later</h4><p class="hint">Twenty agents of each kind learn the maze from above. Now the rewards are noisy. Each kind uses a step size that suited it well in tests. What happens to the gap if you add more noise?</p><div class="body"></div></div>
+<p>In 3,000 runs of each kind with noise 1, REINFORCE needed 39 steps per episode, averaged over 200 episodes. Actor-critic needed 22.</p>
+<h3 id="between">In between</h3>
+<p>You can also use a few real rewards and then the critic. It is the $n$-step return again. A handy way to compute it for a whole piece of an episode is to go backwards, starting with the critic’s value of the last state:</p>
+<div class="ex"><h4>Three steps, three advantages</h4><p>The rewards are 1, 0 and 2, and the critic gives the state after them the value 4. With $\gamma=0.9$ and the critic’s values 3, 3.5 and 3.8 for the three states:</p>
+<div class="scroll"><table class="nums"><thead><tr><th>Step</th><th>Return, from the back</th><th>Critic</th><th>Signal</th></tr></thead><tbody><tr><td>3</td><td>2 + 0.9 × 4 = 5.6</td><td>3.8</td><td>1.8</td></tr><tr><td>2</td><td>0 + 0.9 × 5.6 = 5.04</td><td>3.5</td><td>1.54</td></tr><tr><td>1</td><td>1 + 0.9 × 5.04 = 5.536</td><td>3</td><td>2.536</td></tr></tbody></table></div><p>If the episode had ended after the third step, you would start with 0 instead of 4.</p></div>
+<h3 id="speeds">Who learns faster?</h3>
+<p>The critic should learn faster than the actor. It has to judge the policy as it is now. If the policy changes too quickly, the critic’s values are always out of date.</p>
+<h3 id="variations">Two variations</h3>
+<ul><li>Eligibility traces work here too. Actor and critic each get their own trace, and one TD error teaches many earlier steps.</li><li>If a task never ends, compare each reward with the average reward ($\bar R$). Then $\delta=R-\bar R+\hat v(S')-\hat v(S)$, without a discount.</li></ul>
+{{Q:trade}}
+</section>
+
+<section id="advantage">
+<h2>Advantage and many workers</h2>
+<h3 id="sample">The TD error is a sample of the advantage</h3>
+<p>The advantage says how much better an action is than the policy on average: $a_\pi(s,a)=q_\pi(s,a)-v_\pi(s)$. If the critic were perfect, the TD error would be exactly this, on average:</p>
+<div class="key">$$\mathbb E\big[\,R+\gamma v_\pi(S')-v_\pi(s)\mid s,a\,\big]=q_\pi(s,a)-v_\pi(s)=a_\pi(s,a)$$</div>
+{{M:advantage}}
+<p>This is why such methods are called advantage actor-critic.</p>
+<h3 id="async">A3C: many workers, no waiting</h3>
+<figure class="fig slim">
+<svg viewBox="0 0 460 190" role="img" aria-label="Several workers play at the same time and send their gradients to the shared weights."><rect x="165" y="10" width="130" height="50" class="bx"/><text x="230.0" y="40.0" class="mid strong">shared weights</text><rect x="8" y="130" width="102" height="48" class="bx"/><text x="59.0" y="159.0" class="mid strong">worker 1</text><path d="M59 128L200 62" class="ln-b" marker-end="url(#ahb)"/><rect x="122" y="130" width="102" height="48" class="bx"/><text x="173.0" y="159.0" class="mid strong">worker 2</text><path d="M173 128L220 62" class="ln-b" marker-end="url(#ahb)"/><rect x="236" y="130" width="102" height="48" class="bx"/><text x="287.0" y="159.0" class="mid strong">worker 3</text><path d="M287 128L240 62" class="ln-b" marker-end="url(#ahb)"/><rect x="350" y="130" width="102" height="48" class="bx"/><text x="401.0" y="159.0" class="mid strong">worker 4</text><path d="M401 128L260 62" class="ln-b" marker-end="url(#ahb)"/><text x="66" y="84" class="mid sm cb">gradients</text></svg>
+<figcaption>Each worker sees a different part of the problem. Together they give a good mixture, without a replay buffer.</figcaption></figure>
+<p>Each worker copies the shared weights and plays a few steps. It computes its gradients and sends them off at once, without waiting for the others. This is A3C, asynchronous advantage actor-critic.</p>
+<p>It needs no replay buffer, because the workers are in different places and their steps are not alike. The weak spot: while a worker plays, others change the weights. Its gradient then belongs to old weights. This does little harm if all updates are small.</p>
+<h3 id="sync">A2C: wait for everybody</h3>
+<p>Here a coordinator waits until all workers have finished. Then it makes one update with all gradients together. No gradient is out of date, but the slowest worker holds up all the others. The name A2C is also used with a single worker.</p>
+{{Q:advantage}}
+</section>
+
+<section id="deterministic">
+<h2>Continuous actions without chance</h2>
+<h3 id="slope">Ask the critic for the slope</h3>
+<p>For a robot arm you would often like a policy that gives one exact action, $a=\mu_\theta(s)$. There is no probability any more, so the trick with the logarithm does not work. But if the critic knows the value of every action, $\hat q(s,a)$, it can tell you in which direction the action should be changed:</p>
+<div class="key">$$\nabla_\theta J\approx\mathbb E_s\Big[\nabla_\theta\,\mu_\theta(s)\;\nabla_a\hat q(s,a)\big|_{a=\mu_\theta(s)}\Big]$$</div>
+{{M:slope}}
+<p>This is the deterministic policy gradient (DPG). It is just the chain rule: how the weights change the action, times how the action changes the value. The sign $\approx$ is there because the critic is only an estimate, and because the states usually come from the noisy behaviour. You average over states only, not over actions, so you often need fewer samples. But you cannot do it without a critic, because a return has no slope.</p>
+<div class="demo" id="d-climb"><h4>Uphill, step by step</h4><p class="hint">The curve is what the critic thinks of each action in one state. The dot is the action of the actor. Let it climb. Then find a start from which it ends on the wrong hill.</p><div class="body"></div></div>
+<p>With a few actions you would simply take the best one. Here there are infinitely many, so the actor climbs instead. It plays the part of the maximum in Q-learning.</p>
+<h3 id="explore">It does not explore</h3>
+<p>A policy without chance always does the same. So add some noise to the action when you act, and learn off-policy about the policy without noise. The slope is always taken at the action of the policy, never at the noisy one.</p>
+<h3 id="ddpg">DDPG</h3>
+<p>Deep DPG combines this with the tricks of deep Q-networks: a replay buffer and target networks. There are four networks: actor and critic, and a slow copy of each. The slow copies compute the target:</p>
+$$y=R+\gamma\,\hat q\big(S',\ \mu_{\theta'}(S');\ \mathbf w'\big)$$
+<p>If the task ends, the target is just the reward. After every step the copies move a tiny bit: $\mathbf w'\leftarrow\tau\,\mathbf w+(1-\tau)\,\mathbf w'$, and the same for $\theta'$. A typical $\tau$ is 0.005. With a large $\tau$ the target moves too fast again.</p>
+<p>DDPG can be very efficient, but it is touchy. It depends a lot on step sizes and noise, and its values tend to be too high.</p>
+{{Q:deterministic}}
+</section>
+
+<section id="careful">
+<h2>Small steps for the policy</h2>
+<h3 id="far">One step too far</h3>
+<p>In supervised learning, a bad update is repaired by the next batch. Here a bad update gives a bad policy, and the bad policy collects the next data. It may never recover. So limit how much the policy may change in one update. The size of the change in the weights does not tell you this. You have to look at the probabilities.</p>
+<h3 id="ratio">The ratio</h3>
+<p>Collect data with the old policy, and estimate the advantages. For a new policy compare the probabilities of the actions that were taken:</p>
+$$\rho=\frac{\pi_{\text{new}}(a\mid s)}{\pi_{\text{old}}(a\mid s)}$$
+<p>This is importance sampling again. The average of $\rho$ times the advantage estimates how much better the new policy will be than the old one. The states still come from the old policy, so this holds only as long as the two stay close.</p>
+<h3 id="trpo">TRPO: a hard limit</h3>
+<p>Trust region policy optimisation makes this average as large as possible, but does not let the policies differ by more than a fixed amount. The difference is measured by the KL divergence. It computes a step, checks the true difference, and halves the step until everything fits. That works well, but it is complicated.</p>
+<h3 id="ppo">PPO: clip it</h3>
+<p>Proximal policy optimisation is simpler. It takes away the reward for going too far:</p>
+<div class="key">$$\min\Big(\rho\,\hat A,\ \ \text{clip}(\rho,\,1-\epsilon,\,1+\epsilon)\,\hat A\Big)$$</div>
+{{M:clip}}
+<p>Usually $\epsilon=0.2$. A good action ($\hat A>0$) gains nothing more once it is 20% more likely than before. A bad one ($\hat A<0$) gains nothing more once it is 20% less likely. The minimum makes sure that a mistake is never hidden. If a bad action has become more likely, you feel all of it. Clipping is not a hard limit: the policy can still go further, it just gains nothing from it.</p>
+<div class="demo" id="d-clip"><h4>Where does the push stop?</h4><p class="hint">The line shows what the update tries to make as large as possible. Where it is flat, there is no push. Before you change the sign of the advantage, predict on which side the flat part will be.</p><div class="body"></div></div>
+<h3 id="reuse">Use the data more than once</h3>
+<p>This is what the clipping is good for. Fresh data are expensive, so you want to go through each batch several times. A few passes usually do no harm. But without clipping, every further pass takes the policy further away from the one that collected the data.</p>
+<div class="demo" id="d-reuse"><h4>How often can you use the same data?</h4><p class="hint">Three actions pay 1, 1.5 and 2 on average. Each agent collects 20 samples, learns from them several times, and repeats this 20 times. What will happen with a hundred passes?</p><div class="body"></div></div>
+<p>In 20,000 runs with step size 1 and a hundred passes, the average reward at the end was 1.83 without clipping and 1.99 with it. Without clipping, about one run in four ended far from the best action.</p>
+{{Q:clip}}
+</section>
+
+<section id="overview">
+<h2>All methods side by side</h2>
+<h3 id="signal">One form, different signals</h3>
+<p>All methods whose policy gives probabilities have the same form: $\theta\leftarrow\theta+\alpha\times\text{signal}\times\nabla\ln\pi(A\mid S,\theta)$. They differ in the signal:</p>
+<div class="scroll"><table><thead><tr><th>Method</th><th>Signal</th><th>Bias</th><th>Noise</th></tr></thead><tbody>
+<tr><td>REINFORCE</td><td>$G_t$</td><td>none</td><td>high</td></tr>
+<tr><td>with a baseline</td><td>$G_t-\hat v(S_t)$</td><td>none</td><td>usually lower</td></tr>
+<tr><td>$n$ steps, A3C</td><td>$n$ rewards, then the critic, minus $\hat v(S_t)$</td><td>some</td><td>in between</td></tr>
+<tr><td>one-step actor-critic</td><td>$\delta_t$</td><td>most</td><td>lowest</td></tr></tbody></table></div>
+<p>This is the usual order. How large the differences are depends on the task and on the critic.</p>
+<h3 id="sidebyside">What each one uses</h3>
+<div class="scroll"><table><thead><tr><th>Method</th><th>Policy</th><th>Actions</th><th>Data</th><th>Special</th></tr></thead><tbody>
+<tr><td>DQN</td><td>from the values</td><td>a few</td><td>off-policy</td><td>replay, target network</td></tr>
+<tr><td>REINFORCE</td><td>probabilities</td><td>any</td><td>on-policy</td><td>waits for the end</td></tr>
+<tr><td>A2C, A3C</td><td>probabilities</td><td>any</td><td>on-policy</td><td>many workers</td></tr>
+<tr><td>DDPG</td><td>one exact action</td><td>continuous</td><td>off-policy</td><td>replay, slow copies, added noise</td></tr>
+<tr><td>TRPO</td><td>probabilities</td><td>any</td><td>on-policy</td><td>hard limit on the change</td></tr>
+<tr><td>PPO</td><td>probabilities</td><td>any</td><td>on-policy</td><td>clipping, several passes</td></tr></tbody></table></div>
+</section>
+
+<section id="cases">
+<h2>Where it is used</h2>
+<h3 id="story">Holding a plasma in the air</h3>
+<p>In a tokamak, a hydrogen plasma of many million degrees floats in a ring. Magnets hold it, because it must not touch the wall. In the TCV research reactor in Lausanne there are 19 coils, and their voltages have to be corrected 10,000 times a second. Usually engineers design several separate controllers for this.</p>
+<p>In 2022 DeepMind and the Swiss Plasma Center showed a single controller that had learned everything in a simulator: 92 measurements in, 19 voltages out. The method was an actor-critic. The team used one of its special features. The critic is needed only for training, so it may be large and slow and have a memory. The actor has to answer within a fraction of a millisecond, so it is a small network.</p>
+<p>The controller held the plasma in several shapes on the real machine, and it even kept two separate plasmas in the ring at the same time. The reward had to be put together with care from several aims, such as position, shape and current.</p>
+<div class="ex"><h4>What to take from it</h4><p>Actor and critic do not need the same information or the same size. The critic can know more and think longer. Only the actor has to work in real life.</p></div>
+{{Q:lesson}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Explain actor-critic.</summary>
+<p>"The actor is the policy, the critic estimates values. After each step the critic compares what happened with what it expected. This difference, the TD error, teaches both: the critic corrects its estimate, the actor makes the action more or less likely. So I do not have to wait for the end of the episode, and the updates are calmer."</p></details>
+<details class="more"><summary>Where does the bias come from, and where does it not?</summary>
+<p>"Subtracting the value of the state is harmless. It is a baseline and changes only the noise. The bias comes from using the value of the next state in place of the real rest of the return. If the critic is wrong, so is the update. With more real steps before the estimate I get less bias and more noise."</p></details>
+<details class="more"><summary>How does PPO work, and why is it so popular?</summary>
+<p>"PPO collects data with the current policy and uses them for several passes. The ratio of new to old probability is clipped, so there is nothing to gain from going too far. It is simple, fairly robust and works for discrete and continuous actions. It does need a lot of fresh data. It was also used to train language models with human feedback."</p></details>
+<details class="more"><summary>PPO, DDPG or DQN for a robot arm in a simulator?</summary>
+<p>"The actions are continuous, so DQN drops out. If simulating is cheap and I can run many copies, I start with PPO because it is robust. If each step is expensive, an off-policy method with a replay buffer saves data. Then I would take a more stable relative of DDPG, such as TD3 or SAC."</p></details>
+<details class="more"><summary>During training, the entropy of the policy quickly falls to 0. What does that mean?</summary>
+<p>"The policy has become certain and no longer explores. If this happens early, it has probably settled on a mediocre solution. I would add a small bonus for entropy, lower the step size of the actor, and check whether the advantages are scaled sensibly. A look at the behaviour tells me what it has settled on."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Train PPO from a well-known library on the LunarLander task of Gymnasium with five different random seeds. Plot all five curves. Then switch the clipping off by setting the clip range very high, and compare. Report the spread, not only the best run.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part of the chapter. Hide the leaves to see how much you can recall, then click one to check it.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>These questions cover the whole chapter. Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made. Calculations come back with new numbers when you start again.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>
+

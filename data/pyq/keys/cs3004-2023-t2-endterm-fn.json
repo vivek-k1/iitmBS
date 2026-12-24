@@ -1,0 +1,125 @@
+{
+  "paperId": "cs3004-2023-t2-endterm-fn",
+  "questions": {
+    "cs3004-2023-t2-endterm-fn-q89": {
+      "steps": [
+        "The question is about training error, not test error. Ask what a very flexible model can do with the noise in the 1000 training targets.",
+        "The noise variance sigma^2 is a floor for the expected error on new data, because fresh noise cannot be predicted.",
+        "On the training set the noisy y values are already seen. A sufficiently complex model with high variance can fit the noise too, so training error can go below sigma^2, even close to 0.",
+        "So the statement is false, and the reason is the high variance of the prediction model. The zero mean of the noise is not the reason; memorising the noise is."
+      ]
+    },
+    "cs3004-2023-t2-endterm-fn-q80": {
+      "steps": [
+        "The step counter t increases once per mini-batch update, not once per epoch. First find the total number of updates.",
+        "10 samples with batch size 2 gives 5 updates per epoch, so 2 epochs give 10 updates. Starting from 0, the last update has t = 9.",
+        "Learning rate = 2 x exp(-9/4) = 2 x 0.1054 = 0.2108.",
+        "This is 0.210 to 3 decimals, matching 0.21. Using t = 10 by mistake would give 0.164, which is outside the accepted range."
+      ]
+    },
+    "cs3004-2023-t2-endterm-fn-q81": {
+      "steps": [
+        "The kernel size is not given. Find it from the output size formula: output = (W - F + 2P) / S + 1.",
+        "248 = 256 - F + 2 + 1 gives F = 11, so the kernels are 11 x 11.",
+        "Each kernel covers all 3 input channels: 11 x 11 x 3 = 363 weights + 1 bias = 364 parameters.",
+        "The output depth 32 means 32 kernels, so the total is 32 x 364 = 11648."
+      ]
+    },
+    "cs3004-2023-t2-endterm-fn-q83": {
+      "steps": [
+        "By the note, a neuron must take inputs and compute an output. So decide whether the input layer should be counted.",
+        "The matrix shapes are (previous layer) x (next layer), so the sizes are input 20, hidden 150, 100, 10 and output 3.",
+        "The 20 input units only pass values and compute nothing, so they are left out. Count = 150 + 100 + 10 + 3 = 263.",
+        "So there are 263 neurons. Adding the 20 inputs would wrongly give 283."
+      ]
+    },
+    "cs3004-2023-t2-endterm-fn-q84": {
+      "steps": [
+        "Count all the weight matrix entries, then add one bias per neuron. Think whether dropout adds or removes any learnable parameter.",
+        "Weights: 20 x 150 = 3000, 150 x 100 = 15000, 100 x 10 = 1000, 10 x 3 = 30. Total = 19030.",
+        "Biases: one per hidden and output neuron = 150 + 100 + 10 + 3 = 263.",
+        "Total = 19030 + 263 = 19293. Dropout only switches neurons off randomly during training, so the number of learnable parameters does not change."
+      ]
+    },
+    "cs3004-2023-t2-endterm-fn-q85": {
+      "steps": [
+        "Look at the labels: one-hot encoded over 3 classes. Ask what the 3 outputs must satisfy for multi-class cross entropy.",
+        "Cross entropy here compares two probability distributions over the 3 classes, so the predicted outputs should add up to 1. Softmax guarantees this.",
+        "Logistic sigmoid acts on each output separately, so the three values need not add to 1 (for example 0.9, 0.8, 0.7). With one-hot labels the loss -log(y_hat of true class) could then be lowered by pushing all the outputs to 1.",
+        "So sigmoid cannot simply replace softmax for this network, and the statement is False."
+      ]
+    },
+    "cs3004-2023-t2-endterm-fn-q86": {
+      "steps": [
+        "Vocabulary size is the number of unique words in the sentence. Ignore punctuation and count repeated words once.",
+        "Go through the sentence: I, may, be, wrong, and, you, right, by, an, effort, we, get, nearer, to, the, truth.",
+        "The words 'may' (3 times), 'be' (2 times) and 'and' (2 times) are repeated, so they are not counted again.",
+        "That gives |V| = 16. The sentence has 20 words in total, and 4 of them are repeats."
+      ]
+    },
+    "cs3004-2023-t2-endterm-fn-q87": {
+      "steps": [
+        "Think about the cosine similarity of two one-hot vectors in two cases: the same word, and two different words.",
+        "Same word: the vectors are identical, so the cosine is 1. Different words: the 1s are at different positions, so the dot product and the cosine are 0.",
+        "The sentence has 16 unique words (I, may, be, wrong, and, you, right, by, an, effort, we, get, nearer, to, the, truth). So V x V has 256 ordered pairs, of which 16 pair a word with itself.",
+        "Sum = 16 x 1 + 240 x 0 = 16."
+      ]
+    },
+    "cs3004-2023-t2-endterm-fn-q88": {
+      "steps": [
+        "Take the expectation of the helper expression for m_t and see by what factor it differs from E[grad w]. Count the terms carefully, since tau starts from 0.",
+        "E[m_t] = (1 - beta1) x E[grad w] x (sum of beta1^(t - tau) for tau = 0 to t). This geometric series 1 + beta1 + ... + beta1^t has t + 1 terms.",
+        "The series sums to (1 - beta1^(t+1)) / (1 - beta1), so E[m_t] = (1 - beta1^(t+1)) E[grad w].",
+        "To remove the bias, divide by that factor: m_hat = m_t / (1 - beta1^(t+1)). The common form with beta1^t is for t starting at 1; here at t = 0 it would divide by zero."
+      ]
+    },
+    "cs3004-2023-t2-endterm-fn-q90": {
+      "steps": [
+        "Cross entropy with a one-hot label is just -log(y_hat_w), where w is the true target word. Write y_hat_w using the softmax formula.",
+        "z = W_word u_c, and the rows of W_word are the vectors v_w. So z_w = v_w u_c (row times column, a single number), and y_hat_w = exp(v_w u_c) / sum over w' of exp(v_w' u_c).",
+        "Taking -log of this fraction: the numerator gives -v_w u_c, and the denominator gives + log(sum over w' of exp(v_w' u_c)).",
+        "So the loss is -v_w u_c + log(sum of exp(v_w' u_c)). A minus sign before the log is wrong, and u_c v_w^T is wrong here because v_w is already a row vector, so no transpose is needed."
+      ]
+    },
+    "cs3004-2023-t2-endterm-fn-q91": {
+      "steps": [
+        "Find the gradient of the loss -v_w u_c + log(sum of exp(v_w' u_c)) with respect to the row v_w of the true word, and with respect to a row v_w' of any other word.",
+        "For the true word the gradient is (y_hat_w - 1) u_c^T. For any other word it is y_hat_w' u_c^T.",
+        "If y_hat_w = 1, then all other probabilities are 0, so both gradients are zero. Neither v_w nor any v_w' changes.",
+        "If y_hat_w = 0.5 and eta = 1: v_w = v_w - (0.5 - 1) u_c^T = v_w + 0.5 u_c^T, and v_w' = v_w' - y_hat_w' u_c^T. So these four statements are correct, and the one adding y_hat_w' u_c^T has the wrong sign."
+      ]
+    },
+    "cs3004-2023-t2-endterm-fn-q75": {
+      "steps": [
+        "Notice that the rule uses strictly greater than theta. Then ask what sum AND needs with seven inputs.",
+        "AND must output 1 only when all seven inputs are 1, that is sum = 7. For any sum from 0 to 6 it must output 0.",
+        "We need 7 > theta but 6 not > theta, so theta must be at least 6 and less than 7.",
+        "So theta = 6. Choosing 7 is tempting, but 7 > 7 is false, so the neuron would never output 1."
+      ]
+    },
+    "cs3004-2023-t2-endterm-fn-q77": {
+      "steps": [
+        "Two separate ideas: count the rows of the truth table and then the ways to fill them, and find which familiar gate min of 0/1 inputs is.",
+        "With 7 Boolean inputs there are 2^7 = 128 input rows. Each row can have output 0 or 1, so there are 2^(2^7) possible functions. 2^7 is only the number of rows.",
+        "min(x0, ..., x6) is 1 only when all seven inputs are 1, so it is the AND function.",
+        "The condition x0 + ... + x6 >= 7 separates its two classes, so min is linearly separable. The correct statements are the 2^(2^7) count and that min is linearly separable."
+      ]
+    },
+    "cs3004-2023-t2-endterm-fn-q79": {
+      "steps": [
+        "Use the chain rule: dL/db = (f - y) x f (1 - f). There is no extra x factor, because the derivative of wx + b with respect to b is 1.",
+        "wx + b = 1 x 0.2 + 1 = 1.2, so f = sigmoid(1.2) = 0.7685.",
+        "dL/db = (0.7685 - 0) x 0.7685 x 0.2315 = 0.1367.",
+        "So the gradient of b is about 0.137. Note: the official key differs, it says 0.0265 plus or minus 0.0025, which matches the gradient of w instead (0.1367 x 0.2 = 0.0273)."
+      ]
+    },
+    "cs3004-2023-t2-endterm-fn-q82": {
+      "steps": [
+        "Run the RNN forward for two steps, apply softmax to V s2, then take -ln of the probability of the true class. The label [0, 1] means the second class is true.",
+        "s1 = tanh(U x1 + W s0). Since s0 = 0, U x1 is the first column of U, [-1, 1], so s1 = [-0.76, 0.76]. U x2 = [1, -1] and W s1 = [1.52, -1.52], so s2 = tanh([2.52, -2.52]) = [0.98, -0.98].",
+        "V s2 = [-1.96, 1.96]. exp gives 0.14 and 7.09, so the probability of the second class is 7.09 / 7.23 = 0.98.",
+        "Loss = -ln(0.98) = 0.02 (0.019 without truncating). Note: the official key differs, it says 0.19 plus or minus 0.07, which looks like a decimal slip of 0.019."
+      ]
+    }
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "paperId": "cs3004-2023-t2-quiz2-na",
+  "questions": {
+    "cs3004-2023-t2-quiz2-na-q73": {
+      "steps": [
+        "The gradient for each weight is (error term) times its feature value. Think about what the w1 gradient becomes when f1 = 0.",
+        "f1 is sparse, so most of the first few samples have f1 = 0. For those samples the gradient of w1 is 0 and w1 stays at its start value 0.",
+        "f2 is dense, so w2 gets a non-zero gradient at almost every step. The point therefore moves along the w2 axis, which is the vertical axis.",
+        "SGD uses one sample at a time, so the path can be mostly straight along the vertical axis, or it can zig-zag along it when noisy samples push w2 back and forth. Movement along the horizontal axis is not expected, because w1 hardly gets updated."
+      ]
+    },
+    "cs3004-2023-t2-quiz2-na-q74": {
+      "steps": [
+        "Every method stores N parameters and N gradients. Count how many extra history values each optimizer keeps for every parameter.",
+        "Vanilla GD keeps no history, so it needs 2NB. AdaGrad keeps one accumulated squared gradient v_t per parameter, so it needs 3NB, and RMSprop also keeps one v_t, so it is 3NB too.",
+        "Adam keeps two histories per parameter, the momentum m_t and the squared gradient average v_t, so it needs 4NB.",
+        "So Adam (4NB) takes more than AdaGrad (3NB), and vanilla GD (2NB) takes less than AdaGrad. AdaGrad and RMSprop are equal, so saying AdaGrad takes more than RMSprop is wrong."
+      ]
+    },
+    "cs3004-2023-t2-quiz2-na-q75": {
+      "steps": [
+        "Bias is about how closely the model can follow the pattern in the data. Variance is about how much the fit changes when the training set changes.",
+        "In both plots, the degree 5 curve and the degree 7 curve pass through or very near all 10 training points. So neither model is underfitting.",
+        "This means both model A and model B have low bias.",
+        "Variance cannot be read from one fit on one training set. We would need fits on several training samples or the test error, so the claims about low variance for A or high variance for B are not supported."
+      ]
+    },
+    "cs3004-2023-t2-quiz2-na-q76": {
+      "steps": [
+        "Recall the bias-variance decomposition: expected squared error = bias^2 + variance + irreducible noise. Then check whether y has any noise here.",
+        "Bias^2 compares the average prediction with the true function: (E[f_hat(x)] - f(x))^2.",
+        "Variance is the expected squared deviation of f_hat from its own mean: E[(f_hat(x) - E[f_hat(x)])^2]. The outer expectation is needed, so (E[f_hat(x)] - f_hat(x))^2 alone is not the variance.",
+        "Here y = f(x) exactly with no noise added, so the irreducible term is sigma^2 = 0. The three parts are bias^2, variance, and sigma^2 = 0."
+      ]
+    },
+    "cs3004-2023-t2-quiz2-na-q77": {
+      "steps": [
+        "Start from |w_(t+1) - w_0| = eta_t * |sum of the t gradients| and use the triangle inequality.",
+        "|sum of gradients| <= sum of |gradients| <= t * max|gradient|. So |w_(t+1) - w_0| <= eta_t * t * max|gradient| is a correct upper bound for a constant learning rate. With the formula given in the question, the same steps give it for the decaying rate too.",
+        "The reverse claim, >= eta_t * t * max|gradient|, is false in general, because the gradients are usually smaller than the maximum or can cancel.",
+        "Note: the official key also marks the lower bound >= eta_t * t * min|gradient| as correct, but this holds only when all gradients have the same sign. For example, gradients +1 and -1 sum to 0, while the bound asks for at least 2 * eta_t."
+      ]
+    },
+    "cs3004-2023-t2-quiz2-na-q82": {
+      "steps": [
+        "Slide each 2 x 2 kernel over the 3 x 3 input with stride 1 to get a 2 x 2 map. Remember to add the bias 0.5 to every output.",
+        "For K the raw outputs are [0, 2; 1, 2]. After adding 0.5 the map is [0.5, 2.5; 1.5, 2.5], with sum 7.",
+        "For F the raw outputs are [0, 2; 1, 0]. After adding 0.5 the map is [0.5, 2.5; 1.5, 0.5], with sum 5.",
+        "Tensor A has both maps stacked, so the sum is 7 + 5 = 12. Forgetting the bias would give 8."
+      ]
+    },
+    "cs3004-2023-t2-quiz2-na-q83": {
+      "steps": [
+        "First find the two 2 x 2 feature maps in A (kernel output plus bias 0.5). Then write each map row by row and pool in pairs.",
+        "The map for K is [0.5, 2.5; 1.5, 2.5] and the map for F is [0.5, 2.5; 1.5, 0.5]. Flattening gives C = [0.5, 2.5, 1.5, 2.5, 0.5, 2.5, 1.5, 0.5].",
+        "Max pooling with size 2 and stride 2 uses the pairs (0.5, 2.5), (1.5, 2.5), (0.5, 2.5), (1.5, 0.5). So D = [2.5, 2.5, 2.5, 1.5].",
+        "The sum of D is 2.5 + 2.5 + 2.5 + 1.5 = 9."
+      ]
+    },
+    "cs3004-2023-t2-quiz2-na-q84": {
+      "steps": [
+        "Follow the chain in the figure: X to A (two feature maps), to flattened C, to max-pooled D, then sum and ReLU.",
+        "With bias 0.5 added, C = [0.5, 2.5, 1.5, 2.5, 0.5, 2.5, 1.5, 0.5]. Pooling in pairs gives D = [2.5, 2.5, 2.5, 1.5].",
+        "The sum of D is 9.",
+        "Since 9 > 0, ReLU passes it unchanged, so y_hat = 9."
+      ]
+    },
+    "cs3004-2023-t2-quiz2-na-q85": {
+      "steps": [
+        "Back-propagate from y_hat. ReLU has slope 1 here (input 9 > 0), the sum has slope 1, and max pooling sends the gradient only to the element that won each pair.",
+        "The winners for K are the top-right and bottom-right outputs. Adding their input patches [1, 0; 0, 1] and [0, 1; 0, 1] gives grad K = [1, 1; 0, 2].",
+        "The winners for F are the top-right and bottom-left outputs. Adding their patches [1, 0; 0, 1] and [1, 0; 0, 0] gives grad F = [2, 0; 0, 1].",
+        "With eta = 1, new K = [0, 0; -1, -1] with sum -2, and new F = [-1, -1; 1, 0] with sum -1. The total of the updated weights is -3."
+      ]
+    },
+    "cs3004-2023-t2-quiz2-na-q86": {
+      "steps": [
+        "This continues the same network: conv maps, flatten, max pool in pairs, sum, ReLU, with gradient of loss with respect to y_hat = 1 and eta = 1. Each bias is added to every output of its own kernel.",
+        "Max pooling keeps 2 values from the K map (2.5, 2.5) and 2 values from the F map (2.5, 1.5). Only these kept values pass the gradient back.",
+        "Each kept value contributes 1 to its kernel's bias gradient, so both bias gradients are 1 + 1 = 2.",
+        "Each updated bias is 0.5 - 1 * 2 = -1.5. The sum of the two biases is -3."
+      ]
+    },
+    "cs3004-2023-t2-quiz2-na-q81": {
+      "steps": [
+        "Add the parameters of three parts: the 2-D conv layer, the 1-D kernel and the fully connected layer. The conv output size uses the setting from the earlier sub-question: padding 2, stride 2.",
+        "Conv layer: 20 filters of 3x3x3 plus a bias each = 20*(27 + 1) = 560. Its output side is (35 + 4 - 3)/2 + 1 = 19, so the flattened length is 19*19*20 = 7220.",
+        "1-D kernel of length 10 with bias: 11 parameters. With stride 5, its output length is (7220 - 10)/5 + 1 = 1443.",
+        "Fully connected layer: 1443*10 weights + 10 biases = 14440. Total = 560 + 11 + 14440 = 15011."
+      ]
+    }
+  }
+}

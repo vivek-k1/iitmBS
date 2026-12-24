@@ -1,0 +1,148 @@
+<!-- Sources: own chapter notes ch07.tex, slides 6-BigPicture, graded assignment 8, second quizzes. Shazeer 2020, arXiv 2002.05202 (log-perplexity after 524288 steps: ReLU 1.677, GELU 1.679, GEGLU 1.633, SwiGLU 1.636; closing remark). Narang et al. 2021, arXiv 2102.11972. arXiv 2511.21622 (SwiGLU 1.17 times more efficient than GELU).
+Kimi K2: arXiv 2507.20534 (1.04 T weights, 32.6 B used, 384 experts, 8 active, 61 layers, Muon; largest attention scores above 1000 in a trial with 53 B, limit 100, 15.5 T tokens without a loss spike). Llama 3: arXiv 2407.21783. GPT-3 and PaLM settings as in the lecture. Opened 2026-12-24.
+Memory in d-memory: 4 bytes for each number, weights plus optimiser state, without gradients and activations. -->
+
+<section id="families">
+<h2>Three families, one winner</h2>
+<h3 id="kinds">Who comes from where?</h3>
+<div class="scroll"><table><thead><tr><th>Family</th><th>Learns by</th><th>Examples</th></tr></thead><tbody>
+<tr><td>Encoder only</td><td>Filling gaps</td><td>BERT, RoBERTa, ModernBERT</td></tr><tr><td>Encoder and decoder</td><td>Repairing text</td><td>BART, T5, Whisper</td></tr><tr><td>Decoder only</td><td>Predicting the next token</td><td>GPT, Llama, PaLM, Mistral, Kimi</td></tr></tbody></table></div>
+<p>In 2018 and 2019 the encoders led. Then came <a href="scaling.html">scaling laws</a> and GPT-3, and since 2022 nearly every large new model has been a decoder alone.</p>
+<h3 id="why">Why did the decoder win?</h3>
+<ul>
+<li>It can learn from any text, without damaging it first.</li>
+<li>Every token gives a training signal, not only the hidden ones.</li>
+<li>It can do new tasks from a prompt, once it is large enough. So one model is enough for everything.</li>
+</ul>
+<p>The skeleton has stayed the same since then: embedding, a stack of layers with attention and a feed-forward network, a softmax. The models differ in a handful of knobs.</p>
+{{M:families}}
+{{Q:family}}
+</section>
+
+<section id="knobs">
+<h2>The knobs</h2>
+<h3 id="overview">What can be changed</h3>
+<div class="demo" id="d-models"><h4>Five models, one skeleton</h4><p class="hint">Go from the oldest to the newest. Which knob never changes?</p><div class="body"></div></div>
+<p>Three of these knobs have chapters of their own: attention (<a href="sparse.html">fewer words</a>, <a href="kv.html">shared keys</a>), <a href="rope.html">position</a> and <a href="webdata.html">training text</a>. This chapter deals with the rest: optimiser, activation, experts and norm.</p>
+{{M:knobs}}
+</section>
+
+<section id="optim">
+<h2>The optimiser and its memory</h2>
+<h3 id="memory">A diary for each weight</h3>
+<p>The optimiser turns gradients into updates. Good ones remember something about each weight, and with billions of weights this memory costs more than the model itself.</p>
+<ul>
+<li>AdamW remembers two numbers for each weight: the average gradient and the average squared gradient. It also pulls all weights a little towards zero, separately from the gradient.</li>
+<li>Adafactor saves on the squared gradients. For a table it only keeps one number for each row and one for each column.</li>
+<li>Lion keeps only the average gradient and uses only its sign. So every weight moves by a step of the same size.</li>
+</ul>
+<div class="ex"><h4>Example: one table</h4><p>A table of 4096 times 16384 has 67108864 weights. Adam stores the squared gradients in as many numbers. Adafactor needs $4096+16384=20480$, that is 3277 times fewer.</p></div>
+<div class="demo" id="d-memory"><h4>What fits into the memory?</h4><p class="hint">A strong graphics card has 80 GB. Which size can you still train with AdamW?</p><div class="body"></div></div>
+<p>The gradients and the intermediate results come on top of this. That is why large models are always spread over many cards.</p>
+{{M:optim}}
+{{Q:bytes}}
+</section>
+
+<section id="ffn">
+<h2>The feed-forward network</h2>
+<h3 id="curves">Bend or gate</h3>
+<p>The <a href="encoder.html#ffn">feed-forward network</a> needs a nonlinear function between its two tables, otherwise they would merge into one. ReLU cuts off everything negative. GELU and Swish do almost the same, but with a rounded corner, so small negative values still let a little gradient through.</p>
+<div class="demo" id="d-curve"><h4>Three bends</h4><p class="hint">What do the three do with a small negative number such as -0.5?</p><div class="body"></div></div>
+<p>Newer models use a gate. A second table computes for each value how much of it may pass:</p>
+<div class="key">$$\text{SwiGLU}(h)=\text{Swish}(hW_1)\odot(hW_2)$$</div>
+<p>$\odot$ multiplies place by place. Afterwards, a third table $W_3$ brings the result back to the old width.</p>
+<h3 id="eight">Where does 8/3 come from?</h3>
+<p>Three tables instead of two would mean 50 per cent more weights. To compare fairly, the inner width is reduced to two thirds: from $4d$ to $\tfrac83d$.</p>
+<div class="ex"><h4>Example: Llama with width 4096</h4><p>The inner width is $\tfrac83\cdot4096=10923$, rounded up to 11008. Then $3\cdot4096\cdot11008=135266304$ weights. The old form had $2\cdot4096\cdot16384=134217728$. Practically the same.</p></div>
+{{M:ffn}}
+{{Q:inner}}
+</section>
+
+<section id="moe">
+<h2>Experts</h2>
+<h3 id="router">Large in store, small in use</h3>
+<p>A larger feed-forward network knows more, but every token has to pay for it. A mixture of experts avoids this. Instead of one network, a layer has many equal ones. A small router looks at each token and sends it to the few that suit it best.</p>
+<div class="def"><h4>Mixture of experts</h4><p>A layer with $E$ feed-forward networks, of which each token uses only the best $k$. The store grows with $E$, the work with $k$.</p></div>
+<div class="ex"><h4>Example: 16 experts</h4><p>Each has 8 million weights, and each token goes to 2. In store: $16\cdot8=128$ million. In use: $2\cdot8=16$ million.</p></div>
+<div class="demo" id="d-moe"><h4>Which expert is asked?</h4><p class="hint">What gets more expensive if you double the number of experts?</p><div class="body"></div></div>
+<h3 id="price">The price</h3>
+<p>All experts must be in the memory, even those that are not needed right now. And the router must not send everything to the same favourites, otherwise the others never learn. How today's models solve this is shown <a href="today.html#balance">in a later chapter</a>.</p>
+{{M:moe}}
+{{Q:experts}}
+</section>
+
+<section id="norms">
+<h2>Which norm, and where?</h2>
+<h3 id="rms">Root mean square normalisation</h3>
+<p><a href="stack.html#norm">LayerNorm</a> centres the input before scaling it. RMSNorm scales each component using the root mean square of the input and a learned multiplier for that component.</p>
+<div class="key">$$\text{RMSNorm}(h)_i=\frac{\gamma_i h_i}{\sqrt{\frac1d\sum_{k=1}^{d} h_k^2+\varepsilon}}$$</div>
+<p>$d$ is the input width, $\gamma_i$ is the learned scale, and $\varepsilon&gt;0$ keeps the denominator positive, even for an all-zero vector. The example uses unit scales and treats epsilon as negligible.</p>
+<div class="ex"><h4>Example: two values</h4><p>$h=(3,\ 4)$. The root of the mean square is $\sqrt{(9+16)/2}=3.536$. So RMSNorm gives $(0.849,\ 1.131)$.</p><p>LayerNorm: the mean is 3.5 and the spread 0.5, so the result is $(-1,\ 1)$.</p></div>
+<div class="demo" id="d-rms"><h4>Shift or stretch</h4><p class="hint">Add 10 to all values. Which of the two norms notices it?</p><div class="body"></div></div>
+<p>RMSNorm skips the mean calculation and typically uses a scale without an additive bias. Performance and training results depend on the model and implementation.</p>
+<h3 id="where">Before, after, or both</h3>
+<ul>
+<li>After the sum, $\text{LN}(x+F(x))$: the first Transformer and GPT-1. Hard to train when deep.</li>
+<li>Before each part, $x+F(\text{LN}(x))$: GPT-2 and most models since then. The direct path stays free.</li>
+<li>Before and after, the sandwich: more stable still, at the cost of one more norm.</li>
+</ul>
+<p>Many also leave out all biases. That saves hardly any weights, but the training runs more quietly.</p>
+{{M:norms}}
+{{Q:rmsq}}
+</section>
+
+<section id="cases">
+<h2>How choices are really made</h2>
+<h3 id="benevolence">Nobody knows why</h3>
+<p>Gated networks come from a short paper of 2020 by Noam Shazeer. He tried several gates on the T5 model, all with the same number of weights. ReLU reached a loss of 1.677, GELU 1.679, and SwiGLU 1.636. That is a small but clear difference, and it showed in the tests too. An explanation was not offered. The paper attributes the success to "divine benevolence".</p>
+<p>A year later a team at Google rebuilt dozens of proposed improvements in one program and compared them. Most brought nothing that could be measured, although each had looked good in its own paper. The gated networks were among the few that held up. A test in 2025 gave them a factor of about 1.17: the same quality for that much less computing. Today almost every large open model uses them.</p>
+<div class="ex"><h4>What to take from it</h4><p>An improvement in one paper is a hint. It becomes knowledge when others find it in their own programs. For your own project this means: change one thing, repeat with several seeds, and compare the gain with the difference between the seeds.</p></div>
+<h3 id="kimi">Fifteen trillion tokens without a jolt</h3>
+<p>In 2025 the company Moonshot trained Kimi K2, a mixture of experts with 384 experts for each layer, of which 8 are used. It has about 1040 billion weights in store and 33 billion in use. The team wanted to use a new optimiser, Muon, because it needs less text for the same result. But in a trial with a smaller model, single attention scores rose above 1000. After the softmax, one token then gets everything, and the training becomes unstable.</p>
+<p>The remedy was simple. After each step they checked the largest score of each head. If it was above 100, the tables for queries and keys were scaled down until it fitted. The final training went through 15500 billion tokens without a single jump of the loss. The point is not only the trick. They saw the danger in a cheap trial, before the expensive run.</p>
+{{M:cases}}
+{{Q:trial}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>What distinguishes a current decoder from GPT-2?</summary>
+<p>"The skeleton is the same. Typically RMSNorm instead of LayerNorm, SwiGLU instead of GELU, rotary positions instead of learned ones, shared keys and values between heads, no biases, and often a mixture of experts. And above all far more and cleaner training text."</p></details>
+<details class="more"><summary>Why did decoder-only models win?</summary>
+<p>"Any text is training data, every position gives a signal, and one model does all tasks from a prompt. With a cache, generating is also efficient. For pure understanding, small encoders are still the cheaper choice."</p></details>
+<details class="more"><summary>Explain a mixture of experts to a manager.</summary>
+<p>"It is a house with many specialists. Each question goes to two of them, not to all. So we know as much as a very large model and pay for each answer like a smaller one. But we need offices for everybody: the memory must hold all of them."</p></details>
+<details class="more"><summary>Why is AdamW so expensive for large models, and what can you do?</summary>
+<p>"It stores two more numbers for each parameter, often in full precision. For 70 billion that is 560 GB for the states alone. You can spread the states over the cards, use an optimiser with less state such as Adafactor or Lion, store them with fewer bits, or train only a small part of the weights."</p></details>
+<details class="more"><summary>During training the loss suddenly jumps up. What do you do?</summary>
+<p>"I look at the size of the gradients and the batch just before the jump. If it was a broken batch, I remove it. Then I would go back to the last saved state, lower the learning rate a little or clip the gradients more strongly. If it returns, I check attention scores and norms, as normalising queries and keys often helps."</p></details>
+<details class="more"><summary>How do you decide whether a new trick from a paper goes into our model?</summary>
+<p>"I add it alone, at equal parameters and compute, on a small version with several seeds. The gain must be larger than the spread between the seeds and must survive at two sizes. And it must be worth its complexity, because every special part must be maintained."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Take a tiny GPT from an open tutorial. Exchange GELU for SwiGLU with the inner width $\tfrac83d$ and check that the number of weights stays the same. Train both with five seeds for a few minutes each and draw the ten curves. Is the gap larger than the spread? Whatever comes out, you can report an honest comparison, and that is rarer than a good number.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

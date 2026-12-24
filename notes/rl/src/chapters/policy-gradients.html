@@ -1,0 +1,171 @@
+<!-- Policy gradients. Text follows the Week 8 LaTeX notes, parts I to III, and Week 9, part I. Sources: lecture transcripts and slides of those weeks, Sutton & Barto 2nd ed. Ch. 13. Shifted rewards: arms 1, 2, 3, noise 1, step size 0.1, 1,000 steps, 400 runs. Pole: logistic policy with 4 weights, step size 0.05, discount 0.98, 500 episodes, 60 runs. -->
+
+<section id="direct">
+<h2>Learn the policy itself</h2>
+<h3 id="skip">Skip the values</h3>
+<p>Until now you learned values, and the policy followed from them. You can also turn this round. Write the policy as a formula with adjustable numbers ($\theta$), and change these numbers so that the return grows. No table of values is needed to choose an action.</p>
+<p>A shop could learn the value of every possible stock of all its goods. Or it could learn a simple rule: order an item when fewer than so many are left. The second is far easier.</p>
+<h3 id="reasons">When it pays off</h3>
+<ul><li>The policy is often simpler than the values.</li><li>Actions may be continuous, like the force of a motor. There is no need for a maximum over infinitely many actions.</li><li>The policy changes smoothly. With values, a tiny change can switch the best action completely.</li><li>The best policy may be random. An epsilon-greedy policy cannot learn how random.</li></ul>
+<h3 id="random">When the best policy is random</h3>
+<figure class="fig slim">
+<svg viewBox="0 0 460 150" role="img" aria-label="Three states in a row and a goal on the right. In the middle state the two actions are swapped."><circle cx="50" cy="64" r="26" class="nd"/><text x="50" y="69" class="mid">1</text><circle cx="160" cy="64" r="26" class="nd"/><text x="160" y="69" class="mid">2</text><circle cx="270" cy="64" r="26" class="nd"/><text x="270" y="69" class="mid">3</text><rect x="354" y="44" width="62" height="40" class="gg"/><text x="385" y="69" class="mid strong">goal</text><path class="ln-b" d="M76 56H134" marker-end="url(#ahb)"/><text x="105" y="46" class="mid sm cb">right</text><path class="ln-o" d="M186 56H244" marker-end="url(#aho)"/><text x="215" y="46" class="mid sm co">left</text><path class="ln-b" d="M296 64H352" marker-end="url(#ahb)"/><text x="324" y="54" class="mid sm cb">right</text><path class="ln-o" d="M134 74H78" marker-end="url(#aho)"/><text x="105" y="96" class="mid sm co">right</text><path class="ln" d="M244 74H188" marker-end="url(#ah)"/><text x="215" y="96" class="mid sm">left</text><text x="160" y="130" class="mid sm co">actions are swapped here</text></svg>
+<figcaption>All three states look the same to the agent. In the middle one, right goes left and left goes right.</figcaption></figure>
+<p>Every step costs 1. The agent cannot tell the states apart, so it must go right with the same probability ($p$) everywhere. Always right gets stuck between the first two states, always left gets stuck at the wall.</p>
+<div class="demo" id="d-corridor"><h4>How often should it go right?</h4><p class="hint">Move the slider and find the best probability. The two orange dots are all that an epsilon-greedy agent can do with epsilon 0.1. Then start far away from the best point, and let a policy gradient method learn.</p><div class="body"></div></div>
+<p>The best probability is $2-\sqrt2\approx0.59$, with a value of about −11.7. Epsilon-greedy with epsilon 0.1 reaches −44.2 at best.</p>
+{{Q:direct}}
+</section>
+
+<section id="policies">
+<h2>Policies with numbers to adjust</h2>
+<h3 id="softmax">A few actions: softmax</h3>
+<p>Give every action a preference ($h$). Larger preferences get larger probabilities:</p>
+<div class="key">$$\pi(a\mid s,\theta)=\frac{e^{h(s,a,\theta)}}{\sum_b e^{h(s,b,\theta)}}$$</div>
+<p>The preferences may come from a table, from features and weights, or from a neural network. They are not values. They can be any numbers, and only their differences count.</p>
+<p>With two actions only one number is needed. The probability of the first action is then $1/(1+e^{-h})$, where $h$ is the difference of the two preferences.</p>
+<h3 id="gaussian">Continuous actions: a bell curve</h3>
+<p>Draw the action from a normal distribution. The policy learns its centre ($\mu$) and its width ($\sigma$). The width says how much it explores.</p>
+{{M:policies}}
+{{Q:policies}}
+</section>
+
+<section id="trick">
+<h2>How to find the slope</h2>
+<h3 id="climb">Climb the hill</h3>
+<p>Call the expected return of the policy its performance ($J(\theta)$). You want it large, so you follow its slope upwards:</p>
+$$\theta\leftarrow\theta+\alpha\,\nabla J(\theta)$$
+<p>Take a bandit first, where each action has a mean reward $q_*(a)$. Then $J(\theta)=\sum_a\pi(a)\,q_*(a)$. Its slope contains the unknown rewards of all actions. But you see only the reward of the action you take.</p>
+<h3 id="log">The trick with the logarithm</h3>
+<p>Multiply and divide by $\pi(a)$. This changes nothing, but now there is an average over the actions of the policy itself:</p>
+<div class="key">$$\nabla J=\sum_a q_*(a)\,\nabla\pi(a)=\sum_a\pi(a)\,q_*(a)\,\frac{\nabla\pi(a)}{\pi(a)}=\mathbb E_\pi\big[R\,\nabla\ln\pi(A)\big]$$</div>
+<p>An average you can sample. Take an action, see its reward, and use $R\,\nabla\ln\pi(A)$ as an estimate of the slope. You know the policy, so you know $\nabla\ln\pi$. You need no model and no values.</p>
+{{M:log}}
+<p>The direction $\nabla\ln\pi(A)$ makes the action $A$ more likely. It is called the score. The reward says how far to go in this direction. Dividing by $\pi$ makes up for the fact that likely actions are tried more often.</p>
+<h3 id="score">The score of a softmax policy</h3>
+<p>For softmax with one preference per action it is very simple. If you took action $A$:</p>
+$$\frac{\partial\ln\pi(A)}{\partial h(A)}=1-\pi(A),\qquad\frac{\partial\ln\pi(A)}{\partial h(b)}=-\pi(b)\quad\text{for every other action }b$$
+<p>The changes always add up to 0. What one action wins, the others lose.</p>
+<div class="ex"><h4>One update by hand</h4><p>Two actions, both with preference 0, so both have probability 0.5. You take B and get 4. With $\alpha=0.1$:</p><ul><li>B: $0+0.1\times4\times(1-0.5)=0.2$</li><li>A: $0-0.1\times4\times0.5=-0.2$</li></ul><p>The probability of B is now $1/(1+e^{-0.4})\approx0.60$.</p></div>
+{{Q:score}}
+</section>
+
+<section id="baseline">
+<h2>Compared with what?</h2>
+<h3 id="reference">A reward needs a reference</h3>
+<p>Is a reward of 4 good? If the others give 1, yes. If they give 9, no. But the update above pushes up every action with a positive reward, even the worst one. On average it is still right, because better actions are pushed harder. A single update, however, often goes the wrong way.</p>
+<p>So subtract a baseline ($b$), such as the average reward so far:</p>
+<div class="key">$$\theta\leftarrow\theta+\alpha\,(R-b)\,\nabla\ln\pi(A)$$</div>
+{{M:baseline}}
+<p>Now an action is pushed up only if it did better than usual, and down if it did worse. In the example above with a baseline of 3, B would move by $0.1\times(4-3)\times0.5=0.05$.</p>
+<div class="demo" id="d-zero"><h4>Same problem, more money</h4><p class="hint">Three actions pay 1, 2 and 3 on average, with some noise. The slider adds the same amount to every reward. This changes nothing about which action is best. What will it do to learning?</p><div class="body"></div></div>
+<p>With 10 added, the learner without a baseline gave the best action a probability of only about 0.5 after 1,000 steps, on average over 40,000 runs. In about half of the runs it was stuck on a wrong action. With a baseline the probability was above 0.99.</p>
+<h3 id="free">Why the direction stays right</h3>
+<p>The baseline does not change the average update. The probabilities always add up to 1, so their slopes add up to 0:</p>
+$$\sum_a b\,\nabla\pi(a)=b\,\nabla\sum_a\pi(a)=b\,\nabla1=0$$
+<p>So it can only change the noise. Take two actions that always pay 10 and 12, each chosen half of the time. For the first preference the right slope is −0.5. Without a baseline the estimate is 5 or −6. With the baseline 11 it is −0.5 every time.</p>
+<p>A bad baseline can also add noise. With 100 the estimate is −45 or 44. The average is still −0.5, but every single step is far off. The average reward is a good choice.</p>
+<h3 id="rules">What is allowed</h3>
+<ul><li>The baseline may depend on the state, on the time and on old rewards. It may even be a bad guess.</li><li>It must not depend on the action you took. Then the sum above is no longer 0, and you climb in the wrong direction.</li><li>The step size must not depend on the reward either. If good rewards got larger steps, they would count more than they should, and the average update would no longer follow the slope.</li></ul>
+{{Q:baseline}}
+</section>
+
+<section id="gauss">
+<h2>Continuous actions</h2>
+<h3 id="gaussupdate">Move the centre, change the width</h3>
+<p>For a bell curve, with step sizes that suit the width, the updates are:</p>
+<div class="key">$$\mu\leftarrow\mu+\alpha\,(R-b)(A-\mu),\qquad\sigma\leftarrow\sigma+\frac\alpha\sigma\,(R-b)\big[(A-\mu)^2-\sigma^2\big]$$</div>
+<ul><li>A good action pulls the centre towards itself. A bad one pushes it away.</li><li>A good action far from the centre makes the curve wider. A good one near the centre makes it narrower.</li></ul>
+{{M:gauss}}
+<p>So the policy learns by itself how much to explore. To make sure that the width never gets negative, one usually learns $\ln\sigma$ instead.</p>
+<div class="demo" id="d-gauss"><h4>Find the top</h4><p class="hint">The dashed curve is the reward for each action, which the agent does not know. The blue curve is its policy. Step a few times and predict which way it will move. What will happen to the width on the way, and at the top?</p><div class="body"></div></div>
+{{Q:gauss}}
+</section>
+
+<section id="theorem">
+<h2>The policy gradient theorem</h2>
+<h3 id="states">Actions decide where you go</h3>
+<figure class="fig slim">
+<svg viewBox="0 0 460 196" role="img" aria-label="From the start the agent enters with probability p. Then it succeeds with probability q and gets 10. All other ways give 0."><circle cx="40" cy="98" r="26" class="nd"/><text x="40" y="103" class="mid">start</text><path class="ln-b" d="M64 86L176 52" marker-end="url(#ahb)"/><text x="112" y="56" class="mid cb"><tspan class="mi">p</tspan></text><path class="ln" d="M64 110L176 150" marker-end="url(#ah)"/><text x="106" y="148" class="mid">1 − <tspan class="mi">p</tspan></text><circle cx="204" cy="46" r="26" class="nd"/><text x="204" y="51" class="mid">next</text><rect x="180" y="136" width="58" height="34" class="gg"/><text x="209" y="158" class="mid strong">0</text><path class="ln-b" d="M231 40L348 28" marker-end="url(#ahb)"/><text x="288" y="24" class="mid cb"><tspan class="mi">q</tspan></text><path class="ln" d="M231 54L348 84" marker-end="url(#ah)"/><text x="280" y="88" class="mid">1 − <tspan class="mi">q</tspan></text><rect x="350" y="8" width="58" height="34" class="gg"/><text x="379" y="30" class="mid strong">10</text><rect x="350" y="70" width="58" height="34" class="gg"/><text x="379" y="92" class="mid strong">0</text></svg>
+<figcaption>Only one path pays. The expected return is 10 times p times q.</figcaption></figure>
+<p>In a full problem your actions also decide which states you will see. Here the performance is $J=10\,p\,q$. If you improve $q$, it only helps when you get to that decision at all, so its slope is $10p$. It seems that you would need to know how the policy changes the states you visit. That depends on the environment, which you do not know.</p>
+<h3 id="statement">What the theorem says</h3>
+<div class="key">$$\nabla J(\theta)\ \propto\ \sum_s\mu(s)\sum_a q_\pi(s,a)\,\nabla\pi(a\mid s,\theta)$$</div>
+<p>Here $\mu(s)$ is the share of time that the policy spends in state $s$. The good news is what is missing: the slope of $\mu$. You only need the slope of your own policy.</p>
+<p>This form is for tasks without a discount ($\gamma=1$). With a discount, a visit after $t$ steps counts only $\gamma^t$. Then $\mu(s)$ is made of these smaller counts, and the updates get the same factor.</p>
+{{M:theorem}}
+<p>If you simply follow the policy, you visit the states in just these proportions. Then use the trick with the logarithm again, and the return as a sample of $q_\pi$:</p>
+$$\nabla J(\theta)\ \propto\ \mathbb E_\pi\big[\,G_t\,\nabla\ln\pi(A_t\mid S_t,\theta)\,\big]$$
+<h3 id="proof">Why it is true</h3>
+<ol><li>The value of a state is $v_\pi(s)=\sum_a\pi(a\mid s)\,q_\pi(s,a)$. Its slope has two parts: the slope of $\pi$ and the slope of $q_\pi$.</li><li>The rewards and transition probabilities do not depend on $\theta$. So the slope of $q_\pi$ is just the average slope of the values of the next states.</li><li>Put the same formula in for the next states, and for the ones after them, until the end.</li><li>Every state now appears once for each time you may reach it. The parts with $\nabla\pi$ are all that is left. Counting the visits gives $\mu(s)$, up to the length of the episode, and that goes into the step size.</li></ol>
+{{Q:theorem}}
+</section>
+
+<section id="reinforce">
+<h2>REINFORCE</h2>
+<h3 id="algorithm">The algorithm</h3>
+<ol><li>Play a whole episode with the current policy.</li><li>For every step compute the return $G_t$ that followed.</li><li>Update: $\theta\leftarrow\theta+\alpha\,\gamma^t\,\big(G_t-b(S_t)\big)\,\nabla\ln\pi(A_t\mid S_t,\theta)$.</li><li>Throw the episode away and play the next one.</li></ol>
+{{M:reinforce}}
+<p>It is a Monte Carlo method. It has to wait for the end of the episode, and it can use only its own fresh episodes. The factor $\gamma^t$ belongs to the discounted problem, as in the theorem above. In practice it is often left out.</p>
+<div class="ex"><h4>One step with features</h4><p>A policy with two actions has weights $(0,\ 0)$. The state has the features $(1,\ 2)$, so $h=0$ and both actions have probability 0.5. The score is $(A-p)$ times the features, where $A$ is 1 for the first action and 0 for the second. The agent takes the first action, the return is 5 and the baseline 3. With $\alpha=0.1$ and $\gamma=1$:</p>$$(0,\ 0)+0.1\times(5-3)\times(1-0.5)\times(1,\ 2)=(0.1,\ 0.2)$$<p>In this state $h$ is now 0.5, and the first action has probability 0.62.</p></div>
+<h3 id="polepg">The pole once more</h3>
+<div class="demo" id="d-pg"><h4>Four numbers balance a pole</h4><p class="hint">The policy has only four weights, one for each measurement of the cart and the pole. An episode ends when the pole falls, or after 200 steps. The picture shows the average of 20 agents. How much will the baseline matter?</p><div class="body"></div></div>
+<p>In 4,000 longer runs of each kind with step size 0.05, nearly all agents with a baseline balanced the pole for almost 200 steps after 500 episodes. Without one the average was 184, and about one agent in eight stayed below 150. Here every return is positive, so without a baseline every action is pushed up.</p>
+<h3 id="noise">The weak spot</h3>
+<p>The return adds up many random rewards. The longer the episode, the noisier it gets, and all this noise goes into the update. The estimate is right on average, but you may need a lot of episodes. The next chapter replaces the return with something calmer.</p>
+{{Q:reinforce}}
+<h3 id="tricky">Tricky cases</h3>
+<ul><li>All rewards are negative: without a baseline even the best action is pushed down whenever it is taken.</li><li>The reward equals the baseline: nothing changes.</li><li>An action already has a probability near 1: its score is near 0, so the policy hardly moves any more, even if it is wrong.</li><li>Gradient methods find the top of a hill, not always the highest one.</li></ul>
+</section>
+
+<section id="cases">
+<h2>Where it is used</h2>
+<h3 id="story">REINFORCE with millions of actions</h3>
+<p>Which videos should YouTube suggest next? The action is a choice among millions of videos. In 2018 a team described how they had brought REINFORCE into this system. The state is a summary of what the user has watched, computed by a network. The policy is a softmax over the videos. The reward tells how satisfied the user was with the ones that followed.</p>
+<p>There is a catch. REINFORCE needs data from its own policy. But the records come from older versions of the system. These had shown some videos often and others hardly ever. If you ignore that, the new policy mainly learns what the old one liked. So the team weighted each example by the ratio of the new to the old probability, as in off-policy learning. A further correction takes into account that a whole list is shown and not only one video.</p>
+<p>In live tests, videos outside the usual favourites were suggested much more often, and the time spent watching rose by less than one per cent.</p>
+<div class="ex"><h4>What to take from it</h4><p>Less than one per cent sounds small. In a system that has been improved for years and serves a very large audience, it is a real step. And the correction for old data was not a detail. It decided what the policy could learn at all.</p></div>
+{{Q:lesson}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Explain the policy gradient in plain words.</summary>
+<p>"I play with the current policy and look at what came out. Actions followed by a good result become more likely, the others less likely. How strongly depends on how good the result was compared with what I expected. Because I only need the gradient of my own policy, I need no model of the environment."</p></details>
+<details class="more"><summary>Why do you subtract a baseline?</summary>
+<p>"Without it, every action with a positive return is pushed up, even bad ones. That is right on average but very noisy. The baseline, usually an estimate of the value of the state, turns the return into “better or worse than expected”. It does not change the average direction, as long as it does not depend on the action."</p></details>
+<details class="more"><summary>Policy gradient or Q-learning: when do you take which?</summary>
+<p>"For continuous actions or if the best policy has to be random, I take policy gradients. For a few discrete actions, and if I want to reuse old data, Q-learning is often more economical. Many current methods combine the two and use a learned value to calm the policy gradient."</p></details>
+<details class="more"><summary>Why is REINFORCE so noisy?</summary>
+<p>"Each update uses the return of a whole episode, and that contains the chance of every step. In addition, the data can be used only once. A baseline helps, many parallel episodes help, and a critic helps most, because it replaces the rest of the return by an estimate."</p></details>
+<details class="more"><summary>Derive the trick with the logarithm.</summary>
+<p>"I want the gradient of a sum of probability times reward. I multiply and divide by the probability. The gradient of the probability divided by the probability is the gradient of its logarithm. So the sum becomes an expected value of the reward times this gradient, and I can estimate an expected value from samples."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Write REINFORCE for CartPole without a library for reinforcement learning. Train ten agents without a baseline and ten with the average return as a baseline. Plot all twenty curves thinly and the two averages thickly. What is the difference: the average, the spread, or both?</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part of the chapter. Hide the leaves to see how much you can recall, then click one to check it.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>These questions cover the whole chapter. Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made. Calculations come back with new numbers when you start again.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>
+

@@ -1,0 +1,150 @@
+<!-- Sources: own chapter notes ch02.tex, slides 1-Transformers and Week 2, graded assignment 2, first quizzes.
+Training of the original model: Vaswani et al. 2017, arXiv 1706.03762 (4.5 million English-German sentence pairs, 8 P100 GPUs, base model 100,000 steps or 12 hours, big model 3.5 days, BLEU 28.4 English-German, more than 2 above the best before, vocabulary about 37,000).
+Whisper: Koenecke et al., FAccT 2024, arXiv 2402.08021 (13,140 audio segments, recorded transcripts from 2023, about 1.4% with invented passages, 1.7% for speakers with aphasia against 1.2%, 38% of the invented passages harmful, 187 checked again in December 2023, 12 still wrong). The role of the decoder is the authors' suspicion, not proven.
+Example of the wrong word in d-force is invented. -->
+
+<section id="next">
+<h2>One word at a time</h2>
+<h3 id="chain">One question, asked again and again</h3>
+<p>A translation $y$ of a sentence $x$ has a certain probability. By the chain rule it is a product, with one conditional probability for each word:</p>
+<div class="key">$$P(y\mid x)=\prod_{t=1}^{m}P(y_t\mid y_1,\dots,y_{t-1},\,x)$$</div>
+<p>So the decoder only ever answers one question: given the original and everything written so far, what comes next? Its answer is added to the text, and the question is asked again. Such a model is called autoregressive.</p>
+<div class="ex"><h4>Example: three words</h4><p>The first word gets the probability 0.5, the second 0.8 once the first is there, the third 0.9. The whole sentence has the probability $0.5\cdot0.8\cdot0.9=0.36$.</p></div>
+<h3 id="runs">Start and end</h3>
+<p>At the start there is nothing written yet, so the decoder gets a special token such as &lt;Go&gt;. It stops when it produces a special end token. The encoder runs once for each sentence, the decoder once for each new token.</p>
+{{M:next}}
+{{Q:chain}}
+</section>
+
+<section id="teacher">
+<h2>Learning with the right text</h2>
+<h3 id="errors">Mistakes that pile up</h3>
+<p>An untrained decoder guesses almost everything wrong. If it had to continue its own text during training, the second word would build on a wrong first one, the third on two wrong ones. It would learn very slowly.</p>
+<h3 id="forcing">Teacher forcing</h3>
+<p>So during training the decoder always gets the correct previous word, whatever it has just guessed. The correct text is moved one place to the right:</p>
+<div class="scroll"><table><tbody>
+<tr><td>Input</td><td>&lt;Go&gt;</td><td>Naan</td><td>transfarmar</td><td>padaththai</td><td>rasiththen</td></tr>
+<tr><td>To be predicted</td><td>Naan</td><td>transfarmar</td><td>padaththai</td><td>rasiththen</td><td>&lt;end&gt;</td></tr>
+</tbody></table></div>
+<p>This has a second advantage. All inputs are known in advance, so all places can be trained at the same time, in a single pass.</p>
+<div class="demo" id="d-force"><h4>One wrong word</h4><p class="hint">The model should write "I enjoyed the film". At the second word it makes a mistake. What does it see next in training, and what in real use?</p><div class="body"></div></div>
+<h3 id="gap">The gap</h3>
+<p>In training the model never sees its own mistakes. In real use it has to live with them. One remedy is to begin with teacher forcing and to feed in more and more of the model's own words later. This is called scheduled sampling.</p>
+<div class="scroll"><table><thead><tr><th></th><th>Training</th><th>Real use</th></tr></thead><tbody>
+<tr><td>Previous word</td><td>The correct one</td><td>Its own prediction</td></tr>
+<tr><td>Places</td><td>All together</td><td>One after the other</td></tr>
+<tr><td>Weakness</td><td>Differs from real use</td><td>Mistakes add up</td></tr>
+</tbody></table></div>
+{{M:teacher}}
+{{Q:input3}}
+</section>
+
+<section id="mask">
+<h2>Do not look ahead</h2>
+<h3 id="cheatq">Why a mask is needed</h3>
+<p>Teacher forcing puts the whole correct text into the decoder. At place 2 it should predict "transfarmar". But this very word is the input at place 3. If place 2 could look there, it would simply copy it and learn nothing. In real use there is no later word to copy.</p>
+<p>So each place may look only at itself and at what stands before it.</p>
+<h3 id="minus">Minus infinity</h3>
+<p>Before the softmax, a mask ($M$) is added to the scores. It is 0 where looking is allowed and $-\infty$ where it is not:</p>
+<div class="key">$$\text{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}+M\right)V,\qquad M_{ij}=\begin{cases}0&j\le i\\-\infty&j>i\end{cases}$$</div>
+<p>Since $e^{-\infty}=0$, a later word gets the weight 0, and the others still add up to 1.</p>
+<div class="ex"><h4>Example: the second row</h4>
+<p>The scores of the second word are 1, 2, 0.5 and 0.5. Only the first two may be seen.</p>
+<p>$e^{1}+e^{2}=2.718+7.389=10.107$. The weights are $2.718/10.107=0.269$ and $7.389/10.107=0.731$. The rest is 0.</p></div>
+<div class="demo" id="d-mask"><h4>Before or after the softmax</h4><p class="hint">Red cells must not be seen. What goes wrong if you first compute the softmax and then set the red cells to 0?</p><div class="body"></div></div>
+<h3 id="before">Why not after the softmax?</h3>
+<p>If you set weights to 0 afterwards, the row no longer adds up to 1. And the later words have already had an effect, because their scores stand in the denominator. Information from the future leaks through the back door.</p>
+<h3 id="counting">How many cells?</h3>
+<p>For a text of $T$ tokens, the first row has 1 allowed cell, the second 2, and so on.</p>
+<div class="key">$$\text{allowed: }\frac{T(T+1)}{2},\qquad\text{blocked: }\frac{T(T-1)}{2}$$</div>
+<p>There is a second kind of mask. Padding tokens at the end of short sentences are blocked too, so that no real word looks at them. The encoder uses this one as well.</p>
+{{M:mask}}
+{{Q:count}}
+{{Q:row3}}
+</section>
+
+<section id="cross">
+<h2>Consulting the original</h2>
+<h3 id="where">Questions from here, answers from there</h3>
+<p>After the masked attention, each place knows what has been written. It does not know the original yet. A second attention brings it in. The queries come from the decoder, the keys and values from the output of the encoder ($E$):</p>
+<div class="key">$$Q=S\,W_Q,\qquad K=E\,W_K,\qquad V=E\,W_V$$</div>
+<p>$S$ stands for the vectors in the decoder. This is cross-attention, the soft lookup from <a href="attention.html#lookup">the first chapter</a> in its new form.</p>
+<h3 id="rect">A rectangular grid</h3>
+<p>If the original has $T_1$ tokens and the translation $T_2$, the scores have $T_2$ rows and $T_1$ columns: one row for each asking word. There is no causal mask here, because the whole original may be seen.</p>
+<p>Every decoder layer gets the same output of the last encoder layer. But each has its own matrices, so each can ask something else.</p>
+<div class="demo" id="d-which"><h4>Which attention is it?</h4><p class="hint">Eight descriptions, three kinds. Ask yourself where the queries come from and where the keys come from.</p><div class="body"></div></div>
+{{M:cross}}
+{{Q:crossshape}}
+</section>
+
+<section id="output">
+<h2>From a vector to a word</h2>
+<h3 id="layer">The decoder layer</h3>
+<p>One decoder layer has three parts: masked self-attention, cross-attention and the feed-forward network. The original stacks six of them.</p>
+<h3 id="linear">A score for every word</h3>
+<p>At the top, each place holds a vector of width 512. A last matrix ($W_D$) turns it into one score for each entry of the vocabulary, and a softmax turns the scores into probabilities. The original vocabulary has about 37000 entries. So each step gives 37000 probabilities that add up to 1.</p>
+<div class="ex"><h4>Example: how large is the whole model?</h4>
+<p>A decoder layer has two attentions and one feed-forward network: $2\cdot1048576+2099712=4196864$, about 4.2 million.</p>
+<p>The output matrix: $512\cdot37000=18944000$, about 18.9 million.</p>
+<div class="scroll"><table class="nums"><thead><tr><th>Part</th><th>Million weights</th></tr></thead><tbody>
+<tr><td>Six encoder layers</td><td>18.9</td></tr><tr><td>Six decoder layers</td><td>25.2</td></tr><tr><td>Output matrix</td><td>18.9</td></tr><tr><td>Together</td><td>63.0</td></tr></tbody></table></div>
+<p>The original model shares the output matrix with the table of embeddings, so these are not counted twice. Almost a third of the model sits in this one matrix.</p></div>
+{{M:output}}
+{{Q:outsize}}
+</section>
+
+<section id="cases">
+<h2>What happened in practice</h2>
+<h3 id="twelve">Trained in twelve hours</h3>
+<p>The first Transformer was trained on 4.5 million English and German sentence pairs, on one machine with eight graphics cards. The smaller version needed twelve hours, the larger one three and a half days. The larger one beat the best earlier systems for this pair of languages, which had cost many times more computing.</p>
+<p>Teacher forcing and the mask made this possible. In one pass the model learns from every place of every sentence at the same time. A recurrent decoder has to walk through each sentence. In use, however, the Transformer writes one token after the other too. That is why training and answering are such different problems, and why later chapters treat fast answering on its own.</p>
+<h3 id="whisper">Whisper: text without a speaker</h3>
+<p>Whisper by OpenAI turns speech into text. It has an encoder for the sound and an autoregressive decoder for the text. Researchers checked 13140 short recordings from 2023. Most transcripts were very good. But in about 1.4 per cent, Whisper had added words or whole sentences that nobody had said. Of these, 38 per cent were harmful, for example invented violence or wrong facts about a person.</p>
+<p>People with a speech disorder were affected more often, 1.7 against 1.2 per cent. They make longer pauses. The researchers suspect that the model fills the silence, since a decoder always continues with something plausible. That fits what you have learned: at each step the softmax must hand out its probability, even if the original contains nothing.</p>
+<p>In December 2023 the researchers tested 187 of the problem recordings again. Most were fixed, 12 still contained invented text. If a transcript matters, for example at a doctor's, keep the recording and let somebody check it.</p>
+{{M:cases}}
+{{Q:silence}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Why does a decoder need a causal mask in training, if there is no future word in real use?</summary>
+<p>"In training, all target tokens are fed in together so that I can learn every position in one pass. Without the mask, a position could copy the next token from its own input. The loss would look wonderful, and in real use the model would fail. The mask makes training see exactly what will be available later."</p></details>
+<details class="more"><summary>What is teacher forcing, and what is its drawback?</summary>
+<p>"The decoder gets the correct previous token instead of its own prediction. It learns faster, and all positions train in parallel. The drawback is that it never practises recovering from its own mistakes. Scheduled sampling is one remedy, but then training is no longer fully parallel."</p></details>
+<details class="more"><summary>Why add minus infinity before the softmax instead of zeroing the weights?</summary>
+<p>"Because then each row is still a proper distribution over the allowed tokens. If I zero afterwards, the row adds up to less than 1, and the future scores have already changed the denominator. In code I use a very large negative number or a mask function, and I test that changing a later token does not change earlier outputs."</p></details>
+<details class="more"><summary>Compare the three attentions of the original Transformer.</summary>
+<p>"Encoder self-attention: everything from the source, no causal mask. Decoder self-attention: everything from the target, with a causal mask. Cross-attention: queries from the target, keys and values from the source, no causal mask. Padding is masked wherever it appears as a key."</p></details>
+<details class="more"><summary>Your training loss is suspiciously close to zero after an hour. What do you suspect?</summary>
+<p>"A leak from the future. I check the mask, and whether the target is shifted by one place. If input and target are the same row, the model only has to copy. A quick test: I change the last token and see whether earlier predictions change. They must not."</p></details>
+<details class="more"><summary>Why do models like GPT have no cross-attention?</summary>
+<p>"Because there is no separate source. The prompt and the answer are one sequence, and masked self-attention can look back at the prompt. That makes the model simpler. An encoder with cross-attention still makes sense if the input is of another kind, such as sound in Whisper."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Take the attention function from the first chapter and add a causal mask with <code>torch.triu</code> and <code>masked_fill</code>. Then write the test that every such model should pass: compute the output, change the last token, compute again, and check that all earlier rows are identical. Break the mask on purpose and watch the test fail. A test that you have seen fail is a good thing to talk about.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

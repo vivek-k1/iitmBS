@@ -1,0 +1,128 @@
+{
+  "paperId": "da5007-2026-t1-endterm-an",
+  "questions": {
+    "da5007-2026-t1-endterm-an-q3": {
+      "steps": [
+        "An option has three parts: an initiation set, an intra-option policy and a termination function. Ask what job the policy part does.",
+        "A policy maps states to action probabilities. Once the option has started, pi_omega(a|s) is used at every step until the option ends.",
+        "So it is the distribution over primitive actions executed while the option is running. Where the option can start is given by the initiation set, and the chance of stopping is given by beta."
+      ]
+    },
+    "da5007-2026-t1-endterm-an-q4": {
+      "steps": [
+        "The DDPG actor mu(s) is deterministic, so the same state always gives the same action. Think about where randomness can be added in a continuous action space.",
+        "The agent acts with a = mu(s) + noise while collecting data. The noise is Ornstein-Uhlenbeck (time-correlated) or simple Gaussian.",
+        "So exploration comes from adding noise to the deterministic policy output. Epsilon-greedy suits discrete actions, and replay sampling only decides which old data is reused."
+      ]
+    },
+    "da5007-2026-t1-endterm-an-q5": {
+      "steps": [
+        "Here V(s) works as a baseline subtracted from Q(s,a). Check what a term that depends only on the state does to the expected gradient.",
+        "E over a of [V(s)*grad log pi(a|s)] = V(s) * grad(sum of pi(a|s)) = V(s) * grad(1) = 0. So the mean of the gradient does not change.",
+        "But A(s,a) is centred around 0, while Q(s,a) may be large for all actions, so the samples vary less.",
+        "So it reduces variance without introducing bias. It does not remove bias coming from an approximate critic, and it still needs a value function."
+      ]
+    },
+    "da5007-2026-t1-endterm-an-q6": {
+      "steps": [
+        "The policy is a = mu_theta(s), so theta affects Q only through the action. Think of the chain rule.",
+        "The chain has two links: how the action changes with theta, grad_theta mu_theta(s), and how Q changes with the action, grad_a Q(s,a), evaluated at a = mu_theta(s).",
+        "So the gradient is E[grad_theta mu_theta(s) * grad_a Q(s,a) at a = mu_theta(s)].",
+        "The form with grad log pi is the stochastic policy gradient, and the form with only grad_a Q misses the first link of the chain."
+      ]
+    },
+    "da5007-2026-t1-endterm-an-q9": {
+      "steps": [
+        "Write the DPG gradient: E[grad_theta mu_theta(s) * grad_a Q(s,a) at a = mu_theta(s)]. See which derivatives appear in it.",
+        "It needs grad_a Q and grad_theta mu. So Q must be differentiable in a, and mu must be differentiable in theta. These two are required conditions.",
+        "The theorem is for a deterministic policy, so requiring a stochastic policy is not a valid condition. The gradient formula also has no derivative of the transition dynamics, so by this reading that is not needed either, which matches the key.",
+        "Note: the official key marks differentiable dynamics as not required, but the formal regularity conditions in the original DPG proof do assume that p(s'|s,a) has a continuous gradient with respect to a."
+      ]
+    },
+    "da5007-2026-t1-endterm-an-q10": {
+      "steps": [
+        "Q1 decides the policy at s' and Q2 gives the values. Start by finding the greedy action from the Q1 column, not the Q2 column.",
+        "Q1(s',.) = 6, 2, 4, so the greedy action is a1. With epsilon = 0.3 and 3 actions, pi2(a1) = 0.7 + 0.1 = 0.8 and the other two get 0.1 each. So the claim that a2 is greedy is wrong.",
+        "The expected Q2 value is 0.8*3 + 0.1*7 + 0.1*5 = 3.6. Then Y = 2 + 0.9*3.6 = 5.24, and Q1(s,a) = 4 + 0.1*(5.24 - 4) = 4.124.",
+        "Double Q-learning uses only Q2(s',a1) = 3, so its target is 2 + 0.9*3 = 4.7, not 5.24. The two targets become equal only when epsilon = 0. So the correct statements are the 0.8/0.1 probabilities, the value 3.6, Y = 5.24 with 4.124, and the epsilon = 0 case."
+      ]
+    },
+    "da5007-2026-t1-endterm-an-q11": {
+      "steps": [
+        "The return of an option discounts the rewards collected while it runs: r1 + gamma*r2 + gamma^2*r3. The first reward is not discounted.",
+        "With rewards 2, 1, 3 and gamma = 0.9, the terms are 2, 0.9*1 = 0.9 and 0.81*3 = 2.43.",
+        "The total is 2 + 0.9 + 2.43 = 5.33."
+      ]
+    },
+    "da5007-2026-t1-endterm-an-q13": {
+      "steps": [
+        "Look at the soft update theta' = tau*theta + (1 - tau)*theta'. See how much of the online network enters the target at each step when tau = 0.5.",
+        "With tau = 0.5, half of the target is replaced by the online weights in every update. After 3 updates only 0.5^3 = 12.5% of the old target is left. A typical tau such as 0.001 changes it very slowly.",
+        "The target y = r + gamma*Q'(s', mu'(s')) uses these target networks, so y also moves quickly while the critic is trying to fit it.",
+        "So a large tau brings back the moving-target instability. It has no effect on the replay buffer contents or on the exploration noise."
+      ]
+    },
+    "da5007-2026-t1-endterm-an-q14": {
+      "steps": [
+        "Go through DDPG's known weak points: how its target is built, how it explores, and what kind of data it receives. Also check what action spaces it was designed for.",
+        "The target uses one critic, with an actor trained to maximise that critic. This acts like a max, so overestimation is likely. DDPG is also known to be brittle and sensitive to hyperparameters such as tau.",
+        "mu(s) is deterministic, so there is no exploration without added noise. Consecutive transitions from the drone are correlated in time, which is a problem when the replay buffer does not mix them well. That is one reason to inspect the buffer.",
+        "The only wrong statement is that DDPG cannot handle 4 action dimensions. It was made for continuous, multi-dimensional actions. The other four are the correct choices."
+      ]
+    },
+    "da5007-2026-t1-endterm-an-q16": {
+      "steps": [
+        "Use the given closed form: eligibility = (A_t - P_t) * x(S_t). Put in A_t = 1 and A_t = 0.",
+        "For A_t = 1 it is (1 - P_t)*x(S_t). For A_t = 0 it is -P_t*x(S_t). Both of these statements are correct.",
+        "A_t - P_t is actual output minus predicted probability. The same error term appears in the gradient of binary cross-entropy in logistic regression, so that statement is also correct.",
+        "The claim of being always non-zero is false. The vector is zero when x(S_t) = 0, and it goes to zero as P_t approaches the actual A_t."
+      ]
+    },
+    "da5007-2026-t1-endterm-an-q18": {
+      "steps": [
+        "Look at the estimator: each term is G_t multiplied by grad log pi. Ask which factor becomes very noisy when episodes are long.",
+        "G_t = sum of gamma^(k-t)*r_k adds many random rewards, and each one depends on random actions and transitions. So its variance builds up as the horizon grows.",
+        "This noisy G_t directly multiplies grad log pi, so the gradient estimate is also noisy. This is the reason for the high variance.",
+        "The policy gradient theorem does hold for continuous actions. Random initial weights are not the cause, and a critic is optional in REINFORCE, not required."
+      ]
+    },
+    "da5007-2026-t1-endterm-an-q19": {
+      "steps": [
+        "First find the scalar alpha*(G_0 - b(s_0)). Then multiply it with the gradient vector and take the length.",
+        "The scalar is 0.02*(10 - 4) = 0.12. So the update is 0.12*[1.5, -2.0] = [0.18, -0.24].",
+        "The norm is sqrt(0.18^2 + 0.24^2) = sqrt(0.0324 + 0.0576) = sqrt(0.09) = 0.3."
+      ]
+    },
+    "da5007-2026-t1-endterm-an-q20": {
+      "steps": [
+        "Test each statement with one identity: the sum over a of pi(a|s)*grad log pi(a|s) = grad(1) = 0. A factor can come out of this sum only if it does not depend on a.",
+        "b(s_t) comes out, so its expected contribution is 0. This holds for any state function, so V or an inexact estimate V-hat both keep the gradient unbiased.",
+        "Q(s_t,a_t) depends on the action, so it cannot be taken out. In fact, subtracting it would remove the useful signal, so the claim that it is still unbiased is wrong.",
+        "Minimising variance gives b* = E[G*||grad log pi||^2] / E[||grad log pi||^2], a weighted average and not exactly V. So the correct statements are the zero-expectation identity, the V or V-hat baseline, and the optimal weighted baseline."
+      ]
+    },
+    "da5007-2026-t1-endterm-an-q21": {
+      "steps": [
+        "Compare when each algorithm changes Q(s,omega): Algorithm A at option termination, Algorithm B at every primitive step.",
+        "The option moves right until state 6. Starting from state 2, SMDP Q-learning waits for 4 steps (2 to 6) and then makes one update. Intra-option learning updates on each of these 4 transitions.",
+        "So the advantage is more efficient use of experience, especially for long options.",
+        "The update of Algorithm B clearly contains beta(s_(t+1)), so the termination function is still needed. It also learns values for many options, and has no special global-optimum guarantee over SMDP."
+      ]
+    },
+    "da5007-2026-t1-endterm-an-q22": {
+      "steps": [
+        "Put the values in delta = r + gamma*[(1 - beta)*Q(3,omega) + beta*max Q(3,omega')] - Q(2,omega). First see what beta(omega,3) = 0 does to the bracket.",
+        "With beta = 0 the max term vanishes, and the bracket is just Q(3,omega) = 3.5.",
+        "delta = 1.0 + 0.9*3.5 - 2.5 = 1.0 + 3.15 - 2.5 = 1.65.",
+        "The value 4.2 (max over options) is not used, because the option continues at state 3."
+      ]
+    },
+    "da5007-2026-t1-endterm-an-q23": {
+      "steps": [
+        "Use Q(2,omega) <- Q(2,omega) + alpha*delta. You need delta for the move from state 2 to 3.",
+        "Since beta(omega,3) = 0, delta = 1.0 + 0.9*3.5 - 2.5 = 1.65.",
+        "Q(2,omega) = 2.5 + 0.15*1.65 = 2.5 + 0.2475 = 2.7475. This lies within the accepted range of 2.74 +/- 0.01."
+      ]
+    }
+  }
+}

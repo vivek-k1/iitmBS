@@ -1,0 +1,68 @@
+{
+  "paperId": "da5004-2026-t2-endterm-fn",
+  "questions": {
+    "da5004-2026-t2-endterm-fn-q2": {
+      "steps": [
+        "Find the shape of each projection matrix. W^Q, W^K and W^V exist once per head, while W^O is one matrix applied to the concatenated heads.",
+        "Per head, each of W^Q, W^K, W^V is 256 x 64 = 16,384. For 4 heads that is 65,536 for each type, so the three types give 3 x 65,536 = 196,608.",
+        "The concatenated output has size 4 x 64 = 256, so W^O is 256 x 256 = 65,536.",
+        "Total = 196,608 + 65,536 = 262,144, which is also 4 x 256^2. The number of heads does not change this total."
+      ]
+    },
+    "da5004-2026-t2-endterm-fn-q4": {
+      "steps": [
+        "An encoder layer keeps the shape of its input. So work out the shape: batch size x sequence length x embedding dimension.",
+        "Every padded position also has a vector, so the output shape is 5 x 20 x 64.",
+        "Total elements = 5 x 20 x 64 = 6400."
+      ]
+    },
+    "da5004-2026-t2-endterm-fn-q9": {
+      "steps": [
+        "Write the shapes: Q, K and V are all T x d. Then find the cost of each multiplication in the order Q(K^T V).",
+        "K^T V multiplies d x T by T x d. It costs T x d^2 and gives a small d x d matrix.",
+        "Q times that matrix is T x d by d x d, which again costs T x d^2.",
+        "Total is O(T d^2), linear in T, because the T x T matrix is never formed. O(T d) is too small, since even the d x d result needs T multiplications for each of its d^2 entries."
+      ]
+    },
+    "da5004-2026-t2-endterm-fn-q10": {
+      "steps": [
+        "RoPE encodes position by rotating vectors so that the dot product of a query and a key depends on their relative distance. Which vectors enter that dot product?",
+        "First the linear projections give Q and K. Then each query is rotated by its own position m and each key by its own position n, with fixed angles and no learned weights.",
+        "After this the scaled dot product is computed, and it contains only the relative position n - m.",
+        "So the rotation is applied to Q and K independently, after projection and before the dot product. V is not rotated because it only carries content, and the input embeddings X are left unchanged."
+      ]
+    },
+    "da5004-2026-t2-endterm-fn-q11": {
+      "steps": [
+        "Compare the sign of the distance term. With a positive slope m, check what happens to the score as |i - j| grows in each formula.",
+        "In the original, -m|i - j| lowers the score of far tokens. With +m|i - j|, the farther the token, the larger the score.",
+        "Softmax exponentiates scores, so the bonus becomes a factor e^(m|i - j|), which grows exponentially with distance. The slope m is fixed, so Q.K would have to learn large values to cancel it.",
+        "So attention is biased toward distant tokens and locality is hard to recover. Saying softmax makes the bias irrelevant is wrong: only a constant added to all scores cancels, and this bias differs per token."
+      ]
+    },
+    "da5004-2026-t2-endterm-fn-q15": {
+      "steps": [
+        "Take each strategy and ask two things: is it deterministic, and how many candidate tokens does it keep at each step?",
+        "Beam search with k = 1 keeps only the single best token at each step, which is exactly greedy search. Greedy always picks the same argmax, so it is deterministic and often falls into repeated phrases.",
+        "Top-p keeps as many tokens as needed to reach probability p, so the pool size changes with each step. Top-k always keeps k tokens.",
+        "These three statements are correct. Top-k only limits the pool and still samples at random from it, so it cannot guarantee grammatical text."
+      ]
+    },
+    "da5004-2026-t2-endterm-fn-q20": {
+      "steps": [
+        "In RPE, final logit = content logit + b(d), where d = i - j is query position minus key position.",
+        "For key 2: d = 4 - 2 = 2, so the bias is b(2) = 0.3. For key 6: d = 4 - 6 = -2, so the bias is b(-2) = -0.5.",
+        "Final values: s(4,2) = 1.2 + 0.3 = 1.5 and s(4,6) = 1.2 - 0.5 = 0.7.",
+        "The swapped pair (0.7 and 1.5) comes from wrongly using d = j - i."
+      ]
+    },
+    "da5004-2026-t2-endterm-fn-q21": {
+      "steps": [
+        "The engineer wants two things: few trainable weights and good behaviour beyond the training length. For each method, ask whether its position information is learned or fixed.",
+        "Standard learned APE has one trainable vector per position, and RPE has trainable embeddings or biases per relative distance. So both need a learned lookup table.",
+        "RoPE rotates Q and K by angles from a fixed formula, and ALiBi adds a linear penalty whose per-head slopes are fixed in advance. Neither adds trainable position weights.",
+        "So RoPE and ALiBi are preferable here. The claims that RoPE angles are trained or that ALiBi slopes must be learned are wrong."
+      ]
+    }
+  }
+}

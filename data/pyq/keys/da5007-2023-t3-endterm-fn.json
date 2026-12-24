@@ -1,0 +1,152 @@
+{
+  "paperId": "da5007-2023-t3-endterm-fn",
+  "questions": {
+    "da5007-2023-t3-endterm-fn-q129": {
+      "steps": [
+        "A 5-step return uses 5 real rewards and then 'corrects' for the cut-off part using a value estimate. Decide which state you are in after 5 steps, and the discount at that point.",
+        "The five rewards are r_(t+1) to r_(t+5), with discounts 1, gamma, gamma^2, gamma^3 and gamma^4.",
+        "After 5 steps the agent is in s_(t+5), so the correction term is gamma^5 * V_t(s_(t+5)).",
+        "So G = r_(t+1) + gamma*r_(t+2) + gamma^2*r_(t+3) + gamma^3*r_(t+4) + gamma^4*r_(t+5) + gamma^5*V_t(s_(t+5)). The close options either use V_t(s_(t+1)) or discount the last term by only gamma."
+      ]
+    },
+    "da5007-2023-t3-endterm-fn-q130": {
+      "steps": [
+        "pi(a|s) is a probability distribution over actions. Recall the two conditions that any set of probabilities must satisfy.",
+        "Each value must lie between 0 and 1, and all the values together must sum to exactly 1.",
+        "So the correct form is pi(a|s) = rho_a, with sum of rho_i = 1 and 1 >= rho_i >= 0 for all i. A sum >= 1 or <= 1 is not a valid distribution, and an upper limit of 2 is not the proper bound for a probability."
+      ]
+    },
+    "da5007-2023-t3-endterm-fn-q131": {
+      "steps": [
+        "For each setting, ask: does a longer path to the goal give a strictly smaller return than a shorter path? If yes, the agent learns the shortest path.",
+        "With -1 per step, an n-step path costs about n. So both +10 at the goal with -1 per step, and 0 at the goal with -1 per step, favour the fewest steps.",
+        "With +1 at the goal and discounting, the return is gamma^(n-1). For gamma = 0.9 or 0.1 it falls as n grows, so the shortest path is best in both cases.",
+        "With 10 at the goal, 0 per step and no discount, every path that reaches the goal gets 10, so length does not matter. With gamma = 0, the agent sees only the immediate reward, so states more than one step from the goal get no signal. These two settings fail."
+      ]
+    },
+    "da5007-2023-t3-endterm-fn-q133": {
+      "steps": [
+        "In actor-critic, the actor is the policy that chooses actions, and the critic is the value function that judges them. Find which symbol belongs to which part.",
+        "theta appears inside pi(A_t | S_t, theta_t), and it is the quantity being updated. So theta holds the policy parameters, that is, the actor.",
+        "v_hat(S_t, w) estimates the state value with its own weights w. It is compared with the one-step return G_(t:t+1) to form the TD error, so it is the critic.",
+        "So the correct statements are that theta represents the policy parameters and that v_hat(S_t, w) is the critic. The two statements with these roles exchanged are wrong."
+      ]
+    },
+    "da5007-2023-t3-endterm-fn-q134": {
+      "steps": [
+        "Work backwards: first find the values of S2 and S3 from the rewards at their ends, then use them for S1. From S1, left leads to S2 and right leads to S3.",
+        "v(S2) = 0.4*4 + 0.6*2 = 2.8. v(S3) = 0.4*0 + 0.6*2 = 1.2.",
+        "v(S1) = 0.4*2.8 + 0.6*1.2 = 1.12 + 0.72 = 1.84. This lies in the accepted range 1.80 to 1.85."
+      ]
+    },
+    "da5007-2023-t3-endterm-fn-q136": {
+      "steps": [
+        "The lambda return is a weighted average of all n-step returns. The weights must sum to 1, and the 1-step return should have the largest weight.",
+        "The weights are proportional to lambda^(n-1): 1, lambda, lambda^2, ... Their sum is 1/(1 - lambda), so we multiply by (1 - lambda) to normalise.",
+        "So G_t^lambda = (1 - lambda) * sum from n = 1 to infinity of lambda^(n-1) * G_t^n.",
+        "With lambda^n or lambda^(n+1) the weights sum to lambda or lambda^2, not 1. With (-1 + lambda) in front, the weights are negative."
+      ]
+    },
+    "da5007-2023-t3-endterm-fn-q137": {
+      "steps": [
+        "In the lambda return, the n-step return G_t^n has weight (1 - lambda)*lambda^(n-1) for every n before the episode ends. Here n is the superscript, T - t - 1.",
+        "The final full return is G_t^(T-t), so n = T - t - 1 is the last return before it, and it still uses the normal weight formula.",
+        "Put n = T - t - 1: the exponent is n - 1 = T - t - 2, so the coefficient is (1 - lambda)*lambda^(T-t-2).",
+        "The tempting lambda^(T-t-1) is the weight of the complete return G_t^(T-t), which gets all the remaining weight. It is not the weight of G_t^(T-t-1)."
+      ]
+    },
+    "da5007-2023-t3-endterm-fn-q139": {
+      "steps": [
+        "Use delta theta_i = alpha*(r - r_bar) * d ln pi(a_chosen) / d theta_i with the softmax pi(a_i) = e^theta_i / sum over j of e^theta_j. Check separately whether a_i is the arm that was pulled.",
+        "ln pi(a_k) = theta_k - ln(sum over j of e^theta_j). Differentiating with respect to theta_i gives 1 - pi(a_i) if i = k (the chosen arm), and -pi(a_i) if i is any other arm.",
+        "So the update has two cases: alpha*(r - r_bar)*(1 - pi(a_i, theta)) if a_i is chosen, and alpha*(r - r_bar)*(-pi(a_i, theta)) otherwise. Each single-line option gives only one of these cases, so it is incomplete."
+      ]
+    },
+    "da5007-2023-t3-endterm-fn-q140": {
+      "steps": [
+        "This is the REINFORCE rule. Check four things: the sign (ascent or descent), the use of the full return, the gradient on top of the fraction, and the policy written as action given state.",
+        "We maximise the return, so the sign is plus. Monte-Carlo uses the full return G_t as a sample of q_pi(S_t, A_t).",
+        "The direction is grad ln pi(A_t|S_t, theta_t) = grad pi(A_t|S_t, theta_t) / pi(A_t|S_t, theta_t).",
+        "So theta_(t+1) = theta_t + alpha * G_t * grad pi(A_t|S_t, theta_t) / pi(A_t|S_t, theta_t). The option with R_t uses a single reward in place of the return, and the one with pi(S_t|A_t) reverses the conditioning."
+      ]
+    },
+    "da5007-2023-t3-endterm-fn-q141": {
+      "steps": [
+        "Do not pick the largest number straight away. The two columns are linked by A_pi(s, a) = q_pi(s, a) - v_pi(s), so first check that the table is consistent.",
+        "v_pi(s) depends only on s, so q - A must be the same in every row. Here left gives 0.25 - 0.11 = 0.14, right gives 0.68 - 0.89 = -0.21, up gives 0.33 - 0.88 = -0.55 and down gives 0.89 - 2.8 = -1.91.",
+        "The four values are different, so these q and A values cannot belong to the same state and policy, and the table cannot be trusted.",
+        "So the answer is insufficient information. 'Down' is tempting because it is the largest in both columns, but that conclusion rests on inconsistent data."
+      ]
+    },
+    "da5007-2023-t3-endterm-fn-q142": {
+      "steps": [
+        "An option runs for tau steps before the next decision. So think about how the reward collected over those steps and the value of the next state s' should be discounted.",
+        "The reward term is r_bar_(t+tau), the discounted sum of rewards collected while the option runs. The next state is reached tau steps later, so its value is multiplied by gamma^tau.",
+        "The standard SMDP Q-learning rule is Q(s,o) <- Q(s,o) + alpha*[r_bar_(t+tau) + gamma^tau * max over a of Q(s', a) - Q(s,o)]. The sign before alpha is plus, so that Q moves towards the target.",
+        "Note: the official key marks the rule with r_bar_(t+tau) and only gamma (not gamma^tau) before the max, and with a minus sign before alpha. This differs from the standard rule; all the listed rules have the minus sign, so strictly none of them is correct."
+      ]
+    },
+    "da5007-2023-t3-endterm-fn-q143": {
+      "steps": [
+        "In a Markov option, the action depends only on the current state. It should not depend on how many steps have passed since the option began.",
+        "'Take 10 steps left' needs a counter: the agent must remember how many left moves it has already made. That is history, so such options are semi-Markov.",
+        "'In s1 move 1 step right, in s2 move down' gives one action for each state and needs no memory. So it is the Markov option; every other listed option contains the 10-step part."
+      ]
+    },
+    "da5007-2023-t3-endterm-fn-q144": {
+      "steps": [
+        "Compare the two targets. Conventional Q-learning uses r + gamma * max Q(s', a'), and SMDP Q-learning uses r + gamma^tau * max Q(s', a'). See when they become the same.",
+        "For tau = 1, gamma^1 = gamma, so both update rules are identical and give the same policy. The answer for this case is yes.",
+        "For tau = 2 or 3, SMDP discounts by gamma^2 or gamma^3, which is a different effective discount. It can change which action looks better, for example a small early reward against a big late one, so the same policy is not guaranteed.",
+        "In the order tau = 3, 2, 1 the answer is no, no, yes. Fixing tau does not help by itself, because the discount is still different from gamma."
+      ]
+    },
+    "da5007-2023-t3-endterm-fn-q146": {
+      "steps": [
+        "Recall what a rollout algorithm does at decision time: it simulates many trajectories from the current state, picks an action, and then what does it do with the estimates?",
+        "Reason: it produces Monte Carlo estimates of action values only for the current state, and for the given rollout policy. This is true.",
+        "Assertion: its goal is not to learn a complete q* or a complete q_pi over all states. This is also true, because the estimates are used once to choose an action and are then discarded.",
+        "The Reason explains the Assertion: since values are estimated only for each current state under the rollout policy, no complete function is being built. So both are true and the Reason is the correct explanation."
+      ]
+    },
+    "da5007-2023-t3-endterm-fn-q150": {
+      "steps": [
+        "A state's eligibility trace becomes non-zero only when the state is visited. Check whether s5 appears in the trajectory.",
+        "The visited states are s0, s1, s1, s2 and then sT. s5 never appears, so nothing is ever added to its trace.",
+        "Its trace starts at 0 and is only multiplied by gamma*lambda = 0.8 at each step, so it stays 0. Hence e(s5) = 0."
+      ]
+    },
+    "da5007-2023-t3-endterm-fn-q151": {
+      "steps": [
+        "The trace rises by 1 when the state is visited, and is multiplied by gamma*lambda = 1.0*0.8 = 0.8 at every later step. Count the steps after the visit to s0.",
+        "s0 is visited once, at the first step, so e(s0) = 1 there.",
+        "Three more steps follow (s1, s1, s2), so the trace decays three times: 1 -> 0.8 -> 0.64 -> 0.512.",
+        "So e(s0) = 0.8^3 = 0.512 when the episode ends."
+      ]
+    },
+    "da5007-2023-t3-endterm-fn-q152": {
+      "steps": [
+        "s1 is visited two times in a row. With an accumulating trace, each visit adds 1 on top of the decayed old trace. The decay factor is gamma*lambda = 0.8.",
+        "First visit: e(s1) = 1. Second visit: e(s1) = 0.8*1 + 1 = 1.8.",
+        "Then s2 is visited, so s1 only decays: e(s1) = 0.8*1.8 = 1.44.",
+        "The final value is 1.44. A replacing trace would give 0.8, because the second visit would reset it to 1 and not add to it."
+      ]
+    },
+    "da5007-2023-t3-endterm-fn-q153": {
+      "steps": [
+        "With a replacing trace, a visit sets the trace to exactly 1, whatever the old value was. The decay factor per step is gamma*lambda = 0.8.",
+        "First visit to s1: e(s1) = 1. Second visit: it decays to 0.8 and is then replaced by 1, not raised to 1.8.",
+        "Next the agent visits s2, so s1 decays once: e(s1) = 0.8*1 = 0.8.",
+        "The final value is 0.8. The accumulating version would give 1.44."
+      ]
+    },
+    "da5007-2023-t3-endterm-fn-q155": {
+      "steps": [
+        "Ask what each step needs as input. The critic update, the TD error and the policy update all need a transition, so data must be collected first.",
+        "Step 3 comes first: take action a from pi_theta and get the next state and reward. Then step 1 fits the critic parameter w towards the target r + gamma*v_hat(s', w).",
+        "Step 4 uses the updated critic to compute the TD error (advantage) delta_hat(s, a) = r + gamma*v_hat(s', w) - v_hat(s, w). The minus sign is missing in the printed text.",
+        "Step 2 is last, because the actor update theta <- theta + alpha*delta_hat*grad log pi needs delta_hat. The order is 3, 1, 4, 2, so enter 3142."
+      ]
+    }
+  }
+}

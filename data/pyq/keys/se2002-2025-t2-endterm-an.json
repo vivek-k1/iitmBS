@@ -1,0 +1,133 @@
+{
+  "paperId": "se2002-2025-t2-endterm-an",
+  "questions": {
+    "se2002-2025-t2-endterm-an-q354": {
+      "steps": [
+        "New CSV files keep coming every minute, so the total size keeps growing. Look for the approach that reads small pieces instead of whole files.",
+        "Concatenating all files, loading all of them into a list, or merging them in Excel each needs all the data at once, so memory use keeps growing.",
+        "chunksize=1000 makes read_csv return 1000 rows at a time, and a generator produces pieces only when asked. So the generator with chunksize approach is the best choice given.",
+        "In real code, loop over each reader's chunks and filter or aggregate each chunk before pd.concat. pd.concat does not accept the chunk readers directly, and joining all raw chunks would again fill the memory."
+      ]
+    },
+    "se2002-2025-t2-endterm-an-q355": {
+      "steps": [
+        "Reproducible means every machine installs exactly the same versions, including indirect dependencies. Which file records that for uv?",
+        "uv lock resolves the dependencies in pyproject.toml and writes the exact versions and hashes to uv.lock.",
+        "When uv.lock is committed, each teammate runs uv sync and gets the same environment. So generating uv.lock and committing it is the answer.",
+        "A .venv folder depends on the operating system and local paths, a hand-written list can miss or mistype versions, and uv version does not create any uv.version file."
+      ]
+    },
+    "se2002-2025-t2-endterm-an-q358": {
+      "steps": [
+        "Git keeps old commits. Ask whether the credentials can still be found in an older commit after each set of commands.",
+        "Deleting the file in a new commit, or using git revert, only adds a commit on top. The old commit with the credentials is still in history.",
+        "git reset --hard HEAD~1 drops only the latest commit, so it fails if the file was added earlier, and it also throws away other work and force pushes without warning the team.",
+        "git filter-branch with git rm --cached --ignore-unmatch credentials.txt rewrites every commit without that file, followed by a coordinated force push. So this is the correct one; still change the leaked credentials, as someone may have copied them."
+      ]
+    },
+    "se2002-2025-t2-endterm-an-q359": {
+      "steps": [
+        "The data is larger than RAM, so any method that first loads the full dataset is already ruled out.",
+        "groupby().agg() on the full dataset and load-then-df.sample() both need everything in memory first. Excel is limited to about 10 lakh rows (1,048,576) per sheet.",
+        "With read_csv(chunksize=...) you aggregate each chunk, for example sum and count per hour, and keep only the small partial results.",
+        "Then pd.concat() joins the partial results and one final aggregation gives the answer. So chunksize with iterative aggregation and pd.concat() is correct."
+      ]
+    },
+    "se2002-2025-t2-endterm-an-q365": {
+      "steps": [
+        "The goal is to pick anomalous readings from a large file. Look for the command that tests the values, not one that only shows part of the file.",
+        "awk reads the file line by line, so size is not a problem. The condition $3 > 75.0 || $4 < 10.0 || $5 > 0.5 keeps rows where any sensor column crosses its limit.",
+        "sort and uniq -c then count repeated lines, sort -nr puts the most frequent first, and head -50 shows the top 50. So the awk pipeline is the answer.",
+        "head -100 and tail -10 show only the first or last lines whatever their values, and find only lists file names."
+      ]
+    },
+    "se2002-2025-t2-endterm-an-q369": {
+      "steps": [
+        "Four things must be true together: action is OBJECTIVE, platform is a console, status is 200-299, and the hour is from 14 to 20.",
+        "The entry at 13:30:15 is before the tournament window. The entry with status 404 is not successful.",
+        "The entry with DEATH and PC-Steam is neither an objective action nor on a console.",
+        "The entry at 16:30:15 with OBJECTIVE, status 201 and PS5-PSN passes all four checks, so it is correct. Status 201 is also a success code."
+      ]
+    },
+    "se2002-2025-t2-endterm-an-q370": {
+      "steps": [
+        "Split the requirement into parts: competitive, gaming actions, tournament hours, successful responses. Match each part to a field in the log format.",
+        "Tournament hours needs Timestamp, competitive needs GameMode, and successful needs StatusCode.",
+        "The gaming actions (kill, death, objective) need ACTION, along with ActionType for its category.",
+        "So Timestamp, ACTION, GameMode, StatusCode, ActionType is the essential set. Every other set leaves out StatusCode and GameMode, so it cannot check success or competitive mode."
+      ]
+    },
+    "se2002-2025-t2-endterm-an-q371": {
+      "steps": [
+        "Match 20/Jan/2025:16:30:15 +0000 piece by piece. The question specially asks to include the timezone information.",
+        "20/Jan/2025 is %d/%b/%Y, where %b is the short month name. Then a colon and 16:30:15 is %H:%M:%S.",
+        "The offset +0000 after the space is read by %z. So the format is %d/%b/%Y:%H:%M:%S %z, after removing the square brackets.",
+        "The same format without %z is tempting, but strptime then fails with unconverted data remaining. The other formats use dashes instead of slashes and a space before the hour."
+      ]
+    },
+    "se2002-2025-t2-endterm-an-q372": {
+      "steps": [
+        "Find the last hour value that is allowed. The time 20:59 has hour 20.",
+        "From 14:00 to 20:59 the hour runs over 14, 15, 16, 17, 18, 19, 20. An entry at 21:00 or 21:30 has hour 21 and must be rejected.",
+        "14 <= timestamp.hour <= 20 accepts exactly these seven hours, so it is correct.",
+        "The other three conditions all allow hour 21, so they would wrongly include entries from 21:00 to 21:59."
+      ]
+    },
+    "se2002-2025-t2-endterm-an-q373": {
+      "steps": [
+        "KILL is the first word of the request line, and the line is wrapped in double quotes. Both facts matter.",
+        "Splitting \"KILL competitive level_3 HTTP/1.1\" on a space gives the first item \"KILL with the opening quote still attached.",
+        "So take index 0 and remove the quote: request.split(' ')[0].strip('\"') gives KILL.",
+        "Index 1 of the space split gives competitive. Splitting on / gives the whole text up to HTTP, and splitting on _ gives the part starting with 3."
+      ]
+    },
+    "se2002-2025-t2-endterm-an-q374": {
+      "steps": [
+        "See what the Platform field really looks like in the logs: values such as PC-Steam or PS5-PSN. Does the word Console ever appear?",
+        "The platform values are product or network names, so checking for 'Console' or 'gaming' in the text will not match PS5-PSN at all.",
+        "The any(...) check changes the platform to upper case and looks for PS5, XBOX, SWITCH, PSN or XBL. PS5-PSN gives True and PC-Steam gives False.",
+        "So the any(...) check with the list of console names is the most accurate approach."
+      ]
+    },
+    "se2002-2025-t2-endterm-an-q375": {
+      "steps": [
+        "The scenario itself defines which status codes count as successful events. Look at its lower and upper limits.",
+        "Success is 200-299, so the condition must include 200 and 299 and leave out 300.",
+        "200 <= status < 300 covers exactly this range, so it is the right choice.",
+        "status == 200 misses 201, the list [200, 201, 202] misses codes like 204, and status != 404 wrongly accepts errors like 500."
+      ]
+    },
+    "se2002-2025-t2-endterm-an-q376": {
+      "steps": [
+        "You need a count for each action type in one pass over the data. Which Python standard tool is made for counting categories?",
+        "collections.Counter does it in one O(n) pass. Nested loops are slower, a manual dictionary needs more code for the same job, and len(set(...)) gives only the number of distinct entries.",
+        "So the Counter approach is optimal among the choices.",
+        "Note: the official key is this Counter line, but entry.split()[-1] picks the last field ActionType (combat in the sample), so KILL and DEATH would be counted together. To count KILL, DEATH and OBJECTIVE separately, use entry.split()[4].strip('\"') for this log format."
+      ]
+    },
+    "se2002-2025-t2-endterm-an-q377": {
+      "steps": [
+        "The count is the result of several filters applied one after another. High counts mean some filter is letting in extra rows.",
+        "To find which one, test each filter separately: check time range 14:00-20:59, then game mode, action type, status codes and platform detection, looking at the row count after each.",
+        "The step where the count does not fall as expected is the faulty one. So validating each filter systematically is the answer.",
+        "Assuming corruption or sampling randomly hides the problem without finding it, and checking only status codes tests just one of the five filters."
+      ]
+    },
+    "se2002-2025-t2-endterm-an-q378": {
+      "steps": [
+        "A 100GB+ file cannot fit in RAM. Look for the approach where data is brought in only when needed and results are produced one by one.",
+        "read() tries to load the entire file. Manual splitting adds extra work and disk use, and pandas chunks joined back together build one large result in memory.",
+        "A memory-mapped file lets the operating system load only the needed pages, and a generator expression handles one line at a time, keeping only those that meet tournament_criteria.",
+        "So memory-mapped files with a generator expression is the best choice. In real code, get lines with iter(mmap_file.readline, b''), because looping directly over an mmap object gives single bytes, not lines."
+      ]
+    },
+    "se2002-2025-t2-endterm-an-q380": {
+      "steps": [
+        "The architecture covers suppliers, transport, market, regulation and risk. A good system prompt should use all of these, not just one.",
+        "Two of the prompts look only at cost and tell the model to ignore other factors. Another only lists supplier contacts, which gives no decision support.",
+        "The long prompt combines cost, risk, sustainability and supplier performance, and also mentions lead times, quality and regulatory compliance.",
+        "It also asks for alternatives with clear trade-offs, so different stakeholders can compare them. So the prompt that begins with analyzing supply chain scenarios by integrating these factors is the best design."
+      ]
+    }
+  }
+}

@@ -1,0 +1,130 @@
+<!-- Sources: Week 6 notes, transcripts. Shop invented: demand 0 to 3 with 0.1 0.3 0.4 0.2, price 10, cost 4, order 5, keeping 1, room for 5, discount 0.95. Best orders 5 4 0 0 0 0, found after 5 rounds of value iteration, values settled within 0.01 after about 130. (s, S) = order below 2, fill up to 5; about 6.02 a day in 20000 simulated days.
+Zero stock tomorrow: demand at least s + a, not only greater. One assignment programme uses "greater"; then the probabilities do not add up to 1 and it orders 4 3 2 1 0 instead of 4 3 0 0 0.
+Arizona: Golabi, Kulkarni, Way, Interfaces 1982, doi 10.1287/inte.12.6.5 (7400 miles, 14 million dollars in the first year, almost a third of the budget). Amazon: Madeka et al. 2022, arXiv 2210.03137 (10 000 products, 26 weeks, about 12 % less stock, no significant change in revenue; the control group used a newsvendor policy). Opened 2026-12-24. -->
+
+<section id="shop">
+<h2>Every evening the same question</h2>
+<h3 id="daily">A shop for drills</h3>
+<p>A small shop sells drills. Each day 0 to 3 are wanted, nobody knows how many. In the evening the owner looks at the shelf and decides whether to order. The delivery is there in the morning.</p>
+<div class="scroll"><table><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td>Demand 0, 1, 2, 3</td><td>probabilities 0.1, 0.3, 0.4, 0.2</td></tr>
+<tr><td>Price and cost of a drill</td><td>10 and 4</td></tr>
+<tr><td>Each order, however large</td><td>5</td></tr>
+<tr><td>Keeping one for a night</td><td>1</td></tr>
+<tr><td>Room on the shelf</td><td>5</td></tr></tbody></table></div>
+<p>In <a href="newsvendor.html">the newsvendor</a>, what was left was lost. Here it is still there tomorrow. So today's order is also a decision about tomorrow.</p>
+<h3 id="ss">Two numbers instead of a plan</h3>
+<p>A simple rule: if fewer than $s$ are left, fill up to $S$. Otherwise do nothing.</p>
+<div class="demo" id="d-shop"><h4>Find the best two numbers</h4><p class="hint">Blue is what was there, orange what was ordered, red a missed sale. Is it best to fill up every day?</p><div class="body"></div></div>
+<p>Because each order costs something, however small it is, one waits a little and then orders a lot. If orders cost nothing, one would fill up each day.</p>
+{{M:shop}}
+{{Q:ssq}}
+</section>
+
+<section id="model">
+<h2>Decisions with an uncertain result</h2>
+<h3 id="elements">The same four things, plus chance</h3>
+<p>As in <a href="dp.html#four">planning from the end</a>, there are stage, state, action and value. What is new: after the action, chance decides. This is called a Markov decision process.</p>
+<ul>
+<li>State: stock $s$ in the evening.</li>
+<li>Action: order $a$, but no more than fits, $s+a\le M$.</li>
+<li>Reward: takings, minus order, minus keeping.</li>
+<li>Next state: $s'=\max(s+a-D,\ 0)$.</li>
+</ul>
+<p>"Markov" means that the present state and the action are enough to know the chances of tomorrow. How the state came about does not matter. Here the stock is enough. If deliveries took several days, the goods on the way would belong to the state too, and with a season also the month.</p>
+<h3 id="transition">Where shall we be tomorrow?</h3>
+<div class="demo" id="d-next"><h4>Chances for tomorrow</h4><p class="hint">Three pieces in the morning. How likely is an empty shelf in the evening? Which demands lead to it?</p><div class="body"></div></div>
+<div class="key">$$P(0\mid s,a)=P(D\ge s+a)\qquad P(j\mid s,a)=P(D=s+a-j)\ \text{ for }j\ge1$$</div>
+<div class="warn"><h4>At least, not more than</h4><p>With 3 pieces the shelf is empty if 3 are wanted, and also if 4 were wanted. If you write "more than 3", the probabilities do not add up to 1, and the computer orders too often without any error message. So always check: does each row add up to 1?</p></div>
+<h3 id="reward">Expected daily reward</h3>
+<div class="ex"><h4>Example: empty shelf, order 3</h4><p>The order costs $5+3\cdot4=17$. On average $0.3\cdot1+0.4\cdot2+0.2\cdot3=1.7$ are sold, which brings 17. The rest, $3-1.7=1.3$ pieces, costs 1.3 for the night. So the day brings $17-17-1.3=-1.3$.</p></div>
+<p>A loss, and still a good order may start like this. The pieces that are left are worth something tomorrow.</p>
+{{M:model}}
+{{Q:zeroq}}
+</section>
+
+<section id="solve">
+<h2>Computing the best rule</h2>
+<h3 id="bellman">Today and tomorrow in one line</h3>
+<p>Let $v(s)$ be the value of all future days if $s$ are on the shelf. A coin tomorrow counts a little less than one today, by the factor $\lambda$, here 0.95. Then</p>
+<div class="key">$$v(s)=\max_a\Big\{r(s,a)+\lambda\sum_{j}P(j\mid s,a)\,v(j)\Big\}$$</div>
+<p>$v$ stands on both sides. So you begin with zeros and repeat until the values hardly change, for example by less than 0.01. This is value iteration.</p>
+<div class="demo" id="d-sweep"><h4>Round by round</h4><p class="hint">On which sweep do the orders first match the final policy in this example? How quickly do the values settle?</p><div class="body"></div></div>
+<p>The first round looks only at today and orders 2 at most. Only then does the future enter. In this example, the orders are final after five rounds, although the values keep growing for a long time. A policy can stabilise before the values converge. Repeated actions alone do not prove convergence. Use the maximum absolute change across state values as the stopping check in this discounted example.</p>
+<h3 id="policy">The second way: policy iteration</h3>
+<p>Start with any rule. Compute exactly what it is worth. Then improve it wherever another order is better. Repeat until nothing changes. Few rounds, but each one is more work.</p>
+<div class="scroll"><table><thead><tr><th></th><th>Value iteration</th><th>Policy iteration</th></tr></thead><tbody>
+<tr><td>Improves</td><td>The values</td><td>The rule</td></tr>
+<tr><td>One round</td><td>Quick</td><td>Solves a system of equations</td></tr>
+<tr><td>Stops when</td><td>Values hardly change</td><td>The rule does not change</td></tr></tbody></table></div>
+<p>The result here: with 0 order 5, with 1 order 4, otherwise nothing. This is exactly the rule with two numbers, $s=2$ and $S=5$.</p>
+{{M:solve}}
+{{Q:sweepq}}
+</section>
+
+<section id="learn">
+<h2>If nobody knows the probabilities</h2>
+<h3 id="qlearning">Learning from experience</h3>
+<p>Value iteration needs the probabilities. A new shop does not know them. It can try things out and remember for each stock $s$ and each order $a$ how good it was. This number is $Q(s,a)$. After each day it is moved a little towards what has just been seen:</p>
+<div class="key">$$Q(s,a)\leftarrow Q(s,a)+\alpha\Big[r+\lambda\max_{a'}Q(s',a')-Q(s,a)\Big]$$</div>
+<p>$\alpha$ is the step size. The bracket is the surprise: what I got and still expect, minus what I had thought. This is Q-learning.</p>
+<div class="demo" id="d-learn"><h4>A shop learns</h4><p class="hint">How many days does it need? Orange orders are not the best ones. How much money do they cost?</p><div class="body"></div></div>
+<h3 id="price">What learning costs</h3>
+<p>20 000 days are 55 years. No shop can learn like that. In practice one estimates the demand first and calculates then. Or one builds a simulation from old data and lets the computer learn there. Learning pays when the world is too complicated to write its probabilities down.</p>
+<p>One must also try things that do not look best at the moment. Otherwise one never finds out that they are better.</p>
+{{M:learn}}
+{{Q:tdq}}
+</section>
+
+<section id="cases">
+<h2>Roads in Arizona and shelves at Amazon</h2>
+<h3 id="arizona">Which road is repaired first?</h3>
+<p>Around 1980 Arizona had to look after 7400 miles of highways with a fixed budget. Usually the worst roads were repaired first. An analysis turned it into a Markov decision process: the state is the condition of a road, the action a kind of repair, and chance decides how fast it gets worse. In the first year, 1980 to 1981, this saved 14 million dollars according to the authors, almost a third of the budget for repairs.</p>
+<div class="ex"><h4>What to take from it</h4><p>The best rule was not "the worst first". A thin new layer at the right time is much cheaper than a new road later. You meet this again with <a href="maintenance.html">machines</a>.</p></div>
+<h3 id="amazon">Amazon lets a network order</h3>
+<p>In a 2022 study, Amazon researchers randomly assigned 10,000 products to two ordering policies for 26 weeks. The treatment used DirectBackprop, trained in a simulator built from historical data. The control used the production newsvendor policy. The paper reports a change of −12% in inventory units, with a reported uncertainty of ±6 percentage points. The difference in revenue measured in dollars was statistically indistinguishable from zero.</p>
+<div class="ex"><h4>What to take from it</h4><p>Three things make this convincing. It was a real comparison with chance deciding the groups. It learnt in a simulation, not with real customers. And it was compared with the system in use, not with a bad one. Ask for these three with every success story about learning machines.</p></div>
+{{M:cases}}
+{{Q:trialq}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>What is a Markov decision process? Use an example.</summary>
+<p>"A sequence of decisions in which chance has a say. With stock: I see what is there, I order, then customers come, and I see a new stock. I look for a rule that says for each stock what to order, so that the profit is highest in the long run."</p></details>
+<details class="more"><summary>Value iteration or policy iteration?</summary>
+<p>"Both lead to the same rule. Value iteration has quick rounds, but many. Policy iteration has few rounds, but solves equations in each. With few states I take policy iteration, with many value iteration. And I stop when the rule no longer changes."</p></details>
+<details class="more"><summary>When would you use reinforcement learning for stock?</summary>
+<p>"Not for one product with stable demand. There a rule with two numbers does nearly as well and everybody understands it. For thousands of products with uncertain delivery times and prices that change, it can be worth it. But only with a good simulation and a fair comparison at the end."</p></details>
+<details class="more"><summary>What does the discount factor do?</summary>
+<p>"It says how much tomorrow counts. With 0, the shop thinks only of today and orders two. With 0.95 it sees about 20 days ahead and fills the shelf. It also makes sure that the infinite sum stays finite."</p></details>
+<details class="more"><summary>Your program orders strangely often. How do you look for the mistake?</summary>
+<p>"I check whether the probabilities of each row add up to 1. Then the edges: empty shelf, full shelf. Then I calculate one reward by hand. And I simulate the rule and compare the profit with the computed value. If both do not agree, the model and the simulation describe different shops."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Write the shop in Python: a function for the next stock, one for the reward, and value iteration in ten lines. Compare with the demo. Then change one thing the demo cannot do: the delivery arrives a day later. The state now needs two numbers, stock and what is on its way. Watch how the best rule changes. That is a question many candidates do not get past.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

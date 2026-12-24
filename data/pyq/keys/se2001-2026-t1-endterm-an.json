@@ -1,0 +1,146 @@
+{
+  "paperId": "se2001-2026-t1-endterm-an",
+  "questions": {
+    "se2001-2026-t1-endterm-an-q2": {
+      "steps": [
+        "cut -d':' -f3 keeps only the third colon-separated field. In emp.txt that is the department name.",
+        "The six departments are HR, IT, IT, HR, Finance, IT. sort puts equal names next to each other.",
+        "uniq then removes adjacent repeats, leaving Finance, HR and IT. So 3 lines are printed."
+      ]
+    },
+    "se2001-2026-t1-endterm-an-q3": {
+      "steps": [
+        "First expand the braces: echo {x,y,z} prints x y z on one line. Then see what tr does to the spaces.",
+        "tr changes each space to a newline, so awk receives 3 lines: x, y and z.",
+        "awk adds the line number NR (not the text) to s for each line: 1 + 2 + 3. The END block prints 6."
+      ]
+    },
+    "se2001-2026-t1-endterm-an-q4": {
+      "steps": [
+        "The file f has five lines: 1, 2, 3, EOF, 4. Check what the loop does when it reads the line whose text is EOF.",
+        "The test succeeds on the text EOF, so break ends the loop before that line is echoed. The line 4 is never read.",
+        "Only 1, 2 and 3 are echoed, and they go into wc -l, not to the terminal. So the output is 3."
+      ]
+    },
+    "se2001-2026-t1-endterm-an-q5": {
+      "steps": [
+        "<(echo hello) is process substitution: diff sees each command's output as if it were a file. Compare the two contents.",
+        "Both contain the single line hello, so diff finds no difference and prints nothing.",
+        "diff exits with status 0 when the inputs are same and 1 when they differ. So echo $? prints 0."
+      ]
+    },
+    "se2001-2026-t1-endterm-an-q6": {
+      "steps": [
+        "find . -type f searches the current directory and all subdirectories, but lists only regular files. Directories are not counted.",
+        "touch a b c makes 3 files in test, and touch dir/x dir/y makes 2 files inside dir.",
+        "dir and . are directories, so -type f skips them. wc -l counts 3 + 2 = 5."
+      ]
+    },
+    "se2001-2026-t1-endterm-an-q7": {
+      "steps": [
+        "s is an associative array indexed by the first column. For every line, the second column is added to that category's total.",
+        "The two A lines give s[\"A\"] = 10 + 20, and the B line only changes s[\"B\"] to 5.",
+        "The END block prints only s[\"A\"], which is 30. The 5 of category B is not included."
+      ]
+    },
+    "se2001-2026-t1-endterm-an-q8": {
+      "steps": [
+        "Recall the kinds of objects Git stores in its object database: blob, tree, commit and annotated tag. Check which items in the list belong to these.",
+        "All four listed items are Git objects. An annotated tag is a real object, unlike a lightweight tag, which is only a reference.",
+        "Total = 10 + 4 + 6 + 2 = 22."
+      ]
+    },
+    "se2001-2026-t1-endterm-an-q9": {
+      "steps": [
+        "Focus on -I {}. In this mode xargs takes one full input line at a time and puts it in place of {}. It does not split the line on spaces.",
+        "-L 2 and -I cannot work together. GNU xargs gives a warning on stderr and ignores the earlier -L 2.",
+        "The input is one line, 1 2 3 4, so echo runs once and prints that line. The output is 1 line, not 4, because the numbers are not separate items here."
+      ]
+    },
+    "se2001-2026-t1-endterm-an-q10": {
+      "steps": [
+        "Track where file descriptor 1 (stdout) points after each exec. exec 3>&1 saves the terminal in descriptor 3.",
+        "exec 1>file.txt sends stdout to the file, so Hello goes into file.txt and is not shown on the terminal yet.",
+        "exec 1>&3 brings stdout back to the terminal, so World is printed there first. Then cat file.txt prints Hello.",
+        "The terminal shows World Hello. The order in the script is Hello first, but that part was only written to the file at that time."
+      ]
+    },
+    "se2001-2026-t1-endterm-an-q11": {
+      "steps": [
+        "$!N appends the next line, so the pattern space holds two neighbouring lines. Now look at what the regex with the back-reference 1 compares.",
+        "The regex matches when the text before the newline is exactly equal to the text after it. !P prints the first line only when they are NOT equal.",
+        "D deletes the first line and continues with the second, so the two-line window slides through the file.",
+        "In a run of equal neighbouring lines only the last copy is printed, so adjacent duplicates are removed. For input a, a, b, a the output is a, b, a, so non-adjacent duplicates stay."
+      ]
+    },
+    "se2001-2026-t1-endterm-an-q12": {
+      "steps": [
+        "-n stops auto-printing, so only P prints. Lines 1 and 10 (starting with #) and the blank lines 2 and 7 are deleted, which leaves Good, Average, Poor, Poor, Excellent, Excellent, Average.",
+        "Look at the order: s/.*/<&>/ wraps the current line before $!N appends the next raw line. So for the two Poor lines the pattern space is <Poor>, newline, Poor.",
+        "<Poor> and Poor are not equal, so the duplicate-delete rule never matches; the same happens for Excellent. P prints every remaining line, and D passes the raw next line to the next cycle, where it gets wrapped.",
+        "Running it prints <Good>, <Average>, <Poor>, <Poor>, <Excellent>, <Excellent>, <Average>, which is 7 lines. Note: the official key says 5, which would be the count only if the adjacent Poor and Excellent duplicates were removed."
+      ]
+    },
+    "se2001-2026-t1-endterm-an-q13": {
+      "steps": [
+        "&& and || decide using the exit status of the command before them. So think about when grep returns 0.",
+        "grep returns 0 if at least one line matches foo, 1 if no line matches, and 2 on an error such as a missing file. > /dev/null only hides the matched lines.",
+        "echo YES runs only after exit status 0, that is, when foo is found. The file merely existing is not enough: without foo, NO is printed."
+      ]
+    },
+    "se2001-2026-t1-endterm-an-q14": {
+      "steps": [
+        "Draw the dependency chain from the target: all needs a, and a needs b. The directory is empty, so neither a nor b exists yet.",
+        "make goes to the deepest dependency first. b is missing, so touch b runs; then a is missing, so touch a runs.",
+        "The target all has no recipe line of its own, so it adds no command. Total commands executed = 2, although there are 3 targets."
+      ]
+    },
+    "se2001-2026-t1-endterm-an-q16": {
+      "steps": [
+        "Note two things: * means zero or more digits, and the s command has no g flag.",
+        "sed looks for the leftmost match. At the very start, before a, [0-9]* can match an empty string (zero digits), so that is the first match.",
+        "That empty match is replaced by N and sed stops, giving Nabc123xyz456.",
+        "So the output has one N and starts with N. Two N's would not come because only the first match is replaced, and sed never loops on this."
+      ]
+    },
+    "se2001-2026-t1-endterm-an-q17": {
+      "steps": [
+        "Normal dig output has a header, question section, answer section and statistics. Think about what +short leaves out.",
+        "+short prints only the answer data. For example.com this is just the IP address(es), so the headers and other sections are suppressed.",
+        "There is less text to print and read, so the exam takes it as faster output. The DNS lookup itself is not made quicker.",
+        "A full DNS trace needs a different option, +trace. So the true statements are: only IPs, headers suppressed and faster output."
+      ]
+    },
+    "se2001-2026-t1-endterm-an-q18": {
+      "steps": [
+        "Read the fields: minute is */30, hour is 8-10, and the other three are *. Then read the redirections >> and 2>&1 separately.",
+        "*/30 gives minutes 0 and 30, and 8-10 covers hours 8, 9 and 10. The runs are at 8:00, 8:30, 9:00, 9:30, 10:00 and 10:30.",
+        "That is 2 x 3 = 6 runs every day, all in the morning. 2>&1 sends standard error to the same place as standard output.",
+        ">> appends to log, so the file is not overwritten; that would need a single >. The other three statements are true."
+      ]
+    },
+    "se2001-2026-t1-endterm-an-q19": {
+      "steps": [
+        "Inside single brackets [ ], an unescaped > is not a comparison. The shell treats it as output redirection.",
+        "So the shell runs [ abc ] with its output redirected to a file named b. This creates an empty file b.",
+        "[ abc ] checks only that the string is non-empty, which is true. So YES is printed.",
+        "Both results happen: YES is printed and file b is created. It is not a syntax error; a real string comparison needs [[ $x > b ]] or an escaped >, and that would give NO since abc comes before b."
+      ]
+    },
+    "se2001-2026-t1-endterm-an-q20": {
+      "steps": [
+        "The days array is filled only from attendance.txt. Think about what awk gives when you read an array key that was never stored.",
+        "awk does not raise an error. It creates days[id] as an uninitialised value, which acts as empty text or as 0 in a numeric comparison.",
+        "In the condition days[id] >= minDays it becomes 0 >= 20, which is false, so absent++ runs.",
+        "So days[id] is taken as 0. The employee is not skipped, since totalEmp and totalSalary are already updated, and is counted as absent, not present."
+      ]
+    },
+    "se2001-2026-t1-endterm-an-q21": {
+      "steps": [
+        "present increases only when days[id] >= minDays, and minDays is set to 20 in BEGIN. The days values come from attendance.txt, which is read first.",
+        "Compare each value with 20: 101 has 22 (yes), 102 has 18 (no), 103 has 25 (yes), 104 has 10 (no), 105 has 30 (yes).",
+        "The condition is true for 101, 103 and 105, so present = 3. The other two employees go to absent."
+      ]
+    }
+  }
+}

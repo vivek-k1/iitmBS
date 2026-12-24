@@ -1,0 +1,118 @@
+{
+  "paperId": "cs2007-2025-t1-quiz2-an",
+  "questions": {
+    "cs2007-2025-t1-quiz2-an-q115": {
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Impurity of a binary node is highest when the two classes are equally common.",
+        "That peak is at p = 0.5, and the impurity falls as p moves toward 0 or toward 1.",
+        "The true statement is option d."
+      ]
+    },
+    "cs2007-2025-t1-quiz2-an-q113": {
+      "steps": [
+        "There are two checks: first keep only the vectors with ||w||^2 <= 10, then among them pick the one with the lowest error.",
+        "Squared norms: w1 = 1+1+1+1 = 4, w2 = 0+4+1+9 = 14, w3 = 1+4+0+1 = 6, w4 = 4+1+1+4 = 10.",
+        "w2 breaks the constraint (14 > 10). The allowed ones are w1 (MSE 2), w3 (MSE 1) and w4 (MSE 8).",
+        "w3 has the lowest MSE, so it is selected. w1 has a smaller norm, but the constraint only asks for ||w||^2 <= 10, not the smallest norm."
+      ]
+    },
+    "cs2007-2025-t1-quiz2-an-q114": {
+      "steps": [
+        "Count the parameters in two parts: the class priors, and the feature probabilities inside each class.",
+        "The k priors add up to 1, so only k - 1 of them are free.",
+        "For each class, each binary feature needs one number, P(f_j = 1 | y). With 5 features and k classes this is 5k.",
+        "Total = 5k + (k - 1) = 6k - 1. The answer 5k alone forgets the priors."
+      ]
+    },
+    "cs2007-2025-t1-quiz2-an-q116": {
+      "steps": [
+        "Think about what happens in Naive Bayes when some feature value never appears with a class in the training data.",
+        "Its estimated probability becomes 0. As Naive Bayes multiplies all the feature probabilities, this single 0 makes the whole product 0, whatever the other features say.",
+        "Laplace smoothing adds a small count to every value, for example (count + 1)/(total + number of values), so no estimate is exactly 0.",
+        "So the purpose is to give unseen categorical feature values a small but nonzero probability. It is not about Gaussian variance or about giving more weight to some features."
+      ]
+    },
+    "cs2007-2025-t1-quiz2-an-q117": {
+      "steps": [
+        "Pick the question with the higher information gain. The parent has four 1s and two 0s in both cases, so just compare the weighted entropy of the children; lower is better.",
+        "x <= -2: Yes = {-2} has only label 0, so entropy 0. No has 5 points with four 1s and one 0, entropy = 0.8*0.32 + 0.2*2.32 = 0.72. Weighted entropy = (5/6)*0.72 = 0.60.",
+        "x <= -1: Yes = {-1, -2} has labels 1 and 0, entropy 1. No has 4 points with three 1s and one 0, entropy = 0.75*0.41 + 0.25*2 = 0.81. Weighted entropy = (2/6)*1 + (4/6)*0.81 = 0.87.",
+        "The parent entropy is about 0.92, so the gains are about 0.32 and 0.05. The question x <= -2 should be chosen."
+      ]
+    },
+    "cs2007-2025-t1-quiz2-an-q118": {
+      "steps": [
+        "A kernel is K(x, x') = phi(x)^T phi(x'), a dot product after applying a mapping phi. Think about what this number measures.",
+        "A dot product in the feature space acts as a similarity score between the two points in the transformed space. So the similarity statement is correct.",
+        "For d > 1, (x^T x' + 1)^d corresponds to a phi containing products and powers of the features. A linear model in this bigger space is a non-linear curve in the original space, so the non-linear statement is also correct.",
+        "The kernel itself does not keep the model linear or minimise the loss (the solver does that). A more flexible model usually has more variance, not less."
+      ]
+    },
+    "cs2007-2025-t1-quiz2-an-q119": {
+      "steps": [
+        "Use the ridge solution w_R = (X X^T + lambda*I)^-1 X y and see what happens at the two extreme values of lambda.",
+        "At lambda = 0, the penalty vanishes and w_R = (X X^T)^-1 X y, which is the least squares estimate. So the ratio of squared norms is 1.",
+        "As lambda goes to infinity, any nonzero weight costs too much, so w_R goes to 0. The ratio becomes 0/||w||^2 = 0.",
+        "So the correct statements are: ratio 1 for lambda = 0, and ratio 0 for lambda = infinity."
+      ]
+    },
+    "cs2007-2025-t1-quiz2-an-q120": {
+      "steps": [
+        "In kernel regression, the prediction is the sum of alpha_i * K(x_i, x_test). The y values are not needed now, because alpha is already given.",
+        "Dot products with [2, 2]: x1 gives 2 + 4 = 6, x2 gives 4 + 6 = 10, x3 gives 6 + 8 = 14.",
+        "Kernel values: (1+6)^2 = 49, (1+10)^2 = 121, (1+14)^2 = 225.",
+        "Prediction = 0.5*49 + 1*121 + 1.5*225 = 24.5 + 121 + 337.5 = 483."
+      ]
+    },
+    "cs2007-2025-t1-quiz2-an-q121": {
+      "steps": [
+        "Compare P(y) * P(f1=1|y) * P(f2=1|y) * P(f3=0|y) for both classes. Look at the f3 column for y = 0 first.",
+        "For y = 0 (x1, x2, x3), f3 is always 1, so P(f3 = 0 | y = 0) = 0. The whole product for y = 0 becomes 0, as there is no smoothing.",
+        "For y = 1 (x4, x5, x6): P(f1=1) = 1/3, P(f2=1) = 1/3, P(f3=0) = 2/3, and the prior is 1/2. The product is 1/27, which is more than 0.",
+        "So the predicted label is 1."
+      ]
+    },
+    "cs2007-2025-t1-quiz2-an-q122": {
+      "steps": [
+        "One gradient descent step is w_new = w - eta * grad. With one feature, X X^T is the sum of x^2 and X y is the sum of x*y.",
+        "X X^T = 1 + 4 + 9 + 16 = 30, and X y = 1*4 + 2*7 + 3*10 + 4*13 = 100.",
+        "grad = 2*30*3 - 2*100 = 180 - 200 = -20.",
+        "w_new = 3 - 0.2*(-20) = 3 + 4 = 7. The gradient is negative, so the weight increases."
+      ]
+    },
+    "cs2007-2025-t1-quiz2-an-q123": {
+      "steps": [
+        "The model has no intercept, so the prediction is just w * x1. You need the weight after one gradient descent step from w = 3 with learning rate 0.2.",
+        "grad = 2*(sum of x^2)*w - 2*(sum of x*y) = 2*30*3 - 2*100 = -20, so w = 3 - 0.2*(-20) = 7.",
+        "Prediction at x1 = 5 is 7 * 5 = 35. The data suggests about 16 here, so this one big step has overshot, but the question asks only for this weight's prediction."
+      ]
+    },
+    "cs2007-2025-t1-quiz2-an-q124": {
+      "steps": [
+        "Compute the squared distance of each point from [4, 0] and take the three smallest.",
+        "[4,-1] gives 1, [2,1] gives 4+1 = 5, [2,2] gives 4+4 = 8, [2,-2] gives 4+4 = 8. The points [1,1], [1,-1] and [3,-3] all give 10.",
+        "The two nearest, [4,-1] and [2,1], both have label 1. The third place is a tie between [2,2] (label 1) and [2,-2] (label 0).",
+        "Whichever is taken third, label 1 already has 2 of the 3 votes, so the prediction is 1."
+      ]
+    },
+    "cs2007-2025-t1-quiz2-an-q125": {
+      "steps": [
+        "Remove each of the 7 points in turn, find its 3 nearest points among the other 6, and compare the majority label with its true label.",
+        "The points [1,1], [1,-1], [2,1], [2,2] (label 1) each have at least two neighbours of label 1 among their nearest three, so they are correct.",
+        "[2,-2] (label 0): neighbours [1,-1], [3,-3], [4,-1] have labels 1, 0, 1, so predicted 1, wrong. [3,-3] (label 0): neighbours [2,-2], [4,-1], [1,-1] have labels 0, 1, 1, so predicted 1, wrong.",
+        "[4,-1] (label 1): neighbours [2,-2], [3,-3], [2,1] have labels 0, 0, 1, so predicted 0, wrong. LOOCV error = 3/7 = 0.43."
+      ]
+    },
+    "cs2007-2025-t1-quiz2-an-q126": {
+      "steps": [
+        "In the 3-NN LOOCV on this data, 3 of the 7 points are wrong: [2,-2], [3,-3] and [4,-1]. Think about which labels cause these mistakes.",
+        "Only [2,-2] and [3,-3] have label 0. They are outvoted by nearby 1s, and together they also make [4,-1] get predicted as 0.",
+        "Suppose you change the labels of these two points to 1. Then all 7 points have label 1, every vote gives 1, and the LOOCV error falls from 3/7 to 0.",
+        "So yes, changing certain labels can reduce the error. One such example is enough to prove it is possible."
+      ]
+    }
+  }
+}

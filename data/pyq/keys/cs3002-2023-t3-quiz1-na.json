@@ -1,0 +1,151 @@
+{
+  "paperId": "cs3002-2023-t3-quiz1-na",
+  "questions": {
+    "cs3002-2023-t3-quiz1-na-q11": {
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Top-down integration needs stubs for missing lower modules, and bottom-up integration needs drivers for missing callers.",
+        "Sandwich integration needs both kinds of scaffolding.",
+        "Big-bang integration assembles every module at once, so it does not require those extra components."
+      ]
+    },
+    "cs3002-2023-t3-quiz1-na-q13": {
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Unit testing and debugging are done by the developers on the code they have just written.",
+        "Planning records requirements, and design records architecture, before that code exists.",
+        "The separate testing phase is where integrated behavior is examined, often by testers rather than by the original developers.",
+        "Extensive developer unit testing and debugging belong to the development phase."
+      ]
+    },
+    "cs3002-2023-t3-quiz1-na-q18": {
+      "steps": [
+        "For a control-flow graph with one component, cyclomatic complexity is the number of edges minus the number of nodes plus 2.",
+        "The given graph has 9 edges and 6 nodes.",
+        "Substituting those counts gives 9 minus 6 plus 2, which is 5.",
+        "The same quantity is the number of linearly independent paths through that component."
+      ]
+    },
+    "cs3002-2023-t3-quiz1-na-q2": {
+      "steps": [
+        "A test path must start at node 1, end at the final node 6, and follow only existing edges. Note the two back edges: 5 -> 2 and 6 -> 1.",
+        "[1,2,4,5,6] is a straight run from 1 to 6. [1,2,3,5,2,4,5,6,1,2,3,5,6] uses back edges (5,2) and (6,1) and still ends at 6, so both are valid.",
+        "[1,2,3,5,6,1] ends at node 1, not at the final node. [1,2,4,5,1,2,3,5,6] needs an edge from 5 to 1, which does not exist (5 goes only to 2 and 6).",
+        "So only the first two are valid. Visiting the final node 6 in the middle does not make a path invalid."
+      ]
+    },
+    "cs3002-2023-t3-quiz1-na-q3": {
+      "steps": [
+        "Edge-pair coverage needs every path of two consecutive edges. For each middle node, multiply incoming edges by outgoing edges.",
+        "Node 2: in from 1 and 5, out to 3 and 6, so 4 pairs. Node 3: in from 2 and 4, out to 4 and 5, so 4 pairs.",
+        "Node 4 gives one pair [3,4,3], and node 5 gives one pair [3,5,2].",
+        "Total = 4 + 4 + 1 + 1 = 10."
+      ]
+    },
+    "cs3002-2023-t3-quiz1-na-q4": {
+      "steps": [
+        "Prime paths are maximal simple paths. Notice there are two loops here: 3 -> 4 -> 3 and 2 -> 3 -> 5 -> 2.",
+        "From node 1: [1,2,6], [1,2,3,4] and [1,2,3,5]. That is 3.",
+        "Loops: [3,4,3], [4,3,4], [2,3,5,2], [3,5,2,3] and [5,2,3,5]. That is 5.",
+        "Others: [5,2,3,4], and [4,3,5,2,6]. Total = 3 + 5 + 2 = 10. [3,5,2,6] is not prime because it lies inside [4,3,5,2,6]."
+      ]
+    },
+    "cs3002-2023-t3-quiz1-na-q5": {
+      "steps": [
+        "List the prime paths first: [1,2,6], [1,2,3,4], [1,2,3,5], [3,4,3], [4,3,4], [2,3,5,2], [3,5,2,3], [5,2,3,5], [5,2,3,4], [4,3,5,2,6]. The set must tour all 10.",
+        "Check the hard ones. [4,3,4] needs the inner loop twice in a row, and [5,2,3,5] needs the outer loop twice in a row without going to node 4.",
+        "[1,2,3,4,3,4,3,5,2,6] tours [4,3,4], [1,2,3,5,2,3,5,2,6] tours [5,2,3,5], and [1,2,3,5,2,3,4,3,5,2,6] tours [5,2,3,4]. With [1,2,6], all 10 are covered.",
+        "So the four-path set having all of these is correct. The three-path set misses [5,2,3,4], and the other four-path set misses [4,3,4] and [5,2,3,5]."
+      ]
+    },
+    "cs3002-2023-t3-quiz1-na-q6": {
+      "steps": [
+        "A du-pair is a definition of x together with a use of x that can come after it. Mark where x gets a value and where it is read.",
+        "x is defined at nodes 1, 3, 5 and 6. x is used in the tests on edges (2,3), (2,4), (4,5), (4,6), and in print(x) at node 7.",
+        "From node 1, all 5 uses come later on some path, giving 5 pairs. From nodes 3, 5 and 6, only node 7 can follow, giving 3 pairs.",
+        "Total = 5 + 3 = 8. The value 20 = 4 x 5 blindly pairs every definition with every use. The pair (1,7) is included in the 8 even though x is always redefined on the way, so it has no du-path."
+      ]
+    },
+    "cs3002-2023-t3-quiz1-na-q7": {
+      "steps": [
+        "A du-path goes from a definition of x to a use of x with no redefinition of x in between. x is defined at 1, 3, 5, 6 and used on the four test edges and at node 7.",
+        "From node 1 to the test edges: [1,2,3], [1,2,4], [1,2,4,5] and [1,2,4,6]. Here [1,2,4] is just the first part of the two longer ones.",
+        "From the later definitions to print(x): [3,7], [5,7] and [6,7]. There is no du-path from 1 to 7, because x is always redefined at 3, 5 or 6.",
+        "Note: listing each path separately gives 7, but the official key is 6. We get 6 if [1,2,4] is not counted separately because it is contained in [1,2,4,5] and [1,2,4,6]."
+      ]
+    },
+    "cs3002-2023-t3-quiz1-na-q8": {
+      "steps": [
+        "Read the graph: node 6 goes back to node 2, and node 2 can also jump straight to node 7. So node 2 is a loop test. What is inside the loop?",
+        "Inside the loop, node 3 splits into nodes 4 and 5, which join at node 6. This is an if-else followed by one common statement.",
+        "The code with while (x < 10) containing if (x == y) ... else ... and then x++ matches: node 4 and node 5 are the two updates of y, node 6 is x++, and node 7 is println.",
+        "The other codes put the if before or after the while, or put the while inside the else. In those graphs the branch would not be inside the loop."
+      ]
+    },
+    "cs3002-2023-t3-quiz1-na-q9": {
+      "steps": [
+        "See which input changes the state. The start state is s0 and the accepting state is s1.",
+        "b is a self-loop on both states, so the number of b's does not matter. Each a moves between s0 and s1.",
+        "After 1, 3, 5, ... a's the machine is in s1, and after 0, 2, 4, ... a's it is in s0.",
+        "So the input is accepted when the number of a's is odd. Check: ab ends in s1 (accepted), while aa ends in s0 (rejected)."
+      ]
+    },
+    "cs3002-2023-t3-quiz1-na-q10": {
+      "steps": [
+        "Look for the keyword in each description: modification, user interface, peak conditions, and response time.",
+        "Stress testing is about behaviour under peak conditions (1-C). Regression testing is repeated after every modification or upgrade (2-A).",
+        "Performance testing is about speed and response time (3-D). Usability testing is about the user interface and aesthetics (4-B).",
+        "So the match is 1-C, 2-A, 3-D, 4-B. Do not swap regression and performance, which is the mistake in the nearest option."
+      ]
+    },
+    "cs3002-2023-t3-quiz1-na-q12": {
+      "steps": [
+        "Ask how M1 and M2 exchange information: through call arguments, a common data structure, a device or messages?",
+        "Both modules read and write the same hash table, which is a data object in memory common to both. Nothing is said about passing it as an argument or sending messages.",
+        "Communicating through a common data object is shared data coupling. Parameter coupling would need values passed in a method call, and an external device would be something like a common file."
+      ]
+    },
+    "cs3002-2023-t3-quiz1-na-q14": {
+      "steps": [
+        "Think about how many times BFS handles each vertex and each edge when adjacency lists are used.",
+        "Every vertex enters and leaves the queue at most once, which costs O(|V|) in total.",
+        "The adjacency list of each vertex is scanned once, so all the scanning together costs O(|E|).",
+        "These costs are added, giving O(|V| + |E|). They are not multiplied, because the edges are not scanned again for every vertex."
+      ]
+    },
+    "cs3002-2023-t3-quiz1-na-q15": {
+      "steps": [
+        "The key phrase is 'v is not given another value' on the path. Giving a value to a variable is called a definition (def).",
+        "So the path is free of any new definition of v. That means it is clear of defs of v.",
+        "Such a path is called def-clear. A du-pair is a pair of locations, not a path, and a du-path must also be simple and run from a def to a use. def(v) is only the set of places where v is defined."
+      ]
+    },
+    "cs3002-2023-t3-quiz1-na-q16": {
+      "steps": [
+        "C1 subsumes C2 means that whatever satisfies C1 automatically satisfies C2. So the guarantee flows from the stronger criterion to the weaker one.",
+        "T1 satisfies C1, and C1 subsumes C2, so T1 necessarily satisfies C2.",
+        "By transitivity C1 also subsumes C3, so T1 necessarily satisfies C3.",
+        "T2 satisfying C1 and T3 satisfying C1 are not guaranteed, because they go from a weaker criterion to a stronger one. For example, node coverage does not ensure edge coverage."
+      ]
+    },
+    "cs3002-2023-t3-quiz1-na-q17": {
+      "steps": [
+        "The loop in get1Count starts at i = 1. Which character of the string is never checked?",
+        "The first character (index 0) is skipped. So the count is wrong exactly when the string starts with 1.",
+        "testCase2: \"10101011\" gives 4 instead of 5, so it fails. testCase3: \"11111111\" gives 7 instead of 8, so it fails.",
+        "testCase1 starts with 0 and correctly gives 4. testCase4 returns 0, which is boxed to a non-null Integer, so assertNotNull passes. Hence only testCase2 and testCase3 fail."
+      ]
+    },
+    "cs3002-2023-t3-quiz1-na-q19": {
+      "steps": [
+        "A node on a straight-line stretch has one edge in and one edge out. Think how many edges are needed for a real choice or a merge.",
+        "A decision needs at least two outgoing edges, and a junction where paths meet needs at least two incoming edges.",
+        "So such a vertex has in-degree >= 2 or out-degree >= 2, which means x = 2."
+      ]
+    }
+  }
+}

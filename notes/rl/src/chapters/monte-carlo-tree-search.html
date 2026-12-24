@@ -1,0 +1,141 @@
+<!-- Rollouts and Monte Carlo tree search. Text follows the Week 11 LaTeX notes, part VI. Sources: lecture transcript of that week, Sutton & Barto 2nd ed. Sec. 8.8 to 8.11, Silver et al. 2016 and 2017. Tic-tac-toe: random simulations, UCT constant 1, most visited move. Position X in two opposite corners, O in the middle: 20,000 repetitions. Games against perfect play: 20,000 each, half of them moving first. -->
+
+<section id="now">
+<h2>Think only about now</h2>
+<h3 id="moment">Plan at the moment you need it</h3>
+<p>Dynamic programming computes a good action for every state, before the first move. Chess has far too many states for that. But you do not need all of them. You need one good move, in the position in front of you.</p>
+<p>So plan when it is your turn, and only from the current state. Then act, look at the new state, and plan again. This is called decision-time planning. Methods that improve their values for all states in the background, between the moves, do background planning.</p>
+<h3 id="simulator">What it takes</h3>
+<p>You need a simulator: something that tells you the next state and the reward for any state and action you want to try. The rules of a game are enough. You do not need the probabilities themselves, only samples.</p>
+{{M:now}}
+</section>
+
+<section id="rollouts">
+<h2>Rollouts</h2>
+<h3 id="try">Try every action many times</h3>
+<p>The simplest idea: for each action, imagine that you take it. Then let a simple policy ($\pi$) play to the end, often just at random. Do this many times and average the returns. Then take the action with the best average for real.</p>
+<div class="ex"><h4>Three rollouts each</h4><p>After action 1 the returns are 4, 6 and 5. After action 2 they are 9, 1 and 2. The averages are 5 and 4, so take action 1. In the next state, start from scratch.</p></div>
+<h3 id="gain">What you gain</h3>
+<p>The average estimates $q_\pi(s,a)$, the value of taking the action once and following the simple policy afterwards. If you always take the best action by this value, you are at least as good as the simple policy. This is policy improvement, done only where it is needed.</p>
+{{M:rollout}}
+<p>It holds for exact values. With few rollouts, chance may put a worse action in front. And the largest of several noisy averages tends to be too high.</p>
+<p>Long simulations can be cut. If no reward is larger than $R_{\max}$ in size, and $\gamma<1$, stopping after $K$ steps changes the return by at most $\gamma^KR_{\max}/(1-\gamma)$.</p>
+<h3 id="limit">Where it fails</h3>
+<p>The simple policy does not play well, for you or for your opponent. So an action looks good if a careless opponent would let it pass. More rollouts do not help here, because they only measure the wrong thing more exactly.</p>
+<div class="demo" id="d-trap"><h4>The trap</h4><p class="hint">It is O’s turn. Find out by yourself which moves are safe: X threatens to build two rows at once. Then let the computer think. Does it get better with more simulations?</p><div class="body"></div></div>
+<p>In 20,000 repetitions with 100 simulations, plain rollouts found a safe move in 55% of the cases. With 1000 simulations it was only 33%. Against a random opponent a corner really is a little better. Against a good one it loses. Tree search found a safe move in 85% and 100% of the cases.</p>
+{{Q:rollouts}}
+</section>
+
+<section id="growing">
+<h2>Remember what you have seen</h2>
+<h3 id="idea">Rollouts with a memory</h3>
+<p>Plain rollouts treat every simulation the same and forget how it went after the first move. Monte Carlo tree search (MCTS) keeps a tree. The root is the current state. Every node stores how often each action was tried, $N(s,a)$, and the average return, $Q(s,a)$. Near the root, where many simulations pass, the choices get better and better. Further down, the simple policy takes over.</p>
+<h3 id="steps">Four steps</h3>
+<figure class="fig"><div class="pair"><svg viewBox="0 0 270 262" role="img" aria-label="Selection follows the best scores down to a node with an untried action. Expansion adds one new node."><path class="ln" d="M60 40L30 80"/><path class="ln-b" d="M60 40L90 80"/><path class="ln-b" d="M90 80L68 120"/><circle cx="60" cy="40" r="9" class="f-b"/><circle cx="30" cy="80" r="9" class="nd"/><circle cx="90" cy="80" r="9" class="f-b"/><circle cx="68" cy="120" r="9" class="f-b"/><text x="60" y="18" class="mid strong">1 Selection</text><path class="ln" d="M200 40L170 80"/><path class="ln" d="M200 40L230 80"/><path class="ln" d="M230 80L208 120"/><path class="ln-o" d="M208 120L208 160"/><circle cx="200" cy="40" r="9" class="nd"/><circle cx="170" cy="80" r="9" class="nd"/><circle cx="230" cy="80" r="9" class="nd"/><circle cx="208" cy="120" r="9" class="nd"/><circle cx="208" cy="160" r="9" class="f-o"/><text x="200" y="18" class="mid strong">2 Expansion</text></svg><svg viewBox="0 0 270 262" role="img" aria-label="Simulation plays from the new node to the end. Backup carries the result up along the path."><path class="ln" d="M60 40L30 80"/><path class="ln" d="M60 40L90 80"/><path class="ln" d="M90 80L68 120"/><path class="ln" d="M68 120L68 160"/><path d="M68 169Q52 188 68 206T68 238" class="c-truth"/><rect x="61" y="238" width="14" height="14" class="ac"/><circle cx="60" cy="40" r="9" class="nd"/><circle cx="30" cy="80" r="9" class="nd"/><circle cx="90" cy="80" r="9" class="nd"/><circle cx="68" cy="120" r="9" class="nd"/><circle cx="68" cy="160" r="9" class="nd"/><text x="60" y="18" class="mid strong">3 Simulation</text><path class="ln" d="M200 40L170 80"/><path class="ln" d="M200 40L230 80"/><path class="ln" d="M230 80L208 120"/><path class="ln" d="M208 120L208 160"/><path class="ln-g" d="M222 156L222 128" marker-end="url(#ahg)"/><path class="ln-g" d="M232 112L244 90" marker-end="url(#ahg)"/><path class="ln-g" d="M236 70L216 44" marker-end="url(#ahg)"/><circle cx="200" cy="40" r="9" class="nd"/><circle cx="170" cy="80" r="9" class="nd"/><circle cx="230" cy="80" r="9" class="nd"/><circle cx="208" cy="120" r="9" class="nd"/><circle cx="208" cy="160" r="9" class="nd"/><text x="200" y="18" class="mid strong">4 Backup</text></svg></div><figcaption>One round. Circles are states in the tree. The dashed line is a simulation, which is not stored.</figcaption></figure>
+<ol><li>Selection: start at the root and go down the tree, using the numbers stored so far. The rule for this choice is called the tree policy. Stop at a node with an action that has not been tried.</li><li>Expansion: try such an action and add the new state to the tree.</li><li>Simulation: from there, play to the end with the simple policy.</li><li>Backup: carry the result back up and update every node on the path.</li></ol>
+{{M:steps}}
+<p>Repeat as long as there is time. The states of the simulation itself are not stored.</p>
+<div class="demo" id="d-tree"><h4>Grow a tree</h4><p class="hint">The numbers at the bottom are what each end of this small game pays. In the circles you see the visits, in blue the averages. Go through the first rounds step by step. Which side will the tree prefer at first, and which after 100 rounds?</p><div class="body"></div></div>
+<h3 id="byhand">A backup by hand</h3>
+<p>On the way up, add the reward of each step and discount, as with any return. Then update the average:</p>
+<div class="key">$$G\leftarrow R+\gamma G,\qquad N\leftarrow N+1,\qquad Q\leftarrow Q+\tfrac1N\,(G-Q)$$</div>
+<div class="ex"><h4>Two steps up</h4><p>The path has the rewards 1 and then 2. The simulation returned 10, and $\gamma=0.9$. The lower action had 2 visits and the average 8. The upper one had 4 visits and the average 7.</p><ul><li>Lower: $G=2+0.9\times10=11$, now 3 visits, $Q=8+(11-8)/3=9$</li><li>Upper: $G=1+0.9\times11=10.9$, now 5 visits, $Q=7+(10.9-7)/5=7.78$</li></ul></div>
+{{Q:tree}}
+</section>
+
+<section id="uct">
+<h2>Which branch next?</h2>
+<h3 id="rule">Every node is a bandit</h3>
+<p>On the way down, the old question comes back. Should you follow the branch that looks best, or try one that you hardly know? You know a good answer from bandits: the upper confidence bound. Applied to trees it is called UCT:</p>
+<div class="key">$$a=\arg\max_a\left[\,Q(s,a)+c\,\sqrt{\frac{\ln N(s)}{N(s,a)}}\,\right]$$</div>
+{{M:uct}}
+<p>Here $N(s)$ is the number of visits of the node, and $N(s,a)$ how often the action was chosen there. An action that has never been tried gets an infinite bonus, so each one is tried once first.</p>
+<p>UCT is only a rule for the selection. The other three steps stay the same. Many texts write the bonus as $2c\sqrt{2\ln N(s)/N(s,a)}$. That is the same rule with a different scale for $c$.</p>
+<div class="demo" id="d-score"><h4>Average plus bonus</h4><p class="hint">Three actions in one node. The blue part of the bar is the average, the orange part is the bonus. The longest bar wins. How small must the constant be before the best average wins right away?</p><div class="body"></div></div>
+<h3 id="constant">The constant</h3>
+<p>With $c=0$ the search is greedy. An action that was unlucky in its first simulation may never get a second chance. With a very large $c$ all actions are tried equally often, and you are nearly back at plain rollouts. The right size depends on how large the returns are.</p>
+<h3 id="uneven">An uneven tree</h3>
+<p>Good branches are visited more often and grow deeper. Bad ones stay short. So the tree spends its time where it matters. It needs no knowledge about the game, only its rules.</p>
+{{Q:uct}}
+</section>
+
+<section id="play">
+<h2>From search to move</h2>
+<h3 id="final">Choose the move</h3>
+<p>When the time is up, take the action at the root with the highest average, or the one with the most visits. Mostly they are the same. The number of visits is safer, because a high average may come from very few simulations.</p>
+<p>You may stop whenever you like. There is always an answer ready, and more time usually makes it better.</p>
+<h3 id="keep">Keep the subtree</h3>
+<p>After the move, the node of the new state becomes the root. Everything below it is still right, so keep it. The rest of the tree can go. Plain rollouts have nothing to keep.</p>
+<h3 id="two">Two players</h3>
+<p>What is good for you is bad for your opponent. So at every node, count the result from the view of the player who chooses there. Then both sides look for their own best move. This is what the plain rollouts missed: here the opponent gets better, too.</p>
+<div class="demo" id="d-play"><h4>Play against it</h4><p class="hint">You are X. With 10 simulations it makes mistakes that you can use. How many does it need until you can no longer win? The small numbers show how often it looked at each move.</p><div class="body"></div></div>
+<p>In games with 1000 simulations per move against a perfect opponent, tree search lost about 17 of every 1000 and plain rollouts about 217.</p>
+{{Q:play}}
+</section>
+
+<section id="uses">
+<h2>Where it leads</h2>
+<h3 id="networks">With learned networks</h3>
+<p>AlphaGo joined tree search with neural networks. One network suggests promising moves, so that the search need not try them all. A second one estimates the value of a position. AlphaGo mixed this estimate with the results of simulations. Its successors, AlphaGo Zero and AlphaZero, dropped the simulations altogether. They also learn from their own search: the search finds better moves than the network alone, and the network learns to suggest these moves at once.</p>
+<h3 id="compare">Side by side</h3>
+<div class="scroll"><table><thead><tr><th></th><th>Dynamic programming</th><th>Rollouts</th><th>MCTS</th></tr></thead><tbody>
+<tr><td>Plans for</td><td>all states</td><td>the current state</td><td>the current state and what may follow</td></tr>
+<tr><td>Needs</td><td>all probabilities</td><td>a simulator</td><td>a simulator</td></tr>
+<tr><td>Stores</td><td>a value for every state</td><td>one average per action</td><td>a tree near the root</td></tr>
+<tr><td>Uses estimates of other states</td><td>yes</td><td>no</td><td>no, only returns of simulations</td></tr>
+<tr><td>Gets better with more time</td><td>until it is exact</td><td>up to the limit of the simple policy</td><td>towards the best move</td></tr></tbody></table></div>
+<p>Tree search is a good choice if you have a fast simulator and some time to think before each move. It is a bad choice if you have to react at once, or if you cannot simulate the world.</p>
+</section>
+
+<section id="cases">
+<h2>Where it is used</h2>
+<h3 id="story">From Go to video</h3>
+<p>A video is packed frame by frame. For each frame the encoder chooses how strongly to compress it. If it spends many bits now, few are left for later, and every frame helps to predict the next ones. So this is a chain of decisions with late consequences, a bit like a board game.</p>
+<p>In 2022 DeepMind and YouTube let MuZero learn this choice for the VP9 format. MuZero is a relative of AlphaZero that also learns the model it plans with. During training it ran 200 simulations of tree search for each decision. The aim was the best picture for a given size. To turn that into a simple signal, each result was compared with the program’s own recent results: better or worse, like winning or losing a game.</p>
+<p>In use, there is no time for a search. The network, which has learned from the search, picks the most probable setting at once. On a part of YouTube’s traffic this saved 4 % of the data on average at the same quality.</p>
+<div class="ex"><h4>What to take from it</h4><p>The search can be a teacher. It finds good decisions slowly, and the network learns to make them quickly. So tree search is worth a look even if there is no time for it later.</p></div>
+{{Q:lesson}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Explain Monte Carlo tree search.</summary>
+<p>"I plan from the current state by simulation. Each round has four steps: go down the tree by a rule that balances good and rarely tried branches, add a new node, play to the end with a simple policy, and carry the result back up. Good branches get visited more and more often. In the end I play the most visited move."</p></details>
+<details class="more"><summary>Which problem does the upper confidence bound solve in the tree?</summary>
+<p>"In every node I have to choose between a branch that looks good and one I hardly know. That is a bandit problem. The bonus grows if a branch is neglected and shrinks with every visit. So no branch is given up for good after one unlucky simulation."</p></details>
+<details class="more"><summary>How do AlphaGo and AlphaZero differ from plain tree search?</summary>
+<p>"A network suggests promising moves, so the search looks at fewer of them. Another output estimates the value of a position, so the search need not play to the end. AlphaZero dropped the random simulations completely. And the search trains the network, which then guides the next search better."</p></details>
+<details class="more"><summary>When is tree search a bad idea?</summary>
+<p>"If I have no simulator or a wrong one, because the search then finds gaps in the model. If I must decide within a millisecond. Or if there are very many possible actions, because then no branch gets enough visits. In the last case a learned policy can cut the choice down first."</p></details>
+<details class="more"><summary>Your search gets worse with more simulations. How can that be?</summary>
+<p>"More simulations measure the same thing more exactly. If the simulations are misleading, for example because the opponent plays at random in them, the wrong move becomes a clear favourite. Or the view is wrong, and the opponent’s nodes are chosen in my interest. I would test a small position whose solution I know."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Write tree search for Connect Four in about 150 lines. Let versions with 100, 400 and 1,600 simulations play 100 games against each other, each beginning half of them. Then change the constant of the bonus and find the range in which the program plays best.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part of the chapter. Hide the leaves to see how much you can recall, then click one to check it.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>These questions cover the whole chapter. Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made. Calculations come back with new numbers when you start again.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>
+

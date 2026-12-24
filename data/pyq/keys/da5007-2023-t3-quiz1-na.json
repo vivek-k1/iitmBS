@@ -1,0 +1,114 @@
+{
+  "paperId": "da5007-2023-t3-quiz1-na",
+  "questions": {
+    "da5007-2023-t3-quiz1-na-q89": {
+      "steps": [
+        "Recall the pseudocode of value iteration: a loop that updates values until the largest change is below a small theta, and then one more step after the loop.",
+        "Inside the loop only v(s) is updated, using the max over actions. The policy is obtained once at the end, by taking the argmax over actions with the converged values.",
+        "No reward comes after a terminal state, so its value must be 0. A non-zero starting value would never be corrected, and it would spoil the values of the other states.",
+        "So the correct statements are: pi is updated only once the values change by less than theta, and terminal states are initialised with zero. pi(s) is not updated every time v(s) changes."
+      ]
+    },
+    "da5007-2023-t3-quiz1-na-q91": {
+      "steps": [
+        "Start from the general equation: v_pi(s) = sum over a of pi(a|s) * sum over s', r of p(s', r|s, a) * [r + gamma*v_pi(s')]. See what happens to p when transitions are deterministic.",
+        "For each (s, a) there is only one possible s' and r, with p = 1. So the inner sum over s' and r reduces to a single term.",
+        "This leaves v_pi(s) = sum over a of pi(a|s) * [r + gamma*v_pi(s')]. The policy can still be random, so the sum over a stays.",
+        "The option that keeps a sum over s' without p would add up values of all states, and the option with no pi(a|s) forgets to average over the actions."
+      ]
+    },
+    "da5007-2023-t3-quiz1-na-q93": {
+      "steps": [
+        "Softmax with temperature 1 gives P(a) = e^Q(a) / sum over b of e^Q(b). First find Q(a) as the average reward of each arm over times 0 to 5.",
+        "Q(A1) = (ln 2 + ln 2)/2 = ln 2. Q(A2) = (ln 1 + ln 1)/2 = 0. Q(A3) = (ln 4 + ln 16)/2 = ln(64)/2 = ln 8.",
+        "So e^Q is 2 for A1, 1 for A2 and 8 for A3, with sum 11.",
+        "P(A2) = 1/11 = 0.0909, which is about 0.09."
+      ]
+    },
+    "da5007-2023-t3-quiz1-na-q94": {
+      "steps": [
+        "First find the average reward of each arm up to t = 5, to see which arm has the least estimate. Then update only that arm with the new reward ln(4).",
+        "Q(A1) = ln 2 = 0.693, Q(A2) = 0 and Q(A3) = (ln 4 + ln 16)/2 = ln 8 = 2.079. The least is A2, so A2 is pulled at t = 6.",
+        "New Q(A2) = (0 + 0 + ln 4)/3 = 0.462. The other two arms do not change.",
+        "A3 still has the highest estimate (2.079 against 0.693 and 0.462), so A3 is the optimal arm by the current estimates. There is no tie."
+      ]
+    },
+    "da5007-2023-t3-quiz1-na-q95": {
+      "steps": [
+        "The length is the total number of moves in the game, including the 5 already on the board. X has 3 marks and O has 2, so it is O's turn. Look for X's winning threats.",
+        "X can complete the top row by playing top-middle, and can complete the main diagonal by playing bottom-right. The other diagonal is already blocked by O at bottom-left.",
+        "O has no winning move right now: its left column has X on top, the middle row has X in the centre, and the bottom row needs two more O marks. O can block only one of X's two threats.",
+        "So O blocks at move 6 and X wins with the other threat at move 7. The episode length is 7."
+      ]
+    },
+    "da5007-2023-t3-quiz1-na-q96": {
+      "steps": [
+        "The return G_0 is the sum of all rewards in the episode, with gamma = 1. Read the labels as probability/reward and see which transitions give a non-zero reward.",
+        "The self-loop at s0 (0.9/0) and the move from s0 to s1 (0.1/0) both give reward 0. Only the move from s1 to T gives +1.",
+        "However many times the loop repeats, the agent adds only zeros, then moves to s1 and gets +1 exactly once. With gamma = 1 the delay causes no loss.",
+        "So G_0 = 0 + 0 + ... + 1 = 1. With gamma < 1 it would depend on how long the agent stays in s0."
+      ]
+    },
+    "da5007-2023-t3-quiz1-na-q97": {
+      "steps": [
+        "With -1 per step and gamma = 1, a policy is optimal if it takes the shortest path to the gray cell from every state. Find the shortest distances first, then follow the arrows.",
+        "Shortest distances: state 1 is 1, state 2 is 2, state 3 is 1, state 4 is 3 and state 5 is 2. So v* = -1, -2, -1, -3, -2.",
+        "In pi1, pi2 and pi3, states 1, 3 and 5 use the direct route. They differ only at state 2 (up or right) and state 4 (up or right), and both choices are equally short. So all three achieve v*.",
+        "In pi4, state 3 moves left, giving 3 -> 2 -> 1 -> gray, so its value is -3 and not -1. State 5 also becomes -4. So pi4 is not optimal, and the optimal policies are pi1, pi2 and pi3."
+      ]
+    },
+    "da5007-2023-t3-quiz1-na-q98": {
+      "steps": [
+        "Policies are compared through their value functions: pi >= pi' means v_pi(s) >= v_pi'(s) in every state. So compute the values of each policy for states 1 to 5.",
+        "Following the arrows with -1 per step, pi1, pi2 and pi3 all give (-1, -2, -1, -3, -2) for states 1 to 5.",
+        "In pi4, state 3 goes left and takes the route 3 -> 2 -> 1 -> gray. This gives (-1, -2, -3, -3, -4), which is worse in states 3 and 5 and equal in the others.",
+        "So pi1 = pi2 in value, and pi3 >= pi4 is true. The statement pi2 < pi3 is false because they are equal, and pi1 <= pi4 is false because pi1 is better in states 3 and 5."
+      ]
+    },
+    "da5007-2023-t3-quiz1-na-q99": {
+      "steps": [
+        "With reward -1 per step and gamma = 1, the optimal value is minus the least number of steps from the state to the gray terminal cell.",
+        "State 4 is at the bottom-left and the gray cell is at the top-right. The agent must go up 2 rows and right 1 column, which is 3 steps, for example 4 -> 2 -> 3 -> gray.",
+        "So v_pi*(4) = -1 - 1 - 1 = -3."
+      ]
+    },
+    "da5007-2023-t3-quiz1-na-q100": {
+      "steps": [
+        "q_pi*(3, down) means: take 'down' once from state 3, even if it is a bad move, and then act optimally. So use q = r + gamma * v*(next state).",
+        "Moving down from state 3 leads to state 5, with reward -1.",
+        "From state 5 the best path is 5 -> 3 -> gray, which is 2 steps, so v*(5) = -2.",
+        "q_pi*(3, down) = -1 + (-2) = -3. Compare with v*(3) = -1, which uses the better action 'up'."
+      ]
+    },
+    "da5007-2023-t3-quiz1-na-q101": {
+      "steps": [
+        "The optimal value here is minus the shortest number of steps to the gray cell. So find pairs of states that are equally far from it.",
+        "State 1 is just left of the gray cell and state 3 is just below it, so both have value -1.",
+        "State 2 needs 2 steps (through 1 or 3) and state 5 needs 2 steps (through 3), so both have value -2. State 4 needs 3 steps, so its value is -3.",
+        "The equal pairs are 1 and 3, and 2 and 5. State 4 matches no other state."
+      ]
+    },
+    "da5007-2023-t3-quiz1-na-q102": {
+      "steps": [
+        "One round of value iteration: v_1(hot) = max over actions of the sum of p * [r + gamma * v_0(s')]. Since v_0 = 0, only the expected immediate reward matters.",
+        "Hot has two actions. Advertise: 0.9*4 + 0.1*4 = 4. Not advertise: 0.4*6 + 0.6*6 = 6.",
+        "v_1(hot) = max(4, 6) = 6. Take the max of the actions, not their average."
+      ]
+    },
+    "da5007-2023-t3-quiz1-na-q103": {
+      "steps": [
+        "From Cold the two actions are research and not research. With v_0 = 0 everywhere, compare only their expected immediate rewards.",
+        "Research: 0.8*(-5) + 0.2*(-5) = -5. Not research: 0.3*(-3) + 0.7*(-3) = -3.",
+        "v_1(cold) = max(-5, -3) = -3. The larger value is -3, because it is the smaller loss."
+      ]
+    },
+    "da5007-2023-t3-quiz1-na-q104": {
+      "steps": [
+        "Do round 1 for both states first, then use only those round 1 values in round 2 (synchronous update). Each time take the max over the two actions.",
+        "Round 1 from zeros: v(hot) = max(4, 6) = 6 and v(cold) = max(-5, -3) = -3.",
+        "Round 2, hot: advertise = 4 + 0.9*6 + 0.1*(-3) = 9.1, not advertise = 6 + 0.4*6 + 0.6*(-3) = 6.6, so v(hot) = 9.1. Cold: research = -5 + 0.8*6 + 0.2*(-3) = -0.8, not research = -3 + 0.3*6 + 0.7*(-3) = -3.3, so v(cold) = -0.8.",
+        "The sum is 9.1 + (-0.8) = 8.3. Note: the official key is 10.8, which differs from the 8.3 obtained by synchronous value iteration on the values shown in the diagram."
+      ]
+    }
+  }
+}

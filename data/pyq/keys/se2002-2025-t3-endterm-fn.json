@@ -1,0 +1,165 @@
+{
+  "paperId": "se2002-2025-t3-endterm-fn",
+  "questions": {
+    "se2002-2025-t3-endterm-fn-q18": {
+      "steps": [
+        "Focus on two needs in the question: the output must be a map, and stakeholders must be able to explore it in a browser.",
+        "The 25 stores have latitude and longitude, so we need a tool that places markers at such points and lets users zoom, pan and click.",
+        "pandas holds the store table, NumPy does number work and requests makes HTTP calls. None of them draws a map.",
+        "Folium builds on Leaflet.js and saves an HTML map with markers and popups, so it is the suitable library."
+      ]
+    },
+    "se2002-2025-t3-endterm-fn-q19": {
+      "steps": [
+        "Think of each location as a geometry object, and think about what unit 5 km should be compared in.",
+        "The city center (28.6139 N, 77.2090 E) becomes one Point, and each store row becomes a Point from its longitude and latitude.",
+        "Compute the distance from each store to the center in meters, using a metric CRS or a geodesic method. For example, Downtown Store is about 1.8 km away and North Plaza is about 14.4 km away.",
+        "Then keep only the rows with distance < 5000 meters. So the right approach is create Points, compute distances, then filter; a latitude difference alone is in degrees and ignores longitude."
+      ]
+    },
+    "se2002-2025-t3-endterm-fn-q20": {
+      "steps": [
+        "Look at the size of the wrong number: 1 km is showing as about 0.01. Ask which unit would give that value.",
+        "One degree of latitude is about 111 km, so 1 km is about 1/111 = 0.009 degrees, which is close to 0.01.",
+        "So the distances are being measured in degrees, because latitude/longitude data is in a geographic CRS such as EPSG:4326.",
+        "The fix is to reproject to a metric CRS with to_crs() and then measure. Multiplying by 100 is only a rough trick, because the length of a longitude degree changes with latitude."
+      ]
+    },
+    "se2002-2025-t3-endterm-fn-q21": {
+      "steps": [
+        "The finding is about location: which stores fall inside a 5 km circle and which fall outside. Pick a visual that shows position.",
+        "The 8 near stores and the 17 far stores can be shown as two marker colors, and the 5 km limit can be drawn as a circle around the city center.",
+        "A list of IDs or raw coordinates hides the pattern, and a revenue pie chart answers a different question.",
+        "So an interactive map with colored markers and a 5 km radius communicates the 8 versus 17 split best."
+      ]
+    },
+    "se2002-2025-t3-endterm-fn-q22": {
+      "steps": [
+        "Split the job into two parts: reading a CSV table, and doing geographic work on the coordinates.",
+        "pandas handles the first part with read_csv(), giving columns like store_id, latitude and longitude.",
+        "GeoPandas turns those columns into Point geometries and adds CRS handling, distance(), buffer() and spatial joins with sjoin().",
+        "So pandas with GeoPandas is the right pair. pandas alone has no geometry or CRS support, and matplotlib only draws."
+      ]
+    },
+    "se2002-2025-t3-endterm-fn-q23": {
+      "steps": [
+        "The sample call is GET https://api.openweathermap.org/data/2.5/weather?q=Delhi&appid=... Look for the library whose job is to send such a call.",
+        "pandas works on tables, Flask builds web servers that receive requests, and BeautifulSoup parses HTML that is already downloaded.",
+        "With requests, you write requests.get(url, params={'q': 'Delhi', 'appid': key}) and then call .json() on the response.",
+        "So requests (or the similar httpx) is the common HTTP client library in Python."
+      ]
+    },
+    "se2002-2025-t3-endterm-fn-q24": {
+      "steps": [
+        "Ask who could see the key if this code were shared or pushed to GitHub.",
+        "A key written in the script, in a comment or in the README becomes part of the repository, and it stays in the Git history even if deleted later.",
+        "An environment variable lives outside the code. The script only reads it at runtime, for example os.getenv('WEATHER_API_KEY').",
+        "So storing the key in an environment variable is the safe practice, and the key can also be changed without editing the code."
+      ]
+    },
+    "se2002-2025-t3-endterm-fn-q25": {
+      "steps": [
+        "Look at the brackets after \"weather\" in the sample response. Check whether its value is an object or a list.",
+        "It is a list with one object: [{\"description\": \"clear sky\"}]. So after the key 'weather' you need index 0 before you can use another key.",
+        "Here response_json means the parsed body, that is response.json(). Then response_json['weather'][0]['description'] gives 'clear sky'.",
+        "Leaving out [0] fails, because a list cannot be indexed with the string 'description'. The 'main' object only holds temp and humidity."
+      ]
+    },
+    "se2002-2025-t3-endterm-fn-q26": {
+      "steps": [
+        "Convert the limit into a time gap: 60 calls per minute means an average of 1 call per second.",
+        "If you loop over the 10 cities and wait 1 to 2 seconds after each call, you make at most about 60 calls per minute, so you stay within the limit.",
+        "10 calls alone are below 60, but retries, repeated runs or 5-day forecast calls also count. Calls can also fail, so the loop needs error handling.",
+        "So the robust design is a sleep() of 1-2 seconds between requests plus error handling, instead of firing all at once or ignoring the limit."
+      ]
+    },
+    "se2002-2025-t3-endterm-fn-q27": {
+      "steps": [
+        "HTTP codes starting with 4 mean a problem with the request, and codes starting with 5 mean a server problem. 401 is in the first group.",
+        "The API details say that an API key is required in the query parameters, sent as appid=YOUR_API_KEY.",
+        "401 means Unauthorized: the server could not accept your credentials, so the key is probably missing, wrong or not active.",
+        "The other causes have different codes: a server that is down gives 5xx, an unknown city usually gives 404, and too many requests gives 429."
+      ]
+    },
+    "se2002-2025-t3-endterm-fn-q28": {
+      "steps": [
+        "Think about which HTTP method is meant for sending data to the server to be processed.",
+        "The review text, the model name and the instructions must travel to the LLM. They are placed as JSON in the request body.",
+        "POST is made for this. GET normally has no body, DELETE removes a resource and PUT replaces an existing one.",
+        "So you send a POST request with the review text in the body, and the sentiment comes back in the response."
+      ]
+    },
+    "se2002-2025-t3-endterm-fn-q29": {
+      "steps": [
+        "An LLM only knows what you tell it. Check which prompt states both the task and the allowed answers.",
+        "Sending only the review \"App keeps crashing after the latest update\" may get an apology or troubleshooting tips instead of a label.",
+        "A good prompt names the task (classify the sentiment), lists the labels (positive, negative, neutral) and marks where the review text goes.",
+        "So the prompt with clear instructions and the desired output format is the most effective. The single word \"sentiment\" gives no review and no labels."
+      ]
+    },
+    "se2002-2025-t3-endterm-fn-q30": {
+      "steps": [
+        "First work out the total cost and time for one call per review.",
+        "Cost = 500 x 0.002 = $1. Time = 500 x 2 = 1000 seconds, which is about 17 minutes if done one after another.",
+        "In a run this long, some calls can fail. Batching keeps it manageable, error handling and cost tracking keep it under control, and caching avoids paying again for finished reviews.",
+        "So process in batches, track costs, handle errors and cache results. One giant call may cross the token limit, and only 5 reviews cannot represent 500."
+      ]
+    },
+    "se2002-2025-t3-endterm-fn-q31": {
+      "steps": [
+        "The classification is right; only the label text varies (\"negative\", \"Negative\", \"neg\"). So find a fix for the format, at its source.",
+        "If ignored, value_counts() would treat these as three different categories and the negative count would be wrong.",
+        "The prompt can state the exact format: respond with exactly one word, positive, negative or neutral, in lowercase.",
+        "So enforcing the format through the prompt is the best fix. Hand editing does not scale to 500 reviews, and changing the LLM each time adds more variation."
+      ]
+    },
+    "se2002-2025-t3-endterm-fn-q32": {
+      "steps": [
+        "A percentage needs two numbers: the count of negative reviews and the total number of reviews.",
+        "Put the results in a DataFrame with a sentiment column. The count is (df['sentiment'] == 'negative').sum() and the total is len(df).",
+        "Percentage = count / total x 100. For example, 125 negative reviews out of 500 would be 25%.",
+        "So counting the 'negative' rows, dividing by the total and multiplying by 100 is correct. Counting only positive reviews fails because neutral reviews also exist."
+      ]
+    },
+    "se2002-2025-t3-endterm-fn-q33": {
+      "steps": [
+        "Think about what the vector search compares: the embedding of the user query against the embedding of each stored piece.",
+        "If a whole manual becomes one embedding, its many topics get mixed together, and a short query like \"What is your return policy?\" matches it weakly.",
+        "With smaller chunks, the piece saying \"Customers can return items within 30 days\" has its own embedding and matches the query strongly.",
+        "So chunking lets queries match relevant sections instead of whole documents, which improves accuracy. It may also reduce tokens sent to the LLM, but that is a side benefit."
+      ]
+    },
+    "se2002-2025-t3-endterm-fn-q34": {
+      "steps": [
+        "RAG means Retrieval Augmented Generation. The order of words in the name tells you which stage comes before the other.",
+        "The knowledge base is stored as embeddings, so the question must also be turned into an embedding before the two can be compared.",
+        "The vector database then returns the closest chunks, such as the Return Policy text about 30 days. Only after that does the LLM write the reply.",
+        "So converting the query to an embedding and searching similar chunks comes first. Generating directly with the LLM would skip retrieval completely."
+      ]
+    },
+    "se2002-2025-t3-endterm-fn-q35": {
+      "steps": [
+        "In RAG, the facts in the answer come from the retrieved chunks. So ask where an old manual's text could be coming from.",
+        "When a new manual is released, its chunks must be embedded and added, and the old version's chunks must be deleted or replaced.",
+        "If the old chunks are left there, they look very similar to the new ones, so the similarity search can return either version.",
+        "So the likely cause is old chunks remaining in the vector database. Embedding size or chunking style does not decide which version is stored."
+      ]
+    },
+    "se2002-2025-t3-endterm-fn-q36": {
+      "steps": [
+        "Chunk size is a trade-off: a small chunk is focused but loses context, and a large chunk has context but mixes many topics.",
+        "With 1-2 sentences, \"return within 30 days\" may be separated from the condition about original packaging. With entire documents, the match becomes vague and the prompt becomes long.",
+        "A chunk of 1-2 paragraphs, about 200-500 words, usually holds one full policy point or FAQ answer.",
+        "So medium chunks give the best balance of context and focus. Random sizes only make retrieval unpredictable."
+      ]
+    },
+    "se2002-2025-t3-endterm-fn-q37": {
+      "steps": [
+        "Look at the last two letters of RAG: Augmented Generation. The retrieved text is added to the prompt before the LLM writes.",
+        "The prompt now has the question plus the policy chunk (30 days, original packaging with tags attached) and the laptop specification chunk.",
+        "The LLM reads both, uses the useful facts and writes a reply in its own words about returning an opened laptop.",
+        "So it uses the chunks as context to generate an informed answer. It does not have to copy them word for word, and storing chunks is the job of the vector database."
+      ]
+    }
+  }
+}

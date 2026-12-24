@@ -1,0 +1,163 @@
+{
+  "paperId": "da5004-2025-t3-endterm-an",
+  "questions": {
+    "da5004-2025-t3-endterm-an-q2": {
+      "steps": [
+        "Check whether dividing the logits by a positive temperature can change their order. Then apply K = 2.",
+        "With T = 0.5 the logits become apple 4.2, banana 3.6, grape 0.8, orange 0.6, melon -2.0. The ranking is the same as before.",
+        "Top-K with K = 2 keeps the two highest, apple and banana, and removes the rest. So either apple or banana can be sampled; a low T makes apple more likely but does not remove banana."
+      ]
+    },
+    "da5004-2025-t3-endterm-an-q3": {
+      "steps": [
+        "Both methods first normalize and then rescale with y = gamma * x_hat + beta. Count how many gamma and beta values each method learns.",
+        "In BatchNorm, each of the 512 features has its own gamma and beta: 512 + 512 = 1024. The running mean and variance are stored but not trained by gradients.",
+        "LayerNorm takes its mean and variance across features instead of across the batch, but it also learns one gamma and one beta per feature: 1024 again.",
+        "So both add 1024 trainable parameters. The two differ in the axis used for the statistics, not in the parameter count."
+      ]
+    },
+    "da5004-2025-t3-endterm-an-q4": {
+      "steps": [
+        "WordPiece does not merge the most frequent pair, as BPE does. Recall its score: count(pair) / (count(first) x count(second)).",
+        "The pair counts are 100 for re + play and 3 for re + plus. The count of re is common to both, so the choice depends on 100 / count(play) versus 3 / count(plus).",
+        "The counts of play and plus are not given. The vocabulary has them as standalone tokens too, so they may appear in many other words.",
+        "So the information is not sufficient. Picking re + play just because 100 > 3 is BPE thinking; even if these two words were the whole corpus, both scores would be 1/103, a tie."
+      ]
+    },
+    "da5004-2025-t3-endterm-an-q7": {
+      "steps": [
+        "Find the size of one diagonal block first, then multiply the cost of one block by the number of blocks.",
+        "With n blocks over T tokens, each block has T/n tokens. Full attention inside one block costs (T/n)^2 x d.",
+        "There are n diagonal blocks, so the total is n x (T/n)^2 x d = (T^2 / n) x d.",
+        "So the answer is O((T^2/n) d), n times cheaper than the full O(T^2 d). The option (T/n)^2 d is the cost of only one block."
+      ]
+    },
+    "da5004-2025-t3-endterm-an-q8": {
+      "steps": [
+        "Start with the easiest clues in Column B: 'embeddings never learned above 512', 'rotation', 'bias grows with distance', and 'treats cat sat mat the same as mat cat sat'.",
+        "APE learns one vector per absolute position, so positions beyond 512 have no trained vector (B). RoPE rotates queries and keys, so the score depends on i - j (C).",
+        "ALiBi adds a penalty proportional to distance and extends to longer sequences without retraining (A). RPE keeps a bank of distance embeddings shared by all pairs at the same distance (D).",
+        "NoPE gives no position information, so order is lost (E). The match is 1-B, 2-D, 3-C, 4-A, 5-E."
+      ]
+    },
+    "da5004-2025-t3-endterm-an-q9": {
+      "steps": [
+        "RoPE applies the ordinary 2D rotation: [x cos t - y sin t, x sin t + y cos t]. A positive angle turns the vector anticlockwise.",
+        "For t = 90 degrees, cos t = 0 and sin t = 1. With x = 4 and y = 0, the new x is 4x0 - 0x1 = 0 and the new y is 4x1 + 0x0 = 4.",
+        "The result is [0, 4], with the length still 4. [0, -4] would be a clockwise rotation, and [-4, 0] is a 180 degree rotation."
+      ]
+    },
+    "da5004-2025-t3-endterm-an-q10": {
+      "steps": [
+        "Ask whether RoPE stores anything learned for each position, or calculates its rotation from a formula.",
+        "RoPE rotates each pair of query and key dimensions by the angle position x frequency. The frequencies are fixed numbers, so the angle for position 1000 is computed the same way as for position 100.",
+        "So going from 100 to 1000 tokens needs no new parameters. 900 extra vectors would be needed by learned absolute encoding, and 2 x 1000 - 1 is the count of distances in relative encoding."
+      ]
+    },
+    "da5004-2025-t3-endterm-an-q11": {
+      "steps": [
+        "The distance is j - i, with positions i and j from 1 to 6. The plus sign matters: count only the pairs where j is exactly one ahead of i.",
+        "The pairs are (1,2), (2,3), (3,4), (4,5) and (5,6). Position 6 has no next token.",
+        "That makes T - 1 = 5 pairs. In general, distance +k occurs T - k times; the count 6 belongs to distance 0."
+      ]
+    },
+    "da5004-2025-t3-endterm-an-q12": {
+      "steps": [
+        "APE needs one vector per position. RPE needs one vector per possible signed distance j - i.",
+        "With T = 6 there are 6 positions, so APE needs 6 vectors.",
+        "The distances run from -5 to +5, including 0. That is 5 + 1 + 5 = 2T - 1 = 11 vectors for RPE.",
+        "So APE = 6 and RPE = 11. RPE = 6 would count only the non-negative distances and miss the tokens on the other side."
+      ]
+    },
+    "da5004-2025-t3-endterm-an-q14": {
+      "steps": [
+        "ALiBi stands for Attention with Linear Biases. Look for a term that is added to the score and changes linearly with the distance between the tokens.",
+        "ALiBi penalises far tokens: the further j is from i, the more is subtracted. The slope alpha is a fixed number for each head, not learned.",
+        "So the score becomes Qi Kj^T - alpha |i - j|. A learnable bias is not ALiBi, i + j is not a distance, and multiplying by gamma^|i-j| is not a linear additive bias."
+      ]
+    },
+    "da5004-2025-t3-endterm-an-q15": {
+      "steps": [
+        "Separate the methods that draw a random token from those that always choose by highest probability.",
+        "Greedy decoding always takes the most probable token, and beam search always keeps the highest scoring sequences. Beam width 1 is the same as greedy, and a width below 1 is not meaningful. None of these has randomness.",
+        "Top-p sampling draws a random token from the nucleus, so repeated runs can differ. This holds both at T = 1 and at T > 1, where a flatter distribution adds even more variety.",
+        "So the two top-p options are correct."
+      ]
+    },
+    "da5004-2025-t3-endterm-an-q16": {
+      "steps": [
+        "Trace the order: embeddings, then Q and K, then Q K^T, then softmax. For each method, note where position information enters.",
+        "APE is added to the input embeddings, before Q and K exist. RoPE rotates Q and K, still before the dot product is taken.",
+        "ALiBi waits for Q K^T and then adds a bias of -(slope) x distance to the scores, before softmax.",
+        "So only ALiBi modifies the scores after Q K^T is computed."
+      ]
+    },
+    "da5004-2025-t3-endterm-an-q17": {
+      "steps": [
+        "Write the cost of each part in terms of sequence length L, with d_model fixed. Check whether tokens interact with each other in that part.",
+        "Self-attention compares every token with every token, so its main cost is about L^2 x d_model. Replacing L by 2L gives (2L)^2 = 4L^2, a factor of 4.",
+        "The FFN processes each token separately, so its cost is about L x d_model x d_ff. Replacing L by 2L gives a factor of 2.",
+        "So self-attention grows 4 times and the FFN grows 2 times. (The Q, K, V projections inside attention grow only 2 times, but the usual L^2 term is what is being asked.)"
+      ]
+    },
+    "da5004-2025-t3-endterm-an-q18": {
+      "steps": [
+        "Find how many block-rows the attention matrix has, then how many blocks are computed in each block-row.",
+        "Number of block-rows = T / B = 1024 / 64 = 16.",
+        "Each block-row computes 1 diagonal block and 1 random off-diagonal block, which is 2 blocks. Total = 16 x 2 = 32, out of 16 x 16 = 256 blocks in full attention."
+      ]
+    },
+    "da5004-2025-t3-endterm-an-q19": {
+      "steps": [
+        "For each pattern, count how many positions one token attends to. That number, not how far apart the positions are, decides the cost.",
+        "In strided local attention each of the T tokens attends to c positions, so the cost is O(cTd). With c fixed, this is linear in T, so that statement is true.",
+        "Dilated attention leaves gaps between the attended positions, so it covers a wider range with the same number of positions. Its cost does not rise significantly, so that statement is false.",
+        "Mixing global, random and local window patterns (as in BigBird) works well on long sequences, so that is true. The claim favouring random permutations is false: the identity permutation keeps the diagonal blocks, meaning nearby tokens, and is found to matter more."
+      ]
+    },
+    "da5004-2025-t3-endterm-an-q20": {
+      "steps": [
+        "Each attention head in each encoder layer learns its own WQ, WK and WV. No weights are shared across heads or layers.",
+        "The encoder has 6 layers x 8 heads = 48 heads in total, with one self-attention block per layer.",
+        "Each head has 3 matrices, so the total is 48 x 3 = 144 weight matrices.",
+        "Note: the official key 144 counts individual matrices. If one 'set' means the triple (WQ, WK, WV), as the wording can suggest, the count would be 48."
+      ]
+    },
+    "da5004-2025-t3-endterm-an-q22": {
+      "steps": [
+        "For each token, every head in every layer stores one key vector and one value vector. So start with a factor of 2 for K and V.",
+        "Numbers stored per token = 2 x L x H x d_head = 2 x 32 x 16 x 128 = 131072.",
+        "Each number takes 2 bytes in FP16, so memory = 131072 x 2 = 262144 bytes (256 KB) per token. Do not mix up the two factors of 2: one is for K and V, the other is for bytes."
+      ]
+    },
+    "da5004-2025-t3-endterm-an-q23": {
+      "steps": [
+        "Read the term inside the loss: log P(x_(t+1) | x_1, ..., x_t). What is before the bar is predicted, and what is after it is the context.",
+        "The predicted token is x_(t+1), and the context has only the tokens from x_1 to x_t. Nothing from the right side appears.",
+        "So the model predicts x_(t+1) based only on x_1 up to x_t. Using both left and right context is masked language modelling as in BERT, and ignoring dependencies contradicts the conditional probability."
+      ]
+    },
+    "da5004-2025-t3-endterm-an-q24": {
+      "steps": [
+        "Teacher forcing is about what is fed as the previous tokens during training: the real ones or the model's own guesses.",
+        "In the loss, each term is log P(x_(t+1) | x_1, ..., x_t). These x values are from the training sequence itself, so the context is always the ground truth, even if the model guessed an earlier token wrongly.",
+        "So for every prediction the model is conditioned on the true x_1, ..., x_t. Feeding back its own predictions is what happens at inference, the loss covers all positions and not just wrong ones, and the causal mask still hides future tokens."
+      ]
+    },
+    "da5004-2025-t3-endterm-an-q25": {
+      "steps": [
+        "Teacher forcing needs the correct previous tokens. Ask whether these are available when the model is generating new text.",
+        "At inference there is no ground-truth sequence, so the model must feed its own previous outputs back as input.",
+        "In training it saw only correct prefixes. So after one wrong token it faces a kind of context it never saw, and errors can build up. This mismatch is called exposure bias.",
+        "So the reason is the unknown ground truth and the challenge is exposure bias. Speed is not the reason, and a decoder-only model needs no separate encoder."
+      ]
+    },
+    "da5004-2025-t3-endterm-an-q26": {
+      "steps": [
+        "The constraint is that the prediction of x_(t+1) may use only x_1 to x_t. Find the layer where one token can receive information from other tokens.",
+        "The feed-forward layer works on each token separately, and positional encoding only adds order information. A decoder-only model has no cross-attention.",
+        "Self-attention is where tokens mix. Its mask sets the scores for future positions to -infinity, so their softmax weight becomes 0. So the masked self-attention layer enforces the causal constraint."
+      ]
+    }
+  }
+}

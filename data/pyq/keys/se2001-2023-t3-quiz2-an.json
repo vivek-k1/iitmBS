@@ -1,0 +1,141 @@
+{
+  "paperId": "se2001-2023-t3-quiz2-an",
+  "questions": {
+    "se2001-2023-t3-quiz2-an-q239": {
+      "steps": [
+        "cd - swaps the current directory with the previous one. Just before the loop, current is /var and previous is /home/pinky.",
+        "The 1st cd - goes to /home/pinky, the 2nd comes back to /var, the 3rd goes to /home/pinky again, and so on.",
+        "So odd numbered turns end in /home/pinky and even numbered turns end in /var.",
+        "The loop runs 11 times, which is odd, so pwd prints /home/pinky."
+      ]
+    },
+    "se2001-2023-t3-quiz2-an-q240": {
+      "steps": [
+        "The script has two different files named file1 at the end: one in the main directory and one in dir1. See which echo writes to which.",
+        "mv ../file1 . moves the original file (content 0) into dir1. Then echo 1 > ../file1 creates a new file1 in the main directory.",
+        "echo 2 > file1 runs inside dir1, so it overwrites the moved file. Nothing changes it after that.",
+        "So cat ./dir1/file1 prints 2. The 1 belongs to the new file1 outside dir1."
+      ]
+    },
+    "se2001-2023-t3-quiz2-an-q241": {
+      "steps": [
+        "file1_h1 is a hard link, so it is tied to an inode and not to the name file1. Track where that inode goes after mv.",
+        "mv ../file1 . moves the original file into dir1 with the same inode. So file1_h1 and dir1/file1 are now the same file.",
+        "echo 1 > ../file1 then creates a brand new file1 with a new inode in the main directory. It has no relation with file1_h1.",
+        "echo 3 > file1_h1 changes only dir1/file1. So cat ./file1 still prints 1, not 3."
+      ]
+    },
+    "se2001-2023-t3-quiz2-an-q242": {
+      "steps": [
+        "Check whether file1_s1 exists inside dir1. See where each soft link was created.",
+        "ln -s file1 file1_s1 was run in the main directory. The links inside dir1 are only file1_s2, file1_s3 and file1_s4.",
+        "So echo 4 > ./dir1/file1_s1 just creates a new normal file in dir1. It does not write through any link.",
+        "The main file1 was created by echo 1 > ../file1 and is not changed, so cat ./file1 prints 1."
+      ]
+    },
+    "se2001-2023-t3-quiz2-an-q243": {
+      "steps": [
+        "Find where dir1/file1_s3 points. It was created inside dir1 with ln -s ../file1 file1_s3.",
+        "A relative soft link is resolved from the directory holding the link, so it points to file1 in the main directory, not to dir1/file1.",
+        "echo 5 > ./dir1/file1_s3 therefore changes the main file1 to 5.",
+        "dir1/file1 is the moved original that got 2 from echo 2 > file1. It is not touched, so cat ./dir1/file1 prints 2."
+      ]
+    },
+    "se2001-2023-t3-quiz2-an-q244": {
+      "steps": [
+        "Find where dir1/file1_s3 points. It was created inside dir1 with ln -s ../file1 file1_s3.",
+        "The path ../file1 is taken relative to dir1, so the target is file1 in the main directory. Its content is 1 after the script.",
+        "Writing to a soft link with > writes to its target, so echo 6 > ./dir1/file1_s3 changes the main file1 to 6.",
+        "cat ./file1 prints 6."
+      ]
+    },
+    "se2001-2023-t3-quiz2-an-q245": {
+      "steps": [
+        "arr1 groups by line number NR % 2 and arr2 groups by the value $1 % 2. Compare NR and $1 for this file.",
+        "The file has 1 to 10 in order, so NR and $1 are equal on every line. Both arrays get exactly the same additions.",
+        "For index 0 the sum is 2+4+6+8+10 = 30 in both arrays. For index 1 it is 1+3+5+7+9 = 25 in both.",
+        "The loop prints the index and then the difference, which is 0 each time. So the output is 0 0 and 1 0. The first number on each line is only the index."
+      ]
+    },
+    "se2001-2023-t3-quiz2-an-q246": {
+      "steps": [
+        "$? stores the exit status of the last command. In the shell, 0 means true or success, and non-zero means false.",
+        "First line: a = a is true and 1 -ne 2 is true, so v1 = 0.",
+        "Second line has the same two tests inside [[ ]] joined by &&, so it is also true and v2 = 0.",
+        "echo prints 0 + 0 = 0. Getting 2 comes from wrongly taking true as 1."
+      ]
+    },
+    "se2001-2023-t3-quiz2-an-q247": {
+      "steps": [
+        "The sed pattern finds a digit followed by the same digit, and replaces the pair by one copy. See which numbers from 1 to 100 have two equal digits together.",
+        "11, 22, ..., 99 are nine such numbers, and they become 1, 2, ..., 9. Also 100 has 00, so it becomes 10.",
+        "After sort -n these sit next to the original 1 to 9 and 10. uniq removes the duplicates, which are 9 + 1 = 10 lines.",
+        "The count is 100 - 10 = 90. Forgetting that 100 becomes 10 gives the wrong value 91."
+      ]
+    },
+    "se2001-2023-t3-quiz2-an-q248": {
+      "steps": [
+        "Read the regex ^[^0-9].*[0-9].*$ carefully. The ^ inside the square brackets means 'not'.",
+        "^[^0-9] means the first character is not a digit. After it, .*[0-9].* needs at least one digit somewhere later in the line.",
+        "For each match, the full line $0 is joined to arr[FILENAME] with ::: in between. END prints each filename with its collected lines.",
+        "So it prints the filename and all lines that have a number in them but not at the beginning. For example, a1b and ab5 are kept, but 1ab and abc are not. Ending with a number is not required."
+      ]
+    },
+    "se2001-2023-t3-quiz2-an-q249": {
+      "steps": [
+        "sed prints every line by default. To show only selected lines, first switch that off with -n and then use p for the lines you want.",
+        "sed -n with 8p;6p prints only lines 6 and 8. The order of the commands does not matter, as sed goes through the file from top to bottom.",
+        "sed -n with -e '6p' -e '8p' gives the same two rules separately, so it has the same output.",
+        "Without -n, all lines are printed and lines 6 and 8 come twice. 6,8p is a range, so it also prints line 7. So only the two -n commands with separate 6p and 8p are correct."
+      ]
+    },
+    "se2001-2023-t3-quiz2-an-q250": {
+      "steps": [
+        "Go through the pipeline stage by stage. Notice what text grep receives: is it file contents or file names?",
+        "find prints the paths of files ending in .doc under /home/users/Documents/. These paths go into grep as plain text lines.",
+        "grep -v 102421 keeps the lines that do not contain 102421. So it filters by the name (path) and drops the names having 102421.",
+        "xargs puts each remaining path in place of {} and runs mv to OfficeFiles. So doc files whose name does not match 102421 are moved. The content is never checked, because grep reads the piped list and does not open the files."
+      ]
+    },
+    "se2001-2023-t3-quiz2-an-q251": {
+      "steps": [
+        "Here <p>, abcd and </p> are on separate lines, and only the middle line is wanted. So select the range and then drop the two tag lines.",
+        "The sed command with the range and nested ! conditions prints a line only if it has neither <p> nor </p>. This leaves abcd.",
+        "The awk range prints all three lines from <p> to </p>, and grep -v \"<\" removes the lines having <. This also leaves abcd.",
+        "The plain sed range with p prints the tag lines as well. The version with !, between two patterns is invalid sed syntax. So the nested-condition sed and the awk with grep -v are correct."
+      ]
+    },
+    "se2001-2023-t3-quiz2-an-q252": {
+      "steps": [
+        "Here the text shares a line with a tag: <p>efgh and ijkl</p>. So removing full tag lines would also remove the text.",
+        "First select the lines from <p> to </p>. sed -n with the range and p does this, and the awk range pattern does the same.",
+        "Then sed -E 's#</?p>##g' deletes only the tags. The /? makes the slash optional, so both <p> and </p> are removed, leaving efgh and ijkl (with some blank lines). (The missing closing quote in the sed-only option looks like a printing slip.)",
+        "The nested ! version prints nothing here, because every line in both ranges has a tag. The version with !, between two patterns is invalid sed syntax. So the two commands that strip tags with the second sed are correct."
+      ]
+    },
+    "se2001-2023-t3-quiz2-an-q253": {
+      "steps": [
+        "Here <p>mnop</p> is on one line, so opening and closing tags must be matched on the same line. Think about what a range start,end does in this case.",
+        "The pattern <p>.*</p> matches that single line. sed -n with p prints it, and awk with the same pattern prints it by default.",
+        "Then sed -E 's#</?p>##g' removes both <p> and </p>, leaving mnop. (The missing closing quote in the sed-only option looks like a printing slip.)",
+        "The nested ! range skips the mnop line as it has the tags. Also, sed looks for the range end only from the next line, so it wrongly prints </body> and </html>. The version with !, between two patterns is invalid sed syntax. So the two single-line pattern commands are correct."
+      ]
+    },
+    "se2001-2023-t3-quiz2-an-q254": {
+      "steps": [
+        "Only commands ending in a single & run in the background. For each one, compare its running time with 5 seconds.",
+        "sleep 1 and sleep 2 are over before 5 seconds, and echo two finishes immediately.",
+        "The line with && and || runs in the foreground and finishes at once. Those are logical operators, not background markers.",
+        "sleep 6, sleep 7 and sleep 12 are still running after 5 seconds, so the answer is 3."
+      ]
+    },
+    "se2001-2023-t3-quiz2-an-q255": {
+      "steps": [
+        "Two things are needed: pick the line having model name (with a space), and then keep only the part after the colon.",
+        "grep for \"model name\" picks one line. egrep -o \":.*\" keeps the part from the colon onwards, that is : Intel(R) Core(TM) i5-1035G1 CPU @ 1.00GHz.",
+        "The colon is then removed either by sed 's/://g' or by cut -d: -f2-, and both leave the model name (with one leading space). model[ ]name is just another way to write a space in the pattern.",
+        "grep model name mycpuinfo without quotes searches for model in a file called name, and it would print full lines anyway. model_name with an underscore is not in the file. So the two pipelines are correct."
+      ]
+    }
+  }
+}

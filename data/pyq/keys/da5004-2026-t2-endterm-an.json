@@ -1,0 +1,92 @@
+{
+  "paperId": "da5004-2026-t2-endterm-an",
+  "questions": {
+    "da5004-2026-t2-endterm-an-q3": {
+      "steps": [
+        "You need the wrong statement. Use sin(a)sin(b) + cos(a)cos(b) = cos(a - b) to see how sinusoidal encodings behave.",
+        "The dot product of the encodings of two positions is the sum of cos(w_i x k) over all frequencies, where k is the distance. It is largest at k = 0, where it equals d/2, and tends to fall and oscillate as k grows.",
+        "With k = 0 the same identity gives squared norm d/2 for every position. Different one-hot vectors always have dot product 0 and distance sqrt(2), so they carry no information on how far apart positions are. These statements are correct.",
+        "So the incorrect statement is that the dot product strictly increases with distance over [0, infinity). It cannot even exceed d/2."
+      ]
+    },
+    "da5004-2026-t2-endterm-an-q6": {
+      "steps": [
+        "Layer Normalization uses the features of one sample, so take only the third row: [7, 5]. Do not use the column [1, 4, 7].",
+        "Mean = (7 + 5) / 2 = 6. Variance = (1 + 1) / 2 = 1, so the standard deviation is 1.",
+        "Normalised first feature = (7 - 6) / 1 = 1.",
+        "Apply scale and shift: 2 x 1 + 1 = 3."
+      ]
+    },
+    "da5004-2026-t2-endterm-an-q7": {
+      "steps": [
+        "The Viterbi method finds the best score for each prefix of the word, adding log-probabilities. The best path is the one with the highest (least negative) total.",
+        "Best score up to l: -0.5. Up to li: the maximum of li = -2.0 and l + i = -1.0, so -1.0.",
+        "Up to lio: the maximum of lio = -3.0 and l + io = -0.5 - 2.5 = -3.0, so -3.0. The token o alone is not in the vocabulary.",
+        "Up to lion: whole word lion = -6.0, best lio + n = -3.0 - 1.5 = -4.5, best li + on = -1.0 - 3.0 = -4.0. The highest is -4.0, so tracing back gives l,i,on."
+      ]
+    },
+    "da5004-2026-t2-endterm-an-q8": {
+      "steps": [
+        "A value is modified by clipping only when |i - j| > 16. If it is exactly 16 or -16, it stays the same. Count ordered pairs (i, j).",
+        "For a given distance r > 0 there are 128 - r pairs with i - j = r. So for r = 17 to 127 the counts are 111, 110, ..., 1.",
+        "Their sum is 111 x 112 / 2 = 6216.",
+        "The negative side gives the same number, so the total is 2 x 6216 = 12432."
+      ]
+    },
+    "da5004-2026-t2-endterm-an-q9": {
+      "steps": [
+        "First turn the logits into probabilities with softmax. Then add them from the largest until the total reaches 0.80.",
+        "Exponentials: 12.182, 6.050, 3.320, 1.649, 0.819, with sum 24.020. Probabilities: 0.507, 0.252, 0.138, 0.069, 0.034.",
+        "Cumulative totals: 0.507, then 0.759, then 0.897. Two tokens are still below 0.80, and the third crosses it.",
+        "So the candidates are token_1, token_2 and token_3, which is 3 tokens."
+      ]
+    },
+    "da5004-2026-t2-endterm-an-q10": {
+      "steps": [
+        "Find the top-p candidate set for p = 0.80 first, because renormalization divides only by the total probability of those tokens.",
+        "Softmax gives 0.507, 0.252, 0.138, 0.069, 0.034. The cumulative sum crosses 0.80 at the third token, so the kept tokens are token_1, token_2, token_3 with total 0.897.",
+        "The highest is token_1: 0.507 / 0.897 = 0.565.",
+        "So the answer is about 0.565, within the accepted range. The value 0.507 is the probability before renormalization."
+      ]
+    },
+    "da5004-2026-t2-endterm-an-q13": {
+      "steps": [
+        "In prefix language modelling, the first part of the text is given as the input prefix, and the model must generate what comes after it.",
+        "The prefix is \"The quick brown fox\". Remove it from the original sentence and see what is left.",
+        "The target is \"jumps over the lazy dog\". Repeating the full sentence is not needed because the prefix is already given, and sentinels such as <y> and <z> belong to T5 span corruption."
+      ]
+    },
+    "da5004-2026-t2-endterm-an-q18": {
+      "steps": [
+        "Here m = 1, so use x_1 = [2, 1, 3, 2]. Each output entry is the dot product of one row of W_Q with x_1.",
+        "Row 1 [1, 0, 1, 0] gives 2 + 3 = 5. Row 2 [0, 1, 0, 1] gives 1 + 2 = 3.",
+        "Row 3 [1, 0, -1, 0] gives 2 - 3 = -1. Row 4 [0, 1, 0, -1] gives 1 - 2 = -1.",
+        "So W_Q x_1 = [5, 3, -1, -1]."
+      ]
+    },
+    "da5004-2026-t2-endterm-an-q19": {
+      "steps": [
+        "Here n = 3, so use x_3 = [1, 3, 2, 4] with W_K. Each output entry is the dot product of one row of W_K with x_3.",
+        "Row 1 [1, 1, 0, 0] gives 1 + 3 = 4. Row 2 [0, 0, 1, 1] gives 2 + 4 = 6.",
+        "Row 3 [1, -1, 0, 0] gives 1 - 3 = -2. Row 4 [0, 0, 1, -1] gives 2 - 4 = -2.",
+        "So W_K x_3 = [4, 6, -2, -2]."
+      ]
+    },
+    "da5004-2026-t2-endterm-an-q20": {
+      "steps": [
+        "The rotation uses the relative position n - m = 3 - 1 = 2. With d = 4 there are two angles, theta_1 and theta_2.",
+        "theta_1 = 10000^0 = 1 and theta_2 = 10000^(-2/4) = 0.01. So the rotation angles are 2 and 0.02 radians.",
+        "First block: cos(2) = -0.416 and sin(2) = 0.909. Second block: cos(0.02) = 0.9998 and sin(0.02) = 0.020.",
+        "The maximum entry is cos(0.02) = 0.9998, which falls in the accepted range of 0.98 to 1.00. It is bigger than sin(2) = 0.909."
+      ]
+    },
+    "da5004-2026-t2-endterm-an-q21": {
+      "steps": [
+        "Use q^T k = (W_Q x_1)^T R (W_K x_3), where R is the rotation for relative position n - m = 2. The two vectors are [5, 3, -1, -1] and [4, 6, -2, -2].",
+        "The angles are 2 and 0.02 radians. Rotating the first pair: 4 cos(2) - 6 sin(2) = -7.120 and 4 sin(2) + 6 cos(2) = 1.140. Rotating the second pair: -2 cos(0.02) + 2 sin(0.02) = -1.960 and -2 sin(0.02) - 2 cos(0.02) = -2.040.",
+        "Dot product = 5(-7.120) + 3(1.140) + (-1)(-1.960) + (-1)(-2.040) = -35.602 + 3.421 + 1.960 + 2.040 = -28.18.",
+        "Note: the official key accepts about -20.5 (from -22 to -19), which differs from the value -28.18 obtained from the matrices and formula given here."
+      ]
+    }
+  }
+}

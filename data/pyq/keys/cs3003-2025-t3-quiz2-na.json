@@ -1,0 +1,166 @@
+{
+  "paperId": "cs3003-2025-t3-quiz2-na",
+  "questions": {
+    "cs3003-2025-t3-quiz2-na-q49": {
+      "steps": [
+        "DFS always goes deeper with the first neighbour given by MoveGen. Look at which neighbour of S comes first in alphabetical order.",
+        "From S the neighbours are A1 and B, so DFS goes to A1. From A1 the only new node is A2, then A3, then A4, and so on.",
+        "The A-branch has infinitely many nodes and no dead end, so DFS never backtracks to B. The goal is reachable only through S-B-C-G, so the answer is No."
+      ]
+    },
+    "cs3003-2025-t3-quiz2-na-q50": {
+      "steps": [
+        "Best-First Search picks the open node with the smallest h, ignoring path cost. Compare h of the A nodes with h(B).",
+        "After expanding S, OPEN has A1 with h = 1 and B with h = 3, so A1 is picked. That adds A2 with h = 1, which again beats B.",
+        "Every Ak has h = 1 < 3 and there are infinitely many of them, so B is never expanded. The path S-B-C-G is never found, so the answer is No."
+      ]
+    },
+    "cs3003-2025-t3-quiz2-na-q51": {
+      "steps": [
+        "Branch and Bound picks the partial path with the smallest cost g and does not use h. Compare the g-values along the A-branch with the cost of S-B-C-G.",
+        "Goal path: g(B) = 0.5, g(C) = 0.75, g(G) = 0.5 + 0.25 + 1 = 1.75.",
+        "A-branch: g(A1) = 1, g(A2) = 1.5, g(A3) = 1.75, g(A4) = 1.875, and the values approach 2. Only A1, A2 and A3 have cost <= 1.75.",
+        "So after a finite number of steps G (1.75) is cheaper than A4 (1.875) and gets picked. The answer is Yes, even though the A-branch is infinite."
+      ]
+    },
+    "cs3003-2025-t3-quiz2-na-q52": {
+      "steps": [
+        "A* picks the node with the smallest f = g + h. Compare f(B) with the f-values of the infinite A-branch.",
+        "f(B) = 0.5 + 3 = 3.5. For the A-branch, g(Ak) = 1 + 1/2 + 1/4 + ... which is always less than 2.",
+        "So f(Ak) = g(Ak) + 1 is always less than 3: it goes 2, 2.5, 2.75, 2.875 and so on.",
+        "There is always an A node with f < 3.5, so B is never expanded and G is never reached. The answer is No. The usual A* guarantee fails because the edge costs shrink towards 0 (and h also overestimates)."
+      ]
+    },
+    "cs3003-2025-t3-quiz2-na-q53": {
+      "steps": [
+        "Weighted A* uses f = g + w*h, here f = g + 2h. Compute f(B) and an upper limit for f(Ak).",
+        "f(B) = 0.5 + 2*3 = 6.5. For the A-branch, g(Ak) is always below 2, so f(Ak) = g(Ak) + 2*1 is always below 4.",
+        "The A-branch is infinite and always offers a node with f < 4, so B (6.5) is never picked. The only route to G is through B, so the answer is No."
+      ]
+    },
+    "cs3003-2025-t3-quiz2-na-q54": {
+      "steps": [
+        "A heuristic is admissible if h(n) <= h*(n), the true optimal cost to the goal, for every node. One violation is enough to reject it.",
+        "The only route from S to G is S-B-C-G, with cost 1/2 + 1/4 + 1 = 1.75. So h*(S) = 1.75, h*(B) = 1.25 and h*(C) = 1.",
+        "The given values are h(S) = 4, h(B) = 3 and h(C) = 2, all larger than the true costs. The heuristic overestimates, so the answer is No."
+      ]
+    },
+    "cs3003-2025-t3-quiz2-na-q55": {
+      "steps": [
+        "Every move is reversible, so the search can go back and forth on an edge. Think about what that does when we always prefer the largest cost.",
+        "If cyclic expansions are allowed, going X-Y-X-Y keeps increasing the cost. BnB-1 choosing the largest partial solution will loop forever, because the cost has no upper limit.",
+        "A* that keeps parent pointers for the largest g has the same trouble: a reverse move always gives a larger g to an old node, so pointers get overwritten and form cycles.",
+        "BnB-2 only extends paths without repeated nodes, so costs stay bounded and it can compare complete simple paths. Hence BnB-2 modified to refine the largest partial solution is the right choice."
+      ]
+    },
+    "cs3003-2025-t3-quiz2-na-q57": {
+      "steps": [
+        "In any tour each city touches exactly two edges. So take the two cheapest edges at each city, add them all up, and divide by 2 because each edge is counted from both ends.",
+        "A: 50+76 = 126, B: 40+80 = 120, C: 80+92 = 172, D: 40+50 = 90, E: 76+100 = 176.",
+        "Total = 126+120+172+90+176 = 684, and 684/2 = 342. The lower bound for S0 is 342."
+      ]
+    },
+    "cs3003-2025-t3-quiz2-na-q58": {
+      "steps": [
+        "TSP BnB refines a node by including or excluding one segment. The usual choice is the cheapest segment that is not yet decided.",
+        "At S0 nothing is decided, so look at the first entry in the sorted edge list: BD = 40, AD = 50, AE = 76, ...",
+        "The cheapest segment is BD with cost 40, so xy = BD (DB is the same two-way segment)."
+      ]
+    },
+    "cs3003-2025-t3-quiz2-na-q59": {
+      "steps": [
+        "First find xy: it is the cheapest edge, BD = 40. Now that BD is not allowed, only the rows of B and D change in the lower bound.",
+        "B can no longer use D, so its two cheapest are C:80 and A:88, sum 168. D can no longer use B, so its two cheapest are A:50 and C:96, sum 146.",
+        "The other rows stay the same: A = 126, C = 172, E = 176. Total = 126+168+172+146+176 = 788.",
+        "788/2 = 394, so the node that excludes BD has cost 394."
+      ]
+    },
+    "cs3003-2025-t3-quiz2-na-q60": {
+      "steps": [
+        "Find the first two segments: the cheapest edge BD (40), then the next cheapest AD (50). Including BD does not raise the bound (342 against 394 for excluding it), so the BD node is refined next.",
+        "With BD and AD fixed, the tour contains the chain B-D-A. City D is now full, and AB must be dropped because it would close a small loop B-D-A-B.",
+        "Cities C and E must fill the gap from A back to B. The two orders are A-C-E-B and A-E-C-B.",
+        "So the node represents 2 tours: B-D-A-C-E-B and B-D-A-E-C-B."
+      ]
+    },
+    "cs3003-2025-t3-quiz2-na-q61": {
+      "steps": [
+        "Take the segments in increasing order of cost: BD (40), AD (50), then AE (76). Then see which other edges are forced.",
+        "With BD, AD and AE fixed we have the chain B-D-A-E. Cities D and A are full, and BE is dropped because it would close the loop before visiting C.",
+        "C must therefore join both ends, so BC (80) and CE (100) are forced. Only one tour is left: A-D-B-C-E-A.",
+        "Cost = 40 + 50 + 76 + 80 + 100 = 346. The node cost is the exact tour cost because all 5 edges are known."
+      ]
+    },
+    "cs3003-2025-t3-quiz2-na-q62": {
+      "steps": [
+        "Squares are MAX and circles are MIN. A MAX strategy fixes one choice at each MAX node but must keep all choices of MIN. Start by backing up the values from the leaves.",
+        "MAX nodes just above the leaves: max(3,1) = 3, max(4,5) = 5, max(9,2) = 9, max(6,8) = 8. MIN nodes: left = min(3,5) = 3, right = min(9,8) = 8.",
+        "The root MAX picks the right side with value 8. There MAX plays to E (9) under one branch and to H (8) under the other.",
+        "MIN can choose either branch, so both leaves belong to the strategy. The answer is E,H."
+      ]
+    },
+    "cs3003-2025-t3-quiz2-na-q63": {
+      "steps": [
+        "A MAX strategy picks exactly one move at every MAX node that can be reached, and keeps all MIN moves. So multiply over MIN branches and add over MAX choices.",
+        "Suppose the root goes left. MIN can lead to two different MAX nodes, each with 2 choices, giving 2*2 = 4 strategies.",
+        "Going right also gives 2*2 = 4 strategies.",
+        "Total = 4 + 4 = 8 strategies."
+      ]
+    },
+    "cs3003-2025-t3-quiz2-na-q64": {
+      "steps": [
+        "The value of a MAX strategy is the smallest leaf in it, because MIN will choose the branch. The strategy best for MIN is the one where this minimum is as low as possible.",
+        "The lowest leaf in the whole tree is B with value 1, so the strategy must contain B. This means the root goes left and MAX picks B at the first MAX node.",
+        "MIN can also move to the other left MAX node, so the strategy needs one leaf from there too: C (4) or D (5). The minimum stays 1 in both cases.",
+        "So the answer is B,C, and B,D is equally acceptable."
+      ]
+    },
+    "cs3003-2025-t3-quiz2-na-q65": {
+      "steps": [
+        "Scan the leaves from left to right and keep alpha (best for MAX) and beta (best for MIN). A cut happens when alpha >= beta.",
+        "A = 3 and B = 1 give the first MAX node the value 3, so the left MIN node has beta = 3. At the next MAX node, C = 4 already makes its value >= 4, which is more than 3.",
+        "MIN will never go there, so D is cut (beta-cut). The left MIN value is 3, and the root gets alpha = 3.",
+        "On the right, E and F give 9, so beta = 9. Then G = 6 is less than 9, so H must also be checked. Only D is pruned."
+      ]
+    },
+    "cs3003-2025-t3-quiz2-na-q66": {
+      "steps": [
+        "The initial clusters in SSS* come from expanding down from the root: at a MAX node take all children, at a MIN node take only the leftmost child.",
+        "The root is MAX, so keep both MIN nodes. For each MIN node keep only its leftmost MAX child: the parent of A,B and the parent of E,F.",
+        "Those are MAX nodes, so keep all their leaves. The initial cluster is A,B,E,F."
+      ]
+    },
+    "cs3003-2025-t3-quiz2-na-q67": {
+      "steps": [
+        "Start from the initial cluster A (3), B (1), E (9), F (2). SSS* always works on the node with the highest value next.",
+        "E = 9 is the highest, so its MAX parent is solved with 9 and F is removed. The MIN node above still has another child, so that sibling MAX node is added as live with bound 9.",
+        "Expanding it adds G and H. They become solved with min(9,6) = 6 and min(9,8) = 8.",
+        "H = 8 is now on top and it solves its MAX parent, then the MIN node, then the root with value 8. C and D are never opened, so the new solved leaves are G,H."
+      ]
+    },
+    "cs3003-2025-t3-quiz2-na-q68": {
+      "steps": [
+        "SSS* keeps a priority queue sorted by h. It only acts on the node that is removed from the top, so ask: does anything happen just because a node was added?",
+        "When a live terminal node reaches the top, it is marked solved with value min(h, eval) and put back in the queue. So the statement about a live terminal node at the top is true.",
+        "A solved node affects its parent only when it is itself picked from the top. In this tree, leaf A (3) is solved early, but its MAX parent is not solved at that time because E (9) is ahead of it.",
+        "So the statement that only a solved node at the top decides when its parent is solved is also true. Both statements saying the parent is solved immediately when a child is added are false."
+      ]
+    },
+    "cs3003-2025-t3-quiz2-na-q69": {
+      "steps": [
+        "Compare start and goal. In the start, the arm holds A and B sits on C. In the goal, B is on the table with A on top of it.",
+        "B must be moved to the table, but the arm is busy with A. So first do Putdown(A), then Unstack(B,C), then Putdown(B).",
+        "Now B is on the table and clear, so do Pickup(A) and Stack(A,B).",
+        "The plan has 5 actions. Doing Stack(A,B) directly at the start does not help, because B would still be on C and A would have to be removed again."
+      ]
+    },
+    "cs3003-2025-t3-quiz2-na-q70": {
+      "steps": [
+        "An action is applicable when all its preconditions are true in the start state { clear(A), clear(B), holding(A), on(B,C), onTable(C) }.",
+        "Putdown(A) needs holding(A), which is true. Stack(A,B) needs holding(A) and clear(B), and both are true.",
+        "Pickup(A) needs armEmpty and onTable(A), but the arm is holding A. Putdown(B) and Putdown(C) need holding(B) and holding(C), which are false.",
+        "So the applicable actions are Putdown(A) and Stack(A,B)."
+      ]
+    }
+  }
+}

@@ -1,0 +1,193 @@
+{
+  "paperId": "da5006-2024-t2-endterm-an",
+  "questions": {
+    "da5006-2024-t2-endterm-an-q250": {
+      "steps": [
+        "The image gradient is (df/dx, df/dy). It points across an edge, in the direction where intensity changes, not along the edge.",
+        "The bar at the top in (ii) is horizontal. Intensity changes only when you move up or down, so its gradient is (0, df/dy). The bar at the left in (iii) is vertical. Intensity changes only when you move left or right, so its gradient is (df/dx, 0).",
+        "The slanted edge in (i) changes in both x and y, so both components are non-zero: (df/dx, df/dy). Picture (iv) shows an angle theta, which is the gradient direction tan^-1((df/dy)/(df/dx)).",
+        "So the correct matching is (i) = (df/dx, df/dy), (ii) = (0, df/dy), (iii) = (df/dx, 0), (iv) = tan^-1((df/dy)/(df/dx)). The common mistake is to swap (ii) and (iii) by thinking the gradient runs along the edge."
+      ]
+    },
+    "da5006-2024-t2-endterm-an-q251": {
+      "steps": [
+        "Separate the filters by job: one only blurs, one is a ready-made edge operator, and two use derivatives of a Gaussian. For the derivatives, imagine how a step edge looks after taking one derivative and then two.",
+        "A Gaussian filter is a weighted average, so it smooths edges (iii). A Sobel filter approximates image gradients, so it is used for edge detection (iv).",
+        "At an edge, the first derivative reaches a peak, so edges are where the gradient is high (v). The second derivative changes sign at that same peak, so edges are at zero crossings (ii).",
+        "Result: 1-iii, 2-iv, 3-v, 4-ii. The close wrong option matches the first derivative with low gradient, but low gradient means a flat region, not an edge."
+      ]
+    },
+    "da5006-2024-t2-endterm-an-q255": {
+      "steps": [
+        "A separable kernel is an outer product K = v h^T. So every row of K must be a multiple of the same row, and that row gives h.",
+        "The rows are [1 2 1], [2 4 2] and [1 2 1], which are 1, 2 and 1 times [1 2 1]. So h is proportional to [1 2 1], and the multipliers give v proportional to [1 2 1].",
+        "Now split the scale factor: 1/16 = (1/4) x (1/4). So v = (1/4)[1 2 1]^T and h = (1/4)[1 2 1]^T.",
+        "Check: centre = (2/4) x (2/4) = 4/16 and corner = (1/4) x (1/4) = 1/16, both match K. With h = (1/4)[1 2 2]^T the last column would be 2, 4, 2 instead of 1, 2, 1, so that option fails."
+      ]
+    },
+    "da5006-2024-t2-endterm-an-q257": {
+      "steps": [
+        "Three statements describe images and transformations correctly. For the filtering statement, ask how many input pixels are used to compute one output pixel.",
+        "A point operation uses one pixel, a local operation uses a small neighbourhood, and a global operation uses the whole image (for example, the Fourier transform).",
+        "A moving average filter replaces each pixel by the mean of a small window such as 3 x 3 around it. So it is a local operation.",
+        "Hence the statement calling moving average denoising a global operation is the false one. The others hold: stored images are discrete, an RGB image can be a function from (channel, height, width) to intensity, and I(x, -y) flips the image upside down."
+      ]
+    },
+    "da5006-2024-t2-endterm-an-q258": {
+      "steps": [
+        "Write what each model learns: discriminative learns p(y|x), generative learns p(x), and conditional generative learns p(x|y).",
+        "p(y|x) directly gives a label for an input, so the discriminative model assigns labels and learns features with supervision (i).",
+        "p(x) needs no labels. It gives low probability to outliers, learns features unsupervised, and can be sampled for new data (ii).",
+        "p(x|y) can generate data for a chosen label. With Bayes rule it can also assign labels while rejecting inputs that are unlikely under every label (iii). So the matching is 1-i, 2-ii, 3-iii."
+      ]
+    },
+    "da5006-2024-t2-endterm-an-q259": {
+      "steps": [
+        "IoU = area of intersection / area of union. The overlap is counted in both boxes, so do not simply add the two box areas for the union.",
+        "Each box has area 10 x 10 = 100, and the intersection has area 4 x 4 = 16.",
+        "Union = 100 + 100 - 16 = 184.",
+        "IoU = 16 / 184 = 0.087, which is about 8.7%."
+      ]
+    },
+    "da5006-2024-t2-endterm-an-q260": {
+      "steps": [
+        "First count how many Gaussian-blurred images are in the octave. Then recall that a DoG image is the difference of two neighbouring blurred images.",
+        "The scales run from k^0 sigma to k^(5-1) sigma: k^0, k^1, k^2, k^3, k^4 times sigma. That is 5 blurred images.",
+        "Subtracting neighbours gives the pairs (k^1, k^0), (k^2, k^1), (k^3, k^2) and (k^4, k^3).",
+        "So 5 blurred images give 5 - 1 = 4 DoG outputs. The value k = sqrt(2) and the size N x N do not affect this count."
+      ]
+    },
+    "da5006-2024-t2-endterm-an-q261": {
+      "steps": [
+        "In an integral image, the entry at (r, c) is the sum of all original pixels above and to the left of it, including itself.",
+        "The bottom-right entry covers the full image, so it is already the sum of all pixels. There is no need to add up the integral image entries.",
+        "That entry is 18. Check by recovering the pixels: rows [5 1 2], [1 2 2], [1 2 2], and 8 + 5 + 5 = 18."
+      ]
+    },
+    "da5006-2024-t2-endterm-an-q262": {
+      "steps": [
+        "Use output size = floor((N + 2P - K)/S) + 1, and apply it twice. The output of the first convolution is the input of the second.",
+        "First convolution: (64 + 2 x 1 - 6)/2 + 1 = 60/2 + 1 = 31. The feature map is 31 x 31.",
+        "Second convolution: (31 + 2 - 6)/2 = 27/2 = 13.5, and the floor is 13. Then 13 + 1 = 14.",
+        "So the final feature map is 14 x 14 and F = 14."
+      ]
+    },
+    "da5006-2024-t2-endterm-an-q263": {
+      "steps": [
+        "Block 1 is in the right-hand stack, which is the decoder. It is the first block after the positional encoding is added.",
+        "Three arrows (query, key, value) enter block 1, and all come from the decoder input itself. So it is a multi-head self-attention block.",
+        "While predicting the token at step t, the decoder must not see later tokens. So the attention to future positions is blocked by a mask.",
+        "The answer is Decoder Masked Multi-Head Attention. Do not confuse it with block 9, which also receives input from the encoder."
+      ]
+    },
+    "da5006-2024-t2-endterm-an-q264": {
+      "steps": [
+        "Block 2 is in the left-hand stack, which is the encoder. It is the second block, sitting above the attention block 8.",
+        "Each encoder layer has two sub-layers: multi-head self-attention first, and then a small fully connected network applied to each position separately.",
+        "Only one arrow enters block 2, not three for query, key and value. So it is not attention but the fully connected sub-layer.",
+        "The answer is Encoder Feed Forward Layer."
+      ]
+    },
+    "da5006-2024-t2-endterm-an-q265": {
+      "steps": [
+        "Block 3 is at the bottom of the right-hand (decoder) side, just before positional encoding is added.",
+        "The decoder receives the output tokens generated so far (shifted right). These tokens must be turned into vectors before the attention layers can use them.",
+        "That token-to-vector step is an embedding, and on the decoder side it works on output tokens.",
+        "The answer is Output Embedding. The matching block 6 on the encoder side is the input embedding."
+      ]
+    },
+    "da5006-2024-t2-endterm-an-q266": {
+      "steps": [
+        "Block 4 is the very last block at the top of the decoder. Think about what form the final prediction must have.",
+        "The block just below it (block 5) gives one raw score for each word in the vocabulary.",
+        "To pick the next word, these scores must become probabilities that are positive and sum to 1.",
+        "The function that does this is Softmax, so block 4 is Softmax."
+      ]
+    },
+    "da5006-2024-t2-endterm-an-q267": {
+      "steps": [
+        "Block 5 sits between the top of the decoder stack and the final block 4, which produces probabilities.",
+        "The decoder outputs a vector of model size (for example 512), but we need one score for each vocabulary word.",
+        "A single fully connected layer with no activation maps the model size to the vocabulary size. Its scores (logits) then go to the softmax.",
+        "The answer is Linear projection."
+      ]
+    },
+    "da5006-2024-t2-endterm-an-q268": {
+      "steps": [
+        "Block 6 is at the bottom of the left-hand (encoder) side, just before positional encoding is added.",
+        "The encoder receives the source tokens. They are only ids, so they must first be converted into dense vectors.",
+        "This token-to-vector step on the encoder side is the Input Embedding. The similar block 3 on the decoder side is the output embedding."
+      ]
+    },
+    "da5006-2024-t2-endterm-an-q269": {
+      "steps": [
+        "Block 7 is in the right-hand (decoder) stack. It is the third and last sub-layer before the output goes up to block 5.",
+        "A decoder layer has three sub-layers in order: masked self-attention (block 1), attention over the encoder output (block 9), and a position-wise fully connected network.",
+        "Block 7 has a single input arrow, not separate query, key and value arrows. So it is the fully connected sub-layer.",
+        "The answer is Decoder Feed Forward Layer."
+      ]
+    },
+    "da5006-2024-t2-endterm-an-q270": {
+      "steps": [
+        "Block 8 is the first block in the left-hand (encoder) stack, right after the positional encoding.",
+        "Three arrows (query, key, value) enter it, all from the same encoder input. This is multi-head self-attention.",
+        "The whole source sentence is available at once, so the encoder does not need to hide future tokens and no mask for them is used.",
+        "The answer is Encoder Multi-Head Attention."
+      ]
+    },
+    "da5006-2024-t2-endterm-an-q271": {
+      "steps": [
+        "Block 9 is the middle block of the right-hand (decoder) stack. Trace where its three input arrows come from.",
+        "Two arrows (keys and values) come from the output of the encoder. The third (query) comes from the decoder block below it.",
+        "So this block lets each decoder position look at the source sentence. It needs no future mask because the full source is known.",
+        "The answer is Decoder Multi-Head Attention (also called cross-attention). The masked one is block 1, not this."
+      ]
+    },
+    "da5006-2024-t2-endterm-an-q272": {
+      "steps": [
+        "A VAE samples the latent vector with the reparameterisation trick: z = mu + sigma * epsilon, computed element by element.",
+        "For z1 take the first entries: mu1 = 0.3, sigma1 = 0.01, epsilon1 = 0.1.",
+        "z1 = 0.3 + 0.01 x 0.1 = 0.3 + 0.001 = 0.301.",
+        "The key is this exact value, 0.301. The question says up to 2 decimal places, but the key was not rounded to 0.30."
+      ]
+    },
+    "da5006-2024-t2-endterm-an-q273": {
+      "steps": [
+        "Use the reparameterisation trick z = mu + sigma * epsilon, where the multiplication is element by element.",
+        "For z2 take the second entries: mu2 = 0.2, sigma2 = 0.5, epsilon2 = 0.2.",
+        "z2 = 0.2 + 0.5 x 0.2 = 0.2 + 0.1 = 0.3."
+      ]
+    },
+    "da5006-2024-t2-endterm-an-q274": {
+      "steps": [
+        "Use the reparameterisation trick z = mu + sigma * epsilon, where the multiplication is element by element.",
+        "For z3 take the third entries: mu3 = 0.1, sigma3 = 0.5, epsilon3 = 0.3.",
+        "z3 = 0.1 + 0.5 x 0.3 = 0.1 + 0.15 = 0.25."
+      ]
+    },
+    "da5006-2024-t2-endterm-an-q276": {
+      "steps": [
+        "Check two things carefully: which kind of activation makes an autoencoder behave like PCA, and what the target output of a denoising autoencoder is.",
+        "PCA is a linear projection. An autoencoder matches it only with linear activations and squared error loss, so the statement asking for non-linear activations is false.",
+        "A denoising autoencoder takes a noisy input but is trained to output the clean original. So reconstructing the noisy input as it is, is false.",
+        "An m x n x c feature map can be unrolled into m x n vectors of length c, and attention gives a weight to each one. These weights show where the model looked, so explainability comes as a byproduct. These two statements are true."
+      ]
+    },
+    "da5006-2024-t2-endterm-an-q279": {
+      "steps": [
+        "For each task, ask how detailed the output is: a label for the whole image, a label for each pixel, or a separate result for each object.",
+        "Classification gives only an image-level label: there is a car in the image (iii). Semantic segmentation labels pixels by class without separating objects: there are cars in these pixels (i).",
+        "Object detection finds each object separately, so it can count: there are 4 cars (ii). Instance segmentation counts the objects and also gives the pixel shape of each one (iv).",
+        "So the matching is 1-iv, 2-iii, 3-i, 4-ii. A common slip is to swap semantic segmentation and detection, but semantic segmentation cannot count cars that touch each other."
+      ]
+    },
+    "da5006-2024-t2-endterm-an-q282": {
+      "steps": [
+        "In self-supervised learning, the training signal comes from the data itself, with no human labels. Look for the method that needs a label given from outside.",
+        "Multi-view triplet loss gets its positives and negatives from time stamps. Contrastive loss gets them from augmented copies of an image. Frame order checking gets its target from the video sequence itself.",
+        "A class-conditional VAE gives the class label y to the encoder and decoder. So each training image must already have a class label.",
+        "Hence training a class-conditional VAE is not self-supervised. A plain VAE without labels would not have this problem."
+      ]
+    }
+  }
+}

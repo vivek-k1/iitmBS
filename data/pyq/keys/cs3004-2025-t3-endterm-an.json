@@ -1,0 +1,99 @@
+{
+  "paperId": "cs3004-2025-t3-endterm-an",
+  "questions": {
+    "cs3004-2025-t3-endterm-an-q4": {
+      "steps": [
+        "An additive mask uses 0 where attention is allowed and -infinity where it is blocked. Think about whether a token may attend to itself.",
+        "In masked self-attention, position i can see positions 1 to i, and this includes itself. Only future positions, above the diagonal, are blocked.",
+        "So every diagonal entry M_ii is 0, and their sum over t positions is 0. The -infinity entries are only above the diagonal, so they are not part of this sum."
+      ]
+    },
+    "cs3004-2025-t3-endterm-an-q5": {
+      "steps": [
+        "Count the learnable parameters of each model. Remember that pooling has none, and a convolution filter covers the full depth of its input.",
+        "Model A: 64*10 weights + 10 biases = 650.",
+        "Model B: Conv1 has 3*3*1*8 = 72 weights, and Conv2 has 3*3*8*10 = 720 weights. The total is 792, with no biases.",
+        "650 < 792, so p_A < p_B. Stride, padding and average pooling do not change the count."
+      ]
+    },
+    "cs3004-2025-t3-endterm-an-q7": {
+      "steps": [
+        "The decay depends on the number of mini-batch updates, not on epochs. First find how many updates are done by the end of epoch 2.",
+        "Two epochs give 2 * 100 = 200 updates. The rate is halved at update 150, and the next halving would be at update 300.",
+        "Only one halving has happened, so the learning rate is 0.1 * 0.5 = 0.05. The value 0.025 would need 300 updates."
+      ]
+    },
+    "cs3004-2025-t3-endterm-an-q9": {
+      "steps": [
+        "Look at the centre of the curve, where the output is 0.5. This happens when wx + b = 0, that is at x = -b/w.",
+        "With w > 0, increasing b makes -b/w smaller, so the centre moves left. So the curve shifts towards negative infinity.",
+        "The slope is w*sigma*(1 - sigma), and at the centre it is w/4. A larger w makes the curve steeper.",
+        "So the correct statements are that increasing b shifts the curve to the left, and that increasing w increases the slope."
+      ]
+    },
+    "cs3004-2025-t3-endterm-an-q10": {
+      "steps": [
+        "Count the CNN, RNN and output layer separately. The hidden state size is fixed by the encoder output, because that vector is used directly as s0.",
+        "CNN: 2 filters of 3*3*1 = 18 weights, with no bias. Global average pooling has no parameters and gives a vector of size 2, so the hidden size is 2.",
+        "RNN: U is 2 x 4 = 8, W is 2 x 2 = 4 and b has 2, so the total is 14. Output layer: 3 x 2 = 6 weights + 3 biases = 9.",
+        "Total = 18 + 14 + 9 = 41."
+      ]
+    },
+    "cs3004-2025-t3-endterm-an-q11": {
+      "steps": [
+        "The sentence is: red green ??? are colors. With d = 2 on both sides, all four known words are context words, so pick their columns from W_context.",
+        "red (index 5) = [1, 2], green (index 3) = [-0.5, -1], are (index 0) = [-2, -4], colors (index 2) = [-1, -2].",
+        "h = [1 - 0.5 - 2 - 1, 2 - 1 - 4 - 2] = [-2.5, -5].",
+        "Sum of the values in h = -2.5 - 5 = -7.5. The formula uses a plain sum, so do not divide by 4."
+      ]
+    },
+    "cs3004-2025-t3-endterm-an-q12": {
+      "steps": [
+        "Find h by adding the context columns of red, green, are and colors. Then score each word as (its row in W_word) dot h; the highest score also has the highest softmax probability.",
+        "h = [1, 2] + [-0.5, -1] + [-2, -4] + [-1, -2] = [-2.5, -5].",
+        "Scores: are 0, blue -7.5, colors 7.5, green 13.75, pink 11.25, red -2.5, white 17.5, yellow 2.5. For white: (-1)(-2.5) + (-3)(-5) = 17.5.",
+        "The highest is white, whose key is 6. The vocabulary keys start from 0, so do not answer 7."
+      ]
+    },
+    "cs3004-2025-t3-endterm-an-q13": {
+      "steps": [
+        "Think about which weights get a non-zero gradient in each matrix. One matrix is reached only through one-hot context inputs, and the other goes through softmax over all words.",
+        "W_context: only the columns of the 4 context words (red, green, are, colors) are used. Each has k = 2 values, so 4*2 = 8 weights are updated.",
+        "W_word: softmax gives every one of the 8 words a non-zero probability, so all rows get a gradient. That is 8*2 = 16 weights.",
+        "Total = 8 + 16 = 24."
+      ]
+    },
+    "cs3004-2025-t3-endterm-an-q14": {
+      "steps": [
+        "First find s1 = sigmoid(U*x1 + W*s0). Then multiply by V and apply softmax to the two values.",
+        "s1 = sigmoid(0.5*1 + 0.2*0) = sigmoid(0.5) = 0.6225, so V*s1 = [0.6225, -0.6225].",
+        "Softmax: e^0.6225 = 1.864 and e^-0.6225 = 0.537. So o1 = [1.864/2.401, 0.537/2.401] = [0.776, 0.224].",
+        "The closest choice is [0.78, 0.22]."
+      ]
+    },
+    "cs3004-2025-t3-endterm-an-q15": {
+      "steps": [
+        "The second hidden state needs the first one: s2 = sigmoid(U*x2 + W*s1). Then o2 = softmax(V*s2).",
+        "s1 = sigmoid(0.5) = 0.6225. So s2 = sigmoid(0.5*2 + 0.2*0.6225) = sigmoid(1.1245) = 0.7548.",
+        "V*s2 = [0.7548, -0.7548]. Softmax gives e^0.7548 = 2.127 and e^-0.7548 = 0.470, so o2 = [0.819, 0.181].",
+        "The closest choice is [0.82, 0.18]. The pair [0.78, 0.22] is the output of the first timestep."
+      ]
+    },
+    "cs3004-2025-t3-endterm-an-q16": {
+      "steps": [
+        "Cross entropy needs only the predicted probability of the true class. Check y2 = [0, 1] to see which entry of o2 to use.",
+        "s1 = sigmoid(0.5) = 0.6225 and s2 = sigmoid(1 + 0.2*0.6225) = 0.7548. Softmax of [0.7548, -0.7548] gives o2 = [0.819, 0.181].",
+        "The true class is the second one, so L = -ln(0.181) = 1.71.",
+        "The loss is high because the network gives only about 18% probability to the correct class."
+      ]
+    },
+    "cs3004-2025-t3-endterm-an-q17": {
+      "steps": [
+        "The new weight is W - 0.1 * dL/dW, where L is the loss at step 2. By the chain rule, dL/dW = dL/ds2 * ds2/dW.",
+        "With o2 = [0.819, 0.181] and y2 = [0, 1], o2 - y2 = [0.819, -0.819]. Multiplying by V = [1, -1] gives dL/ds2 = 0.819 + 0.819 = 1.638.",
+        "ds2/dW = s2*(1 - s2)*(s1 + W*ds1/dW). Since s0 = 0, ds1/dW = 0, so ds2/dW = 0.7548*0.2452*0.6225 = 0.1152.",
+        "dL/dW = 1.638*0.1152 = 0.189, so the new W = 0.2 - 0.1*0.189 = 0.181, which is 0.18."
+      ]
+    }
+  }
+}

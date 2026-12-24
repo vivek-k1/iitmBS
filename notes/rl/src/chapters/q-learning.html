@@ -1,0 +1,129 @@
+<!-- Q-learning. Text follows the Week 5 LaTeX notes, part IV, and the Week 6 notes, part II. Sources: lecture transcripts and slides of those weeks, Sutton & Barto 2nd ed. Sec. 6.5 to 6.7. Cliff grid: 200 runs per setting. Maximisation bias: 4,000 runs per setting. -->
+
+<section id="change">
+<h2>One small change</h2>
+<h3 id="max">Use the best next action</h3>
+<p>SARSA uses the value of the action it picks next. Q-learning uses the value of the best one, whatever it does next:</p>
+<div class="key">$$Q(S_t,A_t)\leftarrow Q(S_t,A_t)+\alpha\,\big[\,R_{t+1}+\gamma\max_a Q(S_{t+1},a)-Q(S_t,A_t)\,\big]$$</div>
+{{M:max}}
+<p>SARSA samples the Bellman equation of its own policy. Q-learning samples the optimality equation, so it aims straight at $q_*$. It needs only the state, the action, the reward and the next state. The next action does not appear.</p>
+<div class="ex"><h4>The same step as in the last chapter</h4><p>$Q(s,a)=3$, the reward is 1, $\gamma=0.9$ and $\alpha=0.5$. The next actions are worth 2, 5 and 1. The target is $1+0.9\times5=5.5$, and $Q(s,a)$ becomes $3+0.5\,(5.5-3)=4.25$. SARSA, which had picked the third action, got 2.45.</p></div>
+<div class="warn"><h4>Common mistakes</h4><ul><li>The maximum is over the actions of the next state, not of the current one.</li><li>If the next state is terminal, the target is just the reward.</li></ul></div>
+{{Q:max}}
+<h3 id="form">The same thing, written differently</h3>
+$$Q\leftarrow(1-\alpha)\,Q+\alpha\,\big[\,R+\gamma\max_a Q(S',a)\,\big]$$
+<p>This is a mix of the old value and the target. With $\alpha=1$ the old value is forgotten.</p>
+</section>
+
+<section id="offpolicy">
+<h2>Two policies at once</h2>
+<h3 id="behave">Do one thing, learn another</h3>
+<p>The agent behaves epsilon-greedily, because it has to explore. But it learns the values of the greedy policy, which never explores. The policy that acts is the behaviour policy. The policy that is learned is the target policy. When the two differ, the method is off-policy.</p>
+{{M:off}}
+<h3 id="any">Almost any behaviour will do</h3>
+<p>Since the update never asks what the agent does next, the behaviour can be anything that keeps coming back to every state and keeps trying every action there, even pure chance. Then a table of $Q$ still converges to $q_*$, with suitable step sizes. Epsilon-greedy is usually the better choice, because it spends the effort on the states that matter.</p>
+<p>A deterministic behaviour is not enough. Actions that are never tried are never learned, and neither are states that are never reached.</p>
+{{Q:any}}
+</section>
+
+<section id="cliffwalk">
+<h2>Cliff walking</h2>
+<h3 id="sideby">SARSA and Q-learning side by side</h3>
+<div class="demo" id="d-cliffs"><h4>Two learners, one cliff</h4><p class="hint">Both explore with the same epsilon. Which one will find the shorter path? Which one will collect more reward while it is learning? They need not be the same.</p><div class="body"></div></div>
+<p>Q-learning finds the best path, right along the edge. But while it learns it still takes random steps, and there some of them are falls. With epsilon 0.2 it falls in about one episode out of four, SARSA in about one out of twelve. SARSA collects more reward along the way, although its path is longer.</p>
+{{M:cliff}}
+<h3 id="choose">Which one to use</h3>
+<ul><li>If you will switch exploration off after learning, use Q-learning. It has learned the best policy.</li><li>If the agent has to keep exploring, or if mistakes during learning are expensive, SARSA is safer.</li><li>If epsilon shrinks to zero slowly enough, both reach the best policy.</li></ul>
+{{Q:choose}}
+</section>
+
+<section id="expected">
+<h2>Expected SARSA</h2>
+<h3 id="average">Average instead of sampling</h3>
+<p>SARSA picks one next action, and its target jumps up and down with that pick. But the agent knows its own policy, so it can compute the average over all next actions:</p>
+<div class="key">$$Q(S_t,A_t)\leftarrow Q(S_t,A_t)+\alpha\,\Big[\,R_{t+1}+\gamma\sum_a\pi(a\mid S_{t+1})\,Q(S_{t+1},a)-Q(S_t,A_t)\Big]$$</div>
+{{M:expected}}
+<figure class="fig"><div class="pair tri"><svg viewBox="0 0 300 200" role="img" aria-label="SARSA uses the next action it picks."><text x="150" y="18" class="mid strong">SARSA</text><circle cx="150" cy="40" r="6.5" class="ac"/><text x="166" y="45"><tspan class="mi">s</tspan>, <tspan class="mi">a</tspan> given</text><path class="ln" d="M150 47V78" marker-end="url(#ah)"/><circle cx="150" cy="94" r="15" class="nd"/><text x="150" y="99" class="mid"><tspan class="mi">s</tspan>′</text><path class="ln" d="M138 104L70 146"/><circle cx="70" cy="152" r="7" class="ac"/><path class="ln" d="M150 109L150 146"/><circle cx="150" cy="152" r="7" class="ac"/><path class="ln-b" d="M162 104L230 146"/><circle cx="230" cy="152" r="7" class="f-b"/><text x="150" y="186" class="mid cb">the one it picks</text></svg><svg viewBox="0 0 300 200" role="img" aria-label="Q-learning uses the best next action."><text x="150" y="18" class="mid strong">Q-learning</text><circle cx="150" cy="40" r="6.5" class="ac"/><text x="166" y="45"><tspan class="mi">s</tspan>, <tspan class="mi">a</tspan> given</text><path class="ln" d="M150 47V78" marker-end="url(#ah)"/><circle cx="150" cy="94" r="15" class="nd"/><text x="150" y="99" class="mid"><tspan class="mi">s</tspan>′</text><path class="ln" d="M138 104L70 146"/><circle cx="70" cy="152" r="7" class="ac"/><path class="ln" d="M150 109L150 146"/><circle cx="150" cy="152" r="7" class="ac"/><path class="ln" d="M162 104L230 146"/><circle cx="230" cy="152" r="7" class="ac"/><path d="M107 128Q150 144 193 128" class="arcm"/><text x="150" y="186" class="mid cb">the best of them</text></svg><svg viewBox="0 0 300 200" role="img" aria-label="Expected SARSA averages all next actions."><text x="150" y="18" class="mid strong">Expected SARSA</text><circle cx="150" cy="40" r="6.5" class="ac"/><text x="166" y="45"><tspan class="mi">s</tspan>, <tspan class="mi">a</tspan> given</text><path class="ln" d="M150 47V78" marker-end="url(#ah)"/><circle cx="150" cy="94" r="15" class="nd"/><text x="150" y="99" class="mid"><tspan class="mi">s</tspan>′</text><path class="ln" d="M138 104L70 146"/><circle cx="70" cy="152" r="7" class="ac"/><path class="ln" d="M150 109L150 146"/><circle cx="150" cy="152" r="7" class="ac"/><path class="ln" d="M162 104L230 146"/><circle cx="230" cy="152" r="7" class="ac"/><path d="M107 128H193" class="arcm"/><text x="150" y="186" class="mid cb">the average of them</text></svg></div><figcaption>All three take the same step in the environment. They differ only in what they do with the next actions.</figcaption></figure>
+<div class="demo" id="d-three"><h4>One step, three targets</h4><p class="hint">The reward is 1, the discount 0.9, and the next actions are worth 2, 5 and 1. Draw next actions and watch the SARSA target jump. Where does its average go? What happens to the other two when epsilon changes?</p><div class="body"></div></div>
+<p>Expected SARSA has the same target on average, with less noise, so it can take larger steps. The price is a little more work per step. If the policy in the sum is the greedy one, the sum becomes the maximum, and Expected SARSA turns into Q-learning.</p>
+{{Q:average}}
+</section>
+
+<section id="bias">
+<h2>Too optimistic</h2>
+<h3 id="lucky">The maximum picks the lucky one</h3>
+<p>Two actions are both worth 0. Your estimates are noisy: each is +1 or −1 with equal chance, independently of the other. The larger of the two is +1 in three cases out of four, so on average it is $\tfrac34-\tfrac14=0.5$. The true best value is 0.</p>
+{{M:lucky}}
+<p>This is maximisation bias. The maximum keeps the errors that are too high and drops the ones that are too low. In this example it gets worse with every further action.</p>
+{{Q:lucky}}
+<h3 id="wrongway">Going the wrong way</h3>
+<figure class="fig slim">
+<svg viewBox="0 0 460 176" role="img" aria-label="From A, right ends with reward 0. Left leads to B, from which many actions end with a reward of minus 0.1 on average."><circle cx="300" cy="88" r="24" class="nd"/><text x="300" y="93" class="mid">A</text><circle cx="150" cy="88" r="24" class="nd"/><text x="150" y="93" class="mid">B</text><rect x="400" y="70" width="50" height="36" class="gg"/><text x="425" y="93" class="mid strong">end</text><rect x="6" y="70" width="50" height="36" class="gg"/><text x="31" y="93" class="mid strong">end</text><path class="ln" d="M324 88H398" marker-end="url(#ah)"/><text x="361" y="78" class="mid">right, 0</text><path class="ln" d="M276 88H176" marker-end="url(#ah)"/><text x="226" y="78" class="mid">left, 0</text><path class="ln" d="M128 74Q95 42 60 67" marker-end="url(#ah)"/><path class="ln" d="M128 83Q95 70 60 80" marker-end="url(#ah)"/><path class="ln" d="M128 93Q95 106 60 96" marker-end="url(#ah)"/><path class="ln" d="M128 102Q95 134 60 109" marker-end="url(#ah)"/><text x="98" y="20" class="mid sm">many actions</text><text x="98" y="162" class="mid sm">−0.1 on average</text><text x="98" y="36" class="mid sm"></text></svg>
+<figcaption>Going right is best: it pays 0. Going left leads to B, where every action pays −0.1 on average, but with a lot of noise.</figcaption></figure>
+<div class="demo" id="d-bias"><h4>Fooled by noise</h4><p class="hint">With epsilon 0.1, a perfect learner would still go left in 5% of the episodes, by chance. How often will Q-learning go left at first?</p><div class="body"></div></div>
+<p>With ten actions in B, Q-learning goes left nine times out of ten at first. Some action there has been lucky, and the maximum believes it. More samples cure this in the end, but slowly. SARSA suffers too, a little less, because it is greedy most of the time.</p>
+</section>
+
+<section id="double">
+<h2>Double Q-learning</h2>
+<h3 id="tables">Two tables, two jobs</h3>
+<p>The trouble is that the same numbers do two jobs: they choose the action, and they say what it is worth. Keep two tables and split the jobs. When you update the first, it chooses and the second one judges:</p>
+<div class="key">$$Q_1(S,A)\leftarrow Q_1(S,A)+\alpha\,\Big[\,R+\gamma\,Q_2\big(S',\,\arg\max_a Q_1(S',a)\big)-Q_1(S,A)\Big]$$</div>
+{{M:double}}
+<p>A coin decides which table is updated in each step, so no sample is used for both. When the second table is updated, the roles are swapped. The agent acts epsilon-greedily for the sum of the two.</p>
+<div class="ex"><h4>One update by hand</h4><p>The reward is 2, $\gamma=0.9$, $\alpha=0.1$ and $Q_1(s,a)=4$. In the next state $Q_1$ says 6, 2, 4 and $Q_2$ says 3, 7, 5. $Q_1$ chooses the first action. $Q_2$ says it is worth 3. The target is $2+0.9\times3=4.7$, and the new value is $4+0.1\,(4.7-4)=4.07$.</p></div>
+<p>An action that was lucky in one table is usually not lucky in the other. This removes most of the bias, but it can make the estimates slightly too low. Both tables still converge to $q_*$.</p>
+{{Q:tables}}
+</section>
+
+<section id="cases">
+<h2>Where it was used</h2>
+<h3 id="story">Four lifts, ten floors</h3>
+<p>You press the button and wait. Which of the four lifts should come? In 1995 Robert Crites and Andrew Barto let Q-learning find an answer, for a simulated building with ten floors in the evening rush. Each lift was an agent of its own. At a floor it decided whether to stop or to go on. The cost was the squared waiting time of the passengers, so long waits hurt most.</p>
+<p>There are far too many states for a table, so a neural network stored the values. The learned lifts did better than the best rules known to the authors.</p>
+<p>Later researchers looked at the price. The learning had taken 60,000 hours of simulated operation, for one single pattern of traffic. Compared with a much faster method, the waiting time was only 2.65 % shorter. In their view that did not justify the effort.</p>
+<div class="ex"><h4>What to take from it</h4><p>Both statements are true. The method works on a hard problem that many others had worked on, and yet the gain over a good simple method was small. Always compare with the best simple method, and count what the learning costs.</p></div>
+{{Q:lesson}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Explain Q-learning.</summary>
+<p>"I keep a value for each pair of state and action. After each step I move it towards the reward plus the discounted value of the best next action. Because the target uses the best action and not the one I take, I learn about the greedy policy while I behave differently, for example while exploring."</p></details>
+<details class="more"><summary>Why is Q-learning off-policy, and why does it need no importance sampling?</summary>
+<p>"It is off-policy because it learns the values of the greedy policy from data of another one. It needs no ratios because the only action in the update that the behaviour chose is the one being valued. The next action is computed by a maximum and not sampled."</p></details>
+<details class="more"><summary>What is maximisation bias, and what do you do about it?</summary>
+<p>"The maximum of noisy estimates is too high on average, because it picks the lucky ones. The values become too optimistic, and the agent may prefer uncertain actions. Double Q-learning separates the jobs: one table chooses the action, the other gives its value."</p></details>
+<details class="more"><summary>Does Q-learning always converge?</summary>
+<p>"With a table yes, if every pair is tried again and again and the step sizes shrink in a suitable way. With function approximation there is no such guarantee, because shared weights, own estimates and foreign data come together. Then I need tricks such as a replay buffer and a target network, and I watch whether the values stay plausible."</p></details>
+<details class="more"><summary>After training, the values are far higher than any return you have seen. What do you do?</summary>
+<p>"I first compute the largest value that is possible: the largest reward divided by one minus gamma. If the values are above that, something is wrong. Then I check the end of episodes, the size of the step, and the maximisation bias. Double Q-learning is a cheap test for the last one."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Write tabular Q-learning for the Taxi or FrozenLake task of Gymnasium. Plot the reward during learning with exploring, and separately the reward of the greedy policy every 100 episodes. Explain the gap between the two curves.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part of the chapter. Hide the leaves to see how much you can recall, then click one to check it.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>These questions cover the whole chapter. Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made. Calculations come back with new numbers when you start again.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>
+

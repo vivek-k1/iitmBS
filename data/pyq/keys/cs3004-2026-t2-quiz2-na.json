@@ -1,0 +1,151 @@
+{
+  "paperId": "cs3004-2026-t2-quiz2-na",
+  "questions": {
+    "cs3004-2026-t2-quiz2-na-q2": {
+      "steps": [
+        "Bias depends mainly on how flexible the model family is. Variance depends on how much the fitted curve changes when the training sample changes.",
+        "The model stays a degree-25 polynomial, so its flexibility does not change. Its bias (already low for such a flexible model) stays about the same.",
+        "With more samples, the 26 coefficients are pinned down better and the curve cannot chase the noise of a few points. So the fit changes less from one sample to another, and variance goes down.",
+        "So variance tends to decrease while bias stays about the same. More data does not reduce bias significantly, and it does not promise that both become zero."
+      ]
+    },
+    "cs3004-2026-t2-quiz2-na-q3": {
+      "steps": [
+        "eta_t is at its minimum when the max(0, ...) part is 0. That happens when the absolute value term equals 1.",
+        "At t = 0: t/mu = 0 and the floor is 1, so |0 - 2 + 1| = 1 and the max part is 0. So eta = 0.001, the minimum.",
+        "At t = 500: |1 - 2 + 1| = 0, so the max part is 1 and eta = 0.1, the maximum. At t = 1000: the floor is 2, so |2 - 4 + 1| = 1 and eta is back to the minimum.",
+        "One full cycle is 2*mu = 1000 iterations, so the minimum occurs at t = 0, 1000, 2000, and so on. The points 500, 1500, 2500 are the peaks, not the minimum."
+      ]
+    },
+    "cs3004-2026-t2-quiz2-na-q4": {
+      "steps": [
+        "Run the recursion for v three times, starting from v0 = 0. Note that v still decays when the gradient is 0.",
+        "v1 = 0.9*0 + 0.1*10^2 = 10. v2 = 0.9*10 + 0 = 9. v3 = 0.9*9 + 0 = 8.1.",
+        "Effective learning rate = 0.01 / sqrt(8.1) = 0.01 / 2.846 = 0.0035.",
+        "It has gone up from 0.01/sqrt(10) = 0.0032 at iteration 1, because RMSProp slowly forgets the old large gradient."
+      ]
+    },
+    "cs3004-2026-t2-quiz2-na-q5": {
+      "steps": [
+        "AdaGrad has no decay factor: v_t = v_(t-1) + gradient^2. See what happens to v when the gradients are 10, 0, 0.",
+        "v1 = 0 + 100 = 100. v2 = 100 + 0 = 100. v3 = 100 + 0 = 100.",
+        "The effective learning rate is 0.01/sqrt(100) = 0.01/10 = 0.001 at all three iterations.",
+        "So it stays constant at 0.001. It would increase only in RMSProp, where v decays, and it would decrease only if new non-zero gradients kept coming."
+      ]
+    },
+    "cs3004-2026-t2-quiz2-na-q6": {
+      "steps": [
+        "Put k = 2 in the formula and see how the ensemble error depends on C when V is fixed.",
+        "mse = V/2 + C/2 = (V + C)/2. This increases with C, so you need the smallest allowed C.",
+        "The allowed range is -V <= C <= V, so the smallest value is C = -V, and mse = (V - V)/2 = 0.",
+        "With C = -V the errors of the two models cancel exactly. C = 0 gives only V/2 = 6, and C = V gives 12, which means no benefit from the ensemble."
+      ]
+    },
+    "cs3004-2026-t2-quiz2-na-q7": {
+      "steps": [
+        "Look at the two coefficients in the formula, 1/k and (k-1)/k, and find their limits as k grows very large.",
+        "1/k goes to 0, so the V/k = 12/k term disappears.",
+        "(k-1)/k = 1 - 1/k goes to 1, so the second term becomes C0.",
+        "So the error converges to C0. Averaging removes only the independent part of the errors; the shared (correlated) part stays, so it would reach 0 only if C0 were 0."
+      ]
+    },
+    "cs3004-2026-t2-quiz2-na-q8": {
+      "steps": [
+        "Each unit is kept or dropped independently, so the number of retained units follows a binomial distribution. Check whether p is the probability to keep or to drop.",
+        "Here p = 0.7 is the retention probability, and there are n = 10 units.",
+        "Expected number retained = n*p = 10 * 0.7 = 7. The value 3 would be the expected number of dropped units."
+      ]
+    },
+    "cs3004-2026-t2-quiz2-na-q9": {
+      "steps": [
+        "Every unit has only two states in a forward pass: kept or dropped. Think about how the choices of the 10 units combine.",
+        "The choices are independent, so multiply them: 2 * 2 * ... * 2, ten times.",
+        "This gives 2^10 = 1024 possible thinned sub-networks. The value p = 0.7 changes how likely each one is, not how many exist, and 10! would count orderings, which do not matter here."
+      ]
+    },
+    "cs3004-2026-t2-quiz2-na-q10": {
+      "steps": [
+        "The pre-activation is the weighted sum of the inputs before Leaky ReLU is applied. There is no bias term here.",
+        "a = w1*x1 + w2*x2 = 2*4 + (-3)*3.",
+        "a = 8 - 9 = -1. The value alpha = 0.1 is not used yet, because it belongs to the activation step."
+      ]
+    },
+    "cs3004-2026-t2-quiz2-na-q11": {
+      "steps": [
+        "First get a = 2*4 + (-3)*3, then put it in f(a) = max(0.1*a, a). Be careful when comparing negative numbers.",
+        "a = 8 - 9 = -1, so f(-1) = max(0.1*(-1), -1) = max(-0.1, -1).",
+        "-0.1 is larger than -1, so f(a) = -0.1. Standard ReLU would give 0 here."
+      ]
+    },
+    "cs3004-2026-t2-quiz2-na-q12": {
+      "steps": [
+        "The pre-activation of this neuron is 2*4 - 3*3 = -1, which is negative. Compare the slope of ReLU and Leaky ReLU at such a point.",
+        "For a < 0, ReLU has slope 0, so no gradient passes and the weights do not update. If this happens for all inputs, the neuron is dead for good.",
+        "Leaky ReLU has slope 0.1 for a < 0, so a small gradient still flows and the neuron can recover. This is the main reason for using it.",
+        "The other reasons fail: it is not cheaper than ReLU, its output is not limited to [-1, 1], and it is not zero-centred like tanh."
+      ]
+    },
+    "cs3004-2026-t2-quiz2-na-q13": {
+      "steps": [
+        "Use sigma'(a) = sigma(a) * (1 - sigma(a)), and think about where a = 15 lies on the S-shaped curve.",
+        "sigma(15) = 1/(1 + e^-15), which is about 0.9999997. So 1 - sigma(15) is about 0.0000003.",
+        "The product is about 0.0000003, which is practically 0. The curve is flat here, so the neuron has saturated and hardly learns.",
+        "The value 0.25 is the maximum slope, reached only at a = 0. The slope can never be near 1, and it is defined everywhere."
+      ]
+    },
+    "cs3004-2026-t2-quiz2-na-q14": {
+      "steps": [
+        "The earlier value a = 15 does not matter any more. Look at the slope of max(0, a) in the new situation, where a < 0 for all inputs.",
+        "For a < 0, ReLU outputs a constant 0, so f'(a) = 0.",
+        "The gradients of w and b both contain f'(a) as a factor, so they are 0 for every input. The weights and bias then stop changing, and a stays negative.",
+        "So f'(a) = 0 and the neuron may stay dead permanently. A slope of 1 holds only for a > 0, and it cannot switch between 0 and 1 because a is negative for all future inputs."
+      ]
+    },
+    "cs3004-2026-t2-quiz2-na-q15": {
+      "steps": [
+        "The gradient of a filter weight is a sum over positions of (backpropagated signal) * (input pixel that the weight touches). So check which pixels each weight touches as the 2x2 filter slides.",
+        "w1 and w2 are in the top row of the filter, so they touch only rows 1 and 2 of the image. All those pixels are 0, so their gradients are always 0.",
+        "w3 and w4 are in the bottom row, so they touch rows 2 and 3. When the filter is at the bottom positions (o21 and o22), they multiply pixels equal to 1.",
+        "So only w3 and w4 can receive a non-zero gradient. This needs ReLU to be active at those outputs, that is, w3 + w4 > 0."
+      ]
+    },
+    "cs3004-2026-t2-quiz2-na-q16": {
+      "steps": [
+        "dL/dw3 is the sum over all four outputs of dL/do * (ReLU slope) * (the pixel that w3 multiplies there). First find that pixel for each output.",
+        "For the top outputs o11 and o12, w3 multiplies pixels in row 2, which are 0, so they contribute 0.",
+        "For o21 and o22, w3 multiplies the row 3 pixels (columns 1 and 2), which are both 1. The pre-activation there is w3 + w4 > 0, so the ReLU slope is 1.",
+        "dL/dw3 = 0 + 0 + 1*1*1 + 1*1*1 = 2. The two add up because the same weight is shared across positions."
+      ]
+    },
+    "cs3004-2026-t2-quiz2-na-q17": {
+      "steps": [
+        "Use output = (W - F + 2P)/S + 1 and demand that the output equals the input width 48.",
+        "With F = 7 and S = 1: 48 - 7 + 2P + 1 = 48, so 2P = 6.",
+        "P = 3. In general, for stride 1 and an odd kernel, same-size padding is (F - 1)/2 = (7 - 1)/2 = 3."
+      ]
+    },
+    "cs3004-2026-t2-quiz2-na-q18": {
+      "steps": [
+        "Find the spatial size from (W - F + 2P)/S + 1. The output depth is decided by the number of filters, not by the input depth.",
+        "Width and height = (48 - 7 + 0)/1 + 1 = 42.",
+        "There are K = 4 filters and each gives one 42 x 42 map, so the depth is 4.",
+        "The output shape is 42 x 42 x 4. Getting 41 means the +1 was missed, and depth 3 wrongly copies the input channels."
+      ]
+    },
+    "cs3004-2026-t2-quiz2-na-q19": {
+      "steps": [
+        "The layer in the previous question has 4 filters of size 7 x 7 on an input of depth 3. Each filter covers the full input depth and has one bias.",
+        "Weights in one filter = 7 * 7 * 3 = 147. With its bias, that is 148.",
+        "Total = 4 * 148 = 592 (588 weights + 4 biases). The 48 x 48 image size does not matter, because the filter weights are shared across positions."
+      ]
+    },
+    "cs3004-2026-t2-quiz2-na-q20": {
+      "steps": [
+        "The effective rate is eta/sqrt(v_t + epsilon), so ask how v_t changes: AdaGrad only adds squared gradients, while RMSProp takes a decaying average.",
+        "In AdaGrad, a sparse feature has zero gradient most of the time, so its v grows slowly and its learning rate decays slowly. A dense feature adds a gradient at almost every step, so its rate decays fast.",
+        "In RMSProp, v can shrink when recent gradients are small, so the rate can go up and is not guaranteed to be non-increasing. AdaDelta replaces eta_0 with a running average of past updates, so it does not depend on the initial learning rate.",
+        "Adam averages squared gradients (L2-based), and AdaMax uses a max-norm (L-infinity) version. So the true statements are the slow decay for sparse features in AdaGrad and the Adam versus AdaMax one."
+      ]
+    }
+  }
+}

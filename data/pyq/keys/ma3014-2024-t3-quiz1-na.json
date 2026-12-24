@@ -1,0 +1,93 @@
+{
+  "paperId": "ma3014-2024-t3-quiz1-na",
+  "questions": {
+    "ma3014-2024-t3-quiz1-na-q172": {
+      "steps": [
+        "Apply x_t = 5 * x_(t-1) and keep only the remainder after dividing by 100, starting from x0 = 3.",
+        "x1 = 5 * 3 = 15. x2 = 5 * 15 = 75. Neither crosses 100, so nothing changes under mod 100.",
+        "x3 = 5 * 75 = 375, and 375 mod 100 = 75.",
+        "So x1 = 15, x2 = 75, x3 = 75. The sequence is now stuck at 75, and 25 never appears."
+      ]
+    },
+    "ma3014-2024-t3-quiz1-na-q173": {
+      "steps": [
+        "Separate the pmf into two parts: the plain distribution weighted by (1-delta), and the extra mass delta. See which value of k gets the extra mass.",
+        "For k = 1,...,n the term C(n,k) p^k (1-p)^(n-k) is the Binomial(n, p) pmf, multiplied by (1-delta).",
+        "At k = 0 the Binomial pmf is (1-p)^n, and here it appears as delta + (1-delta)(1-p)^n. So the extra probability delta is added at 0.",
+        "X is therefore a zero inflated Binomial. It is not one inflated, since k = 1 has no extra mass, and not Negative binomial, since k stops at n."
+      ]
+    },
+    "ma3014-2024-t3-quiz1-na-q174": {
+      "steps": [
+        "Accept-reject needs a finite c with target/proposal <= c for all k = 0, 1, 2, .... Write this ratio for the two geometric pmfs.",
+        "The ratio is p1(1-p1)^k / (p2(1-p2)^k) = (p1/p2) * ((1-p1)/(1-p2))^k.",
+        "If (1-p1)/(1-p2) > 1, the ratio grows without limit as k increases, so no finite c exists. It stays bounded only when 1-p1 <= 1-p2.",
+        "That means p1 >= p2, and then c = p1/p2. In words, the proposal must have a tail at least as heavy as the target."
+      ]
+    },
+    "ma3014-2024-t3-quiz1-na-q175": {
+      "steps": [
+        "p^(1) is given, so read off X1 directly. For X2, substitute p^(1) into P(X=k) = 0.4 p^(1) + 0.6 p^(2) and solve for p^(2).",
+        "X1 takes each of 1, 2, 3, 4 with probability 1/4, so X1 is Uniform{1,2,3,4}.",
+        "For k = 1 to 4: 0.10 = 0.4(0.25) + 0.6 p^(2), so p^(2) = 0. For k = 5 to 8: 0.15 = 0 + 0.6 p^(2), so p^(2) = 0.25.",
+        "So X2 is Uniform{5,6,7,8}. The two correct statements are X1 ~ Uniform{1,2,3,4} and X2 ~ Uniform{5,6,7,8}; the pmf with 0.10 and 0.15 belongs to X, not X2."
+      ]
+    },
+    "ma3014-2024-t3-quiz1-na-q176": {
+      "steps": [
+        "P(accept) = 1/c, where c = max of f(x)/g(x). For Uniform[0,1], g(x) = 1, so c is just the maximum of f.",
+        "Factorise: x^2 - 2x^3 + x^4 = x^2(1-x)^2, so f(x) = 30 (x(1-x))^2.",
+        "x(1-x) is largest at x = 1/2 with value 1/4. So c = 30(1/16) = 1.875.",
+        "P(accept) = 1/1.875 = 0.533, that is 0.53. Do not enter 1.875, which is the expected number of loops."
+      ]
+    },
+    "ma3014-2024-t3-quiz1-na-q177": {
+      "steps": [
+        "Line 13 shows how the proposal is drawn, and the numerator in line 15 is the target density. In general ratio = f(prop) / (c * g(prop)).",
+        "prop <- -log(1-gen) is the inverse transform for Exponential(1). This matches exp(-prop) in the denominator, so g(x) = e^(-x) for x > 0.",
+        "The numerator is (2/sqrt(2*pi)) * exp(-prop^2/2). The factor 2 instead of 1 means it is the half-normal density on (0, infinity).",
+        "So f(x) = (2/sqrt(2 pi)) e^(-x^2/2) on (0, infinity) and g(x) = e^(-x), x > 0. The forms with g(x) = -e^x are impossible because a density cannot be negative."
+      ]
+    },
+    "ma3014-2024-t3-quiz1-na-q178": {
+      "steps": [
+        "In accept-reject, the number of loops until acceptance is geometric with success probability 1/c.",
+        "So the expected number of loops equals c, which is set in line 6: c = sqrt(2*exp(1)/pi).",
+        "2e/pi = 5.4366/3.1416 = 1.7305, and its square root is 1.3155.",
+        "The expected number of loops is about 1.3155, inside the accepted range 1.31 +/- 0.02. The 2 printed in the output is the count for just one run, not the expected value."
+      ]
+    },
+    "ma3014-2024-t3-quiz1-na-q179": {
+      "steps": [
+        "The function returns the accepted value first and the number of tries second. Use the last output line to find the accepted proposal.",
+        "The accepted proposal is prop = 0.9553875 (the first try, 3.692764, was rejected).",
+        "With c = sqrt(2e/pi), the ratio simplifies to exp(-(prop-1)^2/2).",
+        "(0.9553875 - 1)^2/2 = 0.000995, so ratio = exp(-0.000995) = 0.9990. This is within the accepted range 0.99 +/- 0.02 of the key."
+      ]
+    },
+    "ma3014-2024-t3-quiz1-na-q180": {
+      "steps": [
+        "Find the CDF by integrating f from 0 to x, then set it equal to U and solve for x.",
+        "F(x) = (1 - e^(-x)) / (1 - e^(-s)) for 0 < x < s.",
+        "U = F(X) gives e^(-X) = 1 - U(1 - e^(-s)).",
+        "So X = -log(1 - U(1 - e^(-s))). Check: U = 0 gives 0 and U = 1 gives s. Without the minus sign outside the log, X would be negative."
+      ]
+    },
+    "ma3014-2024-t3-quiz1-na-q181": {
+      "steps": [
+        "The expected number of loops equals c, the maximum of f(x)/g(x), with g(x) = e^(-x).",
+        "f(x)/g(x) = [e^(-x)/(1 - e^(-s))] / e^(-x) = 1/(1 - e^(-s)) on (0, s). It is constant, so this is c.",
+        "For s = 0.05, e^(-0.05) = 0.951229, so c = 1/0.048771 = 20.504.",
+        "The expected number of loops is about 20.50. It is large because an Exp(1) draw falls in (0, 0.05) only about 4.9% of the time."
+      ]
+    },
+    "ma3014-2024-t3-quiz1-na-q182": {
+      "steps": [
+        "Use a = sup sqrt(f(x)), b = inf x sqrt(f(x)), c = sup x sqrt(f(x)) over 0 < x < s. Here sqrt(f(x)) = e^(-x/2)/sqrt(1 - e^(-s)).",
+        "e^(-x/2) is decreasing, so its supremum is at x = 0. This gives a = 1/sqrt(1 - e^(-s)). Since x > 0, the infimum of x sqrt(f(x)) is b = 0.",
+        "For c, maximise x e^(-x/2): the derivative e^(-x/2)(1 - x/2) is zero at x = 2, with value 2/e.",
+        "So the box is [0, 1/sqrt(1-e^(-s))] x [0, 2/(e sqrt(1-e^(-s)))]. (For s < 2 the point x = 2 is outside the support, but this box still encloses C.) The version with 1/e in place of 2/e uses the wrong maximum."
+      ]
+    }
+  }
+}

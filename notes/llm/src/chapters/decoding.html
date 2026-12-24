@@ -1,0 +1,147 @@
+<!-- Sources: own chapter notes ch03.tex, slides 2-GPT-DecodingStratagies and Week 3, graded assignment 3, first quizzes. The beam search table is an own example whose probabilities add up to 1.
+Measured 2026-12-24 with the small counting model (src/lm.js), 2000 texts of 60 words each, share of four-word groups that had occurred before in the same text: temperature 0: 0.88, 0.3: 0.40, 0.5: 0.26, 1: 0.16, 2: 0.13.
+Degeneration: Holtzman et al., ICLR 2020, arXiv 1904.09751, table 1 (GPT-2 Large, 5000 texts of up to 200 tokens per method; perplexity and share of texts ending in a loop: human 12.38 and 0.28, greedy 1.50 and 73.66, beam 16 1.48 and 28.94, pure sampling 22.73 and 0.22, top-k 40 6.88 and 0.78, nucleus 0.95 13.13 and 0.36).
+Temperature 0: Horace He and Thinking Machines Lab, 10 September 2025 (Qwen3-235B, 1000 answers of 1000 tokens, 80 different, the most common 78 times, identical for 102 tokens, then 992 against 8; with batch-invariant kernels all 1000 equal). -->
+
+<section id="choose">
+<h2>The model does not choose</h2>
+<h3 id="dist">A distribution, not a word</h3>
+<p>At each step a language model gives a probability to every token of its vocabulary. It does not write. Something else has to pick one token, append it and ask again. This rule is called the decoding strategy, and it is not learned.</p>
+<p>The same model can sound dull, brilliant or confused, depending on this rule. A good one avoids loops and nonsense, allows variety, and is fast.</p>
+<h3 id="all">Why not simply the best text?</h3>
+<p>You could compute the probability of every possible text and take the largest. With a vocabulary of size $|V|$ and length $L$ there are</p>
+<div class="key">$$|V|^L$$</div>
+<p>texts. With 40000 tokens, even two steps mean 1.6 billion. So we need shortcuts.</p>
+{{M:choose}}
+{{Q:howmany}}
+</section>
+
+<section id="greedy">
+<h2>Greedy and beam search</h2>
+<h3 id="best">Always take the best</h3>
+<p>Greedy search takes the most probable token at each step. It is as fast as possible. But the most probable first token can lead to a less probable text.</p>
+<div class="ex"><h4>Example: three tokens A, B and C</h4>
+<p>At first A has the probability 0.5, B has 0.4 and C has 0.1. After A, the best token is A again with 0.4. After B, the token C is almost certain with 0.9.</p>
+<p>Greedy takes A and then A: $0.5\cdot0.4=0.20$. The text B C would have had $0.4\cdot0.9=0.36$.</p></div>
+<h3 id="beam">Keep several open</h3>
+<p>Beam search keeps the $k$ best beginnings instead of one. At each step every beginning is continued with every token, which gives $k\cdot|V|$ candidates, and again only the best $k$ survive.</p>
+<div class="demo" id="d-beam"><h4>A beam at work</h4><p class="hint">With width 1 this is greedy search. At which width does it first find the best text of three tokens?</p><div class="body"></div></div>
+<h3 id="length">Long texts lose</h3>
+<p>Each further step multiplies by a number below 1. So short texts win unfairly. The remedy is to compare the average logarithm per token instead of the sum:</p>
+<div class="key">$$\frac1L\sum_{t=1}^{L}\ln P(x_t\mid x_{<t})$$</div>
+<p>A wider beam costs more and still gives no guarantee, because a good text can begin with a weak word. Beam search suits tasks with one right answer, such as translation.</p>
+{{M:greedy}}
+{{Q:beamcand}}
+{{Q:norm}}
+</section>
+
+<section id="loops">
+<h2>Why the best is boring</h2>
+<h3 id="surprise">People surprise</h3>
+<p>You might think that a more probable text is a better text. For free writing this is wrong. People do not always choose the most obvious word, otherwise there would be nothing to tell. A model that always does so soon walks in a circle. Once a phrase has occurred, it becomes even more probable.</p>
+<div class="demo" id="d-write"><h4>Walking in a circle</h4><p class="hint">The small counting model from the last chapter writes 40 words. What happens if it always takes the most frequent next word?</p><div class="body"></div></div>
+<p>In 2000 texts of 60 words, 88 per cent of all groups of four words had occurred before when the model always took the most frequent word. With the original shares it was 16 per cent.</p>
+<h3 id="sample">Roll the dice</h3>
+<p>Sampling means: draw the next token at random, each with its own probability. That brings variety. But a vocabulary has tens of thousands of improbable tokens. Each is rare, together they are not. Sooner or later one of them is drawn, and the text derails. The next section cuts this tail off.</p>
+{{M:loops}}
+</section>
+
+<section id="knobs">
+<h2>Three knobs</h2>
+<h3 id="temp">Temperature</h3>
+<p>Before the softmax, every score ($u_i$) is divided by the temperature ($\tau$):</p>
+<div class="key">$$P(i)=\frac{e^{u_i/\tau}}{\sum_j e^{u_j/\tau}}$$</div>
+<p>Below 1, the probable tokens become even more probable: the texts vary less. Above 1, the differences shrink: the texts vary more, and unlikely tokens are drawn more often. For a unique highest logit, its probability tends to 1 as $\tau$ approaches 0 from above. If several logits share the maximum, their probabilities become equal in this limit. A greedy decoder chooses a maximum according to its tie-breaking rule.</p>
+<p>A low temperature does not make a model right. A wrong answer that already has the most probability can become more likely. In <a href="https://huggingface.co/docs/transformers/main/internal/generation_utils#transformers.TemperatureLogitsWarper">Hugging Face Transformers</a>, temperature affects generation when sampling is enabled with <code>do_sample=True</code>.</p>
+<div class="ex"><h4>Example: four candidate tokens</h4>
+<p>"the" has the score 2, "sky" has 1, "is" has 0.5 and "blue" has $-1$. With $\tau=0.5$ the scores become 4, 2, 1 and $-2$.</p>
+<p>$e^4=54.60$, and all four together give 64.84. So "the" gets $54.60/64.84=0.842$. Without the temperature it would have 0.609.</p></div>
+<h3 id="topk">Top-k</h3>
+<p>Keep only the $k$ most probable tokens, divide their probabilities by their sum, and draw. The weak point is the fixed number. After "She said" many words fit, and $k=5$ throws good ones away. After "The pizza is still" almost only "hot" fits, and $k=5$ lets nonsense in.</p>
+<h3 id="topp">Top-p</h3>
+<p>Go through the tokens from the largest to the smallest and add up their probabilities. Stop as soon as the sum reaches $p$. Only these tokens stay in the draw. This is also called nucleus sampling. The number of tokens now follows the situation: many if the model is unsure, few if it is sure.</p>
+<div class="demo" id="d-knobs"><h4>Turn the knobs</h4><p class="hint">Two situations: many words fit, or only one. Set top-k to 5 and compare. Then try top-p.</p><div class="body"></div></div>
+<div class="warn"><p>Knobs work one after the other. Usually the temperature comes first and then the cut, but not every program does it in this order. Look it up before you compare results.</p></div>
+{{M:knobs}}
+{{Q:tempq}}
+{{Q:pool}}
+{{Q:renorm}}
+</section>
+
+<section id="which">
+<h2>Which one when?</h2>
+<h3 id="table">Overview</h3>
+<div class="scroll"><table><thead><tr><th>Strategy</th><th>Random?</th><th>Good for</th><th>Weak point</th></tr></thead><tbody>
+<tr><td>Greedy</td><td>No</td><td>Short facts, extracting data, code with tests</td><td>Loops in long texts</td></tr>
+<tr><td>Beam search</td><td>No</td><td>Translation, speech to text</td><td>Costly, dull in free texts</td></tr>
+<tr><td>Top-k</td><td>Yes</td><td>Free writing</td><td>Fixed number</td></tr>
+<tr><td>Top-p</td><td>Yes</td><td>Chat and free writing</td><td>Another knob to set</td></tr>
+<tr><td>Temperature</td><td>Yes, above 0</td><td>Combined with a cut</td><td>High values bring nonsense</td></tr>
+</tbody></table></div>
+<h3 id="setting">A way to decide</h3>
+<ul>
+<li>One right answer? Begin with temperature 0 and measure.</li>
+<li>Many good answers? Begin with a temperature around 0.7 to 1 and top-p of 0.9 to 0.95, then read twenty results.</li>
+<li>Must the output have a fixed form, such as a date or JSON? No knob guarantees this. Allow only tokens that fit the form, which many programs support, and check the result.</li>
+</ul>
+{{M:which}}
+{{Q:task}}
+</section>
+
+<section id="cases">
+<h2>What was measured</h2>
+<h3 id="degen">Three quarters got stuck</h3>
+<p>In 2019 researchers let GPT-2 Large continue the beginnings of 5000 web texts, with a different strategy each time. They counted how many texts ended in a loop and how surprising the texts were for the model itself:</p>
+<div class="scroll"><table class="nums"><thead><tr><th>Strategy</th><th>Perplexity</th><th>Texts in a loop, per cent</th></tr></thead><tbody>
+<tr><td>People</td><td>12.4</td><td>0.3</td></tr><tr><td>Greedy</td><td>1.5</td><td>73.7</td></tr><tr><td>Beam search, 16</td><td>1.5</td><td>28.9</td></tr><tr><td>Pure sampling</td><td>22.7</td><td>0.2</td></tr><tr><td>Top-k, 40</td><td>6.9</td><td>0.8</td></tr><tr><td>Top-p, 0.95</td><td>13.1</td><td>0.4</td></tr></tbody></table></div>
+<p>The search for the most probable text gave texts that no person would write. Pure sampling was too wild. Top-p came closest to people in both columns. Today's models, trained afterwards on conversations, loop less often. But if a model repeats itself, the decoding is still one of the first places to look.</p>
+<h3 id="zero">Temperature 0, and still 80 answers</h3>
+<p>In September 2025 Thinking Machines Lab asked an open model with 235 billion weights the same question 1000 times, with temperature 0. You would expect 1000 equal answers. They got 80 different ones. All were identical for the first 102 tokens. Then 992 wrote "Queens, New York" and 8 wrote "New York City".</p>
+<p>Chance had not been at work, but rounding. A computer adds decimal numbers with tiny errors that depend on the order. A server processes many requests together, and how it splits the sums depends on how many there are at that moment. If two tokens are nearly equal, this decides, and from there the texts drift apart. With specially written calculations that do not depend on the number of requests, all 1000 answers were the same, at the price of speed.</p>
+<p>So do not build a test that expects exactly the same text. Check what matters: the number, the form, the meaning.</p>
+{{M:cases}}
+{{Q:flaky}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Explain temperature, top-k and top-p.</summary>
+<p>"Temperature divides the logits before the softmax. Below 1 sharpens the distribution, above 1 flattens it. Top-k keeps a fixed number of tokens. Top-p keeps the smallest set whose probability reaches p, so its size adapts. After a cut, the rest is normalised again. I usually change temperature or top-p, not both at once, so that I know what had an effect."</p></details>
+<details class="more"><summary>Why does greedy decoding repeat itself?</summary>
+<p>"The model assigns high probability to what is already in the context, and greedy always takes the maximum. So a repeated phrase strengthens itself. In a study with GPT-2 Large, about 74 per cent of greedy texts ended in a loop. Sampling from the nucleus fixes most of it. A repetition penalty helps too, but it can also punish words that must be repeated, such as names or code."</p></details>
+<details class="more"><summary>Is temperature 0 deterministic?</summary>
+<p>"In theory yes, since it always takes the largest logit. In practice often not. Results depend slightly on how requests are batched, because floating-point sums depend on their order, and near ties can flip. So I write tests that check properties instead of exact strings, and I store model version and settings with each result."</p></details>
+<details class="more"><summary>When would you use beam search today?</summary>
+<p>"When there is one correct output that is closely tied to the input, for example translation or speech recognition. For chat I would not, because it is slower and the texts become generic. I would also normalise by length, otherwise short outputs win."</p></details>
+<details class="more"><summary>A model has to return valid JSON. Which temperature do you choose?</summary>
+<p>"A low one, but that is not the solution. No temperature guarantees the form. I would use constrained decoding, where only tokens allowed by the grammar can be chosen, then validate against the schema and retry on failure. And I would check the content as well, because valid JSON can still contain a wrong number."</p></details>
+<details class="more"><summary>How do you choose the settings for a new product?</summary>
+<p>"I collect perhaps fifty real inputs and define what counts as good. Then I vary one setting at a time, generate several outputs for each input, and compare. For creative tasks I also look at how different the outputs are. I keep the settings in version control, because a change there can alter the product as much as a new model."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Load GPT-2 with the transformers library. Take 20 beginnings from news articles and continue each with 200 tokens: once greedy, once with top-p of 0.95. Count in each text the share of four-token groups that occurred before. Put the two averages side by side with an example of a loop. That is a small copy of a well-known study, with your own numbers.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

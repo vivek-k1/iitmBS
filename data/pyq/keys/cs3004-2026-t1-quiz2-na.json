@@ -1,0 +1,106 @@
+{
+  "paperId": "cs3004-2026-t1-quiz2-na",
+  "questions": {
+    "cs3004-2026-t1-quiz2-na-q3": {
+      "steps": [
+        "Recall how dropout works: in every iteration, a fresh random set of neurons is switched off. Test each statement against this.",
+        "Dropout switches off neurons only for that pass. It does not push the weights to zero, so it does not make the trained weights sparse; L1 regularization does that.",
+        "A neuron dropped at iteration t gets no update at iteration t. At iteration t+1 a new random mask is chosen, so its weights can be updated then.",
+        "The dropout probability p is a hyperparameter set per layer, so it can be different for each hidden layer. This is the correct statement."
+      ]
+    },
+    "cs3004-2026-t1-quiz2-na-q4": {
+      "steps": [
+        "Start with the easiest matches: which method uses the total sum of past squared gradients, and which one has bias correction?",
+        "AdaGrad adds up all past squared gradients, so 1-(ii). RMSprop replaces this sum with a decaying average so the learning rate does not vanish, so 2-(iii).",
+        "Adam combines momentum with RMSprop and adds bias correction for its zero start, so 3-(i, iv). AdaDelta matches the units of the update to the parameter and needs no manual learning rate, so 4-(v).",
+        "The correct set is 1-(ii), 2-(iii), 3-(i, iv), 4-(v)."
+      ]
+    },
+    "cs3004-2026-t1-quiz2-na-q6": {
+      "steps": [
+        "The output unit is linear, so h2 = a2. For w1, write the gradient by chain rule and see which factors can become 0.",
+        "h2 = w2*h1 + b2 is true, and the version with ReLU around it is false because only the hidden unit uses ReLU.",
+        "dL/dw1 = (y_hat - y) * w2 * ReLU'(a1) * x. It is 0 if w1*x + b1 < 0 (ReLU slope 0), or if w2 = 0, or if y_hat = y. In each of these cases w1 stays unchanged.",
+        "If x > 0, w1 > 0 and b1 > 0, then a1 > 0 and the ReLU slope is 1. So the gradient is generally not 0, and the statement that w1 stays unchanged is false."
+      ]
+    },
+    "cs3004-2026-t1-quiz2-na-q7": {
+      "steps": [
+        "Ask what the learnable parameters of a convolution layer are, and whether padding is one of the things that decides their number.",
+        "Each layer has 5*5*3*64 = 4800 weights: kernel size * input channels * number of filters. There is no bias.",
+        "Padding only adds fixed zeros around the input. It changes the output size (220 x 220 for P = 0 and 224 x 224 for P = 2), not the filters.",
+        "So the difference is 4800 - 4800 = 0."
+      ]
+    },
+    "cs3004-2026-t1-quiz2-na-q8": {
+      "steps": [
+        "For each eta, the cost must drop by at least 10*eta. Compare the needed drop with the actual drop in the table.",
+        "eta = 1.0 needs a drop of 10, but the cost rises by 5: fails. eta = 0.8 needs a drop of 8, but the drop is only 4: fails.",
+        "eta = 0.4 needs a drop of 4 and the actual drop is 6: satisfied. eta = 0.1 needs a drop of 1, but the drop is only 0.5: fails.",
+        "The largest eta that satisfies the condition is 0.4. Note that 0.8 does reduce the cost, but not by enough."
+      ]
+    },
+    "cs3004-2026-t1-quiz2-na-q9": {
+      "steps": [
+        "Bias is the average prediction over the different training samples minus the true value.",
+        "Average prediction at x = 2: (1.1 + 0.9 + 1.0)/3 = 3.0/3 = 1.0.",
+        "Bias = 1.0 - 1 = 0. Individual predictions are off by 0.1, but the errors cancel, so that spread shows up in the variance and not in the bias."
+      ]
+    },
+    "cs3004-2026-t1-quiz2-na-q10": {
+      "steps": [
+        "Variance measures how far the three predictions spread around their own mean. Find the mean first.",
+        "Mean = (1.1 + 0.9 + 1.0)/3 = 1.0. The deviations are 0.1, -0.1 and 0, and their squares are 0.01, 0.01 and 0.",
+        "Variance = (0.01 + 0.01 + 0)/3 = 0.02/3 = 0.0067. Here we divide by 3, as in the expectation E[(f - E[f])^2]; dividing by 2 would give 0.01, which does not match the key."
+      ]
+    },
+    "cs3004-2026-t1-quiz2-na-q11": {
+      "steps": [
+        "Go layer by layer: hidden pre-activation, Leaky ReLU, output pre-activation, softmax. The true class is the second one, so the loss needs only y_hat2.",
+        "a1 = W(1)x + b1 = [1 - 1 + 1, 1 + 0] = [1, 1]. Both are positive, so Leaky ReLU leaves them as h = [1, 1].",
+        "a2 = W(2)h + b2 = [1 + 0, 1 + 1, -2 + 1] = [1, 2, -1]. Softmax gives y_hat2 = e^2/(e^1 + e^2 + e^-1) = 7.389/10.475 = 0.705.",
+        "Loss = -ln(0.705) = 0.35."
+      ]
+    },
+    "cs3004-2026-t1-quiz2-na-q12": {
+      "steps": [
+        "The regularised loss is the earlier cross entropy loss plus (lambda/2)*||w||^2. Only W(1) and W(2) go into the norm, not the biases.",
+        "Cross entropy part: h = [1, 1], output pre-activation = [1, 2, -1], y_hat2 = 0.705, so the loss is -ln(0.705) = 0.35.",
+        "Norm part: W(1) has four entries equal to 1 or -1, so its sum of squares is 4. W(2) also gives 4. So ||w||^2 = 8.",
+        "L = (0.05/2)*8 + 0.35 = 0.20 + 0.35 = 0.55."
+      ]
+    },
+    "cs3004-2026-t1-quiz2-na-q13": {
+      "steps": [
+        "Look at L(w) = (lambda/2)*||w||^2 + l(y_hat, y) with lambda > 0. Think about the sign of the extra term and what its gradient does to w.",
+        "The extra term is never negative, so L(w) >= l(y_hat, y). The numbers agree: 0.55 against 0.35.",
+        "The gradient gets an extra lambda*w, so the SGD step is w = (1 - eta*lambda)*w - eta*grad(l). The weights shrink a little each time, which is weight decay.",
+        "Larger gradient updates are not guaranteed, because lambda*w can have the opposite sign to the data gradient. As lambda goes to infinity the penalty dominates, so ||w|| goes towards 0 and does not increase."
+      ]
+    },
+    "cs3004-2026-t1-quiz2-na-q14": {
+      "steps": [
+        "Module A is serial, so the second convolution gets the output of the first one. Its input channels are therefore not 128.",
+        "1x1 convolution: 1*1*128*32 = 4096 parameters. Its output has 32 channels.",
+        "3x3 convolution: 3*3*32*128 = 36864 parameters.",
+        "Total = 4096 + 36864 = 40960. There is no bias, and the 28 x 28 size does not matter."
+      ]
+    },
+    "cs3004-2026-t1-quiz2-na-q15": {
+      "steps": [
+        "Module B is parallel, so both paths get the original input with 128 channels. Concatenation has no parameters.",
+        "Path 1 (1x1, 32 filters): 1*1*128*32 = 4096.",
+        "Path 2 (3x3, 128 filters): 3*3*128*128 = 147456.",
+        "Total = 4096 + 147456 = 151552. This is much more than a serial design, because the 3x3 filters see all 128 channels."
+      ]
+    },
+    "cs3004-2026-t1-quiz2-na-q16": {
+      "steps": [
+        "In Module A the 1x1 convolution comes just before the 3x3 convolution. See what it does to the number of channels.",
+        "It reduces 128 channels to 32. So the 3x3 convolution needs 3*3*32*128 = 36864 weights instead of 3*3*128*128 = 147456.",
+        "So it acts as a bottleneck layer that reduces the computational cost of the 3x3 convolution. Learning parallel features at different scales describes Module B, and the spatial size stays 28 x 28 in both modules."
+      ]
+    }
+  }
+}
