@@ -61,6 +61,11 @@ let server;
 let browserOpened = false;
 let missedMyCoursesPrecache = false;
 try {
+  // public/notes is gitignored; next build prerenders /sitemap.xml from chapters.json.
+  const notes = spawnSync(process.execPath, [join(root, "scripts/notes/build.mjs")], { cwd: root, stdio: "inherit" });
+  if (notes.error) throw notes.error;
+  if (notes.status !== 0) throw new Error("Building notes for the browser test site failed");
+
   await mkdir(app);
   const files = ["src", "public", "data", "package.json", "next.config.mjs", "tsconfig.json", "tailwind.config.ts", "postcss.config.js"];
   await Promise.all(files.map((file) => cp(join(root, file), join(app, file), { recursive: true })));
