@@ -68,9 +68,25 @@ migrations/0008_my_reviews.sql      dashboard: your own reviews
 migrations/0009_lock_role_lookup.sql  nobody can look up another user's role
 migrations/0010_profile_name_guard.sql  display name length cap and lock
 migrations/0011_size_limits.sql     size limits on user-written fields
+migrations/0017_ai_usage.sql        Ask AI daily quota per signed-in student
 functions/approve-suggestion/       moderator "approve" → GitHub pull request
 functions/contact-email/           direct contact address for signed-in users
+functions/ai-explain/              signed-in "Ask AI" on course pages (Anthropic Haiku)
 ```
+
+## Ask AI (course tutor)
+
+1. Apply `migrations/0017_ai_usage.sql` (daily quota of 20 questions per signed-in student).
+2. Set the Anthropic key as an Edge Function secret (never in the static site or git).
+3. Deploy the function:
+
+```
+supabase secrets set ANTHROPIC_API_KEY=<your key> --project-ref fyryeekwkvropkqfshea
+supabase functions deploy ai-explain --project-ref fyryeekwkvropkqfshea
+```
+
+Uses Claude Haiku with a short `max_tokens` budget. Sign-in is required.
+
 
 The service-role key and the GitHub token exist only as function secrets;
 they are never in this repo or in the browser.

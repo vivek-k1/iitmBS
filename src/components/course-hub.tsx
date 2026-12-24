@@ -7,6 +7,7 @@ import { createPortal } from "react-dom";
 import { FileText, Folder, Globe, Search, Video } from "lucide-react";
 import { Footer } from "./site-chrome";
 import { CourseReviews } from "./course-reviews";
+import { AiExplain } from "./ai-explain";
 import { CourseNotesCard } from "./notes/course-notes";
 import { noteUrl } from "./notes/use-last-read";
 import { groupTabs, isPyq, resourceKind } from "@/lib/badges";
@@ -449,6 +450,15 @@ export function CourseHub({ course, calendar, termName, examDates, examSource, h
             );
           })()}
 
+          {watching && current && (
+            <div className="mt-4">
+              <AiExplain
+                course={{ code: course.code, title: course.title, program: course.program }}
+                lecture={decodeText(current.t)}
+              />
+            </div>
+          )}
+
           {!watching && tab === "overview" && (() => {
             const pctDone = keys.length ? Math.round((done / keys.length) * 100) : 0;
             const today = new Date().toISOString().slice(0, 10);
@@ -473,6 +483,8 @@ export function CourseHub({ course, calendar, termName, examDates, examSource, h
               </div>
 
               {notes && <CourseNotesCard set={notes} />}
+
+              <AiExplain course={{ code: course.code, title: course.title, program: course.program }} />
 
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="panel p-5">
