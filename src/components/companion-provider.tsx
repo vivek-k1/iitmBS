@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { Session, SupabaseClient, User } from "@supabase/supabase-js";
-import { supabaseEnabled } from "@/lib/config";
+import { SITE_URL, supabaseEnabled } from "@/lib/config";
 import { browserClient } from "@/lib/supabase";
 import type { DegreePlan, gradeScale } from "@/lib/planner";
 import { createPlannerSync, type GradeConflict, type PlannerSyncStatus } from "@/lib/planner-sync";
@@ -359,9 +359,18 @@ export function CompanionProvider({ term, plannerScale, nptelMax, children }: {
     },
     lastKey: (code) => progress[code]?.last ?? null,
     signIn: () => {
+      // Keep users on this site after Google; never fall back to the old Companion URL.
+      const here = window.location.href.split("#")[0];
+      let redirectTo = here;
+      try {
+        const site = new URL(SITE_URL);
+        const now = new URL(here);
+        if (now.origin !== site.origin) redirectTo = site.origin + (now.pathname || "/") + now.search;
+        else redirectTo = here;
+      } catch { /* use here */ }
       clientRef.current?.auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: window.location.href.split("#")[0] },
+        options: { redirectTo },
       });
     },
     signOut: () => {
