@@ -15,17 +15,39 @@ const OUT = path.join(ROOT, "public", "notes");
 const REPORT = "https://docs.google.com/forms/d/e/1FAIpQLSdX2H4IgPnHLTVCncz1sYagxH-wsTl_axfAa_Iz6HI0giW_1g/viewform";
 const require = createRequire(import.meta.url);
 
+/** The bar of the course page (site-chrome.tsx + course-hub.tsx) as plain links: same tabs, Notes is the current one. */
+const text = (s) => s.replace(/&(?!#?\w+;)/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+function courseBar(course) {
+  const site = "%R%../../";
+  const home = `${site}courses/${course.stem}/`;
+  const pyq = course.resources.some((r) => /previous year|pyq/i.test(`${r.group || ""} ${r.label}`));
+  const tabs = [
+    ["Dashboard", home], ["Syllabus", `${home}#syllabus`], ["Resources", `${home}#resources`],
+    ...(pyq ? [["PYQs", `${home}#pyq`]] : []),
+    ["Notes", "%R%./#chapters"], ["Reviews", `${home}#reviews`],
+    ...(course.extra_tabs || []).map((t) => [t.label, `${home}#tab-${t.id}`]),
+    ...(course.tips?.length ? [["Common problems", `${home}#problems`]] : []),
+  ];
+  const icon = (d, size) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true"><path d="${d}"/></svg>`;
+  return `<header class="cbar"><div><details><summary aria-label="Course navigation">${icon("M12 19l-7-7 7-7M19 12H5", 15)}<span>Courses</span>${icon("M6 9l6 6 6-6", 13)}</summary><div><a href="${site}tools/my-term/">My courses</a><a href="${site}courses/">All courses</a><a href="${site}">Home</a></div></details>`
+    + `<span class="code">${course.code}</span><a class="name" href="${home}" title="${text(course.title)}">${text(course.title)}</a>`
+    + `<nav class="tabs" aria-label="Course">${tabs.map(([label, href]) => `<a href="${href}"${label === "Notes" ? ' aria-current="true"' : ""}>${text(label)}</a>`).join("")}</nav>`
+    + `<select aria-label="Course section">${tabs.map(([label, href]) => `<option value="${href}"${label === "Notes" ? " selected" : ""}>${text(label)}</option>`).join("")}</select>`
+    + `<button type="button" id="theme"></button></div></header>`;
+}
+
 const files = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
   const p = path.join(dir, e.name);
   return e.name === "node_modules" ? [] : e.isDirectory() ? files(p) : [p];
 }).sort();
 
 const sets = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "notes.json"), "utf8"));
-for (const { slug } of sets) {
+for (const { slug, code } of sets) {
   const dir = path.join(SRC, slug);
+  const bar = courseBar(JSON.parse(fs.readFileSync(path.join(ROOT, "data", "courses", `${code.toLowerCase()}.json`), "utf8")));
   const out = path.join(OUT, slug);
   const stamp = path.join(ROOT, ".cache", `notes-${slug}.txt`);
-  const hash = crypto.createHash("sha1").update(fs.readFileSync(new URL(import.meta.url)));
+  const hash = crypto.createHash("sha1").update(fs.readFileSync(new URL(import.meta.url))).update(bar);
   for (const file of [...files(ENGINE), ...files(dir)]) hash.update(path.relative(SRC, file)).update(fs.readFileSync(file));
   const key = hash.digest("hex");
   if (fs.existsSync(path.join(out, "chapters.json")) && fs.existsSync(stamp) && fs.readFileSync(stamp, "utf8") === key) {
@@ -41,7 +63,7 @@ for (const { slug } of sets) {
   fs.cpSync(ENGINE, work, { recursive: true });
   const run = spawnSync(process.execPath, ["build.js"], {
     cwd: work, encoding: "utf8",
-    env: { ...process.env, OUT: out, NOTES_HOME: "../", NOTES_HOME_NAME: "IITMBS", NOTES_REPORT: REPORT, NOTES_THEME: "companion-theme", NOTES_CLEAN: "1" },
+    env: { ...process.env, OUT: out, NOTES_HOME: `../../courses/${code.toLowerCase()}/`, NOTES_HOME_NAME: "IITMBS", NOTES_BAR: bar, NOTES_REPORT: REPORT, NOTES_THEME: "companion-theme", NOTES_CLEAN: "1" },
   });
   if (run.status !== 0) {
     console.error(run.stderr || run.stdout);

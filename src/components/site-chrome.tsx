@@ -245,7 +245,6 @@ export function Navbar({ courseSections, linkSections }: { courseSections: NavSe
           {user && <Link href="/dashboard" aria-current={current(path, "/dashboard") ? "page" : undefined} className={`rounded-md px-2.5 py-1.5 text-sm ${current(path, "/dashboard") ? "text-accent" : "text-muted hover:bg-hover hover:text-ink"}`}>My dashboard</Link>}
           {sectionNav(sectionMenus[0])}
           <Link href="/practice" aria-current={current(path, "/practice") ? "page" : undefined} className={`rounded-md px-2.5 py-1.5 text-sm ${current(path, "/practice") ? "text-accent" : "text-muted hover:bg-hover hover:text-ink"}`}>PYQ practice</Link>
-          <Link href="/notes" aria-current={current(path, "/notes") ? "page" : undefined} className={`rounded-md px-2.5 py-1.5 text-sm ${current(path, "/notes") ? "text-accent" : "text-muted hover:bg-hover hover:text-ink"}`}>Notes</Link>
           {sectionNav(sectionMenus[1])}
           <Link href="/scam-alert" className={`rounded-md px-2.5 py-1.5 text-sm ${current(path, "/scam-alert") ? "text-accent" : "text-muted hover:bg-hover hover:text-ink"}`}>Scam alert</Link>
           <NavDisclosure
@@ -302,7 +301,6 @@ export function Navbar({ courseSections, linkSections }: { courseSections: NavSe
           {user && <Link href="/dashboard" aria-current={current(path, "/dashboard") ? "page" : undefined} className="block py-2.5" onClick={() => setMobile(false)}>My dashboard</Link>}
           {sectionNav(sectionMenus[0], true)}
           <Link href="/practice" aria-current={current(path, "/practice") ? "page" : undefined} className="block py-2.5" onClick={() => setMobile(false)}>PYQ practice</Link>
-          <Link href="/notes" aria-current={current(path, "/notes") ? "page" : undefined} className="block py-2.5" onClick={() => setMobile(false)}>Notes</Link>
           {sectionNav(sectionMenus[1], true)}
           <Link href="/scam-alert" className="block py-2.5" onClick={() => setMobile(false)}>Scam alert</Link>
           {[{ label: "Tools", items: TOOLS }, { label: "About", items: ABOUT }].map(({ label, items }) => (
@@ -358,7 +356,6 @@ export function CommandPalette() {
       { href: "/", label: "Home" },
       { href: "/dashboard", label: "Dashboard" },
       { href: "/courses", label: "All courses" },
-      { href: "/notes", label: "Notes" },
       { href: "/about/links", label: "Important links" },
       ...TOOLS,
       ...ABOUT,
@@ -455,7 +452,6 @@ const FOOTER_LINKS = [
   { href: "/", label: "Home" },
   { href: "/courses", label: "Courses" },
   { href: "/practice", label: "PYQ practice" },
-  { href: "/notes", label: "Notes" },
   { href: "/about/links", label: "Important links" },
   { href: "/tools/my-term", label: "My courses" },
   { href: "/tools/planner", label: "Degree planner" },

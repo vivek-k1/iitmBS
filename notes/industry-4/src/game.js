@@ -21,7 +21,7 @@
   const part=n=>$$('.q',bot).forEach(q=>{const k=+q.classList[1].slice(1);q.style.display=k===1?(n<3?'':'none'):k<=n?'':'none'});
   const text=()=>{const a=A[at],c=TOPICS.find(z=>z[0]===a.dataset.s);A.forEach(z=>z.classList.toggle('now',z===a));cap.replaceChildren(el('p',{},a.dataset.q),el('a',{href:a.dataset.s+'.html',text:`${at+1}. ${c?c[1]:''}`}));part(at+1);$('#prev').disabled=at===0;$('#nxt').disabled=at===A.length-1};
   /* only after a click: scroll if the robot is hidden */
-  const see=()=>{const b=A[at].getBoundingClientRect(),d=b.bottom+12-(innerHeight-$('#street').offsetHeight);if(d>0)scrollBy({top:d,behavior:still.matches?'auto':'smooth'});else if(b.top<0)scrollBy({top:b.top-20,behavior:still.matches?'auto':'smooth'})};
+  const see=()=>{const b=A[at].getBoundingClientRect(),d=b.bottom+12-(innerHeight-$('#street').offsetHeight);if(d>0)scrollBy({top:d,behavior:still.matches?'auto':'smooth'});else if(b.top<60)scrollBy({top:b.top-80,behavior:still.matches?'auto':'smooth'})};
   /* the way from here to machine n: along the belt, and through the lift if it is on another storey */
   const go=(n,done)=>{cancelAnimationFrame(raf);const[a,b]=P[n],way=[[x,y]];if(b!==y&&Math.abs(n-at)===1){const s=Math.min(y,b)===P[0][1]?W-35:35;way.push([s,y],[s,b])}way.push([a,b]);at=n;text();see();
     if(still.matches||way.length===2&&b!==y){x=a;y=b;put();done&&done();return}

@@ -61,15 +61,18 @@ let server;
 let browserOpened = false;
 let missedMyCoursesPrecache = false;
 try {
-  // public/notes is gitignored; next build prerenders /sitemap.xml from chapters.json.
-  const notes = spawnSync(process.execPath, [join(root, "scripts/notes/build.mjs")], { cwd: root, stdio: "inherit" });
-  if (notes.error) throw notes.error;
-  if (notes.status !== 0) throw new Error("Building notes for the browser test site failed");
-
   await mkdir(app);
-  const files = ["src", "public", "data", "package.json", "next.config.mjs", "tsconfig.json", "tailwind.config.ts", "postcss.config.js"];
+  // notes/ is source for public/notes (gitignored); sitemap/loadNotes need chapters.json from the notes build.
+  const files = ["src", "public", "data", "notes", "package.json", "next.config.mjs", "tsconfig.json", "tailwind.config.ts", "postcss.config.js"];
   await Promise.all(files.map((file) => cp(join(root, file), join(app, file), { recursive: true })));
   await symlink(join(root, "node_modules"), join(app, "node_modules"), process.platform === "win32" ? "junction" : "dir");
+  const notesBuild = spawnSync(process.execPath, [join(root, "scripts", "notes", "build.mjs")], {
+    cwd: app,
+    env: { ...process.env, NODE_ENV: "production" },
+    stdio: "inherit",
+  });
+  if (notesBuild.error) throw notesBuild.error;
+  if (notesBuild.status !== 0) throw new Error("Building interactive notes for the browser test site failed");
   const { term } = JSON.parse(await readFile(join(app, "data", "term-syllabus.json"), "utf8"));
   const build = spawnSync(process.execPath, [nextCli, "build"], {
     cwd: app,

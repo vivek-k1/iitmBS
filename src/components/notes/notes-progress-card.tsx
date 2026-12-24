@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import type { NoteSet } from "@/lib/notes";
 import { noteUrl, useLastRead } from "./use-last-read";
 
@@ -11,10 +10,7 @@ export function NotesProgressCard({ sets }: { sets: NoteSet[] }) {
   if (!rows.length) return null;
   return (
     <section>
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 className="text-2xl">Continue reading</h2>
-        <Link href="/notes" className="text-sm text-accent hover:underline">All notes</Link>
-      </div>
+      <h2 className="text-2xl">Continue reading</h2>
       <ul aria-label="Notes you have started" className="panel mt-3 divide-y divide-line px-4">
         {rows.map((set) => (
           <li key={set.slug} className="relative -mx-4 flex items-baseline justify-between gap-3 px-4 py-2.5 hover:bg-hover">

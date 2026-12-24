@@ -33,7 +33,6 @@ const TOOLS = [
   { href: "/tools/planner", title: "Degree planner", text: "Lay credits across terms and see what the degree still asks for." },
   { href: "/tools/nptel", title: "NPTEL guide", text: "Match an NPTEL course to the degree and read how the credit works." },
   { href: "/practice", title: "Past papers", text: "Try a timed paper or practise one question at a time." },
-  { href: "/notes", title: "Interactive notes", text: "Read our own notes, run the simulations and check yourself." },
 ];
 
 function HeroAtmosphere() {

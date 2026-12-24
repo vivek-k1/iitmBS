@@ -7,7 +7,8 @@ import { createPortal } from "react-dom";
 import { FileText, Folder, Globe, Search, Video } from "lucide-react";
 import { Footer } from "./site-chrome";
 import { CourseReviews } from "./course-reviews";
-import { CourseNotes } from "./notes/course-notes";
+import { CourseNotesCard } from "./notes/course-notes";
+import { noteUrl } from "./notes/use-last-read";
 import { groupTabs, isPyq, resourceKind } from "@/lib/badges";
 import { TermSource } from "./page-heading";
 import { ResourceStatus } from "./resource-status";
@@ -52,28 +53,6 @@ function Stars({ value, label, onRate }: { value: number; label: string; onRate:
 function ratingLine(avg: number | null | undefined, count: number | undefined, signedIn: boolean) {
   if (count) return `${avg} · ${count} ${count === 1 ? "rating" : "ratings"}`;
   return signedIn ? "Rate this" : "Sign in to rate";
-}
-
-function Row({ resource, signedIn, mine, avg, count, onRate }: {
-  resource: Resource; signedIn: boolean; mine?: number; avg?: number | null; count?: number; onRate: (stars: number) => void;
-}) {
-  return (
-    <div className="flex items-start gap-3 border-b border-line py-3">
-      <Icon url={resource.url} />
-      <div className="min-w-0 flex-1">
-        <a href={resource.url} target="_blank" rel="noreferrer" className="text-sm hover:underline">{resource.label}</a>
-        {resource.desc && <p className="mt-0.5 text-sm text-muted">{resource.desc}</p>}
-        <div className="mt-1 flex flex-wrap items-center gap-2">
-          <Stars value={mine || 0} label="Rate this resource from 1 to 5" onRate={onRate} />
-          <span className="text-xs text-muted">{ratingLine(avg, count, signedIn)}</span>
-          <ResourceStatus url={resource.url} auth={resource.auth} />
-        </div>
-      </div>
-      <div className="flex shrink-0 flex-col items-end gap-1 text-xs text-muted">
-        {resource.by && (resource.by_url ? <a href={resource.by_url} className="hover:text-ink" target="_blank" rel="noreferrer">{resource.by}</a> : <span>{resource.by}</span>)}
-      </div>
-    </div>
-  );
 }
 
 function ResourceCard({ resource, signedIn, mine, avg, count, onRate }: {
@@ -146,7 +125,6 @@ export function CourseHub({ course, calendar, termName, examDates, examSource, h
       if (hash === "syllabus") { setTab("syllabus"); return; }
       if (hash === "reviews") { setTab("reviews"); return; }
       if (hash === "pyq") { setTab("pyq"); return; }
-      if (hash === "notes" && notes) { setTab("notes"); return; }
       if (hash === "problems") { setTab("problems"); return; }
       if (hash.startsWith("tab-")) { setTab(hash.slice(4)); return; }
       const found = flat.findIndex((row) => row.slug === hash);
@@ -159,7 +137,7 @@ export function CourseHub({ course, calendar, termName, examDates, examSource, h
     apply();
     window.addEventListener("hashchange", apply);
     return () => window.removeEventListener("hashchange", apply);
-  }, [flat, notes]);
+  }, [flat]);
 
   useEffect(() => {
     const onStats = (event: Event) => {
@@ -292,7 +270,36 @@ export function CourseHub({ course, calendar, termName, examDates, examSource, h
   const sections = current ? ["lecture", ...tabs] : tabs;
   const currentSection = watching ? "lecture" : tab;
 
+  // Tabs in the bar: keep the open one in view, and fade an edge while more tabs follow there.
+  const tabsRef = useRef<HTMLDivElement | null>(null);
+  const [tabsCut, setTabsCut] = useState<{ left: number; right: number } | null>(null);
+  useEffect(() => {
+    const row = tabsRef.current;
+    if (!row) return;
+    const check = () => {
+      const left = row.scrollLeft > 2 ? 2 : 0;
+      const right = row.scrollLeft + row.clientWidth < row.scrollWidth - 2 ? 2 : 0;
+      setTabsCut((old) => (!left && !right ? null : old?.left === left && old.right === right ? old : { left, right }));
+    };
+    const show = () => {
+      const on = row.querySelector<HTMLElement>("[data-on]");
+      if (on) {
+        const start = on.offsetLeft - row.offsetLeft;
+        if (start < row.scrollLeft) row.scrollLeft = start - 36;
+        else if (start + on.offsetWidth > row.scrollLeft + row.clientWidth) row.scrollLeft = start + on.offsetWidth - row.clientWidth + 36;
+      }
+      check();
+    };
+    show();
+    const size = new ResizeObserver(show);
+    size.observe(row);
+    row.addEventListener("scroll", check, { passive: true });
+    return () => { size.disconnect(); row.removeEventListener("scroll", check); };
+  }, [navSlot, currentSection, sections.length]);
+
   function showSection(id: string) {
+    // The notes are pages of their own, with this same bar on top.
+    if (id === "notes" && notes) { window.location.href = noteUrl(notes.slug, "", "chapters"); return; }
     setLectureListOpen(false);
     if (id === "lecture" && current) {
       setWatching(true);
@@ -318,7 +325,7 @@ export function CourseHub({ course, calendar, termName, examDates, examSource, h
       {navSlot && createPortal(
         <div className="flex min-w-0 flex-1 items-center gap-1 lg:gap-3">
           <span className="mono hidden shrink-0 text-xs text-accent sm:inline">{course.code}</span>
-          <span className="hidden max-w-[14rem] truncate font-serif text-base text-heading xl:inline" title={decodeText(course.title)}>{decodeText(course.title)}</span>
+          <span className="hidden min-w-[4.5rem] max-w-[14rem] shrink-[9999] truncate font-serif text-base text-heading xl:inline" title={decodeText(course.title)}>{decodeText(course.title)}</span>
           <select aria-label="Course section" value={currentSection} onChange={(event) => showSection(event.target.value)} className="h-9 min-w-0 flex-1 rounded-lg border border-line bg-surface px-1 text-sm text-ink lg:hidden">
             {sections.map((id) => <option key={id} value={id}>{id === "lecture" ? "Lecture" : labels[id]}</option>)}
           </select>
@@ -328,13 +335,13 @@ export function CourseHub({ course, calendar, termName, examDates, examSource, h
               <span className="hidden min-[375px]:inline">Lectures</span>
             </button>
           )}
-          <div className="hidden min-w-0 flex-1 gap-1 overflow-x-auto text-sm [scrollbar-width:none] lg:flex">
-            {sections.map((id) => <button key={id} type="button" onClick={() => showSection(id)} className={`shrink-0 rounded-full px-2.5 py-1 ${currentSection === id ? "bg-accent/15 text-accent" : "text-muted hover:bg-hover hover:text-ink"}`}>{id === "lecture" ? "Lecture" : labels[id]}</button>)}
+          <div ref={tabsRef} style={tabsCut ? { maskImage: `linear-gradient(to right, transparent, #000 ${tabsCut.left}rem, #000 calc(100% - ${tabsCut.right}rem), transparent)` } : undefined} className="hidden min-w-0 flex-auto gap-0.5 overflow-x-auto text-sm [scrollbar-width:none] lg:flex">
+            {sections.map((id) => <button key={id} type="button" data-on={currentSection === id || undefined} onClick={() => showSection(id)} className={`shrink-0 rounded-full px-2.5 py-1 ${currentSection === id ? "bg-accent/15 text-accent" : "text-muted hover:bg-hover hover:text-ink"}`}>{id === "lecture" ? "Lecture" : labels[id]}</button>)}
           </div>
-          <label className="relative hidden shrink-0 lg:block">
+          <label className="relative hidden w-52 min-w-[9.5rem] shrink-[9999] lg:block">
             <span className="sr-only">Find a lecture</span>
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
-            <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Find a lecture" className="h-8 w-44 rounded-full border border-line bg-surface pl-8 pr-3 text-sm outline-none focus:border-accent xl:w-52" />
+            <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Find a lecture" className="h-8 w-full rounded-full border border-line bg-surface pl-8 pr-2 text-sm outline-none focus:border-accent" />
           </label>
         </div>,
         navSlot,
@@ -465,6 +472,8 @@ export function CourseHub({ course, calendar, termName, examDates, examSource, h
                 {next && <button type="button" className="justify-self-start rounded-full bg-accent px-5 py-2 text-sm text-on-accent sm:justify-self-end" onClick={() => select(flat.indexOf(next))}>{started ? "Continue" : "Start lectures"}</button>}
               </div>
 
+              {notes && <CourseNotesCard set={notes} />}
+
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="panel p-5">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
@@ -542,7 +551,6 @@ export function CourseHub({ course, calendar, termName, examDates, examSource, h
             </div>
           )}
 
-          {!watching && tab === "notes" && notes && <CourseNotes set={notes} />}
 
           {!watching && tab === "resources" && (() => {
             const card = (resource: Resource) => (
@@ -650,7 +658,7 @@ export function CourseHub({ course, calendar, termName, examDates, examSource, h
                     <h2 className="text-2xl">About the course</h2>
                     <div className="mt-2 max-w-3xl space-y-3 text-sm leading-7 text-muted">
                       {about.map((para) => <p key={para.slice(0, 24)} dangerouslySetInnerHTML={{ __html: para }} />)}
-                      {course.syllabus_body_html && <div dangerouslySetInnerHTML={{ __html: course.syllabus_body_html.replace(/<script[\s\S]*?<\/script>/gi, "") }} />}
+                      {course.syllabus_body_html && <div className="space-y-3 [&_a]:text-accent [&_a]:underline [&_a]:underline-offset-2 [&_b]:font-medium [&_b]:text-ink [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5" dangerouslySetInnerHTML={{ __html: course.syllabus_body_html.replace(/<script[\s\S]*?<\/script>/gi, "") }} />}
                     </div>
                   </section>
                 )}
@@ -722,16 +730,18 @@ export function CourseHub({ course, calendar, termName, examDates, examSource, h
           )}
 
           {!watching && tab === "problems" && (
-            <div className="space-y-4">
+            <div>
               <h2 className="text-2xl">Common problems</h2>
-              {course.tips_note && <p className="text-sm text-muted">{course.tips_note}</p>}
-              {(course.tips || []).map((tip) => (
-                <article key={tip.q} className="border-b border-line pb-3">
-                  <h3 className="text-sm font-medium">{tip.q}</h3>
-                  <p className="mt-1 text-sm text-muted">{tip.a}</p>
-                  {tip.t ? <a className="text-sm text-accent" href={`https://discourse.onlinedegree.iitm.ac.in/t/${tip.t}`}>Discourse thread</a> : null}
-                </article>
-              ))}
+              {course.tips_note && <p className="mt-1 max-w-3xl text-sm text-muted">{course.tips_note}</p>}
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                {(course.tips || []).map((tip) => (
+                  <article key={tip.q} className={`panel relative flex flex-col p-4 ${tip.t ? "transition-colors hover:border-accent hover:bg-hover" : ""}`}>
+                    <h3 className="font-sans text-sm font-medium tracking-normal text-ink">{tip.q}</h3>
+                    <p className="mb-3 mt-1 text-sm leading-6 text-muted">{tip.a}</p>
+                    {tip.t ? <a className="mt-auto text-sm text-accent after:absolute after:inset-0 after:rounded-[18px] after:content-['']" href={`https://discourse.onlinedegree.iitm.ac.in/t/${tip.t}`} target="_blank" rel="noreferrer">Discourse thread</a> : null}
+                  </article>
+                ))}
+              </div>
             </div>
           )}
           <nav className="sr-only">
@@ -740,7 +750,7 @@ export function CourseHub({ course, calendar, termName, examDates, examSource, h
             ))}
           </nav>
 
-          {(course.extra_tabs || []).filter((extra) => !watching && extra.id === tab).map((extra) => <ExtraPane key={extra.id} tab={extra} signedIn={!!user} onRate={rateResource} scores={scores} />)}
+          {(course.extra_tabs || []).filter((extra) => !watching && extra.id === tab).map((extra) => <ExtraPane key={extra.id} tab={extra} signedIn={!!user} onRate={rateResource} scores={scores} onSuggest={() => { setMsg(""); setSuggest("new_resource"); showSection("resources"); }} />)}
           <Footer inline />
         </section>
       </div>
@@ -748,31 +758,71 @@ export function CourseHub({ course, calendar, termName, examDates, examSource, h
   );
 }
 
-function ExtraPane({ tab, signedIn, onRate, scores }: { tab: ExtraTab; signedIn: boolean; onRate: (resource: Resource, stars: number) => void; scores: Record<string, { rating_avg: number | null; rating_count: number; my_stars: number | null }> }) {
+function ExtraPane({ tab, signedIn, onRate, scores, onSuggest }: { tab: ExtraTab; signedIn: boolean; onRate: (resource: Resource, stars: number) => void; scores: Record<string, { rating_avg: number | null; rating_count: number; my_stars: number | null }>; onSuggest: () => void }) {
+  const links = tab.links || [];
+  const sessions = tab.sessions || [];
+  const groups = [...new Set(links.map((link) => link.group || ""))];
+  const site = tab.button || (tab.embed ? { label: "Open in a new tab", url: tab.embed.url } : null);
+  const empty = !links.length && !sessions.length && !tab.embed;
   return (
-    <div className="space-y-3">
-      {tab.standfirst && <p className="text-sm text-muted">{tab.standfirst}</p>}
-      {tab.embed?.url && <iframe title={tab.embed.title || tab.label} src={tab.embed.url} className="h-[70vh] w-full border border-line" />}
-      {tab.button && <a href={tab.button.url} className="inline-block text-sm text-accent" target="_blank" rel="noreferrer">{tab.button.label}</a>}
-      {tab.note && <p className="text-sm text-muted">{tab.note}</p>}
-      {tab.links_heading && <h2 className="text-sm font-medium">{tab.links_heading}</h2>}
-      {(tab.links || []).map((link) => (
-        <Row key={link.url + link.label} resource={link} signedIn={signedIn} mine={scores[link.url]?.my_stars || undefined} avg={scores[link.url]?.rating_avg} count={scores[link.url]?.rating_count} onRate={(stars) => onRate(link, stars)} />
-      ))}
-      {(tab.sessions || []).map((session) => (
-        <div key={session.term}>
-          <h2 className="text-sm font-medium">{session.term}</h2>
-          {session.items.map((item) => (
-            <div key={item.title} className="border-b border-line py-2 text-sm">
-              {item.url ? <a href={item.url} className="hover:underline" target="_blank" rel="noreferrer">{item.title}</a> : item.title}
-              <ul className="mt-1 space-y-1 text-muted">
-                {(item.topics || []).map((topic) => (
-                  <li key={topic.label}>{topic.url ? <a href={topic.url} className="hover:text-ink" target="_blank" rel="noreferrer">{topic.label}</a> : topic.label}{topic.time ? ` · ${topic.time}` : ""}</li>
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-2xl">{tab.label}</h2>
+        {site && <a href={site.url} className="rounded-full bg-accent px-4 py-1.5 text-sm text-on-accent" target="_blank" rel="noreferrer">{site.label}</a>}
+      </div>
+      {empty ? (
+        <div className="panel mt-3 flex flex-wrap items-center justify-between gap-4 p-5">
+          <p className="min-w-0 max-w-2xl flex-1 basis-72 text-sm leading-6 text-muted">{tab.standfirst}</p>
+          <button type="button" onClick={onSuggest} className="rounded-full bg-accent px-4 py-1.5 text-sm text-on-accent">Suggest a resource</button>
+        </div>
+      ) : tab.standfirst ? <p className="mt-1 max-w-3xl text-sm text-muted">{tab.standfirst}</p> : null}
+      {tab.note && <p className="mt-2 max-w-3xl text-sm text-muted">{tab.note}</p>}
+
+      {tab.embed?.url && (
+        <div className="panel mt-4 overflow-hidden">
+          <iframe title={tab.embed.title || tab.label} src={tab.embed.url} className="block h-[75vh] w-full" />
+        </div>
+      )}
+
+      {links.length > 0 && (
+        <div className="mt-6 space-y-8">
+          {groups.map((name) => (
+            <section key={name}>
+              {groups.length > 1 && <h3 className="mb-2 text-lg">{name || "Other"}</h3>}
+              <div className="grid gap-3 sm:grid-cols-2">
+                {links.filter((link) => (link.group || "") === name).map((link) => (
+                  <ResourceCard key={link.url + link.label} resource={link} signedIn={signedIn} mine={scores[link.url]?.my_stars || undefined} avg={scores[link.url]?.rating_avg} count={scores[link.url]?.rating_count} onRate={(stars) => onRate(link, stars)} />
                 ))}
-              </ul>
-            </div>
+              </div>
+            </section>
           ))}
         </div>
+      )}
+
+      {sessions.map((session) => (
+        <section key={session.term} className="mt-6">
+          <h3 className="text-lg">{session.term}</h3>
+          <div className="mt-2 space-y-4">
+            {session.items.map((item) => (
+              <article key={item.title} className="panel p-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h4 className="min-w-0 text-base font-medium">{item.title}</h4>
+                  {item.url && <a href={item.url} className="rounded-full border border-line px-3 py-1 text-sm hover:bg-hover" target="_blank" rel="noreferrer">Watch</a>}
+                </div>
+                {(item.topics || []).length > 0 && (
+                  <ul className="mt-3 gap-x-8 border-t border-line pt-2 md:columns-2">
+                    {(item.topics || []).map((topic) => (
+                      <li key={topic.label + topic.time} className={`relative flex break-inside-avoid items-baseline gap-3 rounded-lg px-2 py-1.5 text-sm ${topic.url ? "hover:bg-hover" : ""}`}>
+                        {topic.time && <span className="mono w-14 shrink-0 text-xs text-accent">{topic.time}</span>}
+                        {topic.url ? <a href={topic.url} className="min-w-0 after:absolute after:inset-0 after:content-['']" target="_blank" rel="noreferrer">{topic.label}</a> : <span className="min-w-0">{topic.label}</span>}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </article>
+            ))}
+          </div>
+        </section>
       ))}
     </div>
   );
