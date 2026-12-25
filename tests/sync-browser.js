@@ -404,13 +404,17 @@ async (page) => {
     results.moderation = "Moderation kept existing reviews and supported both verdicts, filtering, and reopening"
 
     await visit(p, "/account/", "Your account")
+    await p.evaluate(() => { window.beforeSignOut = true })
     await p.getByRole("button", { name: "Sign out", exact: true }).click()
     await poll(
       () => p.evaluate((k) => localStorage.getItem(k) === null, authKey).catch(() => false),
       "Sign out did not clear local session",
     )
-    // The app opens the home page after sign-out; touching the page before that would hit a page that is going away.
-    await p.waitForURL((url) => url.pathname === "/", { waitUntil: "domcontentloaded" })
+    // Sign-out reloads the page. Wait for the new one, or the next step would run in a page that is going away.
+    await poll(
+      () => p.evaluate(() => !window.beforeSignOut && document.readyState !== "loading").catch(() => false),
+      "Sign out did not reload the page",
+    )
     await p.evaluate(({ authKey, session }) => localStorage.setItem(authKey, JSON.stringify(session)), {
       authKey,
       session: makeSession(uidB),
