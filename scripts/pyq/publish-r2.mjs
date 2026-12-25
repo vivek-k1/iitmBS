@@ -111,7 +111,15 @@ const client = new AwsClient({
 // catalog.json is served from the site's own origin now (R2's free *.r2.dev domain has no
 // CDN acceleration and was taking 6-17s for this one small file) — only papers/ and assets/
 // need to go to R2.
-const files = walk(LOCAL).filter((file) => file.key !== "catalog.json");
+// "--only id1,id2" uploads just those papers and their pictures.
+const onlyAt = process.argv.indexOf("--only");
+const only = onlyAt < 0 ? null : new Set(String(process.argv[onlyAt + 1] || "").split(",").filter(Boolean));
+if (only && !only.size) {
+  console.error("--only needs paper ids, separated by commas.");
+  process.exit(1);
+}
+const files = walk(LOCAL).filter((file) => file.key !== "catalog.json"
+  && (!only || only.has(file.key.match(/^(?:papers|assets)\/([^/.]+)/)?.[1])));
 console.log(`Uploading ${files.length} files to R2 bucket "${bucket}"…`);
 
 const concurrency = Number(process.env.R2_UPLOAD_CONCURRENCY || 48);

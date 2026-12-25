@@ -24,7 +24,7 @@ function isAnswerToken(text) {
 
 /** "22.95 to 23.05" is an accepted range: store the midpoint and half-width. */
 function answerRange(text) {
-  const range = text.match(/^([-+]?\d*\.?\d+)\s*to\s*([-+]?\d*\.?\d+)$/i);
+  const range = text.match(/^([-+]?\d*\.?\d+)\s*(?:to|<sa_ans_sep>)\s*([-+]?\d*\.?\d+)$/i);
   if (!range) return null;
   const [low, high] = [Number(range[1]), Number(range[2])].sort((a, b) => a - b);
   const round = (value) => Number(value.toFixed(8));
@@ -65,7 +65,16 @@ function sectionMatches(section, title) {
   return hits >= Math.min(3, words.length) && hits / words.length >= 0.6;
 }
 
-async function pageLines(doc) {
+/**
+ * From Sep 2026 some PDFs use a shorter export: no "Section Id" block, a ✔ or ✖ glyph by every
+ * option, and the key repeated under "Correct Answer :". In some of them the option text is a picture.
+ */
+async function isTickedExport(doc) {
+  const content = await (await doc.getPage(1)).getTextContent();
+  return /[✔✖]/.test(content.items.map((item) => item.str || "").join(""));
+}
+
+async function pageLines(doc, ticked) {
   const pages = [];
   const lines = [];
   for (let number = 1; number <= doc.numPages; number++) {
@@ -75,7 +84,7 @@ async function pageLines(doc) {
     const content = await page.getTextContent();
     const rows = new Map();
     for (const item of content.items) {
-      if (!("str" in item) || !item.str.trim()) continue;
+      if (!("str" in item) || !(item.str.trim() || (ticked && item.str && item.width > 0))) continue;
       const y = Math.round(item.transform[5]);
       let bucket = null;
       for (const key of rows.keys()) {
@@ -83,17 +92,19 @@ async function pageLines(doc) {
       }
       if (bucket == null) bucket = y;
       if (!rows.has(bucket)) rows.set(bucket, []);
-      rows.get(bucket).push({ x: item.transform[4], width: item.width, str: item.str });
+      rows.get(bucket).push({ x: item.transform[4], width: item.width, str: item.str, size: item.height });
     }
     for (const [y, parts] of [...rows.entries()].sort((a, b) => b[0] - a[0])) {
       const text = parts.sort((a, b) => a.x - b.x).map((part) => part.str).join("").replace(/[ \t]+/g, " ").trim();
-      if (text) lines.push({ page: number, y, text, parts });
+      // Ticked exports are browser printouts, so pages carry a "12/9/26, 10:52 AM Title" header and a URL footer.
+      if (ticked && (/^\d{1,2}\/\d{1,2}\/\d{2,4}, \d{1,2}:\d{2}(?: [AP]M)?(?:\s|$)/.test(text) || /^https?:\/\/\S+\s+\d+\/\d+$/.test(text))) continue;
+      if (text) lines.push({ page: number, y, text, parts, ...(ticked && { ticked: Math.max(...parts.map((part) => part.size || 0)) || 9 }) });
     }
   }
   return { pages, lines };
 }
 
-function parseSections(lines) {
+function parseSections(lines, ticked = false) {
   const sections = [];
   let section = { label: "", questions: [] };
   let question = null;
@@ -125,11 +136,13 @@ function parseSections(lines) {
       continue;
     }
     // A comprehension block belongs to the sub-questions after it, not to the question before it.
-    const comprehension = line.text.match(/^Question Id\s*:\s*(\d+)\s+Question Type\s*:\s*COMPREHENSION/i);
+    const comprehension = line.text.match(/^Question Id\s*:\s*(\d+)\s+Question Type\s*:\s*COMPREHENSION/i)
+      || (ticked && line.text.match(/^Question Number\s*:\s*\d+\s+Question Id\s*:\s*(\d+)$/i));
     if (comprehension) {
       if (question) question.end = line;
       flushQuestion();
-      passage = { officialId: comprehension[1], lines: [line], last: 0, open: true };
+      // The ticked export has no "Question Numbers : (x to y)"; its passage runs to the next one.
+      passage = { officialId: comprehension[1], lines: [line], last: ticked ? Infinity : 0, open: true };
       continue;
     }
     if (passage?.open && !/Question Number\s*:\s*\d+\s+Question Id/i.test(line.text)) {
@@ -161,6 +174,12 @@ function parseSections(lines) {
       continue;
     }
     if (!question) continue;
+    if (question.end) continue;
+    // Everything from here on repeats the key, pictures included, so the question ends here.
+    if (ticked && /^Correct Answers?\s*:/i.test(line.text)) {
+      question.end = line;
+      continue;
+    }
     question.lines.push(line);
     if (question.expectAnswer && answerRange(line.text)) {
       question.answerRange = answerRange(line.text);
@@ -188,6 +207,7 @@ function parseSections(lines) {
       else if (value && isAnswerToken(value)) question.answerRaw = value;
       else question.expectAnswer = true;
       question.answered = true;
+      question.answerLine = line;
       continue;
     }
     if (isMeta(line.text)) {
@@ -200,7 +220,12 @@ function parseSections(lines) {
     if (option && question.optionsFrom) {
       // A raised exponent on the first option is read as a line of its own just above it.
       const raised = question.options.length ? [] : question.optionsFrom;
-      question.options.push({ sourceId: option[1], text: [option[2].trim(), ...raised.map((item) => item.text)].join(" ").trim(), y: line.y, page: line.page, lines: [...raised, line] });
+      question.options.push({ sourceId: option[1], text: [option[2].trim(), ...raised.map((item) => item.text)].join(" ").trim(), y: line.y, page: line.page, ticked: line.ticked, lines: [...raised, line] });
+      continue;
+    }
+    const bare = ticked && question.optionsFrom && line.text.match(/^([✔✖])\s*(.*)$/);
+    if (bare) {
+      question.options.push({ sourceId: `${question.officialId}-${question.options.length + 1}`, text: bare[2].trim(), correct: bare[1] === "✔", bare: true, y: line.y, page: line.page, lines: [line] });
       continue;
     }
     if (/^Options\s*:/i.test(line.text)) {
@@ -217,13 +242,57 @@ function parseSections(lines) {
   }
   flushQuestion();
   if (section.questions.length || section.label) sections.push(section);
+  if (ticked) for (const item of sections) for (const entry of item.questions) finishTicked(entry);
   return sections;
+}
+
+const OFFLINE = /answered this question in the offline paper|skipped this question|question does not apply to me/i;
+const NOTE_ONLY = /has been mentioned above|just for a reference/i;
+
+/** Reads the ✔/✖ marks off the option text, and recovers printed options from pen-and-paper questions. */
+function finishTicked(question) {
+  for (const option of question.options) {
+    const mark = option.text.match(/^([✔✖])\s*/);
+    if (!mark) continue;
+    option.correct = mark[1] === "✔";
+    option.text = option.text.slice(mark[0].length).trim();
+    // A raised exponent can come before the numbered line, so clean every line of the option.
+    option.lines = option.lines.map((line) => ({
+      ...line,
+      parts: line.parts.map((part) => ({ ...part, str: part.str.replace(/[✔✖]/g, "").replace(`${option.sourceId}.`, "") })).filter((part) => part.str.trim()),
+    }));
+  }
+  if (question.options.length && question.options.every((option) => NOTE_ONLY.test(option.text))) question.note = true;
+  if (!question.options.length || !question.options.every((option) => OFFLINE.test(option.text))) return;
+  // The clickable choices only say whether the answer was written on paper; the real ones are (a), (b)… in the stem.
+  const from = question.stemLines.findIndex((line) => /^\(?a\)\s*\S/i.test(line.text));
+  const printed = [];
+  if (from >= 0) {
+    for (const line of question.stemLines.slice(from)) {
+      const label = line.text.match(/^\(?([a-h])\)\s*(.*)$/i);
+      if (label && label[1].toLowerCase() === String.fromCharCode(97 + printed.length)) {
+        const text = label[2].trim();
+        printed.push({ sourceId: `${question.officialId}-${printed.length + 1}`, text, y: line.y, page: line.page, lines: [{ ...line, text, parts: [{ ...line.parts[0], str: text }] }] });
+      } else if (printed.length) {
+        const last = printed.at(-1);
+        last.text = `${last.text} ${line.text}`.trim();
+        last.lines.push(line);
+      }
+    }
+  }
+  if (printed.length >= 2) {
+    question.stemLines = question.stemLines.slice(0, from);
+    question.options = printed;
+  } else {
+    question.options = [];
+    question.written = true;
+  }
 }
 
 /** Passage text without the exam software's own labels. */
 function passageHtml(passage) {
   const text = passage.lines.slice(1).map((line) => line.text).join(" ");
-  const body = text.replace(/^.*?Question Numbers\s*:\s*\([^)]*\)/i, "").replace(/\s*Question Label\s*:\s*Comprehension/i, "").replace(/\s*Sub questions\s*$/i, "");
+  const body = text.replace(/^.*?Question Numbers\s*:\s*\([^)]*\)/i, "").replace(/\s*Question Label\s*:\s*Comprehension/i, "").replace(/\s*Sub questions\s*$/i, "").trim();
   return textHtml([{ text: body }]);
 }
 
@@ -344,9 +413,89 @@ function markedOptions(question, type, runs) {
   return { kind: type, optionIds, source: "official" };
 }
 
+/** Key from the ✔ glyphs. Every option has to carry a mark, and one answer means one tick. */
+function tickedOptions(question, type) {
+  if (!question.options.length || question.options.some((option) => option.correct === undefined)) return null;
+  const optionIds = question.options.flatMap((option, index) => (option.correct ? [String.fromCharCode(97 + index)] : []));
+  if (!optionIds.length || (type === "mcq" && optionIds.length !== 1)) return null;
+  return { kind: type, optionIds, source: "official" };
+}
+
+/** Drops the option number printed in green or red at the left of an option picture, and the blank after it. */
+function withoutOptionId(image) {
+  const { width, height } = image.canvas;
+  const { data } = image.canvas.getContext("2d").getImageData(0, 0, width, height);
+  const coloured = new Array(width).fill(0);
+  const inked = new Array(width).fill(false);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const at = (y * width + x) * 4;
+      const [r, g, b] = [data[at], data[at + 1], data[at + 2]];
+      const tinted = g - Math.max(r, b) > 8 || r - Math.max(g, b) > 8;
+      if (Math.min(r, g, b) < 170 && !tinted) inked[x] = true;
+      if ((g - r > 60 && g - b > 60) || (r - g > 60 && r - b > 60)) coloured[x] += 1;
+    }
+  }
+  // The number is one run of coloured columns starting near the left edge.
+  let start = coloured.findIndex((count) => count > 1);
+  if (start < 0 || start > width * 0.2) return null;
+  let end = start;
+  const gap = Math.max(12, height * 0.35);
+  for (let x = start; x < width && x - end <= gap; x++) if (coloured[x] > 1) end = x;
+  let left = end + 1;
+  while (left < width && !inked[left]) left += 1;
+  if (left >= width - 1) return null;
+  left = Math.max(end + 1, left - 6);
+  const canvas = createCanvas(width - left, height);
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(image.canvas, left, 0, width - left, height, 0, 0, width - left, height);
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, 4, height);
+  return { ...image, canvas, x: image.x + (left / width) * image.w, w: image.w * (1 - left / width) };
+}
+
+/** Options whose number and text are one picture beside a bare ✔/✖. */
+function pictureOptions(question, images, dir, id) {
+  const taken = new Set();
+  const options = question.options.map((option, index) => {
+    const letter = String.fromCharCode(97 + index);
+    const next = question.options[index + 1];
+    const own = images.filter((image) => !taken.has(image) && image.page === option.page && image.x >= 45
+      && option.y + 3 >= image.y - 2 && option.y + 3 <= image.y + image.h + 2
+      && !(next && next.page === image.page && next.y > image.y + image.h));
+    const figure = own.sort((a, b) => b.w * b.h - a.w * a.h)[0];
+    if (!figure) return null;
+    taken.add(figure);
+    const clean = withoutOptionId(figure);
+    if (!clean) return null;
+    const src = writeFigure(clean, dir, id, `${question.officialId}-${letter}.png`);
+    return {
+      id: letter,
+      sourceId: option.sourceId,
+      html: option.text ? `<p>${escapeHtml(option.text)}</p>` : "",
+      figure: src,
+      content: [...(option.text ? [{ kind: "paragraph", runs: [option.text] }] : []), { kind: "figure", src, width: Math.ceil(clean.w * 1.25) }],
+    };
+  });
+  const first = question.options[0];
+  const stem = images.filter((image) => !taken.has(image) && displayImage(image)
+    && (image.page < first.page || (image.page === first.page && image.y > first.y + 6)))
+    .sort((a, b) => a.page - b.page || b.y - a.y);
+  const stemFigures = stem.map((image, index) => writeFigure(image, dir, id, `${question.officialId}-stem-${index + 1}.png`));
+  const text = question.stemLines.map((line) => line.text).join(" ").replace(/\s+/g, " ").trim();
+  return {
+    stemFigures,
+    stemContent: [
+      ...(text ? [{ kind: "paragraph", runs: [text] }] : []),
+      ...stem.map((image, index) => ({ kind: "figure", src: stemFigures[index], width: Math.ceil(image.w * 1.25) })),
+    ],
+    options: options.every(Boolean) ? options : [],
+  };
+}
+
 function imageInQuestion(image, question, next) {
   const start = question.lines[0];
-  const end = question.end || next?.lines[0] || null;
+  const end = question.end || (question.tickedNat && question.answerLine) || next?.lines[0] || null;
   const center = image.y + image.h / 2;
   if (image.page < start.page) return false;
   if (end && image.page > end.page) return false;
@@ -358,10 +507,13 @@ function imageInQuestion(image, question, next) {
 
 function writeFigure(image, dir, id, name) {
   fs.writeFileSync(path.join(dir, name), image.canvas.toBuffer("image/png"));
-  return `pyq/assets/${id}/${name}`;
+  image.src = `pyq/assets/${id}/${name}`;
+  return image.src;
 }
 
 function onTextLine(image, line) {
+  // The ticked export centres inline formulas on the text instead of sharing its baseline.
+  if (line.ticked) return image.h <= 30 && line.page === image.page && Math.abs(image.y + image.h / 2 - (line.y + 3)) <= 4;
   return image.h <= 30 && line.page === image.page && Math.abs(line.y - image.y) <= 3;
 }
 
@@ -382,7 +534,7 @@ function positionedContent(lines, images, save) {
     // The source PDF paints inline formulas at the same baseline as the text.
     const row = rows.find((line) => onTextLine(image, line));
     if (row) row.figures.push(image);
-    else if (displayImage(image)) standalone.push({ page: image.page, y: image.y + image.h, image });
+    else if (displayImage(image)) standalone.push({ page: image.page, y: image.y + image.h, image, scale: rows[0]?.ticked && 14 / rows[0].ticked });
   }
   rows.push(...standalone);
   rows.sort((a, b) => a.page - b.page || b.y - a.y);
@@ -391,7 +543,7 @@ function positionedContent(lines, images, save) {
     if (row.image) {
       const src = save(row.image);
       figures.push(src);
-      blocks.push({ kind: "figure", src, width: Math.ceil(row.image.w * 1.15) });
+      blocks.push({ kind: "figure", src, width: Math.ceil(row.image.w * (row.scale || 1.15)) });
       previous = undefined;
       continue;
     }
@@ -411,7 +563,7 @@ function positionedContent(lines, images, save) {
       if (part.canvas) {
         const src = save(part);
         figures.push(src);
-        runs.push({ src, height: part.h / 15 });
+        runs.push({ src, height: Number((part.h / (row.ticked ? row.ticked * 1.25 : 15)).toFixed(3)) });
       } else {
         runs.push(value);
       }
@@ -499,7 +651,12 @@ function attachFigures(question, images, dir, id) {
     list.push(image.canvas);
     if (bucket !== "stem") optionFigures.set(bucket, list);
   }
-  const write = (canvas, name) => writeFigure({ canvas }, dir, id, name);
+  const write = (canvas, name) => {
+    const src = writeFigure({ canvas }, dir, id, name);
+    const owner = images.find((image) => image.canvas === canvas);
+    if (owner) owner.src = src;
+    return src;
+  };
   const stemFigures = stem.map((image, index) => write(image, `${question.officialId}-stem-${index + 1}.png`));
   const options = question.options.map((option, index) => {
     const images = optionFigures.get(index) || [];
@@ -524,8 +681,9 @@ export async function parsePaper(buffer, meta, assetDir) {
 }
 
 async function parseDocument(doc, meta, assetDir) {
-  const { pages, lines } = await pageLines(doc);
-  const sections = parseSections(lines);
+  const ticked = await isTickedExport(doc);
+  const { pages, lines } = await pageLines(doc, ticked);
+  const sections = parseSections(lines, ticked);
   const section = chooseSection(sections, meta.subject);
   if (!section) {
     return { paper: null, reason: `no section matched “${meta.subject}” (${sections.length} sections)` };
@@ -543,6 +701,21 @@ async function parseDocument(doc, meta, assetDir) {
   fs.mkdirSync(assetDir, { recursive: true });
 
   const passages = [];
+  /** The ticked export mixes formulas into its passages, so each sub-question carries the laid-out passage. */
+  function passageBlocks(source) {
+    if (!source.blocks) {
+      let number = 0;
+      const label = /^(Question Label\s*:\s*)?Comprehension(\s+Read the passage below; the questions that follow are based on it\.)?$|^Sub questions$/i;
+      const { blocks } = positionedContent(
+        source.lines.slice(1).filter((line) => !label.test(line.text)),
+        images.filter((image) => imageInQuestion(image, source, null)),
+        (image) => writeFigure(image, assetDir, meta.id, `${source.officialId}-passage-${++number}.png`),
+      );
+      source.blocks = blocks;
+    }
+    return source.blocks;
+  }
+
   function passageFor(source) {
     if (!source) return null;
     const id = `${meta.id}-p${source.officialId}`;
@@ -560,16 +733,30 @@ async function parseDocument(doc, meta, assetDir) {
   const questions = section.questions.map((question, index) => {
     const type = questionType(question);
     const stemText = question.stemLines.map((line) => line.text).join(" ");
-    const skip = CONFIRM.test(stemText);
+    const skip = CONFIRM.test(stemText) || Boolean(question.note);
+    question.tickedNat = ticked && type === "nat";
     if (!skip) scored += 1;
     const owned = images.filter((image) => imageInQuestion(image, question, section.questions[index + 1]));
-    const figures = (!skip && positionedFigures(question, owned, assetDir, meta.id))
+    const figures = (question.options.some((option) => option.bare) && pictureOptions(question, owned, assetDir, meta.id))
+      || (!skip && positionedFigures(question, owned, assetDir, meta.id))
       || attachFigures(question, owned.filter(displayImage), assetDir, meta.id);
     let answer = null;
     if (type === "nat" && question.answerRange) answer = { kind: "nat", ...question.answerRange, source: "official" };
     else if (type === "nat" && question.answerRaw) answer = { kind: "nat", value: question.answerRaw, tolerance: 0, source: "official" };
-    else if (type === "mcq" || type === "msq") answer = markedOptions(question, type, runs);
-    const passage = passageFor(question.passage);
+    else if (type === "mcq" || type === "msq") answer = ticked ? tickedOptions(question, type) : markedOptions(question, type, runs);
+    const passage = ticked ? null : passageFor(question.passage);
+    if (ticked && question.passage) {
+      const blocks = passageBlocks(question.passage);
+      const text = question.stemLines.map((line) => line.text).join(" ").replace(/\s+/g, " ").trim();
+      figures.stemContent = [
+        ...blocks,
+        ...(figures.stemContent || [
+          ...(text ? [{ kind: "paragraph", runs: [text] }] : []),
+          ...figures.stemFigures.map((src) => ({ kind: "figure", src, width: Math.ceil((owned.find((image) => image.src === src)?.w || 494) * 1.15) })),
+        ]),
+      ];
+      figures.stemFigures = [...blocks.flatMap((block) => (block.kind === "figure" ? [block.src] : block.runs.filter((run) => run.src).map((run) => run.src))), ...figures.stemFigures];
+    }
     if (passage) {
       passage.childIds.push(`${meta.id}-q${question.sourceNumber}`);
       figures.stemFigures.unshift(...passage.figures.map((figure) => figure.src));
@@ -586,7 +773,8 @@ async function parseDocument(doc, meta, assetDir) {
       marks: question.marks,
       type: type || "mcq",
       skipFromScore: skip,
-      quality: hasFigure ? "figure" : hasText ? "raw" : "needs_review",
+      // A choice question with nothing to choose from is not ready to practise.
+      quality: ticked && type !== "nat" && !question.written && figures.options.length < 2 ? "needs_review" : hasFigure ? "figure" : hasText ? "raw" : "needs_review",
       stemHtml: textHtml(question.stemLines),
       stemFigures: figures.stemFigures,
       stemContent: figures.stemContent,
@@ -612,7 +800,9 @@ async function parseDocument(doc, meta, assetDir) {
     driveFileId: meta.driveFileId,
     pdfName: meta.pdfName,
     sectionLabel: section.label,
-    parseStatus: scoredQuestions.every((question) => question.quality !== "needs_review") ? "ok" : "needs_review",
+    // A paper whose choice questions mostly lost their options was not understood, whatever text came out.
+    parseStatus: scoredQuestions.every((question) => question.quality !== "needs_review")
+      && scoredQuestions.filter((question) => question.type !== "nat" && question.options.length < 2).length <= scoredQuestions.length / 2 ? "ok" : "needs_review",
     passages: passages.filter((passage) => passage.html).map(({ figures, ...passage }) => passage),
     questions,
   };

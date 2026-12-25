@@ -1,0 +1,130 @@
+{
+  "paperId": "da5007-2026-t3-quiz2-na",
+  "questions": {
+    "da5007-2026-t3-quiz2-na-q4": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Double DQN decouples action selection from action evaluation: the target is r + γ Q_target(s', argmax_a Q_online(s', a)), so the online network picks the action and the target network scores it, while plain DQN uses the target network for both.",
+        "Option a is true by this definition. Option b is true because taking a max over noisy value estimates is biased upwards (Jensen's inequality), so DQN overestimates even when the errors have zero mean. Option d is false: Double DQN still uses a separate target network to evaluate the selected action.",
+        "Option c is true: if the online and target networks pick the same argmax action a* at s', the Double DQN target becomes r + γ Q_target(s', a*), which is exactly the DQN target r + γ max_a Q_target(s', a)."
+      ]
+    },
+    "da5007-2026-t3-quiz2-na-q3": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Q-learning is an off-policy control method: its update uses the max over next-state actions, not the action the behaviour policy actually takes, so the target is the Bellman optimality backup regardless of how the data was generated.",
+        "Under the stated conditions (every state-action pair visited infinitely often and the standard step-size conditions), the tabular Q-learning iteration is a stochastic approximation of the Bellman optimality operator, which is a contraction. So the behaviour policy only needs to explore enough and does not have to be greedy.",
+        "The uniform random behaviour policy satisfies this exploration requirement, so Q converges to the optimal action-value function q*. The option claiming q* only with importance weighting pi/b is wrong, because that weighting is for off-policy evaluation of a fixed policy, not for Q-learning. The option giving q of the uniform policy describes SARSA-style evaluation of that policy, not Q-learning."
+      ]
+    },
+    "da5007-2026-t3-quiz2-na-q2": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall the core difference: TD learning bootstraps, so each update uses the current value estimate of the next state, while MC learning waits and uses the full actual return of the episode as its target.",
+        "Here the highway onward is unchanged, and its estimates are already accurate. After the move, only the new parking-lot part of the trip is unfamiliar, so TD can reuse the good highway estimates and the error stays confined to the new segment.",
+        "MC's target is the total time of the whole trip, so every bit of randomness along the route, including the highway part, feeds into each update. This makes its early estimates noisier, so option b is the best answer. Option a is true in part but does not fully explain the advantage, option c is wrong because the highway values do not change and MC does not need to relearn them, and option d is wrong because TD is the biased one and MC is unbiased."
+      ]
+    },
+    "da5007-2026-t3-quiz2-na-q7": {
+      "model": "claude-haiku-5-5",
+      "value": "3.59",
+      "steps": [
+        "The every-visit Monte Carlo estimate averages the return G_t observed at every time step where the state is visited. Here G_t is the discounted sum of the rewards from time t to the end of the episode, with discount 0.9.",
+        "The episode has 8 visits (t = 0 to 7), each followed by a reward of +1, so G_t = 1 + 0.9 + ... + 0.9^(7-t). This gives G_7 = 1, G_6 = 1.9, G_5 = 2.71, G_4 = 3.439, G_3 = 4.0951, G_2 = 4.68559, G_1 = 5.217031 and G_0 = 5.6953279.",
+        "The returns sum to about 28.742049, and dividing by the 8 visits gives an average of about 3.5928. Rounded to 2 decimal places, the every-visit estimate is 3.59."
+      ]
+    },
+    "da5007-2026-t3-quiz2-na-q6": {
+      "model": "claude-haiku-5-5",
+      "value": "0.81",
+      "steps": [
+        "The maximum of m independent Uniform[-1,1] variables has CDF ((x+1)/2)^m on [-1,1], so its expected value is the integral of x times its density, or equivalently the integral from -1 to 1 of (1 - F(x)) dx, since the variable is bounded below by -1.",
+        "Here m = 10, so the expected maximum M of the ten noisy estimates is E[M] = integral from -1 to 1 of (1 - ((x+1)/2)^10) dx, with the true maximum being 0 as stated.",
+        "Substitute u = (x+1)/2. Then dx = 2 du and the integral becomes 2 times the integral from 0 to 1 of (1 - u^10) du, which equals 2 times (1 - 1/11) = 20/11, minus 1 from the lower limit shift, giving E[M] = 2 - 1 - 2/11... more directly E[M] = 2(10/11) - 1 = 9/11.",
+        "So the expected overestimation E[max Q(s',a)] is 9/11, which is approximately 0.818. The tempting answer 0 is wrong because the max of noisy unbiased estimates is biased upward even though each estimate has mean 0."
+      ]
+    },
+    "da5007-2026-t3-quiz2-na-q12": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A function approximator is called linear when the value is a linear combination of the weights, V(s; w) = w^T x(s), where x(s) is a feature vector that may be a nonlinear function of the state.",
+        "Here the features are x(s) = [1, s, s^2, s^3], so V(s; w) = w0*1 + w1*s + w2*s^2 + w3*s^3 is linear in the weights w0, w1, w2, w3. The fact that it is a cubic polynomial in s does not matter, because linearity refers to the weights, not to the state.",
+        "So the statement that V(s) is a linear function approximator is true, and the correct option is a: True. The option b: False would only be right if linearity were judged in s, which is not the standard meaning."
+      ]
+    },
+    "da5007-2026-t3-quiz2-na-q9": {
+      "model": "claude-haiku-5-5",
+      "value": "32.5",
+      "steps": [
+        "Ordinary importance sampling estimates the target value by multiplying each episode's return by its importance ratio (product of pi(a|s)/b(a|s) over the episode's actions), then averaging over all episodes, including those with ratio 0.",
+        "The target policy always picks left, so pi(left|s) = 1 and pi(right|s) = 0, while the behaviour policy gives b(left|s) = 0.2. Any episode containing a right action has ratio 0, so the first and fourth episodes contribute 0 regardless of their returns.",
+        "The second episode has one left action, so its ratio is 1/0.2 = 5 and its weighted return is 5 x 1 = 5. The third episode has three left actions, so its ratio is (1/0.2)^3 = 125 and its weighted return is 125 x 1 = 125.",
+        "Averaging over all four episodes gives (0 + 5 + 125 + 0) / 4 = 32.5, so the ordinary importance-sampling estimate of v_pi(s) is 32.5."
+      ]
+    },
+    "da5007-2026-t3-quiz2-na-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c",
+        "e",
+        "f"
+      ],
+      "steps": [
+        "Double Expected SARSA selects the action with the epsilon-greedy policy from Q1 and weights Q2 by those probabilities, giving Y = R + gamma * sum over a of pi1(a|S') Q2(S',a). The greedy action under Q1 is the one that gets the extra mass 1 - epsilon + epsilon/|A|, and each other action gets epsilon/|A|.",
+        "With epsilon = 0.3 and |A| = 3, the greedy action a1 (Q1 = 6) has probability 0.8 and a2 and a3 each have probability 0.1. The greedy action is a1, not a2, so the claim that a2 is greedy is wrong, even though a2 has the largest Q2 value. The expected value of Q2 is 0.8*3 + 0.1*7 + 0.1*5 = 3.6, so Y = 2 + 0.9*3.6 = 5.24, and the update gives Q1 = 4.0 + 0.1*(5.24 - 4.0) = 4.124.",
+        "The Double Q-learning target would be 2 + 0.9*Q2(S', a1) = 2 + 0.9*3 = 4.7, which differs from 5.24, so the claim that the two targets match is wrong. With epsilon = 0, pi1 puts all probability on the greedy action a1, so the Double Expected SARSA target collapses to the Double Q-learning target and the two are equal."
+      ]
+    },
+    "da5007-2026-t3-quiz2-na-q13": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "The semi-gradient method differentiates only the terms that depend on the weights w in the usual way, and treats the bootstrapped target as a fixed number, so any term that is not differentiated counts as a constant.",
+        "Here the TD error is delta = r + gamma V(S'; w) - V(S; w). The reward r is a fixed number from the environment, and the bootstrapped term gamma V(S'; w) is treated as a constant target in the semi-gradient, so its gradient is dropped. Only V(S; w), the term marked 3, is differentiated.",
+        "So the terms treated as constants are the reward r (option a, marked 1) and the bootstrapped term gamma V(S'; w) (option b, marked 2). The current estimate V(S; w) (option c, marked 3) is not constant and must be differentiated, so it is not selected."
+      ]
+    },
+    "da5007-2026-t3-quiz2-na-q10": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c",
+        "d"
+      ],
+      "steps": [
+        "Recall that ordinary importance sampling averages rho times G over the episodes, while weighted importance sampling divides the sum of rho times G by the sum of rho. Ordinary IS is unbiased but can have high variance, and weighted IS is biased but usually has lower variance.",
+        "For the four episodes, ordinary IS gives (0 + 2 + 8 + 0) x (1/4) computed on rho times G, that is (0 + 2 + 8 + 0)/4 = 2.5, since the returns are 0, 1, 1, 0 and the ratios are 0, 2, 8, 0. Weighted IS gives (0 + 2 + 8 + 0)/(0 + 2 + 8 + 0) = 1. The true value of the target policy is 1, since v = 0.9v + 0.1 gives v = 1.",
+        "Option b is wrong because the weighted estimate is 1, and 2.5 is the ordinary IS estimate. Option a is wrong because weighted IS is biased in general, and its match with the true value here is a coincidence of this sample, not a consequence of unbiasedness.",
+        "Option c is correct: under the behaviour policy that picks left with probability 0.2, a left action has ratio 1/0.2 = 5, and k lefts ending in termination occur with probability 0.18^(k-1) x 0.02 with ratio 5^k. The expected squared ratio sums terms growing like (0.18 x 25)^k = 4.5^k, which diverges, so the variance is infinite even though returns lie in [0, 1].",
+        "Option d is correct: if only one ratio rho_i is non-zero, the weighted estimate is rho_i G_i / rho_i = G_i, which does not depend on the size of that ratio. Because the estimate ignores the ratio's magnitude in this way, it is a source of bias in weighted IS. The correct options are c and d."
+      ]
+    },
+    "da5007-2026-t3-quiz2-na-q14": {
+      "model": "claude-sonnet-5-6",
+      "value": "-1.2",
+      "steps": [
+        "TD(0) uses a semi-gradient: the target r + γV(s'; w) is treated as a constant. With δ = r + γV(s'; w) − V(s; w), the update becomes w_new = w + α δ φ(s), where φ(s) = (1, s, s², s³).",
+        "Here s = s1 = 1, r = −3 and s' = s2 = −2. Since w is the zero vector, V(s) = V(s') = 0, so δ = −3.",
+        "The feature vector is φ(1) = (1, 1, 1, 1), so w_new = 0.1 × (−3) × (1, 1, 1, 1) = (−0.3, −0.3, −0.3, −0.3).",
+        "The sum of the components of the updated w is −1.2."
+      ]
+    }
+  }
+}

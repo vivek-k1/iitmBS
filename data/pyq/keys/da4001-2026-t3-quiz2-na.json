@@ -1,0 +1,283 @@
+{
+  "paperId": "da4001-2026-t3-quiz2-na",
+  "questions": {
+    "da4001-2026-t3-quiz2-na-q2": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "torch.nn.Linear(in_features, out_features) acts on the last dimension of its input: it maps that dimension from in_features to out_features and leaves the other dimensions unchanged.",
+        "Here Linear(5, 3) has in_features = 5 and out_features = 3, and the input x = torch.randn(10, 5) has last dimension 5, so it matches and the layer runs without error.",
+        "The first dimension 10 is kept and the last dimension changes from 5 to 3, so y has shape torch.Size([10, 3]), which is the option with 10 then 3."
+      ]
+    },
+    "da4001-2026-t3-quiz2-na-q3": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "For an 8-bit grayscale image, pixel values run from 0 (pure black) to 255 (pure white). Inverting means mapping each value v to 255 - v, so 0 becomes 255 and 255 becomes 0.",
+        "Option c, img = 255 - img, does exactly this mapping for every pixel. Option a, img * (-1), fails on an 8-bit array because the result wraps around, so 0 stays 0 and 255 becomes 1. Option e, img - 255, also wraps around and leaves most pixels near black rather than inverting them.",
+        "Option b, 1 / (img + 1), produces a float array with values near 0 and 1 rather than the 0 to 255 range, and option d, img * (1 / 255), just rescales the image to 0 to 1 without inverting it. The answer is option c, img = 255 - img."
+      ]
+    },
+    "da4001-2026-t3-quiz2-na-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "With gradient accumulation, the effective batch size is the per-device batch size times the accumulation steps times the number of GPUs, and the optimizer steps once per accumulated group of micro-batches.",
+        "Here the effective batch size is 4 x 8 x 1 = 32 samples. Each epoch has 1,024 / 4 = 256 micro-batches, and the optimizer updates once every 8 micro-batches, giving 256 / 8 = 32 updates per epoch.",
+        "Over 3 epochs the optimizer runs 32 x 3 = 96 updates, so the answer is effective batch size 32 and 96 updates, which is option d. Option a wrongly ignores accumulation, option b and option c use wrong counts of updates."
+      ]
+    },
+    "da4001-2026-t3-quiz2-na-q4": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The Hugging Face Dataset.map function applies the function to each row and returns a new dataset, leaving the original unchanged. So the first print shows the word counts produced by process, and the second print shows the columns of the original dataset.",
+        "Counting words with split(): \"hello world\" gives 2 words, \"machine learning models\" gives 3 words, and \"deep learning\" gives 2 words. So new_dataset[\"word_count\"] is [2, 3, 2].",
+        "The original dataset was never given a word_count column, because map returned a new dataset that was not assigned back to dataset. So dataset.column_names is ['text']. The correct option is the one showing [2, 3, 2] followed by ['text']."
+      ]
+    },
+    "da4001-2026-t3-quiz2-na-q6": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Recall how a HuggingFace sentiment-analysis pipeline returns its output when it is given a list of texts: it returns one result per input, with each result being a dictionary holding a 'label' and a 'score'.",
+        "Here the classifier is called on a list with two sentences, so the results variable should hold one dictionary for each sentence rather than a single dictionary or token-level output.",
+        "Each dictionary has a predicted label such as POSITIVE or NEGATIVE and a confidence score, so results[0]['label'] returns a string label, not a number or an error. This rules out the options that claim a single dictionary, a numerical probability, token IDs, or a TypeError.",
+        "The correct option is (a): results contains two dictionaries, each with a sentiment label and a confidence score."
+      ]
+    },
+    "da4001-2026-t3-quiz2-na-q11": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "Lloyd's algorithm alternates two steps: assign each point to its nearest centroid, then move each centroid to the mean of its points. Think about whether the within-cluster sum of squares keeps changing and whether the number of possible partitions is finite.",
+        "Each assignment or update step never increases the within-cluster sum of squares, and there are only finitely many ways to partition the points, so the algorithm cannot cycle forever. That makes the convergence statement true, while the claim that the result is always the global minimum is false because it only reaches a local minimum.",
+        "Standardizing rescales the features, which changes the Euclidean distances between points, so the nearest-centroid assignments can change. The invariance claim is therefore false.",
+        "Different starting centroids can lead the algorithm to different local minima, so the final clusters depend strongly on initialization. Options a and d are the true statements."
+      ]
+    },
+    "da4001-2026-t3-quiz2-na-q10": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A correct indexing pipeline loads the PDF into Document objects, splits them with split_documents (not split_text, which expects raw strings), and then builds the FAISS index with FAISS.from_documents, which takes the documents first and the embedding model second.",
+        "Options a and b call split_text on the list of loaded Document objects, so they are wrong at the splitting step. Option b also swaps the arguments of from_documents, passing embeddings where the documents should go.",
+        "Option d uses the correct split_documents call but swaps the arguments of from_documents, so the embeddings are passed as the documents. That leaves only option c, which splits the documents with split_documents and then calls FAISS.from_documents(chunks, embeddings) in the right order."
+      ]
+    },
+    "da4001-2026-t3-quiz2-na-q14": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "In PyTorch, model.train() and model.eval() only set a mode flag on the model's layers. They do not change how gradients are computed, so check what each flag actually controls (Dropout and BatchNorm are the layers that read it).",
+        "Option a is correct: model.train() switches the model into training mode. Option c is correct: Dropout randomly zeroes activations in training mode but is a no-op in evaluation mode.",
+        "Option d is correct: BatchNorm normalises with the current batch statistics in training mode, but uses its stored running mean and variance in evaluation mode.",
+        "Option b is wrong: model.eval() does not turn off gradient computation. To stop gradients you must wrap inference in torch.no_grad() or torch.inference_mode() separately. The correct options are a, c and d."
+      ]
+    },
+    "da4001-2026-t3-quiz2-na-q12": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Recall how the two ensembles trade bias against variance: Random Forest averages many independently grown, deep trees to cut variance, while boosting adds shallow trees one after another to cut bias.",
+        "Option a is correct: boosting uses shallow trees that are weak learners with high bias, and each sequential round corrects the errors of the ones before, which reduces the ensemble's bias. Option c is also correct: deep trees have low bias and high variance, and averaging them in a forest reduces the variance.",
+        "Option b is correct: a boosting model with a very large number of estimators keeps fitting the residual errors of the training data and can overfit. Option d is wrong: adding more trees to a Random Forest does not cause overfitting, because the averaged error levels off as trees are added; it only costs computation.",
+        "So the correct statements are a, b and c."
+      ]
+    },
+    "da4001-2026-t3-quiz2-na-q15": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "Recall what each vision task outputs: classification gives labels for the whole image, detection gives boxes with classes, semantic segmentation gives a class per pixel, and instance segmentation gives a separate mask for each object.",
+        "Option a is correct: semantic segmentation labels every pixel with a class, so two cars in the same image both get the same car label and are not told apart. Option b is also correct: instance segmentation gives a pixel-level mask for each distinct object, so each object is separated.",
+        "Option c is wrong because identifying the overall category of the whole scene is image classification, while object detection finds where individual objects are using bounding boxes. Option d is wrong because it describes object detection; image classification assigns one label to the whole image without boxes.",
+        "So the correctly matched statements are a and b."
+      ]
+    },
+    "da4001-2026-t3-quiz2-na-q9": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "In a LangChain RAG chain written with the pipe operator, data flows left to right: first build the context and question inputs, then fill the prompt, then call the LLM, and finally parse the model's output into a plain string.",
+        "Option d follows exactly this order. The dictionary {\"context\": retriever | format_docs, \"question\": RunnablePassthrough()} runs first, its output fills the prompt, the prompt goes to llm, and StrOutputParser() turns the model's reply into a string.",
+        "Option a is wrong because StrOutputParser() is placed before llm, so the model would receive a plain string rather than the model's own output, which breaks the intended flow. Option b is wrong because llm sits before prompt, so the model would be called on the raw input instead of the filled prompt. Option c is wrong because prompt comes first, so it receives the raw question instead of the retrieved context and question dictionary."
+      ]
+    },
+    "da4001-2026-t3-quiz2-na-q7": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In a LangChain dict of runnables, every branch receives the whole input dict, not just one key. So here both retrieve and the passthrough get {'question': 'What is LCEL?'}.",
+        "retrieve is called with that whole dict as q, so its f-string prints the dict itself: <docs for: {'question': 'What is LCEL?'}>. The RunnablePassthrough also returns the whole dict, so question becomes {'question': 'What is LCEL?'}.",
+        "The prompt fills in both placeholders with these values, and to_messages()[0].content gives the formatted text: Context: <docs for: {'question': 'What is LCEL?'}> and Question: {'question': 'What is LCEL?'}. That is the second option, which is the only one showing the full dict in both places. The first option is wrong because it treats the question as a plain string, and the KeyError option is wrong because the prompt has both variables filled."
+      ]
+    },
+    "da4001-2026-t3-quiz2-na-q8": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "In LangChain, a RunnableLambda wrapping a plain function (not a generator) does not stream. Its default transform step collects all incoming chunks first, then calls the function once on the complete input.",
+        "So the ChatOpenAI and StrOutputParser parts stream token by token, but the upper() lambda waits for the full story before running. Its output is therefore a single string.",
+        "The loop receives exactly one chunk: the entire 100-word story in upper case, printed with repr only after the model has finished. Option a is wrong because the lambda is not a generator, option b is wrong because streaming does not raise an error here, and option c is wrong because the lambda is not skipped and its upper() still applies."
+      ]
+    },
+    "da4001-2026-t3-quiz2-na-q13": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "Overfitting in a decision tree comes from a tree that grows too deep or too finely, so it memorises noise. Hyperparameters that make it harder to split or grow nodes act as regularisers and reduce overfitting.",
+        "Increasing min_samples_split (option a) means a node needs more samples before it can be split, so the tree grows fewer fine-grained branches. Increasing min_impurity_decrease (option c) means a split must produce a larger drop in impurity to be made, which also limits growth. Both make the tree simpler, so they reduce overfitting.",
+        "Increasing max_depth (option b) allows a deeper tree with more splits, which increases overfitting. Decreasing min_samples_leaf (option d) allows leaves with fewer samples, which lets the tree fit individual training points more closely, so it also increases overfitting.",
+        "So the correct choices are option a (increasing min_samples_split) and option c (increasing min_impurity_decrease)."
+      ]
+    },
+    "da4001-2026-t3-quiz2-na-q21": {
+      "model": "claude-haiku-5-5",
+      "value": "766.5",
+      "steps": [
+        "groupby('Category') splits the rows by category, and agg(['sum', 'mean']) computes both statistics for the Sales column in each group.",
+        "Category A has Sales 100, 150, 250, so its sum is 500 and its mean is 166.67. Category B has Sales 200, 300, 100, so its sum is 600 and its mean is 200.",
+        "The maximum of the sums is 600 (from B) and the minimum of the means is 166.67 (from A), so the printed value is 600 + 166.666... = 766.666..., which rounds to 766.7."
+      ]
+    },
+    "da4001-2026-t3-quiz2-na-q19": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Recall what each named agent design pattern does: ReAct, Plan-and-Execute and Reflection each have a defining loop, and a true statement must match that loop exactly.",
+        "ReAct alternates reasoning ('thought') with tool actions and the observations those actions return, so option about interleaving reasoning with tool actions and observations is true. Plan-and-Execute drafts a multi-step plan up front, runs the steps, and can re-plan when results change, so that option is also true.",
+        "Reflection works by having the agent critique its own draft and then revise it, which matches the statement about self-critique. The option claiming a ReAct agent can call a tool at most once per query is false, because ReAct loops repeatedly over thought, action and observation until it reaches an answer, so it can call tools many times.",
+        "The correct options are a, b and c; only d is false."
+      ]
+    },
+    "da4001-2026-t3-quiz2-na-q20": {
+      "model": "claude-haiku-5-5",
+      "value": "150",
+      "steps": [
+        "pandas' mean() ignores NaN values by default, so the mean of column A is the average of only the non-missing numbers, and fillna() replaces each NaN with that mean.",
+        "Column A is [10, nan, 30, nan, 50]. Its non-missing values are 10, 30 and 50, so the mean is (10 + 30 + 50) / 3 = 30.",
+        "After fillna(30), column A becomes [10, 30, 30, 30, 50]. Column B is not involved in the result.",
+        "The sum of [10, 30, 30, 30, 50] is 150. Because the column is float type, the printed output is 150.0."
+      ]
+    },
+    "da4001-2026-t3-quiz2-na-q22": {
+      "model": "claude-haiku-5-5",
+      "value": "16",
+      "steps": [
+        "PyTorch accumulates gradients in x.grad across successive backward() calls, so the gradient from y and the gradient from z add together.",
+        "For y = x**2 at x = 2.0, dy/dx = 2x = 4.0, so the first backward() sets x.grad to 4.0. The code runs without error because z is a new graph built from x, so calling backward on it is allowed.",
+        "For z = x**3 at x = 2.0, dz/dx = 3x^2 = 12.0, and the second backward() adds this to the existing gradient, giving 4.0 + 12.0 = 16.0. The printed output is tensor(16.), so the answer is 16 and not -1."
+      ]
+    },
+    "da4001-2026-t3-quiz2-na-q24": {
+      "model": "claude-haiku-5-5",
+      "value": "1800",
+      "steps": [
+        "Each reasoning step consumes its input tokens plus its output tokens, and tool execution consumes nothing, so only the 4 reasoning steps count.",
+        "Input tokens for steps i = 1 to 4 follow 200 + 100 × (i − 1), giving 200, 300, 400 and 500. These sum to 1400.",
+        "Each of the 4 reasoning steps produces 100 output tokens, so the output total is 400.",
+        "Total tokens = 1400 input + 400 output = 1800."
+      ]
+    },
+    "da4001-2026-t3-quiz2-na-q23": {
+      "model": "claude-haiku-5-5",
+      "value": "30",
+      "steps": [
+        "The chain is a pipeline: each stage's output becomes the next stage's input, and RunnablePassthrough.assign keeps the incoming dictionary and adds new keys computed from it.",
+        "With invoke(5), the first lambda returns {\"a\": 5, \"b\": 10}, since b is x * 2 = 10.",
+        "The assign stage adds c = d[\"a\"] + d[\"b\"] = 5 + 10 = 15, so the dictionary becomes {\"a\": 5, \"b\": 10, \"c\": 15}.",
+        "The last stage sums the values: 5 + 10 + 15 = 30, so the printed output is 30."
+      ]
+    },
+    "da4001-2026-t3-quiz2-na-q16": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Recall that the bert-base-uncased tokenizer lowercases all input text, and that add_special_tokens=False stops the tokenizer from adding [CLS] and [SEP]. Tokens are often subwords or punctuation marks, not always whole words.",
+        "Here the input is \"Transformers are powerful!\", so the tokens and input IDs come from the lowercased text \"transformers are powerful!\". The '!' becomes its own token, so the IDs do not map one-to-one onto words. Because special tokens are turned off, the input_ids list has no [CLS] or [SEP] IDs.",
+        "Decoding the input IDs therefore gives back lowercase text, and the original capital T cannot be recovered. So options b and d are correct, while option a (exact reconstruction with capitalization) is wrong, option c (one token per word, always) is wrong because punctuation and subwords add extra tokens, and option e (automatic [CLS] and [SEP]) is wrong because add_special_tokens=False disables them."
+      ]
+    },
+    "da4001-2026-t3-quiz2-na-q18": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c",
+        "f"
+      ],
+      "steps": [
+        "Recall how LangGraph merges node outputs: a field with an Annotated reducer combines old and new values with that reducer (here operator.add appends lists or adds numbers), while a field without one is simply overwritten by the returned value. Each node also receives the full current state, not just the previous node's update.",
+        "Trace the run. Start with logs=[\"start\"] and count=0. node_a returns logs=[\"A\"] and count=1; logs is appended to give [\"start\", \"A\"] and count is overwritten to 1. node_b then receives that full state (logs=[\"start\", \"A\"], count=1) and returns logs=[\"B\"] and count=2, so logs becomes [\"start\", \"A\", \"B\"] and count becomes 2.",
+        "Check the variants. Without the Annotated reducer, logs would be overwritten by node_b's [\"B\"]. If count used operator.add, node_a adds 1 to get 1 and node_b adds 2 to get 3, so count would be 3. Statements saying node_b sees only node_a's update, or that logs is [\"start\"] when node_b runs, are wrong because node_b sees [\"start\", \"A\"].",
+        "Therefore the correct statements are a, b, c and f: the final logs are [\"start\", \"A\", \"B\"], the final count is 2, dropping the reducer would leave logs as [\"B\"], and an add reducer on count would give 3."
+      ]
+    },
+    "da4001-2026-t3-quiz2-na-q17": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "A prompt template fills its input variables when invoked. Calling partial() pre-fills some of them, and the partially filled template only expects the remaining ones. A plain string passed to a template with exactly one remaining input variable is mapped to that variable.",
+        "The original prompt has three input variables (role, language, question). Calling prompt.invoke with a plain string fails because it cannot be mapped to three variables, and calling prompt.invoke with only the question key fails because role and language are missing.",
+        "The tutor template has already filled role and language, so only question remains. A dictionary with the question key works, and so does a plain string, which is mapped to question automatically. So tutor.invoke with a string and tutor.invoke with a question dictionary both run without error."
+      ]
+    },
+    "da4001-2026-t3-quiz2-na-q25": {
+      "model": "claude-haiku-5-5",
+      "value": "7",
+      "steps": [
+        "The conditional check (should_continue) runs after the planner node, and it sends the graph to END once the message list has 8 or more items. Each planner or tool run adds exactly one message, so you can track the list length step by step from the starting length of 1.",
+        "Start with 1 message. The planner runs and the list becomes 2, which is below 8, so the graph goes to tool. The tool runs and the list becomes 3, then it returns to planner, which makes it 4 and sends the graph to tool again, and so on.",
+        "The planner runs at list lengths 1, 3, 5 and 7 (producing 2, 4, 6 and 8 messages), and the tool runs at lengths 2, 4 and 6 (producing 3, 5 and 7 messages). After the planner produces 8 messages, should_continue returns stop and the graph reaches END.",
+        "Counting the executions in order gives planner, tool, planner, tool, planner, tool, planner, which is 4 planner runs and 3 tool runs, so the total is 7."
+      ]
+    }
+  }
+}

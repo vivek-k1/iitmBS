@@ -1,0 +1,199 @@
+{
+  "paperId": "cs4010-2026-t3-quiz2-na",
+  "questions": {
+    "cs4010-2026-t3-quiz2-na-q4": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Look at the two early-exit branches in the middleware: one checks whether the authorization header is present, and the other handles an error returned by jwt.verify. Each branch sends its own status code.",
+        "If the token is missing, the first check runs and sends status 401 with the message \"Unauthorized\". If jwt.verify returns an error, the callback sends status 403 with the message \"Invalid token\". So a missing token gives 401, and a token that fails verification gives 403.",
+        "Option a states exactly this: missing token returns 401 and invalid token returns 403. Option b swaps the two codes, and options c and d give the same code for both cases, so they do not match the code."
+      ]
+    },
+    "cs4010-2026-t3-quiz2-na-q2": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "ml[i] is the best sum of a subarray that ends exactly at index i. A subarray ending at i either extends the best subarray ending at i-1 by adding A[i], or starts fresh at A[i], so the recurrence is ml[i] = max(ml[i-1] + A[i], A[i]).",
+        "Option c, max(ml[i-1] + A[i], A[i]), matches this recurrence exactly. Option a uses ml[i] itself, which is still -infinity at that point, so it is wrong. Option b leaves out the + A[i] term, and option d uses A[i-1] instead of A[i], so both are wrong.",
+        "Check on the example A = [6, 4, -4, -6, 4, 5, 2]: ml = 6, 10, 6, 0, 4, 9, 11. The maximum is 11, which is the expected answer. So the missing step is option c."
+      ]
+    },
+    "cs4010-2026-t3-quiz2-na-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "In TypeORM, a repository has two separate actions: create() builds an entity object in memory, and save() writes that object to the database.",
+        "In the code, repository.create({ name: \"John\" }) takes a plain object and returns a new User-style entity instance with that name. Nothing is written to the database at this point.",
+        "The database write only happens on the next line, await repository.save(user). So the option saying create() inserts the record directly is wrong, and deleting or opening a connection are unrelated to this call.",
+        "So create() creates a new entity instance, which is option d."
+      ]
+    },
+    "cs4010-2026-t3-quiz2-na-q7": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "A JWT has three dot-separated parts: the header, the payload and the signature. The header and payload are JSON objects that are only Base64URL-encoded, which is an encoding anyone can reverse, not encryption.",
+        "The signature is a cryptographic hash or MAC computed with the secret or private key. It is raw binary data, not JSON, so decoding it does not give readable JSON, and verifying it needs the key.",
+        "So both the header and the payload can be decoded into readable JSON without the secret key, which makes option d, Both Header and Payload, the correct answer. Options a and b are incomplete, and option c is wrong because the signature is not readable JSON."
+      ]
+    },
+    "cs4010-2026-t3-quiz2-na-q3": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The spread operator makes a shallow copy: b and c get new top-level objects, but nested arrays and objects are shared with hero unless they are copied again. Also, a is just another name for hero, so changes through a change hero.",
+        "b.skills is the same array as hero.skills, so pushing \"ice\" through b also changes hero.skills to [\"fire\", \"ice\"]. c.skills is a fresh copy, so pushing \"wind\" into it does not affect hero. Reassigning b.gear and b.name only changes b, since they are properties of b itself.",
+        "a.gear.staff = 1 changes the gear object that hero shares, so hero.gear.staff becomes 1. But c.gear was copied with a spread before this change, so c.gear.staff stays 5. hero.name stays \"Mage\" because only b.name was changed.",
+        "So the logs print Mage, then fire,ice, then 1, then 5. That is the output in option b: Mage fire,ice 1 5."
+      ]
+    },
+    "cs4010-2026-t3-quiz2-na-q6": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "fs.readFile is asynchronous in Node.js: it starts the file read and returns immediately, and its callback runs later, after the current synchronous code has finished.",
+        "The synchronous statements run first in order. console.log(\"Start\") prints first, then fs.readFile is started without blocking, and console.log(\"End\") prints next.",
+        "Only after the rest of the script has finished does Node run the callback, so \"File Read\" is printed last. The output is Start, End, File Read, which is the option \"Start End File Read\". The options with \"File Read\" before or between the other lines are wrong because they assume the read blocks."
+      ]
+    },
+    "cs4010-2026-t3-quiz2-na-q9": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The key question is whether ts-node writes JavaScript files to disk or handles the TypeScript itself. Think about what tsc does compared with what ts-node is meant to do.",
+        "Option a describes the tsc workflow, where the compiler writes .js files to disk before Node runs them. ts-node does not leave any .js files behind, so this option is wrong.",
+        "Option b (runs directly without compilation) and option d (needs a precompiled JS file) are both wrong, because Node.js cannot read TypeScript syntax and ts-node does not require a prior build step.",
+        "ts-node compiles server.ts to JavaScript in memory and then runs that code with Node.js, so option c is the correct answer."
+      ]
+    },
+    "cs4010-2026-t3-quiz2-na-q8": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The key point is where a new branch starts: git checkout -b creates the branch from the commit that HEAD is currently pointing to, not always from main.",
+        "The first branch feature-login is created from main and gets the commit \"add login\". HEAD is still on feature-login when feature-signup is created, so feature-signup starts from the \"add login\" commit.",
+        "The commit \"add signup\" is then added on top of feature-signup, so its history is add signup, add login, init. Switching back to main does not change this, and git log feature-signup lists those three messages newest first, so the answer is \"add signup add login init\"."
+      ]
+    },
+    "cs4010-2026-t3-quiz2-na-q15": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In TypeORM, a repository is used to query and save entities, and it talks to the database through a connection (a DataSource in recent versions).",
+        "A repository obtained from the data source only works once that data source has been set up and connected to the database. So the connection must be initialized first, for example by calling dataSource.initialize() and waiting for it to finish.",
+        "Creating an HTTP server, installing Express, and compiling TypeScript by hand are not required for repositories to work, since TypeORM can run in plain scripts. So the answer is: initializing a database connection (option b)."
+      ]
+    },
+    "cs4010-2026-t3-quiz2-na-q12": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "A decorator counts as a TypeORM decorator if it comes from the TypeORM library and is used to map classes and properties to database tables and columns.",
+        "@Entity() marks a class as a database table, @Column() marks a property as a table column, and @PrimaryGeneratedColumn() marks an auto-generated primary key column. All three are TypeORM decorators.",
+        "@Controller() is a NestJS decorator used to define route handlers, not a TypeORM decorator, so it is the one option that does not belong. The correct answer is @Entity(), @Column() and @PrimaryGeneratedColumn()."
+      ]
+    },
+    "cs4010-2026-t3-quiz2-na-q13": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "In Express, a route is a handler that matches an HTTP method and a URL path, and it gets access to the request object (req) and the response object (res) to decide what the app does.",
+        "Option a is correct because Express routes are defined with methods such as app.get() and app.post(). Option c is correct because the routes determine how the app responds to each client request, based on method and path.",
+        "Option b is wrong because routes can read request data such as req.params, req.query and req.body. Option d is correct because res.send() is the Express method a route handler uses to send a response back to the client.",
+        "So the correct statements are a, c and d."
+      ]
+    },
+    "cs4010-2026-t3-quiz2-na-q11": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "In Express, middleware functions take (req, res, next). They can read or change the request and response objects, and they run in the sequence they were added with app.use() or the route methods.",
+        "Option a is correct because middleware can add or change properties on req (for example, req.user) and set headers or the body on res. Option b is correct because Express runs middleware in the order it is registered, so the order of app.use() calls matters.",
+        "Option c is correct because a middleware can end the cycle by calling res.send(), res.json() or res.end() and simply not calling next(). Option d is wrong because next() is only needed when the request should pass on to the next middleware or route; a middleware that sends a response does not have to call it. So the correct options are a, b and c."
+      ]
+    },
+    "cs4010-2026-t3-quiz2-na-q10": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "tsconfig.json is the configuration file for the TypeScript compiler, so it holds settings that tell tsc how to compile a project.",
+        "Its compilerOptions section is where settings such as the target JavaScript version (for example ES2015 or ES2020) are specified, which makes option about the target version correct.",
+        "The files, include and exclude fields decide which source files are compiled, so the statement about determining which files should be compiled is also correct. Environment variables for Node.js are not defined in this file, so the statement about them is wrong.",
+        "Correct options: it controls TypeScript compilation settings, it can specify the target JavaScript version, and it determines which files should be compiled."
+      ]
+    },
+    "cs4010-2026-t3-quiz2-na-q14": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Express middleware is a function that sits in the request-response pipeline. It receives the request, can read or change it, and then passes control onward with next() or ends the response.",
+        "Authentication fits this pattern: a middleware can check a token or session on every request before the route handler runs. Logging also fits: a middleware can record the method, URL and time of each incoming request.",
+        "Request validation fits too: a middleware can inspect the body or parameters and reject bad input before the handler runs. Database schema creation does not fit, because it is a one-time setup task done when the database is designed, not something that runs on each request.",
+        "The correct options are Authentication, Logging and Request validation, which are options a, b and d."
+      ]
+    },
+    "cs4010-2026-t3-quiz2-na-q16": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A JWT has three parts: header, payload and signature. The signature is computed over the header and payload using a secret key (or private key), so any change to the encoded data changes what the signature must match.",
+        "If someone changes even one character in the payload, the server recomputes the signature from the modified header and payload and compares it with the signature in the token. The two no longer match.",
+        "So the verification fails and the token is rejected as invalid. The token does not stay valid with altered data, it does not merely become unreadable (it is still decodable as Base64, just untrustworthy), and nothing re-signs it automatically; only the server holding the secret could produce a valid new signature."
+      ]
+    },
+    "cs4010-2026-t3-quiz2-na-q17": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "In SQL, ORDER BY sorts the rows first, then OFFSET k skips the first k rows of that sorted result, and LIMIT n keeps only the next n rows.",
+        "The sort is by order_date from newest to oldest, and within the same date by amount from smallest to largest. OFFSET 6 skips the first six rows, and LIMIT 4 returns the next four, which are positions 7 to 10 of the sorted result.",
+        "So the query does not return the 4 most recent orders, because it skips the six newest ones first. Options b, c and d are correct, and option a is wrong."
+      ]
+    }
+  }
+}

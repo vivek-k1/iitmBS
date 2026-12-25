@@ -1,0 +1,187 @@
+{
+  "paperId": "da5013-2026-t3-quiz2-na",
+  "questions": {
+    "da5013-2026-t3-quiz2-na-q2": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Track the shape through each operation: squeeze(0) removes a dimension of size 1 only if it is the first one, and mean(dim=0) averages over the first remaining dimension.",
+        "Starting from last_hidden_state of shape (1, 420, 768), squeeze(0) removes the batch dimension of size 1, giving (420, 768).",
+        "Then mean(dim=0) averages over the 420 time frames, collapsing that axis and leaving a single vector of 768 features, so the printed shape is (768,)."
+      ]
+    },
+    "da5013-2026-t3-quiz2-na-q4": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Downsampling audio lowers the sampling rate, so the highest frequency that can be represented drops (the Nyquist limit). Think about which speech sounds depend on high-frequency energy.",
+        "Going from 16 kHz to 8 kHz removes everything above 4 kHz. Fricatives such as /s/, /f/ and /sh/ carry much of their energy in the higher frequency range, so their distinguishing detail is lost.",
+        "The other options do not follow from downsampling: self-attention and CTC loss do not stop working because the input is shorter in frequency content, and fewer samples per second would reduce GPU memory use, not increase it. So the significant risk is loss of distinct fricative sounds."
+      ]
+    },
+    "da5013-2026-t3-quiz2-na-q3": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Low error on the training data but high error on the test data is the classic sign of overfitting, so the right strategy must be a regularisation technique that reduces memorisation of the training set.",
+        "Reducing the audio sample rate changes the input signal and does not regularise the model, while a larger learning rate tends to make training less stable rather than reducing the train-test gap.",
+        "Removing all SpecAugment masks is harmful here, because SpecAugment is itself a regulariser that hides parts of the input, and removing it would make overfitting worse.",
+        "Increasing the dropout rate randomly deactivates units during training, which discourages the network from relying on specific patterns in the training data and so narrows the gap. The answer is increasing the dropout rate (option c)."
+      ]
+    },
+    "da5013-2026-t3-quiz2-na-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "In the Hugging Face datasets library, Dataset.map(f) does not change the dataset in place. It builds and returns a new dataset with the function's output, so the return value has to be assigned to a variable to be kept.",
+        "Here the call ds.map(f) is made without assigning its result, so ds itself is never replaced. The function f would double each x value in the new dataset, but that new dataset is thrown away.",
+        "So print(ds[\"x\"]) still shows the original column, which is [1, 2, 3, 4]. The code runs without error, so the answer is the option showing [1,2,3,4]."
+      ]
+    },
+    "da5013-2026-t3-quiz2-na-q7": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "SpeechT5 turns input text into tokens using the tokenizer it was pretrained with, so the model can only learn pronunciations for symbols that exist in that vocabulary.",
+        "The English tokenizer has no entries for many Devanagari characters, so those characters are mapped to the unknown token. Different Hindi sounds then collapse into the same input, and the model cannot learn to produce them, which explains the skipped or garbled speech.",
+        "The other options are wrong: HiFi-GAN is a general vocoder that turns mel-spectrograms into waveforms for any language, the 512-dimensional speaker embedding carries speaker identity rather than phonetic content, and the mel-spectrogram targets are part of the normal SpeechT5 fine-tuning pipeline."
+      ]
+    },
+    "da5013-2026-t3-quiz2-na-q11": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "In a text-to-speech pipeline, the acoustic model first turns text into an intermediate representation such as a mel-spectrogram, which is a time-frequency picture of the sound but not yet playable audio. A vocoder is the neural component that takes this representation and generates the actual waveform.",
+        "Checking the options against this role: translating text into another language is a machine translation task, and splitting text into sub-word units is the job of a tokenizer, so options a and b describe other components.",
+        "Compressing the final audio into a ZIP file is a file-packaging step unrelated to speech synthesis, so option d is wrong. The option that converts intermediate acoustic features like mel-spectrograms into audible waveforms is the correct answer, option c."
+      ]
+    },
+    "da5013-2026-t3-quiz2-na-q10": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Whisper is a speech recognition model, and in a pipeline it is paired with a diarization component. Diarization handles who spoke when, while Whisper handles what was said and when the words occur. Sort each option by which of these two jobs it belongs to.",
+        "Speaker embeddings, clustering of segments by embedding similarity, and assigning speaker identities are all diarization tasks. Whisper does not produce speaker embeddings, does not cluster audio by voice, and does not label speakers, so options a, c and e are wrong.",
+        "Whisper's core function is automatic speech recognition, converting spoken audio into text, so option b is correct. It can also produce timestamps for segments and, with word-level timestamp support, for individual words, which can be aligned with the audio, so option d is correct. The correct options are b and d."
+      ]
+    },
+    "da5013-2026-t3-quiz2-na-q8": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "The problem is that different speakers end up in the same cluster, so the cause must lie in either the quality of the speaker embeddings or the way the clustering groups them. Wav2Vec2 produces representations of the audio itself, and clustering only groups whatever embeddings it receives.",
+        "Short audio segments give the embedding too little speaker-specific information, so the embeddings become noisy and can look alike for different voices. A clustering algorithm given the wrong number of clusters will be forced to merge distinct speakers, which matches the symptom.",
+        "Option c is wrong because Wav2Vec2 is a general speech representation model and does not assign speaker IDs; clustering is still needed. Option d is wrong because transcription errors belong to a separate speech recognition step and do not feed into the speaker embeddings used for clustering.",
+        "The possible reasons are a and b: segments that are too short give unreliable embeddings, and an inappropriate number of clusters causes different speakers to be grouped together."
+      ]
+    },
+    "da5013-2026-t3-quiz2-na-q15": {
+      "model": "claude-haiku-5-5",
+      "value": "40960",
+      "steps": [
+        "Each Conv1d with kernel size 3, stride 1 and padding 1 keeps the sequence length unchanged, while each MaxPool1d with kernel size 2 and stride 2 halves it (rounding down). Flattening with start_dim=1 keeps the batch dimension and multiplies the channels by the remaining length.",
+        "Track the sequence length from 640: after conv1 it stays 640, after pool1 it becomes 320, after conv2 it stays 320, and after pool2 it becomes 160. The channel count after conv2 is 256, so the tensor before flattening has shape (80, 256, 160).",
+        "The number of features per sample is therefore 256 × 160 = 40960. This is the in_features value the first fully connected layer would need, which is the value to fill into the blank."
+      ]
+    },
+    "da5013-2026-t3-quiz2-na-q18": {
+      "model": "claude-haiku-5-5",
+      "value": "384",
+      "steps": [
+        "The embeddings array is created with np.zeros, so every entry starts at 0. Its shape is (number of segments, 192), and the loop then overwrites some rows with ones.",
+        "The segments list has 4 items, because segments_raw has four dictionaries. So embeddings has shape (4, 192), giving 768 entries in total.",
+        "The loop sets embeddings[i] to np.ones(192) only when i < 2, so rows 0 and 1 become all ones and rows 2 and 3 stay zero. That is 2 x 192 = 384 ones.",
+        "The sum of the whole array is therefore 384.0, which prints as 384.0 because np.zeros creates a float array. The answer is 384."
+      ]
+    },
+    "da5013-2026-t3-quiz2-na-q12": {
+      "model": "claude-haiku-5-5",
+      "value": "9",
+      "steps": [
+        "Only the label sequences matter for the -100 values. The label collator pads each label sequence to the longest label in the batch (padding=True), and then every padded position is replaced with -100 by masked_fill using attention_mask.ne(1). Audio lengths have no effect on the label tensor.",
+        "The label lengths are 5, 3, 7 and 4. The longest is 7, so the label tensor is padded to shape 4 x 7 (28 positions in total).",
+        "The number of padding positions per sample is 7 minus its label length: S1 gets 2, S2 gets 4, S3 gets 0 and S4 gets 3. Together that is 2 + 4 + 0 + 3 = 9 padded positions.",
+        "Each padded position has attention_mask equal to 0, so ne(1) is True there and it is filled with -100. The total number of -100 values in the final label tensor is 9."
+      ]
+    },
+    "da5013-2026-t3-quiz2-na-q13": {
+      "model": "claude-haiku-5-5",
+      "value": "0.28",
+      "steps": [
+        "Word Error Rate is the number of word-level errors, found as substitutions (S), deletions (D) and insertions (I), divided by the number of words N in the actual (reference) sentence: WER = (S + D + I) / N.",
+        "The reference sentence \"the cat is sitting on the mat\" has N = 7 words. Aligning the prediction \"the dog is sitting on mat\" against it, \"cat\" is replaced by \"dog\" (1 substitution) and the second \"the\" is missing before \"mat\" (1 deletion), with no insertions.",
+        "So S = 1, D = 1, I = 0, giving 2 errors in total. Other words such as \"the\", \"is\", \"sitting\" and \"on\" match exactly, so they add no error.",
+        "WER = 2 / 7 ≈ 0.2857, which is about 28.57%."
+      ]
+    },
+    "da5013-2026-t3-quiz2-na-q9": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c",
+        "e"
+      ],
+      "steps": [
+        "The processor turns raw audio into model input features and text into token IDs, and the code stores each result in the batch dictionary. Look at what each assignment actually keeps: the processed audio values, the length of that processed sequence, and the input_ids of the text.",
+        "The line batch[\"input_values\"] = processor(...).input_values[0] keeps the first processed audio sequence from the processor's batched output. Then input_length = len(batch[\"input_values\"]) counts the elements of that processed audio sequence, not characters. The sampling_rate argument is passed so the feature extractor can interpret the audio correctly, and it checks it against the 16000 it was set up with.",
+        "The labels line passes the transcript to the processor and keeps input_ids, which are the token IDs for the text. So options a, b, c and e are correct. Option d is wrong because input_length measures the audio sequence length, not the number of characters in the transcript."
+      ]
+    },
+    "da5013-2026-t3-quiz2-na-q19": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The labels array from AgglomerativeClustering has one entry per row of the embeddings matrix, so its shape is (number of segments,). There are 4 segments in segments_raw, so the shape is (4,), and len(set(labels)) counts the distinct cluster ids.",
+        "The embeddings matrix has shape (4, 192). Rows 0 and 1 are set to ones (since i < 2), while rows 2 and 3 stay as zeros. So the rows form two identical pairs, with a clear nonzero distance between the pairs.",
+        "With n_clusters=2, the clustering groups rows 0 and 1 together and rows 2 and 3 together, giving exactly 2 distinct labels. So the printed output is (4,) 2, which is the option with shape (4,) and 2 clusters."
+      ]
+    },
+    "da5013-2026-t3-quiz2-na-q6": {
+      "model": "claude-sonnet-5-6",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall that \" \".join(list) glues the strings together with a space between neighbouring items, and set() on a string keeps each distinct character once.",
+        "Here \" \".join([\"cat\", \"car\"]) gives the single string \"cat car\". The space goes only between the two words, not between letters.",
+        "set(\"cat car\") contains the characters c, a, t, r and the space, in no guaranteed order. Repeated characters such as c and a are kept once, not removed, and the items are characters rather than words.",
+        "So the correct statement is: all_text becomes \"cat car\", and vocab contains the unique characters appearing in the combined string (option b)."
+      ]
+    },
+    "da5013-2026-t3-quiz2-na-q20": {
+      "model": "claude-sonnet-5-6",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "Trace the loop that builds the segments list: check how many items it appends and which keys it copies into each new dictionary. Then check what the embeddings are made from.",
+        "The loop runs once for each of the 4 raw segments and appends one chunk each time, so segments has four elements.",
+        "Each chunk is given only \"start\" and \"end\" (a \"speaker\" key is added after clustering). The \"text\" key is never copied, so the text is not retained in segments.",
+        "The embeddings start as a 4 × 192 array of zeros, and the first two rows are set to ones. No audio or text is used to create them, so there is no text-based fallback.",
+        "The correct statements are: the segments list contains four elements, and the text of each segment is not retained in it. The claims about having a text key and using text to generate embeddings are false."
+      ]
+    }
+  }
+}

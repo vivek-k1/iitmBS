@@ -1,4 +1,4 @@
-import { pyqAsset } from "./assets";
+import { pyqAsset, pyqCatalogUrl } from "./assets";
 import { loadWeeks } from "./weeks";
 import { BOOKMARKS_KEY, examLabel as examName, type CatalogPaper, type PyqPaper, type PyqQuestion } from "./types";
 
@@ -15,7 +15,7 @@ const papers = new Map<string, Promise<PyqPaper | null>>();
 let catalog: Promise<CatalogPaper[]> | null = null;
 
 export function loadCatalog() {
-  catalog ??= fetch(pyqAsset("catalog.json"), { cache: "no-cache" })
+  catalog ??= fetch(pyqCatalogUrl(), { cache: "no-cache" })
     .then((res) => {
       if (!res.ok) throw new Error("Could not load the paper catalogue");
       return res.json();

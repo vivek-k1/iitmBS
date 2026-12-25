@@ -1,0 +1,192 @@
+{
+  "paperId": "cs3004-2026-t3-quiz2-na",
+  "questions": {
+    "cs3004-2026-t3-quiz2-na-q2": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "AdaGrad divides the global rate by the square root of the running sum of all past squared gradients, so that sum can only grow over time. RMSProp uses an exponentially decaying average of squared gradients instead, so it can fall again. AdaDelta replaces the global rate with a ratio of accumulated update magnitudes.",
+        "Option b is correct: because AdaGrad's accumulated sum never shrinks, the effective rate eta/sqrt(v_t + eps) can only stay the same or decrease from step to step. Option c is correct: if recent gradients become smaller, RMSProp's decaying average falls, so the effective rate rises.",
+        "Option a is wrong: a sparse feature has mostly zero gradients, so its accumulated sum stays small and its effective learning rate is larger, not smaller, than a dense feature's. Option d is wrong: AdaDelta is designed to remove the need to hand-tune a global learning rate, unlike RMSProp. The correct options are b and c."
+      ]
+    },
+    "cs3004-2026-t3-quiz2-na-q3": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "Recall the bias-variance decomposition: expected test squared error = bias squared + variance + irreducible noise variance, and the training error is computed on the same points the model was fitted to.",
+        "Option a is correct: simple models (like a low-degree fit) have high bias and low variance, while complex models have low bias and high variance. Option d is also correct: the fitted model has partly learned the noise in the training labels, so the training error is optimistically low compared with the true error.",
+        "Option b is wrong because the variance is E[(f̂(x) - E[f̂(x)])^2], measured around the mean prediction, not around the true f(x); the expression given is the mean squared error, not the variance. Option c is wrong because the irreducible noise sigma^2 remains even with zero bias and zero variance, so the expected squared error is at least sigma^2 > 0."
+      ]
+    },
+    "cs3004-2026-t3-quiz2-na-q6": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Recall the key facts about tanh: its derivative, its output range, and how its cost and saturation compare with the logistic sigmoid and ReLU.",
+        "Option a is correct: the derivative of tanh(x) is 1 - tanh^2(x). Option b is also correct: tanh outputs values in (-1, 1), which is zero-centred, so it avoids the all-same-sign gradient zig-zag that the sigmoid's (0, 1) output causes.",
+        "Option c is wrong: tanh saturates for large positive or negative inputs, where its gradient approaches zero, so vanishing gradients are reduced but not eliminated. Option d is correct: tanh is computed from exponentials, just like the sigmoid, so it costs more than the simple max(0, x) of ReLU.",
+        "The correct options are a, b and d."
+      ]
+    },
+    "cs3004-2026-t3-quiz2-na-q4": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "e"
+      ],
+      "steps": [
+        "A ReLU outputs max(0, z), where z is the pre-activation w1*x1 + w2*x2 + b. Its derivative is 1 when z > 0 and 0 when z < 0, and the chain rule multiplies every backward gradient by this factor.",
+        "If w1*x1 + w2*x2 + b < 0 for every training example, then the ReLU output is 0 for every example, and the local gradient is 0 for every example. Leaky ReLU is not involved, because the activation function never changes during training.",
+        "Because the local gradient is zero, no error signal passes back through the ReLU to w1, w2 or b, so these parameters receive zero gradient and stay unchanged. The neuron is effectively dead. So the correct options are \"the neuron outputs zero for every training example\" and \"the gradients through the ReLU become zero, and the weights and biases do not get updated\". The option claiming the weights still get updated is wrong, and the option claiming positive outputs with growing gradients is wrong."
+      ]
+    },
+    "cs3004-2026-t3-quiz2-na-q16": {
+      "model": "claude-haiku-5-5",
+      "value": "2352",
+      "steps": [
+        "For a convolution layer with no bias, the number of parameters equals the number of filters times the weights in each filter, where each filter has kernel height × kernel width × input depth weights.",
+        "The input image has depth 3 (RGB), so each 7 × 7 filter spans all 3 input channels and has 7 × 7 × 3 = 147 weights. Since there is no bias, nothing else is added.",
+        "ConvLayer1 has 16 filters, so the total is 147 × 16 = 2352 parameters."
+      ]
+    },
+    "cs3004-2026-t3-quiz2-na-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c",
+        "e"
+      ],
+      "steps": [
+        "A Maxout unit is the maximum of k affine functions, so it is a piecewise linear convex function whose pieces are not bounded, unlike a sigmoid. Each piece is a separate affine map, which is what determines its behaviour and parameter count.",
+        "Options b and e are correct. Choosing k = 2 with one piece equal to 0 gives ReLU, and with one piece equal to alpha times z (alpha < 1) gives Leaky ReLU, so Maxout generalises both. Each of the k pieces has its own weight vector and bias, so a unit needs k times the parameters of a single affine-plus-ReLU unit.",
+        "Option c is also correct: since the output is a max of linear pieces, it never saturates, and for any input some piece has a non-zero gradient, so no dead-neuron problem arises as it does for ReLU. Option a is wrong because Maxout is not a sigmoid and does not saturate, and option d is wrong because k = 2 with the zero piece represents ReLU exactly, so the single-unit claim fails."
+      ]
+    },
+    "cs3004-2026-t3-quiz2-na-q15": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "For a convolution layer, the output width and height are (W - F + 2P) / S + 1, where F is the filter size, P the padding and S the stride. The output depth equals the number of filters.",
+        "Here W = 96, F = 7, P = 0 and S = 1, so the spatial size is (96 - 7 + 0) / 1 + 1 = 90, giving a 90 x 90 map. The depth is set by the 16 filters, not by the 3 input channels.",
+        "So the feature map volume after ConvLayer1 is 90 x 90 x 16, which is option c. Option a ignores the shrinking caused by the 7 x 7 filter, option b forgets the +1 in the formula, and option d keeps the input depth of 3 instead of the 16 filters."
+      ]
+    },
+    "cs3004-2026-t3-quiz2-na-q11": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The conv layer computes a cross-correlation: each output entry is the sum of the element-wise product of W with the 3x3 patch of X under it. With stride 1 and no padding, a 4x4 input and 3x3 kernel give a 2x2 output.",
+        "The nonzero entries of W are at positions (0,0), (0,2), (1,1), (2,0) and (2,2), all equal to 1. So each output is X[i][j] + X[i][j+2] + X[i+1][j+1] + X[i+2][j] + X[i+2][j+2].",
+        "Top-left entry: 1 + 0 + 1 + 2 + 1 = 5. Top-right entry: 2 + 1 + 3 + 0 + 2 = 8. Bottom-left entry: 0 + 3 + 0 + 1 + 0 = 4. Bottom-right entry: 1 + 0 + 1 + 1 + 2 = 5.",
+        "The pre-activation output is [[5, 8], [4, 5]]. All entries are non-negative, so ReLU leaves it unchanged. The answer is the matrix with rows 5 8 and 4 5, which is option a."
+      ]
+    },
+    "cs3004-2026-t3-quiz2-na-q17": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Use the output size formula for a layer with no padding: output = floor((input - filter) / stride) + 1, applied separately to width and height, with depth set by the number of filters.",
+        "The convolution layer has a 7x7 filter, stride 1 and no padding, so the feature map is (96 - 7)/1 + 1 = 90 in width and height, with 16 channels. That gives 90 x 90 x 16.",
+        "The pooling layer has a 2x2 window, stride 2 and no padding, so width and height become floor((90 - 2)/2) + 1 = 45, while the depth stays at 16. The result is 45 x 45 x 16, which matches the option 45 x 45 x 16. The option 44 x 44 x 16 would be wrong because it drops one row and column, and the depth of 3 in the 45 x 45 x 3 option is the input depth, not the depth after the 16-filter convolution."
+      ]
+    },
+    "cs3004-2026-t3-quiz2-na-q18": {
+      "model": "claude-haiku-5-5",
+      "value": "162000",
+      "steps": [
+        "For a convolution with stride 1 and no padding, the output width and height are input size minus filter size plus 1. The 7x7 convolution on the 96x96x3 input with 16 filters gives a 90x90x16 feature map.",
+        "The 2x2 pooling layer with stride 2 and no padding halves the spatial size, giving 45x45x16 (pooling does not change the depth). Flattening this gives 45 x 45 x 16 = 32400 inputs to the fully connected layer.",
+        "The fully connected layer has 5 neurons, each connected to all 32400 inputs with no bias, so the number of weights is 32400 x 5 = 162000."
+      ]
+    },
+    "cs3004-2026-t3-quiz2-na-q20": {
+      "model": "claude-haiku-5-5",
+      "value": "12",
+      "steps": [
+        "The averaged prediction has error (1/k) times the sum of the k individual errors, so its expected squared error is (1/k^2) times the sum of all E[e_i e_j] over every pair (i, j), including i = j.",
+        "There are k diagonal terms each equal to V = 4, and k(k-1) off-diagonal terms each equal to C = 1. So the expected squared error is (4k + k(k-1)) / k^2 = (k + 3) / k = 1 + 3/k.",
+        "Requiring 1 + 3/k at most 1.25 gives 3/k at most 0.25, so k is at least 12. At k = 12 the MSE is exactly 1.25, so the smallest value is k = 12."
+      ]
+    },
+    "cs3004-2026-t3-quiz2-na-q12": {
+      "model": "claude-haiku-5-5",
+      "value": "8",
+      "steps": [
+        "With a 3x3 kernel, stride 1 and no padding, the convolution output is 2x2. Each entry is the sum of the element-wise products between the kernel and the 3x3 patch of X at that position (cross-correlation, no flipping).",
+        "The kernel has ones at positions (0,0), (0,2), (1,1), (2,0), (2,2). So each output is X[i][j] + X[i][j+2] + X[i+1][j+1] + X[i+2][j] + X[i+2][j+2]. This gives the feature map [[5, 8], [4, 5]].",
+        "Max-pooling with a 2x2 filter, stride 1 and no padding reduces the 2x2 map to a single value, the maximum of 5, 8, 4 and 5, which is 8. Since the network is a regression model with no further layers, this value is the prediction, so ŷ = 8 (the true label 6 does not affect the prediction)."
+      ]
+    },
+    "cs3004-2026-t3-quiz2-na-q8": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "AdaGrad keeps a separate running sum v of squared gradients for each parameter, so each parameter's effective step size is eta divided by the square root of its own v. A parameter with zero gradients gets no update, and a parameter with large past gradients gets a smaller effective step.",
+        "For w1 (gradients 0.4, 0.3, 0.5): v goes 0.16, 0.25, 0.50, giving updates of 0.1, 0.06 and about 0.0707, so w1 is about -0.231 after three steps. For w2 (gradients 0, 0, 0.1): the first two gradients are zero so w2 stays at 0, then v = 0.01 and the third update is 0.1 x 0.1 / 0.1 = 0.1, so w2 is -0.1.",
+        "So w1 ends farther from zero than w2. At step 3 w2 has effective rate 0.1/sqrt(0.01) = 10, far larger than w1's 0.1/sqrt(0.5), about 0.14, yet w1 moved more in total because it received gradients at every step. Option a is the only statement that matches this; option b reverses the outcome, option c is false since 0.231 is not 0.1, and option d is false since both parameters change."
+      ]
+    },
+    "cs3004-2026-t3-quiz2-na-q21": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The ensemble prediction error is the average of the individual errors, so its MSE is E[(1/k * sum of eps_i)^2], which expands into the variances and the pairwise covariances of the model errors.",
+        "Expanding the square gives (1/k^2) times the sum over all i and j of E[eps_i eps_j]. There are k diagonal terms, each equal to V = 4, and k(k-1) off-diagonal terms, each equal to C = 1, so the MSE is V/k + (1 - 1/k) C.",
+        "As k goes to infinity, V/k goes to 0 and (1 - 1/k) C goes to C, so the MSE approaches C = 1. The answer is option c, not 0, which would require the errors to be uncorrelated, and not V or infinity."
+      ]
+    },
+    "cs3004-2026-t3-quiz2-na-q13": {
+      "model": "claude-haiku-5-5",
+      "value": "2",
+      "steps": [
+        "Use the chain rule: dL/dW13 = (dL/dŷ) × (dŷ/dA) × (dA/dW13), where A is the convolution output. Since L = ½(ŷ − y)², dL/dŷ = ŷ − y, and max-pooling passes the gradient only to the maximum entry.",
+        "The 3×3 kernel slides over the 4×4 image with stride 1 and no padding, giving a 2×2 convolution output (cross-correlation, no flip): A = [[5, 8], [4, 5]]. Max-pooling with a 2×2 filter and stride 1 on this 2×2 map gives a single value, the maximum 8, so ŷ = 8.",
+        "The error is ŷ − y = 8 − 6 = 2, so dL/dŷ = 2. The maximum 8 comes from the top-right window of X (rows 1–3, columns 2–4), and W13 multiplies the pixel X[1,3] = 1 in that window, so dA/dW13 = 1.",
+        "Therefore dL/dW13 = 2 × 1 × 1 = 2."
+      ]
+    },
+    "cs3004-2026-t3-quiz2-na-q9": {
+      "model": "claude-haiku-5-5",
+      "value": "0.33",
+      "steps": [
+        "Compute the hidden pre-activations as W1 times x, reading each row of W1 as the weights into one hidden neuron, then apply ReLU to each. This gives h = ReLU([1.5, -0.5, 1]), which is [1.5, 0, 1].",
+        "Inference uses the expected activation, so each hidden activation is scaled by the keep probability 1 - p = 2/3. The scaled hidden vector is (2/3) * [1.5, 0, 1].",
+        "Apply the output weights W2 = [1, 2, -1] to the scaled hidden vector: (2/3) * (1*1.5 + 2*0 + (-1)*1) = (2/3) * 0.5 = 1/3.",
+        "The expected output during inference is about 0.33. Note that the hidden neuron with pre-activation -0.5 is clipped to zero by ReLU, so it contributes nothing."
+      ]
+    },
+    "cs3004-2026-t3-quiz2-na-q7": {
+      "model": "claude-sonnet-5-6",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Write the noisy output as the clean output plus a noise term: ỹ = Σ wᵢ(xᵢ + εᵢ) = ŷ + Σ wᵢεᵢ. Then expand the square of (ỹ − y).",
+        "This gives E[(ỹ − y)²] = E[(ŷ − y)²] + 2·E[(ŷ − y)·Σ wᵢεᵢ] + E[(Σ wᵢεᵢ)²]. The middle term is zero, because the noise has mean 0 and is independent of the inputs and labels.",
+        "In the last term, E[εᵢεⱼ] = 0 for i ≠ j (independent, zero mean) and E[εᵢ²] = σ². So it equals σ² Σ wᵢ².",
+        "So E[(ỹ − y)²] = E[(ŷ − y)²] + σ² Σ wᵢ², which is option d: input noise acts like L2 regularisation. The |wᵢ| form would be an L1 penalty, (Σ wᵢ)² wrongly keeps the cross terms, and σ in place of σ² uses the standard deviation instead of the variance."
+      ]
+    }
+  }
+}

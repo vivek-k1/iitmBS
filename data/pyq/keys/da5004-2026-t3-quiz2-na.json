@@ -1,0 +1,195 @@
+{
+  "paperId": "da5004-2026-t3-quiz2-na",
+  "questions": {
+    "da5004-2026-t3-quiz2-na-q2": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The key point is where the training bottleneck comes from. Attention lets the decoder look at all encoder states, but the encoder states h_i and decoder states s_t are still produced one after another, each depending on the previous one.",
+        "The assertion is true: adding attention improves alignment and long-range access, but the recurrent computation over time steps still has to run sequentially during training.",
+        "The reason is also true: at a fixed decoder step t, the alignment weights over all source positions i can be computed in parallel, but the recurrence across time steps cannot be parallelised.",
+        "The reason is the correct explanation of the assertion, because the sequential recurrence across time is exactly what limits parallel training. So the answer is option a."
+      ]
+    },
+    "da5004-2026-t3-quiz2-na-q3": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The unigram model scores a segmentation as the product of the probabilities of its tokens (treating tokens as independent), and picks the segmentation with the highest product.",
+        "Option a (mis, under, stand, ing) gives 0.02 x 0.03 x 0.01 x 0.04 = 0.00000024. Option b (misunder, standing) gives 0.015 x 0.06 = 0.0009. Option d (mis, understanding) gives 0.02 x 0.07 = 0.0014.",
+        "Option c (misunderstand, ing) gives 0.05 x 0.04 = 0.002, which is the largest product, so the unigram model selects the segmentation misunderstand + ing."
+      ]
+    },
+    "da5004-2026-t3-quiz2-na-q4": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "Recall how multi-head attention is built: each head has its own projection matrices (W_Q, W_K, W_V), takes the full input sequence, runs scaled dot-product attention, and the head outputs are then combined before the final projection.",
+        "Check the combining step. Head outputs are concatenated along the feature dimension, not summed element-wise, so the statement about summing the heads is wrong. The tempting claim about summing is false because concatenation keeps each head's separate information.",
+        "Check the shapes. With 8 heads each giving T x 64, concatenation along the feature axis gives T x 512 (8 x 64 = 512), so that statement is correct. The statement that every head receives the full input set H and computes attention independently is also correct.",
+        "The analogy between multiple heads with distinct parameter matrices and multiple CNN filters that capture different patterns in parallel is a standard and accurate comparison. So the correct options are a, c and d, while b is wrong."
+      ]
+    },
+    "da5004-2026-t3-quiz2-na-q6": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "GPT-1 is a decoder-only Transformer, so each block uses causal (masked) self-attention and has no encoder and no cross-attention. It also uses learned position embeddings rather than the fixed sinusoidal encodings of the original Transformer.",
+        "Option a is true: each block has masked self-attention and no cross-attention, since there is no encoder for it to attend to. Option b is true: GPT-1 learns its position embeddings, unlike the fixed sinusoids in the original paper.",
+        "Option c is false: the causal mask stops position i from seeing tokens after i, even though the full sequence is present in training. Option d is false: teacher forcing only applies during training, while generation is autoregressive and needs one forward pass per new token.",
+        "So the correct options are the ones about masked self-attention without cross-attention (a) and learned position embeddings (b)."
+      ]
+    },
+    "da5004-2026-t3-quiz2-na-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "Teacher forcing is a training technique for autoregressive models: at each time step the model is fed the ground truth previous token rather than its own prediction. Its effects during training, and what it does not do at inference, decide the answer.",
+        "Option a is true: because the inputs are ground truth tokens, an early wrong prediction cannot feed into later steps and compound errors during training. Option b is also true: since the correct inputs are known in advance (the target sequence shifted right), a Transformer with causal masking can compute all positions in one parallel pass.",
+        "Option c is false: teacher forcing is a training-only method. At inference the ground truth is unavailable, so the model must feed back its own predictions. Masked attention is a separate mechanism that stops tokens from seeing future positions, and it does not mean teacher forcing is kept at inference.",
+        "Option d is false: teacher forcing does not guarantee error-free output. It can even cause exposure bias, since the model never learned to recover from its own mistakes during training, so errors can appear at inference. The correct options are a and b."
+      ]
+    },
+    "da5004-2026-t3-quiz2-na-q9": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "Empirical scaling laws (such as Kaplan et al. and Hoffmann et al.) model the test loss as a power law in a small set of quantities: the number of model parameters, the number of training tokens, and the training compute. Ask which of the four options match these quantities.",
+        "Option a is a core variable: the parameter count N appears directly in the power-law fit for test loss. Option d is also a core variable: the dataset size D, counted in discrete tokens, is the second main term in the fitted loss function.",
+        "Option b is not modelled: the choice of activation function is an architectural detail that the scaling laws hold roughly fixed, so it is not a variable in the loss equation. Option c is not modelled either: the code-to-text ratio of the data mix is not one of the fitted variables.",
+        "The variables used to model and extrapolate test loss are the total number of parameters (a) and the size of the training dataset in tokens (d)."
+      ]
+    },
+    "da5004-2026-t3-quiz2-na-q8": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "Check the paragraph for each kind of problem a training corpus must be cleaned of: repeated content, low quality or broken text, personal data, and harmful content such as toxicity.",
+        "The first sentence about Avatar: The Last Airbender appears twice verbatim, so the content must be deduplicated. The text also contains the placeholder '@@@' and the truncated fragment 'to save.....', which are signs of low quality content that should be detected and filtered.",
+        "The email address unc_iroh@Tmail[.]com is personally identifiable information and must be detected and removed. Nothing in the paragraph is toxic or abusive, so a toxicity check is not required by the explicit contents.",
+        "Therefore the tasks that must be applied are deduplication (a), detection and filtering of low quality content (c), and detection and removal of personally identifiable information (d)."
+      ]
+    },
+    "da5004-2026-t3-quiz2-na-q7": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Temperature divides every logit by T before the softmax. Since exp is strictly increasing and T is positive, the ranking of tokens by probability always matches the ranking of their logits, and T only controls how spread out the distribution is.",
+        "Options a and b are true. A small T makes the exponentials z_i/T very different, so the mass concentrates on the largest logit. A large T shrinks these differences, pushing all probabilities toward uniform, so the distribution is flatter.",
+        "Option d is true. As T goes to 0 from above, the term for the maximum logit dominates the sum, so its probability tends to 1 and all others tend to 0, giving a one-hot distribution when the maximum is unique.",
+        "Options c and e are false. Option c is wrong because the ordering of tokens never changes with T. Option e is wrong because higher temperature increases randomness and does not guarantee more coherent text; it usually makes output less predictable."
+      ]
+    },
+    "da5004-2026-t3-quiz2-na-q12": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall how BPE training works: it starts from a base vocabulary of characters and, at each merge, adds one new token formed by joining the most frequent adjacent pair. So the number of merges directly controls how many tokens get added to the vocabulary.",
+        "Since each merge adds one token, more merges means a larger final vocabulary, which rules out the options that say the vocabulary decreases or stays independent of the merge count. Option a is also wrong because more merges moves away from character-level tokenization, not toward it.",
+        "With more merges, frequent character sequences get combined into larger units, so words are split into fewer, longer subword pieces. The correct option is therefore: the final vocabulary size increases, and words are tokenized into longer subwords."
+      ]
+    },
+    "da5004-2026-t3-quiz2-na-q10": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Batch Normalization computes its mean and variance for each feature across the samples in a mini-batch, so its statistics depend on what else is in the batch.",
+        "Text sequences in a Transformer have different lengths and are padded to a common size, so padding tokens and varying lengths make the per-feature statistics noisy and inconsistent. Option a is wrong because normalization does not need the whole output sequence generated first, and option b is wrong because BN does not accumulate values across layers. Option d is wrong because normalization rescales features but does not remove the positional information added to the embeddings.",
+        "The limitation described in option c, that Batch Normalization statistics become unreliable with variable length or padded sequences, is the correct answer, which is why Transformers use Layer Normalization, which normalizes each token's own features instead."
+      ]
+    },
+    "da5004-2026-t3-quiz2-na-q13": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Top-K keeps the k most probable tokens, while Top-P keeps the smallest set of most probable tokens whose cumulative probability reaches p. After filtering, the remaining probabilities are renormalised to sum to 1.",
+        "Top-K with k=3 keeps A (0.40), B (0.25) and C (0.15), so option a is correct. Their total is 0.80, so after renormalisation A becomes 0.40/0.80 = 0.50, which makes option b correct.",
+        "Top-P with p=0.60 adds tokens in order: A gives 0.40, which is below 0.60, so B is needed too, giving 0.65. The nucleus is {A, B}, so option c (only A) is wrong.",
+        "Because Top-P depends on the shape of the distribution, it can keep a different number of tokens for different distributions, so option d is correct. Option e is wrong: for this same distribution Top-K gives {A, B, C} and Top-P gives {A, B}, so the candidate sets differ. The correct options are a, b and d."
+      ]
+    },
+    "da5004-2026-t3-quiz2-na-q15": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c",
+        "e"
+      ],
+      "steps": [
+        "Sort each option by data type: text-only corpora and NLP benchmarks work on written text alone, while multimodal datasets pair text with images, audio or video.",
+        "WikiText-103 is a large text-only corpus of Wikipedia articles built for language modelling, so it qualifies. GLUE and SuperGLUE are collections of text-only NLP tasks such as entailment, sentiment and question answering, so both qualify too.",
+        "SQuAD is a text-only reading comprehension benchmark where the model answers questions from a passage, so it qualifies. COCO is an image dataset with captions for vision tasks; it is multimodal and does not qualify.",
+        "The correct selection is WikiText-103, GLUE, SQuAD and SuperGLUE. COCO is the only option left out."
+      ]
+    },
+    "da5004-2026-t3-quiz2-na-q11": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A causal (look-ahead) mask stops each position in a decoder-only transformer from attending to later positions. With teacher forcing, the entire target sequence is fed in at once, so without this mask the future tokens are present in the input.",
+        "Setting the mask to all zeros removes every -infinity entry, so position t can attend to position t+1, which holds the very token it is supposed to predict. The model can therefore copy the answer instead of learning to predict it.",
+        "The training loss drops unusually fast and low, but at generation time the future tokens do not exist, so the learned shortcut fails and the model performs poorly. This is option b. Option a is wrong because the mask is not redundant, option c is wrong because positional information is still present and the loss falls rather than staying high, and option d is wrong because the model is not made bidirectional in any useful way for generation."
+      ]
+    },
+    "da5004-2026-t3-quiz2-na-q14": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "e"
+      ],
+      "steps": [
+        "BERT's masked language modelling only computes the loss at the masked positions, and it predicts the original tokens there. T5's span corruption replaces each removed span with a sentinel in the input and outputs each sentinel followed by the words it replaced, ending with a final sentinel.",
+        "In the BERT input the three masked positions hold cat, sat and mat, so BERT must predict exactly those words there. The loss is not taken at the unmasked positions, which rules out the option that computes loss at all original positions.",
+        "In the T5 input, <w> replaces the span cat sat and <x> replaces mat, so the target is <w> cat sat <x> mat <y>, with <y> closing the output. The options that drop the final <y>, drop the sentinels, or put the sentinels first are wrong, and regenerating the whole sentence is not what span corruption asks for."
+      ]
+    },
+    "da5004-2026-t3-quiz2-na-q16": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The T5 paper (Raffel et al., 2019) ran a systematic study of pre-training data, objectives, architectures and fine-tuning methods, and each option makes a specific claim about one of those findings.",
+        "Filtering is the one claim the paper supports: its C4 cleaning heuristics (keeping only sentences ending in terminal punctuation, removing pages with bad words or boilerplate, and so on) gave better downstream GLUE and SuperGLUE scores than the same web text left unfiltered.",
+        "The other claims contradict or overstate the paper. Repeating a small dataset many times hurt performance, so option b is wrong. Multi-task pre-training with the labelled data performed about the same as unsupervised pre-training followed by fine-tuning, not clearly better, so option d is wrong.",
+        "Gradual unfreezing was not found to help, so option e is wrong. Adapter layers were slightly below full fine-tuning rather than matching it, so option a is wrong. Option c is the only consistent statement."
+      ]
+    }
+  }
+}

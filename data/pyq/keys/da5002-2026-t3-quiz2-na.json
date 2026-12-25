@@ -1,0 +1,199 @@
+{
+  "paperId": "da5002-2026-t3-quiz2-na",
+  "questions": {
+    "da5002-2026-t3-quiz2-na-q2": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall how a VQ-VAE differs from a standard VAE: it keeps a discrete codebook of embedding vectors and represents each input by the index of a codebook entry, rather than sampling from a continuous latent distribution.",
+        "The VQ-VAE encoder outputs a continuous vector at each latent position. That vector is then replaced by its nearest codebook embedding (vector quantization), and the decoder reconstructs the input from these quantized vectors.",
+        "No mean or variance is produced and no Gaussian is sampled. Predicting a mean and variance of a Gaussian over the latent space is the defining feature of a standard VAE, which the statement wrongly attributes to the VQ-VAE, so the statement is false."
+      ]
+    },
+    "da5002-2026-t3-quiz2-na-q4": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Use the rule for the variance of a sum of independent random variables, and the fact that scaling a variable by a constant k multiplies its variance by k squared.",
+        "Since eps_t is independent of x_{t-1}, Var(x_t) = alpha_t * Var(x_{t-1}) + (1 - alpha_t) * Var(eps_t). The square roots become squares, so the coefficients are alpha_t and 1 - alpha_t.",
+        "Substituting Var(x_{t-1}) = 1 and Var(eps_t) = 1 gives alpha_t * 1 + (1 - alpha_t) * 1 = 1. So the variance stays at 1, which is option d. The other options fail: sqrt(1 - alpha_t) and sqrt(alpha_t) are not equal to 1 in general, and adding the two square roots would not give 1 either."
+      ]
+    },
+    "da5002-2026-t3-quiz2-na-q7": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Recall the structure of each model: a VAE encodes data into a single latent variable z of lower dimension, while a DDPM builds a chain of latent variables x_1, ..., x_T that all have the same dimension as the data x_0, produced by a fixed forward noising process.",
+        "Option a is correct: a DDPM has multiple latent spaces x_1, ..., x_T, whereas a VAE has one latent space z.",
+        "Option b is wrong because the VAE encoder is the probabilistic one (it outputs a Gaussian q(z|x) with a mean and variance), while the DDPM forward process is a fixed, non-learned Gaussian noising process, not a neural network.",
+        "Option c is wrong because in a DDPM the forward (encoder) process has no learned parameters; only the reverse denoising process (the decoder) is learned. In a VAE both encoder and decoder are learned.",
+        "Option d is wrong because the DDPM latents x_1, ..., x_T have the same dimension as the data, not a lower dimension as in a VAE. So only option a is correct."
+      ]
+    },
+    "da5002-2026-t3-quiz2-na-q3": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Recall that the WGAN objective is the Kantorovich-Rubinstein dual of the Wasserstein-1 distance, where the critic is a 1-Lipschitz function. Compare this with the JS divergence used in the original GAN, which can become flat when the supports are disjoint.",
+        "For disjoint supports, a critic can still be optimal and 1-Lipschitz while separating the two distributions with a slope of norm 1 along the paths that move generated samples toward real ones. So the gradient of the critic with respect to a generated sample is non-zero (norm 1) at those points, and the generator receives a useful learning signal.",
+        "The statement is therefore True. The option False is tempting only if you assume, as with the original GAN's JS divergence, that disjoint supports make the gradient vanish, but the Wasserstein distance stays informative in that case."
+      ]
+    },
+    "da5002-2026-t3-quiz2-na-q8": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "The ELBO is the expectation under the variational posterior q(z|x) of log(p(x,z)/q(z|x)). Splitting p(x,z) as p(x|z)p(z) gives the reconstruction-minus-KL form, and using p(x,z) = p(z|x)p(x) gives the log-evidence-minus-KL form.",
+        "Option a is valid: expanding the log gives E_q[log p(x|z)] + E_q[log p(z) - log q(z|x)], and the last part is minus KL(q(z|x) || p(z)). Option d is also valid: log p(x,z) - log q = log p(x) + log p(z|x) - log q, whose expectation under q is log p(x) - KL(q(z|x) || p(z|x)).",
+        "Option b is not valid because it takes the expectation under the true posterior p(z|x) instead of the variational posterior q(z|x), so it is not the ELBO as defined. Option c is not valid because the KL term enters with a minus sign: log p(x) = ELBO + KL(q || p(z|x)), so ELBO = log p(x) - KL, not plus."
+      ]
+    },
+    "da5002-2026-t3-quiz2-na-q6": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "FID has two parts: the squared distance between the mean vectors, and a covariance term Trace(Sigma_true + Sigma_gen - 2(Sigma_true Sigma_gen)^(1/2)). A lower FID means a better generator.",
+        "For Generator A: the mean difference is (1,2) - (1.5,2) = (-0.5, 0), so its squared norm is 0.25. Here Sigma_true = diag(4,1) and Sigma_A = I, so the product is diag(4,1), its square root is diag(2,1), and the covariance term is trace(diag(4,1) + I - diag(4,2)) = 1. FID_A = 0.25 + 1 = 1.25.",
+        "For Generator B: the mean difference is (1,2) - (2,3) = (-1,-1), so its squared norm is 2. Sigma_B equals Sigma_true = diag(4,1), so the covariance term is trace(2 diag(4,1) - 2 diag(4,1)) = 0. FID_B = 2 + 0 = 2.",
+        "Since FID_A = 1.25 is lower than FID_B = 2, Generator A is the better generator (option a)."
+      ]
+    },
+    "da5002-2026-t3-quiz2-na-q14": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The term K_i is the KL divergence between the encoder distribution N(mu, sigma^2) and the prior N(0,1), so a larger K_i means the encoder distribution is further from the prior, not closer.",
+        "The table gives K_1 = 0.1783 and K_2 = 0.6839. Since K_2 is larger, the encoder distribution for x_2 is farther from N(0,1) than the one for x_1 is.",
+        "The claim that x_2's encoder is closer to the prior reverses this meaning, so the statement is false. The correct option is b (False)."
+      ]
+    },
+    "da5002-2026-t3-quiz2-na-q12": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The encoder mean is mu(x) = a x, so the table's value mu(x_1) = 0.5 at x_1 = 1 gives a directly, and mu(x_2) = 1.0 at x_2 = 2 confirms it. The decoder is xhat(z) = c z, so c can be read off from any sample by dividing xhat by z.",
+        "Using a = 0.5 and log sigma^2 = -0.5x, the sigma values come out to 0.7788 for x_1 and 0.6065 for x_2, and the latent samples are z_1 = 0.5 + 0.7788(0.6) = 0.9673 and z_2 = 1.0 - 0.6065 = 0.3935, matching the table.",
+        "For the second data point, xhat = 0.6296 and z_2 = 0.3935, so c = 0.6296 / 0.3935 = 1.6. The first point agrees: xhat_1 = 1.6 times 0.9673 = 1.5477, and the reconstruction term (1 - 1.5477)^2 = 0.2999 matches R_1.",
+        "So the encoder and decoder parameters are a = 0.5 and c = 1.6, which is the option with a = 0.5, c = 1.6."
+      ]
+    },
+    "da5002-2026-t3-quiz2-na-q9": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Split the objective by writing log p(x0,x1) = log p(x1) + log p_theta(x0 | x1) and log q(x1 | x0) inside the expectation, then group the terms that involve the prior p(x1) and the forward distribution q(x1 | x0).",
+        "Doing this gives J = E_q[log p_theta(x0 | x1)] - KL(q(x1 | x0) || p(x1)). The first term is a reconstruction term from the learned decoder and the second is a KL to a fixed prior, which is exactly the structure of the VAE ELBO, so option b is correct.",
+        "The KL term involves only q(x1 | x0), which is fixed by alpha_1, and p(x1) = N(0, I), which is also fixed. Nothing in it depends on theta, so option c is correct.",
+        "Option a is wrong because J is only a lower bound on log p_theta(x0). The gap is KL(q(x1 | x0) || p_theta(x1 | x0)), which depends on theta, so maximizing J is not the same as maximizing log p_theta(x0). Option d is wrong because in a DDPM the latent x1 has the same dimension as x0, since it is produced by a linear noising of x0."
+      ]
+    },
+    "da5002-2026-t3-quiz2-na-q13": {
+      "model": "claude-haiku-5-5",
+      "value": "1.55",
+      "steps": [
+        "Work out the decoder slope c from the second row, where z2 and xhat(z2) are both given: since xhat = c*z, c = 0.6296 / 0.3935, which is about 1.6.",
+        "Find z1 for the first row: mu = a*x gives a = 0.5, and sigma = e^(-0.25) ≈ 0.7788 because log sigma^2 = -0.5 at x = 1. So z1 = 0.5 + 0.7788 × 0.6 ≈ 0.9673.",
+        "Compute the decoder output for the first point: xhat1 = c × z1 = 1.6 × 0.9673 ≈ 1.5476. Check: (1 - 1.5476)^2 ≈ 0.2999, which matches R1 in the table, so the other root 0.4524 is ruled out.",
+        "So [C] = 1.5476, which is 1.55 to two decimal places."
+      ]
+    },
+    "da5002-2026-t3-quiz2-na-q17": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Sampling in a DDPM is random: each step adds fresh Gaussian noise sigma_t * eps_t, and the noise scales are positive for every t from 2 up to T. So a single starting point x_T can lead to many different outputs, and the set of possible outputs is not limited to T points.",
+        "The chain x_T, x_{T-1}, ..., x_1 produced in one run is exactly the sequence of latent vectors that the model associates with the generated data point x_0. This makes option b correct.",
+        "Each step t = T, T-1, ..., 1 computes mu_theta(x_t) from the trained U-Net, so one data point needs T calls to the network, which makes option c correct. Option a is wrong because the output is continuous and not restricted to T values, and option d is wrong because the fresh noise at each step makes two runs from the same x_T give different x_0 in general."
+      ]
+    },
+    "da5002-2026-t3-quiz2-na-q10": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "e"
+      ],
+      "steps": [
+        "The ELBO can be written as J_θ(q) = L(θ) − KL(q(z|x) || p_θ(z|x)), so it equals L(θ) exactly when q is the true posterior p_θ(z|x), and it is never larger than L(θ).",
+        "The E-step maximises J_{θt}(q) over q with θt fixed, so the KL term is zero and q_{t+1} = p_{θt}(z|x). This gives J_{θt}(q_{t+1}) = L(θt), so the statement that the E-step gives the posterior with J equal to L(θt) is correct, and the E-step needs the posterior to be computable.",
+        "For monotonicity: the M-step gives J_{θ_{t+1}}(q_{t+1}) ≥ J_{θt}(q_{t+1}) = L(θt), and the bound J ≤ L gives L(θ_{t+1}) ≥ J_{θ_{t+1}}(q_{t+1}). Chaining these, L(θ_{t+1}) ≥ L(θt) at every iteration. The statement that J equals L after the M-step is wrong, because q_{t+1} is the posterior for θt, not for θ_{t+1}, so the KL gap is generally nonzero.",
+        "EM only guarantees a non-decreasing likelihood and convergence to a local maximum or stationary point, not the global maximiser, so the convergence claim is wrong."
+      ]
+    },
+    "da5002-2026-t3-quiz2-na-q22": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "With equal mixing weights and a shared variance, the responsibility of component 1 depends only on the ratio of the two Gaussian densities, so gamma_1(x) = 1 / (1 + N(x;4,2)/N(x;0,2)), which is a sigmoid of 4 - 2x. It therefore decreases as x increases.",
+        "Check at x = 1 using the given values: gamma_1(1) = e^(-0.25) / (e^(-0.25) + e^(-2.25)) = 0.7788 / (0.7788 + 0.1054), about 0.88. At x = 2 the two densities are equal, so gamma_1(2) = 0.5. At x = 3, gamma_1(3) = sigmoid(-2), about 0.12.",
+        "So gamma_1(x1) is about 0.88, gamma_1(x2) is 0.5 and gamma_1(x3) is about 0.12, giving gamma_1(x1) > gamma_1(x2) > gamma_1(x3). The ordering in option a is correct; option b reverses it, and option c would require all three responsibilities to be equal, which they are not."
+      ]
+    },
+    "da5002-2026-t3-quiz2-na-q15": {
+      "model": "claude-haiku-5-5",
+      "value": "1.06",
+      "steps": [
+        "The loss l1 = R1 + K1, and only the reconstruction term R1 = (x1 - c z1)^2 depends on the decoder parameter c, so dl1/dc = dR1/dc = 2 (c z1 - x1) z1. The value of z1 is needed, and it comes from the encoder: mu(1) = 0.5, sigma(1) = e^(-0.25) ≈ 0.7788, so z1 = 0.5 + 0.7788 x 0.6 ≈ 0.9673.",
+        "The value of c follows from the table: for the second point, z2 = 0.3935 and x-hat2 = 0.6296, so c = 0.6296 / 0.3935 = 1.6. As a check, for the first point x-hat1 = 1.6 x 0.9673 ≈ 1.5477 and R1 = (1 - 1.5477)^2 ≈ 0.2999, which matches the table.",
+        "Plugging in: dl1/dc = 2 x (1.6 x 0.9673 - 1) x 0.9673 = 2 x 0.5477 x 0.9673 ≈ 1.06. So the gradient is 1.06 to two decimal places."
+      ]
+    },
+    "da5002-2026-t3-quiz2-na-q18": {
+      "model": "claude-haiku-5-5",
+      "value": "1.45",
+      "steps": [
+        "Use the cumulative products bar alpha_t = alpha_1 alpha_2 ... alpha_t, with bar alpha_0 = 1. Here bar alpha_1 = 0.9 and bar alpha_2 = 0.9 x 0.8 = 0.72. The step from x_2 to x_1 uses t = 2, so the mean and variance formulas with bar alpha_t = 0.72 and bar alpha_{t-1} = 0.9 apply.",
+        "The network's clean estimate is hat x_0 = sqrt(0.72) x 1.5, which is about 1.2728. The mean is mu = sqrt(0.8)(1 - 0.9)/(1 - 0.72) x 1.5 + sqrt(0.9)(1 - 0.8)/(1 - 0.72) x 1.2728. The two coefficients are about 0.3194 and 0.6776, so mu is about 0.4792 + 0.8625 = 1.3416.",
+        "The variance is sigma_2^2 = (1 - 0.8)(1 - 0.9)/(1 - 0.72) = 0.2 x 0.1 / 0.28 = 0.0714, so sigma_2 is about 0.2673. Then x_1 = mu + sigma_2 x 0.4 = 1.3416 + 0.1069, which is about 1.4485, so x_1 is 1.45 to two decimal places."
+      ]
+    },
+    "da5002-2026-t3-quiz2-na-q5": {
+      "model": "claude-sonnet-5-6",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "For each network, ask what it takes as input and what it produces: GAN generator and discriminator, VAE encoder q(z|x) and decoder p(x|z), and the DDPM denoising network.",
+        "In a GAN, the generator maps Gaussian noise to a sample from the model distribution (P–4). The discriminator gives the probability that its input came from the real data (Q–6).",
+        "In a VAE, the encoder takes data x and outputs the mean and covariance of the approximate posterior over z (R–5). The decoder takes z and outputs the mean of p(x|z) (S–3), so options that swap these or give the decoder a noise-based sample are wrong.",
+        "The DDPM network takes a noisy input and can be viewed as estimating the clean data point (T–2). The noise schedule is normally fixed in advance, not output by this network.",
+        "The correct option is P–4, Q–6, R–5, S–3, T–2."
+      ]
+    },
+    "da5002-2026-t3-quiz2-na-q23": {
+      "model": "claude-sonnet-5-6",
+      "value": "1.49",
+      "steps": [
+        "In the M-step, the new mean is a responsibility-weighted average: μ̃1 = Σ γ1(xi)·xi / Σ γ1(xi). The weights and variances are equal, so each γ1 depends only on the terms exp(−(x − μ)²/4).",
+        "For x = 1, γ1 = 0.7788 / (0.7788 + 0.1054) ≈ 0.8808. For x = 2 the point is equally far from both means, so γ1 = 0.5, and by symmetry for x = 3, γ1 ≈ 0.1192.",
+        "The effective count is N1 = 0.8808 + 0.5 + 0.1192 = 1.5. The weighted sum is 0.8808×1 + 0.5×2 + 0.1192×3 ≈ 2.2384.",
+        "So μ̃1 = 2.2384 / 1.5 ≈ 1.49."
+      ]
+    }
+  }
+}

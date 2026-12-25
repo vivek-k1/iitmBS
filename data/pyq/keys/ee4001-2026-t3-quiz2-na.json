@@ -1,0 +1,153 @@
+{
+  "paperId": "ee4001-2026-t3-quiz2-na",
+  "questions": {
+    "ee4001-2026-t3-quiz2-na-q4": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall what a self-loop does in an HMM: it lets the model stay in the same state for another time frame before moving on to the next state.",
+        "In a left-to-right 3-state phoneme HMM, each state emits several consecutive feature frames, so the number of frames a phoneme occupies depends on how many times the self-loops are taken. This is how the model handles different speaking rates and phoneme durations.",
+        "Speaker identity, vocabulary growth and word frequency are not what a state's self-loop controls, so the answer is the option about variable duration."
+      ]
+    },
+    "ee4001-2026-t3-quiz2-na-q3": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "When layers are stacked, each stride shrinks the sequence length by its own factor, so the total downsampling factor is the product of all the strides, not their sum.",
+        "Here the strides are 3, 2 and 4, so the total is 3 x 2 x 4 = 24. The option 9 comes from adding the strides (3 + 2 + 4), which is the wrong operation.",
+        "The total downsampling factor is 24, so option a is correct."
+      ]
+    },
+    "ee4001-2026-t3-quiz2-na-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "For a single prediction with a one-hot true label, cross-entropy loss is the negative log of the probability the model assigned to the true token.",
+        "Here the true token is \"cat\", and the model gives \"cat\" a probability of 0.7. The \"dog\" and \"car\" probabilities (0.2 and 0.1) do not enter the loss, since their true-label weight is zero.",
+        "So the loss is -log(0.7), which is option (d). The other options use the wrong probabilities: 0.2 is for \"dog\", 0.1 is for \"car\", and 0.3 is not given at all."
+      ]
+    },
+    "ee4001-2026-t3-quiz2-na-q6": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A discrete HMM needs its continuous acoustic observations (such as MFCC vectors) mapped to a finite codebook of symbols by vector quantisation before the model can use them, which loses information. A continuous HMM instead models the observations directly with probability density functions, usually Gaussian mixtures.",
+        "So the advantage of a continuous HMM is that it works directly with real-valued feature vectors, with no quantisation step. The option about direct modelling of real-valued acoustic features is therefore the correct one.",
+        "The other options are wrong. Continuous HMMs still need training data, still use state transitions (they are a kind of HMM), and still need feature extraction such as MFCC computation from the speech signal."
+      ]
+    },
+    "ee4001-2026-t3-quiz2-na-q7": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "In an RNN-T lattice, the horizontal move (a blank) and the vertical move (emitting a real label) are different. Emitting a blank consumes one acoustic frame but no output label, so only the time index changes.",
+        "Emitting a non-blank label moves the lattice from (t, u) to (t, u+1), since one more label has been output while the frame stays the same. Emitting blank instead moves to the next frame with the label count unchanged, which gives (t+1, u). Moving to (t+1, u+1) would wrongly consume a frame and also emit a label at once, and termination is not a lattice move.",
+        "So when the Joiner gives a probability for blank at node (t, u), the transition is a move to (t+1, u), which is option (c)."
+      ]
+    },
+    "ee4001-2026-t3-quiz2-na-q8": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "When a pretrained speech encoder such as wav2vec 2.0 or HuBERT is fine-tuned for ASR with a single linear output layer, the frame-level outputs have no fixed alignment to the transcript. The loss must therefore handle unknown alignments between frames and output symbols.",
+        "Connectionist Temporal Classification (CTC) is designed for exactly this case. It sums over all valid alignments between the frame sequence and the character or subword target sequence, so the linear layer can be trained directly from transcripts.",
+        "Cross-entropy with phoneme labels needs frame-level phoneme alignments, which are not available in plain ASR fine-tuning. Attention loss belongs to attention-based encoder-decoder models, not to a linear CTC head. Contrastive loss is the pretraining objective of wav2vec 2.0 and HuBERT's masked prediction is a related pretraining step, so neither is the fine-tuning loss here.",
+        "The correct answer is Connectionist Temporal Classification (CTC) loss, option c."
+      ]
+    },
+    "ee4001-2026-t3-quiz2-na-q14": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "For a single prediction with a one-hot target, cross-entropy loss is the negative log of the probability the model assigns to the true token.",
+        "The true token here is \"cat\", and the model gives it a probability of 0.7. The other probabilities (0.2 for \"dog\" and 0.1 for \"car\") do not enter the loss for this target.",
+        "So the loss is -log(0.7), which is option (d). The options using 0.2, 0.1 or 0.3 take the probability of the wrong token or a value not in the distribution, so they are incorrect."
+      ]
+    },
+    "ee4001-2026-t3-quiz2-na-q9": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Recall what the attention weights are doing in a speech decoder: at each output step they pick which encoder frames to read, and for speech recognition that reading position is expected to advance steadily through the audio.",
+        "A backward shift means the attention jumps to frames earlier than the ones it was already reading. That breaks the requirement that the alignment moves only forward (or stays put) as decoding proceeds.",
+        "The property being broken is therefore the monotonic alignment assumption. The CTC assumption, the vocabulary constraint and the encoder output are not what a backward jump of attention violates, so the answer is the option stating monotonic alignment."
+      ]
+    },
+    "ee4001-2026-t3-quiz2-na-q10": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In an attention-based ASR system, each output token's context vector is a weighted sum of the encoder frames, and the attention weights act as a soft alignment that should peak on the frames that produce that token.",
+        "If the weights are uniform, every encoder time step gets the same weight, so each output token receives the same context vector: the average of all frames. That context carries no information about which part of the utterance the current token corresponds to.",
+        "Because the attention no longer focuses on the relevant frames, the alignment between speech frames and output tokens is poor. Good alignment would need weights concentrated on the matching frames, and faster decoding or no decoding are not consequences of the weight distribution."
+      ]
+    },
+    "ee4001-2026-t3-quiz2-na-q11": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "In RNN-T, the predictor (prediction network) is a recurrent network that behaves like a language model over the output symbols, so it only looks at what has already been emitted and never at future audio.",
+        "The predictor takes as input the previous non-blank output labels (the label history y1 to y(u-1)), and its output is combined with the encoder's acoustic output in the joint network.",
+        "So the blank is filled with the previous output labels (the history of non-blank tokens emitted so far). Options about future acoustic frames or the current audio input are wrong, since the predictor does not see the audio at all."
+      ]
+    },
+    "ee4001-2026-t3-quiz2-na-q12": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Recall how CTC handles the mismatch between input frames and output labels: it adds a special blank symbol and sums over all possible frame-level alignments that collapse to the same output, rather than fixing one alignment.",
+        "Check the true statements: CTC does introduce a special blank token, decoding is commonly done with greedy search or beam search, and CTC assumes the output labels are conditionally independent of each other given the input at different time steps.",
+        "The statement that CTC explicitly learns alignments between input and output is false. CTC never learns a single explicit alignment; it marginalises over all valid alignments implicitly through the forward-backward sum during training.",
+        "So the false statement is the one saying CTC explicitly learns alignments between input and output during training."
+      ]
+    },
+    "ee4001-2026-t3-quiz2-na-q13": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "CTC assumes each output label is predicted independently given the audio, so it cannot model dependencies between output tokens. RNN-T and AED models condition each output on previously emitted labels, which usually gives them lower error rates.",
+        "Among the two label-conditioned models, RNN-T adds a joint network that aligns audio frames with output tokens, which usually places it between CTC and AED on accuracy. The AED model uses full attention over the whole input, which typically gives the lowest WER in offline settings with similar data and capacity.",
+        "So the typical ordering is CTC has the highest WER, then RNN-T, then AED with the lowest WER. This matches option d: WER(AED) < WER(RNN-T) < WER(CTC). Option a is wrong because it places AED above RNN-T, and options b and c are wrong because they do not reflect the usual gaps between these models."
+      ]
+    },
+    "ee4001-2026-t3-quiz2-na-q16": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In CTC, a frame-level path collapses to a target by first merging consecutive repeated symbols and then deleting all blanks. The probability of the target is the sum over all length-3 paths that collapse to AB, and each path's probability is the product of its per-frame probabilities.",
+        "The valid length-3 paths are A B _ (0.5 x 0.6 x 0.3 = 0.09), A _ B (0.5 x 0.3 x 0.5 = 0.075), _ A B (0.3 x 0.1 x 0.5 = 0.015), A A B (0.5 x 0.1 x 0.5 = 0.025) and A B B (0.5 x 0.6 x 0.5 = 0.15). Paths such as B A B, A B A or anything with no A before B do not collapse to AB.",
+        "Adding the five valid paths gives 0.09 + 0.075 + 0.015 + 0.025 + 0.15 = 0.355, which is closest to option (b) 0.35."
+      ]
+    },
+    "ee4001-2026-t3-quiz2-na-q15": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "In an RNN-T lattice, a blank moves t to t+1 (one more frame), a symbol emission moves u to u+1 (one more target token), and the path must end at (T, U) = (3, 2) with the final move being a blank, so it uses exactly 3 blanks and 2 symbols in total.",
+        "Because the last action is the blank that reaches t = 3, the first 4 actions must contain exactly 2 blanks and 2 emissions, with A emitted before B. Choosing which 2 of the 4 positions hold the emissions gives C(4,2) = 6 alignments.",
+        "The six valid action sequences are: A B b b b; A b B b b; A b b B b; b A B b b; b A b B b; b b A B b, where b is a blank. Each one is a legal path from (0,0) to (3,2) and produces the output 'A B'.",
+        "So there are 6 valid alignments, and the answer is the list above; the alignment A b b B b, for example, emits A at frame 0 and B at frame 2 before the final blank."
+      ]
+    }
+  }
+}
