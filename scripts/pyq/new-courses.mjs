@@ -13,7 +13,7 @@ const CACHE = path.join(ROOT, ".cache", "pyq", "pdf");
 const DATA = path.join(ROOT, "data", "pyq");
 const PUBLIC = path.join(ROOT, "public", "pyq");
 
-const TARGET_LEVELS = new Set(["foundation"]);
+const TARGET_LEVELS = new Set(["foundation", "degree", "diploma"]);
 const TARGET_CODES = new Set(["DA6004"]);
 
 function arg(name, fallback) {

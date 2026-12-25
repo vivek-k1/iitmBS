@@ -7,6 +7,14 @@ export const DRIVE_ROOT = process.env.GOOGLE_DRIVE_FOLDER_ID || "1RWZU0ulz3MyBaS
 // shared flat like the Diploma tree: course folders directly inside, no "Papers by Course" nesting.
 const FOUNDATION_ROOT = "1G4DiGtFN65GyHNaTpqSVb2bVMdowrpBI";
 
+// DRIVE_ROOT's own "Degree/Diploma Level - Question Papers" trees are a personal mirror that
+// fell behind the original shared source (vikashrammahuri60@gmail.com's "PYQ" folder). That
+// source's Degree and Diploma folders are the complete, authoritative ones — flat course
+// folders directly inside, same shape as FOUNDATION_ROOT — so read course PDFs from there
+// instead of DRIVE_ROOT's stale copy.
+const DEGREE_SOURCE_ROOT = "1GODOQs7HubXIhSl4pZvG07uaFAMMvQb_";
+const DIPLOMA_SOURCE_ROOT = "1YD1k9EfFdHMK3VUYN0Fu3rAraAIrF8IK";
+
 // Courses whose Drive folder lives outside the normal tree for their level (e.g. a brand-new
 // course added to the source folder before it was mirrored into DRIVE_ROOT's course tree).
 const ALT_COURSE_FOLDERS = {
@@ -85,43 +93,26 @@ export async function findCoursePdfs(code, level) {
     const files = await listFolder(folder.id);
     return files.filter((entry) => entry.kind === "file" && entry.name.toLowerCase().endsWith(".pdf"));
   }
-  const root = await listFolder(DRIVE_ROOT);
-  const treeName = level === "diploma" ? "Diploma Level - Question Papers" : "Degree Level - Question Papers";
-  const tree = root.find((entry) => entry.kind === "folder" && entry.name === treeName);
-  if (!tree) throw new Error(`Missing Drive folder “${treeName}”`);
-  let parent = tree.id;
-  if (level === "degree") {
-    const inner = await listFolder(parent);
-    const byCourse = inner.find((entry) => entry.kind === "folder" && entry.name === "Papers by Course");
-    if (!byCourse) throw new Error("Degree papers folder has no “Papers by Course”");
-    parent = byCourse.id;
+  if (level === "degree" || level === "diploma") {
+    const sourceRoot = level === "diploma" ? DIPLOMA_SOURCE_ROOT : DEGREE_SOURCE_ROOT;
+    const courses = await listFolder(sourceRoot);
+    const folder = courses.find((entry) => entry.kind === "folder" && entry.name.toUpperCase().startsWith(`${upperCode}_`));
+    if (!folder) throw new Error(`No ${level} Drive folder for ${code}`);
+    const files = await listFolder(folder.id);
+    return files.filter((entry) => entry.kind === "file" && entry.name.toLowerCase().endsWith(".pdf"));
   }
-  const courses = await listFolder(parent);
-  const folder = courses.find((entry) => entry.kind === "folder" && entry.name.toUpperCase().startsWith(`${upperCode}_`));
-  if (!folder) throw new Error(`No ${level} Drive folder for ${code}`);
-  const files = await listFolder(folder.id);
-  return files.filter((entry) => entry.kind === "file" && entry.name.toLowerCase().endsWith(".pdf"));
+  throw new Error(`Unknown level "${level}" for ${code}`);
 }
 
 export async function listCourseFolders() {
-  const root = await listFolder(DRIVE_ROOT);
   const trees = [
-    { level: "diploma", name: "Diploma Level - Question Papers", nested: null },
-    { level: "degree", name: "Degree Level - Question Papers", nested: "Papers by Course" },
+    { level: "diploma", root: DIPLOMA_SOURCE_ROOT },
+    { level: "degree", root: DEGREE_SOURCE_ROOT },
   ];
   const courses = [];
   const seenCodes = new Set();
   for (const tree of trees) {
-    const top = root.find((entry) => entry.kind === "folder" && entry.name === tree.name);
-    if (!top) continue;
-    let parent = top.id;
-    if (tree.nested) {
-      const inner = await listFolder(parent);
-      const nested = inner.find((entry) => entry.kind === "folder" && entry.name === tree.nested);
-      if (!nested) continue;
-      parent = nested.id;
-    }
-    const folders = (await listFolder(parent)).filter((entry) => entry.kind === "folder");
+    const folders = (await listFolder(tree.root)).filter((entry) => entry.kind === "folder");
     for (const folder of folders) {
       const code = folder.name.split("_")[0].toUpperCase();
       if (!/^[A-Z]{2,3}\d{4}P?$/.test(code)) continue;
