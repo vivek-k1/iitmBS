@@ -17,7 +17,7 @@ export function TermSource({ term, href, label }: { term: string; href: string; 
     <span className="inline-flex max-w-full flex-wrap items-baseline gap-x-1.5 text-xs text-muted">
       <span>{term}</span>
       <span aria-hidden="true">·</span>
-      <a href={href} target="_blank" rel="noreferrer" className="text-accent underline underline-offset-2">{label}</a>
+      <a href={href} target="_blank" rel="noreferrer" className="-my-1.5 inline-block py-1.5 text-accent underline underline-offset-2">{label}</a>
     </span>
   );
 }

@@ -18,7 +18,7 @@ export default function UpdatesPage() {
     kind: (note.kind === "res" ? "res" : "site") as "res" | "site",
     title: note.title,
     text: note.text || note.summary || "",
-    courses: note.courses || [],
+    courses: (note.courses || []).map((code) => code.toUpperCase()),
   }));
   return (
     <div>

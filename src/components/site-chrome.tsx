@@ -220,7 +220,8 @@ export function Navbar({ courseSections, linkSections }: { courseSections: NavSe
         {compact && <div id="nav-course-slot" className="flex min-w-0 flex-1 items-center" />}
         {compact ? null : (
           <Link href="/" aria-label="IITMBS, home" className="flex min-w-0 flex-1 items-center xl:flex-none">
-            <img src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/logo.png`} alt="IITMBS" className="h-11 w-56 max-w-full object-contain object-left sm:h-12 xl:w-36 min-[1440px]:w-56" />
+            <img src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/logo.png`} alt="IITMBS" className="h-11 w-56 max-w-full object-contain object-left dark:hidden sm:h-12 xl:w-36 min-[1440px]:w-56" />
+            <img src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/logo-dark.png`} alt="IITMBS" loading="lazy" className="hidden h-11 w-56 max-w-full object-contain object-left dark:block sm:h-12 xl:w-36 min-[1440px]:w-56" />
           </Link>
         )}
         <nav className={`hidden shrink-0 items-center gap-1 ${compact ? "" : "xl:flex"}`}>

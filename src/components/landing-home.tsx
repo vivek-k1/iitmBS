@@ -264,7 +264,7 @@ function DateStage({ dates }: { dates: TermDates }) {
         <p className="min-w-0 text-balance border-l border-line/80 pl-3 text-base leading-snug text-ink sm:pl-4">{current.title}</p>
       </div>
       <div className="mt-4 flex items-center justify-between gap-3 border-t border-line/80 pt-3">
-        <a href="#calendar" className="text-sm text-accent">
+        <a href="#calendar" className="-my-1.5 inline-block py-1.5 text-sm text-accent">
           Full calendar
         </a>
         <span className="flex gap-1.5" aria-hidden>
@@ -396,7 +396,7 @@ export function LandingHome({
         <Reveal><section className="panel p-5">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <h2 className="text-2xl">Useful resources</h2>
-            <Link href="/about/links" className="text-sm text-accent">All important links</Link>
+            <Link href="/about/links" className="-my-1.5 inline-block py-1.5 text-sm text-accent">All important links</Link>
           </div>
           <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             <ResourceStatusProvider urls={resources.map((resource) => resource.href)}>
