@@ -141,7 +141,18 @@ export function CoursePracticePapers({ code }: { code: string }) {
   const [exam, setExam] = useState("");
   const chosen = exams.includes(exam) ? exam : exams[0] || "";
   const shown = papers.filter((paper) => paper.examType === chosen).sort(byNewest);
-  if (catalog === null || catalog === false || !papers.length) return null;
+  if (catalog === null || catalog === false) return null;
+  if (!papers.length) {
+    return (
+      <section aria-labelledby="course-practice" className="mt-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <h3 id="course-practice" className="font-sans text-lg font-semibold text-heading">Practice papers</h3>
+          <Link href={`/practice?code=${code}`} className="text-sm text-accent hover:underline">Open in PYQ practice</Link>
+        </div>
+        <p className="mt-2 text-sm text-muted">No practice papers for {code} yet. Use the past paper sources below until papers are added here.</p>
+      </section>
+    );
+  }
   return (
     <section aria-labelledby="course-practice" className="mt-5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
