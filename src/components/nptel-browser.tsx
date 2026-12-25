@@ -86,9 +86,9 @@ export function NptelBrowser({ title, sub, handbook, term, rules, sections }: { 
           )}
         </div>
       )}
-      <nav className="sr-only" aria-label="Every NPTEL course page">
+      <nav className="sr-only" aria-hidden="true">
         {[...new Set(sections.flatMap((section) => section.courses).map((course) => course.id))].map((id) => (
-          <a key={id} href={`https://nptel.ac.in/courses/${id}`}>{id}</a>
+          <a key={id} tabIndex={-1} href={`https://nptel.ac.in/courses/${id}`}>{id}</a>
         ))}
       </nav>
     </div>

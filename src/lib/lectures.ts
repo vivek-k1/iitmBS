@@ -13,7 +13,10 @@ export function lectureRecords(weeks: WeekBlock[] | undefined): FlatLecture[] {
     const seen = flat.slice(0, i).filter((g) => g.week === row.week && g.n === row.n).length;
     const key = `${row.week}|${row.n}${seen ? `#${seen}` : ""}`;
     const slug = key.toLowerCase().replace(/\s+/g, "-").replace(/\|/g, "/").replace(/#/g, "~");
-    return { ...row, key, slug };
+    // The data holds 1.10 as 1.1. Only the shown number is repaired; the key stays, so watched marks and links keep working.
+    const before = /^(\d+)\.(\d+)$/.exec(flat[i - 1]?.week === row.week ? flat[i - 1].n : "");
+    const n = seen && before && /^\d+\.\d+$/.test(row.n) ? `${before[1]}.${Number(before[2]) + 1}` : row.n;
+    return { ...row, n, key, slug };
   });
 }
 
