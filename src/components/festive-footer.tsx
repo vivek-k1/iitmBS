@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import type { FestiveScene } from "@/lib/festive-scene";
@@ -14,6 +15,9 @@ const stored = () => { try { return localStorage.getItem(PAUSED); } catch { retu
 
 /** Christmas on top of the footer: Santa plays with a snowman and throws snow up over the page. */
 export function FestiveFooter() {
+  const path = usePathname();
+  // Not under an open paper, and no snow over the page where people fill something in.
+  const away = path.startsWith("/practice/session"), calm = /^\/(practice|dashboard|tools|account|moderate|admin)/.test(path);
   const [show, setShow] = useState(false);
   const [paused, setPaused] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -41,7 +45,7 @@ export function FestiveFooter() {
         loading = true;
         import("@/lib/festive-scene").then(({ createScene }) => {
           if (gone) return;
-          scene.current = createScene(node, strip, () => setShow(false));
+          scene.current = createScene(node, strip, () => setShow(false), calm);
           if (!scene.current) setShow(false);
           update();
         }).catch(() => setShow(false));
@@ -59,9 +63,9 @@ export function FestiveFooter() {
       node.removeEventListener("webglcontextlost", lost);
       scene.current?.destroy(); scene.current = null;
     };
-  }, [show]);
+  }, [show, away, calm]);
 
-  if (!show) return null;
+  if (!show || away) return null;
   const toggle = () => {
     const next = !paused;
     pausedNow.current = next;

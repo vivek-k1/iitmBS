@@ -123,8 +123,9 @@ export type FestiveScene = { play: () => void; pause: () => void; jump: () => vo
 /**
  * `stage` is the strip where they stand; `canvas` shares its bottom edge and reaches further up.
  * Without a graphics card there is no scene (null), and `tooSlow` is called if this device cannot keep up.
+ * `calm`: Santa plays but throws nothing up over the page, for pages where people are working.
  */
-export function createScene(canvas: HTMLCanvasElement, stage: HTMLElement, tooSlow: () => void): FestiveScene | null {
+export function createScene(canvas: HTMLCanvasElement, stage: HTMLElement, tooSlow: () => void, calm = false): FestiveScene | null {
   const context = canvas.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: "low-power", failIfMajorPerformanceCaveat: true });
   if (!context) return null;
   const gl: WebGLRenderingContext = context;
@@ -173,7 +174,7 @@ export function createScene(canvas: HTMLCanvasElement, stage: HTMLElement, tooSl
   const manX = () => half * 0.62, MAN_Z = -0.9;
 
   const santa = { x: NaN, dir: 1, y: 0, vy: 0, turn: 1, phase: 0, act: "run" as Act, left: 0, goal: 0, speed: 0, thrown: false, next: 0 };
-  const PLAN: Act[] = ["toss", "throw", "wave", "slide", "toss", "spin", "throw"], LASTS: Record<Act, number> = { throw: 1.5, toss: 3.1, wave: 2.2, spin: 1.5, slide: 1.3, run: 0 };
+  const PLAN: Act[] = calm ? ["wave", "throw", "slide", "spin", "throw"] : ["toss", "throw", "wave", "slide", "toss", "spin", "throw"], LASTS: Record<Act, number> = { throw: 1.5, toss: 3.1, wave: 2.2, spin: 1.5, slide: 1.3, run: 0 };
   let hit = 9, bits: Bit[] = [], balls: { p: V3; v: V3 }[] = [], ice: Ice[] = [], time = 0;
 
   const bit = (p: V3, v: V3, size: number, fade = 1.4, g = 6) => { if (bits.length < MOST) bits.push({ p: [...p], v, life: 1, fade, size, g }); };

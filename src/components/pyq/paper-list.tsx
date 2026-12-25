@@ -98,7 +98,7 @@ export function PaperList({ papers }: { papers: CatalogPaper[] }) {
   }, [papers]);
 
   return (
-    <ul aria-label="Papers" className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+    <ul aria-label="Papers" className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
       {papers.map((paper) => {
         const ready = paper.parseStatus === "ok";
         const { best, resume } = progress[paper.id] || {};
@@ -107,16 +107,18 @@ export function PaperList({ papers }: { papers: CatalogPaper[] }) {
         const title = `${paper.term}${slot ? ` ${slot}` : ""}, ${status}`;
         const sessionHref = `/practice/session/?paper=${encodeURIComponent(paper.id)}`;
         const startFresh = resume === false && !best;
-        const tile = `relative flex aspect-square min-w-0 flex-col justify-between rounded-2xl border p-3 sm:aspect-[5/4] ${resume ? "border-accent" : "border-line"} bg-surface hover:border-accent hover:bg-hover`;
+        const when = examDate(paper.term, paper.examType, paper.date) || termMonths(paper.term);
+        const total = paper.questionCount || 0, solved = paper.solutionCount || 0;
+        const facts = [total > 0 && `${total} questions`, !!paper.totalMarks && `${paper.totalMarks} marks`, total > 0 && solved > 0 && (solved >= total ? "solutions" : `${solved} solutions`)].filter(Boolean).join(" · ");
+        const tile = `relative flex min-w-0 items-center gap-2 rounded-2xl border py-2.5 pl-3.5 pr-1.5 ${resume ? "border-accent" : "border-line"} bg-surface hover:border-accent hover:bg-hover`;
         return (
           <li key={paper.id} className={tile}>
-            <div className="min-w-0 pr-8">
-              <p className="font-sans text-lg font-semibold leading-tight text-ink">{paper.term}</p>
-              {(examDate(paper.term, paper.examType, paper.date) || termMonths(paper.term)) && <p className="mt-0.5 text-sm text-ink">{examDate(paper.term, paper.examType, paper.date) || termMonths(paper.term)}</p>}
-              {slot && <p className="mt-0.5 text-sm text-muted">{slot}</p>}
+            <div className="min-w-0 flex-1">
+              <p className="text-sm text-muted"><span className="mr-1.5 font-sans text-base font-semibold text-ink">{paper.term}</span>{[slot, when].filter(Boolean).join(" · ")}</p>
+              {facts && <p className="mt-0.5 text-xs text-muted">{facts}</p>}
             </div>
             {ready ? (
-              <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+              <div className="flex shrink-0 flex-col items-end gap-0.5">
                 <Link href={startFresh ? `${sessionHref}&fresh=1` : sessionHref} aria-label={title} className="text-sm font-medium text-accent after:absolute after:inset-0 after:rounded-2xl after:content-['']">{status}</Link>
                 {(resume || best) && <Link href={`${sessionHref}&fresh=1`} aria-label={`Start again, ${paper.term}${slot ? ` ${slot}` : ""}`} className="relative z-10 -mx-1 rounded px-1 py-1 text-xs text-muted hover:bg-surface hover:text-ink">Start again</Link>}
               </div>
@@ -124,7 +126,7 @@ export function PaperList({ papers }: { papers: CatalogPaper[] }) {
               <a href={pdfHref(paper.driveFileId)} target="_blank" rel="noreferrer" aria-label={title} className="text-sm font-medium text-muted after:absolute after:inset-0 after:rounded-2xl after:content-['']">{status}</a>
             )}
             {ready && (
-              <a href={pdfHref(paper.driveFileId)} target="_blank" rel="noreferrer" aria-label={`PDF, ${paper.term}${slot ? ` ${slot}` : ""}`} title="PDF" className="absolute right-1.5 top-1.5 z-10 flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-surface hover:text-ink">
+              <a href={pdfHref(paper.driveFileId)} target="_blank" rel="noreferrer" aria-label={`PDF, ${paper.term}${slot ? ` ${slot}` : ""}`} title="PDF" className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted hover:bg-surface hover:text-ink">
                 <Download aria-hidden="true" className="h-4 w-4" />
               </a>
             )}

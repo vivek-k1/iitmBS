@@ -567,7 +567,7 @@ export function LandingHome({
             <h2 className="text-2xl">Useful resources</h2>
             <Link href="/about/links" className="text-sm text-accent">All important links</Link>
           </div>
-          <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             <ResourceStatusProvider urls={resources.map((resource) => resource.href)}>
               {resources.map(({ href, title, tag, auth }) => (
                 <a key={href} href={href} target="_blank" rel="noreferrer" className="rounded-xl border border-line px-3 py-2.5 hover:bg-hover">
