@@ -1,0 +1,14 @@
+(()=>{
+  let t='organic',k=20,f=1;const m=say(),big=el('p',{style:'font:600 26px/1.3 Spectral,Georgia,serif;margin:14px 0 0'}),fm=el('p',{style:'font:15.5px/1.5 "Plex Mono",monospace;margin:4px 0 0'}),n=v=>v.toFixed(v<100?1:0);
+  function draw(){const[a,b]=PLAN.COCOMO[t],E=PLAN.effort(k,t,f),T=PLAN.months(E,t),r=PLAN.effort(2*k,t,f)/E;big.textContent=L(`${n(E)} person-months`,`${n(E)} person-months`);fm.textContent=`${a} × ${k}^${b} × ${f.toFixed(2)}`;
+    m.textContent=L(`About ${n(T)} months with ${n(E/T)} people. Twice the size would need ${r.toFixed(2)} times the effort.`,`Lagbhag ${n(T)} mahine, ${n(E/T)} log. Dugne size mein ${r.toFixed(2)} guna effort lagega.`)}
+  body('d-cocomo').append(row(choice('Project',Object.keys(PLAN.COCOMO).map(x=>[x,x]),t,v=>{t=v;draw()})),slider('KLOC',5,300,5,k,String,v=>{k=v;draw()}),slider('EAF',.7,2,.05,f,v=>v.toFixed(2),v=>{f=v;draw()}),big,fm,m);onLang(draw);
+})();
+(()=>{
+  const T={A:[3,[]],B:[5,['A']],C:[2,['A']],D:[4,['B','C']],E:[6,['C']],F:[2,['D','E']]},nm={A:['Requirements','Requirements'],B:['Server','Server'],C:['Screens','Screens'],D:['Join both','Dono jodna'],E:['User test','User test'],F:['Release','Release']},pic=el('div'),m=say();
+  function draw(){const R=PLAN.cpm(T),W=460,l=118,s=(W-l-14)/Math.max(R.end,1),p=svg(W,6*34+34,L('Gantt chart of the six tasks','Chhe tasks ka Gantt chart'));p.style.cssText='display:block;width:100%;max-width:560px;margin:14px auto 0';
+    for(let d=0;d<=R.end;d+=R.end>20?5:2)p.append(S('path',{d:`M${l+d*s} 6V208`,style:'stroke:var(--rule);stroke-width:1'}),S('text',{x:l+d*s,y:226,'text-anchor':'middle',style:'font:12.5px "Plex Sans",sans-serif;fill:var(--mut)'},d));
+    Object.keys(T).forEach((t,i)=>{const y=10+i*34,c=R.slack[t]===0,x=l+R.es[t]*s;p.append(S('text',{x:4,y:y+17,style:'font:13.5px "Plex Sans",sans-serif;fill:var(--ink)'},t+' '+L(...nm[t])));if(!c)p.append(S('rect',{x:x+T[t][0]*s,y:y+4,width:R.slack[t]*s,height:18,rx:3,style:'fill:none;stroke:var(--b);stroke-width:1.5;stroke-dasharray:4 3'}));p.append(S('rect',{x,y,width:T[t][0]*s,height:26,rx:4,style:`fill:var(${c?'--r':'--b'})`}))});
+    pic.replaceChildren(p);const free=Object.keys(T).filter(t=>R.slack[t]>0);m.textContent=L(`The project needs ${R.end} days. Critical: ${R.critical.join(', ')}.`,`Project ko ${R.end} din chahiye. Critical: ${R.critical.join(', ')}.`)+(free.length?' '+L(`Slack: ${free.map(t=>t+' '+R.slack[t]).join(', ')}.`,`Slack: ${free.map(t=>t+' '+R.slack[t]).join(', ')}.`):' '+L('No task has slack.','Kisi task mein slack nahi.'))}
+  body('d-cpm').append(pic,m,...['B','C','D','E'].map(t=>slider(t+' (days)',1,10,1,T[t][0],String,v=>{T[t][0]=v;draw()})),el('p',{class:'lab'},el('span',{class:'en',text:'B and C need A. D needs B and C. E needs C. F needs D and E.'}),el('span',{class:'hi',lang:'hi-Latn',text:'B aur C se pehle A. D se pehle B aur C. E se pehle C. F se pehle D aur E.'})));onLang(draw);
+})();
