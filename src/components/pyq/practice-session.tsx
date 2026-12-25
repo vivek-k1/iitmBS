@@ -9,7 +9,7 @@ import { pyqAsset } from "@/lib/pyq/assets";
 import { loadPractice, sourcePaperId, touchLists, updateMistakes } from "@/lib/pyq/collect";
 import { deleteDrawings, questionKey, redoDrawing, setActiveDrawing, undoDrawing, type Brush } from "@/lib/pyq/drawings";
 import { syncPyq } from "@/lib/pyq/sync";
-import { gradeQuestion, hasResponse, nextStatus, parseRational } from "@/lib/pyq/grade";
+import { gradeQuestion, hasResponse, nextStatus, takesText } from "@/lib/pyq/grade";
 import { loadWeeks, weekLabel } from "@/lib/pyq/weeks";
 import { useCompanion } from "../companion-provider";
 import { DialogActions, MoreMenu, PracticeDialog, type MenuItem } from "./practice-dialogs";
@@ -168,7 +168,7 @@ export function PracticeSession({ paperId, card, fresh = false, startAt = "" }: 
     const kept = freshStart.current ? null : readJson<Saved | null>(attemptKey(paperId), null);
     loadPractice(paperId, Object.keys(kept?.responses || {}))
       .then((data) => {
-        if (!data) throw new Error("missing");
+        if (!data?.questions.some((item) => !item.skipFromScore)) throw new Error("missing");
         if (stop) return;
         if (freshStart.current) {
           freshStart.current = false;
@@ -272,7 +272,7 @@ export function PracticeSession({ paperId, card, fresh = false, startAt = "" }: 
 
   function setNat(question: PyqQuestion, nat: string) {
     hideResult(question.questionId);
-    update(question.questionId, (current) => ({ ...current, nat, status: nextStatus(current.status, parseRational(nat) != null) }));
+    update(question.questionId, (current) => ({ ...current, nat, status: nextStatus(current.status, hasResponse(question, { ...current, nat })) }));
   }
 
   function clearResponse(question: PyqQuestion) {
@@ -854,7 +854,7 @@ function QuestionBlock({ paper, question, response, mode, revealed, hints = 0, b
       {!readOnly && (
         <div className="mb-3 flex items-center gap-x-3">
           <h2 className="shrink-0 text-xl">Question {question.paperQNumber}</h2>
-          <p className="text-xs text-muted">{question.marks} {question.marks === 1 ? "mark" : "marks"} · {question.type === "nat" ? "Numerical answer" : question.type === "msq" ? "Select all that apply" : "One correct option"}</p>
+          <p className="text-xs text-muted">{question.marks} {question.marks === 1 ? "mark" : "marks"} · {question.type === "nat" ? takesText(question) ? "Typed answer" : "Numerical answer" : question.type === "msq" ? "Select all that apply" : "One correct option"}</p>
           {mode === "learn" && <button type="button" aria-pressed={sheetOpen} aria-label="Rough sheet" title="Rough sheet for this question (R)" className={`${inList ? "" : "max-sm:hidden"} ml-auto inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-full border text-sm sm:px-3 ${sheetOpen ? "border-accent text-accent" : "border-line hover:bg-hover"}`} onClick={onSheet}><NotebookPen aria-hidden="true" className="size-4" /><span className="max-sm:hidden">Rough sheet</span></button>}
           <button type="button" aria-pressed={bookmarked} aria-label={bookmarked ? "Bookmarked" : "Bookmark"} title={bookmarked ? "Remove bookmark" : "Bookmark this question"} className={`${mode === "learn" ? inList ? "-ml-1" : "max-sm:ml-auto sm:-ml-1" : "ml-auto"} inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-full border text-sm sm:px-3 ${bookmarked ? "border-accent text-accent" : "border-line hover:bg-hover"}`} onClick={onBookmark}><Bookmark aria-hidden="true" className="size-4" fill={bookmarked ? "currentColor" : "none"} /><span className="max-sm:hidden">{bookmarked ? "Bookmarked" : "Bookmark"}</span></button>
         </div>
@@ -872,10 +872,10 @@ function QuestionBlock({ paper, question, response, mode, revealed, hints = 0, b
         )}
         {question.type === "nat" ? !readOnly && (
           <div data-draw-part="answer" className="mt-5">
-            <label htmlFor={`nat-${question.questionId}`} className="block text-sm font-medium">Your numerical answer</label>
+            <label htmlFor={`nat-${question.questionId}`} className="block text-sm font-medium">{takesText(question) ? "Your answer" : "Your numerical answer"}</label>
             <input id={`nat-${question.questionId}`} value={response.nat} autoComplete="off" aria-invalid={natInvalid} aria-describedby={natInvalid ? `nat-help-${question.questionId}` : undefined}
               onChange={(event) => onNat?.(question, event.target.value)}
-              placeholder="e.g. 3/4 or -1.5" className="mt-1.5 block h-12 w-full max-w-xs border border-line bg-surface px-3 text-base" />
+              placeholder={takesText(question) ? "Type it as the question asks" : "e.g. 3/4 or -1.5"} className="mt-1.5 block h-12 w-full max-w-xs border border-line bg-surface px-3 text-base" />
             {natInvalid && <p id={`nat-help-${question.questionId}`} role="status" className="mt-1.5 text-xs text-[color:var(--amber)]">Enter a number such as 12, -1.5 or 3/4. This answer won’t count yet.</p>}
           </div>
         ) : (

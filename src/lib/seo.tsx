@@ -10,10 +10,11 @@ import { decodeText } from "@/lib/utils";
  */
 
 const BASE = SITE_URL.endsWith("/") ? SITE_URL : `${SITE_URL}/`;
-type PaperCard = { code: string; parseStatus: string; examType: string; solutionCount?: number | null };
+type PaperCard = { id: string; code: string; parseStatus: string; examType: string; solutionCount?: number | null };
 let papers: PaperCard[] | null = null;
 function readyPapers(code?: string) {
-  papers ??= (JSON.parse(fs.readFileSync(path.join(process.cwd(), "data", "pyq", "catalog.json"), "utf8")) as { papers: PaperCard[] }).papers.filter((paper) => paper.parseStatus === "ok");
+  const copies = (papers ? {} : JSON.parse(fs.readFileSync(path.join(process.cwd(), "data", "pyq", "copies.json"), "utf8"))) as Record<string, string>;
+  papers ??= (JSON.parse(fs.readFileSync(path.join(process.cwd(), "data", "pyq", "catalog.json"), "utf8")) as { papers: PaperCard[] }).papers.filter((paper) => paper.parseStatus === "ok" && !copies[paper.id]);
   return code ? papers.filter((paper) => paper.code === code) : papers;
 }
 /** 1742 becomes "1,700+", so the text does not change with every new paper. */

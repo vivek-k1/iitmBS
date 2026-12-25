@@ -11,7 +11,8 @@ import { indexText, matchesQuery } from "@/lib/search";
 import { byNewest, ExamChoices, examsOf, PaperList, usePyqCatalog } from "./paper-list";
 import { WeekList } from "./week-list";
 import { newsUnseen, WhatsNew } from "./whats-new";
-import { loadWeeks, type CourseWeeks } from "@/lib/pyq/weeks";
+import { loadWeeks, readyWeeks, type CourseWeeks } from "@/lib/pyq/weeks";
+import type { CatalogPaper } from "@/lib/pyq/types";
 
 export type PracticeLink = { label: string; url: string; desc?: string; auth?: string };
 /** `weeks`: the past questions of this course are sorted into weeks. */
@@ -160,7 +161,7 @@ export function PracticeLibrary({ courses, levels }: { courses: Record<string, P
             <div className="mt-3"><PaperList papers={visible} /></div>
             <MixCard code={subject.code} exam={chosen} keyedCount={keyedCount} />
           </>
-        ) : tab === "weekwise" ? <WeekPanel course={subject} onPapers={() => setTab("papers")} />
+        ) : tab === "weekwise" ? <WeekPanel course={subject} papers={coursePapers} onPapers={() => setTab("papers")} />
           : tab === "mistakes" ? <MistakesCard code={subject.code} count={mistakes} />
           : <QuestionSearch code={subject.code} papers={coursePapers} />}
       </div>
@@ -169,15 +170,15 @@ export function PracticeLibrary({ courses, levels }: { courses: Record<string, P
   );
 }
 
-function WeekPanel({ course, onPapers }: { course: PracticeCourse; onPapers: () => void }) {
+function WeekPanel({ course, papers, onPapers }: { course: PracticeCourse; papers: CatalogPaper[]; onPapers: () => void }) {
   const [data, setData] = useState<CourseWeeks | null | undefined>(course.weeks ? undefined : null);
   useEffect(() => {
     if (!course.weeks) { setData(null); return; }
     let live = true;
     setData(undefined);
-    void loadWeeks(course.code).then((weeks) => { if (live) setData(weeks); });
+    void loadWeeks(course.code).then((weeks) => { if (live) setData(weeks && readyWeeks(weeks, new Set(papers.filter((paper) => paper.parseStatus === "ok").map((paper) => paper.id)))); });
     return () => { live = false; };
-  }, [course.code, course.weeks]);
+  }, [course.code, course.weeks, papers]);
   if (data === undefined) return <p className="text-sm text-muted">Loading weeks…</p>;
   if (!data) {
     return (

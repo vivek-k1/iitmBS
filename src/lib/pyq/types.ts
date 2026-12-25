@@ -18,6 +18,8 @@ export type CatalogPaper = {
   keyedCount: number | null;
   solutionCount: number | null;
   parseStatus: "ok" | "listed" | "needs_review" | "needs_ocr" | string;
+  /** Holds the same questions as this paper, so lists and sets leave it out. Saved attempts still open. */
+  copyOf?: string;
 };
 
 export type PyqOption = {

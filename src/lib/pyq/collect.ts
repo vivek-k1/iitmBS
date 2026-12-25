@@ -44,9 +44,9 @@ export function loadPaper(id: string, fresh = false) {
   return papers.get(id)!;
 }
 
-/** Every practice-ready paper of a course (optionally one exam type), newest first. */
-export async function coursePapers(code: string, exam?: string) {
-  const list = (await loadCatalog()).filter((p) => p.code === code && p.parseStatus === "ok" && (!exam || p.examType === exam));
+/** Every practice-ready paper of a course (optionally one exam type), newest first. `copies` adds papers that repeat another one. */
+export async function coursePapers(code: string, exam?: string, copies = false) {
+  const list = (await loadCatalog()).filter((p) => p.code === code && p.parseStatus === "ok" && (copies || !p.copyOf) && (!exam || p.examType === exam));
   const loaded = await Promise.all(list.map((p) => loadPaper(p.id)));
   return loaded.filter((p): p is PyqPaper => !!p);
 }
@@ -112,7 +112,7 @@ export async function loadPractice(id: string, keep: string[] = []): Promise<Pyq
   const week = /^week-([a-z0-9]+)-(\d+)$/.exec(id);
   if (!mix && !review && !week) return loadPaper(id, true);
   const code = (mix || review || week)![1].toUpperCase();
-  const all = await coursePapers(code, mix ? mix[2] : undefined);
+  const all = await coursePapers(code, mix ? mix[2] : undefined, !!review); // Older mistakes can come from a copy.
   if (!all.length) return null;
   const pool = all.flatMap((p) => p.questions.filter((q) => !q.skipFromScore));
   const byId = new Map(pool.map((q) => [q.questionId, q]));

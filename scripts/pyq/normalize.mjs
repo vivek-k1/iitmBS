@@ -801,8 +801,9 @@ async function parseDocument(doc, meta, assetDir) {
     driveFileId: meta.driveFileId,
     pdfName: meta.pdfName,
     sectionLabel: section.label,
+    // A paper without a single question is not ready either.
     // A paper whose choice questions mostly lost their options was not understood, whatever text came out.
-    parseStatus: scoredQuestions.every((question) => question.quality !== "needs_review")
+    parseStatus: scoredQuestions.length > 0 && scoredQuestions.every((question) => question.quality !== "needs_review")
       && scoredQuestions.filter((question) => question.type !== "nat" && question.options.length < 2).length <= scoredQuestions.length / 2 ? "ok" : "needs_review",
     passages: passages.filter((passage) => passage.html).map(({ figures, ...passage }) => passage),
     questions,

@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 import { pyqCatalogUrl } from "@/lib/pyq/assets";
 import { examDate } from "@/lib/pyq/exam-dates";
 import { PYQ_SYNC_EVENT } from "@/lib/pyq/sync";
-import { parseRational } from "@/lib/pyq/grade";
 import { attemptKey, bestKey, examLabel, pdfHref, slotLabel, type CatalogPaper, type ResponseValue } from "@/lib/pyq/types";
 
 type Best = { earned: number; max: number };
@@ -49,7 +48,7 @@ export function usePyqCatalog(retry = 0) {
         if (!res.ok) throw new Error("catalog missing");
         return res.json() as Promise<{ papers?: CatalogPaper[] }>;
       })
-      .then((data) => { if (live) setPapers(Array.isArray(data.papers) ? data.papers : []); })
+      .then((data) => { if (live) setPapers(Array.isArray(data.papers) ? data.papers.filter((paper) => !paper.copyOf) : []); })
       .catch(() => { if (live) setPapers(false); });
     return () => { live = false; };
   }, [retry]);
@@ -82,7 +81,7 @@ export function PaperList({ papers }: { papers: CatalogPaper[] }) {
           const saved = JSON.parse(localStorage.getItem(attemptKey(paper.id)) || "null") as { responses?: Record<string, Partial<ResponseValue>>; index?: number; submitted?: boolean } | null;
           if (saved && !saved.submitted) {
             entry.resume = (saved.index ?? 0) > 0 || Object.values(saved.responses || {}).some((response) =>
-              Boolean(response?.optionIds?.length) || parseRational(response?.nat ?? "") !== null ||
+              Boolean(response?.optionIds?.length) || Boolean(response?.nat?.trim()) ||
               response?.status === "marked" || response?.status === "answered_marked",
             );
           }
