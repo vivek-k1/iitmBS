@@ -120,11 +120,17 @@ type Ice = { p: V3; v: V3; size: number; turn: V3; spin: V3; cube: boolean };
 
 export type FestiveScene = { play: () => void; pause: () => void; jump: () => void; resize: () => void; destroy: () => void };
 
-/** `stage` is the strip where they stand; `canvas` shares its bottom edge and reaches further up. */
-export function createScene(canvas: HTMLCanvasElement, stage: HTMLElement): FestiveScene | null {
-  const context = canvas.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: "low-power" });
+/**
+ * `stage` is the strip where they stand; `canvas` shares its bottom edge and reaches further up.
+ * Without a graphics card there is no scene (null), and `tooSlow` is called if this device cannot keep up.
+ */
+export function createScene(canvas: HTMLCanvasElement, stage: HTMLElement, tooSlow: () => void): FestiveScene | null {
+  const context = canvas.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: "low-power", failIfMajorPerformanceCaveat: true });
   if (!context) return null;
   const gl: WebGLRenderingContext = context;
+  // Some browsers draw in software and do not say so above; that would take the whole processor.
+  const card = gl.getExtension("WEBGL_debug_renderer_info");
+  if (/swiftshader|llvmpipe|software|basic render/i.test(String(gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER)))) return null;
   const program = (vert: string, frag: string, names: string[]) => {
     const p = gl.createProgram()!;
     for (const [type, text] of [[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, frag]] as const) { const s = gl.createShader(type)!; gl.shaderSource(s, text); gl.compileShader(s); gl.attachShader(p, s); }
@@ -141,7 +147,7 @@ export function createScene(canvas: HTMLCanvasElement, stage: HTMLElement): Fest
   // ---- Camera: level with Santa's belt. Everyone's feet meet the bottom edge, however far back they stand. ----
   const EYE: V3 = [0, 1.1, 9.5], FRONT = 9.2, UNITS = 3.55;
   const ground = (z: number) => EYE[1] * (1 - (EYE[2] - z) / FRONT);
-  let view: M4 = new Float32Array(16), half = 6, unit = 50, scale = 1, playing = false, frame = 0, last = 0;
+  let view: M4 = new Float32Array(16), half = 6, unit = 50, scale = 1, playing = false, frame = 0, last = 0, late = 0;
   function resize() {
     const w = Math.max(1, canvas.clientWidth), h = Math.max(1, canvas.clientHeight), dpr = Math.min(window.devicePixelRatio || 1, 1.6);
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
@@ -425,6 +431,9 @@ export function createScene(canvas: HTMLCanvasElement, stage: HTMLElement): Fest
 
   const loop = (now: number) => {
     if (!playing) return;
+    // Slow for about two seconds in all: the page matters more than Santa.
+    late = Math.max(0, late + (now - last > 60 ? Math.min(400, now - last) : last - now));
+    if (late > 2000) { playing = false; tooSlow(); return; }
     step(clamp((now - last) / 1000, 0, 0.05)); last = now;
     draw();
     frame = requestAnimationFrame(loop);

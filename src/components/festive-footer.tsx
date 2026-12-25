@@ -41,7 +41,7 @@ export function FestiveFooter() {
         loading = true;
         import("@/lib/festive-scene").then(({ createScene }) => {
           if (gone) return;
-          scene.current = createScene(node, strip);
+          scene.current = createScene(node, strip, () => setShow(false));
           if (!scene.current) setShow(false);
           update();
         }).catch(() => setShow(false));
