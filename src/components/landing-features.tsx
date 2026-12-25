@@ -14,7 +14,7 @@ export type PyqFacts = { papers: number; courses: number; solutions: number; lec
 /** 1742 becomes "1,700+". */
 export const rounded = (count: number) => `${(Math.floor(count / 100) * 100).toLocaleString("en-IN")}+`;
 
-const STAY = 3000;
+const STAY = 2000;
 
 /** One feature at a time: the open one tells its story and shows a small live picture, then hands over to the next. */
 export function LandingFeatures({ pyq }: { pyq: PyqFacts }) {
@@ -58,7 +58,7 @@ export function LandingFeatures({ pyq }: { pyq: PyqFacts }) {
                     <Icon aria-hidden="true" strokeWidth={1.6} className={`size-5 shrink-0 transition-colors duration-300 ${open ? "text-accent" : ""}`} />{item.title}
                   </button>
                 </h3>
-                <div id={`feature-panel-${i}`} role="region" aria-labelledby={`feature-${i}`} inert={!open} className={`grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
+                <div id={`feature-panel-${i}`} role="region" aria-labelledby={`feature-${i}`} inert={!open} className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] ${open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
                   <div className="overflow-hidden">
                     <p className="max-w-md pl-8 text-sm leading-relaxed text-muted">{item.text}</p>
                     <div className="feature-stage ml-8 mt-4 grid min-h-52 place-items-center rounded-2xl p-4 lg:hidden">{open && seen && <div className="feature-in w-full max-w-sm">{item.demo}</div>}</div>

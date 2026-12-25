@@ -63,9 +63,9 @@ export function DrawDemo() {
   return (
     <svg aria-hidden="true" viewBox="0 0 220 74" className="h-[4.6rem] w-full max-w-[14rem]" fill="none" strokeLinecap="round" strokeLinejoin="round">
       <path className="demo-draw" pathLength={1} d="M10 30q10-14 18-4t-16 24h20M46 38h14M53 31v14M76 24q12-6 12 4t-8 8q12 0 10 9t-16 5" stroke="#3b82f6" strokeWidth="3" />
-      <path className="demo-draw" pathLength={1} style={{ animationDelay: "350ms" }} d="M104 34h14M104 42h14M150 24h-16l-2 12q16-4 16 8t-18 6" stroke="#3b82f6" strokeWidth="3" />
-      <ellipse className="demo-draw" pathLength={1} style={{ animationDelay: "750ms" }} cx="140" cy="38" rx="24" ry="24" stroke="var(--accent)" strokeWidth="2.5" />
-      <path className="demo-draw" pathLength={1} style={{ animationDelay: "1050ms" }} d="M206 60q-16-4-34-14M181 42l-10 3 5 9" stroke="var(--good)" strokeWidth="2.5" />
+      <path className="demo-draw" pathLength={1} style={{ animationDelay: "200ms" }} d="M104 34h14M104 42h14M150 24h-16l-2 12q16-4 16 8t-18 6" stroke="#3b82f6" strokeWidth="3" />
+      <ellipse className="demo-draw" pathLength={1} style={{ animationDelay: "450ms" }} cx="140" cy="38" rx="24" ry="24" stroke="var(--accent)" strokeWidth="2.5" />
+      <path className="demo-draw" pathLength={1} style={{ animationDelay: "650ms" }} d="M206 60q-16-4-34-14M181 42l-10 3 5 9" stroke="var(--good)" strokeWidth="2.5" />
     </svg>
   );
 }
