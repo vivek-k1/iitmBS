@@ -96,6 +96,7 @@ export function PracticeLibrary({ courses, levels }: { courses: Record<string, P
 
   function openCourse(next: string) {
     try { localStorage.setItem(RECENT, JSON.stringify([next, ...readRecent().filter((item) => item !== next)].slice(0, 6))); } catch { /* Recent courses are only a shortcut. */ }
+    window.dispatchEvent(new CustomEvent("companion-course-open", { detail: next })); // Counts as a view of the course.
     setCode(next);
     setTab("papers");
     setExam("");

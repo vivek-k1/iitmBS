@@ -463,6 +463,14 @@ const FOOTER_LINKS = [
   { href: "/about/updates", label: "Updates" },
 ];
 
+/** The course a page is about: a course page, or its papers and sessions in PYQ. The database counts a visitor once per course and day. */
+function courseOf(path: string) {
+  const params = new URLSearchParams(window.location.search);
+  const text = path.match(/^\/courses\/([a-z0-9]+)\/?$/i)?.[1]
+    || (path.startsWith("/practice") ? params.get("code") || (params.get("paper") || "").match(/(?:^|[^a-z0-9])([a-z]{2,3}\d{4}p?)(?![a-z0-9])/i)?.[1] : "") || "";
+  return /^[A-Z]{2,3}[0-9]{4}P?$/.test(text.toUpperCase()) ? text.toUpperCase() : null;
+}
+
 function footerCurrent(path: string, href: string) {
   if (href === "/") return path === "/";
   return path === href || path.startsWith(`${href}/`);
@@ -479,15 +487,16 @@ export function Footer({ inline = false }: { inline?: boolean }) {
     const client = browserClient();
     const visitor = visitorId();
     if (!client || !visitor) return;
-    const stem = path.match(/^\/courses\/([a-z0-9]+)\/?$/i)?.[1] || "";
-    const course = /^[A-Z]{2,3}[0-9]{4}P?$/.test(stem.toUpperCase()) ? stem.toUpperCase() : null;
     let stop = false;
-    client.rpc("record_traffic", { p_visitor: visitor, p_course: course, p_full: false }).then(({ data }) => {
+    const record = (course: string | null) => client.rpc("record_traffic", { p_visitor: visitor, p_course: course, p_full: false }).then(({ data }) => {
       if (stop || !data) return;
       setTotals({ visitors: data.visitors || 0, visits: data.visits || 0 });
       window.dispatchEvent(new CustomEvent("companion-traffic", { detail: { ...data, course } }));
     });
-    return () => { stop = true; };
+    const onOpen = (event: Event) => void record((event as CustomEvent<string>).detail);
+    void record(courseOf(path));
+    window.addEventListener("companion-course-open", onOpen);
+    return () => { stop = true; window.removeEventListener("companion-course-open", onOpen); };
   }, [path, inline]);
 
   return (
