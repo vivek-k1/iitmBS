@@ -47,6 +47,9 @@ type Saved = {
 
 const EMPTY: ResponseValue = { optionIds: [], nat: "", status: "not_visited" };
 
+/** When learning mode became the default; before that every paper opened as a timed exam. */
+const LEARNING_FIRST_SINCE = Date.parse("2026-12-25T07:50:00Z");
+
 function durationFor(examType: string) {
   return (examType === "endterm" ? 120 : 60) * 60 * 1000;
 }
@@ -91,7 +94,7 @@ function answerKeyLabel(source?: string) {
 export function PracticeSession({ paperId, card, fresh = false, startAt = "" }: { paperId: string; card: CatalogPaper | null; fresh?: boolean; startAt?: string }) {
   const [paper, setPaper] = useState<PyqPaper | null>(null);
   const [missing, setMissing] = useState(false);
-  const [mode, setMode] = useState<Mode>("cbt");
+  const [mode, setMode] = useState<Mode>("learn");
   const [scroll, setScroll] = useState(false);
   const [phase, setPhase] = useState<Phase>("exam");
   const [index, setIndex] = useState(0);
@@ -169,7 +172,10 @@ export function PracticeSession({ paperId, card, fresh = false, startAt = "" }: 
         const jump = startAt ? data.questions.filter((item) => !item.skipFromScore).findIndex((item) => item.questionId === startAt) : -1;
         const index = jump >= 0 ? jump : Math.max(0, Math.min(saved?.index ?? 0, Object.keys(initial).length - 1));
         if (jump >= 0 && initial[startAt]?.status === "not_visited") initial[startAt] = { ...initial[startAt], status: "not_answered" };
-        const restoredMode = saved?.mode ?? (jump >= 0 ? "learn" : "cbt");
+        // Papers open in learning mode. One that was only looked at while exam mode was the default counts as new.
+        const untouched = !!saved && !saved.submitted && (saved.updatedAt || 0) < LEARNING_FIRST_SINCE
+          && !Object.values(initial).some((item) => item.nat || item.optionIds.length);
+        const restoredMode = !saved || untouched ? "learn" : saved.mode ?? (jump >= 0 ? "learn" : "cbt");
         const restoredPause = saved?.paused ?? false;
         const remainingMs = saved?.remainingMs ?? durationFor(data.examType);
         remain.current = remainingMs;

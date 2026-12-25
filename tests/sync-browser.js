@@ -477,6 +477,8 @@ async (page) => {
     await p.clock.install()
     await visit(p, "/practice/session/?paper=" + practiceId, "Question 1")
     const clock = p.getByLabel("Time remaining")
+    if (await clock.count()) fail("A new paper did not open in learning mode")
+    await p.getByRole("button", { name: "CBT mode", exact: true }).click()
     const remaining = async () => {
       const [minutes, seconds] = (await clock.innerText()).split(":").map(Number)
       return minutes * 60 + seconds
