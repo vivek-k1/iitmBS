@@ -14,25 +14,28 @@ const KEY = "companion-theme";
 function readTheme(): Theme {
   try {
     const t = localStorage.getItem(KEY);
-    return t === "dark" || t === "light" || t === "pink" ? t : "paper";
+    return t === "dark" || t === "paper" || t === "pink" ? t : "light";
   } catch {
-    return "paper";
+    return "light";
   }
 }
 
-const ThemeContext = createContext<{ theme: Theme; setTheme: (t: Theme) => void }>({ theme: "paper", setTheme: () => {} });
+const ThemeContext = createContext<{ theme: Theme; setTheme: (t: Theme) => void }>({ theme: "light", setTheme: () => {} });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>("paper");
+  // Nothing is chosen until the saved theme has been read, so a saved theme never flashes the default.
+  const [saved, setThemeState] = useState<Theme | null>(null);
+  const theme = saved || "light";
   useEffect(() => setThemeState(readTheme()), []);
   useEffect(() => {
+    if (!saved) return;
     const root = document.documentElement;
-    root.dataset.theme = theme;
-    root.classList.toggle("dark", theme === "dark");
+    root.dataset.theme = saved;
+    root.classList.toggle("dark", saved === "dark");
     // The bar of the phone browser takes the colour of the site's own bar.
     const bar = getComputedStyle(root).getPropertyValue("--bar").trim();
     if (bar) document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => meta.setAttribute("content", bar));
-  }, [theme]);
+  }, [saved]);
   function setTheme(next: Theme) {
     setThemeState(next);
     try { localStorage.setItem(KEY, next); } catch { /* ignore */ }

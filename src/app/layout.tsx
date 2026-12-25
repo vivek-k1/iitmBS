@@ -54,14 +54,14 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#ffffff" };
 
-const themeBoot = `(function(){try{var t=localStorage.getItem('companion-theme');if(t!=='paper'&&t!=='light'&&t!=='pink')t='dark';document.documentElement.dataset.theme=t;document.documentElement.classList.toggle('dark',t==='dark');}catch(e){}})();`;
+const themeBoot = `(function(){try{var t=localStorage.getItem('companion-theme');if(t!=='paper'&&t!=='dark'&&t!=='pink')t='light';document.documentElement.dataset.theme=t;document.documentElement.classList.toggle('dark',t==='dark');}catch(e){}})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const term = loadTerm().term;
   const courseSections = loadCatalog().sections.map(({ id, title }) => ({ id, title }));
   const linkSections = loadLinks().groups.map(({ id, title }) => ({ id, title }));
   return (
-    <html lang="en" className={`dark ${sans.variable} ${serif.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en" data-theme="light" className={`${sans.variable} ${serif.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBoot }} />
         {config.goatcounter ? (
