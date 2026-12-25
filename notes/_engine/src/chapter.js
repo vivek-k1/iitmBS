@@ -16,7 +16,7 @@
 (()=>{
   const all=$$('.qz'),qs=$$('#quiz .qz'),end=$('#qend');let v=0,state=new Map();
   const read=t=>{t=t.trim().replace(/−/g,'-').replace(/\s+/g,'');if(/^-?\d+,\d+$/.test(t))t=t.replace(',','.');const f=t.match(/^(-?\d*\.?\d+)\/(\d*\.?\d+)$/);if(f)return f[1]/f[2];const p=t.match(/^(-?\d*\.?\d+)%$/);if(p)return p[1]/100;return/^-?(\d+\.?\d*|\.\d+)$/.test(t)?+t:NaN};
-  const show=(f,ok,t)=>{const b=$('.fb',f);b.className='fb '+(ok?'good':'bad');b.replaceChildren(el('b',{text:ok?'Correct. ':'Not yet. '}),t)};
+  const show=(f,ok,t)=>{const b=$('.fb',f);if(t&&t.includes('\u241f'))t=t.split('\u241f')[hindi()?1:0];b.className='fb '+(ok?'good':'bad');b.replaceChildren(el('b',{text:ok?'Correct. ':'Not yet. '}),t)};
   const mark=(q,ok,help)=>{const s=state.get(q)||{};if(s.first===undefined)s.first=ok&&!help;if(ok||help==='sol')s.done=true;state.set(q,s);q.classList.toggle('ok',!!ok);if(ok)q.dispatchEvent(new CustomEvent('solved',{bubbles:true}));q.classList.toggle('no',!ok&&help!=='sol');if(s.done&&!q.classList.contains('in'))finish()};
   function finish(){if(qs.some(q=>!(state.get(q)||{}).done))return;const miss=qs.filter(q=>!state.get(q).first),n=qs.length-miss.length;end.replaceChildren(el('p',{text:`You answered ${n} of ${qs.length} correctly at the first try, without help.`}));
     if(miss.length){const p=el('p',{text:'Read these parts again: '});miss.forEach((q,i)=>{if(i)p.append(', ');p.append(el('a',{href:q.dataset.link.includes(':')?ROOT+q.dataset.link.replace(':',EXT+'#'):'#'+q.dataset.link,text:q.dataset.topic.replace(/^[A-Z](?=[a-z ])/,c=>c.toLowerCase())}))});p.append('.');end.append(p)}else end.append(el('p',{text:'Nothing to revise here.'}))}

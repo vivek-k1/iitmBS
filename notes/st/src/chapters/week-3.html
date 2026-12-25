@@ -1,0 +1,87 @@
+<!-- Own text. Definitions after Ammann and Offutt, chapter 7. The du-pairs of the demo programs are computed from their graphs. -->
+<section id="cfg">
+<h2>Control flow graphs</h2>
+<p>[[A control flow graph, CFG, shows every order in which the statements of a method can run. Statements that always run together form a basic block and share one node. A decision gives a node with two or more ways out. ~~ Control flow graph, yaani CFG, dikhata hai ki method ke statements kis-kis order mein chal sakte hain. Jo statements hamesha saath chalte hain wo ek basic block hain, ek node. Decision wale node se do ya zyada raaste nikalte hain.]]</p>
+<div class="ex ana"><h4>[[Comparison: a colony with crossings ~~ Misaal: colony ke chauraahe]]</h4><p>[[A straight lane without a turn is one block. A crossing is a decision. A roundabout is a loop. To draw a CFG, draw only the crossings and the lanes between them. ~~ Seedhi gali, jisme mod nahi, ek block hai. Chauraaha decision hai. Gol chakkar loop hai. CFG banana matlab sirf chauraahe aur unke beech ki galiyan banana.]]</p></div>
+<h3 id="shapes">The shapes to know</h3>
+<div class="scroll"><table><thead><tr><th>Code</th><th>Edges</th><th>[[Watch out ~~ Dhyan do]]</th></tr></thead><tbody>
+<tr><td>if-else</td><td>1-2, 1-3, 2-4, 3-4</td><td>[[both branches meet at 4 ~~ dono branch 4 par milti hain]]</td></tr>
+<tr><td>if</td><td>1-2, 1-3, 2-3</td><td>[[the edge 1-3 is the missing else ~~ edge 1-3 hi gayab else hai]]</td></tr>
+<tr><td>while</td><td>1-2, 2-3, 3-2, 2-4</td><td>[[the test is a node of its own ~~ condition ka apna node hai]]</td></tr>
+<tr><td>for</td><td>1-2, 2-3, 3-4, 4-2, 2-5</td><td>[[i = 0 is in 1, i++ is node 4 ~~ i = 0 node 1 mein, i++ node 4]]</td></tr>
+<tr><td>do-while</td><td>1-2, 2-3, 3-2, 3-4</td><td>[[the body runs before the test ~~ body condition se pehle chalti hai]]</td></tr>
+<tr><td>switch</td><td>1-2, 1-3, 1-4, 2-5, 3-5, 4-5</td><td>[[without break a case falls into the next ~~ break na ho to agle case mein girta hai]]</td></tr>
+</tbody></table></div>
+{{M:cfg}}
+</section>
+
+<section id="condition">
+<h2>The condition of a path</h2>
+<p>[[Papers ask which input takes a given path. Walk along the path, keep the current value of each variable in terms of the inputs, and write down each decision. ~~ Paper mein poochte hain ki kaunsa input is path par le jaayega. Path par chalo, har variable ki abhi ki value input ke roop mein likhte jao, aur har decision note karo.]]</p>
+<pre><code>read a, b
+a = a + 2
+if a > b:        // decision 1
+    b = b * 2
+if b &lt; 10:       // decision 2
+    print "low"</code></pre>
+<p>[[For both decisions to be true: a + 2 > b, and then 2b &lt; 10, so b &lt; 5. The input a = 4, b = 3 works: 6 > 3, then 6 &lt; 10. The usual mistake is to test the second decision with the old b. ~~ Dono decision true hon iske liye: a + 2 > b, aur phir 2b &lt; 10, yaani b &lt; 5. Input a = 4, b = 3 chalega: 6 > 3, phir 6 &lt; 10. Aam galti: doosre decision mein purana b laga dena.]]</p>
+{{Q:condition}}
+</section>
+
+<section id="defuse">
+<h2>Definitions and uses</h2>
+<p>[[A definition, def, is a place where a variable gets a value. A use is a place where the value is read. Data flow testing checks that values travel correctly from def to use. ~~ Definition, yaani def, wo jagah jahan variable ko value milti hai. Use wo jagah jahan value padhi jaati hai. Data flow testing dekhta hai ki value def se use tak sahi pahunche.]]</p>
+<div class="ex ana"><h4>[[Comparison: a parcel ~~ Misaal: courier ka parcel]]</h4><p>[[The def is where a parcel is packed. The use is where it is opened. If somebody repacks it on the way, the first parcel never arrives. That is what "not def-clear" means. ~~ Def matlab parcel jahan pack hua. Use matlab jahan khula. Raaste mein kisi ne dobara pack kar diya, to pehla parcel pahuncha hi nahi. "Def-clear nahi" ka yahi matlab hai.]]</p></div>
+<ul>
+<li>[[c-use: in a computation or an output, such as s + i. It belongs to a node. ~~ c-use: calculation ya output mein, jaise s + i. Ye node par hota hai.]]</li>
+<li>[[p-use: in a decision, such as i &lt;= n. It belongs to all edges that leave the decision. ~~ p-use: decision mein, jaise i &lt;= n. Ye decision se nikalne wale saare edges par hota hai.]]</li>
+<li>[[In s = s + i the use of s comes first, then the def. ~~ s = s + i mein pehle s ka use hota hai, phir def.]]</li>
+<li>[[Parameters and input statements are defs. ~~ Parameters aur input lena bhi def hai.]]</li>
+</ul>
+</section>
+
+<section id="dupaths">
+<h2>Du-pairs and du-paths</h2>
+<ul>
+<li>[[A path from a def to a use is def-clear for x when no node in between defines x again. ~~ Def se use tak ka path x ke liye def-clear hai jab beech mein x dobara define na ho.]]</li>
+<li>[[A du-pair is a def and a use joined by at least one def-clear path. ~~ Du-pair matlab ek def aur ek use, jinke beech kam se kam ek def-clear path ho.]]</li>
+<li>[[A du-path is a def-clear path that is also simple. One pair can have several du-paths. ~~ Du-path wo def-clear path hai jo simple bhi ho. Ek pair ke kai du-paths ho sakte hain.]]</li>
+</ul>
+<div class="demo" id="d-du"><h4>[[Follow a variable ~~ Variable ka peecha karo]]</h4><p class="hint">[[Choose a program and a variable. Every pair is computed from the graph. Press a du-path to see it. ~~ Program aur variable chuno. Har pair graph se nikalta hai. Du-path dabao to graph mein dikhega.]]</p><div class="body"></div></div>
+{{M:du}}
+{{Q:pairs}}
+</section>
+
+<section id="criteria">
+<h2>Data flow criteria</h2>
+<div class="scroll"><table><thead><tr><th>Criterion</th><th>[[For every def ~~ Har def ke liye]]</th><th>[[In words ~~ Seedhe shabdon mein]]</th></tr></thead><tbody>
+<tr><td>All-Defs (ADC)</td><td>[[at least one use ~~ kam se kam ek use]]</td><td>[[every parcel is opened somewhere ~~ har parcel kahin to khule]]</td></tr>
+<tr><td>All-Uses (AUC)</td><td>[[every use, by one path each ~~ har use, ek path se]]</td><td>[[at every address ~~ har pate par]]</td></tr>
+<tr><td>All-du-Paths (ADUPC)</td><td>[[every use, by every du-path ~~ har use, har du-path se]]</td><td>[[by every road ~~ har raaste se]]</td></tr>
+</tbody></table></div>
+<p>[[All-du-paths subsumes all-uses, and all-uses subsumes all-defs. Prime path coverage subsumes all-du-paths, because every du-path is simple and therefore part of some prime path. ~~ All-du-paths all-uses ko subsume karta hai, aur all-uses all-defs ko. Prime path coverage all-du-paths ko subsume karta hai, kyunki har du-path simple hai, to kisi na kisi prime path ka hissa hai.]]</p>
+{{M:order}}
+<h3 id="recipe">The whole recipe</h3>
+<ol>
+<li>[[Draw the CFG and number the nodes. ~~ CFG banao, nodes ko number do.]]</li>
+<li>[[Write def and use sets on nodes and edges. ~~ Nodes aur edges par def aur use likho.]]</li>
+<li>[[List the requirements of your criterion. ~~ Apne criterion ki requirements likho.]]</li>
+<li>[[Find test paths that cover them, and drop infeasible ones. ~~ Unhe cover karne wale test paths dhoondho, namumkin wale hatao.]]</li>
+<li>[[Turn each path condition into an input, and add the expected output. ~~ Har path condition se input nikalo, expected output jodo.]]</li>
+</ol>
+<p class="pyq"><a href="../../../practice/session/?paper=week-cs3002-3">[[Practise the past questions of week 3 ~~ Week 3 ke past questions karo]]</a></p>
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

@@ -4,6 +4,7 @@ import { paperTotal } from "@/lib/seo";
 import { PracticeLibrary, type PracticeCourse, type PracticeLevel } from "@/components/pyq/practice-library";
 import { isPyq } from "@/lib/badges";
 import { loadCatalog, loadCourses } from "@/lib/content";
+import { notesByCode } from "@/lib/notes";
 import { decodeText } from "@/lib/utils";
 
 export const metadata = {
@@ -26,7 +27,9 @@ export default function PracticePage() {
   const sorted = new Set(fs.readdirSync(path.join(process.cwd(), "data", "pyq", "weeks")).map((file) => file.replace(/\.json$/, "")));
   for (const course of loadCourses()) {
     if (course.kind === "project") continue;
+    const notes = notesByCode(course.code), noteWeeks = (notes?.chapters || []).flatMap((chapter) => /^week-(\d+)$/.exec(chapter.slug)?.[1] || []);
     courses[course.code] = {
+      ...(notes && noteWeeks.length ? { notes: { slug: notes.slug, weeks: noteWeeks } } : {}),
       code: course.code,
       stem: course.stem,
       name: decodeText(course.title),

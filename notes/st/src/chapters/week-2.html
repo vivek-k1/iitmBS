@@ -1,0 +1,75 @@
+<!-- Own text. Definitions after Ammann and Offutt, chapter 7. The counts of the worked example are checked in week-2.quiz.js. -->
+<section id="graph">
+<h2>Why graphs</h2>
+<p>[[Code, designs, state machines and use cases can all be drawn as a graph. Once you have a graph, one method of testing works for all of them: decide which parts of the graph must be visited, then find paths that visit them. ~~ Code, design, state machine, use case: sab graph ban sakte hain. Graph ban gaya to sabke liye ek hi tareeka: pehle tay karo graph ke kaunse hisse par jaana zaroori hai, phir aise raaste dhoondho jo wahan jaayein.]]</p>
+<div class="ex ana"><h4>[[Comparison: the metro map ~~ Misaal: metro ka map]]</h4><p>[[Stations are nodes, tracks are edges. An inspector who has to see every station plans one trip. An inspector who has to see every track plans a longer one. Your test paths are such trips, and the coverage criterion is the inspector's order. ~~ Station node hain, track edge. Jise har station dekhna hai, wo ek trip banata hai. Jise har track dekhna hai, uski trip lambi hogi. Tumhare test paths wahi trips hain, aur coverage criterion wo order hai jo inspector ko mila.]]</p></div>
+<p>[[A graph has nodes N, initial nodes, final nodes and edges E. The initial node has an arrow from nowhere. The final node is where a run ends. ~~ Graph mein nodes N, initial nodes, final nodes aur edges E hote hain. Initial node jahan se shuru hota hai. Final node jahan khatam hota hai.]]</p>
+</section>
+
+<section id="paths">
+<h2>Kinds of paths</h2>
+<ul>
+<li>[[A path is a list of nodes in which each pair of neighbours is an edge. Its length is the number of edges. So [1] has length 0. ~~ Path nodes ki list hai jisme har do padosi ke beech edge ho. Length matlab edges ki ginti. Isliye [1] ki length 0 hai.]]</li>
+<li>[[A test path starts at an initial node and ends at a final node. ~~ Test path initial node se shuru hota hai aur final node par khatam.]]</li>
+<li>[[A simple path has no node twice. One exception is allowed: the first and the last node may be the same. ~~ Simple path mein koi node do baar nahi aata. Ek chhoot hai: pehla aur aakhri node same ho sakta hai.]]</li>
+<li>[[A prime path is a simple path that is not a part of any longer simple path. ~~ Prime path wo simple path hai jo kisi aur bade simple path ka hissa nahi hai.]]</li>
+</ul>
+{{M:prime}}
+<h3 id="tour">Tours, sidetrips and detours</h3>
+<p>[[A test path tours a path when it contains it without a break. Sometimes that is impossible because the loop has to run. Then two weaker forms are allowed. With a sidetrip you leave the path at a node and come back to the same node, so every edge is still used in order. With a detour you leave and come back one node later, so every node is visited in order, but one edge is skipped. ~~ Test path kisi path ko tour karta hai jab wo use bina tode poora chale. Kabhi loop chalna zaroori hota hai aur ye mumkin nahi hota. Tab do halke roop chalte hain. Sidetrip: ek node par raasta chhodo aur usi node par wapas aao, to saare edges order mein chalte hain. Detour: chhodo aur agle node par wapas aao, to saare nodes order mein aate hain par ek edge chhoot jaata hai.]]</p>
+{{Q:simple}}
+</section>
+
+<section id="criteria">
+<h2>Coverage criteria</h2>
+<p>[[A criterion produces test requirements, a list of things to cover. Coverage is the share of the list that your tests reach. ~~ Criterion se test requirements bante hain, yaani cover karne ki list. Coverage matlab us list ka kitna hissa tests ne chhua.]]</p>
+<div class="scroll"><table><thead><tr><th>Criterion</th><th>[[Requirements ~~ Requirements]]</th><th>[[Quick count ~~ Jaldi kaise ginein]]</th></tr></thead><tbody>
+<tr><td>Node (NC)</td><td>[[every reachable node ~~ har reachable node]]</td><td>[[count the nodes ~~ nodes gino]]</td></tr>
+<tr><td>Edge (EC)</td><td>[[every reachable edge ~~ har reachable edge]]</td><td>[[count the edges ~~ edges gino]]</td></tr>
+<tr><td>Edge-pair (EPC)</td><td>[[every path of length 2 ~~ length 2 ka har path]]</td><td>[[for each node: in × out, then add ~~ har node ke liye in × out, phir jodo]]</td></tr>
+<tr><td>Prime path (PPC)</td><td>[[every prime path ~~ har prime path]]</td><td>[[see below ~~ neeche dekho]]</td></tr>
+<tr><td>Complete (CPC)</td><td>[[every path ~~ har path]]</td><td>[[endless as soon as there is a loop ~~ loop aate hi anant]]</td></tr>
+</tbody></table></div>
+<h3 id="subsume">Subsumption</h3>
+<p>[[Criterion A subsumes criterion B when every test set that satisfies A also satisfies B. Complete path subsumes prime path, prime path subsumes edge-pair, edge-pair subsumes edge, and edge subsumes node. The book notes one exception: a node with an edge to itself needs an edge pair that prime paths do not contain. ~~ Criterion A, B ko subsume karta hai jab A ko poora karne wala har test set B ko bhi poora kare. Complete path prime path ko, prime path edge-pair ko, edge-pair edge ko, aur edge node ko subsume karta hai. Book ek apvaad batati hai: jis node ka edge khud par aata hai, uska edge pair prime paths mein nahi hota.]]</p>
+<p>[[Subsumption is not a promise about bugs. A weaker set can still find a fault by luck that a stronger set misses. ~~ Subsumption bugs ka vaada nahi hai. Kamzor set bhi kismat se wo fault pakad sakta hai jo mazboot set se chhoot gaya.]]</p>
+{{M:subsume}}
+{{Q:epc}}
+</section>
+
+<section id="lab">
+<h2>Graph lab</h2>
+<div class="demo" id="d-lab"><h4>[[Count, look, walk ~~ Gino, dekho, chalo]]</h4><p class="hint">[[Type the graph from your exam paper. Press a requirement to see it. Press the nodes to walk a test path, and see what it covers. ~~ Apne paper ka graph likho. Requirement dabao to graph mein dikhega. Nodes dabakar test path chalo aur dekho kya cover hua.]]</p><div class="body"></div></div>
+</section>
+
+<section id="find">
+<h2>Finding prime paths by hand</h2>
+<p>[[Take the while loop with edges 1-2, 2-3, 3-2 and 2-4. Write the simple paths by length and grow each one by a node. ~~ While loop lo: edges 1-2, 2-3, 3-2, 2-4. Simple paths length ke hisaab se likho aur har ek ko ek node se badhao.]]</p>
+<div class="scroll"><table><thead><tr><th>Length</th><th>Simple paths</th></tr></thead><tbody>
+<tr><td>0</td><td>[1], [2], [3], [4]!</td></tr>
+<tr><td>1</td><td>[1,2], [2,3], [3,2], [2,4]!</td></tr>
+<tr><td>2</td><td>[1,2,3]!, [1,2,4]!, [2,3,2]*, [3,2,3]*, [3,2,4]!</td></tr>
+</tbody></table></div>
+<ol>
+<li>[[Mark a path with ! when it cannot grow at the end, and with * when it is a loop. ~~ Jo path aage nahi badh sakta us par ! lagao, jo loop ban gaya us par *.]]</li>
+<li>[[Grow all unmarked paths until none is left. ~~ Bina nishaan wale paths ko badhate raho jab tak koi na bache.]]</li>
+<li>[[From the marked ones, cross out those that sit inside a longer simple path. Here [4] and [2,4] go. ~~ Nishaan wale paths mein se unhe kaato jo kisi bade simple path ke andar hain. Yahan [4] aur [2,4] katenge.]]</li>
+</ol>
+<p>[[Five prime paths are left: [1,2,3], [1,2,4], [2,3,2], [3,2,3] and [3,2,4]. Two test paths cover all of them: [1,2,4] and [1,2,3,2,3,2,4]. So prime path coverage makes you run the loop zero times, once and more than once. ~~ Paanch prime paths bache: [1,2,3], [1,2,4], [2,3,2], [3,2,3], [3,2,4]. Do test paths sabko cover kar dete hain: [1,2,4] aur [1,2,3,2,3,2,4]. Yaani prime path coverage loop ko zero baar, ek baar aur ek se zyada baar chalwata hai.]]</p>
+<p class="pyq"><a href="../../../practice/session/?paper=week-cs3002-2">[[Practise the past questions of week 2 ~~ Week 2 ke past questions karo]]</a></p>
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>[[The graphs change when you start again. ~~ Dobara shuru karne par graph badal jaate hain.]]</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

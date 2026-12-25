@@ -1,0 +1,86 @@
+<!-- Own text. DD-paths are counted as the past papers of the course count them: from one decision to the next. -->
+<section id="order">
+<h2>Joining the parts</h2>
+<p>[[Integration testing checks modules together, after each one has passed alone. The question is the order, because a module often needs another one that is not ready. Stand-ins fill the gap, and together they are called scaffolding. ~~ Integration testing modules ko saath mein check karti hai, jab har ek akela pass ho chuka ho. Sawaal order ka hai, kyunki ek module ko aksar doosra chahiye jo abhi bana nahi. Khaali jagah nakli modules bharte hain. In sabko scaffolding kehte hain.]]</p>
+<ul>
+<li>[[A stub replaces a module that is called. It returns a fixed answer. ~~ Stub us module ki jagah aata hai jise call kiya jaata hai. Wo ek tay jawab lauta deta hai.]]</li>
+<li>[[A driver replaces the module that calls. It starts the one under test. ~~ Driver us module ki jagah aata hai jo call karta hai. Wo test wale module ko chalata hai.]]</li>
+</ul>
+<div class="ex ana"><h4>[[Comparison: rehearsing a play ~~ Misaal: naatak ki rehearsal]]</h4><p>[[The hero is ready, the villain is late. A friend reads the villain's lines from paper: that is a stub, he only answers. Now the villain is there but the director is away. A friend says "start now": that is a driver, he only gives the start. ~~ Hero taiyaar hai, villain late hai. Dost kaagaz se villain ki lines padh deta hai: ye stub hai, sirf jawab deta hai. Ab villain aa gaya par director nahi hai. Dost bolta hai "shuru karo": ye driver hai, sirf chalu karata hai.]]</p></div>
+<div class="demo" id="d-order"><h4>[[Build it up or down ~~ Upar se ya neeche se jodo]]</h4><p class="hint">[[Four modules of a shop. Choose an order and step through it. Count what you have to write only for testing. ~~ Shop ke chaar modules. Order chuno aur step by step dekho. Gino ki sirf testing ke liye kya-kya likhna pada.]]</p><div class="body"></div></div>
+<div class="scroll"><table><thead><tr><th>[[Order ~~ Tareeka]]</th><th>[[Needs ~~ Kya chahiye]]</th><th>[[Good ~~ Fayda]]</th><th>[[Bad ~~ Nuksaan]]</th></tr></thead><tbody>
+<tr><td>Top-down</td><td>Stubs</td><td>[[The main flow is seen early ~~ Main flow jaldi dikhta hai]]</td><td>[[Details come late ~~ Neeche ki details der se]]</td></tr>
+<tr><td>Bottom-up</td><td>Drivers</td><td>[[Solid base, easy to test ~~ Neev pakki, test karna aasaan]]</td><td>[[No working program until the end ~~ Poora program aakhir mein dikhta hai]]</td></tr>
+<tr><td>Sandwich</td><td>[[Both ~~ Dono]]</td><td>[[Top and bottom go in parallel ~~ Upar aur neeche saath-saath]]</td><td>[[The middle is tested late ~~ Beech wala der se test hota hai]]</td></tr>
+<tr><td>Big bang</td><td>[[No scaffolding ~~ Scaffolding nahi]]</td><td>[[No extra code ~~ Extra code nahi]]</td><td>[[When it fails, nobody knows where ~~ Fail hua to pata nahi kahan]]</td></tr>
+</tbody></table></div>
+{{M:order}}
+{{Q:stub}}
+</section>
+
+<section id="coupling">
+<h2>Interfaces and coupling</h2>
+<p>[[Coupling is how strongly two modules depend on each other. Cohesion is how well the parts inside one module belong together. Good design has low coupling and high cohesion. ~~ Coupling matlab do module ek doosre par kitne nirbhar hain. Cohesion matlab ek module ke andar ke hisse aapas mein kitne jude hain. Achhe design mein coupling kam, cohesion zyada.]]</p>
+<div class="scroll"><table><thead><tr><th>Coupling</th><th>[[How the data travels ~~ Data kaise jaata hai]]</th></tr></thead><tbody>
+<tr><td>Parameter</td><td>[[passed in a call ~~ call mein pass hota hai]]</td></tr>
+<tr><td>Shared data</td><td>[[both access the same data object, such as a global variable ~~ dono ek hi data object chhute hain, jaise global variable]]</td></tr>
+<tr><td>External device</td><td>[[both access the same outside thing, such as a file ~~ dono ek hi bahar ki cheez chhute hain, jaise file]]</td></tr>
+</tbody></table></div>
+<h3 id="lastdef">Last def and first use</h3>
+<p>[[Data flow also works across a call. The last def is the last place that sets the value before the call or the return. The first use is the first place on the other side that reads it. A coupling du-path runs from a last def to a first use. ~~ Data flow call ke paar bhi chalta hai. Last def wo aakhri jagah hai jahan call ya return se pehle value set hui. First use doosri taraf wo pehli jagah jahan value padhi gayi. Coupling du-path last def se first use tak jaata hai.]]</p>
+<pre><code>caller:  x = 5                 // not a last def, overwritten below
+         x = read()            // last def of x
+         y = area(x)           // call
+callee:  area(int r)
+           if r > 0            // first use of r
+             return 3.14*r*r</code></pre>
+{{M:coupling}}
+</section>
+
+<section id="fsm">
+<h2>Finite state machines</h2>
+<p>[[Some software reacts differently to the same event, because it remembers what happened before. Such behaviour is drawn as a finite state machine. Nodes are states, edges are transitions. A transition can have a guard, a condition that must hold before it is taken. A guard is a precondition. ~~ Kuch software ek hi event par alag-alag jawab dete hain, kyunki unhe yaad rehta hai ki pehle kya hua. Aisa behaviour finite state machine se bante hain. Nodes states hain, edges transitions. Transition par guard ho sakta hai, yaani shart jo pehle sach honi chahiye. Guard ek precondition hai.]]</p>
+<div class="scroll"><table><thead><tr><th>[[On the graph ~~ Graph par]]</th><th>[[On the machine ~~ Machine par]]</th></tr></thead><tbody>
+<tr><td>Node coverage</td><td>State coverage</td></tr><tr><td>Edge coverage</td><td>Transition coverage</td></tr><tr><td>Edge-pair coverage</td><td>Transition-pair coverage</td></tr></tbody></table></div>
+<div class="demo" id="d-fsm"><h4>[[Metro gate ~~ Metro ka gate]]</h4><p class="hint">[[Send events to the gate. Reach all states, then all transitions, then all pairs. How few events do you need? ~~ Gate ko events bhejo. Pehle saare states, phir saare transitions, phir saare pairs. Kitne kam events mein ho jaata hai?]]</p><div class="body"></div></div>
+{{M:fsm}}
+</section>
+
+<section id="classic">
+<h2>Classical coverage</h2>
+<div class="scroll"><table><thead><tr><th>[[Name ~~ Naam]]</th><th>[[Asks for ~~ Kya chahiye]]</th></tr></thead><tbody>
+<tr><td>Statement</td><td>[[every statement runs, this is node coverage ~~ har statement chale, yahi node coverage hai]]</td></tr>
+<tr><td>Branch</td><td>[[every decision is true once and false once, this is edge coverage ~~ har decision ek baar true, ek baar false, yahi edge coverage hai]]</td></tr>
+<tr><td>Condition</td><td>[[every single condition inside a decision is true once and false once ~~ decision ke andar ki har condition ek baar true, ek baar false]]</td></tr>
+<tr><td>MC/DC</td><td>[[each condition is shown to change the result by itself ~~ dikhao ki har condition akele result badal sakti hai]]</td></tr>
+<tr><td>Path</td><td>[[every path, impossible with loops ~~ har path, loop ho to namumkin]]</td></tr>
+</tbody></table></div>
+<p>[[Condition coverage does not give branch coverage. For a and b, the tests (true, false) and (false, true) set each condition both ways, yet the decision is false both times. ~~ Condition coverage se branch coverage nahi milta. a and b ke liye tests (true, false) aur (false, true): har condition dono tarah hui, par decision dono baar false raha.]]</p>
+{{M:classic}}
+</section>
+
+<section id="vg">
+<h2>Cyclomatic complexity and DD-paths</h2>
+<p>[[Cyclomatic complexity V(G) counts the linearly independent paths of a method. That many tests are enough for basis path testing. ~~ Cyclomatic complexity V(G) method ke linearly independent paths ginti hai. Basis path testing ke liye itne tests kaafi hain.]]</p>
+<div class="key">$$V(G)=E-N+2P$$</div>
+<p>[[E is the number of edges, N the number of nodes and P the number of separate graphs, usually 1. For a single method you can also count the two-way decisions and add 1, or count the areas of a flat drawing including the outside. ~~ E edges, N nodes aur P alag-alag graphs ki ginti, aam taur par 1. Ek method ke liye do-raaste wale decisions gino aur 1 jodo, ya flat drawing ke areas gino, bahar wala bhi.]]</p>
+<h3 id="dd">DD-paths</h3>
+<p>[[A DD-path runs from one decision to the next, without a choice in between. Start at the entry, or at one branch of a decision, and walk until the next decision or the exit. The past papers of this course count them this way. Some books count single nodes and chains instead, so read the question. ~~ DD-path ek decision se agle decision tak chalta hai, beech mein koi choice nahi. Entry se ya decision ki ek branch se shuru karo aur agle decision ya exit tak chalo. Is course ke past papers aise hi ginte hain. Kuch books nodes aur chains alag se ginti hain, isliye sawaal dhyan se padho.]]</p>
+<div class="demo" id="d-vg"><h4>[[Count the paths ~~ Raaste gino]]</h4><p class="hint">[[Choose a graph or type your own. Press a DD-path to see it. ~~ Graph chuno ya apna likho. DD-path dabao to dikhega.]]</p><div class="body"></div></div>
+{{M:vg}}
+<p class="pyq"><a href="../../../practice/session/?paper=week-cs3002-4">[[Practise the past questions of week 4 ~~ Week 4 ke past questions karo]]</a></p>
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

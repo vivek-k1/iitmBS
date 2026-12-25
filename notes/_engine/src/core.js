@@ -12,6 +12,10 @@ function slider(label,min,max,step,val,fmt,f){const id='s'+(++sid),o=el('output'
   const w=el('div',{class:'sl'},el('label',{for:id,text:label}),i,o);w.set=v=>{i.value=v;o.textContent=fmt(v)};return w}
 const row=(...k)=>el('div',{class:'ctl'},...k);
 const say=()=>el('p',{class:'say','aria-live':'polite'});
+/* two languages: L gives the text of the language on screen, onLang runs f now and after every switch */
+const hindi=()=>document.documentElement.dataset.lang==='hi',L=(en,hi)=>hindi()?hi:en,onLang=f=>{f();addEventListener('notes-lang',f)};
+(()=>{const b=$('#lang');if(!b)return;const d=document.documentElement,lab=()=>{b.textContent=hindi()?'English':'Hinglish';b.title=b.ariaLabel=hindi()?'Read in English':'Hinglish mein padho'};
+  b.addEventListener('click',()=>{const top=[...document.querySelectorAll('main h2,main h3,main h1')].findLast(h=>h.getBoundingClientRect().top<innerHeight*.4),y=top?top.getBoundingClientRect().top:0;if(hindi())delete d.dataset.lang;else d.dataset.lang='hi';try{localStorage.setItem('iitmbs-notes-lang',hindi()?'hi':'en')}catch(e){}lab();dispatchEvent(new Event('notes-lang'));if(top)scrollBy(0,top.getBoundingClientRect().top-y)});lab()})();
 let spare=null;
 function gauss(){if(spare!==null){const g=spare;spare=null;return g}let u,v,s;do{u=2*Math.random()-1;v=2*Math.random()-1;s=u*u+v*v}while(s>=1||s===0);const m=Math.sqrt(-2*Math.log(s)/s);spare=v*m;return u*m}
 function pick(a){let b=-Infinity,n=0,r=0;for(let i=0;i<a.length;i++){if(a[i]>b){b=a[i];n=1;r=i}else if(a[i]===b&&Math.random()*++n<1)r=i}return r}

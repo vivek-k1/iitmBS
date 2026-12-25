@@ -15,7 +15,9 @@ import { loadWeeks, type CourseWeeks } from "@/lib/pyq/weeks";
 
 export type PracticeLink = { label: string; url: string; desc?: string; auth?: string };
 /** `weeks`: the past questions of this course are sorted into weeks. */
-export type PracticeCourse = { code: string; stem: string; name: string; weeks: boolean; links: PracticeLink[] };
+export type PracticeCourse = { code: string; stem: string; name: string; weeks: boolean; links: PracticeLink[]; notes?: PracticeNotes };
+/** Interactive notes of the course, and the weeks that have a chapter of their own. */
+export type PracticeNotes = { slug: string; weeks: string[] };
 export type PracticeLevel = { id: string; label: string; codes: string[] };
 
 const TABS = [["papers", "Papers"], ["weekwise", "Week wise"], ["mistakes", "My mistakes"], ["search", "Search"]] as const;
@@ -187,7 +189,7 @@ function WeekPanel({ course, onPapers }: { course: PracticeCourse; onPapers: () 
   return (
     <>
       <p className="mb-3 text-sm text-muted">Questions from past papers, sorted into weeks by topic.</p>
-      <WeekList code={course.code} data={data} />
+      <WeekList code={course.code} data={data} notes={course.notes} />
     </>
   );
 }
