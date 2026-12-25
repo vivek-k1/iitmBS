@@ -122,7 +122,7 @@ export function PaperList({ papers }: { papers: CatalogPaper[] }) {
                 {(resume || best) && <Link href={`${sessionHref}&fresh=1`} aria-label={`Start again, ${paper.term}${slot ? ` ${slot}` : ""}`} className="relative z-10 -mx-1 rounded px-1 py-1 text-xs text-muted hover:bg-surface hover:text-ink">Start again</Link>}
               </div>
             ) : (
-              <a href={pdfHref(paper.driveFileId)} target="_blank" rel="noreferrer" aria-label={title} className="text-sm font-medium text-muted after:absolute after:inset-0 after:rounded-2xl after:content-['']">{status}</a>
+              <a href={pdfHref(paper.driveFileId)} target="_blank" rel="noreferrer" aria-label={title} className="mr-2 text-sm font-medium text-muted after:absolute after:inset-0 after:rounded-2xl after:content-['']">{status}</a>
             )}
             {ready && (
               <a href={pdfHref(paper.driveFileId)} target="_blank" rel="noreferrer" aria-label={`PDF, ${paper.term}${slot ? ` ${slot}` : ""}`} title="PDF" className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted hover:bg-surface hover:text-ink">
@@ -150,7 +150,7 @@ export function CoursePracticePapers({ code }: { code: string }) {
       <section aria-labelledby="course-practice" className="mt-5">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <h3 id="course-practice" className="font-sans text-lg font-semibold text-heading">Practice papers</h3>
-          <Link href={`/practice?code=${code}`} className="text-sm text-accent hover:underline">Open in PYQ practice</Link>
+          <Link href={`/practice?code=${code}`} className="-my-1.5 inline-block py-1.5 text-sm text-accent hover:underline">Open in PYQ practice</Link>
         </div>
         <p className="mt-2 text-sm text-muted">No practice papers for {code} yet. Use the past paper sources below until papers are added here.</p>
       </section>
@@ -160,7 +160,7 @@ export function CoursePracticePapers({ code }: { code: string }) {
     <section aria-labelledby="course-practice" className="mt-5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h3 id="course-practice" className="font-sans text-lg font-semibold text-heading">Practice papers</h3>
-        <Link href={`/practice?code=${code}`} className="text-sm text-accent hover:underline">Open in PYQ practice</Link>
+        <Link href={`/practice?code=${code}`} className="-my-1.5 inline-block py-1.5 text-sm text-accent hover:underline">Open in PYQ practice</Link>
       </div>
       <div className="mt-2.5"><ExamChoices exams={exams} value={chosen} onChange={setExam} /></div>
       <div className="mt-3"><PaperList papers={shown} /></div>

@@ -257,7 +257,7 @@ function CourseLinks({ course }: { course: PracticeCourse }) {
     <section aria-labelledby="pyq-links" className="mt-6">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h2 id="pyq-links" className="font-sans text-base font-semibold text-heading">{course.links.length ? "Past paper sources" : "Course page"}</h2>
-        <Link href={`/courses/${course.stem}${course.links.length ? "#pyq" : ""}`} className="text-sm text-accent hover:underline">{course.code} course page</Link>
+        <Link href={`/courses/${course.stem}${course.links.length ? "#pyq" : ""}`} className="-my-1.5 inline-block py-1.5 text-sm text-accent hover:underline">{course.code} course page</Link>
       </div>
       {course.links.length > 0 && (
         <ul className="mt-2 grid gap-2 sm:grid-cols-2">

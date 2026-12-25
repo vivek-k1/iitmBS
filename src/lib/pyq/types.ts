@@ -93,10 +93,13 @@ export function examLabel(type: string) {
   return EXAM_LABEL[type] || type;
 }
 
-export function slotLabel(slot: string) {
+export function slotLabel(slot: string): string {
   if (slot === "AN") return "Afternoon";
   if (slot === "FN") return "Forenoon";
   if (slot === "NA") return "No slot";
+  // Several papers of one session: NA1 is "Set 1", FN2 is "Forenoon, set 2".
+  const set = /^(NA|AN|FN)(\d)$/.exec(slot);
+  if (set) return set[1] === "NA" ? `Set ${set[2]}` : `${slotLabel(set[1])}, set ${set[2]}`;
   return slot;
 }
 

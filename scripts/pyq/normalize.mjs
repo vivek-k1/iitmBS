@@ -525,7 +525,7 @@ function displayImage(image) {
 function positionedContent(lines, images, save) {
   const rows = lines.map((line) => ({
     ...line,
-    parts: line.parts.filter((part) => part.x >= 30 || part.str.trim() !== "Inscript"),
+    parts: line.parts.filter((part) => part.str.trim() !== "Inscript"),
     figures: [],
   }));
   const standalone = [];

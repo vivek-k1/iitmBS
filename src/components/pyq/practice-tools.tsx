@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { loadPaper, MIX_SIZE, readBookmarks, readMistakes, sourcePaperId } from "@/lib/pyq/collect";
-import { examLabel, type CatalogPaper, type PyqPaper } from "@/lib/pyq/types";
+import { examLabel, slotLabel, type CatalogPaper, type PyqPaper } from "@/lib/pyq/types";
 import { PYQ_SYNC_EVENT } from "@/lib/pyq/sync";
 
 const CARD = "relative flex h-full flex-col rounded-xl border border-line bg-surface px-3 py-2.5 hover:border-accent hover:bg-hover";
@@ -119,7 +119,7 @@ export function QuestionSearch({ code, papers }: { code: string; papers: Catalog
             {hits.map((hit) => (
               <li key={hit.id} className="relative px-3 py-2.5 hover:bg-hover">
                 <Link href={`/practice/session/?${new URLSearchParams({ paper: sourcePaperId(hit.id), q: hit.id })}`} className="text-sm font-medium text-ink after:absolute after:inset-0 after:content-['']">
-                  {examLabel(hit.paper.examType)} · {hit.paper.term}{hit.paper.slot && hit.paper.slot !== "NA" ? ` ${hit.paper.slot}` : ""} · Question {hit.n}
+                  {examLabel(hit.paper.examType)} · {hit.paper.term}{hit.paper.slot && hit.paper.slot !== "NA" ? ` ${slotLabel(hit.paper.slot)}` : ""} · Question {hit.n}
                 </Link>
                 <p className="mt-0.5 text-xs leading-relaxed text-muted [overflow-wrap:anywhere]">{snippet(hit.text)}</p>
               </li>

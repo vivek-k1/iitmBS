@@ -1,6 +1,6 @@
 import { pyqAsset, pyqCatalogUrl } from "./assets";
 import { loadWeeks } from "./weeks";
-import { BOOKMARKS_KEY, examLabel as examName, type CatalogPaper, type PyqPaper, type PyqQuestion } from "./types";
+import { BOOKMARKS_KEY, examLabel as examName, slotLabel, type CatalogPaper, type PyqPaper, type PyqQuestion } from "./types";
 
 /** Wrong answers from submitted attempts, kept until the question is answered correctly. */
 export const MISTAKES_KEY = "companion-pyq-mistakes";
@@ -28,6 +28,16 @@ export function loadCatalog() {
   return catalog;
 }
 
+/** "Inscript", the name of the on-screen keyboard, was read from the PDFs as the first word of many questions. */
+function withoutKeyboardName(paper: PyqPaper): PyqPaper {
+  const clean = (html = "") => html.replace(/^(\s*<p>)\s*Inscript\b\s*/, "$1").replace(/^\s*<p>\s*<\/p>\s*/, "");
+  return { ...paper, questions: paper.questions.map((question) => ({
+    ...question,
+    stemHtml: clean(question.stemHtml),
+    solution: { ...question.solution, steps: question.solution.steps.map((step) => ({ ...step, html: clean(step.html) })) },
+  })) };
+}
+
 /** Papers are cached for a day. `fresh` asks the host if the file changed, so new keys and solutions show at once. */
 export function loadPaper(id: string, fresh = false) {
   if (fresh || !papers.has(id)) {
@@ -36,6 +46,7 @@ export function loadPaper(id: string, fresh = false) {
         if (!res.ok) throw new Error("Could not load the paper");
         return res.json() as Promise<PyqPaper>;
       })
+      .then(withoutKeyboardName)
       .catch(() => {
         papers.delete(id);
         return null;
@@ -133,7 +144,7 @@ export async function loadPractice(id: string, keep: string[] = []): Promise<Pyq
   const meta = new Map(all.map((p) => [p.id, p]));
   picked = picked.map((q, i) => {
     const from = meta.get(sourcePaperId(q.questionId));
-    const slot = from?.slot && from.slot !== "NA" ? ` ${from.slot}` : "";
+    const slot = from?.slot && from.slot !== "NA" ? ` ${slotLabel(from.slot)}` : "";
     return { ...q, paperQNumber: String(i + 1), origin: { qNumber: q.paperQNumber, label: from ? `${from.term}${slot} ${examName(from.examType)}, question ${q.paperQNumber}` : `question ${q.paperQNumber}` } };
   });
   if (week) return virtualPaper(id, all[0], "weekwise", `Week ${week[2]}`, picked, all);
