@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { ArrowLeft, BookOpen, ChevronDown, Flower2, Menu, Moon, Search, Sun, X } from "lucide-react";
 import { THEMES, useTheme, type Theme } from "./theme-provider";
 import { useCompanion } from "./companion-provider";
+import { FestiveFooter } from "./festive-footer";
 import type { SearchCourse } from "@/lib/types";
 import { indexText, lectureMatches, matchesQuery, norm } from "@/lib/search";
 import { browserClient } from "@/lib/supabase";
@@ -492,6 +493,7 @@ export function Footer({ inline = false }: { inline?: boolean }) {
   return (
     inline ? (
     <footer className="mt-6 hidden lg:block">
+      <FestiveFooter />
       <div className="rounded-xl border border-accent/25 bg-surface px-4 py-2.5">
         <div className="flex flex-wrap items-baseline gap-x-3">
           <p className="font-serif text-base leading-none text-ink">IITMBS</p>
@@ -509,6 +511,7 @@ export function Footer({ inline = false }: { inline?: boolean }) {
     </footer>
     ) : (
     <footer className={`mx-auto mb-6 mt-12 ${homeWide ? "max-w-[1680px] px-4 sm:px-8 lg:px-12" : "max-w-6xl px-4 sm:px-6"} ${onCourse ? "lg:hidden" : ""}`}>
+      <FestiveFooter />
       <div className="rounded-2xl border border-accent/25 bg-surface px-5 py-4 sm:px-6">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
