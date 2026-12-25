@@ -13,23 +13,14 @@ import { ContinuePaper, LandingFeatures, LandingStats, type PyqFacts } from "./l
 import { Reveal } from "./reveal";
 import { ResourceStatus, ResourceStatusProvider } from "./resource-status";
 import { TermSource } from "./page-heading";
-import type { CatalogSection, CourseSummary, SearchCourse } from "@/lib/types";
-import { slugOf } from "@/lib/lectures";
-import { assessmentLabel, assessmentToday, nextAssessment, shortDate, type Assessment, type TermDates } from "@/lib/assessments";
+import type { CourseSummary, SearchCourse } from "@/lib/types";
+import { assessmentToday, shortDate, type TermDates } from "@/lib/assessments";
 
-type KeyRow = { key: string; slug: string };
 type NptelMatch = { id: string; name: string; section: string };
 type SearchMatch = { href: string; label: string; title: string };
 
 const FALLBACK_POPULAR = ["MA1001", "CS2005", "CS3004", "CS2001", "CS3001", "CS2003"];
 const CONTACT_FORM = "https://docs.google.com/forms/d/e/1FAIpQLSdX2H4IgPnHLTVCncz1sYagxH-wsTl_axfAa_Iz6HI0giW_1g/viewform";
-
-const LEVELS = [
-  { id: "foundation", label: "Foundation", ids: ["foundation"], line: "The opening courses: mathematics, programming, statistics, and English." },
-  { id: "diploma", label: "Diploma", ids: ["diploma-p", "diploma-ds"], line: "Programming and data science, including the labs and the track you pick." },
-  { id: "degree", label: "Degree", ids: ["bsc"], line: "The BSc core: software, testing, deep learning, and professional growth." },
-  { id: "electives", label: "Electives", ids: ["bs", "pgd"], line: "BS electives and the PG diploma in AI & ML, in the same groups as the catalogue." },
-];
 
 const TOOLS = [
   { href: "/tools/calculator", title: "Grade calculator", text: "Check a score against the level rules before the quiz window closes." },
@@ -334,46 +325,21 @@ function ShareBand() {
 
 export function LandingHome({
   summaries,
-  lectures,
   dates,
-  assessments,
   resources,
-  catalog,
   pyq,
 }: {
   summaries: CourseSummary[];
-  lectures: { code: string; keys: string[]; watchable: number[]; hasPyqs: boolean }[];
   dates: TermDates;
-  assessments: Assessment[];
   resources: { href: string; title: string; tag: string; auth?: string }[];
-  catalog: CatalogSection[];
   pyq: PyqFacts;
 }) {
-  const { enrollments, watchedCount, isDone, ready, user, signIn, enabled } = useCompanion();
-  const [level, setLevel] = useState(LEVELS[0].id);
+  const { user } = useCompanion();
   const hero = useRef<HTMLElement>(null);
-  const tabs = useRef<HTMLDivElement>(null);
   useGlow(hero);
 
-  const byCode = useMemo(() => {
-    const map: Record<string, { summary: CourseSummary; keys: KeyRow[]; hasPyqs: boolean }> = {};
-    const records = new Map(lectures.map((row) => {
-      const keys = row.keys.map((key) => ({ key, slug: slugOf(key) }));
-      return [row.code, { keys, hasPyqs: row.hasPyqs }];
-    }));
-    summaries.forEach((summary) => {
-      map[summary.code] = { summary, ...(records.get(summary.code) ?? { keys: [], hasPyqs: false }) };
-    });
-    return map;
-  }, [summaries, lectures]);
-
-  const active = enrollments.filter((code) => byCode[code]);
   const today = assessmentToday();
-  const nextExam = nextAssessment(assessments, active, today);
   const endTerm = dates.items.find((item) => /^end term exam/i.test(item.title) && item.date >= today);
-  const examCourses = nextExam ? active.filter((code) => nextExam.codes.includes(code)) : [];
-  const activeLevel = LEVELS.find((item) => item.id === level) || LEVELS[0];
-  const sections = catalog.filter((section) => activeLevel.ids.includes(section.id));
 
   return (
     <div className="landing-shell">
@@ -412,140 +378,8 @@ export function LandingHome({
 
       <div className="landing-pad space-y-14 pb-2 pt-12 sm:space-y-20 sm:pt-16 lg:space-y-28 lg:pt-24">
         <ContinuePaper />
-        {/* Someone who has picked courses sees them first; a new visitor sees what the site can do. */}
-        {active.length === 0 && <><Reveal><LandingFeatures pyq={pyq} /></Reveal><Reveal><LandingStats pyq={pyq} /></Reveal></>}
-        <Reveal><section>
-          <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <h2 className="landing-section-title">Your term on IITMBS</h2>
-            {active.length > 0 && <Link href="/tools/my-term" className="text-sm text-accent">Edit my courses</Link>}
-          </div>
-
-          {ready && active.length > 0 && (
-            <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
-              <span className="font-medium">Next assessment</span>
-              {nextExam ? (
-                <a href="#calendar" className="text-accent hover:underline">{assessmentLabel(nextExam)} · {examCourses.join(", ")}</a>
-              ) : <span className="text-muted">None scheduled for your picks</span>}
-            </div>
-          )}
-
-          {!ready ? (
-            <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-              {[0, 1, 2].map((i) => <div key={i} className="panel h-36 animate-pulse" />)}
-            </div>
-          ) : active.length === 0 ? (
-            <div className="panel mt-5 p-4 sm:p-6">
-              <h3 className="font-sans text-xl font-medium text-ink">Nothing on your desk yet.</h3>
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">Add the courses you are taking in IITMBS. If you have signed in before, Google restores the term you already saved.</p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                <Link href="/tools/my-term" className="rounded-full bg-accent px-5 py-2.5 text-sm" style={{ color: "var(--on-accent)" }}>Pick your courses</Link>
-                <Link href="/courses#foundation" className="rounded-full border border-line px-5 py-2.5 text-sm">Foundation</Link>
-                <Link href="/courses#diploma-p" className="rounded-full border border-line px-5 py-2.5 text-sm">Diploma</Link>
-                <Link href="/courses#bsc" className="rounded-full border border-line px-5 py-2.5 text-sm">Degree</Link>
-                {enabled && !user && (
-                  <button type="button" onClick={signIn} className="rounded-full border border-line px-5 py-2.5 text-sm">Sign in</button>
-                )}
-              </div>
-            </div>
-          ) : (
-            <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-              {active.map((code) => {
-                const row = byCode[code];
-                const done = watchedCount(code, row.keys.map((k) => k.key));
-                const next = row.keys.find((lecture) => !isDone(code, lecture.key));
-                const percent = row.keys.length ? Math.round((done / row.keys.length) * 100) : 0;
-                return (
-                  <article key={code} className="desk-card panel p-4 sm:p-5">
-                    <p className="mono text-xs text-accent">{code}</p>
-                    <h3 className="mt-1.5 text-xl font-medium leading-snug">
-                      <Link href={`/courses/${row.summary.stem}`} className="hover:text-accent">
-                        {decodeText(row.summary.title)}
-                      </Link>
-                    </h3>
-                    <div className="mt-3 bar-track"><div className="bar-fill" style={{ width: `${percent}%` }} /></div>
-                    <p className="mono mt-2 text-xs text-muted">{done} / {row.keys.length} watched · {percent}%</p>
-                    <div className="mt-3 flex flex-wrap gap-4 text-sm">
-                      <Link href={next ? `/courses/${row.summary.stem}#${next.slug}` : `/courses/${row.summary.stem}`} className="text-accent">Resume</Link>
-                      <Link href={`/courses/${row.summary.stem}#${row.hasPyqs ? "pyq" : "resources"}`} className="text-muted hover:text-ink">{row.hasPyqs ? "PYQs" : "Resources"}</Link>
-                      <Link href={`/courses/${row.summary.stem}#syllabus`} className="text-muted hover:text-ink">Syllabus</Link>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          )}
-        </section></Reveal>
-
-        {active.length > 0 && <><Reveal><LandingFeatures pyq={pyq} /></Reveal><Reveal><LandingStats pyq={pyq} /></Reveal></>}
-
-        <Reveal><section>
-          <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <h2 className="landing-section-title">Course catalogue</h2>
-            <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-accent">
-              <Link href="/courses">Full catalogue</Link>
-              <Link href="/courses#mtech">MTech</Link>
-            </div>
-          </div>
-          <div
-            ref={tabs}
-            className="mt-5 grid grid-cols-4 border-b border-line sm:flex sm:gap-x-6"
-            role="tablist"
-            aria-label="Degree levels"
-            onKeyDown={(event) => {
-              if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
-              event.preventDefault();
-              const index = LEVELS.findIndex((item) => item.id === level);
-              const step = event.key === "ArrowRight" ? 1 : -1;
-              const next = LEVELS[(index + step + LEVELS.length) % LEVELS.length];
-              setLevel(next.id);
-              requestAnimationFrame(() => tabs.current?.querySelector<HTMLButtonElement>(`[data-level="${next.id}"]`)?.focus());
-            }}
-          >
-            {LEVELS.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                data-level={item.id}
-                aria-selected={level === item.id}
-                onClick={() => setLevel(item.id)}
-                tabIndex={level === item.id ? 0 : -1}
-                className={`-mb-px min-h-11 border-b-2 px-0.5 text-xs transition-colors sm:text-sm ${level === item.id ? "border-accent text-ink" : "border-transparent text-muted hover:text-ink"}`}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-          <div key={level} className="landing-swap">
-            <p className="mt-3 max-w-2xl text-sm text-muted">{activeLevel.line}</p>
-            <div className="mt-4 space-y-5">
-              {sections.map((section) => (
-                <div key={section.id}>
-                  <Link href={`/courses#${section.id}`} className="mono text-[11px] uppercase tracking-[0.16em] text-muted hover:text-accent">{section.roman} · {section.title}</Link>
-                  {section.groups.map((group) => (
-                    <div key={group.title || section.id} className="mt-3">
-                      {group.title && <p className="mb-2 text-sm text-muted">{group.title}</p>}
-                      <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-                        {group.codes.map((code) => {
-                          const course = byCode[code]?.summary;
-                          if (!course) return null;
-                          return (
-                            <li key={code}>
-                              <Link href={`/courses/${course.stem}`} className="course-chip panel flex min-h-11 items-center gap-2.5 px-3 py-2.5 hover:bg-hover">
-                                <span className="mono w-14 shrink-0 text-xs text-accent">{course.code}</span>
-                                <span className="min-w-0 flex-1 text-sm text-ink">{decodeText(course.title)}</span>
-                              </Link>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    </div>
-                  ))}
-                </div>
-              ))}
-            </div>
-          </div>
-        </section></Reveal>
+        <Reveal><LandingFeatures pyq={pyq} /></Reveal>
+        <Reveal><LandingStats pyq={pyq} /></Reveal>
 
         <Reveal><section aria-labelledby="home-study-tools">
           <h2 id="home-study-tools" className="landing-section-title">Study tools</h2>

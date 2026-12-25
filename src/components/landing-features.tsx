@@ -14,7 +14,7 @@ export type PyqFacts = { papers: number; courses: number; solutions: number; lec
 /** 1742 becomes "1,700+". */
 export const rounded = (count: number) => `${(Math.floor(count / 100) * 100).toLocaleString("en-IN")}+`;
 
-const STAY = 6500;
+const STAY = 5000;
 
 /** One feature at a time: the open one tells its story and shows a small live picture, then hands over to the next. */
 export function LandingFeatures({ pyq }: { pyq: PyqFacts }) {
@@ -31,19 +31,20 @@ export function LandingFeatures({ pyq }: { pyq: PyqFacts }) {
   const [box, seen] = useSeen<HTMLElement>("0px 0px -25% 0px");
   const [at, setAt] = useState(0);
   const [visible, setVisible] = useState(false);
+  /** Only while someone moves through it with the keyboard; a resting mouse or a tap does not stop it. */
   const [rest, setRest] = useState(false);
   const [auto, setAuto] = useState(false);
   useEffect(() => { setAuto(!window.matchMedia("(prefers-reduced-motion: reduce)").matches); }, []);
   useEffect(() => {
     if (!box.current) return;
-    const watch = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.35 });
+    const watch = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.15 });
     watch.observe(box.current);
     return () => watch.disconnect();
   }, [box]);
   const moving = auto && visible && !rest;
   return (
-    <section ref={box} aria-labelledby="home-features" onPointerEnter={(event) => { if (event.pointerType === "mouse") setRest(true); }} onPointerLeave={() => setRest(false)}
-      onFocus={() => setRest(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setRest(false); }}>
+    <section ref={box} aria-labelledby="home-features"
+      onFocus={(event) => setRest(event.target.matches(":focus-visible"))} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setRest(false); }}>
       <h2 id="home-features" className="landing-section-title">What you can do here</h2>
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-14">
         <ul>
@@ -52,7 +53,7 @@ export function LandingFeatures({ pyq }: { pyq: PyqFacts }) {
             return (
               <li key={item.title} className={`feature-row relative border-line ${i ? "border-t" : ""}`}>
                 <h3 className="font-sans">
-                  <button type="button" id={`feature-${i}`} aria-expanded={open} aria-controls={`feature-panel-${i}`} onClick={() => { setAt(i); setAuto(false); }}
+                  <button type="button" id={`feature-${i}`} aria-expanded={open} aria-controls={`feature-panel-${i}`} onClick={() => setAt(i)}
                     className={`flex min-h-14 w-full items-center gap-3 py-2 text-left text-base transition-colors duration-300 lg:text-lg ${open ? "font-medium text-ink" : "text-muted hover:text-ink"}`}>
                     <Icon aria-hidden="true" strokeWidth={1.6} className={`size-5 shrink-0 transition-colors duration-300 ${open ? "text-accent" : ""}`} />{item.title}
                   </button>
