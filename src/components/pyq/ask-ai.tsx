@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Sparkles } from "lucide-react";
 import { browserClient } from "@/lib/supabase";
 import type { PyqContentBlock, PyqPaper, PyqQuestion, ResponseValue } from "@/lib/pyq/types";
@@ -39,12 +39,15 @@ function describe(paper: PyqPaper, question: PyqQuestion, response: ResponseValu
 }
 
 /** Questions to the AI about the question on screen. Uses the same sign-in and daily limit as Ask AI on course pages. */
-export default function AskAi({ paper, question, response, revealed, correct }: {
+export default function AskAi({ paper, question, response, revealed, correct, asked = 0, inList = false }: {
   paper: PyqPaper;
   question: PyqQuestion;
   response: ResponseValue;
   revealed: boolean;
   correct?: boolean;
+  /** Goes up each time Ask AI is pressed in the tool row of a phone. */
+  asked?: number;
+  inList?: boolean;
 }) {
   const { user, signIn, enabled, ready } = useCompanion();
   const [open, setOpen] = useState(false);
@@ -53,6 +56,9 @@ export default function AskAi({ paper, question, response, revealed, correct }: 
   const [error, setError] = useState("");
   const [remaining, setRemaining] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
+  const box = useRef<HTMLElement>(null);
+  useEffect(() => { if (asked) setOpen(true); }, [asked]);
+  useEffect(() => { if (asked && open) box.current?.scrollIntoView({ block: "nearest" }); }, [asked, open]);
   const answered = question.type === "nat" ? !!response.nat : response.optionIds.length > 0;
   const ideas = revealed
     ? [answered && correct === false ? "Why is my answer wrong?" : "Explain the solution in simple words", ...(question.options.length ? ["Why are the other options wrong?"] : [])]
@@ -87,10 +93,10 @@ export default function AskAi({ paper, question, response, revealed, correct }: 
   }
 
   if (!open) return (
-    <button type="button" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 text-sm hover:bg-hover" onClick={() => setOpen(true)}><Sparkles aria-hidden="true" className="size-4 text-accent" />{user ? "Ask AI" : "Sign in to ask AI"}</button>
+    <button type="button" className={`mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 text-sm hover:bg-hover ${inList ? "" : "max-sm:hidden"}`} onClick={() => setOpen(true)}><Sparkles aria-hidden="true" className="size-4 text-accent" />{user ? "Ask AI" : "Sign in to ask AI"}</button>
   );
   return (
-    <section aria-label="Ask AI about this question" className="mt-4 rounded-xl border border-line bg-surface p-4 text-sm">
+    <section ref={box} aria-label="Ask AI about this question" className="mt-4 scroll-mb-40 scroll-mt-4 rounded-xl border border-line bg-surface p-4 text-sm">
       <div className="flex items-center gap-2">
         <Sparkles aria-hidden="true" className="size-4 text-accent" />
         <h3 className="text-base">Ask AI</h3>

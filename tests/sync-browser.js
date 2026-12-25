@@ -470,8 +470,10 @@ async (page) => {
     }
     await library.getByRole("button", { name: "Bookmarked", exact: true }).tap()
     if (JSON.stringify(await bookmarks()) !== JSON.stringify([neighboringBookmark])) fail("Removing a bookmark changed another paper")
-    await library.getByRole("button", { name: "Clear response", exact: true }).tap()
-    await library.getByRole("button", { name: "Mark for review & next", exact: true }).tap()
+    for (const name of ["Clear response", "Mark for review & next"]) {
+      await library.getByRole("button", { name: "More options", exact: true }).tap()
+      await library.getByRole("menuitem", { name, exact: true }).tap()
+    }
     await library.getByRole("heading", { name: "Question 2", exact: true }).waitFor()
     await library.getByRole("link", { name: "Papers", exact: true }).tap()
     await resumePaper.waitFor()

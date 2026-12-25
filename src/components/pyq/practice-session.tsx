@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Bookmark, Check, ChevronLeft, NotebookPen, Pencil, X } from "lucide-react";
+import { Bookmark, Check, ChevronLeft, Flag, Lightbulb, NotebookPen, Pencil, Sparkles, X } from "lucide-react";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { pyqAsset } from "@/lib/pyq/assets";
 import { loadPractice, sourcePaperId, touchLists, updateMistakes } from "@/lib/pyq/collect";
@@ -109,6 +109,8 @@ export function PracticeSession({ paperId, card, fresh = false, startAt = "" }: 
   /** Question whose rough sheet is open. With one question on screen the sheet follows it. */
   const [sheet, setSheet] = useState<string | null>(null);
   const [brush, setBrush] = useState<Brush>({ tool: "pen", color: "#3b82f6", size: 2.5 });
+  /** The question whose Ask AI box was opened from outside the box, and how many times. */
+  const [asked, setAsked] = useState({ id: "", times: 0 });
   const [dialog, setDialog] = useState<"submit" | "restart" | "clock" | "keys" | null>(null);
   const page = useRef<HTMLDivElement>(null);
   const { client: cloud, user: student } = useCompanion();
@@ -131,6 +133,21 @@ export function PracticeSession({ paperId, card, fresh = false, startAt = "" }: 
     const before = style.overflow;
     style.overflow = "hidden";
     return () => { style.overflow = before; };
+  }, [opened]);
+
+  // "Try it" in What's new opens a paper with one tool ready. The address loses it, so a reload does not open it again.
+  useEffect(() => {
+    if (!opened) return;
+    const params = new URLSearchParams(window.location.search), tool = params.get("tool"), first = question?.questionId;
+    if (!tool || !first) return;
+    params.delete("tool");
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}?${params.toString()}`);
+    if (mode !== "learn") changeMode("learn");
+    if (tool === "draw") setDraw(true);
+    if (tool === "rough") setSheet(first);
+    if (tool === "ai") setAsked({ id: first, times: 1 });
+  // Only when the paper opens.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [opened]);
 
   // Start each question at its top; in the all-questions view, move to the current one.
@@ -482,7 +499,10 @@ export function PracticeSession({ paperId, card, fresh = false, startAt = "" }: 
   const response = question ? responses[question.questionId] || EMPTY : EMPTY;
   const answered = grades.filter((row) => hasResponse(row.question, row.response)).length;
   const marked = grades.filter((row) => isMarked(row.response?.status)).length;
+  const canClear = !!question && (!!response.nat || response.optionIds.length > 0);
   const menu: MenuItem[] = [
+    ...(phase === "exam" && question && !scroll && !last ? [{ label: "Mark for review & next", phone: true, onSelect: () => mark(question, true) }] : []),
+    ...(phase === "exam" && question && !scroll && canClear ? [{ label: "Clear response", phone: true, onSelect: () => clearResponse(question) }] : []),
     { label: "Start again", onSelect: () => setDialog("restart") },
     ...(phase === "exam" && mode === "cbt" ? [{ label: "Reset timer", onSelect: () => setDialog("clock") }] : []),
     ...(phase === "exam" ? [{ label: "Keyboard shortcuts", onSelect: () => setDialog("keys") }] : []),
@@ -494,7 +514,7 @@ export function PracticeSession({ paperId, card, fresh = false, startAt = "" }: 
   const block = (item: PyqQuestion) => (
     <QuestionBlock key={item.questionId} paper={paper} question={item} response={responses[item.questionId] || EMPTY} mode={mode}
       revealed={!!revealed[item.questionId]} hints={hints[item.questionId] || 0} bookmarked={bookmarks.includes(item.questionId)}
-      inList={scroll} onChoose={choose} onNat={setNat} brush={questionBrush} drawing={draw}
+      inList={scroll} asked={asked.id === item.questionId ? asked.times : 0} onChoose={choose} onNat={setNat} brush={questionBrush} drawing={draw}
       sheetOpen={sheetQuestion?.questionId === item.questionId} onSheet={() => setSheet((open) => open && sheetQuestion?.questionId === item.questionId ? null : item.questionId)}
       onCheck={() => setRevealed((current) => ({ ...current, [item.questionId]: true }))}
       onHint={() => setHints((current) => ({ ...current, [item.questionId]: (current[item.questionId] || 0) + 1 }))}
@@ -521,7 +541,7 @@ export function PracticeSession({ paperId, card, fresh = false, startAt = "" }: 
               ))}
             </div>
             {mode === "learn" && <button type="button" className={`min-h-9 rounded-full border px-3 text-xs ${scroll ? "border-accent bg-accent/10" : "border-line hover:bg-hover"}`} onClick={() => setScroll((value) => !value)}>{scroll ? "One question" : "Reading view"}</button>}
-            {mode === "learn" && <button type="button" aria-pressed={draw} aria-label="Draw on the question" title="Draw on the question (D)" className={`inline-flex min-h-9 min-w-9 items-center justify-center gap-1.5 rounded-full border text-xs sm:px-3 ${draw ? "border-accent bg-accent text-on-accent" : "border-line hover:bg-hover"}`} onClick={() => setDraw((on) => !on)}><Pencil aria-hidden="true" className="size-3.5" /><span className="max-sm:hidden">Draw</span></button>}
+            {mode === "learn" && <button type="button" aria-pressed={draw} aria-label="Draw on the question" title="Draw on the question (D)" className={`${scroll ? "" : "max-sm:hidden"} inline-flex min-h-9 min-w-9 items-center justify-center gap-1.5 rounded-full border text-xs sm:px-3 ${draw ? "border-accent bg-accent text-on-accent" : "border-line hover:bg-hover"}`} onClick={() => setDraw((on) => !on)}><Pencil aria-hidden="true" className="size-3.5" /><span className="max-sm:hidden">Draw</span></button>}
             {mode === "cbt" && <Clock remain={remain} deadline={deadline} paused={paused} onPause={togglePause} onExpire={submit} />}
             {mode === "cbt" && <button type="button" className="hidden min-h-9 rounded-full border border-line px-3 text-xs text-muted hover:bg-hover sm:block" onClick={() => setDialog("clock")}>Reset</button>}
           </div>
@@ -540,11 +560,17 @@ export function PracticeSession({ paperId, card, fresh = false, startAt = "" }: 
             {scroll && mode === "learn" ? scored.map(block) : question && block(question)}
             {question && !scroll && (
               <div role="group" aria-label="Question actions" className="sticky bottom-0 z-[1] mx-auto max-w-3xl border-t border-line bg-canvas pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-xs sm:flex sm:flex-wrap sm:items-center sm:gap-2">
+                {mode === "learn" && <PhoneTools question={question} answered={hasResponse(question, response)} revealed={!!revealed[question.questionId]} hints={hints[question.questionId] || 0} draw={draw} sheet={!!sheetQuestion}
+                  onHint={() => setHints((current) => ({ ...current, [question.questionId]: (current[question.questionId] || 0) + 1 }))}
+                  onCheck={() => setRevealed((current) => ({ ...current, [question.questionId]: true }))}
+                  onAsk={() => setAsked((current) => ({ id: question.questionId, times: current.times + 1 }))}
+                  onDraw={() => setDraw((on) => !on)} onSheet={() => setSheet((open) => open ? null : question.questionId)} />}
                 <div className="flex gap-2 text-sm">
                   <button type="button" disabled={index === 0} className="min-h-11 rounded-full border border-line bg-surface px-4 enabled:hover:bg-hover disabled:opacity-50 max-sm:flex-1" onClick={() => go(-1)}>Previous</button>
+                  <button type="button" aria-pressed={isMarked(response.status)} aria-label={isMarked(response.status) ? "Marked for review" : "Mark for review"} className={`grid size-11 shrink-0 place-items-center rounded-full border bg-surface sm:hidden ${isMarked(response.status) ? "border-[color:var(--review)] text-[color:var(--review)]" : "border-line"}`} onClick={() => mark(question)}><Flag aria-hidden="true" className="size-4" fill={isMarked(response.status) ? "currentColor" : "none"} /></button>
                   <button type="button" aria-label={last ? "Finish" : "Save & next"} className="min-h-11 rounded-full bg-accent px-5 text-on-accent max-sm:flex-1" onClick={next}>{last ? "Finish" : "Save & next"}{(mode === "cbt" || revealed[question.questionId]) && <EnterKey />}</button>
                 </div>
-                <div className="mt-2 flex gap-2 sm:mt-0">
+                <div className="hidden gap-2 sm:flex">
                   <button type="button" aria-pressed={isMarked(response.status)} className={`min-h-11 whitespace-nowrap rounded-full border bg-surface px-3 max-sm:flex-1 ${isMarked(response.status) ? "border-[color:var(--review)] text-[color:var(--review)]" : "border-line hover:bg-hover"}`} onClick={() => mark(question)}>{isMarked(response.status) ? "Marked ✓" : "Mark for review"}</button>
                   <button type="button" aria-label="Mark for review & next" disabled={last} className="min-h-11 whitespace-nowrap rounded-full border border-line bg-surface px-3 enabled:hover:bg-hover disabled:opacity-50 max-sm:flex-1" onClick={() => mark(question, true)}>Mark & next</button>
                   <button type="button" aria-label="Clear response" disabled={!response.nat && !response.optionIds.length} className="min-h-11 rounded-full border border-line bg-surface px-3 enabled:hover:bg-hover disabled:opacity-50 max-sm:flex-1" onClick={() => clearResponse(question)}>Clear</button>
@@ -588,6 +614,24 @@ export function PracticeSession({ paperId, card, fresh = false, startAt = "" }: 
         </dl>
         <div className="mt-5 text-right"><button type="button" className="min-h-11 rounded-full border border-line px-4 text-sm hover:bg-hover" onClick={() => setDialog(null)}>Close</button></div>
       </PracticeDialog>
+    </div>
+  );
+}
+
+/** The learning tools with their names, within reach of a thumb. Larger screens have them beside the question. */
+function PhoneTools({ question, answered, revealed, hints, draw, sheet, onHint, onCheck, onAsk, onDraw, onSheet }: {
+  question: PyqQuestion; answered: boolean; revealed: boolean; hints: number; draw: boolean; sheet: boolean;
+  onHint: () => void; onCheck: () => void; onAsk: () => void; onDraw: () => void; onSheet: () => void;
+}) {
+  const steps = question.solution.steps.filter((step) => !isNote(step)).length;
+  const tool = (on = false) => `flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] leading-none disabled:opacity-40 ${on ? "bg-accent/15 text-accent" : "text-ink active:bg-hover"}`;
+  return (
+    <div role="group" aria-label="Learning tools" className="-mt-1.5 mb-2 grid grid-cols-5 gap-1 sm:hidden">
+      <button type="button" aria-label="Hint" disabled={revealed || !steps || hints >= steps} className={tool()} onClick={onHint}><Lightbulb aria-hidden="true" className="size-4" />{hints && steps ? `Hint ${Math.min(hints, steps)}/${steps}` : "Hint"}</button>
+      <button type="button" aria-label={answered ? "Check answer" : "Show answer"} disabled={revealed} className={tool(answered && !revealed)} onClick={onCheck}><Check aria-hidden="true" className="size-4" />{answered ? "Check" : "Answer"}</button>
+      <button type="button" className={tool()} onClick={onAsk}><Sparkles aria-hidden="true" className="size-4" />Ask AI</button>
+      <button type="button" aria-pressed={draw} className={tool(draw)} onClick={onDraw}><Pencil aria-hidden="true" className="size-4" />Draw</button>
+      <button type="button" aria-pressed={sheet} aria-label="Rough sheet" className={tool(sheet)} onClick={onSheet}><NotebookPen aria-hidden="true" className="size-4" />Rough</button>
     </div>
   );
 }
@@ -765,7 +809,7 @@ function Solution({ question }: { question: PyqQuestion }) {
 
 const optionNames = (ids: string[] = []) => ids.map((id) => id.toUpperCase()).join(", ");
 
-function QuestionBlock({ paper, question, response, mode, revealed, hints = 0, bookmarked = false, readOnly = false, inList = false, brush, drawing = false, sheetOpen = false, onChoose, onNat, onCheck, onHint, onBookmark, onSheet }: {
+function QuestionBlock({ paper, question, response, mode, revealed, hints = 0, bookmarked = false, readOnly = false, inList = false, asked = 0, brush, drawing = false, sheetOpen = false, onChoose, onNat, onCheck, onHint, onBookmark, onSheet }: {
   paper: PyqPaper;
   question: PyqQuestion;
   response: ResponseValue;
@@ -777,6 +821,7 @@ function QuestionBlock({ paper, question, response, mode, revealed, hints = 0, b
   readOnly?: boolean;
   /** Reading view shows every question, so Enter does not move between them. */
   inList?: boolean;
+  asked?: number;
   brush?: Brush;
   drawing?: boolean;
   sheetOpen?: boolean;
@@ -799,6 +844,8 @@ function QuestionBlock({ paper, question, response, mode, revealed, hints = 0, b
   }, [revealed]);
   const hintSteps = question.solution.steps.filter((step) => !isNote(step));
   const shownHints = Math.min(hints, hintSteps.length);
+  const hintList = useRef<HTMLOListElement>(null);
+  useEffect(() => { if (shownHints) hintList.current?.lastElementChild?.scrollIntoView({ block: "nearest" }); }, [shownHints]);
   const natInvalid = question.type === "nat" && response.nat.trim() !== "" && !answered;
   return (
     <article id={readOnly ? undefined : `pyq-${question.questionId}`} className={readOnly ? "" : "mx-auto max-w-3xl scroll-mt-4 pb-5"}>
@@ -806,8 +853,8 @@ function QuestionBlock({ paper, question, response, mode, revealed, hints = 0, b
         <div className="mb-3 flex items-center gap-x-3">
           <h2 className="shrink-0 text-xl">Question {question.paperQNumber}</h2>
           <p className="text-xs text-muted">{question.marks} {question.marks === 1 ? "mark" : "marks"} · {question.type === "nat" ? "Numerical answer" : question.type === "msq" ? "Select all that apply" : "One correct option"}</p>
-          {mode === "learn" && <button type="button" aria-pressed={sheetOpen} aria-label="Rough sheet" title="Rough sheet for this question (R)" className={`ml-auto inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-full border text-sm sm:px-3 ${sheetOpen ? "border-accent text-accent" : "border-line hover:bg-hover"}`} onClick={onSheet}><NotebookPen aria-hidden="true" className="size-4" /><span className="max-sm:hidden">Rough sheet</span></button>}
-          <button type="button" aria-pressed={bookmarked} aria-label={bookmarked ? "Bookmarked" : "Bookmark"} title={bookmarked ? "Remove bookmark" : "Bookmark this question"} className={`${mode === "learn" ? "-ml-1" : "ml-auto"} inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-full border text-sm sm:px-3 ${bookmarked ? "border-accent text-accent" : "border-line hover:bg-hover"}`} onClick={onBookmark}><Bookmark aria-hidden="true" className="size-4" fill={bookmarked ? "currentColor" : "none"} /><span className="max-sm:hidden">{bookmarked ? "Bookmarked" : "Bookmark"}</span></button>
+          {mode === "learn" && <button type="button" aria-pressed={sheetOpen} aria-label="Rough sheet" title="Rough sheet for this question (R)" className={`${inList ? "" : "max-sm:hidden"} ml-auto inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-full border text-sm sm:px-3 ${sheetOpen ? "border-accent text-accent" : "border-line hover:bg-hover"}`} onClick={onSheet}><NotebookPen aria-hidden="true" className="size-4" /><span className="max-sm:hidden">Rough sheet</span></button>}
+          <button type="button" aria-pressed={bookmarked} aria-label={bookmarked ? "Bookmarked" : "Bookmark"} title={bookmarked ? "Remove bookmark" : "Bookmark this question"} className={`${mode === "learn" ? inList ? "-ml-1" : "max-sm:ml-auto sm:-ml-1" : "ml-auto"} inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-full border text-sm sm:px-3 ${bookmarked ? "border-accent text-accent" : "border-line hover:bg-hover"}`} onClick={onBookmark}><Bookmark aria-hidden="true" className="size-4" fill={bookmarked ? "currentColor" : "none"} /><span className="max-sm:hidden">{bookmarked ? "Bookmarked" : "Bookmark"}</span></button>
         </div>
       )}
       {question.origin && !readOnly && <p className="-mt-2 mb-3 text-xs text-muted">from {question.origin.label}</p>}
@@ -857,15 +904,15 @@ function QuestionBlock({ paper, question, response, mode, revealed, hints = 0, b
         {mode === "learn" && !readOnly && brush && <QuestionDrawing questionId={question.questionId} brush={brush} enabled={drawing} />}
       </div>
       {mode === "learn" && !readOnly && !revealed && (
-        <div className="mt-5 flex flex-wrap gap-2">
+        <div className={`mt-5 flex flex-wrap gap-2 ${inList ? "" : "max-sm:hidden"}`}>
           <button type="button" className={`min-h-11 rounded-full px-5 text-sm ${answered ? "bg-accent text-on-accent" : "border border-line hover:bg-hover"}`} aria-label={answered ? "Check answer" : "Show answer"} onClick={onCheck}>{answered ? "Check answer" : "Show answer"}{!inList && <EnterKey />}</button>
           <button type="button" disabled={hints > 0 && shownHints === hintSteps.length} className="min-h-11 rounded-full border border-line px-4 text-sm enabled:hover:bg-hover disabled:opacity-50" onClick={onHint}>{hints === 0 ? "Hint" : !hintSteps.length ? "No hint yet" : shownHints === hintSteps.length ? "All hints shown" : `Next hint (${shownHints} of ${hintSteps.length})`}</button>
         </div>
       )}
       {mode === "learn" && !revealed && shownHints > 0 && (
-        <ol aria-live="polite" className="mt-4 space-y-3 rounded-xl border border-line bg-surface p-4 text-sm">
+        <ol ref={hintList} aria-live="polite" className="mt-4 scroll-mb-40 space-y-3 rounded-xl border border-line bg-surface p-4 text-sm">
           {hintSteps.slice(0, shownHints).map((step, index) => (
-            <li key={index}>
+            <li key={index} className="scroll-mb-40">
               <p className="text-xs text-muted">Hint {index + 1}</p>
               <div className="mt-0.5 leading-6 [overflow-wrap:anywhere]" dangerouslySetInnerHTML={{ __html: step.html || "" }} />
             </li>
@@ -884,7 +931,7 @@ function QuestionBlock({ paper, question, response, mode, revealed, hints = 0, b
           <Solution question={question} />
         </div>
       )}
-      {mode === "learn" && <AskAi key={question.questionId} paper={paper} question={question} response={response} revealed={revealed} correct={grade?.correct} />}
+      {mode === "learn" && <AskAi key={question.questionId} asked={asked} inList={inList || readOnly} paper={paper} question={question} response={response} revealed={revealed} correct={grade?.correct} />}
     </article>
   );
 }

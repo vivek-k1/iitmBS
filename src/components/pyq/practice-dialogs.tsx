@@ -29,7 +29,8 @@ export function DialogActions({ confirm, cancel, onConfirm, onCancel }: { confir
   );
 }
 
-export type MenuItem = { label: string; onSelect?: () => void; href?: string };
+/** `phone`: only on small screens, where the button for it has no room. */
+export type MenuItem = { label: string; onSelect?: () => void; href?: string; phone?: boolean };
 
 /** Rare or destructive actions, kept away from the controls used on every question. */
 export function MoreMenu({ items }: { items: MenuItem[] }) {
@@ -44,7 +45,7 @@ export function MoreMenu({ items }: { items: MenuItem[] }) {
           {items.map((item) => item.href ? (
             <Menu.Item key={item.label} asChild className={row}><a href={item.href} target="_blank" rel="noreferrer">{item.label}</a></Menu.Item>
           ) : (
-            <Menu.Item key={item.label} className={row} onSelect={item.onSelect}>{item.label}</Menu.Item>
+            <Menu.Item key={item.label} className={`${row} ${item.phone ? "sm:hidden" : ""}`} onSelect={item.onSelect}>{item.label}</Menu.Item>
           ))}
         </Menu.Content>
       </Menu.Portal>

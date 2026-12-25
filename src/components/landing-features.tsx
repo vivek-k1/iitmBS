@@ -34,7 +34,7 @@ export function LandingFeatures({ pyq }: { pyq: PyqFacts }) {
         <Link href="/practice" className="text-sm text-accent">All courses with past papers</Link>
       </div>
       <ul className="mt-5 grid gap-3 lg:grid-cols-6">
-        <Card big href={`${paper}&exam=weekwise`} title="Week wise PYQs" text={`Every past question of a course, sorted by week and topic. Revise week 3 with only week 3 questions. Shown here: ${name}.`}><WeekDemo weeks={weeks} /></Card>
+        <Card big href={`${paper}&exam=weekwise`} title="Week wise PYQs" text={`Past questions of a course, sorted by week and topic. Revise week 3 with only week 3 questions. Shown here: ${name}.`}><WeekDemo weeks={weeks} /></Card>
         <Card big href="/practice" label="Past papers" title="Past papers with solutions" text={`${pyq.papers} papers from ${pyq.courses} courses with answer keys, and hints and step by step solutions for ${pyq.solutions} questions.`}><SolutionDemo /></Card>
         <Card href="/practice" title="Learn, or sit the exam" text="Learning mode checks each answer at once. Exam mode runs the clock and gives a score at the end."><ModeDemo /></Card>
         <Card href="/practice" title="Ask AI" text="Stuck on a question? Ask about it in English or Hinglish. Free with Google sign-in, 20 questions a day."><AskDemo /></Card>

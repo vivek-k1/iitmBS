@@ -10,6 +10,7 @@ import { PageHeading } from "@/components/page-heading";
 import { indexText, matchesQuery } from "@/lib/search";
 import { byNewest, ExamChoices, examsOf, PaperList, usePyqCatalog } from "./paper-list";
 import { WeekList } from "./week-list";
+import { newsUnseen, WhatsNew } from "./whats-new";
 import { loadWeeks, type CourseWeeks } from "@/lib/pyq/weeks";
 
 export type PracticeLink = { label: string; url: string; desc?: string; auth?: string };
@@ -20,6 +21,8 @@ export type PracticeLevel = { id: string; label: string; codes: string[] };
 const TABS = [["papers", "Papers"], ["weekwise", "Week wise"], ["mistakes", "My mistakes"], ["search", "Search"]] as const;
 type Tab = (typeof TABS)[number][0];
 const RECENT = "iitmbs-pyq-courses";
+/** Used by "What's new" when no course has been opened yet; it has week wise questions and solutions. */
+const EXAMPLE = "CS3002";
 
 const DESCRIPTION = "Past papers and week wise questions, with answer keys, hints and solutions.";
 
@@ -47,6 +50,7 @@ export function PracticeLibrary({ courses, levels }: { courses: Record<string, P
   const [tab, setTab] = useState<Tab>("papers");
   const [exam, setExam] = useState("");
   const [ready, setReady] = useState(false);
+  const [news, setNews] = useState(false);
 
   useEffect(() => {
     if (!papers || ready) return;
@@ -57,7 +61,7 @@ export function PracticeLibrary({ courses, levels }: { courses: Record<string, P
       setCode(requested);
       if (TABS.some(([id]) => id === wanted)) setTab(wanted as Tab);
       else if (papers.some((paper) => paper.code === requested && paper.examType === wanted)) setExam(wanted);
-    }
+    } else if (newsUnseen()) setNews(true); // A link to one course goes straight to it.
     setReady(true);
   }, [papers, courses, ready]);
 
@@ -76,6 +80,16 @@ export function PracticeLibrary({ courses, levels }: { courses: Record<string, P
   const mistakes = useMistakeCount(code);
 
   useEffect(() => { if (ready) writeUrl(code, tab, chosen); }, [ready, code, tab, chosen]);
+
+  const newsCourse = [code, ...(news ? readRecent() : []), EXAMPLE].find((item) => courses[item]?.weeks) || EXAMPLE;
+  const newsPaper = (papers || []).filter((paper) => paper.code === newsCourse && paper.parseStatus === "ok").sort(byNewest)[0]?.id || "";
+  const heading = (
+    <div className="flex items-start justify-between gap-3">
+      <PageHeading title="PYQ practice" description={DESCRIPTION} />
+      <button type="button" className="mt-1 min-h-10 shrink-0 rounded-full border border-line bg-surface px-3.5 text-sm text-accent hover:bg-hover" onClick={() => setNews(true)}>What’s new</button>
+      <WhatsNew open={news} paperId={newsPaper} onClose={() => setNews(false)} onWeeks={() => { setNews(false); openCourse(newsCourse); setTab("weekwise"); }} />
+    </div>
+  );
 
   function openCourse(next: string) {
     try { localStorage.setItem(RECENT, JSON.stringify([next, ...readRecent().filter((item) => item !== next)].slice(0, 6))); } catch { /* Recent courses are only a shortcut. */ }
@@ -102,7 +116,7 @@ export function PracticeLibrary({ courses, levels }: { courses: Record<string, P
   if (!subject) {
     return (
       <div>
-        <PageHeading title="PYQ practice" description={DESCRIPTION} />
+        {heading}
         <CoursePicker courses={courses} levels={levels} counts={counts} onOpen={openCourse} />
       </div>
     );
@@ -110,7 +124,7 @@ export function PracticeLibrary({ courses, levels }: { courses: Record<string, P
 
   return (
     <div>
-      <PageHeading title="PYQ practice" description={DESCRIPTION} />
+      {heading}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <button type="button" className="-ml-1 inline-flex min-h-10 items-center gap-0.5 pr-1 text-sm text-accent hover:underline" onClick={() => { setCode(""); setTab("papers"); setExam(""); }}><ChevronLeft aria-hidden="true" className="size-4" />All courses</button>
         <h2 className="min-w-0 font-sans text-lg font-semibold leading-snug text-ink"><span className="mono mr-2 text-sm font-normal text-accent">{subject.code}</span>{subject.name}</h2>
