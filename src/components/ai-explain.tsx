@@ -9,7 +9,7 @@ type Props = {
   lecture?: string;
 };
 
-async function readInvokeError(invokeError: unknown) {
+export async function readInvokeError(invokeError: unknown) {
   const fallback = invokeError instanceof Error ? invokeError.message : "Request failed";
   const context = invokeError && typeof invokeError === "object" && "context" in invokeError
     ? (invokeError as { context?: Response }).context

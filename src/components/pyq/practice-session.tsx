@@ -29,6 +29,7 @@ import {
 // Drawing is only for learning mode, so exam mode never downloads it.
 const QuestionDrawing = dynamic(() => import("./draw-canvas"), { ssr: false });
 const DrawToolbar = dynamic(() => import("./draw-toolbar").then((file) => file.DrawToolbar), { ssr: false });
+const AskAi = dynamic(() => import("./ask-ai"), { ssr: false });
 const RoughSheet = dynamic(() => import("./rough-sheet"), { ssr: false });
 
 type Mode = "cbt" | "learn";
@@ -875,6 +876,7 @@ function QuestionBlock({ paper, question, response, mode, revealed, hints = 0, b
           <Solution question={question} />
         </div>
       )}
+      {mode === "learn" && <AskAi key={question.questionId} paper={paper} question={question} response={response} revealed={revealed} correct={grade?.correct} />}
     </article>
   );
 }
