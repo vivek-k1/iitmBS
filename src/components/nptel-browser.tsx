@@ -34,6 +34,13 @@ export function NptelBrowser({ title, sub, handbook, term, rules, sections }: { 
   const rows = rowsFor(visible);
   const elsewhere = tokens.length && !rows.length ? sections.filter((item) => item.id !== visible.id && rowsFor(item).length) : [];
 
+  function search(value: string) {
+    setQ(value);
+    const url = new URL(window.location.href);
+    if (value.trim()) url.searchParams.set("q", value); else url.searchParams.delete("q");
+    window.history.replaceState(null, "", url);
+  }
+
   function pickTab(id: string) {
     setTab(id);
     // Keep the chosen list in the address, so a reload or a shared link opens the same list.
@@ -46,7 +53,7 @@ export function NptelBrowser({ title, sub, handbook, term, rules, sections }: { 
   return (
     <div>
       <PageHeading title={title} description={<>{sub} {term}. <a href={handbook} className="text-accent underline underline-offset-2" target="_blank" rel="noreferrer">Student handbook</a></>} actions={
-        <input value={q} onChange={(e) => setQ(e.target.value)} aria-label={`Search ${visible?.title || "NPTEL courses"}`} placeholder={`Search ${visible?.title || "NPTEL courses"}`} className="h-11 w-full max-w-md border border-line bg-surface px-4 text-sm shadow-sm" />
+        <input value={q} onChange={(e) => search(e.target.value)} aria-label={`Search ${visible?.title || "NPTEL courses"}`} placeholder={`Search ${visible?.title || "NPTEL courses"}`} className="h-11 w-full max-w-md border border-line bg-surface px-4 text-sm shadow-sm" />
       } />
       <div className="flex flex-wrap items-center gap-2 border-y border-line py-2">
         {sections.map((item) => <button key={item.id} type="button" aria-pressed={tab === item.id} onClick={() => pickTab(item.id)} className={`rounded-md px-2.5 py-1.5 text-sm ${tab === item.id ? "bg-hover text-accent" : "text-muted hover:bg-hover"}`}>{item.title}</button>)}

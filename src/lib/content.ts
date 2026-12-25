@@ -81,7 +81,9 @@ export function loadDegree() {
 }
 
 export function loadDates() {
-  return readJson<TermDates>("dates.json");
+  const dates = readJson<TermDates>("dates.json");
+  // The IITM calendar says "Programming quiz"; students and the rest of the site say OPPE.
+  return { ...dates, items: dates.items.map((item) => ({ ...item, title: item.title.replace("Programming quiz", "OPPE") })) };
 }
 
 export function loadNptel() {

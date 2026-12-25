@@ -16,6 +16,7 @@ function formatMark(mark: number) {
 
 type MarksDraft = { values: Record<string, string>; weekly: string[] };
 const EMPTY_DRAFT: MarksDraft = { values: {}, weekly: [] };
+const MARKS_KEY = "companion-calc-marks";
 
 function CourseMarks({ course, file, draft, onChange }: { course: GradeCourse; file: GradingFile; draft: MarksDraft; onChange: (draft: MarksDraft) => void }) {
   const { values, weekly } = draft;
@@ -63,8 +64,9 @@ function CourseMarks({ course, file, draft, onChange }: { course: GradeCourse; f
         {hasMarks && !invalid && !result && <p className="basis-full text-xs text-muted">The formula for this course could not be calculated.</p>}
       </section>
       <section className="panel md:order-first" aria-labelledby="calc-course-title">
-        <div className="panel-head flex flex-wrap items-baseline gap-x-3 gap-y-1 [&.panel-head]:px-4 [&.panel-head]:py-2.5">
+        <div className="panel-head flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 [&.panel-head]:px-4 [&.panel-head]:py-2.5">
           <h2 id="calc-course-title" className="text-xl">Marks</h2>
+          {(filled || Object.values(values).some((mark) => mark.trim())) && <button type="button" className="-my-1.5 py-1.5 text-sm text-accent hover:underline" onClick={() => onChange(EMPTY_DRAFT)}>Clear marks</button>}
         </div>
         <div className="space-y-3 p-3 sm:px-4">
           <div className="grid grid-cols-2 gap-x-3 gap-y-1 sm:grid-cols-3 lg:grid-cols-4">
@@ -107,7 +109,7 @@ function CourseMarks({ course, file, draft, onChange }: { course: GradeCourse; f
               {eligibilityAverage !== null && <p className="mt-2 text-sm text-muted">Assignment eligibility with marks entered: <strong className={eligibilityAverage >= 40 ? "text-good" : "text-ink"}>{formatMark(eligibilityAverage)} / 100</strong> · {eligibilityAverage >= 40 ? "Meets the 40 minimum" : "Below the 40 minimum"}</p>}
             </fieldset>
           )}
-          <p className="text-xs text-muted">Blank marks count as zero in the estimate.</p>
+          <p className="text-xs text-muted">Blank marks count as zero in the estimate. Marks stay on this device.</p>
         </div>
       </section>
 
@@ -135,6 +137,20 @@ export function Calculator({ file, docs = [] }: { file: GradingFile; docs?: { te
   const [drafts, setDrafts] = useState<Record<string, MarksDraft>>({});
   const level = levels.find((group) => group.courses.some((item) => item.code === code)) || levels[0];
   const course = level?.courses.find((item) => item.code === code) || level?.courses[0];
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(MARKS_KEY) || "{}") as Record<string, Partial<MarksDraft> | null>;
+      setDrafts(Object.fromEntries(Object.entries(saved).filter(([, draft]) => draft && typeof draft.values === "object" && Array.isArray(draft.weekly))) as Record<string, MarksDraft>);
+    } catch { /* start with empty marks */ }
+  }, []);
+
+  function changeMarks(next: string, draft: MarksDraft) {
+    const all = { ...drafts, [next]: draft };
+    if (draft === EMPTY_DRAFT) delete all[next];
+    setDrafts(all);
+    try { localStorage.setItem(MARKS_KEY, JSON.stringify(all)); } catch { /* the marks stay until the page closes */ }
+  }
 
   useEffect(() => {
     function restoreCourse() {
@@ -184,7 +200,7 @@ export function Calculator({ file, docs = [] }: { file: GradingFile; docs?: { te
         )}
       />
       {course && <CourseMarks key={course.code} course={course} file={file} draft={drafts[course.code] ?? EMPTY_DRAFT}
-        onChange={(draft) => setDrafts((current) => ({ ...current, [course.code]: draft }))} />}
+        onChange={(draft) => changeMarks(course.code, draft)} />}
       {docs.length > 0 && (
         <section aria-labelledby="grading-docs" className="mt-8">
           <h2 id="grading-docs" className="text-xl">Grading documents by term</h2>

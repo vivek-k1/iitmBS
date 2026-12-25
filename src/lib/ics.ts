@@ -21,7 +21,7 @@ export function examCalendar(assessments: Assessment[], codes: string[], term: s
       const title = item.programmingQuiz ? `${item.title} (check your slot)` : item.title;
       return [
         "BEGIN:VEVENT",
-        `UID:${item.date}-${item.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}@bs-companion`,
+        `UID:${item.date}-${item.title.replace("OPPE", "Programming quiz").toLowerCase().replace(/[^a-z0-9]+/g, "-")}@bs-companion`,
         `DTSTAMP:${stamp}`,
         `DTSTART;VALUE=DATE:${day(item.date)}`,
         `DTEND;VALUE=DATE:${day(item.end || item.date, 1)}`,

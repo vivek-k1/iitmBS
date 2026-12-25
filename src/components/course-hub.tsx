@@ -10,6 +10,7 @@ import { CourseReviews } from "./course-reviews";
 import { AiExplain } from "./ai-explain";
 import { CourseNotesCard } from "./notes/course-notes";
 import { noteUrl } from "./notes/use-last-read";
+import { assessmentToday, shortDate, shortRange } from "@/lib/assessments";
 import { groupTabs, isPyq, resourceKind } from "@/lib/badges";
 import { TermSource } from "./page-heading";
 import { ResourceStatus } from "./resource-status";
@@ -33,19 +34,13 @@ function Icon({ url }: { url: string }) {
 
 const CONTACT_FORM = "https://docs.google.com/forms/d/e/1FAIpQLSdX2H4IgPnHLTVCncz1sYagxH-wsTl_axfAa_Iz6HI0giW_1g/viewform";
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-function shortDay(iso: string) {
-  const [, m, d] = iso.split("-");
-  return m && d ? `${Number(d)} ${MONTHS[Number(m) - 1] || m}` : iso;
-}
-
 function Stars({ value, label, onRate }: { value: number; label: string; onRate: (n: number) => void }) {
   const [hover, setHover] = useState(0);
   const show = hover || value;
   return (
     <span role="group" aria-label={label} className="inline-flex" onMouseLeave={() => setHover(0)}>
       {[1, 2, 3, 4, 5].map((n) => (
-        <button key={n} type="button" aria-label={`${n} ${n === 1 ? "star" : "stars"}`} title={`Rate ${n}`} onMouseEnter={() => setHover(n)} onClick={() => onRate(n)} className={`px-0.5 text-base leading-none ${n <= show ? "text-accent" : "text-muted"}`}>★</button>
+        <button key={n} type="button" aria-label={`${n} ${n === 1 ? "star" : "stars"}`} title={`Rate ${n}`} onMouseEnter={() => setHover(n)} onClick={() => onRate(n)} className={`-my-1.5 px-1 py-1.5 text-base leading-none ${n <= show ? "text-accent" : "text-muted"}`}>★</button>
       ))}
     </span>
   );
@@ -75,25 +70,26 @@ function ResourceCard({ resource, signedIn, mine, avg, count, onRate }: {
         </span>
         <span className="ml-auto flex flex-wrap items-center gap-2 text-[11px] text-muted">
           <ResourceStatus url={resource.url} auth={resource.auth} />
-          {resource.by && (resource.by_url ? <a href={resource.by_url} className="relative z-10 hover:text-ink hover:underline" target="_blank" rel="noreferrer">by {resource.by}</a> : <span>by {resource.by}</span>)}
+          {resource.by && (resource.by_url ? <a href={resource.by_url} className="relative z-10 -my-1.5 inline-block py-1.5 hover:text-ink hover:underline" target="_blank" rel="noreferrer">by {resource.by}</a> : <span>by {resource.by}</span>)}
         </span>
       </div>
     </div>
   );
 }
 
-export function CourseHub({ course, calendar, termName, examDates, examSource, hasGrading, gradingDoc = "", notes = null }: {
+export function CourseHub({ course, calendar, termName, examDates, oppes = [], examSource, hasGrading, gradingDoc = "", notes = null }: {
   course: Course;
   calendar: { quiz1?: Cal; quiz2?: Cal; endterm?: Cal } | null;
   termName: string;
   examDates?: Record<string, string>;
+  oppes?: { date: string; end?: string; label: string }[];
   examSource: string;
   hasGrading: boolean;
   gradingDoc?: string;
   notes?: NoteSet | null;
 }) {
   const flat = useMemo(() => lectureRecords(course.weeks_data), [course]);
-  const { isDone, toggle, setMany, watchedCount, remember, user, signIn, enabled, enrollments, setEnrollments, ready } = useCompanion();
+  const { isDone, toggle, setMany, watchedCount, remember, lastKey, user, signIn, enabled, enrollments, setEnrollments, ready } = useCompanion();
   const isEnrolled = enrollments.includes(course.code);
   const keys = flat.map((row) => row.key);
   const done = watchedCount(course.code, keys);
@@ -112,6 +108,10 @@ export function CourseHub({ course, calendar, termName, examDates, examSource, h
   const [scamHidden, setScamHidden] = useState(true);
   const [suggest, setSuggest] = useState<"new_resource" | "broken_link" | null>(null);
   const [msg, setMsg] = useState("");
+
+  // Set in the browser: the page is built once and read on later days.
+  const [today, setToday] = useState("");
+  useEffect(() => setToday(assessmentToday()), []);
 
   useEffect(() => {
     try { setScamHidden(localStorage.getItem("companion-scam-dismiss") === "1"); } catch { setScamHidden(false); }
@@ -216,7 +216,9 @@ export function CourseHub({ course, calendar, termName, examDates, examSource, h
     history.replaceState(null, "", `#${row.slug}`);
   }
 
-  const next = flat.find((row) => !isDone(course.code, row.key));
+  // The last opened lecture, or the first unwatched one after it.
+  const lastOpened = flat.findIndex((row) => row.key === lastKey(course.code));
+  const next = flat.slice(Math.max(0, lastOpened)).find((row) => !isDone(course.code, row.key)) || flat.find((row) => !isDone(course.code, row.key));
   const current = active != null ? flat[active] : null;
   const currentItem = current ? course.weeks_data[current.wi].items[current.ii] : null;
   const lectureQuery = filter.trim().toLowerCase();
@@ -436,7 +438,7 @@ export function CourseHub({ course, calendar, termName, examDates, examSource, h
                 </div>
                 {currentItem.v ? (
                   <div className="course-video-player mt-3">
-                    <iframe title={decodeText(current.t)} className="block aspect-video w-full rounded-lg border border-line" src={`https://www.youtube.com/embed/${currentItem.v}`} allowFullScreen />
+                    <iframe key={currentItem.v} title={decodeText(current.t)} className="block aspect-video w-full rounded-lg border border-line" src={`https://www.youtube.com/embed/${currentItem.v}`} allowFullScreen />
                   </div>
                 ) : <p className="mt-3 text-sm text-muted">No YouTube video for this one yet.</p>}
                 {(currentItem.s || currentItem.dv || currentItem.c) && (
@@ -461,10 +463,15 @@ export function CourseHub({ course, calendar, termName, examDates, examSource, h
 
           {!watching && tab === "overview" && (() => {
             const pctDone = keys.length ? Math.round((done / keys.length) * 100) : 0;
-            const today = new Date().toISOString().slice(0, 10);
-            const examRows = ([["quiz1", "Quiz 1"], ["quiz2", "Quiz 2"], ["endterm", "End term exam"]] as const).map(([key, label]) => ({ key, label, part: calendar?.[key], date: examDates?.[key] }));
-            const nextExam = examRows.find((row) => row.part?.held && row.date && row.date >= today);
-            const started = done > 0;
+            const examRows = [
+              ...([["quiz1", "Quiz 1"], ["quiz2", "Quiz 2"], ["endterm", "End term exam"]] as const).map(([key, label]) => {
+                const part = calendar?.[key], date = examDates?.[key] || "";
+                return { key: key as string, label, date, last: part?.held ? date : "", weeks: part?.held ? part.weeks : "", when: part?.held ? (date ? shortDate(date) : part.mode) : "Not held" };
+              }),
+              ...oppes.map((item) => ({ key: `oppe-${item.date}`, label: item.label, date: item.date, last: item.end || item.date, weeks: "", when: shortRange(item) })),
+            ].sort((a, b) => a.date.localeCompare(b.date));
+            const nextExam = today ? examRows.find((row) => row.last >= today) : undefined;
+            const started = done > 0 || lastOpened >= 0;
             return (
             <div className="space-y-8">
               <div className="panel grid gap-5 p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:p-6">
@@ -496,13 +503,13 @@ export function CourseHub({ course, calendar, termName, examDates, examSource, h
                     <ul className="mt-2 text-sm">
                       {examRows.map((row) => (
                         <li key={row.key} className={`flex justify-between gap-4 border-b border-line py-2 last:border-0 ${nextExam?.key === row.key ? "font-medium text-ink" : ""}`}>
-                          <span>{row.label}{row.part?.held && row.part.weeks ? <span className="text-muted"> · {row.part.weeks}</span> : null}</span>
-                          <span className="shrink-0 text-muted">{row.part?.held ? (row.date ? shortDay(row.date) : row.part.mode) : "Not held"}</span>
+                          <span>{row.label}{row.weeks ? <span className="text-muted"> · {row.weeks}</span> : null}</span>
+                          <span className="shrink-0 text-muted">{row.when}</span>
                         </li>
                       ))}
                     </ul>
                   ) : <p className="mt-2 text-sm text-muted">This course is not in the {termName} exam circular.</p>}
-                  {nextExam && <p className="mt-3 text-xs text-muted">Next up: {nextExam.label} on {shortDay(nextExam.date!)}.</p>}
+                  {nextExam && <p className="mt-3 text-xs text-muted">Next up: {nextExam.label}, {nextExam.when}.{nextExam.key.startsWith("oppe-") && " Check your slot."}</p>}
                   {gradingDoc && calendar && <p className="mt-2 text-xs"><a href={gradingDoc} target="_blank" rel="noreferrer" className="text-accent underline underline-offset-2">Grading rules in the {termName} grading document</a></p>}
                 </div>
                 <div className="panel p-5">
@@ -516,7 +523,7 @@ export function CourseHub({ course, calendar, termName, examDates, examSource, h
                   <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-line pt-3">
                     <Stars value={courseStars.mine || 0} label="Rate this course from 1 to 5" onRate={rateCourse} />
                     <span className="text-xs text-muted">{courseStars.count ? `${courseStars.avg} from ${courseStars.count} ${courseStars.count === 1 ? "rating" : "ratings"}` : (user ? "Be the first to rate" : "Sign in to rate")}</span>
-                    <button type="button" className="ml-auto text-sm text-accent" onClick={() => showSection("syllabus")}>Syllabus</button>
+                    <button type="button" className="-my-1.5 ml-auto py-1.5 text-sm text-accent" onClick={() => showSection("syllabus")}>Syllabus</button>
                   </div>
                 </div>
               </div>

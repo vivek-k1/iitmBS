@@ -22,7 +22,7 @@ export function termAssessments(dates: TermDates, term: string, courses: TermCou
     if (!item.programmingQuiz) return [];
     // The calendar lists shared windows. The course formula identifies OPPE courses, but does not give a student's slot.
     const codes = Object.keys(courses).filter((code) =>
-      formulas[code]?.inputs.some(({ label }) => /^OPPE$/i.test(label) || label.toUpperCase() === `OPPE ${item.programmingQuiz}`),
+      formulas[code]?.inputs.some(({ label }) => /^(OPPE|online proctored exam\b.*)$/i.test(label) || label.toUpperCase() === `OPPE ${item.programmingQuiz}`),
     );
     return [{ ...item, codes }];
   }).sort((a, b) => a.date.localeCompare(b.date));
@@ -42,12 +42,16 @@ export function shortDate(iso: string) {
   return month && day ? `${Number(day)} ${months[Number(month) - 1] || month}` : iso;
 }
 
-export function assessmentLabel(item: Assessment) {
-  if (!item.programmingQuiz) return `${item.title} · ${shortDate(item.date)}`;
-  const range = item.end && item.end !== item.date
+/** "21–22 Nov", or one day. */
+export function shortRange(item: { date: string; end?: string }) {
+  return item.end && item.end !== item.date
     ? item.end.slice(0, 7) === item.date.slice(0, 7)
       ? `${Number(item.date.slice(-2))}–${shortDate(item.end)}`
       : `${shortDate(item.date)} – ${shortDate(item.end)}`
     : shortDate(item.date);
-  return `Programming exam window · ${range} · Check your slot`;
+}
+
+export function assessmentLabel(item: Assessment) {
+  if (!item.programmingQuiz) return `${item.title} · ${shortDate(item.date)}`;
+  return `OPPE window · ${shortRange(item)} · Check your slot`;
 }
