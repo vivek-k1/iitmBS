@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useCompanion } from "./companion-provider";
 import { PageHeading } from "./page-heading";
-import { pyqAsset } from "@/lib/pyq/assets";
+import { pyqCatalogUrl } from "@/lib/pyq/assets";
 
 type DirectoryRow = {
   id: string;
@@ -64,7 +64,7 @@ export function AdminPanel() {
   useEffect(() => {
     if (!isAdmin) return;
     let live = true;
-    fetch(`${pyqAsset("catalog.json")}?v=${Date.now()}`)
+    fetch(`${pyqCatalogUrl()}?v=${Date.now()}`)
       .then((res) => res.json())
       .then((data) => { if (live) setCatalog(Array.isArray(data.papers) ? data.papers : []); })
       .catch(() => { if (live) setCatalog([]); });

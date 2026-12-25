@@ -115,8 +115,10 @@ async (page) => {
     await context.route("https://companion-pyq.test/papers/" + practiceId + ".json", (route) =>
       route.fulfill({ json: practicePaper, headers: { "Access-Control-Allow-Origin": "*" } }),
     )
-    // Matches with or without a query string: the app cache-busts this fetch with "?v=<timestamp>".
-    await context.route(/^https:\/\/companion-pyq\.test\/catalog\.json(\?.*)?$/, (route) =>
+    // catalog.json always loads from the site's own origin now (see pyqCatalogUrl), never
+    // from the NEXT_PUBLIC_PYQ_DATA_URL test host — match with or without a query string,
+    // since the app cache-busts this fetch with "?v=<timestamp>".
+    await context.route(new RegExp("^" + site.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "/pyq/catalog\\.json(\\?.*)?$"), (route) =>
       route.fulfill({ json: practiceCatalog, headers: { "Access-Control-Allow-Origin": "*" } }),
     )
     await context.route(new RegExp("^https://" + host.replace(/\./g, "\\.") + "/"), async (route) => {

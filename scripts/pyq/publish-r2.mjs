@@ -108,7 +108,10 @@ const client = new AwsClient({
   region: "auto",
 });
 
-const files = walk(LOCAL);
+// catalog.json is served from the site's own origin now (R2's free *.r2.dev domain has no
+// CDN acceleration and was taking 6-17s for this one small file) — only papers/ and assets/
+// need to go to R2.
+const files = walk(LOCAL).filter((file) => file.key !== "catalog.json");
 console.log(`Uploading ${files.length} files to R2 bucket "${bucket}"…`);
 
 const concurrency = Number(process.env.R2_UPLOAD_CONCURRENCY || 48);

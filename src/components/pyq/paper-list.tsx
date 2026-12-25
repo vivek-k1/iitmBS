@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Download } from "lucide-react";
 import { useEffect, useState } from "react";
-import { pyqAsset } from "@/lib/pyq/assets";
+import { pyqCatalogUrl } from "@/lib/pyq/assets";
 import { examDate } from "@/lib/pyq/exam-dates";
 import { PYQ_SYNC_EVENT } from "@/lib/pyq/sync";
 import { parseRational } from "@/lib/pyq/grade";
@@ -42,9 +42,9 @@ export function usePyqCatalog(retry = 0) {
   useEffect(() => {
     let live = true;
     setPapers(null);
-    // Bust the browser/CDN cache: catalog.json is small and changes whenever papers are added,
-    // so a cached copy of it (from R2's Cache-Control) can hide new papers for up to a day.
-    fetch(`${pyqAsset("catalog.json")}?v=${Date.now()}`)
+    // Loads from the site's own origin (see pyqCatalogUrl), cache-busted so a new
+    // deploy's papers show up immediately instead of waiting out a cached copy.
+    fetch(`${pyqCatalogUrl()}?v=${Date.now()}`)
       .then((res) => {
         if (!res.ok) throw new Error("catalog missing");
         return res.json() as Promise<{ papers?: CatalogPaper[] }>;
