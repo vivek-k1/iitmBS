@@ -1,0 +1,240 @@
+{
+  "paperId": "da5002-2026-t3-quiz1-na",
+  "questions": {
+    "da5002-2026-t3-quiz1-na-q7": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c",
+        "d"
+      ],
+      "steps": [
+        "BiGAN trains a generator g and a discriminator D that sees joint pairs. The encoder E is trained only through the adversarial game, not by any reconstruction loss, and the discriminator never sees x alone.",
+        "Option a is wrong because BiGAN has no explicit reconstruction term ||x - g(E(x))||^2; the encoder gets its signal only from fooling the discriminator. Option b is wrong because the discriminator receives pairs (x, E(x)) and (g(z), z), not x alone, and E is trained jointly, not afterwards.",
+        "Option c is correct: the discriminator is asked to tell real tuples (x, E(x)) with x from the data apart from fake tuples (g(z), z) with z drawn from N(0, I).",
+        "Option d is correct: at the optimum the two joint distributions coincide, so the pair (E(x), x) has the same distribution as (z, g(z)), meaning the encoder's inverse mapping is consistent with the generator. So the correct options are c and d."
+      ]
+    },
+    "da5002-2026-t3-quiz1-na-q10": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "In a GAN, the generator g_θ and discriminator D_w play a min-max game on J_GAN(θ, w). The generator's parameters θ are chosen to minimise J_GAN, while the discriminator's parameters w are chosen to maximise it.",
+        "Only the second term of J_GAN depends on the generator: E over z of log(1 − D_w(g_θ(z))). Since the generator minimises this term, it wants log(1 − D_w(g_θ(z))) to be as small as possible, which means D_w(g_θ(z)) should be pushed towards 1, so the discriminator scores the generated samples as real.",
+        "The options that mention D_w(x) → 1 or D_w(x) → 0 concern real data x and belong to the discriminator's maximisation, not the generator. The option D_w(g_θ(z)) → 0 is the discriminator's goal on fake samples, which it maximises. So the generator's objective is D_w(g_θ(z)) → 1, which is option a."
+      ]
+    },
+    "da5002-2026-t3-quiz1-na-q12": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The mixture m is the average of p_X and p_θ, so each Dirac delta in the two distributions gets weight (1/2) times its original weight.",
+        "For θ = 2, p_X = 1/2 δ_0 + 1/2 δ_1 and p_θ = 1/2 δ_2 + 1/2 δ_3, because p_θ = 1/2 δ_θ + 1/2 δ_{θ+1}.",
+        "Then m = 1/2(p_X + p_θ) = 1/4 δ_0 + 1/4 δ_1 + 1/4 δ_2 + 1/4 δ_3, which puts equal mass on the four points 0, 1, 2 and 3. So m is Uniform{0, 1, 2, 3}, which is the third option."
+      ]
+    },
+    "da5002-2026-t3-quiz1-na-q13": {
+      "model": "claude-haiku-5-5",
+      "value": "0.69",
+      "steps": [
+        "Jensen-Shannon divergence is the average of the two KL divergences, each taken between one distribution and the mixture m = (p_X + p_θ)/2. For disjoint supports, each KL term reduces to a sum of point masses weighted by log ratios.",
+        "At θ = 2, p_X puts mass 1/2 on the points 0 and 1, and p_θ puts mass 1/2 on the points 2 and 3. The supports do not overlap.",
+        "The mixture m puts mass 1/4 on each of the points 0, 1, 2 and 3.",
+        "KL(p_X || m) = 1/2 ln((1/2)/(1/4)) + 1/2 ln((1/2)/(1/4)) = ln 2, and by symmetry KL(p_θ || m) = ln 2. So JSD = 1/2 ln 2 + 1/2 ln 2 = ln 2 ≈ 0.69."
+      ]
+    },
+    "da5002-2026-t3-quiz1-na-q14": {
+      "model": "claude-haiku-5-5",
+      "value": "0.69",
+      "steps": [
+        "Recall that JSD(p || q) = 1/2 KL(p || m) + 1/2 KL(q || m), where m = (p + q)/2 is the mixture, and KL uses the natural log.",
+        "At theta = 3, p_X puts mass 1/2 on 0 and 1/2 on 1, while p_theta puts mass 1/2 on 3 and 1/2 on 4. The supports are disjoint, so m puts mass 1/4 on each of the points 0, 1, 3 and 4.",
+        "For KL(p_X || m), each of the two points 0 and 1 contributes (1/2) ln((1/2)/(1/4)) = (1/2) ln 2, giving a total of ln 2. By the same reasoning, KL(p_theta || m) is also ln 2.",
+        "The divergence is therefore 1/2 ln 2 + 1/2 ln 2 = ln 2, which is about 0.69 (the maximum value of JSD, since the supports do not overlap)."
+      ]
+    },
+    "da5002-2026-t3-quiz1-na-q11": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "For a fixed generator, the value function is an integral over x of p_X(x) log D(x) + p_theta(x) log(1 - D(x)), so the discriminator can be optimised pointwise. The standard result is that the optimal discriminator is D*(x) = p_X(x) / (p_X(x) + p_theta(x)).",
+        "This optimum equals 1 only where p_theta(x) = 0 (region with no generated mass) and equals 0 only where p_X(x) = 0. Wherever both densities are positive, which is the usual situation when the generator's distribution overlaps the data, D*(x) lies strictly between 0 and 1.",
+        "So the claim that the optimal discriminator always outputs exactly 1 on real samples and 0 on generated samples is not true in general. The statement is False (option b)."
+      ]
+    },
+    "da5002-2026-t3-quiz1-na-q9": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Recall the GAN objective J(θ, w) = E[log D_w(x)] + E[log(1 − D_w(g_θ(z)))]. The discriminator (parameter w) maximises this, while the generator minimises it, so the discriminator's job is to score real and generated samples correctly.",
+        "The discriminator is trained on both kinds of input: real samples x from p_X and generated samples x̂ = g_θ(z) with z drawn from N(0, I). So option a (only real data) is false and option b (both real and generated data) is true.",
+        "For real data the discriminator maximises log D_w(x), so option c is true. For generated data it wants D_w(x̂) → 0, not 1, so option d is false. It maximises log(1 − D_w(x̂)), not minimises it, so option e is false.",
+        "The correct options are b and c."
+      ]
+    },
+    "da5002-2026-t3-quiz1-na-q16": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The Wasserstein-1 distance is the minimum cost of moving probability mass from one distribution to the other, where the cost of moving a unit of mass is the distance it travels.",
+        "Here p_X puts mass 1/2 at 0 and 1/2 at 1, while p_theta puts mass 1/2 at theta and 1/2 at theta+1. Moving the mass at 0 to theta and the mass at 1 to theta+1 costs (1/2)(theta) + (1/2)(theta) = theta, so W is at most theta.",
+        "A lower bound also gives theta: for any coupling, W1 is at least the absolute difference of the means, which is |(0+1)/2 - (theta + theta+1)/2| = theta. So the minimum cost is exactly theta, and the options ln 2, 2theta and theta/2 are all ruled out."
+      ]
+    },
+    "da5002-2026-t3-quiz1-na-q6": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "e"
+      ],
+      "steps": [
+        "Overfitting means the generator memorises the training set instead of learning the underlying distribution, so its outputs are judged against the samples it was trained on.",
+        "Option a is correct: a generator that has memorised D produces images that are almost exact copies of the training images. Option b is wrong, because memorisation reduces diversity and novelty rather than increasing it.",
+        "Option c is wrong: when the generator reproduces training samples, the discriminator cannot easily tell generated samples from real ones. Option d is wrong: memorisation does not guarantee p_θ equals the true distribution p_X; it usually makes p_θ concentrate on D. Option e is correct: when generated and real samples coincide on D, the optimal discriminator D*(x) = p_X(x)/(p_X(x)+p_θ(x)) is about 0.5 there.",
+        "The correct options are a and e."
+      ]
+    },
+    "da5002-2026-t3-quiz1-na-q2": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "An f-divergence D_f(p||q) = ∫ q(x) f(p(x)/q(x)) dx is symmetric exactly when its generator satisfies u f(1/u) = f(u) for all u > 0, since swapping the roles of the two distributions substitutes u = p/q by 1/u.",
+        "Compute u f(1/u) with f(u) = 1/2 (u log u - (u+1) log((u+1)/2)). Substituting 1/u gives 1/2 [ -log u - (1+u) log((1+u)/(2u)) ] after multiplying by u.",
+        "Expand log((1+u)/(2u)) = log((1+u)/2) - log u. The log u terms combine to give 1/2 [ u log u - (1+u) log((1+u)/2) ], which is exactly f(u). So the condition holds and the JS-divergence is symmetric, making the statement True."
+      ]
+    },
+    "da5002-2026-t3-quiz1-na-q3": {
+      "model": "claude-haiku-5-5",
+      "value": "0.5",
+      "steps": [
+        "For a GAN, the optimal discriminator has the form D*(x) = p_data(x) / (p_data(x) + p_g(x)), where p_data is the real data density and p_g is the generator's density.",
+        "If the discriminator cannot tell generated images from real ones, the two densities are equal, so p_data(x) = p_g(x) for every x.",
+        "Substituting p_g(x) = p_data(x) gives D*(x) = p_data(x) / (2 p_data(x)) = 1/2 for every input x, which is 0.5 to one decimal place."
+      ]
+    },
+    "da5002-2026-t3-quiz1-na-q8": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "The objective J is an expectation of log D(x) over real samples plus an expectation of log(1 - D(x̂)) over generated samples. Since D takes values in [0, 1], both logarithms are at most 0, so J is at most 0 for every θ and w.",
+        "For a perfect classifier, D(x) = 1 on real samples gives log 1 = 0, and D(x̂) = 0 on generated samples gives log(1 - 0) = log 1 = 0. So J = 0 + 0 = 0, not −∞; the −∞ value would only arise if the classifier gave log 0 terms, which this setup avoids.",
+        "Option a is wrong because the perfect classifier yields J = 0, not −∞. Option b is correct for the same reason. Option c is correct because each log term is non-positive whenever the classifier outputs lie in [0, 1].",
+        "Option d is wrong: maximising only E[log D_w(x)] is maximised by the trivial choice D_w ≡ 1 for every x, which tells us nothing about the difference between p_X and p_θ. The second term log(1 - D_w(x̂)) is needed to make the classifier useful.",
+        "The correct statements are b and c."
+      ]
+    },
+    "da5002-2026-t3-quiz1-na-q22": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The Fenchel conjugate is f*(t) = sup over x of (t·x − f(x)). Here that is sup over x of (t·x − exp(x)), so each case of t must be checked separately.",
+        "For t > 0, the maximum is at the stationary point t − exp(x) = 0, i.e. x = ln t, giving t ln t − t. For t = 0, the expression is −exp(x), whose supremum is 0 (approached as x goes to −∞). For t < 0, the term t·x goes to +∞ as x goes to −∞ while exp(x) stays small, so the supremum is ∞.",
+        "So f*(t) = t ln t − t for t > 0, 0 at t = 0, and ∞ for t < 0. This is exactly the piecewise function in the option with t ln t − t in the first branch, 0 at t = 0, and ∞ for t < 0. The option with only t ln t in its first branch is missing the −t term, and the options giving exp(t − 1) or t ln t − t on all of ℝ do not match the domain of the conjugate."
+      ]
+    },
+    "da5002-2026-t3-quiz1-na-q5": {
+      "model": "claude-haiku-5-5",
+      "value": "0.026",
+      "steps": [
+        "For an f-divergence, D_f(p||q) is the sum over x of q(x) times f(p(x)/q(x)). With f(u) = -ln u, each term becomes -q(x) ln(p(x)/q(x)) = q(x) ln(q(x)/p(x)), so the result is the KL divergence from q = p_theta to p = p_X.",
+        "Here q = p_theta = (0.4, 0.4, 0.2) and p = p_X = (0.5, 0.3, 0.2). The term for x1 is 0.4 ln(0.4/0.5) = 0.4 ln(0.8), which is about -0.08926.",
+        "The term for x2 is 0.4 ln(0.4/0.3) = 0.4 ln(4/3), which is about 0.11507. The term for x3 is 0.2 ln(1) = 0, since p and q agree there.",
+        "Adding the terms gives about -0.08926 + 0.11507 + 0 = 0.02582, so the divergence is approximately 0.026."
+      ]
+    },
+    "da5002-2026-t3-quiz1-na-q17": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "Saturation of the naive GAN means its JS divergence stops changing with theta, so the generator gets no useful gradient. This happens when the real and generated supports are disjoint, because then the JSD takes its maximum constant value log 2 and a perfect discriminator exists.",
+        "For theta = 2 the generated support is {2, 3} and the real support is {0, 1}. These are disjoint, so the JSD equals log 2, the same for theta = 3 (generated support {3, 4}, still disjoint from {0, 1}).",
+        "Because the supports are disjoint, the optimal discriminator D(x) = p_X(x)/(p_X(x)+p_theta(x)) equals 1 on the real points and 0 on the generated points, so it separates the two sets perfectly for theta = 2. This makes the statement that a discriminator fails to separate them perfectly false.",
+        "The Wasserstein distance for these distributions is |theta|, which keeps changing with theta, so W-GAN does not saturate for theta = 2 or 3. The correct statements are that the naive GAN saturates at theta = 2 and 3, and that a discriminator separates the samples perfectly at theta = 2."
+      ]
+    },
+    "da5002-2026-t3-quiz1-na-q15": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A transport plan in Π(p_X, p_θ) is a joint pmf over x in {0,1} and y in {2,3} whose row sums must match p_X (each x-value has mass 1/2) and whose column sums must match p_θ (each y-value has mass 1/2). All entries must also be nonnegative.",
+        "Option b fails because its y = 3 column is entirely zero, so the column sums are 0.5 and 0, not 0.5 and 0.5. Option c fails because it has negative entries (-0.1), which cannot be probabilities.",
+        "Option d fails because its x = 0 row sums to 0.4 + 0.2 = 0.6, not 0.5, so it does not match the marginal p_X.",
+        "Option a is nonnegative, sums to 1, has row sums 0.3 + 0.2 = 0.5 and 0.2 + 0.3 = 0.5, and has column sums 0.3 + 0.2 = 0.5 and 0.2 + 0.3 = 0.5. Both marginals match, so it is the valid transport plan."
+      ]
+    },
+    "da5002-2026-t3-quiz1-na-q18": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The generator is g_theta(z) = theta + z, so each generated sample is the latent value z_j shifted by theta.",
+        "Here theta = 0.5, and the latent minibatch of size B2 = 2 takes the values z = -1 and z = 0 (the set {-1, 0}).",
+        "Applying the generator gives 0.5 + (-1) = -0.5 and 0.5 + 0 = 0.5, so the generated data is {-0.5, 0.5}, which is option b. The real data {1, 2} and the latent set {-1, 0} themselves are not the generated data."
+      ]
+    },
+    "da5002-2026-t3-quiz1-na-q19": {
+      "model": "claude-haiku-5-5",
+      "value": "-1.095",
+      "steps": [
+        "The GAN objective is the average of log D_w(x_i) over the real samples plus the average of log(1 - D_w(g_theta(z_j))) over the generated samples, where D_w(x) = sigma(wx) and g_theta(z) = theta + z.",
+        "With w = 0.5 and theta = 0.5, the real term uses x = 1 and x = 2: (1/2)[ln sigma(0.5) + ln sigma(1)] = (1/2)[-0.4741 - 0.3133] = -0.3937.",
+        "The generated samples are g(-1) = -0.5 and g(0) = 0.5. For z = -1, w*g = -0.25 and log(1 - sigma(-0.25)) = ln sigma(0.25) = -0.5759. For z = 0, w*g = 0.25 and log(1 - sigma(0.25)) = ln sigma(-0.25) = -0.8259. Their average is (1/2)(-0.5759 - 0.8259) = -0.7009.",
+        "Adding the two averages gives J_GAN = -0.3937 + (-0.7009) = -1.0946, which is -1.09 to two decimal places."
+      ]
+    },
+    "da5002-2026-t3-quiz1-na-q20": {
+      "model": "claude-haiku-5-5",
+      "value": "0.543",
+      "steps": [
+        "Gradient ascent on w uses the derivatives d/dw log D_w(x) = (1 - D_w(x))·x and d/dw log(1 - D_w(y)) = -D_w(y)·y, where D_w(y) = σ(wy) and y = g_θ(z) = θ + z. Here the real minibatch is x = {1, 2} and the latent minibatch gives y = θ + z = 0.5 - 1 = -0.5 and 0.5 + 0 = 0.5.",
+        "Real-data part: for x = 1, wx = 0.5 and σ(0.5) = 0.6225, giving (1 - 0.6225)·1 = 0.3775. For x = 2, wx = 1 and σ(1) = 0.7311, giving (1 - 0.7311)·2 = 0.5378. The average over B1 = 2 is (0.3775 + 0.5378)/2 = 0.45765.",
+        "Generated-data part: for y = -0.5, wy = -0.25 and σ(-0.25) = 1 - 0.5622 = 0.4378, giving -0.4378·(-0.5) = 0.2189. For y = 0.5, wy = 0.25 and σ(0.25) = 0.5622, giving -0.5622·0.5 = -0.2811. The average over B2 = 2 is (0.2189 - 0.2811)/2 = -0.0311.",
+        "The total gradient with respect to w is 0.45765 - 0.0311 = 0.42655. One ascent step with η = 0.1 gives w = 0.5 + 0.1 × 0.42655 = 0.54266, which is 0.543 to three decimal places."
+      ]
+    },
+    "da5002-2026-t3-quiz1-na-q21": {
+      "model": "claude-haiku-5-5",
+      "value": "0.527",
+      "steps": [
+        "The discriminator maximises J_GAN, so first take one gradient ascent step on w. Use d/dw log σ(wx) = x(1 − σ(wx)) and d/dw log(1 − σ(wg)) = −g σ(wg), with generated samples g = θ + z.",
+        "With w = 0.5 and θ = 0.5, the real samples x = 1, 2 give a term (1/2)[1(0.3775) + 2(0.2689)] = 0.4577, and the generated samples g = −0.5, 0.5 give a term (1/2)[0.5(0.4378) − 0.5(0.5622)] = −0.0311. So dJ/dw ≈ 0.4266, and the updated w = 0.5 + 0.1(0.4266) ≈ 0.5427.",
+        "For the generator, minimise J over θ. Its gradient is dJ/dθ = (1/B2) Σ (−w σ(w g_j)). With the updated w = 0.5427 and g = θ + z = −0.5 and 0.5, the arguments are ±0.2713, so σ(−0.2713) + σ(0.2713) = 0.4326 + 0.5674 = 1.",
+        "So dJ/dθ = (1/2)(−0.5427)(1) = −0.2713. The gradient descent update is θ = 0.5 − 0.1(−0.2713) = 0.5271, which gives 0.527 to three decimal places."
+      ]
+    },
+    "da5002-2026-t3-quiz1-na-q4": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The convex conjugate of a function g is g*(t) = sup over x of (t·x − g(x)). Taking a supremum of a larger expression gives a larger value, so the direction of the inequality between conjugates depends on how the functions compare pointwise.",
+        "Since f1(x) ≤ f2(x) for every x, we get −f1(x) ≥ −f2(x), so t·x − f1(x) ≥ t·x − f2(x) for every x and every t. Taking the supremum over x of both sides gives f1*(t) ≥ f2*(t) for every t.",
+        "So the inequality that always holds is f1*(t) ≥ f2*(t), which is the option saying f1*(t) is greater than or equal to f2*(t). The option claiming f1*(t) ≤ f2*(t) has the direction reversed, and the strict options fail whenever f1 = f2, since then the conjugates are equal."
+      ]
+    }
+  }
+}

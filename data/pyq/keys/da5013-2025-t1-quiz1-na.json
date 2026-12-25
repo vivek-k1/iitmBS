@@ -1,0 +1,169 @@
+{
+  "paperId": "da5013-2025-t1-quiz1-na",
+  "questions": {
+    "da5013-2025-t1-quiz1-na-q220": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "GPT-2 is a decoder-only Transformer, and its pretraining is based on predicting the next token from the tokens that came before it, reading the text left to right.",
+        "Masked Language Modeling is the objective used by BERT, where random tokens are hidden and predicted using context from both sides, so it is not what GPT-2 uses.",
+        "Sequence-to-sequence modeling and text classification are objectives used by encoder-decoder models like T5 and by fine-tuning setups, not by GPT-2's pretraining.",
+        "So the objective used to pretrain GPT-2 is Causal Language Modeling, which is option c."
+      ]
+    },
+    "da5013-2025-t1-quiz1-na-q221": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c",
+        "d",
+        "e"
+      ],
+      "steps": [
+        "Gradient-based fine-tuning means the model's weights are updated by backpropagation on task data, as opposed to methods that only change the input prompt and leave the weights untouched.",
+        "Zero-shot and few-shot approaches work by putting instructions or examples into the prompt at inference time, with no weight update. So zero-shot tuning and few-shot tuning are not gradient-based, even though their names include 'tuning'.",
+        "Instruction fine-tuning, Parameter Efficient Fine Tuning (such as LoRA or adapters, which train a small set of weights by gradient descent) and preference tuning via RLHF (which optimises the model with a reward-driven policy gradient method such as PPO) all update model parameters through gradients.",
+        "So the gradient-based methods are Instruction Fine tuning, Parameter Efficient Fine Tuning and Preference Tuning Via RLHF."
+      ]
+    },
+    "da5013-2025-t1-quiz1-na-q217": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In Hugging Face, the Trainer object runs the whole training loop, so the fine-tuning process is started by calling a method on the Trainer rather than on the model or on a method borrowed from another library.",
+        "The Trainer class has no fine_tune() method, so the option calling trainer.fine_tune() would raise an AttributeError. Calling peft_model.train() only switches the model into training mode and does not run any optimisation over the datasets.",
+        "The method .fit() belongs to Keras and scikit-learn APIs, not to Hugging Face models or the Trainer, so peft_model.fit() is also invalid here.",
+        "The line trainer.train() is the correct call: it runs the training loop using the training_args, train_dataset and eval_dataset that were passed to the Trainer."
+      ]
+    },
+    "da5013-2025-t1-quiz1-na-q216": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The standard way to attach a PEFT adapter such as LoRA to a Hugging Face model is the peft function get_peft_model, which takes the base model and a config object and returns the wrapped model.",
+        "Option a is wrong because a Hugging Face model has no method called add_lora_adapter. Option b is wrong because from_config builds a new, freshly initialised BERT model from the config and ignores base_model entirely, so the pretrained weights are lost and no LoRA is added.",
+        "Option c calls the internal LoraModel class directly, which is not the usual entry point and is not what the question's intended API is. Option d passes base_model and lora_config to get_peft_model, which wraps the pretrained model with LoRA layers. That is the correct choice."
+      ]
+    },
+    "da5013-2025-t1-quiz1-na-q213": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In Hugging Face tokenizers, encode(text) returns an Encoding object, and its .ids attribute holds the numeric vocabulary IDs of the tokens, not the token strings or the original text.",
+        "So the output must be a list of integers, one per token, and the answer should be judged by its type first and then by its contents.",
+        "Options a and c are lists of word strings (c also has an empty string), so they are token strings rather than IDs. Option d is just the original sentence as a string, so it is not tokenized at all.",
+        "Option b is the only list of integers, so the output of tokenizer.encode(text).ids is [102, 463, 509, 101, 2020]."
+      ]
+    },
+    "da5013-2025-t1-quiz1-na-q218": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "LoRA in the PEFT library injects low-rank adapters only into the modules whose names match the target_modules setting. If target_modules is a list of names, only modules with those names are considered.",
+        "With target_modules set to an empty list, no module name can match, so no layer in the model is selected for LoRA.",
+        "Option a is wrong because an empty list does not mean every layer, and embeddings are not targeted by default. Option b is wrong because the classification head is not picked up unless it is named in the list. Option d is wrong because an empty list is not a syntax or type error; the configuration is accepted and simply matches nothing.",
+        "So LoRA will not be applied to any layer of the model, which is option c."
+      ]
+    },
+    "da5013-2025-t1-quiz1-na-q225": {
+      "model": "claude-haiku-5-5",
+      "value": "3750",
+      "steps": [
+        "The split string \"train[:25%]\" takes the first 25% of the rows, and dataset.filter keeps only the rows where the condition is true, so the subset size is the sliced count multiplied by the fraction that passes the filter.",
+        "The 25% slice of the 25,000-sample train split contains 0.25 × 25,000 = 6,250 samples.",
+        "Since the text length distribution is uniform, 60% of those 6,250 samples have text length greater than 200, which gives 0.6 × 6,250 = 3,750. The subset dataset therefore contains 3,750 samples."
+      ]
+    },
+    "da5013-2025-t1-quiz1-na-q226": {
+      "model": "claude-haiku-5-5",
+      "value": "3145728",
+      "steps": [
+        "The query, key and value projections in a transformer block are each a weight matrix mapping the model width to the same width. Across all heads, each matrix is n_embd x n_embd, where n_embd is the hidden size from the config.",
+        "The config gives n_embd = 1024 and n_head = 16 (head size 64). Splitting the 1024 width into 16 heads does not change the total, so each of Q, K and V is 1024 x 1024 = 1,048,576 weights.",
+        "Across the three matrices, 3 x 1,048,576 = 3,145,728 parameters. These are the weights only; the bias vectors (3 x 1024 = 3,072) are not counted in this matrix total."
+      ]
+    },
+    "da5013-2025-t1-quiz1-na-q215": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The TemplateProcessing post-processor wraps the encoded text with the [CLS] and [SEP] tokens, using the ids given in special_tokens: [CLS] is 2 and [SEP] is 3. So the output must start with 2 and end with 3.",
+        "The text \"Hello world\" is lowercased and split by whitespace into two words, \"hello\" and \"world\". Because BPE was trained on exactly these two words, each one should become a single token, giving two content ids in between.",
+        "That makes four ids in total: 2 (CLS), one id for \"hello\", one id for \"world\", and 3 (SEP). Option [2, 0, 1, 3] is the only choice with this shape. Option [2, 3] has no word tokens, and the other options do not start with 2 and end with 3."
+      ]
+    },
+    "da5013-2025-t1-quiz1-na-q219": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Think about how a BPE tokenizer works: it learns merge rules from the training data until it reaches the target vocabulary size, and then it applies those merges to split each word into subword pieces.",
+        "With a 5K vocabulary the tokenizer learns fewer merges, so fewer longer pieces such as whole words or common stems are kept. The word \"unhappiness\" is therefore more likely to be broken into several smaller subword pieces.",
+        "With a 50K vocabulary the tokenizer has room for many more merges, so \"unhappiness\" (or large parts of it) is more likely to be stored as a single token or as only a few tokens. So n_t_5k is usually greater than or equal to n_t_50k, and the 5K count is the higher one.",
+        "Option a states exactly this: the smaller vocabulary gives more subword splits and so more tokens, which makes n_t_5k > n_t_50k. Option b reverses the relationship. Option c is wrong because the vocabulary size does affect the segmentation. Option d is wrong because the two vocabularies do not produce the same segmentation in general."
+      ]
+    },
+    "da5013-2025-t1-quiz1-na-q222": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "Dataset.map(function) applies a function to each example, and whatever the function returns is merged into the dataset. So a function that adds a char_count key to each example, and returns it, gives the new column.",
+        "Option a returns a dictionary with the key char_count set to len(example[\"text\"]). map merges this into each example, so the new column is created. This works.",
+        "Option c sets example[\"char_count\"] to len(example[\"text\"]) and returns the whole example. This also adds the column through map, so it works too. Option b is wrong because add_column is not the map method and a column has no apply method used this way. Option d is wrong because dataset[\"text\"] is a plain column of values, not a dataset, so it has no map method, and it does not use dataset.map.",
+        "The correct options are a and c."
+      ]
+    },
+    "da5013-2025-t1-quiz1-na-q223": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Dataset.select() takes a sequence of row indices and returns a new Dataset containing only those rows, so the question depends on how many indices range(0, 500, 10) produces and on what type of object select() returns.",
+        "range(0, 500, 10) produces the indices 0, 10, 20, ..., 490. That is 50 indices, so the sample dataset contains 50 samples, and the range does select rows in steps of 10.",
+        "select() returns a new Dataset object and leaves the original dataset unchanged, so the claim that the original dataset is modified is false. The sample object is therefore a Dataset, as the claim that it is of type Dataset states.",
+        "The correct statements are the ones saying the sample has 50 samples, that the range selects rows in steps of 10, and that sample is a Dataset object. The statement that the original dataset is modified is wrong."
+      ]
+    },
+    "da5013-2025-t1-quiz1-na-q228": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In GPT-2's configuration, each setting name hints at its role: n_head counts attention heads, n_embd sets the embedding width, and n_ctx refers to the context window, which limits how much text the model can see at once.",
+        "The printed configuration lists n_ctx as 1024, the same value as n_positions. That is the largest number of tokens the model can take as one input sequence, because GPT-2 has only 1024 learned position embeddings.",
+        "The option about attention heads is wrong because that is n_head, which is 16 here. The option about embedding size is wrong because that is n_embd, which is 1024 but describes vector width, not context. The option about total parameters is wrong because no parameter count is stored in the config.",
+        "So n_ctx represents the maximum length of the input sequence in tokens, which is the second option."
+      ]
+    },
+    "da5013-2025-t1-quiz1-na-q214": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A BPE tokenizer built without an unk_token never raises an error for unseen text. It splits the input into the learned subword tokens, and it only falls back to [UNK] when a character is missing from the alphabet it learned during training.",
+        "Every letter in \"nonexistentword\" appears in the training words (existent, non, exist, word), so no character is unknown and the encoder will not produce [UNK] or an error.",
+        "With vocab_size 5000 the BPE trainer keeps merging until every training word is a single token, so \"non\", \"existent\", \"exist\" and \"word\" all become whole vocabulary entries. Merges never join letters across a word boundary here, so \"nonexistentword\" splits into \"non\", \"existent\" and \"word\", which is option c. A single token for the whole word (option b) is impossible, since no training word contains it."
+      ]
+    }
+  }
+}

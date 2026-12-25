@@ -96,6 +96,98 @@
         "The height is the same in both figures; points only move sideways. So y' = y.",
         "Therefore a22 = 1. An x-shear changes only the x equation, x' = x + 0.5 y, and does no scaling in y."
       ]
+    },
+    "da5006-2024-t1-quiz1-na-q165": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "A bag-of-words descriptor is a histogram over the codebook: it has one bin per visual word, and each bin counts how many local descriptors in the image are assigned to that word.",
+        "The image has 1000 SIFT descriptors, and each is assigned to exactly one of the codebook words, so the number of descriptors only changes the bin counts, not the number of bins. The 128 dimensions of each SIFT descriptor are used only for finding the nearest word, and they do not appear in the final vector.",
+        "The codebook has 2048 words, so the BoW descriptor has 2048 dimensions. The answer is 2048 (option d). The option 1000 is the descriptor count, 128 is the SIFT dimension, and 128 × 2048 would describe concatenating the descriptors per word rather than a histogram."
+      ]
+    },
+    "da5006-2024-t1-quiz1-na-q174": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "Correlation-based template matching is sensitive to geometric differences, so a template that is not an exact copy of a patch in the scene can still give a meaningful match when the main geometric properties agree with the scene. The two conditions named in the passage are the geometric ones, followed by the general appearance.",
+        "The passage lists two conditions before 'general appearance is right', and these are the usual geometric factors for template matching: the template's size relative to the object in the scene, and its orientation. A mismatch in either one would stop the correlation peak from being meaningful, even when the overall look is similar.",
+        "So blank (a) is the scale (size) of the template, which should match the size of the corresponding subimage in the scene. Blank (b) would be the orientation, which should also match."
+      ]
+    },
+    "da5006-2024-t1-quiz1-na-q175": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "Template matching by correlation slides the template over the scene and scores each position. A low score at a single position does not rule out a match, so the question asks what makes a near-miss still meaningful.",
+        "The two conditions are: (a) the correlation score at the best position is high enough to count as a real match, and (b) the best peak clearly stands out, being distinctly larger than the other correlation values in the scene, so it is not just noise or a flat response.",
+        "So for Blank (b), the answer is that the correlation peak must be clearly distinct, i.e. significantly higher than the other correlation values across the scene."
+      ]
+    },
+    "da5006-2024-t1-quiz1-na-q180": {
+      "model": "claude-haiku-5-5",
+      "value": "2",
+      "steps": [
+        "A planar homography or geometric transformation has degrees of freedom equal to the number of independent parameters that can be set to move the image, so count the free parameters in each model.",
+        "A pure translation moves every point by a fixed shift in x and y, with no rotation, scaling or shearing. That gives two free parameters, one horizontal shift and one vertical shift.",
+        "So for blank (a), the translation model has 2 degrees of freedom. (For reference, blank (b) would be 6 for a general affine transformation.)"
+      ]
+    },
+    "da5006-2024-t1-quiz1-na-q181": {
+      "model": "claude-haiku-5-5",
+      "value": "6",
+      "steps": [
+        "Degrees of freedom of a 2D geometric transformation is the number of independent parameters needed to specify it.",
+        "A 2D affine transformation maps a point as x' = A x + t, where A is a 2 by 2 matrix and t is a 2 by 1 translation vector. That gives four entries in A and two in t, which are all free, so there are six parameters in total.",
+        "The affine transformation therefore has 6 degrees of freedom, so blank (b) is 6. (For comparison, a pure translation has only 2 degrees of freedom, which would be blank (a).)"
+      ]
+    },
+    "da5006-2024-t1-quiz1-na-q160": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A filter is separable when its 2D kernel can be written as the product of two 1D kernels, so the 2D convolution can be done as a row pass followed by a column pass. Being linear or non-linear is a different property and does not decide separability.",
+        "The Gaussian kernel is exp(-(x^2+y^2)/2s^2), which factors into a 1D Gaussian in x times a 1D Gaussian in y, so the Gaussian filter is separable. It is also linear, so the reason in option a is wrong. The mean (box) filter kernel is likewise a product of two 1D box kernels, so it is separable, which makes option d false.",
+        "The Gaussian is a low pass filter because it smooths and keeps low frequencies, so option c is false. The median filter is non-linear and cannot be computed as a convolution, and its 2D result is not obtained by sequential 1D median passes, so it is non-separable. Option b is the only true statement."
+      ]
+    },
+    "da5006-2024-t1-quiz1-na-q162": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Canny edge detection runs in a fixed order: first smooth the image to suppress noise, then compute the gradient, then thin the edges with non-maximum suppression, then apply a double threshold, and finally link weak edges to strong ones.",
+        "Smoothing with a Gaussian (step 3) must come first, and computing gradient magnitude and direction (step 1) comes next, since the later steps need both.",
+        "Non-maximum suppression is done perpendicular to the edge, along the gradient direction, to keep only the local maxima (step 6), not along the edge (step 4). Thresholding into strong, weak and no edge (step 5) follows, and connecting the components (step 2) is last.",
+        "The correct sequence is 3 → 1 → 6 → 5 → 2, which is option c. Option a is wrong because it uses non-maximum suppression along the edge, and options b and d place thresholding or suppression before the gradient is computed or in the wrong place."
+      ]
+    },
+    "da5006-2024-t1-quiz1-na-q164": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Use the standard RANSAC model: each iteration draws n = 2 points, so the chance that one draw is made only of inliers is p^n, where p is the inlier fraction. The chance of never getting an all-inlier sample in k iterations is (1 - p^n)^k.",
+        "Here p = 5/20 = 0.25, so p^2 = 0.0625 for one sample of two all-inlier points. The chance one iteration does not produce an all-inlier sample is 1 - 0.0625 = 0.9375, which matches the 0.93 option only for a single time step.",
+        "For k = 2 time steps, the probability is (0.9375)^2 = 0.8789, which is about 0.87 to the nearest option given. The options 0.2 and 0 are far too small, and 0.93 is the single-step value, not the two-step value."
+      ]
+    },
+    "da5006-2024-t1-quiz1-na-q168": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Recall the key ideas: LoG (Laplacian of Gaussian) is a standard blob detector, corners are the easiest points to localize because their gradients point in two significantly different directions, and in hysteresis thresholding a pixel above the high threshold is accepted as a strong edge pixel.",
+        "Option a is false: the LoG filter responds strongly to blob-like structures, which is exactly why it is used for blob detection. Option c is false: gradients in two different orientations (corners) are the easiest to localize, not the hardest, since a patch with gradients in only one direction (an edge) suffers from the aperture problem.",
+        "Option b is true: patches with large contrast changes (large gradients) give a strong, distinctive response, so they are easier to localize. Option d is true: a gradient above the high threshold is a strong edge pixel and is accepted as an edge directly, while weak pixels between the two thresholds are kept only if connected to a strong one.",
+        "So the true statements are b and d."
+      ]
     }
   }
 }

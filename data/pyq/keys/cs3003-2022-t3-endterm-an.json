@@ -22,16 +22,19 @@
       ]
     },
     "cs3003-2022-t3-endterm-an-q43": {
+      "model": "claude-haiku-5-5",
       "optionIds": [
         "c",
         "d",
-        "e"
+        "e",
+        "g"
       ],
       "steps": [
-        "Euclidean edge costs are non-negative and are not all equal, so breadth-first search can miss a cheaper path that uses more edges.",
-        "Dijkstra's algorithm and branch-and-bound search find a minimum-cost path for non-negative edge costs.",
-        "With an admissible heuristic, A* also returns an optimal path.",
-        "The algorithms that find the optimal path are Dijkstra's algorithm, branch-and-bound search, and A*."
+        "An algorithm is guaranteed to return an optimal path only if it never discards a cheaper partial path. Breadth First Search and Depth First Search ignore edge costs, so they can return a path that is not the cheapest when costs are Euclidean (not all equal).",
+        "Dijkstra's algorithm, Branch and Bound search and A* (with an admissible heuristic) all expand paths in order of cost so far, plus an optimistic estimate in A*'s case, and never prune a path that could still be the cheapest. So they return the optimal path when edge costs are non-negative, which Euclidean costs are.",
+        "Sparse Memory Graph Search is also designed as an optimal A*-style graph search with an admissible heuristic, so it returns the optimal path.",
+        "Weighted A* with a weight w greater than 1 trades optimality for speed: it can expand a goal that costs more than the optimal one first. It is not guaranteed to be optimal, so it is excluded.",
+        "So the algorithms that find the optimal path are Dijkstra's algorithm, Branch and Bound search, A*, and Sparse Memory Graph Search: options c, d, e and g."
       ]
     },
     "cs3003-2022-t3-endterm-an-q44": {
@@ -177,6 +180,15 @@
         "holding(A), holding(C) and holding(D) come only from Pickup(A), Unstack(C,B) and Pickup(D). These actions are mutex with each other because each needs and deletes armEmpty.",
         "So holding(A), holding(C) is mutex and holding(A), holding(D) is mutex.",
         "holding(A) with on(C,B) is fine: Pickup(A) and the No-op for on(C,B) do not interfere. onTable(A) with on(C,B) both held at the start. on(C,D) cannot be produced in layer 1 at all, so its pair does not appear."
+      ]
+    },
+    "cs3003-2022-t3-endterm-an-q39": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "Treat each move as pouring water from one jug into another: the jug fills up to its capacity or empties completely, whichever happens first. Run a breadth-first search from 500 to find the fewest moves to 221.",
+        "Level 1 from 500 gives 140 (a into b) and 401 (a into c). Level 2 adds 041, 131 and 410. From 131, pouring c into a gives 230, and from 410 the only new state is 311, so 230 and 311 are the level 3 states.",
+        "From 230, pouring b into c gives 221, so the goal is reached in 4 moves. No state at depth 2 leads directly to 221, so 4 is the shortest length, and 221 has only this predecessor path (500, 140, 131, 230, 221).",
+        "Choose the move labels. 500 to 140 is aFb, since aEb would overflow b. 140 to 131 is bFc, since bEc would overflow c. 131 to 230 is cEa, which has the same result as cFa so the tie-breaker picks cEa. 230 to 221 is bFc, since bEc would overflow c."
       ]
     }
   }

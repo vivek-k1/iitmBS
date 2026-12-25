@@ -97,6 +97,42 @@
         "D appears 4 times. Its returns are 0 + 0 + 0.64*1 + 0.512*1 = 1.152, then 1 + 0.8 + 0.64 = 2.44, then 1 + 0 + 0 + 0.512*1 + 0 = 1.512, and 0 + 0.8*1 = 0.8.",
         "V(D) = (1.152 + 2.44 + 1.512 + 0.8)/4 = 5.904/4 = 1.476. So V(B) + V(D) = 0.5 + 1.476 = 1.976."
       ]
+    },
+    "da5007-2025-t3-quiz2-na-q182": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Recall the known difference between the batch estimates: Monte Carlo fits the value function to the observed sampled returns, minimising mean squared error on those returns, while the certainty equivalence estimate is the value of the maximum-likelihood Markov model built from the data, which is what batch TD(0) converges to.",
+        "The Reason is correct: Monte Carlo methods use complete trajectories and fit the value function as closely as possible to the sampled returns.",
+        "The Assertion is incorrect, because Monte Carlo does not converge to the certainty equivalence estimate. That limit belongs to TD(0) with batch updates, so the statement is false even though the reason describing MC is true."
+      ]
+    },
+    "da5007-2025-t3-quiz2-na-q187": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall why DQN uses two networks: the TD target r + γ max Q(s', a') is computed from a second network, and if that target moved with every update of the online network, the regression problem would keep shifting under the learner.",
+        "The passage says the target network's weights are only copied periodically, so the target values stay fixed for several steps between copies. This is the stabilisation mechanism the question asks about.",
+        "Option b matches this: it stabilises learning by keeping target values fixed for several steps. Option a is wrong because the learning rate is not changed by the target network. Option c is wrong because the target is deliberately out of date. Option d is wrong because actor-critic weight sharing is unrelated to DQN's target network.",
+        "The answer is option b: to stabilise learning by keeping target values fixed for several steps."
+      ]
+    },
+    "da5007-2025-t3-quiz2-na-q188": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "The key idea is that the TD target in DQN is computed from the target network, so how often that network changes determines how stable the learning targets are.",
+        "Because the target network is only copied from the online network periodically, the targets stay fixed for many steps. This gives the main network stable targets to regress towards, which is option a, and it reduces the moving-target problem that causes instability in Q-learning, which is option c.",
+        "Option b is the opposite of the intended effect. Periodic copying keeps the targets stationary between copies, rather than making them non-stationary. Option d is also wrong, since the target network does not remove the need for a replay buffer; the replay buffer is a separate mechanism.",
+        "The correct options are a and c."
+      ]
     }
   }
 }

@@ -1,0 +1,254 @@
+{
+  "paperId": "da5002-2025-t2-endterm-an",
+  "questions": {
+    "da5002-2025-t2-endterm-an-q139": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A fully connected layer with bias has (input size × output size) weights plus one bias per output unit, so its parameter count is input × output + output.",
+        "Here the input size is dz = 20 and the output size is 3 × 64 × 64 = 12,288 units.",
+        "The weights number 20 × 12,288 = 245,760, and the biases add 12,288, giving 245,760 + 12,288 = 258,048 trainable parameters, which is option b. Option a leaves out the bias, while options c and d do not match the 20 inputs."
+      ]
+    },
+    "da5002-2025-t2-endterm-an-q136": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "For a convolution with no dilation, the output width is floor((W + 2P - K) / S) + 1, where W is the input width, P the padding, K the kernel size and S the stride.",
+        "Here W = 64, P = 1, K = 4 and S = 2, so the numerator is 64 + 2 - 4 = 62, and 62 divided by 2 is exactly 31.",
+        "Adding 1 gives an output width of 32, which is option b. Option a (31) omits the +1, while options c and d would need a different padding or kernel size."
+      ]
+    },
+    "da5002-2025-t2-endterm-an-q135": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The Jensen-Shannon divergence is JS(p||g) = (1/2) KL(p||m) + (1/2) KL(g||m), where m = (p+g)/2 is the mixture distribution.",
+        "If the supports of p and g are disjoint, then wherever p(x) > 0 we have g(x) = 0, so m(x) = p(x)/2 there. Then KL(p||m) = sum of p(x) log(p(x)/(p(x)/2)) = log 2, and by the same argument KL(g||m) = log 2.",
+        "So JS(p||g) = (1/2) log 2 + (1/2) log 2 = log 2. The value is finite and positive, so 0, infinity and minus log 2 are all wrong."
+      ]
+    },
+    "da5002-2025-t2-endterm-an-q137": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The diagonal-covariance GMM responsibility for component k is proportional to pi_k times a Gaussian density. Working in logs, each component's score is log pi_k minus one half of the sum over dimensions of [(x_j - mu_kj)^2 / var_kj + logvar_kj + log(2 pi)], and then a softmax over the K components gives the responsibilities.",
+        "Option a builds exactly this. x[:,None,:] has shape [N,1,d], so subtracting mu [K,d] gives [N,K,d]; dividing by exp(logvar) and summing over the last axis gives [N,K]. The terms -0.5*logvar.sum(-1) [K] and -0.5*d*log(2 pi) and log(pi) [K] broadcast correctly onto [N,K].",
+        "Then gamma = torch.softmax(logp, dim=1) normalises over the K components for each of the N points, which is the right axis. The other options fail: option b adds pi without a log, and applies softmax over dim 0 (over the data points) on the log-scores; option c uses a sigmoid and has no logvar or variance term; option d uses mu - x, which is not a density at all. So option a is the correct snippet."
+      ]
+    },
+    "da5002-2025-t2-endterm-an-q138": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "This is the reparameterisation trick: z = μ + σ ⊙ ε, where the standard deviation is σ = exp(log σ² / 2), so each component of σ is exp of half the log-variance.",
+        "Halve the log-variances: (-0.7, 0.2)/2 = (-0.35, 0.1). Then σ = (exp(-0.35), exp(0.1)) ≈ (0.7047, 1.1052).",
+        "Multiply elementwise by ε = (1, -2): σ ⊙ ε ≈ (0.7047, -2.2103). Adding μ = (0.5, -1.0) gives z ≈ (1.205, -3.210), which matches option a. Option b has the wrong second component, and options c and d do not account for the noise scaling correctly."
+      ]
+    },
+    "da5002-2025-t2-endterm-an-q143": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Write each forward kernel as a reparameterisation: x_t = sqrt(alpha_t) x_{t-1} + sqrt(beta_t) * noise, with alpha_t = 1 - beta_t and fresh independent standard Gaussian noise at each step. Unrolling the recursion from x_0 expresses x_t as a scaled copy of x_0 plus a sum of independent Gaussian terms.",
+        "The coefficient of x_0 is the product alpha_1 alpha_2 ... alpha_t, which is the cumulative quantity alpha-bar_t. So the mean of q(x_t | x_0) is sqrt(alpha-bar_t) x_0, and the sum of independent Gaussians stays Gaussian.",
+        "The noise variance is the sum over s of beta_s times the product of alpha_j for j from s+1 to t. This telescopes to 1 - alpha-bar_t, since beta_s times the product of later alphas equals (product of alphas up to s-1) minus (product up to s). So the covariance is (1 - alpha-bar_t) I.",
+        "Therefore q(x_t | x_0) = N(sqrt(alpha-bar_t) x_0, (1 - alpha-bar_t) I), which is option a. Option b wrongly keeps beta_t in the variance, option c drops the scaling and uses the wrong variance, and option d also uses beta_t in the variance instead of 1 - alpha-bar_t."
+      ]
+    },
+    "da5002-2025-t2-endterm-an-q134": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Recall that the GAN minimax value is V(D, G) = E over p_data of log D(x) plus E over p_g of log(1 - D(x)), and the optimal discriminator is D*(x) = p_data(x) / (p_data(x) + p_g(x)).",
+        "If the supports of p_data and p_g are disjoint, then at any point x in supp(p_g) we have p_data(x) = 0, so D*(x) = 0 there, and at any point in supp(p_data) we have D*(x) = 1.",
+        "The generator's loss term is E over p_g of log(1 - D*(x)). On supp(p_g), D*(x) = 0, so log(1 - D*(x)) = log 1 = 0 and its derivative with respect to the generator's parameters is zero. So the generator gradient is zero almost everywhere, and the other options (nonzero and large, undefined, or equal to a score of p_g) are wrong."
+      ]
+    },
+    "da5002-2025-t2-endterm-an-q141": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "In VQ-VAE, the codeword chosen for an encoder output is the one closest to it in squared Euclidean distance, so compare ||z_e - e_i||^2 across all codewords and pick the smallest.",
+        "For z_e = (0.7, 0.6): the squared distance to e1 = (1,0) is 0.09 + 0.36 = 0.45, to e2 = (0,1) is 0.49 + 0.16 = 0.65, to e4 = (0,0) is 0.49 + 0.36 = 0.85.",
+        "The squared distance to e3 = (1,1) is (0.3)^2 + (0.4)^2 = 0.09 + 0.16 = 0.25, which is the smallest of the four, so the chosen codeword is e3, i.e. option 3."
+      ]
+    },
+    "da5002-2025-t2-endterm-an-q133": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "For two univariate Gaussians P = N(m1, s1^2) and Q = N(m2, s2^2), KL(P||Q) = log(s2/s1) + (s1^2 + (m1 - m2)^2) / (2 s2^2) - 1/2.",
+        "Here both variances equal sigma^2, so the log term log(s2/s1) becomes log(1) = 0. The remaining terms give (sigma^2 + (mu1 - mu2)^2)/(2 sigma^2) - 1/2.",
+        "Simplifying, sigma^2/(2 sigma^2) - 1/2 = 0, which leaves (mu1 - mu2)^2 / (2 sigma^2). This matches the first option. The second option is missing the factor of 2 in the denominator, the third is an entropy-type term that does not depend on the means, and the fourth is log(1) = 0 for equal variances."
+      ]
+    },
+    "da5002-2025-t2-endterm-an-q145": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Each step of the forward process adds Gaussian noise, and the noise from earlier steps gets scaled by the later coefficients. Writing x2 = sqrt(α2)·x1 + noise with variance β2, and x1 = sqrt(α1)·x0 + noise with variance β1, the total variance of x2 given x0 is α2·β1 + β2.",
+        "Substituting the values: α2·β1 = 0.8 × 0.1 = 0.08, and adding β2 = 0.2 gives 0.08 + 0.2 = 0.28.",
+        "Check: the mean of x2 given x0 is sqrt(α1·α2)·x0 = sqrt(0.72)·x0, so ᾱ2 = α1·α2 = 0.72 and 1 − ᾱ2 = 0.28, which matches. The total variance of x2 given x0 is 0.28, which is option a. Option b (0.32), option c (0.20) and option d (0.18) do not match this calculation."
+      ]
+    },
+    "da5002-2025-t2-endterm-an-q148": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Nucleus (top-p) sampling keeps the smallest set of most likely tokens whose cumulative probability reaches at least p, then renormalizes the kept probabilities so they sum to 1.",
+        "The sorted probabilities 0.5, 0.2, 0.15, 0.1, 0.05 have running sums 0.5, 0.7, 0.85, 0.95, 1.0. The first running sum that reaches 0.9 is at k = 4 (0.95), so the set size is 4 and the kept tokens are the top four.",
+        "The kept mass is 0.95, so the renormalized probability of the 4th token is 0.1 / 0.95 ≈ 0.105. This matches the option with size 4 and probability ≈ 0.105; the option with probability 0.1 forgets to renormalize, and the options with size 3 or 5 get the cutoff wrong."
+      ]
+    },
+    "da5002-2025-t2-endterm-an-q153": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The PPO clipped surrogate objective for one sample is the minimum of two terms: the unclipped term r times A, and the clipped term clip(r, 1 - ε, 1 + ε) times A.",
+        "Here r = 0.85 and ε = 0.2, so the allowed interval is [0.8, 1.2]. Since 0.85 already lies inside this interval, the clipped ratio equals 0.85 and nothing is cut off.",
+        "With A = -1.0, both terms equal 0.85 × (-1.0) = -0.85, so the minimum is -0.85. The option -0.80 would come from wrongly clipping r to 0.8, and -1.00 would come from forgetting to multiply by r."
+      ]
+    },
+    "da5002-2025-t2-endterm-an-q140": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Write the ELBO as the expected log-likelihood under q_φ(z|x) minus a KL term. The KL term does not depend on σ², so only the expected log-likelihood log p_θ(x|z) matters for choosing σ².",
+        "For a D-dimensional Gaussian with mean f_θ(z) and covariance σ²I, log p_θ(x|z) = -(D/2) log(2πσ²) - ||x - f_θ(z)||² / (2σ²). Taking the expectation over z and differentiating with respect to σ² gives -D/(2σ²) + E||x - f_θ(z)||² / (2σ⁴).",
+        "Setting this derivative to zero gives σ² = (1/D) E||x - f_θ(z)||². The second derivative is negative at this point, so it is a maximum. The formula with a factor 1/D and the expected squared error is option a; option b misses the 1/D, option c is a fixed constant, and option d uses a log of the expectation, which is wrong.",
+        "Option a is the answer. Its expectation is written over p(x)q(z|x), which is the data-averaged version of the expectation under q_φ(z|x) for a single x."
+      ]
+    },
+    "da5002-2025-t2-endterm-an-q146": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "In DDIM the reverse update has a stochastic part whose scale is controlled by the parameter eta, and the natural reference variance is the DDPM posterior variance beta-tilde_t = (1 - alphabar_{t-1})/(1 - alphabar_t) * beta_t.",
+        "Setting eta = 0 must give a deterministic sampler, and eta = 1 must recover the DDPM ancestral sampler with variance beta-tilde_t. So the injected variance should scale with eta in a way that gives exactly beta-tilde_t at eta = 1 and zero at eta = 0.",
+        "Option a, sigma_eta^2 = eta^2 * beta-tilde_t, gives zero at eta = 0 and beta-tilde_t at eta = 1, matching the DDIM formula sigma_t(eta) = eta * sqrt((1 - alphabar_{t-1})/(1 - alphabar_t)) * sqrt(1 - alphabar_t/alphabar_{t-1}). Option b, eta * beta_t, uses beta_t instead of the posterior variance. Option c, (1 - eta) * beta-tilde_t, gives full noise at eta = 0, which is the opposite of DDIM. Option d, beta_t^2, does not depend on eta at all.",
+        "Therefore the injected noise variance per step is sigma_eta^2 = eta^2 * beta-tilde_t, which is option a."
+      ]
+    },
+    "da5002-2025-t2-endterm-an-q151": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Layer Normalization standardises each vector by subtracting its mean and dividing by its standard deviation, then applies the learned scale gamma and shift beta: LN(x) = gamma * (x - mean) / std + beta.",
+        "Here x - mean = (1-2, 2-2, 3-2) = (-1, 0, 1), and std is about 0.8165, so the normalised vector is about (-1.225, 0, 1.225).",
+        "Multiplying element-wise by gamma = (1, 2, 0.5) gives (-1.225, 0, 0.612), and adding beta = 0 changes nothing, so the output is (-1.225, 0, 0.612), which is option a."
+      ]
+    },
+    "da5002-2025-t2-endterm-an-q142": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The DDPM reverse-process posterior q(x_{t-1} | x_t, x_0) has variance beta_tilde_t = beta_t * (1 - abar_{t-1}) / (1 - abar_t) and mean mu_tilde = c1 * x_0 + c2 * x_t, where c1 = sqrt(abar_{t-1}) * beta_t / (1 - abar_t) and c2 = sqrt(alpha_t) * (1 - abar_{t-1}) / (1 - abar_t).",
+        "Option a computes tilde_beta as beta_t * (1-abar_tm1)/(1-abar_t), which matches the posterior variance exactly.",
+        "Option a also uses c1 = sqrt(abar_tm1) * beta_t / (1-abar_t) and c2 = sqrt(alpha_t) * (1-abar_tm1)/(1-abar_t), then mu = c1*x0_pred + c2*x_t, which matches the posterior mean term by term.",
+        "Option b uses beta_t/(1-abar_t) for the variance and just x_t as the mean, and option c drops the beta_t factor from the variance and uses x0_pred alone as the mean. Option d sets the variance to beta_t and averages x_t with x0_pred, so none of them match the posterior. The correct choice is option a."
+      ]
+    },
+    "da5002-2025-t2-endterm-an-q149": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A weight matrix of shape d_model x d_model has d_model squared entries, and with no bias term, each entry is one trainable parameter.",
+        "For d_model = 512, each of W_Q, W_K, W_V and W_O has 512 x 512 = 262,144 entries, so each one contributes 262,144 parameters.",
+        "Across the four projection matrices the total is 4 x 262,144 = 1,048,576 trainable parameters, which matches option a."
+      ]
+    },
+    "da5002-2025-t2-endterm-an-q152": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The policy gradient theorem expresses the gradient of the objective J(θ) as an expectation over states and actions of the score function times an action-value term: ∇J = E[∇θ log πθ(a|s) · Q^π(s,a)], with states drawn from the state distribution d^π and actions from the policy π.",
+        "Option a has exactly this form: the state is sampled from d^π, the action from π, the score term is ∇θ log πθ(a|s), and it is weighted by Q^π(s,a). So it matches the theorem.",
+        "Option b drops the log-likelihood trick and the Q-weighting, so it is not the policy gradient. Option c uses the state value V^π instead of Q^π inside an expectation without the score term, which is wrong. Option d claims the gradient is zero, which would mean no learning, so it is false.",
+        "Option a is the correct answer."
+      ]
+    },
+    "da5002-2025-t2-endterm-an-q144": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The DDPM posterior mean takes the form mu = (1/sqrt(alpha_t)) * (x_t - (beta_t / sqrt(1 - abar_t)) * eps_theta), so the code must divide by sqrt(alpha_t), subtract the noise term scaled by beta_t / sqrt(1 - abar_t), and use the predicted noise.",
+        "Option a computes coef = beta_t / sqrt(1 - abar_t) (with a tiny 1e-20 added inside the square root only for numerical safety), then forms (x_t - coef * eps_pred) and divides by sqrt(alpha_t). This matches the formula term for term.",
+        "Option b multiplies by sqrt(alpha_t) instead of dividing and drops the 1/sqrt(1 - abar_t) factor, so it is wrong. Option c omits the alpha and beta scaling entirely, and option d adds the noise instead of subtracting it and divides the whole thing by 2, so both are wrong.",
+        "The correct choice is option a."
+      ]
+    },
+    "da5002-2025-t2-endterm-an-q150": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Layer Normalization subtracts the mean of the vector's entries, divides by the square root of the variance plus epsilon, then applies the scale gamma and shift beta. With gamma = 1, beta = 0 and epsilon tending to 0, the output is just the centred and standardised vector.",
+        "The mean of (2, 0, -2, 0) is 0. The variance is (4 + 0 + 4 + 0) / 4 = 2, so the standard deviation is sqrt(2).",
+        "Dividing each entry by sqrt(2) gives (2/sqrt(2), 0, -2/sqrt(2), 0), which equals (sqrt(2), 0, -sqrt(2), 0). This matches the first option, (2/√2, 0, -2/√2, 0). The second option is the unnormalised input, and the third and fourth options do not follow from the formula."
+      ]
+    },
+    "da5002-2025-t2-endterm-an-q154": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The PPO importance ratio is the probability of the action under the new policy divided by its probability under the old policy. Since the log-probabilities are stored, the ratio is recovered by exponentiating their difference.",
+        "Using the log rule, log(p_new) - log(p_old) = log(p_new / p_old), so exp(logp_new - logp_old) gives p_new / p_old. This is the line in the first option, torch.exp(logp_new - logp_old).",
+        "The second option divides the log-probabilities, which has no meaning as a probability ratio. The third option exponentiates only logp_new and then divides by logp_old, which is also wrong. The fourth option subtracts the logs without exponentiating, which gives the log of the ratio, not the ratio itself."
+      ]
+    },
+    "da5002-2025-t2-endterm-an-q147": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A DDIM step first estimates the clean image x0 from the noisy input x_t and the predicted noise eps, then rebuilds x_{t-1} as sqrt(abar_{t-1}) times x0 plus sqrt(1 - abar_{t-1} - sigma^2) times eps, plus sigma times fresh Gaussian noise z, where sigma = eta times sqrt(tilde beta_t).",
+        "The snippet in the first option follows this exactly: it computes x0 = (x_t - sqrt(1 - abar_t) * eps) / sqrt(abar_t), sets sigma = eta * sqrt(tilde_beta_t), draws noise = sigma * randn_like(x_t), and returns sqrt(abar_tm1) * x0 + sqrt(1 - abar_tm1 - sigma^2) * eps + noise.",
+        "When eta = 0, sigma is 0, so the noise term vanishes and the update is deterministic, as required. When eta > 0, sigma is positive and the Gaussian term is added, as required. All tensors have the shape of x_t, so the broadcasting is correct.",
+        "The second option only subtracts eps from x_t, with no scaling and no x0 estimate. The third option sets the noise to 0 and just scales x_t, which ignores eps entirely. The fourth option adds noise directly to x_t, which is not the DDIM update. So the first option is the only correct one."
+      ]
+    }
+  }
+}

@@ -1,0 +1,213 @@
+{
+  "paperId": "da5013-2026-t3-quiz1-na",
+  "questions": {
+    "da5013-2026-t3-quiz1-na-q18": {
+      "model": "claude-haiku-5-5",
+      "value": "8.4",
+      "steps": [
+        "LoRA adds two low-rank matrices per adapted weight matrix: A of size r x d and B of size d x r, so each adapted matrix contributes 2 x r x d trainable parameters.",
+        "With r = 16 and d = 4096, A has 16 x 4096 = 65,536 entries and B has 4096 x 16 = 65,536 entries, giving 131,072 parameters per adapted matrix.",
+        "Each layer adapts 2 matrices (query and value), so that is 262,144 parameters per layer. Across 32 layers the total is 8,388,608, which is about 8.4 million."
+      ]
+    },
+    "da5013-2026-t3-quiz1-na-q19": {
+      "model": "claude-haiku-5-5",
+      "value": "18",
+      "steps": [
+        "Only tokens whose labels are not -100 contribute to the loss. Prompt tokens are masked with -100, so only the response tokens (including EOS) count.",
+        "Per epoch, each example contributes 120 loss tokens, so 50,000 examples give 50,000 x 120 = 6,000,000 loss tokens.",
+        "Over 3 epochs with no packing, the total is 3 x 6,000,000 = 18,000,000 loss tokens, which is 18.00 million. The 200 prompt tokens per example are excluded and do not affect the count."
+      ]
+    },
+    "da5013-2026-t3-quiz1-na-q3": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Macro-averaged F1 is the plain average of the F1 score computed separately for each class, where each F1 is the harmonic mean of that class's precision and recall.",
+        "For the negative class, every review is predicted negative, so recall is 950/950 = 1 and precision is 950/1000 = 0.95. Its F1 is 2 x 0.95 x 1 / (0.95 + 1), which is about 0.974.",
+        "For the positive class, the model never predicts positive, so its recall is 0 and its F1 is 0, even though accuracy looks high. The macro average is (0.974 + 0) / 2, which is about 0.49, so the answer is option a, not the misleading 0.95 accuracy-style values."
+      ]
+    },
+    "da5013-2026-t3-quiz1-na-q4": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "When a tokenizer gains new tokens, the model's embedding matrix (and the output projection, if it is separate from the input embeddings) must be enlarged to have a row for every new token ID before those tokens can be used at all.",
+        "Here the 20,000 new Hindi subwords need new embedding rows, and these rows start with no learned meaning, so they must be trained. Making them trainable and continuing pretraining on Hindi text lets the model learn useful representations for them and so shorten Hindi sequences.",
+        "The other options fail for clear reasons. Option a is wrong because the model has no row for the new IDs and does not learn them automatically. Option b is wrong because extending the vocabulary of an existing model is standard practice and does not require retraining from scratch. Option d is wrong because freezing the embeddings leaves the new rows untrained, so the new tokens contribute nothing useful.",
+        "Option c is the correct approach: resize the input embeddings and any output embeddings, make the new rows trainable, and continue pretraining."
+      ]
+    },
+    "da5013-2026-t3-quiz1-na-q9": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Memory on a fixed GPU is dominated by the model weights, then gradients and optimizer states, then activations. Options that keep the full model in 16-bit precision or update all weights need far more memory than the card has.",
+        "A 30B-parameter model in BF16 needs about 60 GB just for its weights (2 bytes per parameter), which exceeds a 24 GB GPU. So full fine-tuning in BF16 with AdamW (option a), LoRA on a BF16 base model (option b), and full fine-tuning with an 8-bit optimizer (option d) all fail, since the weights alone or the full gradients still do not fit.",
+        "QLoRA stores the frozen base model in 4 bits, about 15 GB for 30B parameters (0.5 bytes per parameter). The LoRA adapters are tiny, so their gradients and optimizer states add little. Gradient checkpointing, a small batch and a short sequence keep activations small, so this setup is the one that fits in 24 GB while still allowing fine-tuning. The answer is option c."
+      ]
+    },
+    "da5013-2026-t3-quiz1-na-q12": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Recall how the main subword schemes work: BPE starts from characters or bytes and repeatedly merges the most frequent adjacent pair, while WordPiece marks word-internal continuation pieces with ## and byte-level BPE uses a base alphabet of all 256 bytes.",
+        "Option a is correct: BPE builds its vocabulary by iteratively merging the most frequent adjacent symbol pairs. Option b is correct: in BERT's WordPiece, a ## prefix marks a token that continues the previous word rather than starting a new one.",
+        "Option c is correct because a byte-level BPE base alphabet covers every possible byte, so any input string can be encoded and no [UNK] token is needed. Option d is wrong because a larger vocabulary does not always improve downstream accuracy; it trades off sequence length, sparsity and embedding size.",
+        "Option e is wrong because the embedding matrix is indexed by token IDs of one specific vocabulary, so changing the tokenizer changes the IDs and the matrix must be resized or retrained. The correct answers are a, b and c."
+      ]
+    },
+    "da5013-2026-t3-quiz1-na-q13": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Instruction tuning is supervised fine-tuning on instruction-response pairs. The model still learns with the same next-token prediction loss used in pretraining, but the data is organised differently.",
+        "Option a is correct: each example is usually wrapped in a prompt template with fields for the instruction, optional input and the expected response. Option b is also correct: it is common to mask the prompt tokens so that the loss is computed only on the response tokens.",
+        "Option d is correct: the objective is still next-token prediction, applied to the response tokens. Option c is wrong, because instruction tuning reuses the existing pretrained tokenizer and does not train a new one.",
+        "Option e is wrong: instruction tuning uses structured instruction-response data, not unlabeled raw text, and the format changes substantially. So the correct options are a, b and d."
+      ]
+    },
+    "da5013-2026-t3-quiz1-na-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Decoder-only models like GPT-2 continue generating from the last position of the input. When prompts of different lengths are batched, the shorter prompt needs padding, and where that padding sits determines whether generation starts from real text.",
+        "GPT-2's tokenizer pads on the right by default. So the shorter prompt, 'Translate to French: cat', ends with several pad tokens, and the model begins generating after those pads rather than right after the prompt text. That explains the incoherent completion, while the longer prompt, which has no padding, works fine.",
+        "The fix is to pad on the left, so every prompt ends at the final position where generation begins: set tok.padding_side = 'left' before tokenizing. The option that sets the padding side to left is therefore the correct answer. Reusing EOS as the pad token is not the cause, because the attention mask already hides padding, and max_new_tokens and batching are unrelated."
+      ]
+    },
+    "da5013-2026-t3-quiz1-na-q6": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A Hugging Face causal LM already shifts labels internally: it pairs the logits at positions 0 to n-2 with the labels at positions 1 to n-1. So the labels passed in should be the unshifted input_ids.",
+        "torch.roll with shifts=-1 along dims=1 moves every label one place to the left, so labels[i, j] becomes input_ids[i, j+1], and the first token wraps around to the last slot. The model then shifts again internally, so logits at position j are compared with input_ids[i, j+2].",
+        "Because of the double shift, each logit position is trained to predict the token two ahead, not the next token. The wrapped entry also enters the loss near the end of the sequence, giving a wrap-around target.",
+        "The shapes are both [4, 10] and match, so no RuntimeError occurs. Option a is the only one that matches this double-shift behaviour."
+      ]
+    },
+    "da5013-2026-t3-quiz1-na-q10": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "The effective batch size per optimizer update is the per-device batch size times the number of GPUs times the gradient accumulation steps, and the number of updates per epoch is the dataset size divided by that effective batch size.",
+        "Here the effective batch is 4 x 2 x 4 = 32 samples, so the statement that the effective batch is 32 is correct. The optimizer only steps after every 4 forward/backward passes, so the claim that it updates after every pass is wrong. Accumulation does not change the number of samples per update beyond this, and the per-GPU micro-batch of 4 is what sets activation memory.",
+        "Running 4 samples per GPU per pass instead of 16 cuts the activations held in memory at once, so peak activation memory generally goes down, which makes the comparison correct. The claim that bf16 always halves the optimizer state is wrong: mixed-precision training usually keeps optimizer moments and master weights in fp32, so only some tensors (such as activations and compute copies) shrink.",
+        "An epoch has 3200 / 32 = 100 optimizer updates, so that statement is correct. The correct statements are therefore a, c and d, while b and e are false."
+      ]
+    },
+    "da5013-2026-t3-quiz1-na-q14": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Recall what the Hugging Face pipeline() and loading APIs do: a pipeline wraps the full inference chain, and from_pretrained and the Auto classes read checkpoint files to build the right model, whether those files come from the Hub or from disk.",
+        "Option a is correct, since a pipeline chains the tokenizer (preprocessing), the model, and the output post-processing into one call. Option b is correct, since from_pretrained accepts either a Hub model id or a path to a local directory containing the saved files.",
+        "Option c is wrong, since pipelines accept a device argument and can run on a GPU as well as on a CPU. Option e is wrong, since BertForSequenceClassification is an encoder with a classification head that outputs labels, not an autoregressive model built for generate().",
+        "Option d is correct, since the config.json in a checkpoint records the model type, and AutoModel reads that field to choose the matching architecture class. The correct options are a, b and d."
+      ]
+    },
+    "da5013-2026-t3-quiz1-na-q11": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "The mask torch.tril(torch.ones(4,4)).bool() is True on and below the diagonal, so ~mask is True exactly at future positions (j > i). masked_fill sets those scores to -inf, and softmax turns each -inf into weight 0.",
+        "Row 0 has only key 0 left unmasked, so softmax gives it weight 1.0. Every row keeps at least its diagonal entry, so no row is all -inf and no NaN appears. Because the scores are finite, each row sums to 1.",
+        "Replacing -inf with 0.0 would not block anything: exp(0) is not 0, so future keys would still receive weight. Using dim=-2 normalises over the query axis instead of the key axis, which gives different weights. So the statements about 0.0 and dim=-2 are wrong, and only the statements about row 0, zero future weights and row sums with no NaN are correct."
+      ]
+    },
+    "da5013-2026-t3-quiz1-na-q2": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "BPE starts from single characters and, at each step, merges the most frequent adjacent pair across the corpus (weighted by word frequency). The merges are then replayed in the same order on the new word.",
+        "Merge 1: the pair u+g appears in hug (x10), pug (x5) and hugs (x5), giving 20 occurrences, more than any other pair (u+n has 16, p+u has 17 but is split by the later merge logic; the pair with the highest total count is u+g with 20). So the first merge is ug.",
+        "Merge 2: after ug is formed, the pair u+n appears in pun (x12) and bun (x4), 16 times in total, which is the highest count. So the second merge is un.",
+        "Merge 3: after un is formed, the pair h+ug appears in hug (x10) and hugs (x5), 15 times, which is the highest count. So the third merge is hug.",
+        "Tokenize pungs with the merges in order: p u n g s. The ug merge does not apply because u and g are not adjacent (n sits between them). The un merge applies to give p, un, g, s. The hug merge does not apply, so the answer is [p, un, g, s]."
+      ]
+    },
+    "da5013-2026-t3-quiz1-na-q7": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Think about what the model learns from the labels. Training only teaches it to predict the next token at each position of the labelled sequence, so the model can only learn to stop if the stop signal is part of that sequence.",
+        "In the code, the training text ends right after the answer with no end-of-sequence token added, and the labels are just a copy of input_ids with the prompt part masked. So no example ever shows the model an EOS token to predict after the answer.",
+        "Masking the prompt does not break attention, a learning rate issue would not create a missing stop behaviour, and a small vocabulary is not the issue because the tokenizer already has a stop token. The missing EOS in the training targets is the cause, so the answer is option d."
+      ]
+    },
+    "da5013-2026-t3-quiz1-na-q8": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In LoRA, the update is scaled by lora_alpha / r, and the number of trainable parameters grows in proportion to r, since each adapted matrix gains r times (input size + output size) parameters.",
+        "Before the change, r = 8 and lora_alpha = 16, so the scaling factor is 16 / 8 = 2. After the student sets r = 16 and keeps lora_alpha = 16, the scaling factor becomes 16 / 16 = 1.",
+        "Doubling r doubles the LoRA trainable parameters, while the scaling factor falls from 2 to 1. Option b states exactly this. Option a is wrong because the parameter count depends on r, not alpha. Option c is wrong because the scaling falls rather than rises. Option d is wrong because the base weights stay frozen and only the LoRA matrices train."
+      ]
+    },
+    "da5013-2026-t3-quiz1-na-q17": {
+      "model": "claude-haiku-5-5",
+      "value": "7",
+      "steps": [
+        "The BERT tokenizer adds special tokens [CLS] at the start and [SEP] at the end of each sentence, and the attention mask marks real tokens with 1 and padding with 0, so the total is the number of real tokens across the batch.",
+        "The first sentence \"I love this movie\" has 4 word tokens, so with the two special tokens it has 6 tokens. With max_length=4 and truncation=True it is cut to 4 real tokens, all with attention 1, giving a sum of 4.",
+        "The second sentence \"Thanks\" has 1 word token, so with the special tokens it has 3 tokens. Padding to length 4 adds one pad token with attention 0, so its attention mask sums to 3.",
+        "Adding the two sums gives 4 + 3 = 7, which is the value printed."
+      ]
+    },
+    "da5013-2026-t3-quiz1-na-q15": {
+      "model": "claude-haiku-5-5",
+      "value": "12.3",
+      "steps": [
+        "Work out the schedule length first: the effective batch size is 8 x 2 x 4 = 64 samples per optimizer step, so each epoch has 51,200 / 64 = 800 steps and training has 3 x 800 = 2400 steps in total.",
+        "Warmup lasts 0.05 x 2400 = 120 steps. Step 1000 is past warmup, so the learning rate is in the linear decay phase: peak x (total - step) / (total - warmup) = 2e-4 x (2400 - 1000) / (2400 - 120) = 2e-4 x 1400 / 2280.",
+        "This gives about 1.228 x 10^-4, which is 12.3 in units of 10^-5 (the unit implied by the '-5' in the question). Any other reading, such as the ratio to the peak, would not match the question's wording."
+      ]
+    },
+    "da5013-2026-t3-quiz1-na-q16": {
+      "model": "claude-haiku-5-5",
+      "value": "594",
+      "steps": [
+        "The loop gives the word label to the first sub-token of each word and -100 to every other position, including the None special tokens, so the printed value is abs(sum of labels) where the labels list has 10 entries.",
+        "Tracing the 10 entries of word_ids: the None at the start gives -100, word 0 gives label 1, its continuation gives -100, word 1 gives label 2, its continuation gives -100, word 2 gives label 0, word 3 gives label 3, its two continuations give -100, and the final None gives -100.",
+        "The labels list is [-100, 1, -100, 2, -100, 0, 3, -100, -100, -100]. The four real labels sum to 1 + 2 + 0 + 3 = 6, and six entries equal -100, which sum to -600, so the total is 6 - 600 = -594.",
+        "The absolute value of -594 is 594, which is the printed output."
+      ]
+    }
+  }
+}

@@ -1,0 +1,382 @@
+{
+  "paperId": "da5006-2025-t2-quiz2-na",
+  "questions": {
+    "da5006-2025-t2-quiz2-na-q250": {
+      "model": "claude-haiku-5-5",
+      "value": "384",
+      "steps": [
+        "In Faster R-CNN, the bounding box regression loss is computed only for foreground (positive) proposals, since background proposals have no ground-truth box to regress to.",
+        "The mini-batch has two images, and the foreground proposals are given as 256 for the first image and 128 for the second. Each foreground proposal contributes one regression term, so the counts add up across the batch.",
+        "Total regression computations = 256 + 128 = 384."
+      ]
+    },
+    "da5006-2025-t2-quiz2-na-q259": {
+      "model": "claude-haiku-5-5",
+      "value": "6422528",
+      "steps": [
+        "A standard convolution layer has one k x k x (input depth) filter for each output channel, so the number of weights is k x k x M x N, with no bias term since it is ignored here.",
+        "Substitute the given values: k = 7, M = 256 input channels and N = 512 output channels, giving 7 x 7 x 256 x 512.",
+        "The product is 49 x 256 x 512 = 49 x 131072 = 6422528, so the layer has 6422528 parameters."
+      ]
+    },
+    "da5006-2025-t2-quiz2-na-q260": {
+      "model": "claude-haiku-5-5",
+      "value": "642252800",
+      "steps": [
+        "For a standard convolution with padding, the computational cost is the number of kernel applications times the work per application: Df x Df output positions, each needing k x k x M multiply-adds for each of the N output channels, so cost = Df^2 x k^2 x M x N.",
+        "Substitute the values: Df^2 = 10 x 10 = 100, k^2 = 7 x 7 = 49, M = 256, N = 512. Then 256 x 512 = 131,072 and 100 x 49 = 4,900.",
+        "Multiply: 4,900 x 131,072 = 642,252,800. So the computational cost is about 6.42 x 10^8 multiply-add operations (the parameter count, k^2 x M x N = 6,422,528, is a different quantity and is not the answer here)."
+      ]
+    },
+    "da5006-2025-t2-quiz2-na-q263": {
+      "model": "claude-haiku-5-5",
+      "value": "131072",
+      "steps": [
+        "A pointwise convolution is a 1 x 1 convolution that mixes channels, so each filter has size 1 x 1 x (input channels), and there is one filter for each output channel.",
+        "Here the input has M = 256 channels and the output has N = 512 channels, so the pointwise layer uses 1 x 1 x 256 filters, 512 of them. Ignoring bias, the count is 1 x 1 x M x N = 256 x 512.",
+        "This gives 131072 parameters for the pointwise convolution. The depthwise step (49 x 256 = 12544 parameters) is a separate count and is not included in this answer."
+      ]
+    },
+    "da5006-2025-t2-quiz2-na-q264": {
+      "model": "claude-haiku-5-5",
+      "value": "13107200",
+      "steps": [
+        "A pointwise convolution is a 1 x 1 convolution applied across all M input channels to produce N output channels. Its cost is (kernel width x kernel height) x M x N x (output width x output height), counting multiply-adds.",
+        "Here the kernel is 1 x 1, M = 256 input channels, N = 512 output channels. With padded convolution and stride 1, the output spatial size stays D = Df = 10, so there are 10 x 10 = 100 output positions.",
+        "Cost = 1 x 1 x 256 x 512 x 10 x 10 = 131072 x 100 = 13107200 multiply-adds."
+      ]
+    },
+    "da5006-2025-t2-quiz2-na-q247": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Recall how each architecture works: attention, bidirectional RNNs, image captioning (CNN encoder with RNN decoder) and the vanilla transformer.",
+        "Attention can be applied to a bidirectional RNN. Bahdanau-style attention is built on a bidirectional RNN encoder, so the claim that attention cannot be applied to it is false. The image captioning claim is also false, because a CNN encoder and an RNN decoder are normally trained end-to-end with one loss, even though they use two modalities.",
+        "The vanilla transformer has no recurrent connection. It processes the whole sequence in parallel with self-attention and uses positional encodings to handle order and variable input length, so the recurrence claim is false too.",
+        "Statements a, b and c are all false, so the statement 'All of these' is the false one, and option d is the answer."
+      ]
+    },
+    "da5006-2025-t2-quiz2-na-q235": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "ROI pooling takes a region of any size from a shared convolutional feature map and divides it into a fixed grid (for example 7 by 7), max-pooling each cell so every region gives the same output size. The question is which detector first introduced this layer.",
+        "R-CNN did not use ROI pooling. It cropped and warped each region proposal to a fixed input size and ran a separate CNN pass on each one, which is slow.",
+        "Fast R-CNN, by Girshick in 2015, runs the CNN once on the whole image and then applies an ROI pooling layer to the shared feature map for each proposal. This gives fixed-size features for variable-size proposals, so option b is correct.",
+        "Faster R-CNN keeps ROI pooling from Fast R-CNN but adds the Region Proposal Network, so it is not the origin of the layer. YOLO is a single-stage detector that predicts boxes on a grid and does not use ROI pooling. The answer is Fast R-CNN (option b)."
+      ]
+    },
+    "da5006-2025-t2-quiz2-na-q236": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A Region Proposal Network is a small fully convolutional network that shares convolutional features with the detector and predicts objectness scores and box refinements for candidate regions. The question asks which detector first built this into the model itself.",
+        "R-CNN and Fast R-CNN both generated region proposals outside the network, using an external method such as Selective Search. So they do not match the description of an RPN inside the model.",
+        "YOLO is a single-stage detector that predicts boxes directly from the image grid and has no region proposal stage, so it is not the answer.",
+        "Faster R-CNN (Ren et al., 2015) was the first detector to integrate the RPN into the network, replacing Selective Search and sharing convolutional features with the Fast R-CNN head. So the answer is option c, Faster R-CNN."
+      ]
+    },
+    "da5006-2025-t2-quiz2-na-q237": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The key idea is whether the detector uses a separate region proposal stage followed by classification, or a single network that maps the whole image straight to boxes and class scores in one forward pass.",
+        "R-CNN, Fast R-CNN and Faster R-CNN are all two-stage detectors: they first generate region proposals and then classify and refine each region, so they do not frame detection as one regression problem.",
+        "YOLO (You Only Look Once) divides the image into a grid and, in a single pass of one network, regresses bounding box coordinates and class probabilities directly from the pixels, so the answer is YOLO."
+      ]
+    },
+    "da5006-2025-t2-quiz2-na-q239": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Recall the AlexNet facts: it has 8 learned layers in total (5 convolutional and 3 fully connected), and its Local Response Normalization is a fixed, hand-chosen operation with no learnable parameters.",
+        "Statement P is false. The competition between neighbouring kernel outputs is the right idea, but LRN is not trainable; its constants (k, alpha, beta, n) are set beforehand and not learned by backpropagation.",
+        "Statement Q is false on two counts. AlexNet has 5 convolutional layers, not 8, and those layers hold only a small share of the roughly 60 million parameters (about 2.3 million, under 6-7%). They carry most of the computation, not the least, because the fully connected layers hold most of the weights while the convolutions do most of the multiply-adds.",
+        "Since neither P nor Q is true, the correct option is that none of the statements is true."
+      ]
+    },
+    "da5006-2025-t2-quiz2-na-q241": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Recall that attention is a weighting over a set of encoder states, so it works with any encoder that produces a sequence of hidden states, including a bidirectional RNN whose states combine forward and backward passes.",
+        "Option b is false: an image captioning network is a CNN encoder feeding an RNN or transformer decoder, and both parts are differentiable, so the whole network can be trained end-to-end with a captioning loss even though it uses two modalities, image and text.",
+        "Option c is false: the vanilla transformer has no recurrent connections. It handles variable-length input through self-attention, with positional encodings supplying the order information.",
+        "Since option a is true and options b and c are false, option d (all of these) is also false. The correct answer is option a: attention mechanisms can be applied to a bidirectional RNN model."
+      ]
+    },
+    "da5006-2025-t2-quiz2-na-q245": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Vanishing gradients happen when backpropagation through time multiplies many small derivatives, so the gradient shrinks toward zero. Remedies must keep those derivatives or gating paths from shrinking.",
+        "Gradient clipping only caps large gradients to stop exploding gradients; it does nothing for gradients that shrink to zero, so item 1 is excluded. Using ReLU keeps the derivative equal to 1 for positive inputs, which preserves gradient flow, so item 2 is valid.",
+        "LSTM units add gated cell states with an additive update path that lets gradients flow across long time spans, so item 3 is valid. Reversing the input sequence is a data preprocessing trick that does not address gradient decay during backpropagation, so item 4 is excluded.",
+        "The correct set is items 2 and 3 only, which is option b."
+      ]
+    },
+    "da5006-2025-t2-quiz2-na-q246": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Exploding gradients happen when repeated multiplication through time makes gradients grow very large. The standard direct fix is to limit the gradient norm during training, which is gradient clipping, so statement 1 is a valid remedy.",
+        "Statement 2 is wrong: the sigmoid derivative is at most 0.25, so sigmoid activations shrink gradients and make the vanishing problem worse rather than preventing growth. Statement 4 is also wrong, since reversing the input sequence is a data preprocessing trick that does not control gradient magnitude.",
+        "LSTM units use gating and an additive cell-state path that keep gradient flow more stable through time. They are usually presented as a fix for the training difficulties of plain RNNs, so statement 3 is counted as a mitigation here. Among the options, only the pairing of clipping with LSTM avoids the incorrect statements 2 and 4, so the answer is option b (1 and 3 only)."
+      ]
+    },
+    "da5006-2025-t2-quiz2-na-q252": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "In the context vector formula, each term multiplies an attention weight alpha_tj by an encoder hidden state h_j, and the sum runs over the encoder positions using the index j.",
+        "The subscript on the encoder state h tells you which time step it belongs to, so the encoder state h_j is the one at encoder time step j, which is the index being summed over.",
+        "So the encoder state is at time j, since alpha_tj scores the decoder state at time t against the encoder state at time j."
+      ]
+    },
+    "da5006-2025-t2-quiz2-na-q255": {
+      "model": "claude-haiku-5-5",
+      "value": "3",
+      "steps": [
+        "In this diagram, the current input x_t enters the cell from the bottom, while the previous hidden state comes in along the top line and the output leaves at the top right.",
+        "The arrow entering from below splits into the gate branches and the tanh candidate branch, so it is the external input feeding the cell at time step t.",
+        "The label on that bottom-entering arrow is 3, so the current input x_t corresponds to number 3."
+      ]
+    },
+    "da5006-2025-t2-quiz2-na-q257": {
+      "model": "claude-haiku-5-5",
+      "value": "2",
+      "steps": [
+        "In a GRU, the reset gate r_t is a sigmoid layer applied to the previous hidden state and the current input. Its output scales the previous hidden state before it enters the candidate computation (the tanh).",
+        "In the figure, the sigmoid on the left (labelled 2) feeds a multiplication with the hidden-state line, and that product goes into the tanh. That is the reset gate.",
+        "The sigmoid in the middle (labelled 1) feeds the 1 minus branch and the final blend, so it is the update gate z_t, not the reset gate.",
+        "So the reset gate r_t corresponds to the number 2."
+      ]
+    },
+    "da5006-2025-t2-quiz2-na-q258": {
+      "model": "claude-haiku-5-5",
+      "value": "5",
+      "steps": [
+        "In a GRU, the new hidden state content (the candidate state) is computed by a tanh activation applied to the input and the reset-gated previous hidden state, before it is mixed with the old state using the update gate.",
+        "In the figure, the tanh block sits at the right, and label 5 points to the multiplication node directly above it, which is where the tanh candidate output enters the blend.",
+        "Label 1 marks the sigmoid update gate and label 2 marks the sigmoid reset gate, so neither of these is the candidate content. Label 5 is therefore the answer."
+      ]
+    },
+    "da5006-2025-t2-quiz2-na-q269": {
+      "model": "claude-haiku-5-5",
+      "value": "800",
+      "steps": [
+        "The weight matrix W is the output layer that maps the final hidden state of Hidden Layer 2 to the classes. A fully connected mapping from a vector of size m to a vector of size n needs an n by m matrix, so it has m times n weights (bias ignored).",
+        "Here the input to W is the Hidden Layer 2 state D2 in R^20, so m = 20. The output is the 40 classes, so n = 40. The matrix W is therefore 40 by 20.",
+        "Number of weights in W = 20 x 40 = 800."
+      ]
+    },
+    "da5006-2025-t2-quiz2-na-q273": {
+      "model": "claude-haiku-5-5",
+      "value": "0.245",
+      "steps": [
+        "Dot-product attention scores are e_tj = s_t^T h_j, and the attention weights are a_tj = exp(e_tj) divided by the sum of exp(e_tk) over k = 1 to 3. Here a21 means the weight at decoder time t = 2 on encoder state h1.",
+        "With s2 = [1, 0] and h1 = [1, 2], h2 = [0, 1], h3 = [2, 3], the scores are e21 = 1, e22 = 0 and e23 = 2.",
+        "Using the given approximations, the denominator is exp(1) + exp(0) + exp(2) = 2.72 + 1 + 7.39 = 11.11. Therefore a21 = 2.72 / 11.11 ≈ 0.2448."
+      ]
+    },
+    "da5006-2025-t2-quiz2-na-q266": {
+      "model": "claude-haiku-5-5",
+      "value": "25",
+      "steps": [
+        "V1 is the recurrent weight matrix that carries the hidden state of Hidden Layer 1 from one time step to the next, so it maps D1 to D1 (the horizontal V1 arrows in the green layer).",
+        "Since D1 is in R^5, V1 has 5 rows and 5 columns, giving 5 x 5 = 25 weights. The other matrices are U1 (10 x 5 = 50), U2 (5 x 20 = 100), V2 (20 x 20 = 400) and W (20 x 40 = 800), which are not asked here.",
+        "The number of weights in V1 is 25."
+      ]
+    },
+    "da5006-2025-t2-quiz2-na-q234": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The integral image at (i, j) is the sum of all pixels above and to the left of (i, j), including (i, j) itself. It can be built by running cumulative sums along each row and then down each column.",
+        "Row-wise running sums of the given matrix give rows 4 9 11 12, 0 9 12 14, 5 11 19 20, and 2 5 5 5.",
+        "Adding these down each column gives column 1 as 4, 4, 9, 11; column 2 as 9, 18, 29, 34; column 3 as 11, 23, 42, 47; and column 4 as 12, 26, 46, 51. The resulting matrix is option a, which is the only option that matches exactly. Option b has 24 where 29 is needed in row 3, column 2, option c has 40 where 46 is needed in row 3, column 4, and option d has 34 where 29 is needed in row 3, column 2."
+      ]
+    },
+    "da5006-2025-t2-quiz2-na-q277": {
+      "model": "claude-haiku-5-5",
+      "value": "2.55",
+      "steps": [
+        "Dot-product attention scores each encoder state by e_tj = s_t^T h_j, then turns the scores into weights with a softmax, and the context vector is the weighted sum of the encoder states.",
+        "With s2 = [1, 0], the scores are e21 = s2^T h1 = 1, e22 = s2^T h2 = 0 and e23 = s2^T h3 = 2. The softmax denominator is exp(1) + exp(0) + exp(2) ≈ 2.72 + 1 + 7.39 = 11.11.",
+        "The attention weights are alpha21 ≈ 2.72/11.11 ≈ 0.2448, alpha22 ≈ 1/11.11 ≈ 0.0900 and alpha23 ≈ 7.39/11.11 ≈ 0.6652. These sum to 1, as they should.",
+        "The context vector is c2 = 0.2448·[1, 2] + 0.0900·[0, 1] + 0.6652·[2, 3] ≈ [1.575, 2.575]. The second component, which is the value asked for, is about 2.575."
+      ]
+    },
+    "da5006-2025-t2-quiz2-na-q265": {
+      "model": "claude-haiku-5-5",
+      "value": "50",
+      "steps": [
+        "U1 is the weight matrix that carries the input X into the first hidden layer D1, so its shape is set by the input and hidden sizes: rows equal the size of D1 and columns equal the size of X.",
+        "The input X is in R^10 and the hidden layer 1 D1 is in R^5, so U1 maps a 10-dimensional vector to a 5-dimensional vector and has shape 5 x 10.",
+        "The number of weights is therefore 5 x 10 = 50. The bias term is ignored as the note says, so nothing is added."
+      ]
+    },
+    "da5006-2025-t2-quiz2-na-q267": {
+      "model": "claude-haiku-5-5",
+      "value": "100",
+      "steps": [
+        "U2 is the weight matrix that carries the output of hidden layer 1 (D1) up into hidden layer 2 (D2), so its shape is (size of D2) by (size of D1).",
+        "D1 is in R^5 (5 units) and D2 is in R^20 (20 units), so U2 has 20 rows and 5 columns.",
+        "The number of weights is 20 x 5 = 100, with the bias term ignored as the note says."
+      ]
+    },
+    "da5006-2025-t2-quiz2-na-q242": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Recall what each task outputs: classification gives a single label for the whole image, semantic segmentation labels every pixel by class without separating individual objects, object detection finds each object with a bounding box and class, and instance segmentation finds each object with its own pixel mask.",
+        "Classification only needs to say whether a car is present, so it matches statement iii (there is a car in the image).",
+        "Semantic segmentation labels the pixels belonging to cars but does not count them, so it matches statement i (there are cars in these pixels). Object detection counts the cars and locates them with boxes, so it matches statement ii (there are 4 cars in the image). Instance segmentation counts the cars and gives each one its own pixel shape, so it matches statement iv.",
+        "This gives 1 to iv, 2 to iii, 3 to i, 4 to ii, which is the option reading 1 → iv, 2 → iii, 3 → i, 4 → ii."
+      ]
+    },
+    "da5006-2025-t2-quiz2-na-q274": {
+      "model": "claude-haiku-5-5",
+      "value": "0.095",
+      "steps": [
+        "Dot-product attention scores are e_tj = s_t^T h_j, and the weights are a_tj = exp(e_tj) divided by the sum of exp(e_tk) over k = 1 to 3. Here the weight a_22 is the one for encoder state h2 at time t = 2.",
+        "With s2 = [1, 0] and h2 = [0, 1], the score is e_22 = 1*0 + 0*1 = 0, so exp(e_22) = exp(0) = 1.",
+        "The other scores are e_21 = s2^T h1 = 1 (from h1 = [1, 2]) and e_23 = s2^T h3 = 2 (from h3 = [2, 3]). Their exponentials are exp(1) = 2.72 and exp(2) = 7.39.",
+        "The softmax denominator is 2.72 + 1 + 7.39 = 11.11, so a_22 = 1 / 11.11 ≈ 0.090. The weight on h2 is about 0.09 (the weights on h1 and h3 are about 0.245 and 0.665)."
+      ]
+    },
+    "da5006-2025-t2-quiz2-na-q268": {
+      "model": "claude-haiku-5-5",
+      "value": "400",
+      "steps": [
+        "V2 is the recurrent weight matrix of Hidden Layer 2, which feeds the hidden state of Layer 2 at one time step into the next time step, so its shape is D2 x D2.",
+        "With D2 in R^20, V2 maps a 20-dimensional state to a 20-dimensional state, giving a 20 x 20 matrix.",
+        "That gives 20 x 20 = 400 weights, with bias terms ignored. So the number of weights in V2 is 400."
+      ]
+    },
+    "da5006-2025-t2-quiz2-na-q243": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Identify each architecture by its input-output shape: one-to-many takes one input and produces a sequence, many-to-one reads a sequence and produces one output, and many-to-many with equal lengths produces one output per input step.",
+        "One-to-many (one input, a sequence of outputs) fits music generation, where a single seed or start produces a long sequence of notes. So 1 matches iv.",
+        "Many-to-one (a whole sequence of words gives one label) fits sentiment analysis of Netflix reviews, and many-to-many with equal inputs and outputs fits named entity recognition, which tags every word. So 2 matches i and 3 matches iii.",
+        "Encoder-decoder with unequal input and output lengths fits converting an English sentence to Hindi, since the Hindi sentence can have a different number of words. So 4 matches ii, which is option b."
+      ]
+    },
+    "da5006-2025-t2-quiz2-na-q244": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Each attention mechanism is defined by its score function: general attention uses a bilinear form s_t^T W_a h_i, content-based attention uses cosine similarity, dot-product attention uses s_t^T h_i, additive attention uses v_a^T tanh(W_a[s_t; h_i]), and location-based attention depends only on the decoder state through softmax(W_a s_t).",
+        "Matching these definitions to the list gives: General Attention goes to (v) s_t^T W_a h_i, Content-Based Attention goes to (iv) cos(s_t, h_i), and Dot-Product Attention goes to (iii) s_t^T h_i.",
+        "The remaining two are Additive Attention, which matches (i) v_a^T tanh(W_a[s_t; h_i]), and Location-Based Attention, which matches (ii) softmax(W_a s_t). So the full mapping is 1→v, 2→iv, 3→iii, 4→i, 5→ii, which is option d."
+      ]
+    },
+    "da5006-2025-t2-quiz2-na-q238": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Each architecture is known for one building block: VGGNet for stacks of small 3 x 3 convolutions, EfficientNet for depth-wise separable convolutions, GoogLeNet (Inception) for 1 x 1 convolutions used to reduce channels, and ResNet for skip (residual) connections.",
+        "Matching these to the list gives VGGNet to 3 x 3 convolution (iii), EfficientNet to depth-wise separable convolutions (v), GoogLeNet to 1 x 1 convolution (i), and ResNet to skip-connections (ii).",
+        "The pairing 1 to iii, 2 to v, 3 to i, 4 to ii is the one given in option d. The 7 x 7 convolution (iv) is not the defining feature of any of these four networks, so options a, b and c are wrong."
+      ]
+    },
+    "da5006-2025-t2-quiz2-na-q276": {
+      "model": "claude-haiku-5-5",
+      "value": "1.55",
+      "steps": [
+        "Dot-product attention scores each encoder state by e_tj = s_t^T h_j, then turns the scores into weights with a softmax, and the context vector is the weighted sum of the encoder states.",
+        "With s2 = [1, 0]: e_1 = 1 (from h1 = [1, 2]), e_2 = 0 (from h2 = [0, 1]), and e_3 = 2 (from h3 = [2, 3]).",
+        "Softmax with the given approximations: exp(1) = 2.72, exp(0) = 1, exp(2) = 7.39, sum = 11.11, so the weights are about 0.245, 0.090 and 0.665.",
+        "The context vector is c_2 = 0.245[1, 2] + 0.090[0, 1] + 0.665[2, 3], which gives (2.72 + 14.78)/11.11 = 1.575 in the first component and (5.44 + 1 + 22.17)/11.11 = 2.575 in the second. So c_2 is approximately [1.575, 2.575]."
+      ]
+    },
+    "da5006-2025-t2-quiz2-na-q275": {
+      "model": "claude-haiku-5-5",
+      "value": "0.67",
+      "steps": [
+        "Dot-product attention scores each encoder state by e_tj = s_t^T h_j, and the weights alpha_tj are the softmax of these scores over j = 1, 2, 3. So alpha_23 is exp(e_23) divided by the sum of exp(e_2k) for k = 1 to 3.",
+        "With s_2 = [1, 0], the scores are e_21 = 1·1 + 0·2 = 1, e_22 = 0·1 + 1·0 = 0 (using h_2 = [0, 1]), and e_23 = 2·1 + 3·0 = 2 (using h_3 = [2, 3]). Wait, this is h_1 = [1, 2] giving e_21 = 1, h_2 = [0, 1] giving e_22 = 0, and h_3 = [2, 3] giving e_23 = 2.",
+        "The exponentials are exp(1) ≈ 2.72, exp(0) = 1 and exp(2) ≈ 7.39, so the denominator is 2.72 + 1 + 7.39 ≈ 11.11.",
+        "Therefore alpha_23 = 7.39 / 11.11 ≈ 0.665."
+      ]
+    },
+    "da5006-2025-t2-quiz2-na-q256": {
+      "model": "claude-haiku-5-5",
+      "value": "1",
+      "steps": [
+        "In a GRU cell, the update gate z_t is a sigmoid layer applied to the concatenated previous hidden state and current input, and its output controls how much of the old state is kept versus replaced by the new candidate.",
+        "In the figure, the sigmoid box labelled 1 has its output split in two: one branch goes to the 1- operation (computing 1 - z_t) and the other goes to the multiplication before the tanh candidate and the final addition. That is the signature of the update gate.",
+        "The sigmoid box labelled 2 is different: it feeds a multiplication with the previous state line, which is the reset gate r_t acting on h_(t-1), and the tanh box labelled 5 is the candidate state. So the update gate is box 1."
+      ]
+    },
+    "da5006-2025-t2-quiz2-na-q271": {
+      "model": "claude-haiku-5-5",
+      "value": "0",
+      "steps": [
+        "The dot-product attention score between decoder state s_t and encoder state h_j is e_tj = s_t^T h_j, so the entry e_22 (t = 2, j = 2) is the dot product of s_2 with h_2.",
+        "Here s_2 = [1, 0] and h_2 = [0, 1], so the dot product is 1 times 0 plus 0 times 1 = 0.",
+        "Therefore e_22 = 0. The subquestion label e22 is read as the score e_22, since the question text does not show the exact wording."
+      ]
+    },
+    "da5006-2025-t2-quiz2-na-q278": {
+      "model": "claude-haiku-5-5",
+      "value": "0",
+      "steps": [
+        "Additive attention scores each encoder state with e_tj = v_a^T tanh(W1 s_t + W2 h_j), then turns the three scores into weights with a softmax, and the context vector is the weighted sum of the h_j.",
+        "With W1 = I, W1 s_2 = [1, 0]. W2 is the all-ones matrix, so W2 h_j = [a+b, a+b] for h_j = [a, b]. This gives the inputs to tanh: h1 gives [4, 3], h2 gives [2, 1], and h3 gives [6, 5]. Applying v_a = [1, -1] gives the scores e_21 = tanh(4) - tanh(3) ≈ 0.0043, e_22 = tanh(2) - tanh(1) ≈ 0.20, and e_23 = tanh(6) - tanh(5) ≈ 0.00009.",
+        "The exponentials are about 1.0043, 1.2214 and 1.0001, which sum to about 3.2258. The softmax weights are therefore α1 ≈ 0.3113, α2 ≈ 0.3786 and α3 ≈ 0.3100.",
+        "The context vector is c = 0.3113·[1, 2] + 0.3786·[0, 1] + 0.3100·[2, 3], which gives c ≈ [0.93, 1.93]."
+      ]
+    },
+    "da5006-2025-t2-quiz2-na-q254": {
+      "model": "claude-haiku-5-5",
+      "value": "6",
+      "steps": [
+        "A GRU cell's new hidden state h_t is the output that leaves the cell after the update gate mixes the previous state with the candidate state, so look for the outgoing arrow on the far right of the diagram.",
+        "In the figure, the element at the far right end of the top line, marked 6, is the arrow leaving the cell after the final addition (+) node. That is where h_t is produced and passed on to the next time step.",
+        "The other labels are not the hidden state: 1 and 2 are the sigmoid gates, 3 is the input x_t, 4 is the carried-over previous hidden state line, and 5 is the tanh candidate. So the answer is 6."
+      ]
+    },
+    "da5006-2025-t2-quiz2-na-q249": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Recall the definitions: class model visualization (Simonyan et al.) maximises the class score minus a norm penalty, the saliency map takes the gradient of the class score with respect to the input, and Class Activation Maps (CAM) are built from one forward pass using the final layer weights.",
+        "Option a is wrong. The objective should be an argmax of S_c(I) - lambda*||I||_2 squared, not an argmin. Maximising the score is what generates an image of the class.",
+        "Option b is correct. Taking the maximum of the absolute input gradient over the channels gives a saliency map that shows which image pixels most strongly affect the high class score.",
+        "Option c is wrong. Global average pooling averages each channel's feature map over all its spatial positions, giving one value per channel. It does not average the pixels at one location across channels.",
+        "Option d is correct. CAM needs only a forward pass to get the feature maps, plus the weights of the final classification layer, so no backward pass through the whole network is needed. The correct answers are b and d."
+      ]
+    }
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "paperId": "da5004-2024-t3-quiz1-na",
+  "questions": {
+    "da5004-2024-t3-quiz1-na-q275": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Teacher forcing means that, during training, the decoder is fed the ground-truth previous tokens as input instead of its own earlier predictions. Ask whether this is a requirement of the training method or just one choice among several.",
+        "It is a training strategy, not a requirement. Transformers can also be trained with free-running decoding, where the model consumes its own predictions, or with scheduled sampling, which mixes the two. So the option that says teacher forcing is mandatory is wrong.",
+        "Teacher forcing is the standard and convenient default because it allows parallel training with masking and avoids compounding errors early on. Since other valid training schemes exist, the correct answer is: optional (option b)."
+      ]
+    },
+    "da5004-2024-t3-quiz1-na-q276": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall what each component of a transformer is for: residual connections keep gradients flowing through deep stacks, multi-head attention lets the model attend to different aspects of the input at once, and positional information must be encoded in a way that is compact and generalises across lengths.",
+        "Option a is false: residual connections are a core part of the architecture and are not optional in a deep stack of 10 encoder and 10 decoder layers, since without them training deep stacks becomes very hard.",
+        "Option b is true: each attention head has its own learned projections, so different heads can focus on different relationships between tokens, such as syntactic or long-range dependencies. Option c is false: one-hot position encoding is sparse, has a dimension equal to the sequence length, and does not generalise to unseen lengths, so sinusoidal or learned embeddings are used instead. Option d is false: batch normalization depends on batch statistics and handles variable-length sequences poorly, which is why transformers use layer normalization.",
+        "Since option b is correct, option e (none of these) is false, so the only correct statement is option b."
+      ]
+    },
+    "da5004-2024-t3-quiz1-na-q282": {
+      "model": "claude-haiku-5-5",
+      "value": "0.005",
+      "steps": [
+        "Layer normalization normalises each sample over its own features. Here each column is a sample, so each column of X is normalised by its own mean and standard deviation. With gamma = 1 and beta = 0, every output column has mean 0.",
+        "The leftmost column of X is (1, 4, -3). Its mean is 2/3, and its deviations from the mean are 1/3, 10/3 and -11/3.",
+        "The population variance is (1/9 + 100/9 + 121/9) / 3 = 74/9, so the standard deviation is about 2.8674. The normalised values are about 0.1162, 1.1625 and -1.2787, and adding epsilon = 10^-6 to the variance does not change the zero sum.",
+        "The sum of the elements in the first column of F is 0. Its normalised values add up exactly to zero, since they are deviations from the mean divided by a common scale."
+      ]
+    },
+    "da5004-2024-t3-quiz1-na-q289": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A positional embedding gives each position in the input sequence its own vector, so it is a table with one row per position and one column per model dimension (d_model).",
+        "The sequence length is 64, so there are 64 positions. The embedding dimension d_model is 128, so each position gets a 128-dimensional vector.",
+        "The positional embedding therefore has shape 64 × 128, which is option a. The vocabulary size, the number of layers, the number of heads and the FFN size do not affect its shape."
+      ]
+    },
+    "da5004-2024-t3-quiz1-na-q281": {
+      "model": "claude-haiku-5-5",
+      "value": "0.005",
+      "steps": [
+        "Batch normalization standardises each feature across the batch: for each row of X, subtract that row's mean over the samples and divide by its standard deviation, then apply gamma and beta.",
+        "The first row of X is 1, 2, 3. Its mean is 2, so the centred values are -1, 0, 1. Dividing by the standard deviation (about 0.8165, with the small epsilon added) gives roughly -1.2247, 0, 1.2247.",
+        "With gamma = 1 and beta = 0, the normalised first row is therefore about -1.2247, 0, 1.2247. Its sum is exactly 0, because the values were centred on their mean, so the sum of the first row of F is 0."
+      ]
+    },
+    "da5004-2024-t3-quiz1-na-q280": {
+      "model": "claude-haiku-5-5",
+      "value": "-1",
+      "steps": [
+        "The decoder produces a softmax distribution over the whole target vocabulary at each time step, so all the word probabilities at that step must sum to 1.",
+        "The three given words already account for 0.55 + 0.15 + 0.2 = 0.9, which leaves 0.1 for the remaining 747 words of the 750-word target vocabulary. That 0.1 is shared among all of them, and nothing in the passage says how it is split.",
+        "Because the configuration gives no way to separate out the probability of \"rasithen\" from the other 746 words, the information is insufficient, so the answer is -1."
+      ]
+    },
+    "da5004-2024-t3-quiz1-na-q290": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Each attention head works on a smaller slice of the model dimension. The query projection for one head maps the model dimension d_model into the head dimension d_k, so its shape is d_model × d_k.",
+        "Here d_model = 128 and there are 4 heads, so d_k = 128 / 4 = 32. This gives W_Q^i a shape of 128 × 32 (input dimension 128 by output dimension 32).",
+        "Option d (128 × 32) is the correct answer. Option b (64 × 32) wrongly uses the sequence length as the input dimension, and options a, c and e use wrong values for either d_model or d_k."
+      ]
+    },
+    "da5004-2024-t3-quiz1-na-q292": {
+      "model": "claude-haiku-5-5",
+      "value": "0",
+      "steps": [
+        "Attention for the third word's query gives z3 = sum over j of a_j v_j, where a_j is the softmax of the scores e_j. The softmax derivative gives dL/de_j = a_j (g·v_j − g·z3), where g = dL/dz3 = [1, 2].",
+        "Summing over all j, the sum of the gradients is sum_j a_j (g·v_j) − (g·z3) · sum_j a_j. Since the attention weights sum to 1, this equals g·z3 − g·z3 = 0.",
+        "Checking with the actual vectors: q3 = [0, 1.1], keys k1 = [0.25, 1.5], k2 = [0.25, 0.1], k3 = [0.1, 1.0], and values v1 = [0.75, 0.75], v2 = [−0.25, −0.25], v3 = [0.8, 0.8]. The individual gradients are about 0.1735, −0.3219 and 0.1484, which sum to 0. So the sum of the gradients dL/de_j is 0."
+      ]
+    },
+    "da5004-2024-t3-quiz1-na-q291": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "In a GPT-like decoder, the causal mask M is used inside self-attention to block each position from attending to later positions, so it has one row and one column per position in the input sequence.",
+        "The sequence length is given as 64, so the attention score matrix and the causal mask are each 64 by 64. The embedding size 128 and the 4 heads do not change this, because the mask is over token positions, not embedding dimensions or heads.",
+        "The mask M therefore has shape 64 × 64, which is option c. The tempting 128 × 128 comes from confusing d_model with sequence length, and 16 × 16 or 32 × 32 would come from confusing sequence length with the per-head dimension or some other split."
+      ]
+    },
+    "da5004-2024-t3-quiz1-na-q285": {
+      "model": "claude-haiku-5-5",
+      "value": "0.41",
+      "steps": [
+        "The zeroth row of the matrix is the model's output distribution after the [start] token, and each column corresponds to a vocabulary word in the listed order. So we need the entry in row 0 under the column for seismology.",
+        "In the vocabulary order [start], breaking, ground, a, is, seismology, ..., seismology is the 6th word, so it is column index 5 (counting from 0). Row 0 is 0.04, 0.01, 0.14, 0.07, 0.09, 0.41, 0.08, 0.05, 0.08, 0.01, and its entries sum to 1.00 as expected.",
+        "The entry in row 0, column 5 is 0.41, so P(y1 = Seismology | y0 = [Start]) = 0.41."
+      ]
+    },
+    "da5004-2024-t3-quiz1-na-q293": {
+      "model": "claude-haiku-5-5",
+      "value": "0.8",
+      "steps": [
+        "The fixed sinusoidal position embedding gives element 2i the value sin(pos / 10000^(2i/d_model)) and element 2i+1 the value cos(pos / 10000^(2i/d_model)). For the first two elements, i = 0, so both use the denominator 10000^0 = 1.",
+        "With pos = 2, the position embedding's first two elements are p[0] = sin(2) ≈ 0.909297 and p[1] = cos(2) ≈ -0.416147.",
+        "Add these to the word embedding: h[0] = 0.1 + 0.909297 ≈ 1.009297 and h[1] = 0.2 - 0.416147 ≈ -0.216147. Their sum is 0.3 + sin(2) + cos(2) ≈ 0.7932."
+      ]
+    }
+  }
+}

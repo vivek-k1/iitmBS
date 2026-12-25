@@ -86,6 +86,56 @@
         "So out-of-vocabulary words can be represented as sequences of known subword units, and the model can still process them.",
         "Common words stay as one or a few tokens, so not everything is split into characters. Languages with little training data usually need more tokens, so equal counts across languages are not ensured."
       ]
+    },
+    "da5013-2025-t2-quiz1-na-q213": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Think about the three goals in the question: a manageable vocabulary size, no out-of-vocabulary failures, and the ability to represent related word forms. Consider which tokenization family trades these off best for a language with compound words and rich morphology.",
+        "Character-level tokenization has a tiny vocabulary and never hits OOV words, but it produces very long sequences and forces the model to learn morphology and word meaning from scratch, which is hard with limited low-resource data.",
+        "A fixed word-level vocabulary of 50,000 common words fails on the many rare compounds and inflected forms in a morphologically rich language, so many words become OOV. Treating all text as raw bytes or only special tokens gives no useful units for capturing morphology.",
+        "Subword tokenization such as BPE or SentencePiece, trained on the available corpus, splits compounds and inflections into reusable pieces. This keeps the vocabulary bounded, avoids OOV words, and lets shared stems and affixes be recognised across word forms, so the correct answer is option c."
+      ]
+    },
+    "da5013-2025-t2-quiz1-na-q214": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Full fine-tuning memory is dominated by quantities that scale with the number of parameters: the weights, one gradient per weight, and the optimizer states (Adam keeps two extra values per weight, usually in fp32).",
+        "For a model with more than 1 billion parameters, each of these three components takes several gigabytes. Each one is roughly the size of the model, and the optimizer states are often two to three times larger.",
+        "The input batch of token IDs is only integers arranged as batch size times sequence length, for example 8 sequences of 512 tokens. That is a few thousand integers, which is kilobytes at most, so it is negligible next to the three parameter-sized components.",
+        "Therefore the option that contributes least is storing the input batch data (token IDs)."
+      ]
+    },
+    "da5013-2025-t2-quiz1-na-q215": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The goal is to make a pre-trained model more helpful and harmless using existing prompts and human-preferred responses, rather than collecting new task-specific data. Ask which option uses that kind of prompt-response data to steer the model's behaviour.",
+        "Pre-training on a larger, more diverse corpus only adds general language knowledge. It uses unlabelled text and does not teach the model to prefer helpful or harmless answers, so it does not fit the goal.",
+        "Full fine-tuning on multiple downstream classification tasks needs labelled task data for each task, which conflicts with the stated goal. PEFT methods such as LoRA reduce the cost of adapting weights, but they say nothing about which responses are preferred, so they do not address alignment either.",
+        "Instruction tuning trains the model on prompt-completion pairs, or on existing datasets reformatted into an instruction style. Human-preferred responses are exactly such pairs, so this option uses the data the team already has to shape the model's responses toward what people prefer."
+      ]
+    },
+    "da5013-2025-t2-quiz1-na-q218": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d",
+        "e"
+      ],
+      "steps": [
+        "Subword tokenizers such as BPE, WordPiece and SentencePiece sit between character-level and word-level tokenization: frequent words stay whole, while rare or unseen words are split into smaller known pieces. Check each option against that behaviour.",
+        "Option a is false: a subword vocabulary is larger than a character vocabulary, since it contains whole frequent words and fragments. Option c is false: BPE and similar methods merge the most frequent adjacent pairs, not the least frequent ones.",
+        "Option b is true: an unseen word can be broken into known subword units, so out-of-vocabulary words are avoided. Option d is true: common words become single tokens while rare words are split into several subword tokens.",
+        "Option e is true: SentencePiece treats the input as a raw character stream with spaces as ordinary symbols, so it needs no language-specific pre-segmentation. The correct options are b, d and e."
+      ]
     }
   }
 }

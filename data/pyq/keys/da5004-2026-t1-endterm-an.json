@@ -98,6 +98,82 @@
         "Multiply by m = -0.2: -0.4, 0 and -0.6.",
         "So the bias values are [-0.4, 0, -0.6]: farther keys are penalised more and the same position gets no penalty. A mix of signs would mean the absolute value was not taken."
       ]
+    },
+    "da5004-2026-t1-endterm-an-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "ALiBi does not add positional embeddings to the tokens. Instead it subtracts a penalty from each attention score that grows linearly with the distance between query and key, scaled by a head-specific slope.",
+        "Because this penalty is a simple formula rather than a learned or precomputed table, it is defined for any sequence length, so moving from 128 to 512 tokens does not break the computation.",
+        "The absolute positional encoding option is the one that suffers, since its learned embeddings only exist up to position 128. ALiBi's distance penalty just takes larger values for farther tokens, and the scores stay well-shaped.",
+        "The option stating that ALiBi scores remain numerically well-shaped because the biases scale linearly with distance, not with a fixed maximum length, is the correct answer. The other options wrongly claim that ALiBi stores embeddings up to 128, needs lookup tables that stop at 128, or uses fixed sinusoidal patterns that make distant scores collapse to zero."
+      ]
+    },
+    "da5004-2026-t1-endterm-an-q7": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Fine-tuning changes the model itself: the pre-trained weights are adjusted by backpropagation on labelled task data, while zero-shot prompting leaves the weights untouched and only changes the input text. Use this to check each statement.",
+        "Option a is correct: fine-tuning updates the pre-trained weights by backpropagation on a labelled dataset, often with a new task-specific head added. Option b is also correct: zero-shot prompting keeps the weights frozen and encodes the task only in the prompt.",
+        "Option c is wrong: when abundant labelled data is available, fine-tuning usually reaches higher accuracy than zero-shot prompting, not the other way round. Option d is correct: fine-tuning for classification typically adds a task-specific output layer such as a linear classifier, whereas zero-shot prompting gets its answer by having the model generate text.",
+        "The correct statements are a, b and d."
+      ]
+    },
+    "da5004-2026-t1-endterm-an-q13": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Adapter layers are small bottleneck modules (down-projection, non-linearity, up-projection, with a residual connection) that are added inside each Transformer block while the original weights stay frozen.",
+        "In the standard adapter design (Houlsby et al.), one adapter is placed after the multi-head self-attention sub-layer and another after the feed-forward sub-layer, each before its residual addition and layer normalization.",
+        "Option b says exactly this: adapters go after the FFN block and/or after the self-attention block. Option a is wrong because adapters are not placed only before attention. Option c is wrong because adapters do not replace layer normalization parameters. Option d is wrong because adapters sit in the main path, not in parallel to the residual connection."
+      ]
+    },
+    "da5004-2026-t1-endterm-an-q16": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall what distinguishes Multi-Query Attention from standard Multi-Head Attention: in MHA every query head has its own separate Key and Value head, and the KV cache grows with the number of heads.",
+        "In MQA the model keeps all the query heads but projects the input to only one Key head and one Value head, and every query head attends using that same shared K and V. This shrinks the KV cache and the memory traffic during decoding, which speeds up inference.",
+        "Option a is wrong because MQA still has multiple query heads, so it is not a single attention head. Option c is wrong because quantizing queries to 4 bits is a separate technique and is not what defines MQA. Option d is wrong because MQA keeps a separate Value vector; it only shares one Value head across queries rather than dropping Values.",
+        "So the correct answer is option b: multiple Query heads sharing a single Key and Value head."
+      ]
+    },
+    "da5004-2026-t1-endterm-an-q20": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "Local attention variants restrict each token to attend to a subset of positions, such as a fixed window, a dilated pattern, or a sparse pattern. Their cost and receptive field depend on how many positions each token sees and how layers are stacked.",
+        "Option a is correct: with a fixed window or a fixed number of attended positions per token, the cost grows roughly as n times w, which is linear in sequence length n. Option c is also correct: each stacked layer lets information hop across the window, so the receptive field grows with depth, much like stacking dilated convolutions in a CNN.",
+        "Option d is correct: BigBird combines local windowed attention with a few global tokens that attend to the whole sequence and are attended by all tokens, so information can reach every position. Option b is wrong because local attention is an approximation that can lose long-range dependencies, so it does not always beat full attention, especially on tasks needing global context.",
+        "Correct options are a, c and d."
+      ]
+    },
+    "da5004-2026-t1-endterm-an-q21": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Flash Attention is an IO-aware, exact attention algorithm. It speeds up attention and saves memory by reducing the number of reads and writes between slow HBM and fast on-chip SRAM, not by changing the result.",
+        "Tiling is used: the queries, keys and values are split into blocks that fit in SRAM, so each block is processed on-chip. Recomputation is also used: the attention matrix is not stored in HBM after the forward pass and is recomputed in the backward pass from saved softmax statistics. Kernel fusion is used too: MatMul, masking, softmax and dropout run in a single GPU kernel, which avoids writing intermediate results to HBM.",
+        "The low-rank approximation option is wrong, because Flash Attention computes exact attention. Approximation methods such as low-rank or sparse attention are different techniques. The correct options are a, b and d."
+      ]
     }
   }
 }

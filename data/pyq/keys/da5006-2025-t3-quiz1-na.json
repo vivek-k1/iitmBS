@@ -154,6 +154,148 @@
         "With 3 columns, position (r, c) has flat index 3*r + c. So flat index 3 is r = 1, c = 0, that is arr[1, 0].",
         "v[3] = 99 therefore makes arr[1, 0] = 99. With flatten() it would have stayed 3."
       ]
+    },
+    "da5006-2025-t3-quiz1-na-q205": {
+      "model": "claude-haiku-5-5",
+      "value": "25",
+      "steps": [
+        "For a convolution, the output side length is floor((n + 2p - k) / s) + 1, where n is the input side, p the padding, k the kernel size and s the stride.",
+        "First convolution: n = 100, p = 3, k = 7, s = 2 gives floor((100 + 6 - 7) / 2) + 1 = floor(99 / 2) + 1 = 49 + 1 = 50.",
+        "Second convolution with input 50: floor((50 + 6 - 7) / 2) + 1 = floor(49 / 2) + 1 = 24 + 1 = 25. So the final feature-map side length F is 25."
+      ]
+    },
+    "da5006-2025-t3-quiz1-na-q210": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "In Canny edge detection, the high threshold decides which gradient pixels count as strong edges. Edge chains are then grown from these strong pixels through weak pixels that lie above the low threshold.",
+        "Raising the high threshold means fewer pixels qualify as strong, so fewer edge chains get started. Spurious edges caused by noise or small gradient fluctuations are therefore less likely to be kept.",
+        "The same stricter rule also discards some genuine but weak edges. Real edge pixels that fall below the higher threshold are missed, so false negatives go up. The false positive effect is the one that the blank (a) asks for, and it goes down.",
+        "Blank (a) is therefore: reduce."
+      ]
+    },
+    "da5006-2025-t3-quiz1-na-q211": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "In Canny edge detection, the high threshold decides which pixels count as strong edges. Edge tracking starts only from strong pixels and extends through weak pixels that are connected to them.",
+        "Raising the high threshold means fewer pixels qualify as strong. Fewer edge seeds survive, so fewer weak or noisy responses get linked into edges, which cuts false positives.",
+        "The same stricter rule also rejects some genuine but faint edges, because they fail to reach the higher strong threshold. Real edges are therefore missed more often, so false negatives go up.",
+        "Blank (b) is therefore \"increase\": a higher high threshold increases false negatives, while it reduces false positives in blank (a)."
+      ]
+    },
+    "da5006-2025-t3-quiz1-na-q212": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "Non-maximum suppression, as used in Canny edge detection, thins thick edge responses so that only one pixel wide edges remain.",
+        "It does this by comparing each pixel's gradient magnitude with its neighbours along the direction the gradient points, which is the direction perpendicular to the edge.",
+        "Blank (b) would then be filled with local maxima, since only the strongest response in that neighbourhood is kept.",
+        "So blank (a) is filled with the word: direction."
+      ]
+    },
+    "da5006-2025-t3-quiz1-na-q213": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "Non-maximum suppression is the thinning step in edge detection (as in Canny). Each pixel's gradient magnitude is compared with its neighbours to decide whether it is a edge candidate worth keeping.",
+        "The comparison is made along the gradient direction (blank a), because that is the direction in which intensity changes fastest and where a true edge ridge lies.",
+        "Only pixels whose gradient magnitude is larger than both neighbours on either side of that direction survive. Everything else is suppressed, which leaves thin edges.",
+        "So blank (b) is the word that describes what is kept: the local maxima of the gradient magnitude, written as maxima."
+      ]
+    },
+    "da5006-2025-t3-quiz1-na-q214": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "The gradient is computed by taking image derivatives, and a derivative responds strongly to rapid intensity changes. Noise also consists of rapid, fine-scale intensity changes, so the question is which part of the frequency spectrum the derivative emphasises.",
+        "The passage says the proportion of noise to signal is larger at the other blank's frequencies, which is the reason derivatives amplify noise. Noise is concentrated in the fine-detail part of the spectrum, so the frequency band being accentuated is the one where noise dominates.",
+        "Taking derivatives accentuates high frequencies, so blank (a) is high."
+      ]
+    },
+    "da5006-2025-t3-quiz1-na-q215": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "Think about what noise looks like in frequency terms. Random pixel noise is spread across the spectrum, while real image structure (the signal) is concentrated at low frequencies such as smooth regions and broad shapes.",
+        "The passage says the ratio of noise to signal is larger at one end of the spectrum. Since the signal dominates at low frequencies, the noise-heavy end must be the opposite end, where the signal is weak compared with the noise.",
+        "So blank (b) is the frequency range where noise dominates the signal, which is the high-frequency end. This is also why differentiation, which boosts high frequencies, amplifies noise and smoothing is needed first. The answer for blank (b) is high."
+      ]
+    },
+    "da5006-2025-t3-quiz1-na-q183": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A filtering operation is linear only if its output for a sum of inputs equals the sum of its outputs, and scaling is preserved. Check each statement against this and against what the filter actually computes.",
+        "Bilateral filtering weights neighbours by both spatial distance and intensity difference, so it depends on the pixel values and is non-linear. Because it down-weights neighbours across strong intensity edges, it preserves edges, and it is still a local operation.",
+        "Histogram matching builds the CDFs of the source and target images and maps each source intensity to the target intensity with the same CDF value, which is correct. Unsharp masking subtracts a blurred (low-pass) copy from the original, which gives a high-pass residual that is added back as a high-boost effect, which is also correct.",
+        "Median filtering replaces each pixel with the median of its neighbourhood. The median is not a weighted sum of pixel values, so the filter is non-linear, not linear. Therefore the false statement is that median filtering is a linear filtering operation, which is option b."
+      ]
+    },
+    "da5006-2025-t3-quiz1-na-q187": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Canny edge detection is a pipeline where each stage prepares the input for the next: first denoise the image, then find where intensity changes and how strongly, then thin and classify those responses before linking them into edges.",
+        "Smoothing with a Gaussian (1) must come first, because gradients computed on a noisy image would be dominated by noise. Gradient magnitude and direction (2) are computed next, since non-maximum suppression needs the gradient direction to decide which neighbours to compare against.",
+        "Non-maximum suppression (3) thins the gradient ridges to one-pixel-wide edges, and double thresholding (4) then labels pixels as strong or weak. Edge tracking by hysteresis (5) comes last, keeping weak pixels only when they connect to strong ones.",
+        "The correct sequence is 1 → 2 → 3 → 4 → 5, which is option b. Option a puts the gradient before smoothing, option c runs non-maximum suppression before the gradient is computed, and option d starts with suppression and ends with thresholding before hysteresis."
+      ]
+    },
+    "da5006-2025-t3-quiz1-na-q188": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "SIFT (Scale-Invariant Feature Transform) finds keypoints in stages: first it searches for candidate points across scales, then it refines their positions, then it assigns orientations, and finally it builds a descriptor from the local neighbourhood.",
+        "Scale-space extrema detection comes first, because candidate keypoints are found as local maxima or minima of the difference-of-Gaussian images. Keypoint localization follows, where unstable low-contrast points and edge responses are rejected and positions are refined.",
+        "Orientation assignment then gives each keypoint a dominant gradient direction for rotation invariance, and the keypoint descriptor is computed last from the oriented neighbourhood. So the correct order is Extrema Detection, Localization, Orientation, Descriptor, which is option b. Option a starts with orientation, option c puts the descriptor before localization and orientation, and option d is therefore not needed."
+      ]
+    },
+    "da5006-2025-t3-quiz1-na-q189": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "In double thresholding (as in Canny edge detection), a pixel is strong if its gradient magnitude is at or above the high threshold, weak if it lies between the low and high thresholds, and a non-edge if it is below the low threshold.",
+        "Here the low threshold is 50 and the high threshold is 120. The pixel's gradient magnitude is 45, which is below 50, so it falls under the low threshold.",
+        "A pixel below the low threshold is discarded as a non-edge. So the answer is 'Non-edge', not 'Strong edge' or 'Weak edge' (those need a value of at least 50, and strong needs at least 120), and 'Ambiguous' is not a category in this scheme."
+      ]
+    },
+    "da5006-2025-t3-quiz1-na-q191": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Receptive field grows layer by layer: a new layer with kernel size k adds (k - 1) times the current jump (the product of all earlier strides) to the receptive field.",
+        "The Conv layer has kernel 7 and stride 2. Starting from a receptive field of 1 and jump 1, it gives receptive field 1 + (7 - 1) x 1 = 7, and the jump becomes 2.",
+        "The MaxPool layer has kernel 3 and stride 2. Its receptive field is 7 + (3 - 1) x 2 = 11, so the pooling neuron sees an 11 x 11 region of the input image, which is option c. The options 7 x 7, 9 x 9 and 13 x 13 come from ignoring the stride of the conv layer or miscounting the pooling kernel."
+      ]
+    },
+    "da5006-2025-t3-quiz1-na-q192": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Recall the standard facts about optimisers: momentum methods accumulate past gradients, learning rate size controls step length, and Adam keeps running averages of both gradients and squared gradients.",
+        "Option b is false: a large fixed learning rate can overshoot and diverge rather than speed convergence. Option c is false: Adam uses a second-moment (squared gradient) estimate as well as the first moment, so it is not first-moment only.",
+        "Option a is true: Nesterov momentum computes the gradient at a look-ahead point (the current position plus the momentum step), which corrects the update direction earlier and often converges faster than classical momentum. So the answer is option a, and option d is not needed."
+      ]
+    },
+    "da5006-2025-t3-quiz1-na-q200": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Recall what each hyper-parameter does in the optimizers: momentum keeps a velocity that accumulates past gradients, RMSProp divides by a running root-mean-square of gradients, and Adam combines a first-moment (gradient) average with a second-moment (squared gradient) average.",
+        "Options a, b and d match these standard descriptions. Momentum's velocity is an exponentially weighted accumulation of gradients, RMSProp normalizes step sizes by a running RMS of gradients, and cosine-annealed warm restarts are a known way to jump out of sharp or poor local minima.",
+        "Option c has a correct first sentence: in Adam, beta1 and beta2 are the exponential decay rates of the moving averages of the gradient and its squared value.",
+        "The second sentence of option c is wrong. Setting beta1 = 0 and beta2 = 0 does not give SGD with momentum. With beta1 = 0 there is no momentum averaging, and with beta2 = 0 the second moment is just the current squared gradient, so each step is normalized by the current gradient magnitude, which is not SGD with momentum.",
+        "So the false statement is option c."
+      ]
     }
   }
 }

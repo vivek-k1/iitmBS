@@ -121,6 +121,42 @@
         "The cost is AB + BE + ED + DC + CA = 18 + 36 + 24 + 60 + 30 = 168.",
         "As a check, separate trips from A cost 2*(18+30+90+54) = 384, and 384 - (120+60+36) = 168."
       ]
+    },
+    "cs3003-2025-t3-quiz1-na-q130": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The ordinal representation lists, for each element of the path in turn, its 1-based position in the reference list A,B,C,...,L, and then removes that element from the list before moving on.",
+        "Start with the list A B C D E F G H I J K L. Going through the path A, C, K, F, B, H, G, I, D, L, E, J gives the positions 1, 2, 9, 4, 1, 4, 3, 3, 1, 3, 1, 1. For example, K is 9th in B D E F G H I J K L, and H is 4th in D E G H I J L.",
+        "The resulting sequence 1,2,9,4,1,4,3,3,1,3,1,1 matches option a exactly, while options b, c and d differ in several positions."
+      ]
+    },
+    "cs3003-2025-t3-quiz1-na-q131": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "Cycle Crossover splits the positions into cycles. A cycle starts at one position, takes the P1 value there, finds that value's position in P2, and repeats until it returns to the start. Child 1 takes cycle 1 from P1, cycle 2 from P2, cycle 3 from P1, and so on; Child 2 does the opposite.",
+        "Position cycles: starting at position 1 gives {1, 3, 5, 7, 10} (I, L, J, C, B). Starting at position 2 gives {2, 4, 6, 8} (D, E, A, K). Starting at position 9 gives {9, 11, 12} (F, H, G).",
+        "Child 1 takes cycles 1 and 3 from P1 and cycle 2 from P2, giving I,K,L,D,J,E,C,A,F,B,H,G. Child 2 takes cycles 1 and 3 from P2 and cycle 2 from P1, giving C,D,I,E,B,A,J,K,H,L,G,F.",
+        "So the child tours are option a (I,K,L,D,J,E,C,A,F,B,H,G) and option b (C,D,I,E,B,A,J,K,H,L,G,F). Options c and d do not follow the cycle structure."
+      ]
+    },
+    "cs3003-2025-t3-quiz1-na-q132": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Single-point crossover cuts two parent chromosomes at one point and swaps the tails. It only works safely when every combination of gene values is still a valid solution, so the question is which representation has that property.",
+        "Path and adjacency representations encode permutations where each city or element must appear exactly once. Single-point crossover can copy a city into both children or drop one, so these representations need order-based operators such as PMX or OX instead.",
+        "Ordinal representation stores, for each position, an integer within a fixed range (for example, 0 up to n minus the position). Any cut-and-swap of such vectors still gives a valid ordinal encoding, so single-point crossover can be used with it.",
+        "Therefore single-point crossover can be used with the Ordinal Representation, which is option c."
+      ]
     }
   }
 }

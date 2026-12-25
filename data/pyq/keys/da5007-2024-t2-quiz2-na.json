@@ -60,6 +60,89 @@
         "Each update is alpha * TD error * trace, so pairs with a larger trace are more eligible for the update.",
         "So the trace helps decide which state-action pairs are eligible for updates. It does not store the past observations or rewards, and the learning rate is still alpha."
       ]
+    },
+    "da5007-2024-t2-quiz2-na-q214": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "An n-step TD target uses the actual rewards from the next n steps and then bootstraps from the value estimate at step n, so it looks further ahead than one-step TD, which uses only the next reward.",
+        "This longer look-ahead lets a reward that arrives several steps later pass credit back to the earlier states that caused it, in fewer updates than one-step TD needs.",
+        "Option a is wrong because n-step methods must store the last n steps of rewards and states, so they need more memory, not less. Option c is wrong because faster convergence to the optimal policy is not guaranteed; it depends on the problem and the choice of n.",
+        "Option d is wrong because convergence of TD methods needs learning-rate conditions, such as the step sizes summing to infinity and their squares summing to a finite value, so it is not guaranteed for any learning rate. The correct answer is option b: n-step TD prediction can handle delayed rewards and assign credit across multiple time steps."
+      ]
+    },
+    "da5007-2024-t2-quiz2-na-q215": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Double Q-learning keeps two action-value estimates and uses one to select the greedy action and the other to evaluate it. This decoupling removes the overestimation (maximisation) bias of ordinary Q-learning, which makes the value estimates less noisy and the learning more stable.",
+        "Option a matches this: by avoiding the optimistic bias from taking a max over noisy estimates, the action values become more reliable and learning is more stable, which is the benefit that matters when rewards are sparse and estimates are noisy.",
+        "Option b is wrong because Double Q-learning's convergence guarantees hold only for tabular settings. With non-linear function approximation, no such guarantee to the optimal policy exists.",
+        "Option c is wrong because the method does not guarantee fewer samples than standard Q-learning. Option d is wrong because it is not known to be less sensitive to hyperparameters; it still needs tuning like any other TD method.",
+        "So the correct answer is option a."
+      ]
+    },
+    "da5007-2024-t2-quiz2-na-q216": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "In DQN, the TD target r + γ max_a' Q(s', a') is computed using a separate copy of the network, called the target network, whose weights are only updated periodically. The question asks what this design choice buys us.",
+        "The main reason is that when the target keeps changing with every gradient step, the regression problem chases a moving target, which causes oscillation and divergence. Holding the target network fixed for a while makes the targets consistent, so the learning process is stabilised.",
+        "Option c states exactly this: the target network gives a more consistent target for Q-value estimation, which stabilises learning. The other options are wrong: it does not reduce computational cost (it adds an extra forward pass), it is not a guard against overfitting, and it does not drive exploration, which is handled by the behaviour policy such as epsilon-greedy."
+      ]
+    },
+    "da5007-2024-t2-quiz2-na-q217": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Experience replay stores the agent's transitions (state, action, reward, next state) in a replay buffer and trains on minibatches drawn from it, rather than on the most recent transition alone. Consider what that random sampling does to the training data.",
+        "Consecutive transitions from an episode are strongly correlated, and training on them in order makes gradient updates unstable. Sampling randomly from the buffer mixes old and new experiences, which breaks these temporal correlations, and each stored transition can be reused for many updates.",
+        "Option a describes prioritized experience replay, which is a different and later variant, not the basic DQN mechanism. Option b is wrong because the buffer keeps experiences for reuse and does not reduce computation by discarding most of them. Option c is wrong because uniform sampling does not remove non-stationarity; DQN handles the moving targets mainly with a separate target network.",
+        "The correct answer is option d: experience replay breaks the temporal correlations in the data, allowing more effective learning from past experiences."
+      ]
+    },
+    "da5007-2024-t2-quiz2-na-q218": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Policy gradient methods parameterise the policy with a function approximator, so its form decides which policies can be expressed, how the gradient estimates behave, and how the parameters move during optimisation.",
+        "Option a is wrong because representing the policy space is only one requirement. Even an approximator that can represent a good policy can cause unstable updates, slow convergence, or poor generalisation to unseen states. Option b is wrong because deep networks are not the only suitable choice. Linear and tabular or tile-coded approximators are also used, and each suits different problems. Option d is wrong because linear approximators are not always preferred. They can be too limited for complex tasks, and non-linear approximators often perform better there.",
+        "Option c is correct: the choice of function approximator affects the stability, convergence rate, and generalisation of policy gradient methods."
+      ]
+    },
+    "da5007-2024-t2-quiz2-na-q219": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Recall that REINFORCE estimates the policy gradient from sampled returns, and a baseline is a value (often a state-dependent estimate) subtracted from the return. The key question is whether subtracting it changes the expected gradient and how it changes the spread of the estimates.",
+        "Subtracting a baseline that does not depend on the action leaves the expected gradient unchanged, so the estimate stays unbiased. What changes is the variance: centring the returns around a sensible reference means the sampled gradient terms fluctuate less from episode to episode.",
+        "Option b is wrong because a baseline adds only a cheap extra value estimate and does not meaningfully slow convergence. Option c is wrong because a baseline does not encourage exploration; exploration is governed by the policy itself. Option d is wrong because the baseline does not reduce bias, since the expected gradient is unchanged; its benefit is lower variance.",
+        "So the correct answer is option a: incorporating a baseline reduces the variance of the gradient estimates, which leads to more stable and efficient learning."
+      ]
+    },
+    "da5007-2024-t2-quiz2-na-q221": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The key idea is what the update includes. A semi-gradient method, such as semi-gradient TD(0), moves the weights along the TD error times the gradient of the value estimate, and it treats the bootstrapped target as fixed. A full gradient method differentiates the whole squared error, including the target.",
+        "Option a is wrong because both methods can use the same data; the difference is in how the update is formed, not in how much data is used. Option c is wrong because computational cost and iteration count are not what separates the two methods.",
+        "Option d is wrong because semi-gradient methods do not guarantee convergence for any learning rate, and with off-policy training and function approximation they can diverge.",
+        "Option b is the best match: the semi-gradient update combines the TD error with the gradient of the value function. The wording for the full gradient method is loose, since it also includes the gradient of the target, but b is the only option that describes the real difference."
+      ]
     }
   }
 }

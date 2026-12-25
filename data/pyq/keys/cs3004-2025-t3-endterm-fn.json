@@ -93,6 +93,56 @@
         "c_t = 0.287*[2, 0] + 0.350*[0, 2] + 0.363*[1, 3] = [0.937, 1.788], and the sum of its elements is 2.73.",
         "Note: the official key is 1.72 (plus or minus 0.04), which differs from 2.73. The entries of h1, h2, h3 add up to 2, 2 and 4, so the sum cannot be below 2."
       ]
+    },
+    "cs3004-2025-t3-endterm-fn-q7": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Vanishing gradients happen when the derivatives of the activations and the scale of the weights shrink the backpropagated signal layer after layer. A useful fix must change either the activation derivatives or how the weights are scaled, not just the amount of data.",
+        "Option a (increase the size of the training set) does not change how gradients flow backward through the layers. More data can help generalisation, but it does not stop gradients in early layers from shrinking.",
+        "Option b (leaky ReLU) helps because ReLU has zero gradient for negative inputs, which can leave units and their weights stuck with no update. A leaky ReLU keeps a small nonzero slope for negative inputs, so gradients keep flowing through those layers.",
+        "Option c (appropriate weight initialisation, such as Xavier or He) keeps the variance of activations and gradients roughly constant from layer to layer. This stops the signal from shrinking too fast as depth increases, so the answer is options b and c."
+      ]
+    },
+    "cs3004-2025-t3-endterm-fn-q2": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall what one-hot encoding does: each word becomes a long vector with a single 1 and zeros elsewhere, so all words are equally distant from each other and no similarity between words is represented.",
+        "Word embeddings map each word to a dense, low-dimensional real-valued vector learned from context, so words used in similar ways end up with similar vectors.",
+        "Check the other options: one-hot encoding is actually simpler to implement, embeddings are dense rather than sparse, and spelling correction is not a property of embeddings.",
+        "The primary advantage is that word embeddings capture semantic relationships between words, which is option b."
+      ]
+    },
+    "cs3004-2025-t3-endterm-fn-q3": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall how an RNN encoder works: it processes tokens one after another, so each hidden state depends on the previous one. Consider what that sequential dependency does to training speed on a long sequence.",
+        "A Transformer encoder uses self-attention, which relates every position to every other position in one matrix operation. Nothing in the computation has to wait for the previous token's output, so all positions can be processed at the same time on parallel hardware.",
+        "The other options fail for the same reasons. Self-attention needs memory that grows quadratically with sequence length, so it does not use less memory than an RNN on long inputs. Transformers usually have more parameters, not fewer, and their architecture (attention, multi-head projections, positional encodings, feed-forward layers) is more complex, not simpler.",
+        "The primary advantage of Transformer encoders over RNN encoders for long sequences is parallelization during training (option b)."
+      ]
+    },
+    "cs3004-2025-t3-endterm-fn-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "e"
+      ],
+      "steps": [
+        "Momentum-style optimizers keep a running average of past gradients and use it in the update, so the step carries over direction from earlier iterations.",
+        "NAG (Nesterov accelerated gradient) keeps a velocity term built from past gradients and evaluates the gradient at a look-ahead point, so it uses momentum. ADAM keeps an exponentially decaying average of past gradients (the first moment, controlled by beta1), which is a momentum-like mechanism.",
+        "AdaGrad, RMSProp and AdaDelta adapt the per-parameter learning rate using running sums or averages of squared gradients (or squared updates). They do not keep a running average of the gradients themselves, so they are not counted as momentum methods here.",
+        "The optimizers that use momentum or a momentum-like mechanism are NAG (option a) and ADAM (option e)."
+      ]
     }
   }
 }

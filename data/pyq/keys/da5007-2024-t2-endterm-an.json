@@ -78,6 +78,148 @@
         "For a Gaussian, this derivative is (a - mu)/sigma^2 = (4 - 2)/1 = 2.",
         "Multiply by the reward: 2 * 4 = 8. The positive sign means the mean should move up towards a = 4."
       ]
+    },
+    "da5007-2024-t2-endterm-an-q149": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Reinforcement learning is its own paradigm, separate from both supervised and unsupervised learning. It learns from a reward signal that the agent tries to maximize over time, not from labels and not from finding structure in unlabeled data alone.",
+        "The assertion is false. Although RL has no correct labels, that does not make it unsupervised, because it is driven by a reward signal that unsupervised learning does not use.",
+        "The reason is true. Unsupervised learning (such as clustering or dimensionality reduction) has no reward-like quantity to maximize, which is exactly what sets it apart from RL.",
+        "So the assertion is false and the reason is true, which matches option d."
+      ]
+    },
+    "da5007-2024-t2-endterm-an-q158": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A3C runs several asynchronous workers that each update the shared parameters without waiting for one another, whereas A2C is synchronous and gathers all worker results before each update.",
+        "The reason is true: in A2C, a thread that runs for a long time forces every other thread to sit idle until it finishes, which slows training.",
+        "Removing that waiting is the reason A3C can perform better, as long as the updates are small enough that the staleness from asynchronous updates does not hurt learning, so the reason explains the assertion.",
+        "So both statements are true and the reason correctly explains the assertion, which matches option a."
+      ]
+    },
+    "da5007-2024-t2-endterm-an-q151": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Recall the basic difference between the two methods: Monte Carlo waits until an episode ends and then updates each visited state using the actual full return, while TD bootstraps and updates its estimate after every single step using the observed reward and the next state's current estimate.",
+        "Option a matches this exactly: Monte Carlo updates use complete episodes, and TD updates after each step. In the pole-balancing setting, MC must wait for the pole to fall before any update, whereas TD can learn during the episode.",
+        "Option b is wrong because TD is not guaranteed to reach the optimal policy in general; TD prediction converges to the value of the policy under suitable conditions, and control needs further assumptions. Monte Carlo is not shown to fail to converge either.",
+        "Option c is wrong because the discount factor affects the full return that Monte Carlo uses over the whole episode, so it is not a case where Monte Carlo is less sensitive. Option d is wrong because TD generally has lower variance but higher bias, and it is not simply more effective in high-variance settings; Monte Carlo's full returns are the high-variance part.",
+        "So the correct statement is option a."
+      ]
+    },
+    "da5007-2024-t2-endterm-an-q152": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Recall how the two update rules differ. SARSA is on-policy: its target uses Q(s', a'), where a' is the action the agent actually picks in the next state. Q-learning is off-policy: its target uses the maximum of Q(s', a) over all actions a in the next state.",
+        "Option a states exactly this difference, so it describes a true distinction between the two methods in this robotic arm setting.",
+        "Option b is wrong because SARSA is more sensitive to the policy, not less, since its values depend on the policy's own actions. Option c is wrong because no general convergence-speed advantage for SARSA under high reward variance is implied. Option d is wrong because both methods perform one update per step, so Q-learning is not more efficient in that way. Option a is therefore the correct choice."
+      ]
+    },
+    "da5007-2024-t2-endterm-an-q153": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Q-learning uses a max over estimated action values in its update target. When those estimates are noisy, the max picks up positive errors, so the maximum of noisy estimates is biased upward. This is the maximization bias.",
+        "Applied to this question, the upward bias makes some actions look better than they really are. The agent then tends to pick and reinforce suboptimal actions, which slows down convergence to the optimal policy.",
+        "Option a states exactly this: overestimation of action values, favouring suboptimal actions, and delayed convergence. Option b is wrong because the bias hurts performance rather than helping it. Option c is wrong because the bias comes from the max operator, not from extra exploration. Option d is wrong because the bias is not a minor effect that exploration removes on its own. So the correct answer is option a."
+      ]
+    },
+    "da5007-2024-t2-endterm-an-q156": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The dueling architecture splits the Q-network into a state-value stream V(s) and an advantage stream A(s,a), so the motivation depends on what each stream captures. Ask which weakness of standard DQN this split is meant to fix.",
+        "In many states, the choice of action barely changes the value of the state, so a single Q-output per action must learn small differences between actions that all have nearly the same value. The advantage stream is designed for exactly this: it measures how much better each action is than the average, and the value stream learns the state's worth once for all actions.",
+        "The other options describe different problems. Faster convergence in high-dimensional spaces, distinguishing many possible moves, and sparse rewards are general learning difficulties that dueling does not target specifically. Option c names the inefficiency in evaluating actions that do not significantly affect the state's value, which is the issue dueling addresses, so the answer is c."
+      ]
+    },
+    "da5007-2024-t2-endterm-an-q157": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The key distinction is what each method learns. Policy gradient methods parameterise the policy directly and move its parameters along the gradient of the expected return, while Q-learning learns action-value estimates and derives its behaviour from them, typically by acting greedily.",
+        "Option b reverses the two roles: Q-learning does not optimise policy parameters directly, and policy gradient methods do not estimate an action-value function as their main mechanism. Option c is also wrong, because both families are model-free and neither needs the environment's dynamics. Option d is reversed as well, since Q-learning struggles with continuous action spaces (taking a maximum over actions is hard there), whereas policy gradient methods handle them naturally.",
+        "Option a states this distinction correctly: policy gradients directly optimise the policy using gradients of expected reward, and Q-learning improves the policy indirectly through a learned value function. So the answer is option a."
+      ]
+    },
+    "da5007-2024-t2-endterm-an-q159": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In Hierarchical Reinforcement Learning, a meta-policy is the top-level policy. Its job is to choose which subtask or option to run next, rather than choosing primitive actions.",
+        "Option b says meta-policies manage the high-level decisions and the selection of subtasks, which matches this role exactly.",
+        "Option a is wrong because choosing the specific action in each state is the job of the low-level (sub-task) policies. Option c is wrong because rewards come from the environment or the reward design, not from the meta-policy. Option d is wrong because optimizing the low-level action policies is done by the subtask learners, not by the meta-policy's role itself.",
+        "So the correct answer is option b: meta-policies manage the high-level decisions and the selection of subtasks."
+      ]
+    },
+    "da5007-2024-t2-endterm-an-q160": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "In hierarchical reinforcement learning (HRL), a long or complex task is organised into layers, with a high-level policy and lower-level policies. Think about what a subtask is for in that structure.",
+        "Option a is wrong because the performance of the overall policy is measured by the total return on the main task, not by any subtask. Option d is wrong because only the low-level policy touches the environment while carrying out a subtask, and collecting rewards is not the purpose of defining subtasks. Option b describes how a subtask is run once it has been chosen, but it is a consequence of the design rather than its purpose.",
+        "The main reason for defining subtasks is to split a complex problem into smaller, more manageable components, each with its own sub-goal, policy and reward. This makes learning and reuse easier.",
+        "So the correct answer is option c: to break down complex tasks into more manageable components."
+      ]
+    },
+    "da5007-2024-t2-endterm-an-q161": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Hierarchical reinforcement learning (HRL) splits a large task into a hierarchy of sub-tasks or options, so that a high-level policy plans over long time spans while low-level policies handle short, detailed actions.",
+        "Option a is wrong because RNNs are a neural network architecture for sequence modelling, not the defining mechanism of HRL. Option b is wrong because focusing only on immediate rewards ignores the long-term return that RL is meant to optimise. Option d is wrong because dimensionality reduction shrinks the state space but does not address temporal dependencies between sub-goals.",
+        "Option c is correct: HRL handles long-term dependencies by leveraging hierarchical structures, where sub-goals and temporally extended actions break a long horizon into manageable pieces."
+      ]
+    },
+    "da5007-2024-t2-endterm-an-q162": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Hierarchical reinforcement learning splits a task into subtasks at several levels, and each level usually needs its own reward signal or subgoal definition. That design burden is a well-known practical difficulty.",
+        "Option a, finding suitable reward functions for all levels, matches this difficulty. Poorly designed rewards at a higher or lower level can make the agent learn the wrong subtasks or fail to coordinate the levels.",
+        "Option b describes a general challenge of all RL methods, not one specific to HRL. Option c is wrong because subtasks in HRL are not required to be independent, and option d is not the usual central obstacle. So the answer is option a."
+      ]
+    },
+    "da5007-2024-t2-endterm-an-q165": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "Generalized Policy Iteration is the general idea that policy evaluation and policy improvement interact, and this holds whatever the granularity or exact details of each process are. So the statement that GPI works regardless of those details is correct.",
+        "After policy evaluation, the value function belongs to the current policy, and that policy is generally not greedy with respect to it, so an improvement step is still needed. The statement that the policy is not greedy at the end of evaluation is therefore correct, and the 'none of these' option is wrong.",
+        "GPI stops changing only when the policy is greedy with respect to its own value function, because at that point the Bellman optimality condition holds. So the claim that convergence requires this is correct.",
+        "At that fixed point, the value function satisfies the Bellman optimality equations, so both the value function and the greedy policy are optimal. So the claim that both are optimal at convergence is correct, and the answer is a, b, c and d."
+      ]
     }
   }
 }

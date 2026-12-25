@@ -1,0 +1,108 @@
+{
+  "paperId": "da5013-2025-t2-quiz2-na",
+  "questions": {
+    "da5013-2025-t2-quiz2-na-q343": {
+      "model": "claude-haiku-5-5",
+      "value": "0.57",
+      "steps": [
+        "WER is the minimum number of word substitutions, deletions and insertions needed to turn the prediction into the ground truth, divided by the number of words in the ground truth.",
+        "The ground truth has 7 words: i, like, to, eat, apples, and, bananas. The prediction has 6 words: i, like, eating, apple, and, banana. The words i, like and and match, so the remaining 4 reference words (to, eat, apples, bananas) must be aligned against the 3 unmatched prediction words (eating, apple, banana).",
+        "Aligning to-eating, apples-apple and bananas-banana as substitutions leaves eat unmatched, so it is a deletion. That gives 3 substitutions + 1 deletion = 4 errors, and no alignment does better since 4 reference words cannot all be matched by the 3 hypothesis words.",
+        "WER = 4 / 7 = 0.5714..., which rounds to 0.57."
+      ]
+    },
+    "da5013-2025-t2-quiz2-na-q344": {
+      "model": "claude-haiku-5-5",
+      "value": "1536000",
+      "steps": [
+        "Each segment gets one embedding vector, and the total number of stored vectors is the number of speakers times the number of segments per speaker.",
+        "There are 150 speakers with 20 segments each, so 150 × 20 = 3000 segment embeddings.",
+        "Each embedding has 512 floating-point values, so the array holds 3000 × 512 = 1,536,000 values."
+      ]
+    },
+    "da5013-2025-t2-quiz2-na-q348": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Setting group_by_length=True tells the Trainer's sampler to group training samples by their input length, so that a batch is made of recordings of similar size.",
+        "Grouping by similar length means each batch needs little padding to reach the longest item in it, which saves compute and memory and speeds up training. It works on random megabatches rather than sorting the whole dataset, and it does not make all lengths identical, so padding is still used.",
+        "Option a is wrong because the whole dataset is not sorted before training. Option b is wrong because lengths are not made exactly equal, so padding remains. Option d is wrong because grouping uses the input audio length, not the length of the text transcription.",
+        "The primary purpose is to create batches with samples of similar input length, which minimises padding and improves training efficiency: option c."
+      ]
+    },
+    "da5013-2025-t2-quiz2-na-q340": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Wav2Vec2ForCTC works on batches of raw waveforms, so input_values must be two-dimensional with shape (batch_size, sequence_length). The processor and model are standard Hugging Face classes and the code otherwise runs correctly.",
+        "The fake audio is created with torch.randn(16000), which gives a one-dimensional tensor of shape (16000,) with no batch dimension. The model's forward pass indexes input_values as a batch (for example input_values[:, None]), which fails on a 1-D tensor.",
+        "The fix is to add a batch dimension, e.g. torch.randn(1, 16000) or input_values.unsqueeze(0). The option stating that the model expects batched input, with input_values of shape (batch_size, sequence_length) but given (sequence_length,), is therefore the primary issue. The other options are wrong because the model does accept torch tensors, the processor is used before the model rather than after, and the model runs fine on CPU."
+      ]
+    },
+    "da5013-2025-t2-quiz2-na-q346": {
+      "model": "claude-haiku-5-5",
+      "value": "327",
+      "steps": [
+        "The downsampling factor is the input length divided by the output sequence length, so we compare the 16000 input samples with the 49 output frames.",
+        "Dividing gives 16000 / 49 ≈ 326.53, which rounds to the nearest integer 327.",
+        "The answer is 327. This is the ratio implied by the given shapes; the nominal stride of the Wav2Vec2 CNN is 320, but the 49 frames reflect the convolution padding and kernel effects on a 16000-sample input."
+      ]
+    },
+    "da5013-2025-t2-quiz2-na-q345": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall the division of labour in Hugging Face audio pipelines: the processor (feature extractor) prepares raw audio for the model, while the model itself computes the hidden representations.",
+        "In the snippet, the processor takes the raw 16 kHz waveform and returns a PyTorch tensor 'input_values' of shape (1, 16000). It only checks the sampling rate and does not resample, and it does not produce hidden states, which come from the model's last_hidden_state with shape (1, 49, 768).",
+        "So the processor's job is to normalise the waveform and format it as the correct tensor for Wav2Vec2Model. Converting to contextualised hidden states is the model's role, resampling is not done here, and the processor does not tokenise audio into discrete units.",
+        "The answer is the option saying the processor normalises the raw waveform and prepares it in the correct tensor format for the model."
+      ]
+    },
+    "da5013-2025-t2-quiz2-na-q339": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "In diarization, each speech segment is turned into an embedding (such as an x-vector), and clustering groups segments with similar embeddings into speaker labels. If one person's segments get split across several labels, the embeddings for that person are not close to each other.",
+        "Here the same speaker is split into several labels, so the clustering is seeing one voice as many different voices. The transcription is perfectly accurate, which rules out problems in Whisper's recognition or audio quality as the main cause.",
+        "Too few clusters would merge different speakers, not split one speaker into many labels, so the first option is wrong. Inaccurate word timestamps would shift boundaries but would not be expected to produce several consistent, different speaker labels for one person.",
+        "The most likely cause is that the speaker's voice changed significantly in pitch and tone, so the embedding model produced very different x-vectors for the same person, and the clustering assigned them to different speakers."
+      ]
+    },
+    "da5013-2025-t2-quiz2-na-q347": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "The features tensor has shape (batch, time steps, hidden size), so the last dimension is the hidden size and the middle dimension is the sequence over time. Wav2Vec2Model's last_hidden_state is the output of its Transformer encoder, which sits after the CNN feature extractor and feature projection.",
+        "The 768 in the shape (1, 49, 768) is the hidden size of the base model, so it is the feature size for each timestep. The sequence length 49 comes from the CNN downsampling the 16000 samples by about 320 times, so it changes with the input length and is not fixed. The model is the plain pretrained encoder with no output head, so its hidden states are not vocabulary probability distributions.",
+        "Averaging over dim=1 (the time axis) of the (1, 49, 768) tensor gives one 768-dimensional vector per audio clip, which is a standard way to get a fixed-size feature for tasks like classification. Therefore the correct statements are the ones about the 768 hidden size, the encoder output, and mean pooling over dim=1: options a, c and d. Options b and e are wrong."
+      ]
+    },
+    "da5013-2025-t2-quiz2-na-q342": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c",
+        "e"
+      ],
+      "steps": [
+        "SpeechT5 text-to-speech works in stages: the model maps text tokens to a mel spectrogram, conditioned on a speaker embedding, and a separate HiFi-GAN vocoder turns that spectrogram into a waveform. Keep this pipeline in mind when judging each option.",
+        "Option d is false because the model predicts a spectrogram, not a raw waveform. Option a is true because the speaker embedding is only a conditioning vector, so a pre-existing x-vector (for example from a standard speaker set) is enough to get output, and it does not need to be trained on the target language.",
+        "Option b is true because the SpeechT5 tokenizer only covers the characters of its training language, so text in an unseen alphabet is commonly converted to phonemes first. Option c is true because the decoder is conditioned on the speaker embedding throughout generation, so the model needs one at inference rather than producing it on its own.",
+        "Option e is true because the vocoder works on mel spectrograms rather than text, so it can be reused for a new language, although its output quality may drop if the target language's sounds were not in its training data. The correct selections are a, b, c and e; option d is the only one that is clearly false."
+      ]
+    }
+  }
+}

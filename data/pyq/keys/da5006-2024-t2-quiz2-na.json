@@ -132,6 +132,130 @@
         "Global average pooling averages all spatial positions inside one channel, giving one number per channel. The statement averages across channels at one location, so it is false.",
         "The maximum of the data gradient across channels gives a saliency map of pixels that affect the class score most, so that is true. CAM only combines the last feature maps with the learned output weights in a forward pass, so no backward pass is needed, and that is also true."
       ]
+    },
+    "da5006-2024-t2-quiz2-na-q133": {
+      "model": "claude-haiku-5-5",
+      "value": "26",
+      "steps": [
+        "In Faster R-CNN, the bounding box regression loss is applied only to foreground (positive) proposals. Background proposals are not regressed, so the count depends on the foreground proposals, not the full 512.",
+        "The mini-batch has 2 images. The first image has 12 foreground proposals, so its regression loss is computed for 12 proposals.",
+        "The second image has 14 foreground proposals, so its regression loss is computed for 14 proposals. Adding them gives 12 + 14 = 26 regression loss computations per mini-batch update."
+      ]
+    },
+    "da5006-2024-t2-quiz2-na-q135": {
+      "model": "claude-haiku-5-5",
+      "value": "73286",
+      "steps": [
+        "A Siamese network runs two inputs through identical branches, and the two branches share the same weights, so the parameters are learned once and not duplicated per branch.",
+        "Here the verification image and the anchor image go through the two branches, which are copies of one network. Triplet loss only adds a loss function on the embeddings and has no trainable parameters of its own, and there are no other layers.",
+        "So the total number of trainable parameters is the 73286 parameters of one branch, not twice that. The answer is 73286."
+      ]
+    },
+    "da5006-2024-t2-quiz2-na-q117": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Recall how CAM and Grad-CAM build their explanations. Both combine feature maps using a weight for each map, and the question is which statement misstates this.",
+        "Option a is correct: CAM uses GAP on feature maps to get weights, and Grad-CAM uses GAP on gradients. Option b is correct: GAP gives one importance score per feature map. Option d is correct: Grad-CAM++ uses pixel-wise weights, while Grad-CAM gives one weight per feature map, the same across all pixels.",
+        "Option c is incorrect. Original CAM needs the last convolutional layer to feed directly into GAP and then a linear classifier, so it cannot be applied to any layer. Grad-CAM can be applied to any convolutional layer, but CAM cannot, so the statement fails for CAM.",
+        "The incorrect statement is option c."
+      ]
+    },
+    "da5006-2024-t2-quiz2-na-q118": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Recall how each statement behaves: max pooling routes gradients, residual connections help gradient flow, dilated convolutions enlarge the receptive field, and CNN feature maps get more abstract with depth.",
+        "Check the max pooling statement: in forward propagation only the maximum entry is selected, so during backpropagation that single unit receives the whole gradient and the others get zero. This statement is true.",
+        "Check the residual and dilated convolution statements: residual skip connections give gradients a direct path back, which reduces vanishing gradients in ResNets, and dilation spreads the kernel taps so the receptive field grows without extra parameters. Both are true.",
+        "Check the feature map statement: early layers capture low-level concepts such as edges and textures, while final layers capture abstract, high-level concepts. The statement that initial layers capture more abstract concepts is reversed, so it is the false one: option c."
+      ]
+    },
+    "da5006-2024-t2-quiz2-na-q120": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Recall what each loss is built to do: contrastive and triplet losses shape an embedding space by pulling similar pairs together and pushing dissimilar pairs apart, while ranking losses learn an ordering of inputs by their relative distances.",
+        "Contrastive loss pulls positive pairs together and pushes negative pairs apart. Option b reverses this, so it is false.",
+        "Hinge loss is used in multiclass and margin settings where one example is compared against several other classes or examples, so it is not limited to pairwise comparisons. Option d is false.",
+        "Ranking loss has the objective of predicting relative distances or orderings between inputs, which is exactly what option a states. This makes option a the true statement."
+      ]
+    },
+    "da5006-2024-t2-quiz2-na-q122": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The reparametrization trick rewrites a random variable as a deterministic transformation of a parameter-free noise variable, for example z = mu + sigma * epsilon with epsilon drawn from a standard distribution. This makes the sampling step differentiable with respect to mu and sigma, and it is used because estimating the expected reconstruction error by plain sampling has very high variance.",
+        "Options a, b and d describe the method correctly. Option a gives the motivation (high variance of sampling-based estimates), option b matches the location-scale family view where the standard version has mean 0 and scale 1, and option d says the variable is written through auxiliary noise so that one sample gives a usable gradient.",
+        "Option c is the incorrect statement. The trick needs a transformation of a fixed noise distribution through location and scale parameters, which is possible for continuous families such as the Gaussian but not for discrete distributions, where no smooth reparametrization exists."
+      ]
+    },
+    "da5006-2024-t2-quiz2-na-q126": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall what each task asks. Triplet loss pushes the anchor-positive distance to be smaller than the anchor-negative distance by at least a margin, and face verification and identification differ in how many outcomes the classifier must choose between.",
+        "Check option a against the triplet loss formula L = max(d(a,p) - d(a,n) + margin, 0). The goal is that d(a,n) exceeds d(a,p) by at least the margin, so the negative must be farther away, not the other way round. Option a states the reverse, so it is false.",
+        "Check option b. Face identification asks which of N known people a face belongs to, which is multi-class classification. Face verification asks whether two faces belong to the same person, a yes or no answer, which is binary classification. So option b is true.",
+        "Option c fails because it includes the false triplet-loss statement from option a, and option d fails because option b is correct. The answer is option b."
+      ]
+    },
+    "da5006-2024-t2-quiz2-na-q127": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Recall how each model works: attention can be added to bidirectional RNN encoders, captioning models pair a CNN encoder with an RNN decoder and are trained end-to-end, and transformers replace recurrence with self-attention plus positional encodings.",
+        "Option a is false: attention is routinely applied to bidirectional RNNs, for example Bahdanau-style attention over the forward and backward hidden states of an encoder.",
+        "Option b is false: a CNN image encoder and an RNN language decoder can be trained jointly by backpropagating the caption loss through the whole network, so it can be trained end-to-end.",
+        "Option c is false: the vanilla transformer has no recurrent connections; it handles variable-length input through self-attention and positional encodings. Since a, b and c are all false, the statement that all of these are false is the correct choice, so the answer is d."
+      ]
+    },
+    "da5006-2024-t2-quiz2-na-q128": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Intersection over Union is the overlapping area divided by the combined area of both boxes, where the combined area is the sum of the two areas minus the overlap.",
+        "Each 10×10 box has area 100, and the overlapping region is 6×6 = 36. So the union is 100 + 100 − 36 = 164.",
+        "IoU = 36 / 164 ≈ 0.219, which is about 22%. Of the given options, 21% is the closest (25% is about 3 points away, while 21% is about 1 point away)."
+      ]
+    },
+    "da5006-2024-t2-quiz2-na-q129": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The hidden neuron first computes the pre-activation z = w·x + b, the weighted sum of the inputs plus the bias. Each activation function is then applied to this single value.",
+        "Here w·x = 0.4(5) + 0.6(3) + 0.8(-1) + (-0.2)(2) = 2 + 1.8 - 0.8 - 0.4 = 2.6, and adding the bias 0.4 gives z = 3.0. Every activation is evaluated at 3.",
+        "Sigmoid(3) = 1/(1+e^-3) ≈ 0.95, Linear(3) = 3, and the Indicator function gives 1 because 3 is positive. Softplus(3) = ln(1+e^3) ≈ 3.05, while ReLU(3) = 3 and Leaky-ReLU(3) = 3 since the input is positive. This matches option d: 0.95, 3, 1, 3.05, 3, 3."
+      ]
+    },
+    "da5006-2024-t2-quiz2-na-q143": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "e"
+      ],
+      "steps": [
+        "A generative model learns the class-conditional distributions P(x|y) and the prior P(y), then uses Bayes' rule to get the class posterior. A discriminative model learns the decision boundary or P(y|x) directly.",
+        "Naive Bayes models P(x|y) for each class, under a conditional independence assumption, and combines it with the class prior, so it is generative. Quadratic Discriminant Analysis fits a Gaussian class-conditional density with a covariance matrix for each class and a class prior, so it is also generative.",
+        "Convolutional Neural Networks, Logistic Regression and Support Vector Machines are discriminative. They model P(y|x) or a decision function directly and never model how the data x itself is generated for each class.",
+        "The generative models in the list are Naive-Bayes (option b) and Quadratic Discriminant Analysis (option e)."
+      ]
     }
   }
 }

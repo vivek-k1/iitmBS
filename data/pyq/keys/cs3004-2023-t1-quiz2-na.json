@@ -96,6 +96,60 @@
         "1-D kernel of length 100 with bias: 101 parameters. With stride 10, its output length is (7290 - 100)/10 + 1 = 720.",
         "Fully connected layer: 720*10 weights + 10 biases = 7210. Total = 760 + 101 + 7210 = 8071."
       ]
+    },
+    "cs3004-2023-t1-quiz2-na-q115": {
+      "model": "claude-haiku-5-5",
+      "value": "7290",
+      "steps": [
+        "Padding with p = 1 on each side changes the 55 x 55 spatial size to 57 x 57, and the depth stays 3 for the input channels. The standard output-size formula is floor((W + 2p - F) / S) + 1, where W is the input width, F the filter size and S the stride.",
+        "Apply the formula to the spatial width with W = 55, p = 1, F = 5 and S = 2: floor((55 + 2 - 5) / 2) + 1 = floor(52 / 2) + 1 = 26 + 1 = 27. So each filter gives a 27 x 27 feature map. The bias term adds one constant per filter and does not change the map size.",
+        "With 10 filters, the output volume is 27 x 27 x 10, which has 27 x 27 x 10 = 7290 elements."
+      ]
+    },
+    "cs3004-2023-t1-quiz2-na-q116": {
+      "model": "claude-haiku-5-5",
+      "value": "760",
+      "steps": [
+        "Each convolution filter has weights spanning the full depth of the input, so one filter has 5 x 5 x 3 weights, plus one bias term because the question says to assume a bias for each kernel.",
+        "One filter therefore has 5 x 5 x 3 = 75 weights and 1 bias, giving 76 parameters per filter.",
+        "With 10 such filters the layer has 10 x 76 = 760 parameters in total."
+      ]
+    },
+    "cs3004-2023-t1-quiz2-na-q111": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "RMSprop scales the learning rate for each parameter by dividing by the square root of a running average of squared gradients, so the effective step size is eta divided by sqrt(v_t), where v_t is that running average.",
+        "Because v_t is an exponentially weighted average, it follows the recent gradient magnitudes. When recent gradients are small, v_t shrinks and the effective learning rate grows; when recent gradients are large, v_t grows and the effective learning rate shrinks. So the assertion that it may increase or decrease is true.",
+        "The reason given is exactly the mechanism behind this behaviour, so it is the correct explanation. The option saying A is true but R is not the correct reason is therefore wrong, and the option saying A is false is also wrong."
+      ]
+    },
+    "cs3004-2023-t1-quiz2-na-q110": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "Adaptive gradient methods such as AdaGrad, RMSProp and Adam scale the learning rate for each parameter using running statistics of past gradients, so each statement should be checked against how that per-parameter scaling behaves.",
+        "Parameters that receive rare but informative gradients, as happens with sparse features, get larger effective learning rates, so the first statement about sparse data is true. The second statement about dense data is false, because the per-parameter scaling is mainly useful when gradient magnitudes differ widely across parameters, which is the sparse case.",
+        "These methods keep extra per-parameter quantities such as running averages of squared gradients and update them at every step, so they cost more computation and memory than vanilla gradient descent, and the third statement is true.",
+        "The fourth statement is false, because these methods do not guarantee convergence to the global minimum. Deep learning loss surfaces are non-convex, and even on convex problems they only reach a minimum under suitable conditions, not with a guarantee of the global one.",
+        "The correct options are a and c."
+      ]
+    },
+    "cs3004-2023-t1-quiz2-na-q118": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The first convolution layer (5 x 5 kernels, stride 1, no padding, applied to the 55 x 55 x 3 input) produces a 51 x 51 x 10 feature map. Adding a 1D convolution with 10 kernels on top of this map gives a new layer whose weights are extra learnable parameters, and each kernel also has its own bias.",
+        "The flattening and fully connected layers that follow are unchanged in this setup, so their parameter count does not drop. The new 1D convolution's parameters are added on top of everything that was already in the network, so the total count rises.",
+        "Therefore the number of parameters in the network would have increased (option a), not decreased or stayed the same."
+      ]
     }
   }
 }

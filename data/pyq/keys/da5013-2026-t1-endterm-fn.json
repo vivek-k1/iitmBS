@@ -1,0 +1,237 @@
+{
+  "paperId": "da5013-2026-t1-endterm-fn",
+  "questions": {
+    "da5013-2026-t1-endterm-fn-q2": {
+      "model": "claude-haiku-5-5",
+      "value": "5",
+      "steps": [
+        "In a YOLO dataset YAML file, the key nc gives the number of object classes, and the names list gives the label for each class.",
+        "The YAML file sets nc: 5, and its names list has five entries: helmet, no_helmet, person, car and truck. The two agree, so the count is consistent.",
+        "The total number of object classes the model is trained to detect is 5."
+      ]
+    },
+    "da5013-2026-t1-endterm-fn-q3": {
+      "model": "claude-haiku-5-5",
+      "value": "160",
+      "steps": [
+        "In YOLO annotation format, the box centre and size are stored as fractions of the image dimensions, so each value lies between 0 and 1 and must be scaled back to pixels.",
+        "The x-centre value in the sample annotation is 0.25, and the image width is 640 pixels, so the pixel x-coordinate is 0.25 multiplied by 640.",
+        "This gives 0.25 × 640 = 160 pixels, so the x-coordinate of the box centre is 160 pixels."
+      ]
+    },
+    "da5013-2026-t1-endterm-fn-q4": {
+      "model": "claude-haiku-5-5",
+      "value": "32",
+      "steps": [
+        "In YOLO format the x-center and y-center are normalised by the image width and height, and the width is normalised by the image width. The top-left corner is found by subtracting half the box width from the x-center.",
+        "Convert to pixels: x-center = 0.25 × 640 = 160 pixels, and box width = 0.40 × 640 = 256 pixels, so half the width is 128 pixels.",
+        "Top-left x = 160 − 128 = 32 pixels. As a check, the normalised value 0.25 − 0.20 = 0.05 multiplied by 640 also gives 32."
+      ]
+    },
+    "da5013-2026-t1-endterm-fn-q5": {
+      "model": "claude-haiku-5-5",
+      "value": "12800",
+      "steps": [
+        "For a convolution with no padding, the output width is floor((input - filter) / stride) + 1, applied separately to height and width, and the depth equals the number of filters.",
+        "First layer: floor((84 - 4) / 2) + 1 = 41, so the output is 41 × 41 × 16. The ReLU layer leaves this shape unchanged.",
+        "Second layer: floor((41 - 2) / 2) + 1 = 20, so the output is 20 × 20 × 32.",
+        "Flattening gives 20 × 20 × 32 = 12800 values, so the flattened layer has dimension 12800."
+      ]
+    },
+    "da5013-2026-t1-endterm-fn-q6": {
+      "model": "claude-haiku-5-5",
+      "value": "51.35",
+      "steps": [
+        "A 1×1 convolution mixes the channels at each spatial position, so the number of multiplications is (output height × output width) × (number of output filters) × (kernel height × kernel width × input channels).",
+        "The output keeps the spatial size 14×14, giving 196 positions. Each of the 256 filters is 1×1×1024, so each output value needs 1024 multiplications.",
+        "Total = 196 × 256 × 1024 = 51,380,224 multiplications, which is about 51.38 million."
+      ]
+    },
+    "da5013-2026-t1-endterm-fn-q8": {
+      "model": "claude-haiku-5-5",
+      "value": "36864",
+      "steps": [
+        "A convolutional layer has one weight for each combination of kernel height, kernel width, input channel and output filter. So the weight count (excluding bias) is kernel height × kernel width × input channels × number of filters.",
+        "For this layer the kernel is 3 × 3, the input has 64 channels, and there are 64 filters. Each filter spans all 64 input channels, so each filter has 3 × 3 × 64 = 576 weights.",
+        "Across the 64 filters the total is 576 × 64 = 36864 weights, which is 3 × 3 × 64 × 64 = 36864. The bias terms (one per filter, 64 in total) are not counted."
+      ]
+    },
+    "da5013-2026-t1-endterm-fn-q12": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "SRGAN's generator is trained with a perceptual loss, which is a weighted sum of a content term and an adversarial term. Ask which listed terms belong to that combination and which are used for other purposes such as maximising PSNR or classification.",
+        "The adversarial loss comes from a discriminator that pushes the generator's outputs toward the natural image manifold, so the super-resolved images look realistic rather than blurry. This makes option a a correct component.",
+        "The content loss compares feature maps from a pre-trained VGG network rather than raw pixels, so it captures perceptual similarity. This makes option b correct. Pixel-wise MSE alone (option c) gives high PSNR but over-smoothed, blurry output, which is the SRResNet baseline, not the photo-realistic SRGAN objective. A 1000-class classification loss (option d) is not part of SRGAN at all.",
+        "The correct options are a and b: adversarial loss and VGG-based content (perceptual) loss."
+      ]
+    },
+    "da5013-2026-t1-endterm-fn-q11": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "YOLOv8 is a single-stage, anchor-free detector. Its Detect head predicts boxes and classes directly from feature maps, with no separate region proposal step, so the statements to check are about anchors, the head design and the number of stages.",
+        "Option d is wrong because a Region Proposal Network belongs to two-stage detectors such as Faster R-CNN. YOLOv8 has no RPN, and the named_modules printout shows only backbone, neck and Detect head modules, with no RPN module.",
+        "Options a, b and c are correct. YOLOv8 predicts box centres and sizes directly without predefined anchor boxes, its Detect head has separate convolutional branches for box regression and classification, and it produces detections in one forward pass.",
+        "The correct options are a, b and c; option d is not correct."
+      ]
+    },
+    "da5013-2026-t1-endterm-fn-q20": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "YOLO predicts a fixed number of raw candidate boxes for every image, because the output grid and anchor count do not depend on the image content. The number of boxes returned can still change, so the cause must come from a later stage.",
+        "The later stage is post-processing: predictions whose confidence score falls below a threshold are discarded, and non-maximum suppression removes overlapping boxes that refer to the same object. How many boxes survive depends on how many confident, non-redundant objects appear in each image, so the count varies.",
+        "The tempting alternatives are wrong. A fixed grid alone gives a fixed set of raw predictions, not a variable final count. A Region Proposal Network belongs to two-stage detectors such as Faster R-CNN, not YOLO. The number of classes only sets the size of each box's class-score vector, not how many boxes are output."
+      ]
+    },
+    "da5013-2026-t1-endterm-fn-q9": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Training efficiency here means reducing wall-clock time and GPU memory. Ask of each technique whether it cuts the compute per step, the memory held on the GPU, or the time the GPU sits idle waiting for data.",
+        "Mixed precision (FP16) runs many operations in 16-bit, which roughly halves activation memory and speeds up computation on modern GPUs with tensor cores. Freezing the backbone (requires_grad=False) skips gradient computation and optimizer state for those layers, which lowers both compute and memory.",
+        "Increasing the batch size does not lower memory use. Each step holds more activations on the GPU, so memory rises, and it does not reduce the cost per sample. The claim that it lowers memory usage is false, so this option is wrong.",
+        "Data prefetching with several CPU workers loads and augments the next batch while the GPU works on the current one. This removes the data-loading bottleneck and speeds up training, so it is a valid efficiency technique.",
+        "The techniques that improve efficiency are Mixed Precision Training (FP16), Freeze the Backbone, and Data Prefetching with multiple workers. Increase Batch Size is the one that does not work, because it raises memory use."
+      ]
+    },
+    "da5013-2026-t1-endterm-fn-q10": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Recall the PyTorch rules: the model and the input tensors must live on the same device before a forward pass, and a saved state_dict is a dictionary of tensors (weights and biases, plus any registered buffers) that must be loaded into a model object of matching architecture.",
+        "Option a is correct: a GPU forward pass fails if the parameters are on the GPU but the inputs are on the CPU (or the reverse), so both need .to('cuda') or .to(device). Option b is correct: saving model.state_dict() is the recommended practice because it stores just the tensors, not pickled class definitions, so it is more portable and less fragile than saving the whole model object.",
+        "Option c is correct: torch.load(PATH, map_location=device) reads the saved tensors onto the chosen device, and load_state_dict then fills an already-built model. This is the standard way to resume training or run inference.",
+        "Option d is wrong: a state_dict contains no source code or class definition, only tensor names and values. Loading it into a different class fails with missing or unexpected key errors unless the layer names and shapes match exactly. So the correct options are a, b and c."
+      ]
+    },
+    "da5013-2026-t1-endterm-fn-q13": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Recall the U-Net design: an encoder (contracting path) that downsamples, a decoder (expansive path) that upsamples, and skip connections that carry encoder features across to the decoder to recover spatial detail.",
+        "Option a is correct: the network is symmetric, with the contracting path and the expansive path mirroring each other in depth and resolution. Option b is correct: skip connections concatenate encoder feature maps of matching resolution with the upsampled decoder features, which is what lets the network localise fine detail.",
+        "Option c is correct: the expansive path increases resolution with up-convolutions (transposed convolutions). Option d is wrong: U-Net keeps spatial information throughout, and it uses no global average pooling at every layer. Global pooling would discard the spatial layout that segmentation and dense depth maps need.",
+        "So the correct options are a, b and c, and d is the only statement that does not apply to U-Net."
+      ]
+    },
+    "da5013-2026-t1-endterm-fn-q14": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "Faster R-CNN is a two-stage detector: a Region Proposal Network first proposes candidate regions, then a second head classifies and refines them, and the final boxes are produced by post-processing rather than a fixed output layout.",
+        "The region proposal stage produces a number of candidate regions that depends on what is in the image, and the detection head then keeps only boxes whose class scores pass a confidence threshold and removes overlapping duplicates with per-class non-maximum suppression. Both steps make the final box count change from image to image.",
+        "So the statements about content-dependent proposals and score-based filtering with NMS are correct. The claim of a fixed grid describes YOLO-style prediction, not Faster R-CNN, and the claim of a constant number of boxes contradicts the variable output shown in the question.",
+        "The correct options are a and b."
+      ]
+    },
+    "da5013-2026-t1-endterm-fn-q15": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Recall the key design ideas of GoogLeNet (Inception v1): Inception modules that process the input with several filter sizes side by side, 1×1 convolutions used to cut channel depth, and auxiliary classifiers attached to middle layers during training.",
+        "Option a is correct: each Inception module runs 1×1, 3×3 and 5×5 convolutions (plus pooling) in parallel and concatenates the results, so features at several scales are captured at once.",
+        "Option b is correct: 1×1 convolutions act as bottlenecks that reduce the number of channels before the costly 3×3 and 5×5 convolutions, which keeps computation and parameters low.",
+        "Option c is correct: auxiliary classifiers in intermediate layers add extra loss signals that push gradients back through the network, easing the vanishing gradient problem in a very deep net.",
+        "Option d is wrong: stacking 3×3 filters exclusively is the VGGNet philosophy. GoogLeNet deliberately mixes 1×1, 3×3 and 5×5 filters in parallel, so the answer is a, b and c."
+      ]
+    },
+    "da5013-2026-t1-endterm-fn-q17": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A convolution layer's output size is floor((input + 2*padding - kernel) / stride) + 1 for each spatial dimension, and its output channels equal its number of filters, not its input channels.",
+        "The first layer model.features[0] of VGG16 is Conv2d(3, 64, kernel_size=3, stride=1, padding=1). It maps 3 input channels to 64 output channels.",
+        "With input 224x224, padding 1, kernel 3 and stride 1, each spatial size is (224 + 2 - 3) / 1 + 1 = 224, so the output is 1 x 64 x 224 x 224, which is torch.Size([1, 64, 224, 224])."
+      ]
+    },
+    "da5013-2026-t1-endterm-fn-q18": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall that a 1 × 1 convolution looks at one pixel position at a time, so it does not enlarge the receptive field, and it is cheap to compute. Ask what such a layer can add on top of its channel mixing: it is followed by an activation function, which adds non-linearity.",
+        "Check the options against this. A 1 × 1 convolution keeps the spatial size of the feature map unchanged, so it cannot increase spatial resolution, which rules out the first option. It also does not perform pooling, which rules out the option about Max Pooling in the residual mapping.",
+        "The skip connections stay in place in a bottleneck block; the 1 × 1 layers sit inside the residual branch and do not replace the identity shortcut, which rules out the option claiming they remove the need for skip connections.",
+        "The correct answer is the option saying 1 × 1 convolutions add non-linearity through activation functions without increasing the receptive field or computational cost too much. They add extra depth and non-linear transformations at little cost, in addition to reducing dimensions."
+      ]
+    },
+    "da5013-2026-t1-endterm-fn-q19": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "In YOLO training, a ground-truth object is assigned to the grid cell containing its centre, and among the several boxes that cell predicts, only one is made responsible for that object. The rule for choosing it is the one with the highest IoU against the ground-truth box.",
+        "Only the responsible predictor has its coordinate and class losses updated for that object. The other boxes in the cell are not chosen as responsible, so the option saying all boxes are responsible and updated together is wrong, and the class probability option is wrong because class probabilities are predicted per cell, not used to pick a predictor.",
+        "Picking the box closest to the image centre has no connection to the object or the ground truth, so it is not the rule. Choosing by highest IoU with the ground truth is the correct statement.",
+        "The varying number of boxes drawn on different images comes from inference-time filtering, namely the confidence score threshold and non-maximum suppression, not from the training assignment. So the answer is the box with the highest IoU with the ground truth."
+      ]
+    },
+    "da5013-2026-t1-endterm-fn-q21": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The key idea is to find the layer that upsamples by moving values from the channel dimension into the spatial grid, rather than by interpolating or pooling. Pooling layers shrink spatial size, and interpolation fills in new values with a fixed formula.",
+        "SRResNet and SRGAN use upsampling blocks that first apply a convolution producing r squared times as many channels, where r is the scale factor. The following layer reshapes an H x W x (C times r squared) tensor into an (rH) x (rW) x C tensor, so the channel values become spatial pixels.",
+        "Option c, the Pixel Shuffle (sub-pixel convolution) layer, is the one that does this rearrangement. Max pooling with stride 2 downsamples, bilinear interpolation resizes with a fixed smoothing rule and does not move channel values, and global average pooling collapses the spatial dimensions to 1 x 1, so those three are wrong."
+      ]
+    },
+    "da5013-2026-t1-endterm-fn-q22": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Fast R-CNN runs the backbone once to get a shared convolutional feature map, and then needs a way to turn each region proposal, which has a different size, into a feature vector of fixed size for the fully connected layers.",
+        "The Region of Interest (RoI) Pooling layer projects each proposal onto the shared feature map and divides that region into a fixed grid (for example 7 x 7), then max-pools each cell. This gives the same output size for every proposal, so it is the component that does this job.",
+        "The Region Proposal Network only generates candidate boxes and anchors, and the stack of 3 x 3 convolutions is just part of the backbone that builds the feature map. Global Average Pooling from GoogLeNet is a different classification-head design and is not part of Fast R-CNN. So the answer is the Region of Interest (RoI) Pooling layer."
+      ]
+    },
+    "da5013-2026-t1-endterm-fn-q23": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A 1 × 1 convolution mixes information across channels while leaving the spatial size unchanged, so its output depth can be chosen freely. Think about what happens to the cost of a later 3 × 3 or 5 × 5 convolution when its input has many channels.",
+        "In an Inception module, a 1 × 1 convolution with fewer output filters is placed before each 3 × 3 and 5 × 5 convolution, and also after the max-pooling branch. This shrinks the depth of the feature maps entering the expensive larger filters.",
+        "The multiply-add count of a large convolution scales with its input depth, so reducing depth first cuts computation sharply. This lets the network go deeper and wider without a huge increase in cost, so the answer is the option about reducing feature-map depth to manage computational complexity."
+      ]
+    }
+  }
+}

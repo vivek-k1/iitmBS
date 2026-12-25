@@ -83,6 +83,106 @@
         "dL/dy_hat = y_hat - y = 2 (the 1/2 cancels the power 2), and dy_hat/dw = x = 3.",
         "dL/dw = 2 * 3 = 6."
       ]
+    },
+    "da5006-2025-t3-endterm-fn-q6": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall that a Feature Pyramid Network builds a multi-scale feature pyramid from a backbone, where the bottom-up pathway gives fine-resolution features with weak semantics and the deeper layers give coarse features with strong semantics.",
+        "The top-down pathway upsamples the coarser, semantically rich maps and merges them with the same-resolution maps from the bottom-up pathway through lateral 1x1 convolutional connections. This passes high-level meaning down to the high-resolution levels.",
+        "Option b matches this: the purpose is to enrich high-resolution feature maps with strong semantics from deeper layers. Option a is wrong because the top-down path does not mainly enlarge the receptive field of the lowest-resolution level, option c is wrong because NMS is a post-processing step not performed by the FPN pathway, and option d is wrong because anchor count is set by the detector design, not by this pathway."
+      ]
+    },
+    "da5006-2025-t3-endterm-fn-q9": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A disentangled representation is judged by whether each latent dimension captures a single ground-truth generative factor, so the evaluation metric must measure the dependence between latent codes and known factors of variation.",
+        "Mutual Information Gap (MIG) does this directly: for each factor it computes the mutual information with every latent dimension, then takes the normalised gap between the top two latents. A large gap means one latent carries that factor and the others do not.",
+        "Mean Average Precision is a detection and retrieval measure, KL divergence is a training regulariser rather than a disentanglement score, and sparsity of one-hot codes describes a coding scheme, not disentanglement. So the answer is option a, Using Mutual Information Gap."
+      ]
+    },
+    "da5006-2025-t3-endterm-fn-q10": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "Recall what each model family optimises or how it samples: VAEs maximise an evidence lower bound, GANs use an adversarial min-max game with no explicit likelihood, diffusion models sample by iterating a denoising chain, and autoregressive models use the chain rule of probability.",
+        "Option a is true: the VAE objective (the ELBO) is a lower bound on the data log-likelihood, since the KL gap to the true posterior is non-negative. Option d is true: an autoregressive model writes the joint p(x) as a product of conditionals p(x_i | x_1, ..., x_{i-1}) by the chain rule.",
+        "Option c is true: a diffusion model can use fewer sampling steps for faster generation at some cost in sample quality, or more steps for better quality at the cost of speed. Option b is false: GANs do not perform explicit maximum likelihood estimation, because the generator is trained through a discriminator game and never gives a tractable likelihood.",
+        "The true statements are a, c and d."
+      ]
+    },
+    "da5006-2025-t3-endterm-fn-q11": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "Classifier-free guidance mixes the conditional and unconditional noise predictions, roughly as unconditional + γ × (conditional − unconditional). Raising γ pushes samples harder toward the condition, which changes both how closely they match the condition and how varied they are.",
+        "The claim that higher guidance improves fidelity to the conditioning signal is correct, because the update pushes the sample further in the direction the condition favours. The claim that it reduces sample diversity at very high values is also correct, since strong guidance concentrates samples on a narrow, highly typical region of the distribution.",
+        "The claim that it always reduces mode collapse to zero is false. Guidance trades diversity for fidelity and does not eliminate mode collapse; at high scales it can actually make collapse worse. The claim that it is equivalent to classifier guidance is also false. Classifier-free guidance needs no separate classifier and only resembles classifier guidance in its score-space form.",
+        "Correct options: the one saying it improves fidelity to the conditioning signal, and the one saying it reduces sample diversity at very high values."
+      ]
+    },
+    "da5006-2025-t3-endterm-fn-q12": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Check each statement against what the model actually computes: a linear autoencoder, global attention over encoder states, the permutation behaviour of self-attention, and how captioning models can vary their output.",
+        "Option a is correct. A linear autoencoder trained with MSE and no activation, with a hidden layer smaller than the input, learns a subspace spanning the top principal components, so it matches PCA up to an invertible linear transform (rotation).",
+        "Option b is correct. Global attention, as in Bahdanau or Luong attention, scores every encoder time step against the current decoder state at each decoding step, producing alignment weights over all of them.",
+        "Option c is correct. Self-attention is permutation-equivariant, so it has no built-in sense of order; positional encodings add the order information. Option d is false. Sampling with different random seeds, or conditioning on a style token or style embedding, lets a model produce several semantically similar captions in different styles for the same image."
+      ]
+    },
+    "da5006-2025-t3-endterm-fn-q16": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Mixup is a data augmentation method that builds new training examples by blending pairs of images and their labels using a random weight drawn from a Beta distribution.",
+        "Each new sample is a convex combination of two inputs, x = λx_i + (1−λ)x_j, and the target is the same weighted mix of the one-hot labels, y = λy_i + (1−λ)y_j. Training on these pushes the model to behave linearly in between training examples.",
+        "Option a is wrong because mixup softens labels rather than hardening them. Option c is wrong because mixup does not remove any samples. Option d is wrong because mixup does not change input resolution or model capacity.",
+        "So the correct answer is the option saying mixup creates convex combinations of inputs and labels to encourage linear behaviour between classes."
+      ]
+    },
+    "da5006-2025-t3-endterm-fn-q18": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Batch Normalization normalizes activations using statistics computed over the current mini-batch during training, and keeps separate running estimates of mean and variance that are updated along the way for use at inference time.",
+        "Option b says exactly this: during training it normalizes with the batch mean and variance and updates the running estimates, which are then used at inference.",
+        "Option a is wrong because training does not use running statistics; they are only for inference. Option c is wrong because batch statistics are the whole point during training. Option d is wrong because GroupNorm normalizes over channel groups within a single sample, not over the batch."
+      ]
+    },
+    "da5006-2025-t3-endterm-fn-q19": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Exploding and vanishing gradients in RNNs come from repeated multiplication by the recurrent weight matrix over many time steps, so the fixes are ones that control the size of those products or give gradients a stable path back through time.",
+        "Gradient clipping caps the norm of the gradient before each update, which directly stops exploding gradients. Orthogonal or identity initialization of the recurrent weights keeps the repeated products close to norm one at the start of training, which reduces both exploding and vanishing gradients.",
+        "LSTM and GRU cells add gating and an additive memory path (the cell state or update gate), which lets gradients flow over long spans and reduces vanishing gradients. Randomly reversing input sequences as augmentation does not change the gradient dynamics at all; it only changes the training data, so it is not a fix.",
+        "The correct options are a (gradient clipping), b (orthogonal or identity initialization of recurrent weights) and c (using LSTM or GRU cells). Option d (random reversal augmentation) is not a technique for mitigating exploding or vanishing gradients."
+      ]
     }
   }
 }

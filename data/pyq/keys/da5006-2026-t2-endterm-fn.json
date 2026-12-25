@@ -52,6 +52,358 @@
         "Noise part: sqrt(1 - 0.81)*(-1) = -sqrt(0.19) = -0.4359.",
         "x_t = 1.8 - 0.4359 = 1.364."
       ]
+    },
+    "da5006-2026-t2-endterm-fn-q30": {
+      "model": "claude-haiku-5-5",
+      "value": "31",
+      "steps": [
+        "For a convolution, the output size along one spatial dimension is floor((N + 2P - K) / S) + 1, where N is the input size, P the padding, K the kernel size and S the stride.",
+        "Substitute N = 63, P = 1, K = 5 and S = 2: (63 + 2 - 5) / 2 = 60 / 2 = 30, which is an exact integer so the floor does nothing.",
+        "The output size along each spatial dimension is 30 + 1 = 31, so the output feature map is 31×31."
+      ]
+    },
+    "da5006-2026-t2-endterm-fn-q31": {
+      "model": "claude-haiku-5-5",
+      "value": "2.0",
+      "steps": [
+        "Convolving two Gaussians gives a Gaussian whose variance is the sum of the two variances, so the standard deviations combine as the square root of the sum of their squares, not by adding them directly.",
+        "Here the two standard deviations are 1.2 and 1.6, so their squares are 1.44 and 2.56, which sum to 4.00.",
+        "The equivalent standard deviation is the square root of 4.00, which is 2.0."
+      ]
+    },
+    "da5006-2026-t2-endterm-fn-q33": {
+      "model": "claude-haiku-5-5",
+      "value": "4640",
+      "steps": [
+        "Each output channel has its own filter, and each filter spans all input channels. So the weight count is kernel height times kernel width times input channels times output channels.",
+        "Weights = 3 × 3 × 16 × 32 = 9 × 512 = 4608.",
+        "There is one bias per output channel, so biases = 32. Adding the weights and biases gives 4608 + 32 = 4640 trainable parameters."
+      ]
+    },
+    "da5006-2026-t2-endterm-fn-q34": {
+      "model": "claude-haiku-5-5",
+      "value": "2336",
+      "steps": [
+        "A depthwise-separable convolution splits the work into two parts: a depthwise convolution that uses one spatial filter per input channel, and a pointwise 1×1 convolution that mixes channels. Count the weights of each part separately and add them.",
+        "The depthwise stage has one 3×3 filter for each of the 32 input channels, so it has 32 × 3 × 3 = 288 weights.",
+        "The pointwise stage is a 1×1 convolution from 32 input channels to 64 output channels, so it has 32 × 1 × 1 × 64 = 2048 weights. Biases are ignored, as the question asks.",
+        "Adding the two stages gives 288 + 2048 = 2336 weights in total."
+      ]
+    },
+    "da5006-2026-t2-endterm-fn-q2": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Storage size is the number of values multiplied by the bytes per value. Here each value is a 32-bit float, which is 4 bytes, and an RGB image has 3 channels per pixel.",
+        "The image has 128 × 96 = 12,288 pixels. With 3 channels that is 12,288 × 3 = 36,864 values.",
+        "Each value takes 4 bytes, so 36,864 × 4 = 147,456 bytes. Option c (147,456) is the correct answer; option a is only the value count, which would be the size if each value were 1 byte."
+      ]
+    },
+    "da5006-2026-t2-endterm-fn-q3": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Convolution equals cross-correlation with the kernel flipped (reversed left to right). So the routine needs the reversed version of h, not h itself.",
+        "Reversing h = [2, -1, 3] gives [3, -1, 2], which is the filter to supply to the cross-correlation routine.",
+        "The option [2, -1, 3] is the original filter, so the routine would still perform correlation. The option [-2, 1, -3] is the negated filter, not the reversed one. The option [3, 1, 2] has the wrong middle sign and is not a reversal of h. So the answer is [3, -1, 2]."
+      ]
+    },
+    "da5006-2026-t2-endterm-fn-q4": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The image gradient at a point is the vector of partial derivatives of intensity, and it points in the direction of fastest intensity change. Lines of constant intensity (isophotes) are always perpendicular to the gradient.",
+        "On an ideal straight intensity edge, intensity changes sharply across the edge and stays constant along it. So the fastest change happens across the edge, and the gradient points across the edge.",
+        "The tangent direction and the isophote both run along the edge, so the gradient cannot point along either of them. Smoothing direction is not a property of the gradient at all.",
+        "The gradient therefore points approximately normal to the edge, which is option b."
+      ]
+    },
+    "da5006-2026-t2-endterm-fn-q6": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Rotation robustness in SIFT comes from how the descriptor is oriented, not from how keypoints are found or how the vector is scaled. Ask which step makes the descriptor's coordinate frame follow the image content.",
+        "SIFT estimates a dominant gradient orientation for each keypoint and then measures the descriptor's gradient histograms relative to that orientation. If the patch is rotated, the dominant orientation rotates with it, so the descriptor stays the same.",
+        "Multi-scale detection gives scale invariance, not rotation invariance. Normalizing the descriptor after histogram construction mainly gives robustness to illumination and contrast changes. Building a pyramid without assigning orientation does not address rotation at all.",
+        "The option that expresses local gradient orientations relative to the assigned keypoint orientation is the one responsible for rotation robustness, so the answer is option b."
+      ]
+    },
+    "da5006-2026-t2-endterm-fn-q7": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "When one tensor feeds several downstream branches that all affect the same scalar loss, the multivariable chain rule applies: the total derivative with respect to that tensor is the sum of the derivatives along each path.",
+        "Here the two branches each contribute a partial gradient dL/dh through their own path, so backpropagation adds these two contributions together to get the gradient at h.",
+        "Taking the maximum, multiplying the two branch gradients, or averaging them regardless of the graph are all wrong, because none of them matches the chain rule for a shared node. Summing the gradient contributions from the two branches is the correct choice."
+      ]
+    },
+    "da5006-2026-t2-endterm-fn-q8": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Momentum keeps a running velocity: each update adds a decaying sum of past gradients to the current gradient, so the update accumulates over time.",
+        "When successive gradients point in a similar direction, these contributions add up, so the velocity grows along that direction and the steps get larger than plain gradient descent with the same learning rate. At the same time, the averaging damps noisy, zig-zagging components of the gradient.",
+        "Option b states exactly this: it builds velocity in the consistent direction while smoothing short-term fluctuations. Option a is the opposite of what happens, option c is wrong because momentum does not make gradients unbiased, and option d is wrong because momentum does not force parameters to share one accumulated gradient."
+      ]
+    },
+    "da5006-2026-t2-endterm-fn-q9": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Compare what the two curves are doing. Training loss measures fit to the data the model has seen, and validation loss measures performance on held-out data, so their divergence says something about generalization.",
+        "Here training loss keeps falling while validation loss rises consistently. The gap between the two is widening, which is the classic sign of overfitting, where the model memorises training examples instead of learning patterns that carry over to new data.",
+        "The option saying the model is necessarily underfitting is wrong, because underfitting would show high training loss as well as high validation loss. The option saying the training objective is necessarily non-differentiable is wrong, since rising validation loss says nothing about differentiability. The option saying the model has reached the global optimum on unseen data is wrong, because a rising validation loss means the model is moving away from good performance on unseen data.",
+        "The most appropriate interpretation is option b: generalization is getting worse even though optimisation on the training set keeps improving."
+      ]
+    },
+    "da5006-2026-t2-endterm-fn-q10": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A convolution layer's trainable weights are shared across all spatial positions, so their number depends only on the kernel size and the channel counts, not on the height or width of the input.",
+        "Here the kernel is 3×3 with 16 input and 32 output channels, giving 3 × 3 × 16 × 32 = 4608 weights (plus 32 biases if present). Neither figure involves 64 or 128.",
+        "Changing the input from 64×64 to 128×128 only changes the size of the output feature map (and the compute), so the number of trainable weights remains unchanged, which is option c. The other options are wrong because nothing in the weight count scales with spatial size."
+      ]
+    },
+    "da5006-2026-t2-endterm-fn-q11": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Because a convolution kernel is shared across the image, each coefficient takes part in computing the output at every spatial location it slides over. The multivariable chain rule then applies to each of those uses.",
+        "So the gradient of the loss with respect to one kernel coefficient is the sum of the separate contributions from every output location where that coefficient was applied. Option a is wrong because only the centre location is not special, and option c is wrong because the bias gradient is a different quantity. Option d is wrong because the forward pass uses all locations, not one chosen location.",
+        "The correct choice is option b: contributions accumulated from all output locations where that coefficient was used."
+      ]
+    },
+    "da5006-2026-t2-endterm-fn-q13": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A depthwise-separable convolution splits one dense convolution into two lighter stages: a per-channel spatial filter (depthwise) followed by a 1×1 convolution that mixes channels (pointwise). Think about what each stage costs compared with doing both jobs in one dense kernel.",
+        "For a dense k×k convolution from C_in to C_out channels, the cost per output position is about k×k×C_in×C_out multiplications. The depthwise stage costs only k×k×C_in and the 1×1 stage costs C_in×C_out, so the total is much smaller than the dense cost when k is larger than 1.",
+        "Option a is wrong because the 1×1 pointwise stage still mixes information across channels; only the spatial and channel operations are separated. Option c is wrong because the depthwise stage uses the same kernel size as a dense conv and does not enlarge the kernel for free. Option d is wrong because the output channel count is set by the pointwise stage and can differ from the input count.",
+        "The main advantage is that it factorizes spatial filtering and channel mixing into cheaper operations, which is option b."
+      ]
+    },
+    "da5006-2026-t2-endterm-fn-q14": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "With a small labeled dataset, the main risk is overfitting and destroying useful knowledge already stored in the pretrained weights, so the safest approach keeps that knowledge and changes it only slightly.",
+        "Option a throws away the pretrained weights and uses a very large learning rate, which is the opposite of conservative: the small dataset cannot train a whole network from scratch, and the big steps would wipe out the pretrained features.",
+        "Option c and option d are also not sensible: freezing the new prediction head while updating the old classifier reverses the purpose of the new head, and randomly permuting pretrained channels destroys the learned feature structure.",
+        "Option b is the conservative choice: it keeps the pretrained features and fine-tunes them with a smaller learning rate than the newly initialized layers, so the randomly initialized head can adapt while the pretrained backbone changes only gently."
+      ]
+    },
+    "da5006-2026-t2-endterm-fn-q15": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Two-stage object detectors, such as the R-CNN family, split detection into two phases: first a region proposal stage, then a classification and box refinement stage applied to those proposals.",
+        "Option a describes a one-stage detector like YOLO or SSD, which predicts detections densely in a single pass with no proposal step, so it is not two-stage.",
+        "Option c describes semantic segmentation, which predicts a class per pixel without localizing individual objects, and option d describes sequence models such as RNNs, which do not match object detection at all.",
+        "Option b matches the two-stage pattern: it generates candidate regions first and then makes predictions on those candidates, so it is the correct answer."
+      ]
+    },
+    "da5006-2026-t2-endterm-fn-q16": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Semantic segmentation labels every pixel, so the network must keep a spatial layout in its output rather than collapsing the image to a single vector.",
+        "Option b describes this: a spatial grid with C class scores at each output location. The per-pixel scores are then turned into a class label by taking the highest score at each location.",
+        "Option a is wrong because a single C-dimensional vector is what image classification produces, not per-pixel segmentation. Option c is wrong because one bounding box per class is object detection. Option d is wrong because segmentation output has spatial structure and no recurrent state per class."
+      ]
+    },
+    "da5006-2026-t2-endterm-fn-q17": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall that LSTMs and GRUs add gates (sigmoid-controlled signals between 0 and 1) to a basic recurrent unit so the network can decide how much of the past to keep and how much new input to write into the state.",
+        "Check the options against this purpose. Option a is wrong because these models still use nonlinearities such as tanh and sigmoid; the gates do not remove them. Option c is wrong because sequence order matters for recurrent models, so they are not permutation invariant. Option d is wrong because the recurrent state is not replaced by a fixed convolution kernel.",
+        "Option b matches: the gates regulate how information is retained and updated across timesteps, which helps the network keep long-range information and reduces vanishing gradients. So the answer is option b."
+      ]
+    },
+    "da5006-2026-t2-endterm-fn-q18": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In self-attention, each token's query is compared with every key by a dot product, and a softmax turns those scores into attention weights that are then used to take a weighted sum of the value vectors.",
+        "Changing only the query of one token leaves all keys and values untouched, so the scores for that token change. Its softmax weights therefore change, and so does its weighted combination of values.",
+        "The number of tokens, the dimensionality of the value vectors and the number of layers are all fixed by the model's design and are not affected by a change in one query vector. So the answer is the option saying the attention weights used to combine the value vectors for that token change."
+      ]
+    },
+    "da5006-2026-t2-endterm-fn-q19": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A Vision Transformer needs the image to be turned into a sequence of tokens, because attention operates on token sequences, so the key question is how the image is split into those tokens.",
+        "In a Vision Transformer, the image is cut into fixed-size patches (for example 16 by 16 pixels). Each patch is flattened and passed through a learned linear projection to give a token embedding, with position embeddings added.",
+        "Option a is wrong because treating the whole batch as one token discards the spatial structure and the batch is not a token. Option c is wrong because patches are not replaced by class labels before attention, since labels are not available at inference. Option d is wrong because a single global mean colour throws away almost all the image information. So the answer is: divide the image into patches and map the patches to token embeddings."
+      ]
+    },
+    "da5006-2026-t2-endterm-fn-q20": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall the basic difference between the two families: a VAE is a latent-variable model trained by maximising a variational lower bound (ELBO), which includes a KL term that regularises the approximate posterior q(z|x) towards a prior. A GAN instead trains a generator and a discriminator against each other with an adversarial objective.",
+        "Option a is wrong because a GAN has no encoder by default; its generator maps noise to images, and the Gaussian posterior is a feature of VAEs. Option c is wrong because a VAE is trained with its reconstruction and KL loss, not by a discriminator. Option d is wrong because the two families optimise different objectives, not the same one with different optimisers.",
+        "Option b matches both descriptions: the VAE uses a latent-variable objective with a regularised approximate posterior, and the GAN uses an adversarial objective. So the answer is option b."
+      ]
+    },
+    "da5006-2026-t2-endterm-fn-q21": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Classifier-free guidance avoids a separate classifier, so the guidance signal has to come from the diffusion model itself. Think about how the model is trained and what two outputs it can produce at sampling time.",
+        "Other options fail on this point. Two external classifiers, a forward-noise sample mixed with a segmentation mask, or two unconditioned latent codes do not come from the diffusion model's own predictions, so they are not the mechanism used.",
+        "Classifier-free guidance uses the same network to predict noise both with the condition (such as a text prompt or class label) and without it, which is the unconditional prediction. The sampler then extrapolates from the unconditional prediction toward the conditional one, scaled by a guidance weight, so the answer is option b."
+      ]
+    },
+    "da5006-2026-t2-endterm-fn-q22": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "A normalized averaging filter has weights that sum to 1, and a Gaussian filter gets wider as its scale (sigma) grows. Cross-correlation and convolution differ only in whether the filter is flipped before it slides over the image.",
+        "Option a is correct: for a constant region, each output is the weighted sum of identical values, and the weights sum to 1, so the constant is preserved away from the image border. Option b is correct: a larger Gaussian blurs more, so it removes finer detail and keeps only coarse structure.",
+        "Option c is correct: an image pyramid stores the image at several resolutions, so it captures information at multiple spatial scales. Option d is wrong: cross-correlation slides the filter without flipping it, while convolution is the operation that flips it first. So the correct options are a, b and c."
+      ]
+    },
+    "da5006-2026-t2-endterm-fn-q23": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Recall how each statement relates to training neural networks: backpropagation, regularization, gradient-descent variants, and how validation performance behaves during training.",
+        "Option a is correct: backpropagation is an efficient way to apply the chain rule to every node of a computation graph, reusing intermediate gradients instead of recomputing them.",
+        "Options b and c are correct: regularization such as weight decay changes the objective and therefore the learned weights even with the same architecture, and methods like momentum or Adam combine current and past gradients to update parameters. Option d is wrong because validation performance is noisy and need not improve after every single parameter update.",
+        "The correct options are a, b and c: backpropagation applies the chain rule efficiently, regularization can change the learned solution with the same architecture, and gradient-descent variants use current and past gradient information. Option d is false."
+      ]
+    },
+    "da5006-2026-t2-endterm-fn-q24": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "This is a select-all question, so each statement must be checked on its own against what convolutional architectures and transfer learning actually do.",
+        "Option a is correct: a convolution kernel has one set of weights that is slid across the whole image, so the same parameters are reused at every spatial location. Option b is correct: Inception-style blocks run several branches in parallel, such as 1x1, 3x3 and 5x5 convolutions with pooling, and concatenate their outputs.",
+        "Option c is correct: a residual connection adds the block's input directly to the output of its learned transformation, which gives a shortcut path that skips the transformation. Option d is wrong: finetuning starts from pretrained weights and keeps them as the initialisation, updating them with gradient descent rather than discarding them.",
+        "The correct statements are a, b and c; only d is false."
+      ]
+    },
+    "da5006-2026-t2-endterm-fn-q25": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Recall how the main detector families differ: two-stage detectors (the R-CNN family) first generate candidate regions and then classify and refine them, while single-stage detectors (such as YOLO and SSD) predict boxes and classes directly over a dense grid or set of anchors. Also recall that segmentation assigns a label to every pixel, so its output is spatially resolved, whereas detection outputs a sparse set of boxes with labels.",
+        "Option a is correct: two-stage detectors separate proposal generation from the later prediction on those candidates. Option b is also correct: single-stage detectors output final detections without a separate proposal-processing stage.",
+        "Option c is correct: segmentation is a dense prediction task, since it produces a per-pixel output with the spatial layout of the image. Option d is wrong: detection gives bounding boxes with class labels, while segmentation gives per-pixel masks, so the output representations are not identical.",
+        "The correct statements are a, b and c."
+      ]
+    },
+    "da5006-2026-t2-endterm-fn-q26": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Check each statement against what recurrent and temporal models actually do: they process inputs in order, carry hidden state across time, and are trained by propagating gradients through the unrolled time steps.",
+        "Option a is correct: recurrent models process ordered sequences of visual features, such as frame-by-frame features from a video, one step at a time. Option b is correct: backpropagation through time unrolls the recurrent model and passes gradients back across the timesteps.",
+        "Option c is correct: LSTMs use input, forget and output gates, and GRUs use update and reset gates to control what information is kept or overwritten. Option d is wrong: a temporal model that uses frame order will generally give different outputs when the frames are shuffled, so this is not true by definition.",
+        "The correct options are a, b and c."
+      ]
+    },
+    "da5006-2026-t2-endterm-fn-q27": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Recall what each statement claims about attention, self-attention, Vision Transformers and segmentation. Soft attention computes a weighted average of features, and self-attention lets each token's output be computed from other tokens.",
+        "Option a is correct: soft attention assigns a continuous weight to each visual feature and sums them, which gives a weighted combination of visual features. Option b is correct: in self-attention, each token's new representation is built from its interactions with all other tokens.",
+        "Option c is correct: Vision Transformers split an image into patches, embed them as tokens, and process them with standard transformer blocks. Option d is wrong: transformer-based segmentation predicts a label for each pixel or region, not a single label for the whole image.",
+        "The correct statements are a, b and c."
+      ]
+    },
+    "da5006-2026-t2-endterm-fn-q28": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "For each statement, check whether it correctly describes the core mechanism of the generative model it names, such as the training objective, the latent variable structure, the forward and reverse processes, or what guidance requires at sampling time.",
+        "GAN training is a two-player game in which a generator and a discriminator optimise opposing adversarial objectives, so the first statement is correct. VAEs introduce latent variables and train an approximate posterior that is regularised towards a prior through a KL term, so the second statement is correct.",
+        "DDPMs define a fixed forward process that gradually adds Gaussian noise to data, and they learn a reverse process that denoises step by step, so the third statement is correct. Classifier-free guidance does not need a separate external classifier; it combines conditional and unconditional predictions from one model, so the fourth statement is wrong.",
+        "The correct options are a, b and c."
+      ]
+    },
+    "da5006-2026-t2-endterm-fn-q29": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Recall what each method does: SimCLR and MoCo are contrastive self-supervised methods, and CLIP is a contrastive model that aligns images with text, so check each statement against that.",
+        "SimCLR is a self-supervised contrastive method, and MoCo (Momentum Contrast) is a contrastive representation-learning method, so options a and b are correct.",
+        "CLIP learns a shared embedding space for images and captions, pulling matching image-text pairs together, so option c is correct. Option d is wrong because in SimCLR a positive pair is two augmented views of the same image, not two unrelated images that share a predicted class.",
+        "The correct statements are a, b and c."
+      ]
     }
   }
 }

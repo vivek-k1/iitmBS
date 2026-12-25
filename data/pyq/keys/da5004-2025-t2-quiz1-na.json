@@ -98,6 +98,100 @@
         "The column for t = 1 is the 0.07, is 0.04, sky 0.23, today 0.03, very 0.22, blue 0.33. The top two are blue (0.33) and sky (0.23); very at 0.22 just misses.",
         "P(sky) = 0.23 / (0.33 + 0.23) = 0.23 / 0.56 = 0.4107, which is 0.41 to two decimals."
       ]
+    },
+    "da5004-2025-t2-quiz1-na-q135": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Recall how the transformer architecture handles its input. Unlike recurrent networks such as RNNs and LSTMs, it has no hidden state that carries information from one token to the next.",
+        "Self-attention computes relationships between every pair of tokens using matrix operations on the whole sequence. Position information is added through positional encodings, so the order does not have to be processed step by step.",
+        "So the option saying tokens are handled one at a time (sequentially) describes recurrent models, not transformers. The option saying reverse order is not how they work, and the options saying they wait for the full input or process only after seeing it all are also not the defining feature. The correct answer is that transformers process all input tokens at once, in parallel."
+      ]
+    },
+    "da5004-2025-t2-quiz1-na-q136": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "In scaled dot-product attention, each query is compared with every key to give a raw score, and these scores need to be turned into weights that can be used to average the values.",
+        "Softmax exponentiates each score and divides by the sum, so the attention weights for each query are all between 0 and 1 and add up to 1, which is a probability distribution over the keys.",
+        "The option saying it normalizes attention scores to a probability distribution is correct. Adding non-linearity is not its purpose here, since the attention weights are computed from dot products, and predicting a class or removing redundant features are the jobs of other components."
+      ]
+    },
+    "da5004-2025-t2-quiz1-na-q137": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall the two pre-training objectives: causal language modeling predicts each token from the tokens before it (left to right), while masked language modeling hides some tokens in the input and predicts them using context from both sides.",
+        "GPT is an autoregressive decoder model trained with causal language modeling, so the option saying GPT uses causal LM and BERT uses masked LM matches this.",
+        "The option that swaps the two objectives is wrong because BERT is not trained to predict the next token, and GPT does not mask random tokens. The options saying both use the same objective are wrong because the two models use different objectives."
+      ]
+    },
+    "da5004-2025-t2-quiz1-na-q138": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Top-K sampling restricts the next-token choice to the K most probable tokens, renormalises their probabilities, and samples from that set. The value of K therefore controls how many candidates are allowed.",
+        "A larger K admits more candidate tokens, including less likely ones, so the output becomes more varied. Option a is the reverse of this: a small K, not a large one, makes generation more deterministic and repetitive. Option b is also wrong, since Top-K does not penalise high-frequency words specifically. Option d is wrong because allowing more tokens does not guarantee grammatical correctness.",
+        "The trade-off is that if K is made too large, low-probability and off-topic tokens can be selected, which can hurt coherence. So the correct answer is the option stating that a larger K increases diversity but may reduce coherence when K is too large."
+      ]
+    },
+    "da5004-2025-t2-quiz1-na-q139": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Residual connections add the input of a sub-layer to its output, so each block computes x + f(x) instead of only f(x). Think about what this does to the path that gradients take during backpropagation through many stacked layers.",
+        "The identity path lets gradients flow directly back to earlier layers without being repeatedly multiplied by the weights of every intervening layer. This keeps gradients from vanishing or exploding, which is what makes very deep transformers trainable.",
+        "Option a is wrong because residuals do not reduce memory; they often need to keep extra activations. Option b is wrong because batch normalization is not what residuals add, and they add only a cheap element-wise sum. Option d is wrong because residuals do not replace layer normalization; transformers use both.",
+        "The correct answer is option c: residual connections help train deep networks by enabling gradient flow."
+      ]
+    },
+    "da5004-2025-t2-quiz1-na-q140": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "Recall how causal language modelling works: the model predicts each token from the tokens before it, and a causal (triangular) attention mask stops it from looking at any later token.",
+        "Option a is true: under the causal mask, each position attends only to itself and earlier positions. Option b is true: CLM is trained by predicting the next token in the sequence, one position at a time.",
+        "Option c is false, because bidirectional context belongs to masked language modelling (as in BERT), where tokens can see both left and right neighbours. Option d is false, because CLM is the standard objective for decoder-only models such as GPT, while encoder-only models are normally trained with masked language modelling.",
+        "The true statements are a and b."
+      ]
+    },
+    "da5004-2025-t2-quiz1-na-q141": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "Think about what makes transformers practical at scale: their architecture (self-attention, no recurrence) and the pre-train then fine-tune workflow.",
+        "Option a is valid: self-attention processes all tokens of a sequence at once rather than one step at a time, so training parallelises well on GPUs and is much faster than recurrent models.",
+        "Option d is valid: a single large pre-trained transformer can be adapted to many downstream tasks such as classification, question answering or summarisation through fine-tuning or prompting.",
+        "Options b and c are wrong. Transformers do not use recurrence; they handle long-range dependencies through attention over all positions, and they are not restricted to short inputs by design (their context length is a practical limit, not a fundamental one). So the valid reasons are a and d."
+      ]
+    },
+    "da5004-2025-t2-quiz1-na-q143": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Top-K sampling keeps a fixed number K of the highest-probability tokens at each step, while top-p (nucleus) sampling sorts tokens by probability and keeps the smallest set whose cumulative probability reaches p, so the set size changes from step to step.",
+        "Option a describes Top-K, not top-p, because top-p does not use a fixed count of tokens. Option c is wrong because top-p does not give the selected tokens equal probability; it renormalises their original probabilities.",
+        "Option d is wrong because nucleus sampling excludes low-probability tokens rather than selecting them, and it does not guarantee diversity in that way.",
+        "Only option b matches the definition: top-p samples from the smallest set of tokens whose cumulative probability exceeds p. So the answer is b alone."
+      ]
     }
   }
 }

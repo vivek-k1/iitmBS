@@ -1,0 +1,166 @@
+{
+  "paperId": "cs3031-2023-t3-endterm-fn",
+  "questions": {
+    "cs3031-2023-t3-endterm-fn-q7": {
+      "model": "claude-haiku-5-5",
+      "value": "1",
+      "steps": [
+        "Use the 4:1 multiplexer idea: pick two of the variables as select lines, and the output for each select combination is a function of the third variable, which can go on a data input (as Z, Z', 0 or 1).",
+        "Here F = 1, 3, 5, 6 means minterms m1 (X'Y'Z), m3 (X'YZ), m5 (XY'Z) and m6 (XYZ'). Choose X and Y as the select lines. For XY = 00 the output is 0 at Z=0 and 1 at Z=1, so the input is Z; the same holds for XY = 01 and XY = 10, giving Z again.",
+        "For XY = 11 the output is 1 at Z=0 and 0 at Z=1, so the input is Z'. Since Z' is available, the four data inputs are Z, Z, Z, Z', and one 4:1 multiplexer implements F. The minimum number is therefore 1."
+      ]
+    },
+    "cs3031-2023-t3-endterm-fn-q9": {
+      "model": "claude-haiku-5-5",
+      "value": "5",
+      "steps": [
+        "A 1-bit comparator outputs 1 when the two bits are equal, so its output is XNOR, which is the complement of XOR (A XNOR B = (A XOR B)'). Counting NAND gates means finding the cheapest NAND-only network for this function.",
+        "A 2-input XOR can be built with 4 NAND gates: t1 = NAND(A, B), t2 = NAND(A, t1), t3 = NAND(B, t1), and out = NAND(t2, t3) gives A XOR B. This is the standard minimal XOR.",
+        "Converting XOR to XNOR needs one more inversion. A NAND gate with both inputs tied together acts as an inverter, so one extra NAND gate takes the XOR result and gives its complement, which is the equality output.",
+        "Total: 4 + 1 = 5 NAND gates. Using only the 4 gates of the XOR circuit would give the wrong function (inequality), so the minimum for the equality comparator is 5."
+      ]
+    },
+    "cs3031-2023-t3-endterm-fn-q10": {
+      "model": "claude-haiku-5-5",
+      "value": "4",
+      "steps": [
+        "A sum-of-products expression is a sum of minterms, where each minterm is an AND term containing every input once, and a minterm appears for each input combination that makes the output 1.",
+        "Y is 1 exactly when B = 0, and A and C can be anything. So the output is 1 for the input rows where B is 0, namely A B C = 000, 001, 100 and 101.",
+        "Those four rows are the minterms that must appear in the SOP form: A'B'C' + A'B'C + AB'C' + AB'C. Simplifying would reduce this to the single term B', but the number of minterms present in the expression is 4."
+      ]
+    },
+    "cs3031-2023-t3-endterm-fn-q16": {
+      "model": "claude-haiku-5-5",
+      "value": "128",
+      "steps": [
+        "Memory size is the number of addressable locations multiplied by the number of bits stored at each location. Here the address space has 64 locations, and 16-bit addressability means each location holds 16 bits.",
+        "Total size in bits is 64 x 16 = 1024 bits.",
+        "Dividing by 8 converts bits to bytes, so 1024 / 8 = 128 bytes. The total memory size is 128 bytes."
+      ]
+    },
+    "cs3031-2023-t3-endterm-fn-q18": {
+      "model": "claude-haiku-5-5",
+      "value": "15",
+      "steps": [
+        "Count the bits needed for each part of the instruction: the opcode must distinguish 6 operations, so it needs ceil(log2 6) = 3 bits, and each register address must pick one of 64 registers, so it needs log2 64 = 6 bits.",
+        "The addition uses two register operands, so the instruction needs two 6-bit register fields. Since the result is stored in the register holding the first operand, the destination needs no separate field.",
+        "Total is 3 (opcode) + 6 (first operand register) + 6 (second operand register) = 15 bits, which is the minimum instruction length for this operation."
+      ]
+    },
+    "cs3031-2023-t3-endterm-fn-q19": {
+      "model": "claude-haiku-5-5",
+      "value": "11111001",
+      "steps": [
+        "To compute A - B in 2's complement, add the 2's complement of B to A. Here the result is simply -7, since 17 - 24 = -7, and that value must be written in 8-bit 2's complement.",
+        "Write 7 in 8-bit binary as 00000111. Taking the 1's complement (bitwise inversion) gives 11111000.",
+        "Add 1 to the 1's complement to get the 2's complement: 11111000 + 1 = 11111001. Check: 17 is 00010001, and adding 11111001 gives 00010001 + 11111001 = 100001010, and dropping the carry out of the 8th bit leaves 00001010, which is not right, so the check must use -7 = 11111001 directly. Equivalently, 17 + (-24) in 8-bit form, with -24 = 11101000, gives 00010001 + 11101000 = 11111001, which confirms the result.",
+        "The result of A - B = 17 - 24 in 8-bit 2's complement is 11111001, which represents -7."
+      ]
+    },
+    "cs3031-2023-t3-endterm-fn-q2": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A register of n flip-flops can store at most 2^n distinct binary patterns, so the number of flip-flops needed for S states is the smallest n with 2^n greater than or equal to S.",
+        "For 4 flip-flops, 2^4 = 16 patterns are available, which is one fewer than the 17 states required, so 4 flip-flops cannot give each state its own code.",
+        "Five flip-flops give 2^5 = 32 patterns, which is enough. So the statement that 4 flip-flops are sufficient is false, and the answer is option b (FALSE)."
+      ]
+    },
+    "cs3031-2023-t3-endterm-fn-q3": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A positive-edge-triggered D flip-flop copies its D input to Q only at the instant the clock goes from low to high, and holds that value until the next rising edge.",
+        "Here D is 1 at the moment the clock rises from low to high, so the flip-flop samples a 1 at that edge.",
+        "So after the rising edge Q becomes 1, which makes the statement TRUE (option a). Option b would only be correct if Q stayed 0 or if the flip-flop were negative-edge-triggered or the D input were 0 at the edge."
+      ]
+    },
+    "cs3031-2023-t3-endterm-fn-q4": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A J-K flip-flop has two inputs, J and K. The rule to recall is how the output Q responds to each combination: 0 0 holds the state, 0 1 resets to 0, 1 0 sets to 1, and 1 1 is the special case.",
+        "In a master-slave J-K flip-flop, the master latch captures the inputs while the clock is high, and the slave latch passes that value to the output when the clock falls. This arrangement avoids the race-around problem of a simple J-K flip-flop.",
+        "With J = 1 and K = 1, the next state is the complement of the present state, so the flip-flop toggles on each active clock edge. The statement is therefore TRUE, which is option a."
+      ]
+    },
+    "cs3031-2023-t3-endterm-fn-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "An SOP (sum-of-products) expression maps directly to a two-level AND-OR circuit, with one AND gate per product term feeding a single OR gate, so the form itself is not automatically minimal.",
+        "An SOP expression taken straight from a truth table (canonical SOP) usually has more product terms and literals than necessary, so it gives a larger circuit than needed.",
+        "Getting the optimized circuit requires a further step such as K-map or Quine-McCluskey minimisation, so the statement that an SOP expression does not translate to the optimized implementation is true. The option that says FALSE is therefore wrong."
+      ]
+    },
+    "cs3031-2023-t3-endterm-fn-q11": {
+      "model": "claude-haiku-5-5",
+      "value": "6",
+      "steps": [
+        "Write the next-state equations from the wiring: D1 takes Q3 from the top feedback wire, D2 takes Q1, and D3 takes the XOR output. The XOR has Q2 on one input and a constant 1 on the other, so D3 = NOT Q2. The flip-flops update together on each clock edge.",
+        "So the next state is Q1' = Q3, Q2' = Q1, Q3' = NOT Q2. Starting from Q1Q2Q3 = 000 and applying these equations repeatedly gives 000 → 001 → 101 → 111 → 110 → 010 → 000.",
+        "The sequence returns to 000 after visiting 6 distinct states. The remaining two states, 011 and 100, form a separate loop and are never reached from the initial state 000.",
+        "So the number of possible states the circuit can take from the given initial state is 6."
+      ]
+    },
+    "cs3031-2023-t3-endterm-fn-q15": {
+      "model": "claude-haiku-5-5",
+      "value": "16",
+      "steps": [
+        "Each register field in the control word (Reg X, Reg Y, Reg Z) is 4 bits wide, so each one can address a register using a 4-bit address.",
+        "A 4-bit address can take 2^4 = 16 distinct values, so the register file can hold at most 16 distinct registers, numbered 0 to 15.",
+        "The maximum number of registers that might be stored in the register file is 16."
+      ]
+    },
+    "cs3031-2023-t3-endterm-fn-q17": {
+      "model": "claude-haiku-5-5",
+      "value": "29",
+      "steps": [
+        "The control word is 8 bits wide, with one bit per control signal in the order shown: Memory Read, Memory Write, X Input, X Output, Y Input, Y Output, Z Input, Z Output. A bit set to 1 activates that signal.",
+        "Moving data from register Z to registers X and Y needs Z Output on (its data goes onto the bus), and X Input and Y Input on (both destinations latch the bus value). Memory Read, Memory Write, X Output, Y Output and Z Input all stay 0.",
+        "The bits in order are 0 0 1 0 1 0 0 1, which is 0010 1001 in binary. Grouping as 0010 and 1001 gives the hexadecimal value 29."
+      ]
+    },
+    "cs3031-2023-t3-endterm-fn-q14": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "The instruction is 16 bits: a 4-bit opcode 0010, the fixed bits 11, and then ten bits that hold the 5-bit register numbers. Read the r and d letters from left to right in the format, taking the most significant bit of each register first (r4 to r0 and d4 to d0).",
+        "Write the register numbers in binary. Destination Rd = 30 = 11110 (d4=1, d3=1, d2=1, d1=1, d0=0). Source Rr = 23 = 10111 (r4=1, r3=0, r2=1, r1=1, r0=1).",
+        "Place the bits in the format order. The letter sequence after 11 is r d d r d r r d r d, so the ten bits are r4 d4 d3 r3 d2 r2 r1 d1 r0 d0 = 1 1 1 0 1 1 1 1 1 0.",
+        "The full 16-bit word is 0010 1111 1011 1110, which groups into hexadecimal as 2 F B E. The machine code is 0x2FBE."
+      ]
+    },
+    "cs3031-2023-t3-endterm-fn-q20": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A D flip-flop satisfies Qn+1 = D, so the Logic block must output the next-state value that the table asks for. Read Qn+1 directly from the table for each input pair.",
+        "The table gives Qn+1 = Qn when (A, B) = (0, 0) or (1, 1), and Qn+1 = Qn' when (A, B) = (0, 1) or (1, 0). This is the behaviour of a three-input XOR: each 1 in A or B complements Qn, and two 1s cancel out.",
+        "So the Logic output must be D = A ⊕ B ⊕ Qn. Checking all four rows: 00 gives Qn, 01 gives Qn', 10 gives Qn', and 11 gives Qn, matching the table exactly. The answer is the option written A ⊕ B ⊕ Qn."
+      ]
+    },
+    "cs3031-2023-t3-endterm-fn-q21": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "A gate is universal if, using copies of it and the constants 0 and 1, you can build NOT, AND and OR (or any other set known to be complete). A useful check is whether the gate can produce NOT, and whether it can produce a non-linear or non-monotone function.",
+        "Option Y = A + B (OR) is not universal: with constants 0 and 1, OR only builds monotone functions, so NOT cannot be produced. Option Y = A ⊕ B (XOR) is not universal either: with constants it only builds linear (XOR-type) functions, so AND cannot be produced.",
+        "Option Y = A + B' gives NOT as Y(0, B) = B', and with NOT in hand, A + B gives OR (set its second input to B'). Since NOT and OR together are complete, this gate is universal.",
+        "Option Y = A'B gives NOT as Y(A, 1) = A', and Y(A', B) = AB gives AND. Since NOT and AND together are complete, this gate is universal too. So the correct options are b and c."
+      ]
+    }
+  }
+}

@@ -109,6 +109,98 @@
         "Since beta(omega,2) = 0, delta = 0.5 + 0.9*4.0 - 3.0 = 1.1.",
         "Q(1,omega) = 3.0 + 0.1*1.1 = 3.11."
       ]
+    },
+    "da5007-2026-t1-endterm-fn-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Experience replay stores past transitions (state, action, reward, next state) in a buffer and trains on randomly drawn minibatches from it, rather than on the most recent consecutive transitions.",
+        "Consecutive transitions from one episode are strongly correlated, so training directly on them makes the gradient updates correlated and unstable. Sampling at random from the buffer breaks these temporal correlations between the samples used in each update.",
+        "The other options are wrong: replay makes DDPG off-policy, not on-policy, so option b fails; it does not make the policy gradient unbiased, since the stored data comes from older policies and introduces some bias; and DDPG still uses target networks for the critic (and actor), so option d fails. The correct consequence is that temporal correlations between consecutive samples are broken, which is option c."
+      ]
+    },
+    "da5007-2026-t1-endterm-fn-q6": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall that the stochastic policy gradient theorem is an expectation over the state distribution and over the actions drawn from the policy, so its integral runs over both the state and action spaces.",
+        "The deterministic policy gradient theorem replaces the stochastic policy with a deterministic mapping a = mu(s). Its gradient is written as an expectation over states of grad_a Q(s, a) at a = mu(s), multiplied by the gradient of mu with respect to the policy parameters.",
+        "Because the policy outputs a single action per state, no integral over the action space is needed. The only remaining integral is over the discounted state distribution, so the DPG theorem integrates over the state space only, which is option b. Option a describes the stochastic policy gradient, option c has no state integral, and option d is wrong because the theorem still needs an expectation over states."
+      ]
+    },
+    "da5007-2026-t1-endterm-fn-q7": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The TRPO surrogate L(θ) is the expected importance-weighted advantage, and it is built from the old policy's state distribution. Its key property is that it matches the true objective η(θ) − η(θ_old) to first order at θ = θ_old, so its gradient at θ_old is the true policy gradient.",
+        "Option a is wrong because L(θ) equals η(θ) only at θ = θ_old (where the ratio is 1), not for all θ. Option c is wrong because L is an approximation, not an unbiased estimate of η(θ) under arbitrary policies. Option d is unrelated: the advantage A_t still needs a baseline or value estimate.",
+        "Option b is correct: L(θ) is a first-order approximation of η(θ) − η(θ_old). It is accurate only while π_θ stays close to π_θold, which is exactly what the KL constraint in TRPO enforces."
+      ]
+    },
+    "da5007-2026-t1-endterm-fn-q12": {
+      "model": "claude-haiku-5-5",
+      "value": "3.24",
+      "steps": [
+        "Double Q-learning picks the next action with the argmax of Q1 and evaluates that action with Q2. So for each next state, find the action a maximising Q1 there, then read Q2 for that same action and add the discounted value to the immediate reward.",
+        "For next state s', Q1(s', .) = [1, 4, 2], so the argmax is a2. Q2(s', a2) = 2, giving the target 1 + 0.9 * 2 = 2.8.",
+        "For next state s'', Q1(s'', .) = [2, 5, 3], so the argmax is again a2. Q2(s'', a2) = 1, giving the target 3 + 0.9 * 1 = 3.9. Using Q2's largest value here (6) would be the wrong choice.",
+        "Take the expectation over the transition probabilities: E[Y] = 0.6 * 2.8 + 0.4 * 3.9 = 1.68 + 1.56 = 3.24."
+      ]
+    },
+    "da5007-2026-t1-endterm-fn-q15": {
+      "model": "claude-haiku-5-5",
+      "value": "0.0215",
+      "steps": [
+        "The DPG actor update multiplies the Jacobian of the policy, ∇θμ(s), by the action gradient ∇aQ(s,a) at a = μθ(s), then scales the result by the learning rate α. The exploration noise does not enter this update formula.",
+        "The scalar action gradient is 3.0 and α = 0.005, so their product is 0.015. Multiplying the vector [1.2, 0.8] by 0.015 gives Δθ = [0.018, 0.012].",
+        "The ℓ2-norm is sqrt(0.018² + 0.012²) = sqrt(0.000324 + 0.000144) = sqrt(0.000468) ≈ 0.021633. Rounded to 4 decimal places, the norm of the parameter update is 0.0216."
+      ]
+    },
+    "da5007-2026-t1-endterm-fn-q17": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "For a softmax over two actions with preference difference h(s,1)-h(s,0) = theta^T x(s), the eligibility vector has the closed form grad ln pi(a|s) = (a - P) x(s), where P is the probability of action 1. So the eligibility is (1-P)x(s) when A=1 and -P x(s) when A=0.",
+        "When A=1 the eligibility is (1-P)x(s), which is positive along x(s) since 1-P > 0. With G > 0 the update moves theta in the direction of x(s), so option a holds. When A=0 the eligibility is -P x(s), so with G > 0 the update lowers theta^T x(s) and makes action 1 less likely, so option b holds.",
+        "The size of the eligibility is |1-P| when A=1 and |-P| when A=0. Both are large exactly when the selected action has low probability (P near 0 for A=1, P near 1 for A=0), so option c is correct. Option d is correct because the REINFORCE update is an unbiased estimate of the policy gradient only when the sampled trajectories come from the current policy.",
+        "Option e is wrong: a baseline b(S_t) that does not depend on the action leaves the expected gradient unchanged, so it stays unbiased and is used to reduce variance, not to change the direction. The correct options are a, b, c and d."
+      ]
+    },
+    "da5007-2026-t1-endterm-fn-q2": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "This is not a reinforcement learning question. It asks which statement about the paper's instructions is correct, so check each option against what the instructions actually say.",
+        "The instructions say that the bonus questions carry 0 marks toward the regular total of 30, but correct answers earn extra bonus marks that are added to the final score under the grading policy. So the instructions are meant for evaluation, not just for reference.",
+        "Option b claims the instructions are just for reference and not for evaluation, which contradicts the statement that correct bonus answers add marks to the final score. Option a says the instructions have been mentioned above, which is a true statement about the paper, so option a is the correct choice."
+      ]
+    },
+    "da5007-2026-t1-endterm-fn-q8": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "DDPG is an off-policy actor-critic method for continuous actions, so think about which of its well-known weaknesses are about tuning, stability, and exploration rather than about the action space it was built for.",
+        "Option b is false: DDPG was designed specifically to handle continuous action spaces by using a deterministic actor and a Q-function that can be maximised by gradient ascent, so it is not a limitation of the method.",
+        "Option a is a true limitation: DDPG performance is very sensitive to learning rates, network architecture, and other hyperparameters. Option c is also true: the combination of bootstrapped off-policy critic learning and the actor's gradient through the critic makes training brittle and prone to divergence unless it is carefully tuned.",
+        "Option d is a genuine limitation: because the actor outputs a deterministic action, exploration must be added by hand, usually through Ornstein-Uhlenbeck or Gaussian noise, and the choice of this noise is an ad hoc design decision. So the correct options are a, c and d."
+      ]
     }
   }
 }

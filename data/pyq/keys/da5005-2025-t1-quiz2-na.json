@@ -24,6 +24,184 @@
         "Review 3 has 9 words, but \"the\" and \"was\" both come twice. Unique ones: the, plot, was, okay, but, acting, outstanding = 7.",
         "Total = 8 + 11 + 7 = 26. Counting the repeated \"the\" and \"was\" would wrongly give 28; a repeated word only makes the entry 2, it does not add a new non-zero entry."
       ]
+    },
+    "da5005-2025-t1-quiz2-na-q154": {
+      "model": "claude-haiku-5-5",
+      "value": "230",
+      "steps": [
+        "A simple RNN has three weight matrices: input-to-hidden (hidden size x input size), hidden-to-hidden (hidden size x hidden size), and hidden-to-output (output size x hidden size). Biases are excluded, so only these three matrices count.",
+        "The input-to-hidden matrix has 10 x 5 = 50 weights, and the hidden-to-hidden matrix has 10 x 10 = 100 weights.",
+        "The hidden-to-output matrix has 8 x 10 = 80 weights, since the output size of 8 is given and the output is computed from the 10 hidden units.",
+        "Adding the three matrices gives 50 + 100 + 80 = 230 trainable weights, excluding biases."
+      ]
+    },
+    "da5005-2025-t1-quiz2-na-q155": {
+      "model": "claude-haiku-5-5",
+      "value": "2",
+      "steps": [
+        "LoRA freezes the original weight matrix W of size d x k and trains two small matrices instead: B of size d x r and A of size r x k, where r is the rank. The number of new parameters is therefore r(d + k).",
+        "The matrix here is 100 x 100, so d = k = 100 and the LoRA parameter count is r(100 + 100) = 200r. The model's total of 1,000,000 parameters is not needed for this calculation.",
+        "Setting 200r = 400 gives r = 2."
+      ]
+    },
+    "da5005-2025-t1-quiz2-na-q138": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Recall how FastText builds a word vector: each word is represented as the sum (or average) of vectors for its character n-grams, plus the word itself, and the size of the result is set by the model's chosen embedding dimension.",
+        "The Reason is true: FastText does compute a word's final embedding by summing or averaging its subword n-gram vectors.",
+        "The Assertion is false: a word with many n-grams and a word with few n-grams both get a vector of the same fixed dimension (for example 300), because summing or averaging keeps the size constant. Only the number of vectors being combined changes, not the output size.",
+        "So the Reason is true but does not support the Assertion, since it describes the method that gives a fixed-size vector. The correct choice is that Assertion (A) is false but Reason (R) is true."
+      ]
+    },
+    "da5005-2025-t1-quiz2-na-q139": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "TF-IDF is high when a term appears often in one document (term frequency) but in few documents across the corpus (inverse document frequency). So the best candidate is a term that is frequent in this document yet rare in the rest of the corpus.",
+        "\"COVID-19\" is a general term that shows up in nearly every paper in a COVID-focused medical corpus, so its IDF is very low despite its frequency. \"vaccine\" and \"treatment\" are general medical words that appear across many papers in the corpus, so their IDF is also low.",
+        "\"Spike protein\" is specific to vaccine and coronavirus research. It is frequent in a document about COVID-19 vaccines but appears in relatively few papers across the corpus, so it gets the highest combination of term frequency and IDF. The answer is \"Spike protein\" (option b)."
+      ]
+    },
+    "da5005-2025-t1-quiz2-na-q140": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Recall which gradient problem each technique addresses: gradient clipping caps large gradient values, so it targets exploding gradients, while vanishing gradients need architectural fixes such as gated units or careful initialisation.",
+        "Option a is correct: an RNN processes inputs one step at a time and can take a sequence of any length, whereas a feedforward network has a fixed input size. Option b is correct: backpropagation through many time steps multiplies gradients repeatedly, causing them to vanish or explode. Option d is correct: a GRU has two gates and no separate cell state, so it has fewer weight matrices than an LSTM, which has three gates plus a cell state.",
+        "Option c is the incorrect statement. Gradient clipping rescales gradients that become too large, which fixes exploding gradients. It does nothing to fix vanishing gradients, which are small values, so the statement is wrong."
+      ]
+    },
+    "da5005-2025-t1-quiz2-na-q141": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Recall the role of each LSTM gate: the forget gate removes information from the cell state, the input gate decides what new information is written into the cell state, and the output gate controls what part of the cell state is exposed as the hidden state.",
+        "Option a is correct: the forget gate outputs values between 0 and 1 that decide which parts of the old cell state are discarded. Option b is correct: the input gate, together with a candidate vector, decides what new content is added to the cell state. Option d is correct: by erasing stale or irrelevant content, the forget gate stops the cell state from accumulating junk over long sequences.",
+        "Option c is wrong. The output gate does not decide what enters the cell state, and it does not select parts of the input sequence. It decides which parts of the cell state are passed on as the hidden output for that time step.",
+        "So the incorrect statement is option c."
+      ]
+    },
+    "da5005-2025-t1-quiz2-na-q143": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "RLHF (reinforcement learning from human feedback) adds a stage after instruction fine-tuning: human preferences train a reward model, and the language model is then optimised against that reward. The question is which option describes this benefit correctly.",
+        "Option a is wrong because RLHF does not remove supervised training; it normally starts from an instruction fine-tuned model. Option b is wrong because RLHF still needs human-provided data (preference comparisons), and it does not avoid supplying labelled data. Option c is wrong because a reward model only approximates human preferences, so factual correctness is not guaranteed every time.",
+        "The correct statement is that RLHF lets the model be optimised beyond what the fixed training examples show, guided by human judgements of response quality. That is option d."
+      ]
+    },
+    "da5005-2025-t1-quiz2-na-q145": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In an attention-based encoder-decoder RNN, the decoder does not rely only on its final encoder state. At each decoding step it computes attention weights over all encoder hidden states, and the context vector is built from those weights.",
+        "The context vector is the sum of the encoder hidden states, each multiplied by its attention weight, so it is a weighted sum of the encoder's hidden states (the weights are normalised, typically with softmax, and depend on the current decoder state).",
+        "Concatenating all input embeddings is not what the context vector is, since it is a single fixed-size vector that is not a concatenation. The decoder output is what the decoder produces, not the context vector. A single encoder hidden state is only one of the inputs to the weighted sum, not the context vector itself. So the answer is the weighted sum of the encoder's hidden states, option b."
+      ]
+    },
+    "da5005-2025-t1-quiz2-na-q146": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "LoRA adds two low-rank matrices to a weight matrix W of size d_out x d_in: A of size r x d_in and B of size d_out x r. The number of new parameters is r(d_in + d_out), and each parameter is stored using the precision given in the question.",
+        "Here d_in = 2048, d_out = 1024 and r = 8. Matrix A has 8 x 2048 = 16,384 parameters and matrix B has 1024 x 8 = 8,192 parameters, so there are 24,576 parameters in total.",
+        "At 4 bits per parameter, the memory is 24,576 x 4 = 98,304 bits, which is 98,304 / 8 = 12,288 bytes. The option 12,288 bytes is therefore correct. The option 24,576 bytes would correspond to storing each parameter in 8 bits, and the other two values do not follow from the parameter count."
+      ]
+    },
+    "da5005-2025-t1-quiz2-na-q147": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "TF-IDF weights each word in a document by how often it appears there (term frequency), discounted by how many documents in the corpus contain it (inverse document frequency). So it highlights words that are distinctive for a document, and each document can be represented as a weighted vector.",
+        "Document-level comparison works well with these vectors. Comparing the TF-IDF vectors of two documents with cosine similarity flags near-duplicate or copied text, which supports plagiarism detection. Grouping the vectors with a clustering method such as k-means groups similar news articles together.",
+        "Ranking the terms within one document by their TF-IDF score surfaces the words that are frequent in that document but rare across the corpus, which are usually its most important keywords. Translating text from one language to another needs sequence modelling of meaning and grammar, which TF-IDF does not provide. So the correct options are a, b and d, and c is not."
+      ]
+    },
+    "da5005-2025-t1-quiz2-na-q149": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "BERT is built from a stack of Transformer encoder layers and is pretrained with self-supervised objectives such as Masked Language Modeling and Next Sentence Prediction. Think about which of the listed items describe its encoder-only design and its pretraining.",
+        "Option b is correct: BERT is pretrained by masking random tokens in the input and predicting them from the surrounding words. Option d is also correct: because every token attends to both left and right context, BERT builds bidirectional representations.",
+        "Option a is wrong because BERT uses Transformer encoder layers, not decoder layers. Option c is wrong because BERT is not a sequence-to-sequence model; it has no encoder-decoder structure and produces representations rather than generating an output sequence.",
+        "The correct options are b (Masked Language Modeling objective) and d (bidirectional context representation)."
+      ]
+    },
+    "da5005-2025-t1-quiz2-na-q150": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "Sinusoidal positional encoding gives each position a fixed vector built from sine and cosine waves of different frequencies, so the choice of these functions is about what property the encoding has across positions.",
+        "Waves with different frequencies combine into a vector that is unique for each position, so option a (unique representation using periodic functions) is a correct reason. Option b is wrong because the encoding is a fixed vector per position of size d and does not scale in any special linear way with sequence length.",
+        "Because PE at position pos+k can be written as a linear function of PE at pos, and the functions are defined for any position, the model can extrapolate to sequence lengths longer than those seen in training, so option c is correct. Option d is wrong as a reason: sinusoidal encodings have no learned parameters, but that is a property of using fixed encodings in general, not a reason for choosing sine and cosine specifically.",
+        "The correct options are a and c."
+      ]
+    },
+    "da5005-2025-t1-quiz2-na-q151": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "Multi-head attention splits the fixed model dimension across the heads, so each head works on a subspace of size embedding size divided by the number of heads.",
+        "With the embedding size fixed, doubling the heads halves each head's dimensionality, so option a is true. The total attention cost stays roughly the same, about n squared times the embedding size, so option b is false.",
+        "Each head has its own learned projections and can focus on a different kind of relationship in the sequence, so more heads let the model capture more diverse relationships, making option c true.",
+        "Option d is false: the maximum sequence length is set by the positional encoding and context window, not by the number of heads. The correct options are a and c."
+      ]
+    },
+    "da5005-2025-t1-quiz2-na-q152": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c",
+        "d"
+      ],
+      "steps": [
+        "One-shot and zero-shot learning both describe how a pre-trained model handles a new task, depending on how many task examples it is given. One-shot means the model sees one example of the task, typically in the prompt, and zero-shot means it sees none.",
+        "Option a is correct: one-shot learning means the model makes correct predictions after seeing a single example of the task. Option b is also correct: zero-shot learning needs no task-specific training and relies on generalising from pre-trained knowledge.",
+        "Option c is incorrect: one-shot learning does not require training the model on that single example. The example is supplied at inference time (in the prompt), with no gradient updates. Option d is incorrect: zero-shot learning means the model has not seen any examples of the task, so it cannot require them.",
+        "The incorrect statements are c and d."
+      ]
+    },
+    "da5005-2025-t1-quiz2-na-q148": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "e"
+      ],
+      "steps": [
+        "Recall the core idea of each approach: RBMT uses hand-written dictionaries and grammar rules, SMT learns word and phrase probabilities from parallel corpora, and EBMT retrieves and adapts translations of similar sentences from an example database.",
+        "Option a is correct: RBMT depends heavily on bilingual dictionaries and grammar rules, which are costly to build, so it struggles for low-resource language pairs. Option b is correct: EBMT has no explicit grammar and only reuses stored examples, so its output quality depends directly on how good and how well-covered that example database is.",
+        "Option c is incorrect: hand-written rules cover only what their authors anticipated, so RBMT generalises poorly and tends to fail on unseen or unusual inputs. Option d is incorrect: classic SMT works on word and phrase probabilities and has no real mechanism for unseen words; subword-level modelling is a feature of later neural systems, not of SMT.",
+        "Option e is correct under its stated condition: in a restricted domain where the example database holds close matches, EBMT can reuse accurate, domain-specific translations and so can outperform SMT.",
+        "The correct options are a, b and e."
+      ]
     }
   }
 }

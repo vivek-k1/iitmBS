@@ -155,13 +155,14 @@
       ]
     },
     "da5001-2024-t2-endterm-an-q188": {
+      "model": "claude-haiku-5-5",
       "optionIds": [
-        "a"
+        "c"
       ],
       "steps": [
-        "Spark retries the failed micro-batch.",
-        "Kafka sinks stay exactly-once, so consumers mainly see extra delay.",
-        "That is a."
+        "Structured Streaming retries a failed micro-batch, and its exactly-once guarantee only covers state and output handled by its checkpointing and idempotent or transactional sinks. Ordinary side effects written by the application code, such as appending lines to a file, are not rolled back when a batch fails.",
+        "The audit file is written by the application code during each batch, so it is outside that guarantee. A failed attempt can leave a start timestamp with no matching end timestamp, and the retry then writes a new start timestamp, so the audit trail shows the retry.",
+        "Option c is the answer: yes, the failure is visible, because the audit file shows two consecutive start timestamps with no end timestamp in between. The claims in options a, b and d are wrong, since the slowdown is not the only effect, and exactly-once processing does not cover this file write, and a retry does not make the audit output identical."
       ]
     },
     "da5001-2024-t2-endterm-an-q189": {

@@ -1,0 +1,156 @@
+{
+  "paperId": "da5006-2026-t3-quiz1-na",
+  "questions": {
+    "da5006-2026-t3-quiz1-na-q14": {
+      "model": "claude-haiku-5-5",
+      "value": "31",
+      "steps": [
+        "For a convolution, the output size along one spatial dimension is floor((N + 2P - K) / S) + 1, where N is the input size, P the padding, K the kernel size and S the stride.",
+        "Substitute N = 63, P = 1, K = 5 and S = 2: (63 + 2 - 5) / 2 = 60 / 2 = 30, which is an exact integer so the floor does nothing.",
+        "The output size along each spatial dimension is 30 + 1 = 31, so the output feature map is 31×31."
+      ]
+    },
+    "da5006-2026-t3-quiz1-na-q13": {
+      "model": "claude-haiku-5-5",
+      "value": "2",
+      "steps": [
+        "Convolving two Gaussian kernels gives a Gaussian whose variance is the sum of the two variances, so the standard deviations combine as the square root of the sum of their squares.",
+        "Square each standard deviation: 1.2^2 = 1.44 and 1.6^2 = 1.56... more precisely 1.6^2 = 2.56, so the total variance is 1.44 + 2.56 = 4.00.",
+        "Take the square root of the total variance: sigma = sqrt(4.00) = 2.0, which is the equivalent single Gaussian standard deviation."
+      ]
+    },
+    "da5006-2026-t3-quiz1-na-q16": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Storage size is the number of values multiplied by the bytes per value. Here each value is a 32-bit float, which is 4 bytes, and an RGB image has 3 channels per pixel.",
+        "The image has 128 × 96 = 12,288 pixels. With 3 channels that is 12,288 × 3 = 36,864 values.",
+        "Each value takes 4 bytes, so 36,864 × 4 = 147,456 bytes. Option c (147,456) is the correct answer; option a is only the value count, which would be the size if each value were 1 byte."
+      ]
+    },
+    "da5006-2026-t3-quiz1-na-q2": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The Canny detector is a fixed pipeline: smooth the image to suppress noise, compute the intensity gradient, thin the edges, then classify and link them with two thresholds.",
+        "Smoothing with a Gaussian must come first, because the gradient is very sensitive to noise and needs a smoothed image as input. Gradient computation (magnitude and direction, for example with Sobel filters) must then come before non-maximum suppression, since suppression compares gradient magnitudes along the gradient direction.",
+        "Non-maximum suppression thins the thick gradient ridges to one-pixel-wide edges. Hysteresis thresholding comes last, using a high and a low threshold to keep strong edges and the weak edges connected to them. Option b gives this order; the others put suppression or thresholding before the gradient exists, which is impossible.",
+        "The correct order is Gaussian smoothing, gradient computation, non-maximum suppression, hysteresis thresholding, which is option b."
+      ]
+    },
+    "da5006-2026-t3-quiz1-na-q3": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Recall how each optimiser updates its parameters: classical momentum applies the gradient at the current point, while Nesterov momentum first moves along the previous velocity and then evaluates the gradient at that look-ahead point. Adam keeps running averages of both the gradient and its square.",
+        "Option b is false: a large fixed learning rate can overshoot or diverge, so it does not always speed convergence. Option c is false because Adam uses a second-moment estimate (the squared gradients) as well as the first moment.",
+        "Option a matches the look-ahead idea of Nesterov momentum and is the standard claim that it often converges faster than classical momentum, so it is the only true statement and option d does not apply."
+      ]
+    },
+    "da5006-2026-t3-quiz1-na-q4": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "SIFT runs in four stages: first it finds candidate keypoints as extrema in a difference-of-Gaussian scale space, then it refines their positions (localization), then it assigns a dominant orientation, and finally it builds the descriptor from the oriented neighbourhood.",
+        "Option b, Extrema Detection → Localization → Orientation → Descriptor, lists exactly this sequence.",
+        "Option a starts with orientation and ends with extrema detection, which reverses the pipeline. Option c puts the descriptor before localization and orientation, which is also out of order. Since option b is correct, option d does not apply."
+      ]
+    },
+    "da5006-2026-t3-quiz1-na-q17": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Mathematical convolution with a kernel equals cross-correlation with that kernel flipped (reversed left to right). So the routine needs the reversed version of h.",
+        "Reversing h = [2, -1, 3] gives [3, -1, 2]. Option a leaves the order unchanged, so it would just reproduce cross-correlation with h. Option b flips the signs instead of the order, and option d changes the middle and end values.",
+        "The filter to supply is [3, -1, 2], which is option c."
+      ]
+    },
+    "da5006-2026-t3-quiz1-na-q7": {
+      "model": "claude-haiku-5-5",
+      "value": "0",
+      "steps": [
+        "In Python (NumPy), the statement alias = arr does not create a copy of the array. Both names point to the same underlying object, so changing one changes the other.",
+        "The assignment alias[1, 1] = 0 therefore writes into the shared array, which is the element in row 2, column 2 (the entry 6).",
+        "So arr[1, 1] now reads 0, and the answer is 0."
+      ]
+    },
+    "da5006-2026-t3-quiz1-na-q8": {
+      "model": "claude-haiku-5-5",
+      "value": "99",
+      "steps": [
+        "The key idea is NumPy's memory behaviour: ravel() returns a view of the original array whenever the data is contiguous, so changing an element of the flattened array also changes the original array.",
+        "After reshape, arr is [[0, 1, 2], [3, 4, 5]] stored in row-major (C) order. The flattened array v is [0, 1, 2, 3, 4, 5], and v[3] is the element at row 1, column 0 of arr.",
+        "Setting v[3] = 99 writes through the shared memory, so arr[1, 0] changes from 3 to 99. The value of arr[1, 0] is 99."
+      ]
+    },
+    "da5006-2026-t3-quiz1-na-q6": {
+      "model": "claude-haiku-5-5",
+      "value": "93",
+      "steps": [
+        "Linear contrast stretching maps the input range [Imin, Imax] onto [0, 255] using out = (I - Imin) / (Imax - Imin) * 255.",
+        "In the 3x3 image the smallest value is Imin = 12 and the largest is Imax = 240. The central element is 95.",
+        "Substituting: (95 - 12) / (240 - 12) * 255 = 83 / 228 * 255 = 21165 / 228 = 92.83, which rounds to 93."
+      ]
+    },
+    "da5006-2026-t3-quiz1-na-q11": {
+      "model": "claude-haiku-5-5",
+      "value": "8",
+      "steps": [
+        "The 8-neighbour Laplacian is a 3 x 3 kernel: each of the 8 surrounding pixels gets a weight, and the centre pixel gets a weight that makes the weights sum to zero, so a flat image gives zero response.",
+        "In the given formula, the sum runs over all (u,v) in {-1,0,1}^2 except (0,0), with a minus sign in front, so each of the 8 neighbours has weight -1. The centre pixel appears only in the separate term +8f(x,y), so its weight is +8.",
+        "Therefore the middle element of the 3 x 3 kernel is 8, with -1 in each of the other eight positions."
+      ]
+    },
+    "da5006-2026-t3-quiz1-na-q12": {
+      "model": "claude-haiku-5-5",
+      "value": "-0.55",
+      "steps": [
+        "For a 2x2 symmetric matrix, the eigenvalues satisfy λ² - (trace)λ + det = 0, so the sum of the eigenvalues is the trace and their product is the determinant.",
+        "Here the trace of M is 5 + 2 = 7 and the determinant is 5·2 - 1·1 = 9. The discriminant is 7² - 4·9 = 13, so λ = (7 ± √13)/2, giving λmax + λmin = 7 and λmax - λmin = √13.",
+        "The numerator λmin - λmax equals -√13 and the denominator λmax + λmin equals 7, so the straightness is -√13/7 ≈ -0.515. The negative sign is correct because λmin is smaller than λmax."
+      ]
+    },
+    "da5006-2026-t3-quiz1-na-q9": {
+      "model": "claude-haiku-5-5",
+      "value": "25",
+      "steps": [
+        "For a convolution, the output side length is floor((n + 2p - k) / s) + 1, where n is the input side, p the padding, k the kernel size and s the stride.",
+        "First convolution: n = 100, k = 7, p = 3, s = 2 gives floor((100 + 6 - 7) / 2) + 1 = floor(49.5) + 1 = 50.",
+        "Second convolution takes the 50 x 50 map: floor((50 + 6 - 7) / 2) + 1 = floor(24.5) + 1 = 25.",
+        "The final feature-map side length F is 25, so the output is 25 x 25."
+      ]
+    },
+    "da5006-2026-t3-quiz1-na-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A 2D kernel is separable exactly when it can be written as an outer product of a column vector and a row vector, which means the matrix has rank 1: every row is a scalar multiple of every other row.",
+        "Option a fails because its first two rows (1, 0, -1) and (2, 0, -2) are proportional, but the third row (1, -50, -2) is not a multiple of the first row, so the rank is 2. Option b and option d fail the same way: their top and bottom rows are equal, but the middle row (-1, 4, -1) and (1, -4, 1) is not a multiple of them, so the rank is 2.",
+        "Option c, the 1/16 times [[1,2,1],[2,4,2],[1,2,1]] kernel, has every row proportional to (1, 2, 1). It equals the outer product of (1, 2, 1)/4 with (1, 2, 1)/4, so it is separable and the answer is the kernel in option c."
+      ]
+    },
+    "da5006-2026-t3-quiz1-na-q15": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Softmax along dim=1 turns each row into probabilities: each entry becomes e^x divided by the sum of e^x over that row. Row 0 of x is [1, 2, 3], so y[0] is the softmax of [1, 2, 3].",
+        "The exponentials are e^1 = 2.71828, e^2 = 7.38906 and e^3 = 20.08554, with sum 30.19288. This gives probabilities of about 0.09003, 0.24473 and 0.66524, which sum to 1.",
+        "Rounding to two decimals gives 0.09, 0.24 and 0.67, since 0.66524 is above 0.665. So the printed tensor is tensor([0.09, 0.24, 0.67]), which matches option a. Option b wrongly rounds the third value down to 0.66."
+      ]
+    }
+  }
+}

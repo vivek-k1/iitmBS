@@ -206,6 +206,54 @@
         "Try A=2: B = mod(6,4) = 2, C = mod(4,3) = 1, and then A = mod(2,3) = 2, which agrees.",
         "So the only solution is A=2, B=2, C=1, entered as 2,2,1."
       ]
+    },
+    "cs3003-2026-t1-endterm-fn-q7": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Weighted A* ranks nodes by f(n) = (1 - w)g(n) + w h(n), where g(n) is the cost so far and h(n) is the heuristic estimate. Setting w to 0 removes the heuristic from the ranking.",
+        "With w = 0, f(n) = g(n), so the algorithm always expands the node with the lowest cost from the start. This is exactly how Dijkstra's algorithm works, so option b is correct.",
+        "Because it behaves like Dijkstra's algorithm, it always finds an optimal path (given non-negative edge costs), so option c is correct. Option a is wrong because Best-First Search ranks by h(n) alone, which would correspond to w = 1, and option d is wrong because the result is never suboptimal here."
+      ]
+    },
+    "cs3003-2026-t1-endterm-fn-q21": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c",
+        "d"
+      ],
+      "steps": [
+        "In GraphPlan, two actions in the same layer are mutex if one deletes a precondition of the other (interference), if one deletes an effect the other adds (inconsistent effects), or if some precondition of one is mutex with some precondition of the other (competing needs).",
+        "Option c matches the interference rule: if a precondition P of a is also in the delete effects of b, then a and b cannot both be applied, so they are mutex. This is a correct condition.",
+        "Option d matches the inconsistent effects rule: if P is an add effect of a and also a delete effect of b, the two actions conflict, so they are mutex. This is also correct.",
+        "Option a is wrong because the competing needs rule needs only some pair of preconditions to be mutex, not every pair, and it is not the only condition. Option b is wrong because it requires every precondition of a to be deleted by b, which is far too strict and not a GraphPlan rule. So the answer is c and d."
+      ]
+    },
+    "cs3003-2026-t1-endterm-fn-q22": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "GraphPlan's mutex relations decrease monotonically across layers: if two actions or propositions are mutex in a later layer, they were already mutex in every earlier layer where they both appear. Taking the contrapositive, a pair that is non-mutex in layer n cannot become mutex in any later layer.",
+        "Applying this to actions A and B: since they are non-mutex in layer n, they stay non-mutex in every future layer. So the statement that they remain non-mutex in all future layers is true, and the statement that they can become mutex later is false.",
+        "The statement that they must be mutex in some past layer is false. Non-mutex status in layer n says nothing that forces a mutex in an earlier layer, and the pair may not even exist there. So the answer is option a."
+      ]
+    },
+    "cs3003-2026-t1-endterm-fn-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Depth First Iterative Deepening runs depth-limited DFS with a limit that grows by one each round, so the first round that finds a goal gives a shortest path only if no shorter route to any node is lost within that round.",
+        "Pruning a node just because it was seen before (inspecting only new nodes) can discard a node reached first by a long route in DFS, so a shorter route to it later in the same round is never explored and the goal may be reached by a longer path.",
+        "Inspecting new as well as closed nodes means previously expanded nodes are not discarded, so every path within the current depth limit is considered and the shortest path is found in the first round that reaches the goal.",
+        "So the variant that inspects new as well as closed nodes is the one guaranteed to find the shortest path, and option c is the answer."
+      ]
     }
   }
 }

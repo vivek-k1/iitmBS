@@ -1,0 +1,272 @@
+{
+  "paperId": "da5006-2024-t3-endterm-an",
+  "questions": {
+    "da5006-2024-t3-endterm-an-q199": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Recall how a VQ-VAE turns a continuous encoder output into a discrete latent code: each encoder output vector is replaced by its nearest entry from a fixed-size table of learnable vectors.",
+        "The codebook is exactly that table. It is a finite set of learnable embedding vectors, and each encoder output is mapped to the closest codebook vector, which quantizes the latent space.",
+        "Option a is wrong because the non-linear transformation into a higher-dimensional space is done by the encoder network, not by the codebook. Option b is wrong because the codebook does not penalise encodings; the commitment loss does that. Option d is wrong because decoding back to the input space is the job of the decoder.",
+        "The primary role of the codebook is the option that says it provides a finite set of vectors which the encoder's outputs are mapped to, effectively quantizing the latent space."
+      ]
+    },
+    "da5006-2024-t3-endterm-an-q204": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Recall how each architecture works: attention, bidirectional RNNs, image captioning (CNN encoder with RNN decoder) and the vanilla transformer.",
+        "Attention can be applied to a bidirectional RNN. Bahdanau-style attention is built on a bidirectional RNN encoder, so the claim that attention cannot be applied to it is false. The image captioning claim is also false, because a CNN encoder and an RNN decoder are normally trained end-to-end with one loss, even though they use two modalities.",
+        "The vanilla transformer has no recurrent connection. It processes the whole sequence in parallel with self-attention and uses positional encodings to handle order and variable input length, so the recurrence claim is false too.",
+        "Statements a, b and c are all false, so the statement 'All of these' is the false one, and option d is the answer."
+      ]
+    },
+    "da5006-2024-t3-endterm-an-q218": {
+      "model": "claude-haiku-5-5",
+      "value": "14",
+      "steps": [
+        "Use the convolution output size formula: output = floor((input + 2 x padding - kernel) / stride) + 1, applied once for each convolution, with the output of the first feeding the second.",
+        "First convolution: input 64, padding 1, kernel 6, stride 2 gives floor((64 + 2 - 6) / 2) + 1 = floor(30) + 1 = 31, so the feature map is 31 x 31.",
+        "Second convolution: input 31, same padding, kernel and stride gives floor((31 + 2 - 6) / 2) + 1 = floor(13.5) + 1 = 14, so the final feature map is 14 x 14, i.e. F = 14."
+      ]
+    },
+    "da5006-2024-t3-endterm-an-q207": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Intersection over Union is the overlapping area divided by the combined area of both boxes, where the combined area is the sum of the two areas minus the overlap.",
+        "Each 10×10 box has area 100, and the overlapping region is 6×6 = 36. So the union is 100 + 100 − 36 = 164.",
+        "IoU = 36 / 164 ≈ 0.219, which is about 22%. Of the given options, 21% is the closest (25% is about 3 points away, while 21% is about 1 point away)."
+      ]
+    },
+    "da5006-2024-t3-endterm-an-q200": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The question describes a constant reduction: each reverse step lowers the noise variance by a fixed 0.02, so the number of steps is the total drop divided by the drop per step.",
+        "The variance must fall from 1.0 to 0.1, a total drop of 1.0 - 0.1 = 0.9.",
+        "Dividing the total drop by the per-step reduction gives 0.9 / 0.02 = 45 steps. Check: after 45 steps the variance is 1.0 - 45 x 0.02 = 0.1. So option a (45) is correct; option b (50) is the full T, which would overshoot to 0.0, and options c and d give variances of 0.2 and 0.4 respectively."
+      ]
+    },
+    "da5006-2024-t3-endterm-an-q202": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "CLIPScore is a rescaled cosine similarity between the image and text embeddings, clipped at zero: CLIPScore = w * max(cos(I, T), 0). Negative similarities are set to 0, so the score can never go below 0%.",
+        "The dot product of the two vectors, using the first three entries of I with T, is 0.2(-0.1) + (-0.5)(0.6) + 0.3(-0.3) = -0.41, which is negative. Padding T with a zero for the fourth entry gives the same result, so the cosine similarity is clearly negative (about -0.82 when padded).",
+        "Since cos(I, T) is negative, max(cos, 0) = 0, so CLIPScore = 0%, which is option b."
+      ]
+    },
+    "da5006-2024-t3-endterm-an-q210": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Canny edge detection runs in a fixed order: first smooth the image to suppress noise, then compute the gradient, then thin the edges, then classify pixels by threshold, and finally link the strong and weak edges together.",
+        "Step 3 (smoothing) must come first, since the gradient is noise-sensitive. Step 1 (gradient magnitude and direction) comes next, and step 6 (non-maximum suppression) must follow it to thin the edges to one pixel width before thresholding (step 4).",
+        "Option a starts with non-maximum suppression before any smoothing or gradient step, and option c puts the Gaussian filter and hysteresis (step 5) before the gradient, which is out of order. Option d uses a step 8 that does not exist in the list, so it cannot be correct.",
+        "The correct sequence is 3 → 1 → 6 → 4 → 2, which is option b: smooth the image, compute gradient magnitude and direction, apply non-maximum suppression, threshold into strong, weak or no edge, then connect the components."
+      ]
+    },
+    "da5006-2024-t3-endterm-an-q198": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A Vision Transformer first turns the image into a sequence of tokens: it cuts the image into fixed-size patches, flattens each patch, and linearly projects it into an embedding. Positional information is added only after the tokens exist.",
+        "Applying this to the options: patching must come first, since there are no patches to project before the image is split. Projecting the flattened patches comes next, and only then is the positional embedding added to those patch embeddings. Option a adds positions before the projection, and option c puts positional embedding before patching, both of which break this order. Option d projects the whole image before patching, and option e adds a transformer decoder, which a ViT classifier does not use.",
+        "So the correct order is image patching, then linear projection of flattened patches, then positional embedding, then the transformer encoder, then the classification head, which is option b."
+      ]
+    },
+    "da5006-2024-t3-endterm-an-q214": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Recall that self-attention in a transformer treats its input as a set, so the model needs extra information to know word order, and global attention in sequence models scores every encoder time step.",
+        "Option a is false: a linear autoencoder with squared error loss matches PCA, but adding non-linear activations generally breaks that equivalence. Option e is false: autoencoders are used for compression because the bottleneck layer has fewer dimensions than the input, even though the input and output have the same size.",
+        "Option b is true: global attention computes an alignment weight for every encoder hidden state across all time steps. Option c is true: positional encoding is added to the embeddings so the transformer can use the order of the sequence.",
+        "Option d is false: image captioning models can produce several captions with similar meaning but different tone or style, for example by sampling or by conditioning on a style. So the answer is options b and c."
+      ]
+    },
+    "da5006-2024-t3-endterm-an-q215": {
+      "model": "claude-haiku-5-5",
+      "value": "21",
+      "steps": [
+        "Since a only affects e through c, use the chain rule: de/da = (de/dc) * (dc/da), where e = c*d and c = a + b.",
+        "Here de/dc = d and dc/da = 1. With b = 20, d = b + 1 = 21, so de/da = 21 * 1.",
+        "So de/da = 21."
+      ]
+    },
+    "da5006-2024-t3-endterm-an-q211": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "In 11-point interpolation, the precision at each recall level r is the maximum precision observed at any recall greater than or equal to r. Then AP is the average of these 11 interpolated values, and mAP is the average of the per-class APs.",
+        "Using the given table with the assumed precision of 1.0 at recall 0.0, the interpolated precisions are 1.00, 0.90, 0.85, 0.80, 0.75, 0.70, 0.65, 0.60, 0.55, 0.50 and 0.45 for recall 0.0 through 1.0. Their sum is 7.75, so AP for this class is 7.75 / 11, about 0.7045.",
+        "The mAP across the three classes is (0.7045 + 0.78 + 0.72) / 3, which is about 2.2045 / 3 = 0.7348. This rounds to 0.73, so the correct option is c. Option d (0.76) and option a (0.70) do not match this calculation, and option b (0.69) is too low."
+      ]
+    },
+    "da5006-2024-t3-endterm-an-q206": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Recall what each filter does: a Gaussian filter smooths the image, Sobel is an edge detection operator, the first derivative of a Gaussian marks edges where the gradient magnitude is high, and the second derivative of a Gaussian (Laplacian of Gaussian style) marks edges at zero crossings.",
+        "Matching these to the list: Gaussian filter gives edge smoothing (iii), Sobel filter gives edge detection (iv), first derivative of Gaussian gives edges where the gradient is high (v), and second derivative of Gaussian gives edges at zero crossings (ii).",
+        "Option a is wrong because it pairs the first derivative with low gradient (i), and option b is wrong because it treats Gaussian as a derivative-based match and pairs Sobel with low gradient. Option d is wrong because it assigns edge detection to the Gaussian filter, which only smooths. So the correct answer is option c: 1 to iii, 2 to iv, 3 to v, 4 to ii."
+      ]
+    },
+    "da5006-2024-t3-endterm-an-q201": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "When the noise variance decreases linearly, the average variance per step is simply the mean of the first and last values, (start + end) / 2.",
+        "Here the start is 0.03 and the end is 0.02, so the average per step is (0.03 + 0.02) / 2 = 0.025.",
+        "Summing the same average over all 150 timesteps gives a total of 150 x 0.025 = 3.75, which matches option d."
+      ]
+    },
+    "da5006-2024-t3-endterm-an-q219": {
+      "model": "claude-haiku-5-5",
+      "value": "0",
+      "steps": [
+        "Linear contrast stretching maps the image's minimum value to 0 and its maximum value to 255 using out = (in - min) / (max - min) * 255.",
+        "The smallest value in the 3 x 3 matrix is 30 and the largest is 120, so the range is max - min = 90.",
+        "The central element is 30, which equals the minimum, so (30 - 30) / 90 * 255 = 0. The central element after stretching is 0."
+      ]
+    },
+    "da5006-2024-t3-endterm-an-q217": {
+      "model": "claude-haiku-5-5",
+      "value": "2",
+      "steps": [
+        "The integral image at (x, y) is the sum of all pixels above and to the left of (x, y). So each pixel can be recovered as I(x, y) = II(x, y) - II(x-1, y) - II(x, y-1) + II(x-1, y-1), with any term outside the matrix taken as 0.",
+        "Applying this to the grid gives the top row 5, 1, 2; the middle row 1, 2, 2; and the bottom row 1, 2, 2. For example, the bottom-right pixel is 18 - 13 - 12 + 9 = 2, and the centre pixel is 9 - 6 - 6 + 5 = 2.",
+        "The nine pixel values are 5, 1, 2, 1, 2, 2, 1, 2, 2. The value 2 appears 5 times, the value 1 appears 3 times, and the value 5 appears once, so the most frequent intensity is 2."
+      ]
+    },
+    "da5006-2024-t3-endterm-an-q220": {
+      "model": "claude-haiku-5-5",
+      "value": "0.35",
+      "steps": [
+        "In a VAE, the latent vector is obtained with the reparameterization trick: z = mu + sigma * epsilon, applied element by element, where epsilon is the noise sampled from N(0, I).",
+        "For the first component, mu1 = 0.3, sigma1 = 0.1 and epsilon1 = 0.5.",
+        "So z1 = 0.3 + 0.1 * 0.5 = 0.3 + 0.05 = 0.35, which is 0.35 to 2 decimal places."
+      ]
+    },
+    "da5006-2024-t3-endterm-an-q221": {
+      "model": "claude-haiku-5-5",
+      "value": "0.24",
+      "steps": [
+        "In a VAE, the latent vector is obtained by the reparameterisation trick: z = mu + sigma * epsilon, applied element by element, where epsilon is the random noise sample.",
+        "For the second component, mu2 = 0.2, sigma2 = 0.2 and epsilon2 = 0.2, so z2 = 0.2 + 0.2 × 0.2 = 0.2 + 0.04 = 0.24.",
+        "So z2 = 0.24. The same rule gives z1 = 0.35 and z3 = 0.18 for the other two components."
+      ]
+    },
+    "da5006-2024-t3-endterm-an-q216": {
+      "model": "claude-haiku-5-5",
+      "value": "56",
+      "steps": [
+        "Use the chain rule on the graph: b affects e through two paths, one through c = a + b and one through d = b + 1, so de/db = (de/dc)(dc/db) + (de/dd)(dd/db), where e = c*d.",
+        "With a = 15 and b = 20, we get c = a + b = 35 and d = b + 1 = 21. The local derivatives are de/dc = d = 21, de/dd = c = 35, dc/db = 1 and dd/db = 1.",
+        "So de/db = 21 * 1 + 35 * 1 = 56. As a check, e = (a + b)(b + 1) gives de/db = (b + 1) + (a + b) = 21 + 35 = 56."
+      ]
+    },
+    "da5006-2024-t3-endterm-an-q222": {
+      "model": "claude-haiku-5-5",
+      "value": "0.18",
+      "steps": [
+        "In a VAE, the latent vector is obtained with the reparameterisation trick: z = mu + sigma * epsilon, applied element by element, where epsilon is the random noise sampled from N(0, I).",
+        "For the third component, mu3 = 0.1, sigma3 = 0.1 and epsilon3 = 0.8.",
+        "So z3 = 0.1 + 0.1 × 0.8 = 0.1 + 0.08 = 0.18, which is 0.18 to 2 decimal places."
+      ]
+    },
+    "da5006-2024-t3-endterm-an-q209": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The pre-activation is the weighted sum w·x + b. Each activation is then applied to this single number, so every option is just a different function of the same value.",
+        "Compute w·x + b = 0.5(1) + (-0.3)(-2) + 0.8(3) + 1.2(-4) + (-0.2) = 0.5 + 0.6 + 2.4 - 4.8 - 0.2 = -1.5.",
+        "Applying each function to -1.5 gives: Sigmoid = 1/(1+e^1.5) ≈ 0.18; Linear = -1.5; Indicator = 0 (the input is not positive); Softplus = ln(1+e^-1.5) ≈ 0.20; ReLU = 0; Leaky-ReLU = 0.01 × (-1.5) = -0.015. The values 0.18, -1.5, 0, 0.20, 0, -0.015 match option c. Option a is wrong because it gives +1.5 for linear and 1.5 for the indicator, which ignores the sign of the input."
+      ]
+    },
+    "da5006-2024-t3-endterm-an-q205": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Object detectors such as Faster-R-CNN and YOLO are supervised models, so they learn from labelled training data. The labels for detection must include the class and the bounding box coordinates of each object.",
+        "The localisation loss (for example the box regression loss in Faster-R-CNN, or the box coordinate loss in YOLO) is computed by comparing predicted boxes with ground-truth boxes. Without ground-truth boxes, the network has no target to learn the object locations from.",
+        "So the claim that bounding boxes are typically not provided, and that the architectures learn to detect objects by themselves, is wrong. Bounding box annotations are essential, and the statement is False."
+      ]
+    },
+    "da5006-2024-t3-endterm-an-q203": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Use the RNG recurrence: each hidden state is H_t = σ(U·x_t + W·H_(t-1)), and each output is O_t = V·H_t, since the output layer is linear. Here U = 3, V = 2, W = 4 and H0 = 0.",
+        "At time 1 the input is x1 = 2, so H1 = σ(3·2 + 4·0) = σ(6), and O1 = 2σ(6). At time 2 the input is x2 = 0, so H2 = σ(0 + 4·σ(6)) = σ(4σ(6)), giving O2 = 2σ(4σ(6)).",
+        "At time 3 the input is x3 = -3, so H3 = σ(3·(-3) + 4·H2) = σ(4σ(4σ(6)) - 9), giving O3 = 2σ(4σ(4σ(6)) - 9). The correct option is the one whose first entry is 2σ(4σ(6)) and whose second entry is 2σ(4σ(4σ(6)) - 9), which is option b. Option a uses 8σ(6) and option c uses 2σ(6) for O2, and option d has no factor 2 on O3, so all three are wrong."
+      ]
+    },
+    "da5006-2024-t3-endterm-an-q212": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Each activation has a standard derivative: Leaky ReLU is 0.01 for x < 0 and 1 for x > 0, ReLU is 0 for x < 0 and 1 for x > 0, tanh has derivative 1 - f(x)^2, and sigmoid has derivative f(x)(1 - f(x)).",
+        "Leaky ReLU matches option iv (0.01 if x < 0 and 1 if x > 0), since it keeps a small slope of 0.01 on the negative side instead of zero.",
+        "Tanh matches option iii (1 - f(x)^2) and ReLU matches option ii (0 if x < 0 and 1 if x > 0), while sigmoid matches option i (f(x)(1 - f(x))). So the mapping is 1 to iv, 2 to iii, 3 to ii, 4 to i, which is option d."
+      ]
+    },
+    "da5006-2024-t3-endterm-an-q208": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A 2D kernel can be separated into 1D kernels v and h when it equals the outer product of a column vector v and a row vector h, so each pixel needs only a vertical pass and a horizontal pass (2k operations instead of k squared).",
+        "The given kernel is (1/16) times the matrix with rows [1 2 1], [2 4 2], [1 2 1]. Each row is 2 times the first row's pattern [1 2 1], and the pattern [1 2 1] is the same in both directions, so the matrix equals [1 2 1]-transposed times [1 2 1].",
+        "Splitting the scale factor 1/16 as (1/4) times (1/4) gives v = (1/4)[1, 2, 1] and h = (1/4)[1, 2, 1]. Multiplying them back gives (1/16) times the original 3 by 3 kernel, which confirms this split.",
+        "Option a is the only choice with v = h = (1/4)[1, 2, 1]. Option b fails because [1, 2, 2] does not reproduce the entries, option c has the wrong scale and pattern, and option d gives a middle column of zeros, so none of those reproduce the kernel."
+      ]
+    },
+    "da5006-2024-t3-endterm-an-q213": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "In classifier-free guidance, the sampler combines the conditional and unconditional noise predictions, roughly as unconditional + gamma × (conditional − unconditional). So gamma sets how strongly the conditioning pushes the sample.",
+        "With gamma = 0, the conditional term drops out entirely, so the sampler just uses the unconditional prediction. The process is therefore equivalent to unconditional generation, which matches the statement that all guidance is removed.",
+        "Option a is wrong: unconditional diffusion models still produce realistic samples; gamma = 0 only removes the guidance boost. Option c is wrong: setting gamma to zero removes the influence of the conditioning signal rather than maximising it.",
+        "Option d is also correct: with less guidance the samples are less pushed toward the condition, so they tend to be more diverse than at higher gamma values. The correct options are b and d."
+      ]
+    }
+  }
+}

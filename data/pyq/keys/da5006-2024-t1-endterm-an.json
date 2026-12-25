@@ -127,6 +127,235 @@
         "For a product, the derivative with respect to one input is the other input. So df/dq = z.",
         "z = -4, so df/dq = -4. Do not answer 3: that is q = -2 + 5, which equals df/dz."
       ]
+    },
+    "da5006-2024-t1-endterm-an-q189": {
+      "model": "claude-haiku-5-5",
+      "value": "22",
+      "steps": [
+        "Bounding box regression loss is applied only to positive (foreground) proposals. Background proposals have no ground-truth box to regress to, so they contribute nothing to this loss.",
+        "The 512 proposals are the sampled mini-batch per image, and they do not change the count. What matters is how many of them are foreground in each image of the batch of 2.",
+        "Image 1 contributes 10 foreground proposals and image 2 contributes 12, so the regression loss is computed for 10 + 12 = 22 proposals in one mini-batch update, giving the answer 22."
+      ]
+    },
+    "da5006-2024-t1-endterm-an-q190": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "Self-attention in a transformer encoder works on a set of elements, and each element must be a vector of fixed dimension. The encoder therefore takes an ordered sequence of such vectors, not a raw image or grid.",
+        "In a Vision Transformer, the image is split into fixed-size patches. Each patch is flattened and linearly projected into a vector, and a positional embedding is added so the model knows where each patch came from.",
+        "The blank is filled with tokens, meaning embedding vectors (for images, the patch embeddings). The encoder needs a sequence of these tokens as its input."
+      ]
+    },
+    "da5006-2024-t1-endterm-an-q202": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "A Vision Transformer is built by stacking identical encoder blocks, so the design settings that define a block are the same throughout the stack. These settings include the token embedding width, the number of attention heads and the MLP size.",
+        "The width of the token representation stays fixed as it passes through every block. The residual connections add each block's output back to its input, so the dimension must match from block to block.",
+        "So blank (a) is the hidden (embedding) dimension, usually written as D, which is the size of each token vector. Blank (b) would be the number of attention heads."
+      ]
+    },
+    "da5006-2024-t1-endterm-an-q203": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "A Vision Transformer is a stack of identical encoder blocks, and each block contains a multi-head self-attention layer followed by an MLP, with residual connections and layer norm around them.",
+        "The passage says all blocks share the same hidden (embedding) dimension and the same count of one component. The count that is fixed across blocks in a ViT, alongside the embedding size, is the number of parallel attention units inside the multi-head self-attention layer.",
+        "So blank (b) is the number of attention heads, the parallel attention subspaces each block uses, which is kept the same in every block."
+      ]
+    },
+    "da5006-2024-t1-endterm-an-q184": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "CLIP is trained with a contrastive objective that pulls matching image and text embeddings together and pushes mismatched pairs apart, in a shared embedding space.",
+        "To classify with no task-specific training, you write a text prompt for each candidate class (for example, \"a photo of a dog\"), encode each prompt with the text encoder, and encode the image with the image encoder.",
+        "The predicted class is the one whose text embedding has the highest cosine similarity with the image embedding. Because no labelled training for the new classes is needed, this is zero-shot classification, so the statement is true and option a is correct."
+      ]
+    },
+    "da5006-2024-t1-endterm-an-q161": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Canny edge detection begins by smoothing the image with a Gaussian filter, because image gradients are very sensitive to noise. The Gaussian kernel's standard deviation sets how strong that smoothing is.",
+        "Option a matches this: the blur reduces noise and smooths pixel intensity variations, and a higher standard deviation gives a wider kernel and more aggressive smoothing. The trade-off is that fine edge detail can be lost.",
+        "Option b is wrong because blurring does not enhance contrast or sharpen edges, and larger sigma removes detail rather than preserving it. Option c is wrong because blurring suppresses high-frequency components rather than highlighting them. Option d is wrong because Gaussian blur does not dilate edges; dilation is a morphological operation, and the sigma value does not control it.",
+        "Therefore the correct answer is option a: the Gaussian blur reduces noise, and a larger standard deviation means stronger smoothing that may blur away edge detail."
+      ]
+    },
+    "da5006-2024-t1-endterm-an-q163": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "MSER builds a component tree: each threshold of the image gives a set of connected regions, and regions at higher thresholds are nested inside regions at lower thresholds, so the regions form a tree.",
+        "Stability is measured by how little a region's area changes as the threshold varies. In the tree, the same region can be followed from one threshold level to the next through its parent and child nodes, so this comparison is a walk along the tree rather than a fresh search over the image at each threshold.",
+        "Option c matches this: the tree organizes regions hierarchically by threshold, which makes the stability analysis efficient. Option a is wrong because tree access is not constant time for all regions, option b is wrong because parallelism is not what the tree provides, and option d is wrong because the tree stores region structure, not a compact encoding of pixel intensities."
+      ]
+    },
+    "da5006-2024-t1-endterm-an-q164": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "RANSAC fits a model by repeatedly picking minimal random subsets of the data, fitting a model to each, and keeping the model that the largest number of points agree with. Least squares, by contrast, uses every point equally, so a few bad points can distort its fit.",
+        "Option b is weak because clean data with few outliers is exactly where least squares works well, so RANSAC offers no advantage there. Option c is weak because RANSAC runs many iterations and is usually more expensive than a single least squares fit. Option d is weak because a small dataset with no outliers is where least squares gives the exact fit directly.",
+        "The scenario where RANSAC is clearly better is when the data has a high percentage of outliers or erroneous points, since its consensus step ignores those points while least squares gets pulled off course. So the answer is option a."
+      ]
+    },
+    "da5006-2024-t1-endterm-an-q166": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Pyramid matching compares images using multi-resolution representations, such as histograms of features at several scales or grid levels, while SURF is a local feature detector and descriptor. Compare what each method is designed to do.",
+        "SURF detects interest points and describes them so they are invariant to scale and rotation, using box-filter approximations of the Hessian for detection and Haar wavelet responses for the descriptor.",
+        "Pyramid matching works at multiple resolutions by matching representations across pyramid levels, which is a different purpose from SURF's detect-and-describe pipeline. This matches the statement in the first option, so it is the correct contrast.",
+        "The other options are wrong: the second option misstates both methods (SURF's descriptor is based on Haar wavelet responses, not a plain gradient histogram framing, and histograms are not the defining trait of pyramid matching), the third makes an unsupported efficiency claim, and the fourth wrongly assigns the cluttered-background advantage to SURF. The answer is the first option."
+      ]
+    },
+    "da5006-2024-t1-endterm-an-q167": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Backpropagation is the chain rule applied layer by layer, so the key question is what makes gradient flow different in a CNN than in a fully connected network.",
+        "In a CNN each filter is shared across all spatial positions and each unit connects only to a local patch. So a single weight receives gradient contributions from many positions, and the error must be routed through these local, shared connections correctly.",
+        "Option d names exactly this: weight sharing and local connectivity require careful handling of error propagation. Option c is wrong because common activations such as ReLU do not create discontinuities in the error surface, and that issue is not specific to CNNs. Option a describes parameter count and overfitting in general, not the backpropagation challenge specific to CNNs. Option b is wrong because convolution and pooling backprop follow from the ordinary chain rule and do not need a fundamentally new algorithm.",
+        "The answer is option d."
+      ]
+    },
+    "da5006-2024-t1-endterm-an-q168": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Recall how a depthwise separable convolution is built: it factorises a standard convolution into a depthwise step (one spatial filter per input channel) followed by a pointwise 1x1 convolution that mixes channels.",
+        "Compare the cost: a standard convolution with kernel size k, C_in input channels and C_out output channels needs about k*k*C_in*C_out multiplications per position, while the separable version needs about k*k*C_in + C_in*C_out. This gives a large reduction in computation and in the number of parameters, which also lowers memory use.",
+        "Option a states exactly this: it reduces computational complexity and memory footprint by separating spatial and channel-wise convolutions. Option b is wrong because the design aims to reduce parameters, not add them. Option c is wrong because it does not stack convolutions across layers. Option d is wrong because it does not use multiscale convolutions within one layer.",
+        "The answer is option a."
+      ]
+    },
+    "da5006-2024-t1-endterm-an-q169": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Overfitting happens when a model memorises the training data instead of learning general patterns, so the useful strategies are those that limit capacity or add regularisation.",
+        "Option a works against this goal: adding depth and width increases the model's capacity, which makes overfitting on a small dataset more likely, not less.",
+        "Options c and d mainly affect optimisation speed and stability (a smaller learning rate or a larger batch size changes how training converges). They do not directly stop the model from memorising a small training set, so they are not the best answer here.",
+        "Option b is correct: dropout randomly deactivates neurons during training, which discourages co-adaptation of features and acts as a regulariser that reduces overfitting."
+      ]
+    },
+    "da5006-2024-t1-endterm-an-q170": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Visualizing maximally activating patches means taking the input image regions that produce the highest activation for a chosen neuron or channel, and showing them to see what that unit responds to.",
+        "This directly reveals which input features drive a neuron's response, such as edges, textures, or object parts, so option a (it helps identify the specific input features that contribute most strongly to the model's predictions) is the correct choice.",
+        "Option b is wrong because the patches say nothing about architectural design decisions, and option c is wrong because they do not quantify uncertainty in predictions. Option d is wrong because they measure what the neuron responds to, not the computational cost of activating it."
+      ]
+    },
+    "da5006-2024-t1-endterm-an-q171": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Grad-CAM explains a CNN's prediction by weighting feature maps with the gradients of the target class score, so the key question is which layer produces spatial feature maps that can be weighted this way.",
+        "Those spatial feature maps come from the convolutional layers, usually the last convolutional layer, where each channel still keeps location information about the image.",
+        "The input layer is just the raw image and the output layer gives class scores with no spatial map, while fully connected layers have flattened away the spatial structure, so they are not used.",
+        "So the correct answer is the convolutional layers, option c."
+      ]
+    },
+    "da5006-2024-t1-endterm-an-q173": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Recall what the Gram matrix computes in neural style transfer: for a layer's feature maps, it holds the inner products between every pair of channels, which records which textures and patterns tend to occur together, while discarding where they are spatially.",
+        "The style loss compares these channel-correlation matrices between the generated image and the style image across several layers. The content loss, by contrast, compares raw feature maps directly and does not use a Gram matrix.",
+        "Option b describes a generator or decoder architecture, not the Gram matrix. Option c describes a regularizer such as total variation, and option d describes feature visualization. Neither of those is the Gram matrix's job.",
+        "So the Gram matrix's primary role is to compute the style loss by measuring similarity between feature maps, which is option a."
+      ]
+    },
+    "da5006-2024-t1-endterm-an-q174": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall how NMS works: it keeps the highest-scoring box, then removes any other box whose overlap (IoU) with it exceeds a fixed threshold. Its weak point is that it decides using only score and overlap, so it can be fooled when objects genuinely overlap.",
+        "Option a is weak because NMS is a simple greedy procedure whose cost is small compared with running the detector network, so it does not usually dominate inference time. Option d is wrong because NMS works on box coordinates and scores, not on pixel intensities, so lighting and viewpoint do not directly affect it.",
+        "Option c describes a real practical nuisance (the IoU threshold must be chosen), but the characteristic failure of NMS is in cluttered scenes with many overlapping objects, where it can wrongly remove boxes that belong to different real objects, or leave duplicates when the threshold is poorly matched to the scene.",
+        "The best answer is option b: NMS may fail to handle redundant or overlapping detections in cluttered scenes with multiple overlapping objects, because its overlap-based rule cannot reliably separate true neighbouring objects from duplicates."
+      ]
+    },
+    "da5006-2024-t1-endterm-an-q175": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Focal loss is a modification of cross-entropy for classification that adds a modulating factor (1 - p_t)^gamma to the standard loss, so the weight an example receives depends on how well it is already classified.",
+        "Option b matches this: easy examples with high predicted probability get a small weight, and hard or misclassified examples keep a large weight, so training focuses on difficult cases such as the foreground-background imbalance in dense detectors.",
+        "Option a is wrong because focal loss is not a weight-penalty regulariser like L2. Option c is wrong because it is a classification loss, not a distance between boxes. Option d is wrong because it deliberately reweights examples rather than treating all classes and examples equally."
+      ]
+    },
+    "da5006-2024-t1-endterm-an-q176": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Think about what a Siamese network is built to do: it takes two inputs through shared-weight branches and must decide how alike they are, so the key question is what it has to learn beyond ordinary classification.",
+        "Option b fits this. The network has to learn a similarity metric over pairs, which is why it needs specialized losses such as contrastive or triplet loss and pair or triplet sampling schemes. A standard feed-forward classifier does not need any of this.",
+        "The other options are weaker. Siamese networks are often chosen because they work with small datasets, not because they need larger ones. Their shared weights mean they are not more computationally heavy in a way that is unique to them. Overfitting is a general risk for any deep network, not a challenge specific to Siamese designs.",
+        "Therefore the unique challenge is option b: learning a similarity metric between pairs of inputs, which requires specialized loss functions and training procedures."
+      ]
+    },
+    "da5006-2024-t1-endterm-an-q177": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Progressive GAN adds a minibatch standard deviation layer near the end of its discriminator. The layer computes the standard deviation of features across a minibatch, averages it, and appends it as an extra feature map so the discriminator can compare batch-level variation.",
+        "The Reason describes why this helps: if generated images have less diversity than real images, their minibatch standard deviation differs from the real batch's value, so the discriminator can detect the gap and penalize the generator. This pushes the generator toward matching the variety of the real data, which is the purpose the paper gives for the layer.",
+        "Both statements are therefore true, and the Reason directly explains why the Assertion matters. So the correct choice is the option saying both are true and the Reason correctly explains the Assertion."
+      ]
+    },
+    "da5006-2024-t1-endterm-an-q179": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Recall what a GAN converges to: at the equilibrium of the minimax game, the generator produces samples the discriminator cannot tell apart from real data, so the discriminator's output on generated images settles around 0.5, not 1.",
+        "Check option d against this: it claims that a fully trained discriminator outputs D(G(z)) ≈ 1 for generated images. That would mean D is confident the fakes are real, which contradicts the goal of the discriminator, so option d is the false statement.",
+        "Check the other options: the reparametrization trick (option a) rewrites the sample as a deterministic function of the mean, variance and noise, which makes the objective differentiable. A denoising autoencoder (option b) is trained to reconstruct the clean, noise-free input from the corrupted one. GAN training (option c) alternates between updating the discriminator and the generator, so it is not done concurrently. These three are true."
+      ]
+    },
+    "da5006-2024-t1-endterm-an-q183": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Progressive GAN trains the generator and discriminator in stages: it starts with very low-resolution images and adds new layers so the resolution doubles step by step, while earlier layers keep training.",
+        "Option a is wrong because the method is about training stability and resolution, not unlimited variation. Option b is wrong because mini-batches are still used. Option d is wrong because the layers are added and trained, not kept fixed.",
+        "Because the coarse resolutions are learned first, the network sets up large-scale structure (overall layout and shapes) before it shifts to finer-scale details. That is the advantage named in option c."
+      ]
     }
   }
 }

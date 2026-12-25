@@ -63,6 +63,148 @@
         "RoPE rotates Q and K by angles from a fixed formula, and ALiBi adds a linear penalty whose per-head slopes are fixed in advance. Neither adds trainable position weights.",
         "So RoPE and ALiBi are preferable here. The claims that RoPE angles are trained or that ALiBi slopes must be learned are wrong."
       ]
+    },
+    "da5004-2026-t2-endterm-fn-q3": {
+      "model": "claude-haiku-5-5",
+      "value": "4718592",
+      "steps": [
+        "A standard Transformer FFN has two linear maps: an up-projection from the model dimension to the FFN dimension, and a down-projection back. With biases ignored, each map contributes (input size) times (output size) weights.",
+        "For T5-Base, d_model = 768 and d_ff = 3072. The up-projection has 768 x 3072 = 2,359,296 weights, and the down-projection has 3072 x 768 = 2,359,296 weights.",
+        "Adding the two gives 2 x 2,359,296 = 4,718,592 parameters in the FFN of one encoder layer."
+      ]
+    },
+    "da5004-2026-t2-endterm-fn-q5": {
+      "model": "claude-haiku-5-5",
+      "value": "192",
+      "steps": [
+        "The KV cache stores one key vector and one value vector per token, per layer. So its size is layers × sequence length × (2 × d_model) × bytes per element × batch size.",
+        "Plug in the values: 24 layers × 2048 tokens × (2 × 1024) elements × 2 bytes = 24 × 2048 × 2048 × 2 = 201,326,592 bytes.",
+        "Convert to megabytes using 1 MB = 1024 × 1024 bytes: 201,326,592 / 1,048,576 = 192. (If MB is taken as 10^6 bytes instead, the result is about 201.3 MB.)",
+        "The KV cache for one request is 192 MB (binary megabytes, about 201.3 MB in decimal units)."
+      ]
+    },
+    "da5004-2026-t2-endterm-fn-q6": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Recall how BERT builds NSP pairs: for each training example, sentence B either really follows sentence A in the source text (labelled IsNext) or it is swapped for a different sentence (labelled NotNext).",
+        "The negatives are not made by reordering, masking or using the preceding sentence. The preceding sentence would still be a coherent context, and reversing or masking words would not produce a sentence pair of the kind the task needs.",
+        "So the NotNext sentence is a random sentence drawn from the corpus, used in about 50% of the examples, which makes the IsNext and NotNext classes balanced. The correct answer is: by picking a random sentence from the corpus (50% of the time)."
+      ]
+    },
+    "da5004-2026-t2-endterm-fn-q7": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Think about what the model is learning when it sees the same small set of examples over and over. A very large model has enough capacity to memorise specific training examples rather than the general patterns behind them.",
+        "Training for many epochs on a small dataset means the model keeps fitting those same examples. Its loss on the training data can keep falling while its loss on held-out data stops improving or gets worse.",
+        "So the answer is that performance degrades because of overfitting, meaning the model memorises the training data. The claims of steady linear gains, automatic data augmentation, or a plateau with no degradation do not match what happens in this setting."
+      ]
+    },
+    "da5004-2026-t2-endterm-fn-q8": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "PagedAttention is an LLM serving technique (from the vLLM system) that manages the key-value (KV) cache. The key question is which memory problem it targets during inference.",
+        "During generation, each request's KV cache grows token by token and its final length is unknown in advance. Serving systems that reserve one contiguous block per request for the maximum length waste memory through internal fragmentation and over-reservation.",
+        "PagedAttention splits the KV cache into fixed-size blocks that can be stored in non-contiguous physical memory and mapped through a block table, similar to virtual memory paging in operating systems. This removes most fragmentation and wasted memory, so more requests can be batched.",
+        "The option describing memory fragmentation and waste in the KV cache from pre-allocating contiguous memory for variable-length sequences is therefore the correct one. The other options (matrix multiplication latency, internet bandwidth, and training difficulty on long sequences) are not the problem PagedAttention solves."
+      ]
+    },
+    "da5004-2026-t2-endterm-fn-q12": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Recall the core structural difference: BERT is an encoder-only model that reads the whole sequence at once, while GPT is a decoder-only model that generates text left to right.",
+        "Option a is true: BERT's self-attention is bidirectional, so each token attends to both its left and right context. Option b is also true: GPT uses masked (causal) self-attention, so each token sees only itself and earlier tokens.",
+        "Option d is true: BERT is pre-trained with masked language modelling, predicting hidden tokens from both sides, while GPT is pre-trained with next-token prediction.",
+        "Option c is false because it swaps the labels. BERT is an autoencoding model that reconstructs masked tokens, and GPT is the autoregressive model that predicts the next token. The correct answers are a, b and d."
+      ]
+    },
+    "da5004-2026-t2-endterm-fn-q13": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Recall the T5-style comparison of architectures: the encoder-decoder design with a span-corruption objective gives the strongest overall results on sequence-to-sequence tasks, and the other designs are judged against it.",
+        "Option a is correct: encoder-decoder models do best on translation and summarisation, since the encoder reads the full input and the decoder generates the output conditioned on it. Option b is correct: a decoder-only model trained with a prefix-LM objective (full attention over the prefix, causal attention over the target) comes close to the encoder-decoder score, so it can be said to match it.",
+        "Option c is wrong: sharing encoder and decoder parameters roughly halves the parameter count with only a small performance drop, so it is an efficiency trade-off, not something that always improves results. Option d is correct: encoder-only models like BERT are not built to generate text left to right, so they suit understanding tasks better than generation tasks.",
+        "The correct options are a, b and d."
+      ]
+    },
+    "da5004-2026-t2-endterm-fn-q14": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "KV caching is an inference-time technique: the Key and Value vectors of tokens already generated are stored, so each new autoregressive step only computes projections for the newest token and attends to the cached ones.",
+        "Option a is true: the cache costs extra memory, and in return each decoding step avoids recomputing past keys and values, which lowers latency. Option b is true for the same reason: K and V for earlier tokens are reused rather than recalculated.",
+        "Option d is true: the cache stores K and V for every layer, head, and token, so its size grows linearly with both sequence length and batch size.",
+        "Option c is false. KV caching is used during autoregressive inference, not training. During training the whole sequence is processed in parallel with teacher forcing, so there is no sequential reuse of past keys and values to exploit, and backpropagation does not depend on a KV cache.",
+        "The true statements are a, b and d, so the answer is a, b, d."
+      ]
+    },
+    "da5004-2026-t2-endterm-fn-q16": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "In the feature-based approach the pretrained transformer is kept frozen. It only produces fixed representations, and a separate small downstream model is trained on top of them.",
+        "Option b is correct: for multiple choice, each candidate is paired with the question as [CLS] Question [SEP] Choice_n, so every candidate gets its own representation. Option c is also correct: the fixed representations are scored by a trainable linear layer, and a Softmax over the candidates gives the prediction.",
+        "Option a is wrong because backpropagation through the pretrained weights is the fine-tuning approach, not the feature-based one. Option d is wrong because multiple-choice QA is a classification task that scores the choices, so no token-by-token generation with Greedy Search is needed.",
+        "The correct options are b and c."
+      ]
+    },
+    "da5004-2026-t2-endterm-fn-q18": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "BART is a sequence-to-sequence model. Recall that it has both a full encoder and a full decoder, unlike BERT-style or GPT-style models that use only one of them.",
+        "The encoder reads the corrupted input (for example, text with masked spans or shuffled sentences) with bidirectional attention. The decoder then generates the original text one token at a time, using causal self-attention and cross-attention to the encoder output.",
+        "The option describing an encoder-decoder model whose bidirectional encoder processes corrupted input and whose autoregressive decoder reconstructs the original sequence matches this design. The other options are wrong: decoder-only and encoder-only descriptions do not fit BART, and a dual-encoder model is a different architecture altogether."
+      ]
+    },
+    "da5004-2026-t2-endterm-fn-q19": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Flash Attention is called IO-aware because it takes into account how data moves between different levels of GPU memory, such as slow high-bandwidth memory (HBM) and small, fast on-chip SRAM, rather than only counting arithmetic operations.",
+        "The option about reducing the number of model parameters is wrong, since Flash Attention is an exact attention algorithm and does not change the model's weights or size. The JPEG-style compression option is wrong because the input is not compressed at all. The option about writing intermediate matrices to the hard disk is wrong because the method avoids materialising the full attention matrix and does not use disk.",
+        "The correct choice is the option saying it optimises data movement between HBM and on-chip SRAM to avoid memory bandwidth bottlenecks. It does this by tiling the computation so blocks of queries, keys and values are loaded into SRAM, and the large attention matrix is never written back to HBM."
+      ]
+    },
+    "da5004-2026-t2-endterm-fn-q17": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Count the attention links in one layer using the mask each model uses. BERT attends bidirectionally, so every token can attend to every token, including itself, giving 5 x 5 = 25 links per layer. GPT uses a causal mask, so each token attends only to itself and earlier tokens, giving 1 + 2 + 3 + 4 + 5 = 15 links per layer.",
+        "Multiply by the 6 identical layers. BERT gives 25 x 6 = 150 links and GPT gives 15 x 6 = 90 links.",
+        "So the correct pair is BERT: 150, GPT: 90, which is option a. Option b swaps the two values, and options c, d, e and f do not match either mask pattern."
+      ]
     }
   }
 }

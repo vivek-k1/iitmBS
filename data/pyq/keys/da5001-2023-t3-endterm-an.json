@@ -82,13 +82,15 @@
       ]
     },
     "da5001-2023-t3-endterm-an-q190": {
+      "model": "claude-haiku-5-5",
       "optionIds": [
-        "a"
+        "c"
       ],
       "steps": [
-        "Spark retries the failed micro-batch.",
-        "Kafka consumers mainly see extra delay.",
-        "That is a."
+        "Structured Streaming makes the computed results reliable by replaying a failed micro-batch from the same offsets, so the Kafka output stays consistent. But the audit file is a side effect written directly by the application code, and nothing rolls it back or deduplicates it.",
+        "When the 10-second run fails and is retried, the audit code runs again. The file therefore gets a second Start timestamp for the same batch, and the failed attempt never wrote an End timestamp.",
+        "Option a is wrong because the retry is visible in the audit file, not just as a slower run. Option b is wrong because the exactly-once guarantee covers the engine's own state and sink writes, not arbitrary file writes in the application. Option d is wrong because it ignores the side effect entirely.",
+        "So the failure is visible to anyone reading the audit file: two consecutive Start timestamps with no End timestamp between them. The answer is option c."
       ]
     },
     "da5001-2023-t3-endterm-an-q191": {

@@ -88,6 +88,39 @@
         "1-D kernel of length 10 with bias: 11 parameters. With stride 5, its output length is (7220 - 10)/5 + 1 = 1443.",
         "Fully connected layer: 1443*10 weights + 10 biases = 14440. Total = 560 + 11 + 14440 = 15011."
       ]
+    },
+    "cs3004-2023-t2-quiz2-na-q79": {
+      "model": "claude-haiku-5-5",
+      "value": "7220",
+      "steps": [
+        "Use the output size formula for convolution: output side = floor((W + 2p - F) / S) + 1, where W is the input side, p the padding, F the filter size and S the stride. The bias terms do not change the spatial size or the number of output channels.",
+        "With W = 35, p = 2, F = 3 and S = 2, the padded width is 35 + 2×2 = 39, so the spatial output is floor((39 - 3) / 2) + 1 = floor(36 / 2) + 1 = 19 in each direction.",
+        "The depth of the output equals the number of filters, which is 20, so the output volume is 19 × 19 × 20, and the number of elements is 19 × 19 × 20 = 7220."
+      ]
+    },
+    "cs3004-2023-t2-quiz2-na-q80": {
+      "model": "claude-haiku-5-5",
+      "value": "560",
+      "steps": [
+        "In a convolution layer, each kernel has weights equal to its spatial size times the input depth, and with a bias term each kernel adds one more parameter.",
+        "Each kernel spans the full input depth, so its weights number 3 × 3 × 3 = 27, and adding one bias gives 28 parameters per kernel.",
+        "With 20 kernels the layer has 20 × 28 = 560 parameters in total."
+      ]
+    },
+    "cs3004-2023-t2-quiz2-na-q72": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "steps": [
+        "The team needs an optimizer whose learning rate is adapted separately for each parameter, using the history of that parameter's gradient magnitudes. Methods that use one global step size, or pick a step size from the current direction alone, do not meet this.",
+        "GD with an exponentially decaying scheduler uses one global learning rate that shrinks with the iteration count, not with each parameter's gradients. SGD with line search picks one step size per iteration along the search direction, so it is also global and ignores past gradient magnitudes.",
+        "AdaGrad, RMSProp, Adam and NADAM each keep a running record of squared gradients for every parameter and divide the base learning rate by it. That makes the effective learning rate local to each parameter and dependent on its past gradient magnitudes.",
+        "So the correct options are b (AdaGrad), c (Adam), d (NADAM) and e (RMSProp)."
+      ]
     }
   }
 }

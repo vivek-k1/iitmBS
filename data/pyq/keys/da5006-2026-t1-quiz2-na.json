@@ -1,0 +1,263 @@
+{
+  "paperId": "da5006-2026-t1-quiz2-na",
+  "questions": {
+    "da5006-2026-t1-quiz2-na-q19": {
+      "model": "claude-haiku-5-5",
+      "value": "294912",
+      "steps": [
+        "A standard convolution layer has one kernel of size k x k x C_in for each output channel, so its weight count is k x k x C_in x C_out. Bias terms are excluded here, and the spatial size (14x14) and padding do not change the parameter count.",
+        "Here k = 3, C_in = 128 (from the input 14x14x128) and C_out = 256 (from the output 14x14x256). Multiplying gives 3 x 3 x 128 x 256 = 9 x 32768 = 294912 parameters."
+      ]
+    },
+    "da5006-2026-t1-quiz2-na-q20": {
+      "model": "claude-haiku-5-5",
+      "value": "57802752",
+      "steps": [
+        "For a standard convolution, the MAC count equals output height times output width times output channels times kernel height times kernel width times input channels, since each output value needs one MAC per kernel weight per input channel.",
+        "With same padding and stride 1, the output spatial size stays 14×14, so there are 14 × 14 = 196 output positions, each producing 256 output channels. That gives 196 × 256 = 50,176 output values.",
+        "Each output value needs 3 × 3 × 128 = 1,152 MACs (bias ignored). Multiplying gives 50,176 × 1,152 = 57,802,752 total MACs."
+      ]
+    },
+    "da5006-2026-t1-quiz2-na-q21": {
+      "model": "claude-haiku-5-5",
+      "value": "917504",
+      "steps": [
+        "A convolution layer with no bias has parameters equal to kernel height times kernel width times input channels times output channels.",
+        "The first 1x1 conv maps 256 to 256 channels, giving 1 x 1 x 256 x 256 = 65,536 parameters. The 3x3 conv maps 256 to 256 channels, giving 3 x 3 x 256 x 256 = 589,824 parameters.",
+        "The last 1x1 conv maps 256 to 1024 channels, giving 1 x 1 x 256 x 1024 = 262,144 parameters. Adding the three: 65,536 + 589,824 + 262,144 = 917,504 total parameters."
+      ]
+    },
+    "da5006-2026-t1-quiz2-na-q22": {
+      "model": "claude-haiku-5-5",
+      "value": "75600",
+      "steps": [
+        "Total anchors equal the number of spatial locations on each pyramid level, multiplied by the anchors per location, and then summed over all levels.",
+        "The locations are 80 x 80 = 6400 on P3, 40 x 40 = 1600 on P4, and 20 x 20 = 400 on P5, giving 8400 locations in total.",
+        "With 9 anchors at each location, the total is 8400 x 9 = 75600 anchors per image."
+      ]
+    },
+    "da5006-2026-t1-quiz2-na-q23": {
+      "model": "claude-haiku-5-5",
+      "value": "0.212",
+      "steps": [
+        "IoU is the area of intersection divided by the area of union of the two boxes, where union = area A + area B - intersection.",
+        "Box A spans x from 2 to 10 and y from 2 to 12, so its area is 8 x 10 = 80. Box B spans x from 6 to 14 and y from 5 to 15, so its area is 8 x 10 = 80.",
+        "The overlap runs x from 6 to 10 (width 4) and y from 5 to 12 (height 7), so the intersection area is 4 x 7 = 28. The union is 80 + 80 - 28 = 132.",
+        "IoU = 28 / 132 = 0.2121..., which rounds to 0.212."
+      ]
+    },
+    "da5006-2026-t1-quiz2-na-q24": {
+      "model": "claude-haiku-5-5",
+      "value": "0.665",
+      "steps": [
+        "The attention weight for each key is its softmax over the dot-product scores: alpha_i = exp(s_i) / sum over j of exp(s_j), where s_i = q . k_i.",
+        "The dot products are q.k1 = 1*1 + 2*0 = 1, q.k2 = 1*0 + 2*1 = 2, and q.k3 = 1*1 + 2*1 = 3.",
+        "The denominator is exp(1) + exp(2) + exp(3) = 2.72 + 7.39 + 20.09 = 30.20, so alpha3 = 20.09 / 30.20, which is about 0.665."
+      ]
+    },
+    "da5006-2026-t1-quiz2-na-q2": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The key idea is the degradation problem: in plain CNNs, adding more layers can raise training error, which is an optimization failure rather than overfitting, since overfitting would show up as low training error and high validation error.",
+        "Option a is wrong because higher training error is the opposite of overfitting on the training set. Option c is wrong because a larger receptive field does not explain worse training error; the network can still learn fine spatial detail. Option d is wrong because the usual issue in deep plain networks is vanishing or poorly conditioned gradients, and standard initialization and normalization are designed to handle this.",
+        "Option b is correct: deeper plain networks are harder to optimize, and skip connections help because they make identity mappings easy to learn and keep gradients flowing through the depth, so the deeper model can at least match the shallower one."
+      ]
+    },
+    "da5006-2026-t1-quiz2-na-q3": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A bottleneck block is designed to cut computation: a 1x1 convolution first reduces the channel count, a more expensive 3x3 convolution then works on the smaller representation, and a final 1x1 convolution restores the channel count.",
+        "Option a (3x3, 1x1, 3x3) puts the spatial convolutions at both ends, which would not reduce the channels before the costly 3x3 step. Option c uses a 5x5 kernel, which is not part of the ResNet-50 bottleneck. Option d uses three 3x3 convolutions, which is the basic block design of ResNet-18/34 with extra depth, not the bottleneck.",
+        "So the standard ResNet-50 bottleneck is 1x1, then 3x3, then 1x1, which is option b."
+      ]
+    },
+    "da5006-2026-t1-quiz2-na-q4": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In GoogLeNet/Inception modules, a 1×1 convolution mixes information across channels at each spatial position, and it is placed before the expensive 3×3 and 5×5 convolutions and after the pooling branch to control cost.",
+        "Option b says reducing channel depth (a bottleneck) while adding a non-linearity after each 1×1 convolution. This matches the purpose: cutting the number of channels reduces multiply-accumulate operations, and the ReLU that follows adds non-linearity.",
+        "The other options are wrong: 1×1 convolutions do not enlarge the receptive field, they are not a substitute for max-pooling, and their main role is to reduce rather than expand dimensionality. The correct answer is option b."
+      ]
+    },
+    "da5006-2026-t1-quiz2-na-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall how MobileNetV1 cuts the multiply-add count of a standard convolution: it splits the convolution into two cheaper parts, one that filters each channel spatially and one that mixes channels.",
+        "A standard k×k convolution costs roughly k² × C_in × C_out operations per output position. Splitting it into a per-channel spatial filter plus a 1×1 pointwise channel mix reduces this by roughly a factor of 1/C_out + 1/k², which is about 8 to 9 times less for 3×3 kernels.",
+        "Option b, depthwise separable convolutions (a depthwise step followed by a pointwise step), is exactly this design and is the main source of MobileNetV1's computational savings. Option a describes grouped convolutions with pyramid pooling, which is a different architecture (such as ShuffleNet or ResNeXt style ideas), so it is not MobileNetV1's mechanism. Option c, asymmetric factorization, is used in Inception-style networks. Option d, low-rank factorization of dense classifier layers, is not the primary way MobileNetV1 reduces computation."
+      ]
+    },
+    "da5006-2026-t1-quiz2-na-q6": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "EfficientNet (Tan and Le, 2019) is about how to grow a CNN in a principled way. The key question is whether depth, width and input resolution are scaled separately or together.",
+        "Option a is wrong because EfficientNet scales depth, width and resolution by multiplicative factors, not logarithmically, and resolution is not simply made linear in depth. Option b is wrong because NAT is used only to find the baseline network (EfficientNet-B0); the scaling itself is not searched per block. Option d is wrong because the scaling is not chosen from device hardware constraints.",
+        "Option c is correct: compound scaling uses one coefficient phi to scale depth (alpha^phi), width (beta^phi) and resolution (gamma^phi) together, with the bases chosen by a small grid search under a compute budget."
+      ]
+    },
+    "da5006-2026-t1-quiz2-na-q7": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "With only 500 labelled images, the usual first baseline is transfer learning: keep the pretrained backbone's features and fit a small new output layer on top of them.",
+        "Option b does this. Freezing the backbone and training a new classifier head means only a few parameters are learned, which suits a small dataset and avoids overfitting. Unfreezing later with a smaller learning rate is an optional refinement.",
+        "Option a is tempting, but fine-tuning everything right away lets the large random gradients from a freshly initialised head damage the pretrained features. Option c, training from scratch, needs far more data than 500 images. Option d, gradual unfreezing, is a useful later refinement but not the simplest first baseline.",
+        "The strong first baseline is option b: freeze the backbone and train a new classifier head."
+      ]
+    },
+    "da5006-2026-t1-quiz2-na-q8": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "When fine-tuning, the goal is to adapt the model without erasing what pre-training already learned. A standard way to do this is to change how strongly each part of the network is updated, for example by giving the pre-trained backbone a smaller learning rate than the newly added head.",
+        "Option b matches this idea: a small learning rate for the pre-trained backbone means its weights move only slightly, so the useful features are preserved, while a larger learning rate for the new head lets the randomly initialised classifier learn quickly.",
+        "Option a is wrong because dropout on the new head only regularises that head. It does nothing to stop the backbone weights from being overwritten by large early gradients. Option c is wrong because re-initialising the last convolutional block throws away learned features on purpose. Option d is wrong because freezing the head while training the backbone is backwards: the head is random at the start, so its noisy gradients would flow into and damage the pre-trained backbone.",
+        "So the correct answer is option b, using differential learning rates with a small rate for the pre-trained backbone and a larger rate for the new head."
+      ]
+    },
+    "da5006-2026-t1-quiz2-na-q9": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Look for the method that builds a class-specific heatmap from a convolutional layer's feature maps, where each map is scaled by how strongly the target class score depends on it (its gradient).",
+        "Guided Backpropagation gives pixel-level saliency by modifying how ReLU gradients flow back to the input, so it does not produce a coarse heatmap from feature maps. SmoothGrad averages noisy gradient maps over perturbed inputs, and Integrated Gradients accumulates gradients along a path from a baseline to the input. Neither weights convolutional feature maps.",
+        "Grad-CAM computes the gradient of the target class score with respect to a convolutional layer's feature maps, averages those gradients to get a weight for each channel, and takes a weighted sum of the feature maps followed by a ReLU. This gives the class-discriminative heatmap described in the question, so the answer is Grad-CAM (option b)."
+      ]
+    },
+    "da5006-2026-t1-quiz2-na-q10": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Recall what distinguishes a two-stage detector: it first proposes candidate object regions and then classifies and refines each region in a second stage. The Region Proposal Network (RPN) plus ROI pooling/align is the signature of this family.",
+        "SSD and YOLO are single-stage detectors that predict boxes and classes directly from a feature map in one pass, with no RPN. DETR is a transformer-based set prediction detector that uses object queries and no RPN or ROI step.",
+        "Faster R-CNN is the classic two-stage detector that introduced the RPN to generate proposals, followed by ROI pooling and a classification and box regression head on each proposal. So the answer is Faster R-CNN (option c)."
+      ]
+    },
+    "da5006-2026-t1-quiz2-na-q11": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Recall the basic difference between the two detector families: two-stage detectors first generate candidate region proposals and then classify and refine them, while single-stage detectors predict class scores and box offsets directly on a dense grid of locations in one pass.",
+        "Option a is wrong because it reverses the picture: both families are trained with multi-task losses that combine classification and box regression terms, so only two-stage detectors do not have a monopoly on joint losses.",
+        "Option b is wrong because it swaps the two families: selective search was used by early two-stage detectors such as R-CNN, and single-stage detectors do not use it. Option d is wrong because it inverts the processing: two-stage detectors do not evaluate crops sequentially, and single-stage detectors do not do so either.",
+        "Option c is the correct statement: two-stage detectors generate proposals and then classify and refine them, whereas single-stage detectors predict boxes and classes densely across the image in a single forward pass."
+      ]
+    },
+    "da5006-2026-t1-quiz2-na-q12": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall what distinguished RetinaNet from earlier one-stage and two-stage detectors: it combined a Feature Pyramid Network backbone with dense anchor-based prediction, and its key new contribution was a change to the training loss.",
+        "RetinaNet's main contribution is the focal loss, which down-weights the many easy background examples so that the huge number of negative anchors in one-stage detection does not swamp training. This addresses the class imbalance problem between foreground and background.",
+        "Option a is wrong because RetinaNet still uses anchor boxes, and FPN was an existing design it borrowed rather than something it introduced. Option c is wrong because RoI pooling belongs to the Fast and Faster R-CNN line. Option d is wrong because dynamic routing is not part of RetinaNet.",
+        "Therefore the answer is option b, focal loss to address class imbalance."
+      ]
+    },
+    "da5006-2026-t1-quiz2-na-q13": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Recall the difference between the segmentation tasks. Some tasks label every pixel with a class, while others also separate individual objects of the same class from each other.",
+        "Instance segmentation and panoptic segmentation both separate individual object instances, so each car or person in an image gets its own mask. That rules out options a and b as the answer to a per-pixel class labelling without instance separation.",
+        "Image matting estimates a continuous alpha value per pixel to separate foreground from background, so it is not a class-label-per-pixel model. That rules out option d.",
+        "Semantic segmentation assigns each pixel a class label (such as road, sky, or person) and does not distinguish between separate objects of the same class. So the answer is option c, Semantic segmentation."
+      ]
+    },
+    "da5006-2026-t1-quiz2-na-q14": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In a vanilla RNN, backpropagation through time multiplies the gradient by one Jacobian of the recurrent transition for every timestep it travels back, so the gradient over a long span is a long product of these matrices.",
+        "If the Jacobians have spectral norm below 1 (which is common, especially with tanh, whose derivative is at most 1), that product shrinks roughly exponentially with the number of steps, so the signal from distant timesteps vanishes. Option a is wrong because bias addition is a constant shift and does not shrink gradients. Option c is wrong because ReLU is linear for positive inputs and actually helps reduce vanishing, and unbounded activations do not make activations decay. Option d is wrong because the loss function does not determine how gradients shrink across time.",
+        "Option b, repeated multiplication by Jacobians whose spectral norm is often less than 1, is the cause of vanishing gradients in vanilla RNNs."
+      ]
+    },
+    "da5006-2026-t1-quiz2-na-q15": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Recall how self-attention differs from recurrence: an RNN passes information step by step through a hidden state, while a transformer layer computes attention scores between every pair of positions in one operation.",
+        "Check option a: transformers do not process the sequence sequentially. Their attention and feed-forward computations run in parallel across all positions, and the loss is simply computed over the outputs, so the statement mixes up the parallelism.",
+        "Check options b and d: attention does not limit the context window (the whole input is in scope), RNNs do not have a practically infinite memory, and transformers have no positional information in their feed-forward weights. They need explicit positional encodings because attention is permutation-invariant.",
+        "Option c is the true statement: self-attention lets every token attend directly to every other token in the same layer, so the path length between any two tokens is one step."
+      ]
+    },
+    "da5006-2026-t1-quiz2-na-q16": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "Batch normalisation normalises with batch statistics in training mode and with stored running statistics in eval mode. Keeping BN in eval mode during fine-tuning with small batches avoids noisy batch estimates, and re-estimating the statistics on the new data helps when its distribution differs from the pretraining data.",
+        "Option a is true in practice: freezing the running statistics (keeping BN in eval mode) stops small, noisy batch statistics from disturbing the pretrained network. Option b is also true: if the new data's distribution differs, re-estimating the BN statistics on it can adapt the network better.",
+        "Option c is false. A batch of size 1 gives statistics from a single sample, which is a poor and biased estimate of the population variance, and in training mode it is not a reliable estimate at all.",
+        "Option d is false. Calling .eval() only switches BN to using the stored running mean and variance. The learned affine parameters gamma and beta are still applied.",
+        "So the correct selections are a and b."
+      ]
+    },
+    "da5006-2026-t1-quiz2-na-q17": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Recall what each loss is designed for: Smooth L1 (Huber) is a box regression loss that behaves like L2 near zero and like L1 for large errors, focal loss re-weights the standard cross-entropy to handle imbalance, and the RPN in a two-stage detector learns objectness and box offsets.",
+        "Option a is true: Smooth L1 grows only linearly for large errors, so outlier boxes do not dominate the gradient the way they would with squared loss.",
+        "Option b is true: focal loss down-weights the many easy background examples, which addresses the foreground/background imbalance in dense detectors.",
+        "Option c is false: standard cross-entropy does not shrink easy examples' loss at all, while focal loss scales it down by (1 - p_t)^gamma, so it is focal loss that suppresses easy examples more aggressively.",
+        "Option d is true: the RPN is trained with a binary objectness classification loss and a box regression loss on its proposals, separate from the second-stage head. So the correct options are a, b and d."
+      ]
+    },
+    "da5006-2026-t1-quiz2-na-q18": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Recall the key difference between the two attention types: soft attention takes a weighted average over all positions, which is a smooth function of the weights, while hard attention picks one location by sampling, which is a discrete choice.",
+        "Soft attention is differentiable everywhere, so it can be trained end to end with ordinary backpropagation. Hard attention's sampling step blocks gradients, so it is usually trained with REINFORCE or a similar gradient estimator. This makes the first two statements true.",
+        "The statement that soft attention reduces forward-pass cost compared with hard attention is false. Soft attention computes a weighted sum over all positions, which costs more, while hard attention only looks at the one sampled location.",
+        "Cross-attention takes queries from one sequence, such as decoder words, and attends over keys and values from another, such as image region features from an encoder. This is the alignment mechanism used in captioning and translation, so that statement is true.",
+        "The correct options are a, b and d."
+      ]
+    }
+  }
+}

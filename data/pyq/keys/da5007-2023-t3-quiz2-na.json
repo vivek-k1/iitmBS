@@ -112,6 +112,67 @@
         "Each rho_i must lie between 0 and 1, and all the rho_i together must add up to exactly 1.",
         "So the correct form has sum of rho_i = 1 with 1 >= rho_i >= 0. A sum allowed to be >= 1 or <= 1 is not a distribution, and an upper limit of 2 is not a valid bound for a probability."
       ]
+    },
+    "da5007-2023-t3-quiz2-na-q108": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "A policy gradient method searches over the parameters of a policy by gradient ascent on the expected return, so its result depends on the parameterisation, the search path and when the search is stopped.",
+        "Gradient ascent can get stuck at a local optimum of the return, so a non-optimal policy is possible. The search can also be cut off after a fixed number of iterations or once improvement stalls, before it reaches the best policy. Finally, if the chosen parameterisation (for example a restricted function class) cannot express the optimal policy, no setting of the parameters can reach it.",
+        "So options a, b and c are all plausible reasons the returned policy is not optimal. Option d ('None of these') is therefore wrong, because at least one of the listed reasons applies."
+      ]
+    },
+    "da5007-2023-t3-quiz2-na-q110": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Recall what a replay buffer does in DQN: it stores past transitions and trains on randomly drawn minibatches from them instead of only the most recent transition.",
+        "Transitions collected in sequence from the environment are highly correlated, and SGD works poorly when the training samples are strongly correlated. Random sampling from the buffer breaks this correlation, so option a, high correlation between consecutive samples, is the problem the replay buffer solves.",
+        "Option b (the target moving as fast as the approximator) is the problem addressed by a separate, slowly updated target network, not by the replay buffer. Option c describes the target being moved toward the approximator, which is the wrong way round and not a problem being solved. So the answer is a."
+      ]
+    },
+    "da5007-2023-t3-quiz2-na-q99": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Maximization bias arises when a target uses the maximum over noisy action-value estimates, because the max of noisy estimates is biased upward.",
+        "Q-learning's update target is reward plus gamma times the maximum of Q(next state, a) over all actions, so it takes that biased maximum directly. SARSA's target uses Q(next state, next action) for the action actually chosen by its policy, with no explicit max over the estimates.",
+        "So Q-learning carries more maximization bias than SARSA. Option a reverses this, and options c and d are wrong because the two targets clearly differ in how they use the max, so the comparison is meaningful."
+      ]
+    },
+    "da5007-2023-t3-quiz2-na-q103": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "Eligibility traces are the backward view of TD(λ): each state keeps a trace that is bumped when visited and decays by γλ each step, so a credit-assignment signal reaches recently visited states. So option a (an approach to implement TD(λ)) is correct.",
+        "The trace is reset to 0 at the start of each episode or trajectory, so option c is correct. Option d is wrong because the reset is per trajectory, not a one-time initialisation for the whole algorithm.",
+        "Option b is wrong: the state visited last, which is closest to the terminal state, has been visited most recently, so its trace has decayed least and is usually the largest, not the smallest. Since a and c are correct, option e (none of these) is not chosen."
+      ]
+    },
+    "da5007-2023-t3-quiz2-na-q107": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "Training with a TD target is a bootstrapping method, and combined with a neural network it can diverge for two known reasons: consecutive samples are strongly correlated, and the target itself shifts whenever the network's weights change.",
+        "Option a is a correct cause. Consecutive transitions from one trajectory are highly correlated, so the gradient updates are not like independent samples and can push the weights in a runaway direction.",
+        "Option b is a correct cause. The TD target is built from the same network being trained, so when the approximator moves, the target moves with it at a similar speed, and the chase never settles.",
+        "Option c is wrong as worded. In TD learning the function approximator is moved towards the target, not the other way round. Option d is not a cause of divergence, since learning features from scratch is what neural networks normally do. Option e is false because a and b are valid causes.",
+        "The correct options are a and b."
+      ]
     }
   }
 }

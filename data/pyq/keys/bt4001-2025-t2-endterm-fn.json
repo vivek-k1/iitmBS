@@ -1,0 +1,122 @@
+{
+  "paperId": "bt4001-2025-t2-endterm-fn",
+  "questions": {
+    "bt4001-2025-t2-endterm-fn-q7": {
+      "model": "claude-haiku-5-5",
+      "value": "1",
+      "steps": [
+        "Each node is a k-mer and each edge is a (k+1)-mer whose first k characters form the source node and whose last k characters form the target node. Once both node k-mers are fixed, the edge between them is fully determined, so two parallel edges from N1 to N2 must spell the same thing.",
+        "Any walk that uses all 3 edges and starts at N1 must go N1 to N2, then N2 to N1, then N1 to N2. The two parallel N1-to-N2 edges can be used in either order, which gives two edge sequences.",
+        "Because the two parallel edges carry the same label, both walks spell the same string: the start k-mer N1 followed by the last character of N2, then the last character of N1, then the last character of N2. So there is only one distinct genome sequence, and the answer is 1."
+      ]
+    },
+    "bt4001-2025-t2-endterm-fn-q8": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Here the nodes are 2-mers and the edges are 3-mers. Since the genome must be read by walking the graph from N1 and using all 3 edges, the walk is N1 to N2 to N1 to N2, so the genome has length 5 and its 2-mers at positions 1-2 and 3-4 are equal (both N1), while its 2-mers at positions 2-3 and 4-5 are equal (both N2).",
+        "Option TATAT works: TA and TA match, and AT and AT match, so N1 = TA and N2 = AT. Option CACAC works: CA and CA match, and AC and AC match. Option ATATA works: AT and AT match, and TA and TA match.",
+        "Option AGAGG fails because its 2-mers at positions 2-3 and 4-5 are GA and GG, which differ. Option TGTGG fails for the same reason: its 2-mers GT and GG differ.",
+        "So the possible genomes are TATAT, CACAC and ATATA, which are options a, b and c."
+      ]
+    },
+    "bt4001-2025-t2-endterm-fn-q5": {
+      "model": "claude-haiku-5-5",
+      "value": "11",
+      "steps": [
+        "A suffix tree has one leaf per suffix of the string, and every edge joins a node to its child. Since the tree has (number of nodes − 1) edges, count the nodes, or count the edges out of each node directly.",
+        "The string ATGTGTC$ has 8 suffixes: ATGTGTC$, TGTGTC$, GTGTC$, TGTC$, GTC$, TC$, C$ and $. Each suffix ends in its own leaf, so there are 8 leaves.",
+        "Branching happens at three internal nodes: T (suffixes TGTGTC$, TGTC$, TC$ share T), TGT (TGTGTC$ and TGTC$ share TGT) and GT (GTGTC$ and GTC$ share GT). The root has 5 outgoing edges: A, T, GT, C and $.",
+        "Count the edges: root has 5, node T has 2 (to TGT and to the leaf C$), node TGT has 2 (to leaves GTC$ and C$), and node GT has 2 (to leaves GTC$ and C$). That totals 5 + 2 + 2 + 2 = 11, which matches 12 nodes minus the root. The number of edges is 11."
+      ]
+    },
+    "bt4001-2025-t2-endterm-fn-q9": {
+      "model": "claude-haiku-5-5",
+      "value": "0.065",
+      "steps": [
+        "The density of a mixture is the weighted sum of the component densities, so the value at x = 45 is 0.3 × N(45; 48, 9) + 0.7 × N(45; 42, 36), where N(x; μ, σ²) uses the variance σ² (so σ = 3 for the first cluster and σ = 6 for the second).",
+        "For the first cluster, the density is (1/(3√(2π))) × exp(−(45−48)²/(2·9)) = 0.13298 × exp(−0.5) ≈ 0.08066. Multiplying by its weight 0.3 gives about 0.02420.",
+        "For the second cluster, the density is (1/(6√(2π))) × exp(−(45−42)²/(2·36)) = 0.06649 × exp(−0.125) ≈ 0.05868. Multiplying by its weight 0.7 gives about 0.04107.",
+        "Adding the two weighted contributions gives 0.02420 + 0.04107 ≈ 0.06527, which rounds to 0.065."
+      ]
+    },
+    "bt4001-2025-t2-endterm-fn-q14": {
+      "model": "claude-haiku-5-5",
+      "value": "3",
+      "steps": [
+        "A 6-mer has nonzero probability only if every one of its six letters has a nonzero entry in the matching PWM column. So each position of the window must avoid the zero cells in the table, which are T in column 1 and C in column 4.",
+        "The sequence has 14 letters, so it has 9 six-mers, starting at positions 1 to 9. The 6-mers are ATTCCG, TTCCGG, TCCGGC, CCGGCC, CGGCCA, GGCCAA, GCCAAC, CCAACA and CAACAG.",
+        "ATTCCG, TTCCGG and TCCGGC start with T, which has probability 0 in column 1. CGGCCA, GGCCAA and CAACAG have C or C-position letters that hit the zero cell in column 4 (C at column 4 is 0).",
+        "The remaining three 6-mers, CCGGCC, GCCAAC and CCAACA, have nonzero entries in every column. So the count is 3."
+      ]
+    },
+    "bt4001-2025-t2-endterm-fn-q6": {
+      "model": "claude-haiku-5-5",
+      "value": "4",
+      "steps": [
+        "Add framing genes 0 and 6 to both genomes, then count breakpoints. Butch is 0 +5 +3 -1 +4 +2 6 and Spike is 0 +1 +2 +3 +4 +5 6. Butch has 6 black edges, none of which matches a grey edge of Spike, so the breakpoint graph lower bound is 6 - c, where c is the number of cycles.",
+        "The breakpoint graph splits into 2 disjoint cycles, so the bound from cycles gives at least 6 - 2 = 4 reversals. A direct check confirms the same lower bound: no single reversal of Butch can remove two breakpoints, so at least 4 reversals are needed.",
+        "A 4-reversal sorting sequence exists: reverse the first three genes (giving 1 -3 -5 4 2), reverse the last three (giving 1 -3 -2 -4 5), reverse -3 -2 (giving 1 2 3 -4 5), then reverse -4. So the minimum number of transformations is 4, and that is the answer."
+      ]
+    },
+    "bt4001-2025-t2-endterm-fn-q15": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Score each candidate substring by multiplying the PWM probability of its base at each position (positions 1 to 6, columns of the table), and treat any zero entry as ruling that substring out.",
+        "TTCCGG and ATTCCG both contain a zero: position 1 of TTCCGG is T with probability 0, and position 4 of ATTCCG is C with probability 0, so both are impossible.",
+        "For CCGGCC the sixteenths give 9 x 2 x 2 x 4 x 5 x 4 = 2880. For CCAACA the sixteenths give 9 x 2 x 4 x 8 x 5 x 6 = 17280, which is larger. Both are divided by 16^6, so the comparison is unaffected.",
+        "The substring with the highest PWM score, and so the most likely to be bound by the TF, is CCAACA (option d)."
+      ]
+    },
+    "bt4001-2025-t2-endterm-fn-q2": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "RandomizedMotifSearch picks, from each DNA string, the k-mer with the highest probability under the profile. A k-mer's probability is the product of its profile entries, one per position.",
+        "The profile's most likely letters are A, C, G, T in columns 1 to 4, each with 0.4, and every other entry is 0.2. So a k-mer's probability goes up with each position that matches A, C, G, T in order. For example, ACCT matches in 3 positions and TACC in none.",
+        "Scoring the 4-mers of each string: TACCT gives ACCT (3 matches) over TACC (0); ATGTC gives ATGT (3) over TGTC (0); CGGCG gives CGGC (1) over GGCG (0); ACTAA gives ACTA (2) over CTAA (0). So the most probable motifs are ACCT, ATGT, CGGC and ACTA.",
+        "This set is ACCT, ATGT, CGGC, ACTA, which is option d. Options a, b and c each contain at least one k-mer with a lower probability than the best choice from its string, such as TACC, TGTC or GGCG."
+      ]
+    },
+    "bt4001-2025-t2-endterm-fn-q3": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The spectral convolution is the set of all positive differences between pairs of masses in the theoretical spectrum 0 57 71 87 128 144 158 215. The multiplicity of a mass is how many such pairs produce it.",
+        "Filling the table gives 28 differences in total. Counting them: 14 occurs twice (71-57, 158-144), 57 occurs four times (57-0, 128-71, 144-87, 215-158), 128 occurs twice (128-0, 215-87), and 41 occurs once (128-87).",
+        "The masses with the smallest multiplicity overall are 41, 73, 101 and 215, each appearing once. Of the given options, only 41 has this minimum multiplicity, so the answer is 41."
+      ]
+    },
+    "bt4001-2025-t2-endterm-fn-q16": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Since the table records which coin was chosen in each trial, the MLE for each coin's heads probability is simply its total heads count divided by its total number of tosses.",
+        "Coin 1 was used in trials 1, 2, 4, 5 and 6. Its heads counts are 5, 0, 5, 4 and 2, giving 16 heads out of 25 tosses, so theta1 = 16/25 = 0.640.",
+        "Coin 2 was used only in trial 3, with 4 heads and 1 tail in 5 tosses, so theta2 = 4/5 = 0.800. This matches option a, and the other options do not match these counts."
+      ]
+    },
+    "bt4001-2025-t2-endterm-fn-q4": {
+      "model": "claude-haiku-5-5",
+      "value": "4",
+      "steps": [
+        "With gap penalty 0, each cell is the maximum of three values: the diagonal cell plus 1 if the row and column symbols match (0 otherwise), the cell above, and the cell to the left. The first row and first column are all 0.",
+        "Filling rows for prefixes G, GA, GAC, GACA, GACAT (rows) against GTACA (columns) gives: row G: 1 1 1 1 1; row A: 1 1 2 2 2; row C: 1 1 2 3 3; row A: 1 1 2 3 4; row T: 1 2 2 3 4. The first row and column are all 0.",
+        "The entries equal to 3 are at row C, columns C and A (two entries), row A column C (one entry), and row T column C (one entry), giving 4 in total. This is the final answer."
+      ]
+    }
+  }
+}

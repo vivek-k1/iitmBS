@@ -132,13 +132,14 @@
       ]
     },
     "da5001-2023-t1-endterm-fn-q260": {
+      "model": "claude-haiku-5-5",
       "optionIds": [
-        "a"
+        "b"
       ],
       "steps": [
-        "Spark retries the failed micro-batch, so Kafka consumers mainly see extra delay.",
-        "Exactly-once sinks keep the answers the same after the retry.",
-        "The visible effect is a slower batch, option a."
+        "Structured Streaming protects the functional output: the checkpoint records which offsets were processed, and the Kafka sink's writes are made idempotent or transactional, so a retried batch does not change what consumers of the output topic see.",
+        "The audit file is different. It is a plain side effect written directly by the application code, so nothing rolls it back. The failed run has already written its start timestamp before it died, and the retried run writes a second start timestamp.",
+        "So the audit file shows two consecutive start timestamps with no end timestamp between them. That is visible to anyone reading the audit output, so the failure is visible, and the right choice is option b. Option c is wrong because the exactly-once guarantee covers only the managed output, not the arbitrary file write. Options a and d are wrong because the visible effect is the duplicated start record, not just a slowdown, and retrying does not make the failure invisible."
       ]
     },
     "da5001-2023-t1-endterm-fn-q261": {

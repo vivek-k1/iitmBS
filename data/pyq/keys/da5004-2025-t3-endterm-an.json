@@ -158,6 +158,50 @@
         "The feed-forward layer works on each token separately, and positional encoding only adds order information. A decoder-only model has no cross-attention.",
         "Self-attention is where tokens mix. Its mask sets the scores for future positions to -infinity, so their softmax weight becomes 0. So the masked self-attention layer enforces the causal constraint."
       ]
+    },
+    "da5004-2025-t3-endterm-an-q21": {
+      "model": "claude-haiku-5-5",
+      "value": "56",
+      "steps": [
+        "In prefix language modeling, the prefix tokens attend to each other bidirectionally, while the remaining tokens follow the usual causal rule, so each token can attend only to itself and earlier tokens (and every prefix token can attend to every other prefix token).",
+        "Start from the ordinary causal mask for 10 tokens, which allows 10 x 11 / 2 = 55 non-infinity entries (the lower triangle including the diagonal).",
+        "The only change for the prefix is that the first two tokens may also attend to each other in both directions. The entry for token 1 attending to token 2 was masked in the causal mask, so it becomes allowed, adding exactly one extra non-infinity element.",
+        "Total non-infinity elements = 55 + 1 = 56. Equivalently, the 8 non-prefix rows contribute 3 + 4 + ... + 10 = 52 and the 2 prefix rows contribute 2 + 2 = 4, giving 56."
+      ]
+    },
+    "da5004-2025-t3-endterm-an-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "For sentence-level classification, BERT is usually fine-tuned by adding a small classification layer on top of one fixed vector that summarises the whole input sequence.",
+        "BERT places a special [CLS] token at the start of every input, and its final hidden state is trained (during pre-training and fine-tuning) to represent the whole sequence. Feeding that vector into a linear layer with a softmax over the 4 classes is the standard way to do a 4-category classification.",
+        "So the correct choice is to take the [CLS] token embedding and pass it to a classification layer. Averaging all tokens, using only the [SEP] token, or relying on [MASK] predictions are not the standard approach for this task."
+      ]
+    },
+    "da5004-2025-t3-endterm-an-q6": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Extracting specific disease names from text means finding and labelling the exact spans of words that belong to a category. This is a token-level labelling task, so look for the option that does span labelling.",
+        "Masked Language Modeling is a pretraining objective that predicts hidden words from context. It does not output labelled spans, so it is not the task to fine-tune for extraction. Next Sentence Prediction checks whether two sentences follow each other, and text generation is not what BERT, an encoder-only model, is built for.",
+        "Named Entity Recognition trains BERT to tag each token (for example with BIO labels) so that tokens such as the disease mentions in 'pt dx w/ CAD' are picked out. This directly extracts disease mentions and treatment names from the notes.",
+        "So the correct choice is Named Entity Recognition (option c)."
+      ]
+    },
+    "da5004-2025-t3-endterm-an-q13": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Think about which positional encoding is tied to a fixed table of positions. A learned absolute positional embedding stores one vector per position up to a set maximum, while relative and bias-based schemes compute position information from pairwise distances.",
+        "Relative and bias-based schemes such as RPE, RoPE and ALiBi are defined by distance or rotation formulas, so they can be applied to positions beyond the training length. They may degrade in quality, but they do not fail with an index error.",
+        "A learned absolute encoding (APE) has no vector for a position past the training maximum, so the lookup fails and the model crashes. The answer is option b, APE."
+      ]
     }
   }
 }

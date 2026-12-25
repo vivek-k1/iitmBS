@@ -139,6 +139,78 @@
         "dL/dv = (0.692 - 1) * 0.692 * 0.308 * 0.808 = -0.053.",
         "Update: v = 1 - 1 * (-0.053) = 1.053, about 1.05. v goes up because the prediction 0.692 is below the label 1."
       ]
+    },
+    "cs3004-2022-t3-endterm-an-q78": {
+      "model": "claude-haiku-5-5",
+      "value": "2",
+      "steps": [
+        "For a convolution layer with input width W, kernel size F, padding P and stride S, the output width is floor((W - F + 2P) / S) + 1. The same formula applies to the height.",
+        "Here W = 250, F = 13 and P = 0, so the output width is floor((250 - 13) / S) + 1 = floor(237 / S) + 1. The output must be 119, so floor(237 / S) must equal 118.",
+        "Checking the candidates: a stride of 1 gives 225, which is too large. A stride of 2 gives floor(237 / 2) + 1 = floor(118.5) + 1 = 119, which matches. The number of kernels (64) and the depth (8) affect only the depth of the output, not the stride.",
+        "The value of the stride is 2."
+      ]
+    },
+    "cs3004-2022-t3-endterm-an-q79": {
+      "model": "claude-haiku-5-5",
+      "value": "86592",
+      "steps": [
+        "Each filter in a convolutional layer has weights spanning the kernel height, kernel width and the input depth, plus one bias term. So parameters per filter = 13 × 13 × 8 + 1.",
+        "That gives 13 × 13 × 8 = 1352 weights, plus 1 bias, so each filter has 1353 parameters.",
+        "The layer produces 64 output channels, each with its own filter, so the total is 64 × 1353 = 86592 parameters."
+      ]
+    },
+    "cs3004-2022-t3-endterm-an-q80": {
+      "model": "claude-haiku-5-5",
+      "value": "259648",
+      "steps": [
+        "Each filter in a convolutional layer has 13 × 13 weights for every input channel, plus one bias. The number of filters equals the output depth, which is 64.",
+        "Reading the input 250 × 250 × 3 × 8 as 8 channels, each with 3 components, gives 3 × 8 = 24 input channels. The spatial size is unchanged, so the 13 × 13 kernel still spans all 24 channels.",
+        "Weights per filter = 13 × 13 × 24 = 4056, plus 1 bias gives 4057 values per filter. With 64 filters the total is 4057 × 64 = 259648."
+      ]
+    },
+    "cs3004-2022-t3-endterm-an-q82": {
+      "model": "claude-haiku-5-5",
+      "value": "10",
+      "steps": [
+        "The vocabulary V is the set of distinct words in the text, so repeated words are counted only once. The sentence has 15 word tokens in total, and the task is to count how many different words they represent.",
+        "Listing the distinct words gives: Expert, is, the, one, who, knows, more, and, about, less. The words the, more, and and less each appear twice in the sentence, and they are counted only once each.",
+        "So there are 10 distinct words, and the vocabulary size is |V| = 10."
+      ]
+    },
+    "cs3004-2022-t3-endterm-an-q81": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall what a pooling layer contains: max pooling just takes the maximum of each window, so it has no weights or biases to learn. The stride only controls how far the window moves, which changes the output size.",
+        "With stride 2, each spatial dimension is roughly halved, so the feature map shrinks, but the number of learnable parameters stays at zero. Halving the spatial size does not halve a parameter count that is already zero.",
+        "So the statement that max pooling with stride 2 reduces the number of parameters by half is false. The correct option is FALSE."
+      ]
+    },
+    "cs3004-2022-t3-endterm-an-q70": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Gradient descent is a full-batch method unless the question says otherwise: each weight update uses the gradient computed over the whole training set, so it gives exactly one update per epoch.",
+        "The 1000 samples are not multiplied in, because a full-batch update uses all 1000 samples at once. The line search only chooses the learning rate from the candidates 0.01 and 0.1 for that single update.",
+        "Trying the candidate learning rates is not a weight update. The note that the loss must decrease for each update means only the accepted step counts, so the two candidates do not double the count to 40.",
+        "Over 20 epochs with one accepted update per epoch, the weights are updated 20 times, which is option a."
+      ]
+    },
+    "cs3004-2022-t3-endterm-an-q88": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Recall that a vanilla RNN backpropagates gradients through time, multiplying by the recurrent weight matrix and the activation derivative at every time step, so long products can shrink or grow.",
+        "Option a is false: RNNs can be stacked into several layers (deep or stacked RNNs), so having more than one hidden layer is possible. Option b is true: repeated multiplication by small factors makes gradients vanish over long sequences. Option c is also true: repeated multiplication by large factors makes gradients explode, which is why gradient clipping is used.",
+        "Option d is false: ReLU's derivative is 1 for positive inputs, which helps, but the repeated multiplication by the recurrent weight matrix still causes vanishing or exploding gradients, so ReLU alone does not solve the problem. The correct options are b and c."
+      ]
     }
   }
 }

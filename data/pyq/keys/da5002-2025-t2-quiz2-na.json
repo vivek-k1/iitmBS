@@ -1,0 +1,155 @@
+{
+  "paperId": "da5002-2025-t2-quiz2-na",
+  "questions": {
+    "da5002-2025-t2-quiz2-na-q209": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The time embedding holds one value per sample and per channel, so it should be the same at every pixel. To add it to a [B, C, H, W] feature map, it needs singleton spatial dimensions so that standard broadcasting can stretch it across H and W.",
+        "A [B, C] tensor cannot broadcast directly against [B, C, H, W], because the trailing dimensions would be matched to W and H. Reshaping it to [B, C, 1, 1] lines up the batch and channel axes and lets the same value be applied at every spatial location without copying data.",
+        "Option a matches this: reshape to [B, C, 1, 1] and add. Option b (tiling and multiplying) and option c (a separate linear layer per location) are not the usual approach, and option d (concatenation) would change the channel count rather than add the embedding into the feature maps, so the answer is option a."
+      ]
+    },
+    "da5002-2025-t2-quiz2-na-q196": {
+      "model": "claude-haiku-5-5",
+      "value": "-0.83",
+      "steps": [
+        "The reparameterization trick writes the latent variable as z = mu + sigma * epsilon, where the encoder gives the mean mu and the log-variance is log(sigma^2). So sigma must first be recovered from the log-variance.",
+        "Since log(sigma^2) = 1.6, we get sigma^2 = e^1.6, so sigma = e^0.8 ≈ 2.2255.",
+        "Substitute mu = 2.5, sigma ≈ 2.2255 and epsilon = -1.5 into z = mu + sigma * epsilon. This gives z = 2.5 + 2.2255 × (-1.5) ≈ 2.5 - 3.3383 ≈ -0.838.",
+        "The generated latent variable is z ≈ -0.838."
+      ]
+    },
+    "da5002-2025-t2-quiz2-na-q199": {
+      "model": "claude-haiku-5-5",
+      "value": "2048",
+      "steps": [
+        "In a VQ-VAE, the discrete latent is one codebook index per spatial position of the encoder output, and each index needs log2(K) bits to store, since it picks one of K entries.",
+        "The encoder output has shape [16, 16, 32]. The first two dimensions give a 16 x 16 grid, so there are 256 indices per input. The last dimension 32 is the vector dimension D, which does not add indices.",
+        "Each index needs log2(256) = 8 bits, so the total is 256 x 8 bits. The tempting 16 x 16 x 32 = 8192 counts the vector components, not the indices, and is wrong here.",
+        "Total size of the discrete latent for one input is 256 x 8 = 2048 bits."
+      ]
+    },
+    "da5002-2025-t2-quiz2-na-q195": {
+      "model": "claude-haiku-5-5",
+      "value": "13.8",
+      "steps": [
+        "The M-step mean update for component k is the responsibility-weighted average of the data: mu_k = (sum over n of gamma(z_nk) * x_n) / (sum over n of gamma(z_nk)).",
+        "For the second component, the responsibilities are gamma(z12) = 0.1 for x1 = 5 and gamma(z22) = 0.8 for x2 = 15. The denominator is 0.1 + 0.8 = 0.9.",
+        "The numerator is 0.1 × 5 + 0.8 × 15 = 0.5 + 12 = 12.5, so mu_2 = 12.5 / 0.9 = 125/9, which is approximately 13.89."
+      ]
+    },
+    "da5002-2025-t2-quiz2-na-q204": {
+      "model": "claude-haiku-5-5",
+      "value": "0.6",
+      "steps": [
+        "The forward process mixes the clean data and noise as x_t = sqrt(abar_t) * x_0 + sqrt(1 - abar_t) * epsilon, so we just substitute the given values into this formula.",
+        "Here sqrt(abar_200) = sqrt(0.979) ≈ 0.98944, and sqrt(1 - 0.979) = sqrt(0.021) ≈ 0.14491.",
+        "The first term is 0.98944 * 0.8 ≈ 0.79155. The second term is 0.14491 * (-1.2) ≈ -0.17390.",
+        "Adding the two terms gives x_200 ≈ 0.79155 - 0.17390 ≈ 0.618. The noise schedule details (beta from 10^-4 to 0.02) are not needed because abar_200 is already given."
+      ]
+    },
+    "da5002-2025-t2-quiz2-na-q194": {
+      "model": "claude-haiku-5-5",
+      "value": "0.55",
+      "steps": [
+        "The responsibility of C1 is its prior times its likelihood at x = 7, divided by the same quantity summed over both components (Bayes' rule): gamma(z1) = pi1 N(x|mu1, sigma1^2) / [pi1 N(x|mu1, sigma1^2) + pi2 N(x|mu2, sigma2^2)].",
+        "For C1 (mu = 5, variance 1): N(7|5,1) = (1/sqrt(2*pi)) * exp(-2^2/2) = 0.398942 * 0.135335 = 0.053991, so pi1 times this is 0.6 * 0.053991 = 0.032395.",
+        "For C2 (mu = 10, variance 4, sigma = 2): N(7|10,4) = (1/(2*sqrt(2*pi))) * exp(-(-3)^2/8) = 0.199471 * exp(-1.125) = 0.199471 * 0.324652 = 0.064759, so pi2 times this is 0.4 * 0.064759 = 0.025904.",
+        "The responsibility is 0.032395 / (0.032395 + 0.025904) = 0.032395 / 0.058298, which is approximately 0.556. Component C1 takes about 55.6% of the responsibility for x = 7."
+      ]
+    },
+    "da5002-2025-t2-quiz2-na-q201": {
+      "model": "claude-haiku-5-5",
+      "value": "0.04",
+      "steps": [
+        "The simplified DDPM objective is the squared difference between the true noise sample and the noise the model predicts, ||epsilon - epsilon_theta(x_t, t)||^2. The noised input x_t only feeds the model, so it does not enter the loss once the model's output is given.",
+        "Here the true noise is epsilon = 0.5 and the model predicts epsilon_theta = 0.3, so the difference is 0.5 - 0.3 = 0.2.",
+        "Squaring the difference gives 0.2^2 = 0.04, so the squared error loss for this single instance is 0.04."
+      ]
+    },
+    "da5002-2025-t2-quiz2-na-q202": {
+      "model": "claude-haiku-5-5",
+      "value": "8020",
+      "steps": [
+        "A fully connected layer nn.Linear(in, out) has in × out weights plus out bias terms, so its trainable parameter count is in × out + out.",
+        "The layer that produces the mean vector mu maps the 400 hidden features to the 20-dimensional latent space, so it is nn.Linear(400, 20). Its weight matrix has 400 × 20 = 8000 entries.",
+        "Adding the 20 bias terms gives 8000 + 20 = 8020 trainable parameters in the mu layer. The 3072-to-400 layer and the log sigma² layer are not counted here."
+      ]
+    },
+    "da5002-2025-t2-quiz2-na-q198": {
+      "model": "claude-haiku-5-5",
+      "value": "29.2",
+      "steps": [
+        "The Beta-VAE objective to minimise is the reconstruction loss plus beta times the KL divergence term, that is, loss = reconstruction loss + beta * KL.",
+        "Here the reconstruction loss is 12.4 and the KL term is 2.1, with beta = 8. The KL term is scaled by beta, so it contributes 8 * 2.1 = 16.8.",
+        "Adding the reconstruction loss gives 12.4 + 16.8 = 29.2, so the total value of the objective being minimised is 29.2."
+      ]
+    },
+    "da5002-2025-t2-quiz2-na-q203": {
+      "model": "claude-haiku-5-5",
+      "value": "0.65",
+      "steps": [
+        "The KL divergence between a diagonal Gaussian N(mu, diag(sigma^2)) and the standard normal N(0, I) is half the sum over each dimension j of (sigma_j^2 + mu_j^2 - 1 - log sigma_j^2).",
+        "Convert the log-variances to variances: sigma_1^2 = e^(-1.8) = 0.16530 and sigma_2^2 = e^(-0.4) = 0.67032. The means are mu_1 = 0.4 and mu_2 = -0.3, so mu_1^2 = 0.16 and mu_2^2 = 0.09.",
+        "Dimension 1 term: 0.16530 + 0.16 - 1 - (-1.8) = 1.12530. Dimension 2 term: 0.67032 + 0.09 - 1 - (-0.4) = 0.16032.",
+        "Add the two terms to get 1.28562 and halve it, giving D_KL = 0.6428, which is about 0.643."
+      ]
+    },
+    "da5002-2025-t2-quiz2-na-q210": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A diffusion model like a DDPM takes one timestep per image in the batch, so the timestep tensor should be one-dimensional with a length equal to the batch size.",
+        "The noisy image tensor x_t has shape [1, 3, 64, 64], where the first dimension is the batch size, which is 1 for a single image. So the timestep needs one entry, not one entry per pixel or per channel.",
+        "A shape of [1] gives exactly one timestep for the one image. The options [1, 1] and [1, 64] add extra dimensions that the model's time embedding does not expect, and [64, 64] matches spatial dimensions rather than the batch."
+      ]
+    },
+    "da5002-2025-t2-quiz2-na-q205": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A VAE samples the latent vector with the reparameterisation trick: z = mu + sigma * eps, where sigma = exp(0.5 * log sigma^2) and eps is standard Gaussian noise. All these operations are element-wise, so the output keeps the shape of mu.",
+        "Here mu and log sigma^2 both have shape [batch_size, latent_dim]. So sigma is the same shape, and eps is drawn with that same shape (for example with torch.randn_like(mu)), which makes z also [batch_size, latent_dim]. The options with an extra axis of size 1 (a and d) would add a dimension that the inputs do not have, and option b drops the batch dimension entirely.",
+        "The correct answer is [batch_size, latent_dim], which is option c."
+      ]
+    },
+    "da5002-2025-t2-quiz2-na-q207": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A Beta-VAE loss is a sum of a reconstruction term and a KL term, with the weight beta multiplying only the KL term. So the code must multiply kl_div by beta and leave recon_loss unscaled.",
+        "Option a multiplies the whole sum, so beta scales the reconstruction loss too. Option c scales the reconstruction loss by (1 - beta), and option d scales the reconstruction loss by beta, so both also change the reconstruction term.",
+        "Option b, loss = recon_loss + beta * kl_div, adds the unscaled reconstruction loss to beta times the KL divergence. This is the only option where beta acts on the KL divergence alone."
+      ]
+    },
+    "da5002-2025-t2-quiz2-na-q200": {
+      "model": "claude-haiku-5-5",
+      "value": "0.07",
+      "steps": [
+        "The commitment loss is beta times the squared Euclidean distance between the encoder output and its closest codebook vector. The stop-gradient operator does not change the numerical value, it only controls which side gets gradients.",
+        "Subtract the codebook vector from the encoder output: z - e_k = [1.2 - 1.0, -0.5 - (-0.9), 0.8 - 1.1] = [0.2, 0.4, -0.3]. Wait, correcting the second entry: -0.5 - (-0.9) = 0.4, so the difference is [0.2, 0.4, -0.3].",
+        "Square the squared norm of this difference: 0.2^2 + 0.4^2 + (-0.3)^2 = 0.04 + 0.16 + 0.09 = 0.29.",
+        "Multiply by beta = 0.25: 0.25 * 0.29 = 0.0725. So the commitment loss for this vector is 0.0725."
+      ]
+    },
+    "da5002-2025-t2-quiz2-na-q197": {
+      "model": "claude-haiku-5-5",
+      "value": "-3.3",
+      "steps": [
+        "The ELBO is the expectation under q(z|x) of the joint log-probability minus the log of the approximate posterior: L = sum over z of q(z|x) [log p(x,z) - log q(z|x)].",
+        "For z = 1: q = 0.8 and log p = -3.5, so the term is 0.8 × (-3.5 - log 0.8) = 0.8 × (-3.5 + 0.2231) = 0.8 × (-3.2769), which is about -2.6215.",
+        "For z = 0: q = 0.2 and log p = -5.0, so the term is 0.2 × (-5.0 - log 0.2) = 0.2 × (-5.0 + 1.6094) = 0.2 × (-3.3906), which is about -0.6781.",
+        "Adding the two terms gives about -2.6215 + (-0.6781) = -3.2996, so the ELBO is approximately -3.30."
+      ]
+    }
+  }
+}

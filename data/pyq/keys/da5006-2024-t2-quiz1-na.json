@@ -160,6 +160,81 @@
         "In the figure, the sheared shape has the same height as the original rectangle. Only its x positions have moved.",
         "So y is not scaled, and its coefficient is 1. Hence a22 = 1."
       ]
+    },
+    "da5006-2024-t2-quiz1-na-q91": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "A bag-of-words descriptor is a histogram over the codebook: it has one bin per visual word, and each bin counts how many local descriptors in the image are assigned to that word.",
+        "The image has 1000 SIFT descriptors, and each is assigned to exactly one of the codebook words, so the number of descriptors only changes the bin counts, not the number of bins. The 128 dimensions of each SIFT descriptor are used only for finding the nearest word, and they do not appear in the final vector.",
+        "The codebook has 2048 words, so the BoW descriptor has 2048 dimensions. The answer is 2048 (option d). The option 1000 is the descriptor count, 128 is the SIFT dimension, and 128 × 2048 would describe concatenating the descriptors per word rather than a histogram."
+      ]
+    },
+    "da5006-2024-t2-quiz1-na-q94": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The receptive field of a neuron in a layer grows with each layer's kernel size, scaled by the stride (jump) of the layers before it: RF = RF_previous + (kernel size - 1) × jump_previous.",
+        "The first convolution has a 5 × 5 kernel with stride 1, so each conv output neuron sees a 5 × 5 region of the RGB input, and the jump between conv outputs is 1.",
+        "A 5 × 5 max-pooling window looks at 5 × 5 conv outputs. Its receptive field is 5 + (5 − 1) × 1 = 9 input pixels in each direction, so the pooling neuron sees a 9 × 9 region. The answer is option c, 9 × 9."
+      ]
+    },
+    "da5006-2024-t2-quiz1-na-q97": {
+      "model": "claude-haiku-5-5",
+      "value": "14",
+      "steps": [
+        "Use the standard convolution output formula: output = floor((n + 2p - k) / s) + 1, where n is the input size, p the padding, k the kernel size and s the stride. Apply it once for each convolution, feeding the first output into the second.",
+        "First convolution: n = 64, p = 1, k = 6, s = 2 gives floor((64 + 2 - 6) / 2) + 1 = floor(30) + 1 = 31, so the intermediate map is 31 x 31.",
+        "Second convolution on the 31 x 31 map: floor((31 + 2 - 6) / 2) + 1 = floor(13.5) + 1 = 13 + 1 = 14. The final feature map is 14 x 14, so the answer is 14."
+      ]
+    },
+    "da5006-2024-t2-quiz1-na-q98": {
+      "model": "claude-haiku-5-5",
+      "value": "1152",
+      "steps": [
+        "A standard convolution layer has one k × k × (input channels) filter for each output channel, so with no bias term its parameter count is k × k × M × N.",
+        "Here k = 3, the input has M = 16 channels and the output has N = 8 channels. The spatial size D = 64 does not affect the count, because the same filter weights are shared across all spatial positions.",
+        "The number of parameters is 3 × 3 × 16 × 8 = 1152."
+      ]
+    },
+    "da5006-2024-t2-quiz1-na-q84": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A filter is separable when its 2D kernel can be written as the outer product of two 1D kernels, so it can be applied as one 1D pass along rows and one along columns. This property applies to linear convolution filters.",
+        "The Gaussian and mean (box) filters are both linear and separable, since a 2D Gaussian or box kernel is the product of two 1D kernels. So option a is wrong because it says the Gaussian is separable for being non-linear, and option d is wrong because the mean filter is separable and linear.",
+        "The Gaussian filter is a low pass filter that smooths the image and suppresses high frequencies, so option c is wrong.",
+        "The median filter is non-linear and is not a convolution with any fixed kernel, so it cannot be split into row and column 1D passes. It is therefore a non-separable filter, which makes option b the true statement."
+      ]
+    },
+    "da5006-2024-t2-quiz1-na-q87": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "SIFT works as a pipeline: first it finds candidate interest points across scales, then it refines them, assigns orientations, and finally builds descriptors from the oriented neighbourhoods.",
+        "The first stage is Scale-space Extrema Detection (step 3), which searches a difference-of-Gaussians pyramid for local maxima and minima across position and scale.",
+        "Next comes Keypoint Localization (step 2), which refines candidate points to sub-pixel accuracy and rejects weak or edge-like points. Then Orientation Estimation (step 4) assigns one or more dominant gradient orientations to each keypoint.",
+        "The last stage is Keypoint Descriptor (step 1), which builds a 128-value histogram of gradients around each oriented keypoint. So the correct sequence is 3 → 2 → 4 → 1, which is option b."
+      ]
+    },
+    "da5006-2024-t2-quiz1-na-q90": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "RANSAC repeatedly draws minimal samples of size n. The chance that one draw contains only inliers is w^n, where w is the inlier ratio, so the chance that a draw is not all inliers is 1 - w^n, and the chance of never getting an all-inlier sample in k draws is (1 - w^n)^k.",
+        "Here the inlier ratio is w = 5/20 = 0.25 and n = 2, so w^n = 0.0625 and each draw fails to be all inliers with probability 0.9375.",
+        "Over k = 2 time steps the probability of never selecting an all-inlier set is 0.9375^2, which is about 0.879. This is closest to option 0.87, and it is clearly not 0.93 (that is the single-step value), 0.2, or 0."
+      ]
     }
   }
 }

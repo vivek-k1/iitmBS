@@ -32,6 +32,144 @@
         "The cross-entropy loss at one step is -ln(1/5) = ln(5) = 1.6094, whichever letter is the true one.",
         "The total over 10 steps is 10 * ln(5) = 16.09. This matches the key of about 16.1."
       ]
+    },
+    "cs3004-2024-t1-endterm-fn-q128": {
+      "model": "claude-haiku-5-5",
+      "value": "0.5",
+      "steps": [
+        "With a simple majority vote over 3 independent models, the ensemble gets an instance wrong only when at least 2 of the 3 models are wrong, so the probability comes from the binomial distribution with n = 3 and p = 0.5.",
+        "The ensemble is wrong when exactly 2 models err or when all 3 err. Exactly 2 wrong: C(3,2) x 0.5^2 x 0.5 = 3/8. All 3 wrong: C(3,3) x 0.5^3 = 1/8.",
+        "Adding these gives 3/8 + 1/8 = 4/8 = 0.5, so the ensemble misclassifies a given instance with probability 0.5. Under this assumption, the ensemble gives no gain over a single 50% model."
+      ]
+    },
+    "cs3004-2024-t1-endterm-fn-q129": {
+      "model": "claude-haiku-5-5",
+      "value": "0.025",
+      "steps": [
+        "Bias is measured against the average prediction of the models: for each data point, average the predictions of A, B and C, then compare that average with the true output. The squared bias is the mean over all points of (average prediction minus true y) squared.",
+        "Averages per point: (1.1 + 0.9 + 2)/3 = 1.333, (1.9 + 2.1 + 2)/3 = 2.000, (3.1 + 2.9 + 3)/3 = 3.000, (3.9 + 4.1 + 4)/3 = 4.000.",
+        "The differences from y = [1, 2, 3, 4] are 0.333, 0, 0, 0, so the squared errors are 1/9, 0, 0, 0. Their mean over the 4 points is (1/9)/4 = 0.02778, which rounds to 0.028."
+      ]
+    },
+    "cs3004-2024-t1-endterm-fn-q131": {
+      "model": "claude-haiku-5-5",
+      "value": "3000000",
+      "steps": [
+        "The embedding layer is a lookup table with one row per vocabulary word, and each row holds a vector of the embedding dimension, so its size is vocabulary size times embedding dimension.",
+        "The window size of 2 on each side only determines how many context words are fed in at once. It does not change the size of the embedding matrix, which is the same for every window size.",
+        "Here the vocabulary has 10,000 words and the embedding dimension is 300, so the embedding matrix has 10,000 x 300 = 3,000,000 weights. The answer is 3,000,000."
+      ]
+    },
+    "cs3004-2024-t1-endterm-fn-q132": {
+      "model": "claude-haiku-5-5",
+      "value": "3.95",
+      "steps": [
+        "For a single prediction with a one-hot target, the cross-entropy loss is just the negative log of the probability the model assigns to the correct word, L = -log(p_correct), using the natural log as is standard in deep learning. The vocabulary size and the word index (150) do not change the calculation.",
+        "Here the predicted probability of the correct word is 0.02, so L = -ln(0.02) = ln(50).",
+        "ln(50) is about 3.912, so the cross-entropy loss is roughly 3.91 nats. (If log base 2 were used instead, the value would be about 5.64 bits, but the natural log is the usual convention.)"
+      ]
+    },
+    "cs3004-2024-t1-endterm-fn-q133": {
+      "model": "claude-haiku-5-5",
+      "value": "31",
+      "steps": [
+        "In skip-gram, each target word is paired with every word within the window on either side, so a pair is a (target, context) combination of words. Duplicate word pairs count only once when asking for unique pairs.",
+        "The sentence has 10 tokens: The, idea, is, to, die, young, as, late, as, possible. Counting neighbours within 2 positions on each side gives 2+3+4+4+4+4+4+4+3+2 = 34 ordered (target, context) pairs by position.",
+        "Three of these word pairs repeat because the word 'as' appears twice: as-as (produced twice, from the two 'as' tokens), as-late (produced twice), and late-as (produced twice). Removing these 3 duplicates leaves 34 - 3 = 31 distinct pairs, such as The-idea, The-is, die-as, late-possible and possible-as.",
+        "So the number of unique target-context pairs is 31."
+      ]
+    },
+    "cs3004-2024-t1-endterm-fn-q134": {
+      "model": "claude-haiku-5-5",
+      "value": "396",
+      "steps": [
+        "Skip-gram creates one positive (center, context) pair for every context word within the window, and for each positive pair it draws the chosen number of negative samples. So the total is the number of positive pairs times (1 + negative sampling rate).",
+        "For 8 word positions with a window of 3 on each side, count the context words for each center word, cut off at the sentence edges: positions 1 to 8 give 3, 4, 5, 6, 6, 5, 4, 3 context words. These add up to 36 positive pairs.",
+        "Each of the 36 positive pairs gets 10 negative samples, which adds 360 negatives. The total is 36 positive + 360 negative = 396 samples. The vocabulary size of 15000 does not change the count."
+      ]
+    },
+    "cs3004-2024-t1-endterm-fn-q125": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Vanishing gradients occur when the derivative of the activation is very small, so gradients shrink as they pass backward through many layers. Compare the derivatives of the two activations to see which one shrinks gradients more.",
+        "The sigmoid derivative is s(x)(1 - s(x)), which has a maximum value of 0.25 and falls toward 0 for large positive or negative inputs. Multiplying many such small factors across layers drives the gradient toward zero.",
+        "ReLU has derivative 1 for positive inputs and 0 for negative inputs, so gradients pass through active units without shrinking. This is why ReLU mitigates vanishing gradients better than sigmoid, and the statement is FALSE."
+      ]
+    },
+    "cs3004-2024-t1-endterm-fn-q121": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A perceptron can only learn a linear decision boundary, and its learning rule converges only when the classes can be separated by a straight line (or hyperplane) in the feature space.",
+        "When classes overlap, instances from different classes sit in the same region, so no linear boundary can separate them perfectly. The perceptron then keeps updating its weights without settling, and its accuracy suffers. This makes the assertion true.",
+        "The reason correctly states this cause: the perceptron looks for a linear separating boundary, and with overlapping classes it cannot capture the underlying pattern. So R is true and directly explains why A is true, which matches the first option."
+      ]
+    },
+    "cs3004-2024-t1-endterm-fn-q123": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Each epoch passes over the whole dataset once, so the number of parameter updates per epoch equals the dataset size divided by the mini-batch size. Total updates are therefore (updates per epoch) times (number of epochs).",
+        "With the original batch size B, suppose the model needs E epochs. Total updates = E × (N/B).",
+        "With batch size 2B, each epoch gives N/(2B) updates, and the model now needs 2E epochs. Total updates = 2E × N/(2B) = E × N/B, the same as before.",
+        "Doubling the batch size halves the updates per epoch, but the doubled epoch count exactly cancels this, so the total number of parameter updates stays the same. Option d is correct; doubling (a), quadrupling (b) and halving (c) are all wrong."
+      ]
+    },
+    "cs3004-2024-t1-endterm-fn-q126": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Each gate or transformation inside an LSTM or GRU cell has two weight matrices: one applied to the current input and one applied to the previous hidden state.",
+        "An LSTM cell has four such blocks (forget gate, input gate, output gate, and candidate cell state), so it has 4 x 2 = 8 weight matrices.",
+        "A GRU cell has three such blocks (update gate, reset gate, and candidate hidden state), so it has 3 x 2 = 6 weight matrices. The answer is therefore 8 for LSTM and 6 for GRU, which is option d (8,6)."
+      ]
+    },
+    "cs3004-2024-t1-endterm-fn-q127": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Gating in LSTM and GRU units lets the network control what is kept and what is overwritten, which gives gradients a more direct path through time. This helps with the vanishing gradient problem. Gating does not by itself stop exploding gradients, which are usually handled with techniques such as gradient clipping.",
+        "Option a is wrong because gating does not make LSTMs more prone to exploding gradients; the gates are not the cause of explosion, and LSTM is not known to be more susceptible than GRU. Option b is wrong because gating does not handle exploding gradients on its own, so extra techniques like clipping are still needed. Option c is wrong because GRU does not mitigate exploding gradients more effectively, since gating does not address that problem, and the simpler design does not make GRU better overall.",
+        "Option d is correct: both units use gates to counter vanishing gradients, and the GRU's simpler design (fewer gates and no separate cell state) typically makes it train faster and converge more quickly. So the answer is option d."
+      ]
+    },
+    "cs3004-2024-t1-endterm-fn-q138": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d",
+        "e"
+      ],
+      "steps": [
+        "Backpropagation through time multiplies many Jacobians, one per time step, which share the same recurrent weight matrix. So the gradient's size depends on repeated products, and it can shrink or grow exponentially with sequence length.",
+        "Options a and b describe these two failure modes correctly: vanishing means the gradient tends to zero and stalls learning on long sequences, while exploding means it grows without control and makes training numerically unstable.",
+        "Option e is also correct because both problems come from the same source, the repeated multiplication by the recurrent weight matrix. Option d is correct because gradient clipping caps the gradient norm at a threshold, which controls exploding gradients and so keeps training stable.",
+        "Option c is the wrong one. ReLU helps only with the saturating-activation part of vanishing gradients, not the repeated weight-matrix products, and with unconstrained recurrent weights it can itself lead to exploding gradients. The standard fixes for vanishing gradients are gated architectures such as LSTM and GRU. The correct options are a, b, d and e."
+      ]
+    },
+    "cs3004-2024-t1-endterm-fn-q124": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Key idea: in sparse data most input features are zero for most examples, so the gradient for a weight is zero whenever its feature is absent, while the bias receives a gradient on every example.",
+        "Momentum-based GD uses one global learning rate and no per-parameter scaling, so a weight tied to a rare feature changes only on the few examples where that feature is active. Its updates are therefore very few, which makes option b correct.",
+        "Option a is wrong because the bias gets a gradient on every example, so it updates frequently under Momentum GD as well as AdaGrad. Option c is wrong because weights on sparse features are not updated frequently under Momentum GD. Option d is wrong for the same reason: the bias is updated frequently under Momentum GD, not rarely.",
+        "Therefore the correct answer is option b: the weight vector has very few updates in the case of Momentum-based GD."
+      ]
     }
   }
 }

@@ -78,6 +78,62 @@
         "range(0, 1000, 2) gives 0, 2, 4, ..., 998, which is every second number below 1000.",
         "The count is 1000 / 2 = 500. All these indices are below 10000, so there is no error and small_imdb_ds has 500 samples."
       ]
+    },
+    "da5013-2024-t3-quiz1-na-q297": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A tokenizer splits text into tokens, and each word is broken into one or more tokens, so the total token count is at least the word count, provided no word is dropped.",
+        "The vocabulary size of 10,000 does not change this relationship. A small vocabulary only means more words get split into several subword pieces, so the token count goes up, never down.",
+        "Since every one of the 10 billion words produces at least one token, the number of tokens is always greater than or equal to the number of words. The statement is True, which is option a."
+      ]
+    },
+    "da5013-2024-t3-quiz1-na-q298": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Recall that many subword tokenizers first split the raw text into words using whitespace or other delimiters, and then learn subword units within each word.",
+        "BPE and WordPiece both rely on this pre-tokenization step, so they need word delimiters to work. Without spaces to split on, they cannot be applied directly to such languages.",
+        "SentencePiece treats the input as a raw stream of characters, including the space symbol, and does not need any language-specific pre-tokenization. So it can be applied to languages without word delimiters.",
+        "Therefore the correct option is c, Sentencepiece."
+      ]
+    },
+    "da5013-2024-t3-quiz1-na-q299": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Byte Pair Encoding starts from a base vocabulary of single characters or bytes, and each merge step combines the most frequent adjacent pair of symbols into one new symbol that is added to the vocabulary.",
+        "So the vocabulary size equals the base vocabulary size plus the number of merges performed. Each extra merge adds one new token and never removes any, so more merges means a larger vocabulary.",
+        "The statement is True (option a). The answer does not depend on the size of the Wikipedia corpus, so option c is not needed, and option b is false only if merges could shrink the vocabulary, which they cannot."
+      ]
+    },
+    "da5013-2024-t3-quiz1-na-q296": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Think about which Hugging Face library is built for the tokenizer itself, as opposed to models, evaluation, training loops or automated model training.",
+        "The tokenizers library is the one dedicated to building and training tokenizers, including BPE, WordPiece and Unigram models, from raw text on a custom corpus.",
+        "The transformers library loads pretrained models and tokenizers, evaluate computes metrics, Autotrain runs automatic model fine-tuning, and Accelerate handles distributed training, so none of them is the module for training a tokenizer from scratch. The answer is a: tokenizers."
+      ]
+    },
+    "da5013-2024-t3-quiz1-na-q300": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A causal language model predicts the next token, so the collator must build labels from the input tokens without masking any of them. Hugging Face's collator for this is DataCollatorForLanguageModeling, used with the flag mlm=False, which sets labels equal to input_ids and pads each batch.",
+        "DefaultDataCollator only stacks the features into tensors and does not create language-modelling labels, and DataCollator(tokenizer) is just the generic base class. DataLoader(tokenizer) is a PyTorch class for batching, not a data collator, so none of these fit a causal LM.",
+        "Option d names a class that does not exist in the Hugging Face library, and option c is the real class with the right setting, so option c is the answer. Its spelling 'Modelling' is slightly off from the library's 'Modeling', but it is clearly the intended choice."
+      ]
     }
   }
 }

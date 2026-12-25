@@ -87,13 +87,15 @@
       ]
     },
     "cs4022-2024-t1-quiz1-na-q152": {
+      "model": "claude-haiku-5-5",
       "optionIds": [
-        "a"
+        "a",
+        "d"
       ],
       "steps": [
-        "Kernel userinit creates init; init then forks and execs children.",
-        "exec itself does not create processes.",
-        "Only A is correct."
+        "The first process in xv6 is not created by fork. The kernel sets it up directly in userinit, which runs initcode, and initcode then invokes exec(\"/init\") through an ecall, so the init program is loaded by exec.",
+        "Init itself does not use exec to create its children. It calls fork to make child processes, and each child calls exec to load programs such as the shell, so the statement about init calling exec to create child processes is wrong.",
+        "Option a is correct because it describes this pattern exactly: init forks children, and the children run exec to load other programs. Option d is correct because the init program is loaded by an exec system call made with an ecall instruction. Option c is wrong because init is not created by fork."
       ]
     },
     "cs4022-2024-t1-quiz1-na-q156": {
@@ -177,6 +179,17 @@
         "The call passes PTE_R | PTE_X, so R = 1 and X = 1. The mapping function (mappages) also adds PTE_V, so V = 1.",
         "W is not passed because kernel code must not be modified, and U is not passed because user mode must not access it. So W = 0 and U = 0.",
         "Writing from bit 4 to bit 0 as U X W R V gives 01011. The choices ending in 0 forget that V is set for a valid mapping."
+      ]
+    },
+    "cs4022-2024-t1-quiz1-na-q147": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The page table has one entry per virtual page, so the page size is the virtual address space divided by the number of page table entries.",
+        "Reading the entry count as 2^21 (the stem reads as \"21 is 2\", which most likely means 2^21), the virtual space is 4 GB = 2^32 bytes, so the page size is 2^32 / 2^21 = 2^11 bytes = 2 KB.",
+        "None of the options equals 2 KB. The nearest option is 3 KB (option b), but it is not the exact result, so this question's options or stem may contain a typo."
       ]
     }
   }

@@ -265,6 +265,136 @@
         "Softmax: the exponentials 1.004, 1.224, 1.000 add up to 3.229, so the weights are 0.311, 0.379 and 0.310.",
         "The first components of h_1, h_2, h_3 are 1, 0 and 2. So c_21 = 0.311*1 + 0.379*0 + 0.310*2 = 0.93. Note: there is no official key for this part, and the official keys of the earlier parts do not follow from the printed values."
       ]
+    },
+    "da5006-2025-t3-quiz2-na-q143": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Recall how each architecture works: attention, bidirectional RNNs, image captioning (CNN encoder with RNN decoder) and the vanilla transformer.",
+        "Attention can be applied to a bidirectional RNN. Bahdanau-style attention is built on a bidirectional RNN encoder, so the claim that attention cannot be applied to it is false. The image captioning claim is also false, because a CNN encoder and an RNN decoder are normally trained end-to-end with one loss, even though they use two modalities.",
+        "The vanilla transformer has no recurrent connection. It processes the whole sequence in parallel with self-attention and uses positional encodings to handle order and variable input length, so the recurrence claim is false too.",
+        "Statements a, b and c are all false, so the statement 'All of these' is the false one, and option d is the answer."
+      ]
+    },
+    "da5006-2025-t3-quiz2-na-q145": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "Soft attention computes a weighted average over all source positions, while hard attention picks a single location (usually by sampling), so the two differ in differentiability, training method and cost.",
+        "Option a is true: soft attention is smooth and differentiable, so it can be trained end to end with ordinary backpropagation. Option b is false: variance reduction techniques such as REINFORCE-style gradient estimators are needed for hard attention, because sampling is non-differentiable, not for soft attention.",
+        "Option c is false: soft attention touches every source position, so it gets more expensive as the source input grows, while hard attention attends to only a few sampled locations and is cheaper in that case. Option d is true: at test time hard attention only processes the selected location, so its inference overhead is low compared with soft attention."
+      ]
+    },
+    "da5006-2025-t3-quiz2-na-q131": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "ROI pooling takes a region of any size from a shared convolutional feature map and divides it into a fixed grid (for example 7 by 7), max-pooling each cell so every region gives the same output size. The question is which detector first introduced this layer.",
+        "R-CNN did not use ROI pooling. It cropped and warped each region proposal to a fixed input size and ran a separate CNN pass on each one, which is slow.",
+        "Fast R-CNN, by Girshick in 2015, runs the CNN once on the whole image and then applies an ROI pooling layer to the shared feature map for each proposal. This gives fixed-size features for variable-size proposals, so option b is correct.",
+        "Faster R-CNN keeps ROI pooling from Fast R-CNN but adds the Region Proposal Network, so it is not the origin of the layer. YOLO is a single-stage detector that predicts boxes on a grid and does not use ROI pooling. The answer is Fast R-CNN (option b)."
+      ]
+    },
+    "da5006-2025-t3-quiz2-na-q132": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A Region Proposal Network is a small fully convolutional network that shares convolutional features with the detector and predicts objectness scores and box refinements for candidate regions. The question asks which detector first built this into the model itself.",
+        "R-CNN and Fast R-CNN both generated region proposals outside the network, using an external method such as Selective Search. So they do not match the description of an RPN inside the model.",
+        "YOLO is a single-stage detector that predicts boxes directly from the image grid and has no region proposal stage, so it is not the answer.",
+        "Faster R-CNN (Ren et al., 2015) was the first detector to integrate the RPN into the network, replacing Selective Search and sharing convolutional features with the Fast R-CNN head. So the answer is option c, Faster R-CNN."
+      ]
+    },
+    "da5006-2025-t3-quiz2-na-q133": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The key idea is whether the detector uses a separate region proposal stage followed by classification, or a single network that maps the whole image straight to boxes and class scores in one forward pass.",
+        "R-CNN, Fast R-CNN and Faster R-CNN are all two-stage detectors: they first generate region proposals and then classify and refine each region, so they do not frame detection as one regression problem.",
+        "YOLO (You Only Look Once) divides the image into a grid and, in a single pass of one network, regresses bounding box coordinates and class probabilities directly from the pixels, so the answer is YOLO."
+      ]
+    },
+    "da5006-2025-t3-quiz2-na-q141": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Vanishing gradients happen when backpropagation through time multiplies many small derivatives, so the gradient shrinks toward zero. Remedies must keep those derivatives or gating paths from shrinking.",
+        "Gradient clipping only caps large gradients to stop exploding gradients; it does nothing for gradients that shrink to zero, so item 1 is excluded. Using ReLU keeps the derivative equal to 1 for positive inputs, which preserves gradient flow, so item 2 is valid.",
+        "LSTM units add gated cell states with an additive update path that lets gradients flow across long time spans, so item 3 is valid. Reversing the input sequence is a data preprocessing trick that does not address gradient decay during backpropagation, so item 4 is excluded.",
+        "The correct set is items 2 and 3 only, which is option b."
+      ]
+    },
+    "da5006-2025-t3-quiz2-na-q142": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Exploding gradients happen when repeated multiplication through time makes gradients grow very large. The standard direct fix is to limit the gradient norm during training, which is gradient clipping, so statement 1 is a valid remedy.",
+        "Statement 2 is wrong: the sigmoid derivative is at most 0.25, so sigmoid activations shrink gradients and make the vanishing problem worse rather than preventing growth. Statement 4 is also wrong, since reversing the input sequence is a data preprocessing trick that does not control gradient magnitude.",
+        "LSTM units use gating and an additive cell-state path that keep gradient flow more stable through time. They are usually presented as a fix for the training difficulties of plain RNNs, so statement 3 is counted as a mitigation here. Among the options, only the pairing of clipping with LSTM avoids the incorrect statements 2 and 4, so the answer is option b (1 and 3 only)."
+      ]
+    },
+    "da5006-2025-t3-quiz2-na-q147": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Exploding and vanishing gradients in RNNs come from repeated multiplication by the recurrent weight matrix over many time steps, so the fixes are ones that control the size of those products or give gradients a stable path back through time.",
+        "Gradient clipping caps the norm of the gradient before each update, which directly stops exploding gradients. Orthogonal or identity initialization of the recurrent weights keeps the repeated products close to norm one at the start of training, which reduces both exploding and vanishing gradients.",
+        "LSTM and GRU cells add gating and an additive memory path (the cell state or update gate), which lets gradients flow over long spans and reduces vanishing gradients. Randomly reversing input sequences as augmentation does not change the gradient dynamics at all; it only changes the training data, so it is not a fix.",
+        "The correct options are a (gradient clipping), b (orthogonal or identity initialization of recurrent weights) and c (using LSTM or GRU cells). Option d (random reversal augmentation) is not a technique for mitigating exploding or vanishing gradients."
+      ]
+    },
+    "da5006-2025-t3-quiz2-na-q135": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Recall the AlexNet facts: it has 5 convolutional layers and 3 fully connected layers, and its Local Response Normalization (LRN) is a fixed, non-learnable operation with hyperparameters chosen by validation, not learned during training.",
+        "Statement P describes the purpose of LRN correctly, as lateral inhibition where strongly active neurons suppress their neighbours. But it calls the LRN layers trainable, which is false because LRN has no learnable weights, so P is false.",
+        "Statement Q is false on its count: AlexNet has 5 convolutional layers, not 8 (the 8 counts all conv and fully connected layers). Its conv layers hold only about 6 to 7 percent of the parameters, but they carry most of the computation, not the least, so the conclusion fails as well.",
+        "Since both P and Q are false, none of the statements is true, which is option d."
+      ]
+    },
+    "da5006-2025-t3-quiz2-na-q136": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Intersection over Union is the area of overlap between two boxes divided by the area of their combined region (union), where union = area A + area B - intersection.",
+        "Each box is 12 by 12, so each has area 144. The overlap runs from x = 4 to 12 and y = 4 to 12, giving an intersection of 8 by 8 = 64.",
+        "The union is 144 + 144 - 64 = 224, so IoU = 64 / 224 ≈ 0.286, which is about 28%. Option b is correct; 21%, 36% and 44% do not match this calculation."
+      ]
+    },
+    "da5006-2025-t3-quiz2-na-q137": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Check each statement against what is standard in deep learning for vision: attention is a general weighting mechanism over a set of inputs, and captioning models usually pair a CNN encoder with an RNN or transformer decoder trained by backpropagation.",
+        "Option b is false: an image captioning network (CNN encoder feeding an RNN decoder) is trained end-to-end by backpropagating the caption loss through both modalities. Option c is false: the vanilla transformer has no recurrent connections; it handles variable-length input through self-attention and positional encodings. Option d is false because it contains the false statements b and c.",
+        "Option a is true: attention, as in Bahdanau-style attention, can be placed on top of the hidden states of a bidirectional RNN encoder, so it is the only statement that holds, and the answer is the option saying attention mechanisms can be applied to the bidirectional RNN model."
+      ]
     }
   }
 }

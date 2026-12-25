@@ -104,6 +104,32 @@
         "V s2 = [0.94, -0.94], exp gives 2.55 and 0.39, so y_hat = [0.86, 0.13]. Then y_hat - y = [0.86, -0.87].",
         "Diagonal entries: 0.86 x 0.47 = 0.404 and (-0.87) x (-0.47) = 0.409. Their sum is about 0.81, inside the accepted range 0.86 plus or minus 0.06."
       ]
+    },
+    "cs3004-2023-t1-endterm-fn-q123": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Recall how attention works in an RNN encoder-decoder: at each decoder time step, the model scores every encoder hidden state against the current decoder state, and a softmax turns those scores into attention coefficients.",
+        "Because the decoder state changes from one time step to the next, the scores and the softmax weights change too. So a fresh set of attention coefficients is produced at every decoder time step, and each one is used to form a new context vector.",
+        "The statement says exactly this, so it is true. The false option would only be right if the coefficients were computed once for the whole sequence, which is not how Bahdanau-style attention works.",
+        "Therefore the answer is Option a: TRUE."
+      ]
+    },
+    "cs3004-2023-t1-endterm-fn-q118": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "The set-up is data parallelism: each worker receives one training sample and a copy of the current model, computes that sample's gradient, and the master combines the gradients and applies the weight update. This works whenever each sample's gradient can be computed without looking at other samples, which depends on the sample and the weights alone.",
+        "That condition holds for every architecture listed. A feed-forward network, a convolutional network, a recurrent network (where backpropagation through time runs within one sequence), and a transformer each produce a gradient for a single sample from that sample and the weights only. So a mini-batch of 32 samples can be spread across the 32 workers, with the master as the 33rd machine.",
+        "The answer is all four options: Fully connected feed forward network, Convolutional Neural network, Reccurent Neural Network and Transformers. Recurrence or attention inside a single sample does not stop the samples in a batch from being processed on different machines."
+      ]
     }
   }
 }

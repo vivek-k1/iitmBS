@@ -1,0 +1,238 @@
+{
+  "paperId": "cs3003-2025-t2-endterm-an",
+  "questions": {
+    "cs3003-2025-t2-endterm-an-q81": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "A* orders nodes by f = g + h, where g is the cost so far from S and h is the Manhattan distance to G. Read the grid coordinates from the map to get h for each node, and add an edge cost for every move.",
+        "Expanding S gives B (g=4, f=13) and C (g=16, f=22). Expanding B then gives A (g=8, f=18), D (g=10, f=16) and a C entry with the same cost as before.",
+        "Expanding D (f=16) gives E with g=16, but A (f=18) is cheaper, so expanding A lowers E to g=12 with f=19. Expanding E (f=19) then gives G with g=20 and f=20.",
+        "G has the lowest f on the frontier (20, against 22 for C and F), so it is popped as the goal. The path is S to B to A to E to G, with cost 4+4+4+8=20. The other route through D and F costs 26, so it is not chosen."
+      ]
+    },
+    "cs3003-2025-t2-endterm-an-q84": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A heuristic is admissible if, for every node, its estimate is never more than the true cheapest path cost to the goal G. Here the heuristic is the Manhattan distance to G measured on the grid, so each node's estimate is found by counting horizontal and vertical tiles to G.",
+        "Reading the grid, the Manhattan estimates are: S 8, B 9, A 10, E 7, D 6, C 6, F 4, G 0.",
+        "The true cheapest costs to G, using the edge weights, are: F 8 (direct), E 8 (direct), D 14 (via E), C 16 (via F), B 16 (via A and E), A 12 (via E), S 20 (via B, A, E).",
+        "Every estimate is at most the true cost (for example A: 10 is at most 12, and B: 9 is at most 16), so the heuristic never overestimates. It is admissible, so the statement 'Heuristic is admissible' is the correct one, and the statements saying it is not admissible, admissible only in some cases, or undecidable are wrong."
+      ]
+    },
+    "cs3003-2025-t2-endterm-an-q82": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "Branch-and-Bound expands partial paths in order of their total path cost from S (lowest first), and the cyclic-avoidance variant means a path is never extended to a node it already contains.",
+        "From S, the cheapest routes are S,B (cost 4), then S,B,A (8), then S,B,A,E (12). Every other partial path keeps a cost of 16 or more until the goal is reached.",
+        "Extending S,B,A,E to G gives S,B,A,E,G with cost 4+4+4+8 = 20. The other route to G through E, namely S,B,D,E,G, costs 4+6+6+8 = 24, and the route through F, S,B,D,F,G, costs 26, so none of the other paths to G is cheaper.",
+        "The answer is S,B,A,E,G."
+      ]
+    },
+    "cs3003-2025-t2-endterm-an-q89": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "In a branch and bound tree for TSP, each node's cost is a lower bound on every tour in its subtree, and a complete tour appears as a leaf whose cost is the tour's actual cost. So the optimal tour (cost 305) must lie in a subtree whose bound is at most 305.",
+        "Following the cost-305 nodes from the root gives AC included (b1) and then BD included (c1). Any tour under c1 must therefore contain AC and BD.",
+        "But both children of c1 have bounds above 305: d1 (CD included) is 382 and d2 (CD excluded) is 327. Their children are 378, 403, 500 and 516, so no subtree below c1 can contain a tour costing 305. The tree therefore does not contain a leaf that identifies the optimal tour.",
+        "The partial information (edges AC and BD) does not fix the full city sequence from A, so the tour cannot be determined from this tree. The answer is NIL."
+      ]
+    },
+    "cs3003-2025-t2-endterm-an-q91": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "Compute minimax values bottom-up: a MIN node takes the smallest child value and a MAX node takes the largest. The strategy for MAX must cover every option MIN might choose.",
+        "Under the left MIN node, the children are leaf A (56) and a MAX node. That MAX node's children are leaf B (63) and a MIN node over C (77) and D (70). The MIN node gives 70, so MAX prefers it over B and the MAX node is worth 70.",
+        "The left MIN node's value is min(56, 70) = 56, and the middle and right MIN nodes are worth 49 and 28. So MAX's root move is to the left, giving value 56.",
+        "Along that left branch MIN can answer with A (56) or with the MAX node, which is then answered by the MIN node where MIN picks D (70) over C (77). The leaves in MAX's best strategy are therefore A and D."
+      ]
+    },
+    "cs3003-2025-t2-endterm-an-q90": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "A MAX strategy is a sub-tree of the game tree where MAX picks exactly one child at each of its own nodes, while every child of a MIN node is kept, so the chosen leaves must respect that pattern.",
+        "Reading the tree: the root is MAX with three MIN children. The left branch has A and a MAX node over B and a MIN node (C, D). The middle branch has E and a MAX node over F and a MIN node (G, H). The right branch has I and a MAX node over J and K.",
+        "Option a (I, K) is valid: the right MIN node keeps I and its MAX child, and that MAX node picks only K. Option c (E, F) is valid: the middle MIN node keeps E and its MAX child, and that MAX node picks only F.",
+        "Option b (E, F, G) is not valid because G sits under a MIN node that also needs H. Option d (I, J, K) is not valid because the MAX node over J and K would have to pick both, which MAX cannot do. So the answer is a and c."
+      ]
+    },
+    "cs3003-2025-t2-endterm-an-q92": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "Alpha-Beta visits the tree left to right, and a branch can be cut off once its MIN or MAX bound makes the rest of it irrelevant to the root value.",
+        "Left branch: the first MIN node sees A = 56, so its beta becomes 56. Its MAX child then sees B = 63, which is at least 56, so the rest of that MAX node (C and D) is cut off. The root's alpha becomes 56.",
+        "Middle branch: the MIN node sees E = 49, which is at most the root's alpha of 56, so its remaining child (the subtree with F, G, H) is cut off.",
+        "Right branch: the MIN node sees I = 35, which is at most alpha 56, so the remaining subtree with J and K is cut off. The leaves actually inspected are A, B, E and I."
+      ]
+    },
+    "cs3003-2025-t2-endterm-an-q80": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "Best First Search expands the frontier node with the lowest heuristic value only, here the Manhattan distance to G, breaking ties alphabetically.",
+        "Estimate the grid positions from the figure with S at (0,0) and G at (8,0). The Manhattan heuristics are S=8, B=9, A=10, C=6, D=6, E=7, F=4, G=0.",
+        "Expand S (h=8): its neighbours B (9) and C (6) join the frontier, so C (6) is expanded next. C's neighbours D (6) and F (4) join, and B is already waiting.",
+        "The lowest frontier value is now F (4). Expanding F adds G (0), which is the lowest value in the frontier, so G is taken next and the goal is reached. The path is S, C, F, G."
+      ]
+    },
+    "cs3003-2025-t2-endterm-an-q86": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "In branch and bound for TSP, each leaf that fixes a complete tour gives that tour's cost, and the optimal tour is the cheapest such complete tour. Branches that contradict each other (for example, containing BD and CD while excluding AC) cannot lead to any valid tour.",
+        "With four cities A, B, C, D there are only three possible tours: ABCD (uses AB, BC, CD, DA), ABDC (uses AB, BD, DC, CA) and ACBD (uses AC, CB, BD, DA). The leaf d5 (BD, CD, not AC, cost 366) is infeasible, because BD and CD force the tour ABDC, which needs AC.",
+        "The feasible complete tours in the tree are ABDC at d1 (cost 382), ACBD at e1 (edges AC, BC, BD, not CD, cost 378), and ABCD at c4 (not AC, not BD, cost 387). The e2 leaf (cost 403) is a longer alternative.",
+        "The cheapest complete tour is ACBD, reached at node e1 with cost 378, so the optimal tour is represented by e1."
+      ]
+    },
+    "cs3003-2025-t2-endterm-an-q93": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "SSS* works like a best-first search: it always expands the OPEN entry with the highest bound h, and a leaf that is reached becomes SOLVED with bound min(h, leaf value). A MAX node needs only one solved child, while a MIN node needs all of its children solved.",
+        "Start with the root (MAX) at bound infinity. Its children are the three MIN nodes, and the first one (leftmost) is expanded. Its leaf A (56) is solved, so the bound is 56. The MIN node's next child, the MAX node Y1, then receives bound 56.",
+        "Expanding Y1 (MAX) gives B (63) and the MIN node Z1. The leaf B is solved with min(56, 63) = 56, which lets Y1 and then the MIN node above it be solved with bound 56, and the root is solved with 56.",
+        "The leaves solved in this process are A and B, which form the solution tree for the root value 56."
+      ]
+    },
+    "cs3003-2025-t2-endterm-an-q106": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "Since all three regions are adjacent, every pair of regions must get different colours, so A, B and C need three distinct colours from their domains.",
+        "Try A=b. Then B must be r (since B cannot be b), and C cannot be b, so C must be r. But B and C would both be r, which breaks the constraint, so A=b leads to no solution.",
+        "Try A=g. Then B and C can take r and b in either order, and both assignments satisfy all constraints. Taking the first one found in domain order gives B=r and C=b, so the answer is g,r,b."
+      ]
+    },
+    "cs3003-2025-t2-endterm-an-q105": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Path consistency means that for every pair of variables Xi and Xj, every value of Xi that is allowed by the direct constraint between them must have a supporting value for every intermediate variable Xm, so that the path Xi-Xm-Xj can be completed. Here all three regions are adjacent, so the constraints are A not equal to B, B not equal to C, and A not equal to C.",
+        "Check the pair (A, C) through B. The value A = b and C = r is allowed by the direct constraint A not equal to C, since b and r differ.",
+        "For this pair, B must differ from A = b and from C = r. B's domain is {r, b}, so r is ruled out by C = r and b is ruled out by A = b, leaving no value for B. So the path A-B-C cannot be completed and the CSP is not path consistent.",
+        "The answer is No, because the pair A = b, C = r has no supporting value for B."
+      ]
+    },
+    "cs3003-2025-t2-endterm-an-q96": {
+      "model": "claude-haiku-5-5",
+      "value": "56",
+      "steps": [
+        "Under AO*, each node's value is the cheapest solution: for an OR choice, take the minimum over the options, and for an AND set, add the costs of all its children plus 2 per edge. Primitive nodes contribute their fixed actual cost.",
+        "Node B has one AND set {E, F}, so B = (2 + 30) + (2 + 10) = 44. Node C is an OR choice between F and G, so C = min(2 + 10, 2 + 20) = 12. The option {B, C} for S then costs at least (2 + 44) + (2 + 12) = 60.",
+        "Node A has one AND set {D, E}, so A = (2 + 20) + (2 + 30) = 54. The option through A for S costs 2 + 54 = 56, which is cheaper than the option through B and C.",
+        "The final value of S is therefore 56, reached by choosing the A branch."
+      ]
+    },
+    "cs3003-2025-t2-endterm-an-q83": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Both A* and Branch-and-Bound (uniform cost search) return an optimal path when the heuristic is admissible, so first find the true shortest path by adding up the edge costs of the candidate routes from S to G.",
+        "The candidate routes are S-B-A-E-G = 4+4+4+8 = 20, S-B-D-E-G = 24, S-B-D-F-G = 26, S-B-C-F-G = 32 and S-C-F-G = 32, so the true shortest path is S-B-A-E-G with cost 20.",
+        "Manhattan distance to G is admissible here: the heuristic values (S 8, B 9, A 10, E 7, D 6, C 6, F 4) never exceed the true remaining cost to G, and they are also consistent, so A* is guaranteed to return the optimal path.",
+        "Branch-and-Bound also finds the optimal path, since it keeps extending the cheapest partial path and stops only when a full path to G is cheapest. Both algorithms therefore find the shortest path S-B-A-E-G of cost 20, so the answer is that both A* and Branch-and-Bound find it."
+      ]
+    },
+    "cs3003-2025-t2-endterm-an-q104": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A CSP is arc consistent when, for every constraint arc (Xi, Xj) and every value in the domain of Xi, there is at least one value in the domain of Xj that satisfies the constraint. Here every pair of regions is adjacent, so each arc requires the two colours to differ.",
+        "Check each arc in both directions. A to B: A=b is supported by B=r, and A=g is supported by either B value. B to A: B=r is supported by A=b or A=g, and B=b is supported by A=g. Arcs involving C work the same way: A=b is supported by C=r, A=g by either C value, C=r by A=b or A=g, C=b by A=g, B=r by C=b, B=b by C=r, C=r by B=b, and C=b by B=r.",
+        "Every value in every domain has a supporting value across every arc, so no value needs to be removed. The CSP is therefore arc consistent: the answer is Yes, not No or Cannot be determined."
+      ]
+    },
+    "cs3003-2025-t2-endterm-an-q103": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "Two propositions at a planning graph layer are mutex when every action that produces one is mutex with every action that produces the other. Two actions are mutex when one deletes a precondition or add effect of the other, or their preconditions are mutex in the previous layer.",
+        "In the start state, the only actions whose preconditions all hold are Unstack(D,A), Unstack(E,B) and Pickup(C). Unstack(D,A) produces clear(A) and holding(D), Unstack(E,B) produces clear(B) and holding(E), and both need armEmpty, which Unstack(D,A) and Unstack(E,B) both delete, so they interfere and are mutex.",
+        "Since clear(A) is produced only by Unstack(D,A), clear(B) only by Unstack(E,B), and holding(E) only by Unstack(E,B), the pairs clear(A) with holding(E) and clear(A) with clear(B) are mutex. The pair clear(C) with on(D,A) is not mutex, because both are carried over unchanged from layer 0, which has no mutexes, and no action deletes or adds either one.",
+        "The pair clear(C) with holding(E) is not mutex either, because clear(C) is only carried over from layer 0 and Unstack(E,B) neither deletes nor adds clear(C). So the mutex pairs in Layer 1 are option a and option b."
+      ]
+    },
+    "cs3003-2025-t2-endterm-an-q98": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Under Specificity, when several rules are in the conflict set, the rule whose left-hand side has more conditions (the more specific rule) is preferred. So first find which rule-data tuples are actually in the conflict set after the Match phase.",
+        "Sorting the WMEs by the Alpha nodes they reach: WME 105 (Energy, item N48, source wind) reaches A1, A4 and A7. WME 104 (BoM, item N48, part alternator) reaches A2, A5 and A8. Beta node B1 joins them on the item value N48, so the token (105, 104) reaches R1, the Windmill rule.",
+        "WME 106 (BoM, item N37, part alternator) reaches A8 and gives a single-condition match for R2, the Generator rule, so the conflict set holds (Generator, 104), (Generator, 106) and (Windmill, 105, 104). WME 107 (part CD-nozzle) matches no alpha node that feeds a rule, and WMEs 101, 102 and 103 (Fuel) find no matching nozzle or blades partner, so no rocket or turbine rule fires.",
+        "The Windmill rule has two conditions while the Generator rule has only one, so Specificity ranks the Windmill tuple higher. Therefore (Windmill, 105, 104) fires in the first round."
+      ]
+    },
+    "cs3003-2025-t2-endterm-an-q102": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "In a planning graph, two actions in the same layer are mutex if one deletes a precondition or an add effect of the other, or if their preconditions are mutex in the previous layer. Layer 0 holds the start state literals, which are all true and so not mutex with each other.",
+        "The actions available in Layer 1 come from the start state: Unstack(D,A), Unstack(E,B) and Pickup(C), since armEmpty, clear and on/onTable facts hold there. Stack(A,B) and Stack(B,C) need holding(X), which is not true in Layer 0, so they do not appear in Layer 1 at all.",
+        "Unstack(D,A) and Pickup(C) are mutex because Unstack deletes armEmpty, which is a precondition of Pickup(C). Unstack(D,A) and Unstack(E,B) are mutex because each deletes armEmpty, which the other needs, and the single arm cannot do both.",
+        "So the mutex action pairs in Layer 1 are option a (Unstack(D,A), Pickup(C)) and option b (Unstack(D,A), Unstack(E,B)). Options c and d are not Layer 1 pairs at all, so they are not mutex pairs there."
+      ]
+    },
+    "cs3003-2025-t2-endterm-an-q100": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "An action is applicable in a state when all of its preconditions hold in that state. So for each option, check its preconditions against the start state: armEmpty, clear, onTable, on(X,Y) and holding(X).",
+        "The start state has armEmpty, clear(D), clear(E), clear(C), onTable(A), onTable(B), onTable(C), on(D,A) and on(E,B). The arm is not holding anything, so Putdown and both Stack options fail because they need holding(X).",
+        "Unstack(D,A) is applicable because the arm is empty, D is clear and D is on A. Unstack(E,B) is applicable for the same reason with E on B. Pickup(C) is applicable because the arm is empty, C is clear and C is on the table.",
+        "Pickup(A) is not applicable because A is not clear: D sits on top of it. So the applicable actions are Unstack(D,A), Unstack(E,B) and Pickup(C), which are options b, c and d."
+      ]
+    },
+    "cs3003-2025-t2-endterm-an-q101": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "f",
+        "g"
+      ],
+      "steps": [
+        "An action is relevant to a goal when one of its add effects is a goal literal and it does not delete any goal literal. Here the goal literals are on(B,C) and on(A,B).",
+        "Check each option's add effects: Stack(B,C) adds on(B,C) and Stack(A,B) adds on(A,B), so both achieve a goal literal. Neither deletes a goal literal (they only delete holding and clear facts).",
+        "Putdown(D), Unstack(D,A), Unstack(E,B), Pickup(C) and Pickup(A) add only armEmpty, onTable, clear or holding facts, none of which are goal literals, so they are not relevant. The relevant actions are Stack(A,B) and Stack(B,C), options f and g."
+      ]
+    },
+    "cs3003-2025-t2-endterm-an-q94": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "Start by expanding S. Its options are A on its own, or the AND pair B and C (the arc joins the B and C edges). Each edge costs 2, so the AND pair costs 2+20+2+10 = 34, which beats A at 2+35 = 37, so the best partial graph is {B, C}.",
+        "Both B and C are unsolved, so apply tie-breaker 2 and expand the unsolved AND branch with the higher cost, which is B (20) rather than C (10). B's children E (30) and F (10) are both primitive, so B becomes solved with cost 2+30+2+10 = 44. S via {B, C} now costs 58, while S via A still costs 37.",
+        "The cheapest partial solution is now A, with unsolved child set only A itself. Expand A; its children D (20) and E (30) are both primitive, so A becomes solved with cost 2+20+2+30 = 54, giving S via A a cost of 56.",
+        "The best solution graph is now S, A, D, E, which is fully solved, so AO* stops. C is never expanded, and primitive nodes are never expanded. The expansion order is S, B, A."
+      ]
+    },
+    "cs3003-2025-t2-endterm-an-q85": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "Branch and bound refines the live node with the lowest cost value next, breaking ties with the reference number. Nodes that appear with children in the tree are the ones that were refined.",
+        "After a1 (305) is refined, its children are b1 (305) and b2 (342). b1 has the lower cost, so b1 is refined second.",
+        "b1's children are c1 (305) and c2 (350). c1 is the lowest live node, so it is refined third. Its children are d1 (382) and d2 (327).",
+        "d2 (327) is now the lowest live node, so it is refined fourth; its children are e1 (378) and e2 (403). The live nodes are then e1 378, d1 382, c2 350, b2 342 and e2 403, so b2 (342) is refined fifth.",
+        "The 2nd to 5th refined nodes are therefore b1, c1, d2 and b2."
+      ]
+    }
+  }
+}

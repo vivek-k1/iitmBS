@@ -206,6 +206,55 @@
         "Try A=2: B = mod(4,7) = 4, C = mod(8,7) = 1, and then A = mod(2,3) = 2, which agrees.",
         "So the only solution is A=2, B=4, C=1, entered as 2,4,1."
       ]
+    },
+    "cs3003-2026-t1-endterm-an-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "DFID repeats a depth-limited depth-first search with a limit that grows by one each round, so it finds a shortest path (in number of steps) only if no node that could lead to a shorter path is discarded during a round.",
+        "Open nodes are those on the current path, so discarding them only removes cycles, and a path with a cycle is never shorter than the same path without it. Discarding closed nodes is risky, because a closed node may have been reached first by a long route, and a later, shorter route to it would then be wrongly pruned.",
+        "So DFID is guaranteed to find the shortest path when it inspects new nodes together with closed nodes, since it then never discards a node reached by a shorter route. The option saying it inspects new and open nodes (which prunes closed nodes) is the one that can miss the shortest path."
+      ]
+    },
+    "cs3003-2026-t1-endterm-an-q7": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "Weighted A* ranks nodes by f(n) = g(n) + w·h(n), where g is the cost so far and h is the heuristic estimate. As w grows, the heuristic term dominates the cost term.",
+        "When w tends to infinity, the ordering is effectively by h(n) alone, ignoring g(n). That is exactly how Best-First Search (greedy search on h) orders its nodes, so the algorithm behaves like Best-First Search, which makes option a correct. It does not behave like Dijkstra's algorithm, which is the case w = 0 (ordering by g alone), so option b is wrong.",
+        "For w > 1, weighted A* can return a solution whose cost is up to w times the optimal cost, even when h is admissible. So optimality is not guaranteed, which makes option d correct and option c wrong."
+      ]
+    },
+    "cs3003-2026-t1-endterm-an-q21": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "In GraphPlan, two actions in the same layer are mutex under three kinds of conflict: inconsistent effects (one adds what the other deletes), interference (one deletes a precondition of the other), and competing needs (their preconditions are mutex in the previous layer).",
+        "Option a describes competing needs: if a precondition P of a and a precondition Q of b are mutex, then a and b are mutex. This is a valid condition for mutex.",
+        "Option b describes interference: P is deleted by a and is a precondition of b, so a and b conflict. Being in the preconditions and delete effects of both is enough to trigger this mutex condition, so it is valid.",
+        "Options c and d are wrong because they use 'only if' and require conditions that are not part of the mutex rules. Mutex does not need every precondition of a to be deleted by b, and inconsistent effects need only one conflicting pair, not every add-effect of a to be deleted by b.",
+        "So the correct options are a and b."
+      ]
+    },
+    "cs3003-2026-t1-endterm-an-q22": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "In GraphPlan, mutex relations can only decrease as the planning graph grows: a pair of propositions that is mutex in one layer is mutex in every earlier layer, so a pair that is non-mutex in some layer can never become mutex in a later one.",
+        "Applying this to option a: if P and Q are non-mutex in layer zero, they stay non-mutex in every future layer, so option a is true. Option b is also true, since the same monotonic property holds from any layer n, not just layer zero.",
+        "Option c is false, because a non-mutex pair in layer n cannot become mutex later; the mutex relation only shrinks. Option d is false because options a and b are correct. The answer is a and b."
+      ]
     }
   }
 }

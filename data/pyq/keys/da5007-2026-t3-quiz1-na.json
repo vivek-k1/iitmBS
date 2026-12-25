@@ -1,0 +1,192 @@
+{
+  "paperId": "da5007-2026-t3-quiz1-na",
+  "questions": {
+    "da5007-2026-t3-quiz1-na-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "When the expected reward drifts over time, the estimate should give more weight to recent observations than to old ones. A constant step size gives an exponentially recency-weighted average that does this, while sample averages do not.",
+        "Sample averages (option a) weight every past trip equally, so as Aisle 2 congestion changes the estimate keeps reflecting old traffic conditions. Reducing alpha after every trip (option c) makes old observations dominate even more, which is the opposite of what tracking needs. Setting alpha = 0 (option d) means the estimate never changes from its initial value, so the robot cannot adapt at all.",
+        "Option b, a constant step size with 0 < alpha <= 1, keeps alpha fixed so each new travel time pulls the estimate toward the current congestion level. This is the appropriate update for tracking changing congestion."
+      ]
+    },
+    "da5007-2026-t3-quiz1-na-q14": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Value iteration on action values is a Bellman optimality backup: the new Q-value is the expected immediate reward plus the discounted maximum over next actions of the previous Q-values, averaged over the environment's dynamics p(s′, r | s, a).",
+        "The max must sit over the next action a′ inside the bracket, applied to Q_k(s′, a′), and the expectation over (s′, r) must wrap the whole bracket. This rules out option b, where the max is taken outside the sum over outcomes and applied to the wrong action variable, and option d, which maximises over the current action a rather than the next action.",
+        "Option c averages over next actions with a uniform 1/4 weight, which is a policy evaluation backup for a fixed random policy (expected-SARSA style), not the optimality backup used in value iteration.",
+        "Option a matches the optimality backup exactly, so it is the update rule for value iteration on action values in Environment 1 (Aisle Navigation)."
+      ]
+    },
+    "da5007-2026-t3-quiz1-na-q15": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "UCB picks, at each step, the action that maximises Q(a) + c * sqrt(ln t / N(a)), where t is the time step and N(a) is how many times action a has been chosen. The confidence width is the bonus term, so the question is how this bonus behaves over time.",
+        "Option a is wrong because picking the highest Q value at every iteration is the greedy rule. UCB adds an exploration bonus, so it can pick an action whose Q value is not the highest.",
+        "Option d describes epsilon-greedy, not UCB. UCB does not use a random selection probability epsilon. Option c is wrong because the confidence interval holds only with high probability; it does not guarantee that the true value always lies inside it.",
+        "For an unselected action, N(a) stays fixed while ln t keeps growing, so its bonus grows, but only as the square root of ln t. After a very large number of iterations this growth is very slow, so the interval of an unselected action hardly changes. That makes option b the correct statement."
+      ]
+    },
+    "da5007-2026-t3-quiz1-na-q17": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c",
+        "d"
+      ],
+      "steps": [
+        "The Markov property requires the state to contain everything that determines the future: the next cell, the next battery level, and when the next battery drop happens. A representation is sufficient only if it lets you predict all of these without the earlier history.",
+        "Current cell alone is not enough, since the battery level is missing and it governs when the episode ends. Current cell plus battery level is also not enough: the battery drops only after every three moves, so the battery level alone does not show how many moves have passed since the last drop, and the timing of the next drop is unknown.",
+        "Current cell, battery level, and the number of moves since the last decrease is sufficient. Together these fix the cell, the remaining battery, and exactly when the next drop occurs, so the future depends only on this state.",
+        "Current cell and total moves since the start is also sufficient. The battery level equals 3 minus the integer part of (total moves / 3), and the moves since the last decrease equal total moves modulo 3, so both are recoverable from this state. Therefore the correct options are c and d."
+      ]
+    },
+    "da5007-2026-t3-quiz1-na-q18": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "Recall the basic facts of finite MDPs: the optimal state value is the maximum, over the actions available in that state, of the optimal action value, and the Bellman optimality equations use a max, so they are not linear.",
+        "Option a is correct: v*(H) = max{q*(H, pick), q*(H, Idle)} is the Bellman optimality relation for state H, since the two actions listed are the ones available in H. Option b is also correct: once q* is known, the robot just picks an action that maximises q*(state, action) in the current state, which needs no transition probabilities.",
+        "Option c is wrong: the max in the Bellman optimality equations for v*(H) and v*(L) makes them a nonlinear system, not a linear one. Option d is wrong: every finite MDP has at least one deterministic optimal policy (acting greedily with respect to q*), so saying there is only a stochastic optimal policy is false.",
+        "The correct options are a and b."
+      ]
+    },
+    "da5007-2026-t3-quiz1-na-q19": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "Recall that DP methods need a full model of the environment (transition probabilities and rewards), and that value iteration is the special case of truncated policy iteration where evaluation is cut to a single sweep.",
+        "Option a is correct: value iteration's one-sweep backup, followed by taking the max, is exactly policy evaluation truncated to one sweep, then greedy improvement. Option d is wrong because it describes policy iteration, not value iteration, which never runs evaluation to convergence.",
+        "Option b is correct: asynchronous DP converges under the condition that every state keeps being updated infinitely often. The update frequencies do not need to be equal, so uneven frequencies are allowed.",
+        "Option c is wrong because DP is a model-based method that needs the transition dynamics to perform its backups. The correct answers are a and b."
+      ]
+    },
+    "da5007-2026-t3-quiz1-na-q20": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Policy iteration alternates between policy evaluation and policy improvement. In the evaluation step, the Bellman expectation equation for the current policy pi gives a system of equations relating the state values v_pi(s) to the expected rewards and next-state values under pi.",
+        "Option a is wrong because policy iteration depends directly on the Bellman equations in its evaluation step. Option c is wrong because the evaluation step does not produce the optimal policy directly; the improvement step, which uses the values from evaluation, does that, and the process is repeated over intermediate policies.",
+        "Option d is wrong because the Bellman equations combine immediate rewards with the transition probabilities and the values of successor states; they do not compute rewards in isolation from transitions.",
+        "Option b is the only correct choice: the Bellman equations are used to compute v_pi for the current policy, either exactly by solving the linear system or approximately by iterating the update until convergence."
+      ]
+    },
+    "da5007-2026-t3-quiz1-na-q6": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "The incremental update is new estimate = old estimate + alpha × (reward − old estimate), so alpha sets how much weight the newest reward gets. A smaller alpha means each new trip moves the estimate less.",
+        "When alpha is reduced after every trip, each new reward gets a progressively smaller weight, so recent rewards have less and less influence on the estimate. Past rewards, which were weighted by larger step sizes earlier and are then only slowly diluted, keep a greater lasting influence on the estimate.",
+        "Because the estimate moves less with each trip, it becomes less responsive to changes in Aisle 2 congestion, so it adapts more slowly to sudden shifts. The option claiming better tracking of sudden changes is the opposite of what happens, so it is wrong.",
+        "The correct options are b, c and d."
+      ]
+    },
+    "da5007-2026-t3-quiz1-na-q16": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The Bellman expectation equation for a fixed policy says each state's value is the expected immediate reward under that policy's action plus the discounted value of the next state, averaged over the transition probabilities. There is no max, since the policy is fixed.",
+        "In state H the policy picks Pick, which gives reward 3 and leads to H with probability 0.6 and to L with probability 0.4. So v(H) = 3 + γ[0.6v(H) + 0.4v(L)], which appears in the first equation of options a, b and d.",
+        "In state L the policy picks Charge, which gives reward -1 and moves the battery to H. So v(L) = -1 + γv(H). The mixed equation in option b describes a different action (the 0.75/0.25 split with rewards 3 and -8), and option d wrongly loops L back to itself.",
+        "Option c uses a max, which is the Bellman optimality form rather than the expectation form. Option a is the only pair that matches both equations for the policy that picks Pick in H and Charge in L."
+      ]
+    },
+    "da5007-2026-t3-quiz1-na-q13": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Softmax exploration picks each action with probability proportional to exp(Q(a)/temperature), so the reasons to prefer it over epsilon-greedy depend on how it weights actions by their estimated values.",
+        "Statement 1 is correct: under softmax, an action's selection probability grows with its estimated value, so clearly inferior actions are rarely tried. Epsilon-greedy instead spends its exploration budget uniformly over all non-greedy actions.",
+        "Statement 3 is correct: the exponential weighting gives slightly better near-maximal actions noticeably more probability than much worse ones, which epsilon-greedy cannot express. Statement 2 is false: softmax also needs the temperature to be reduced gradually, and cooling it too sharply makes it nearly greedy too early, which breaks correct asymptotic behaviour.",
+        "So the correct statements are 1 and 3 only, which is option d."
+      ]
+    },
+    "da5007-2026-t3-quiz1-na-q10": {
+      "model": "claude-haiku-5-5",
+      "value": "18.04",
+      "steps": [
+        "The discounted return is G0 = sum over t of gamma^t times r_t. When the reward sequence repeats with period 3, the infinite sum equals the discounted sum of one period divided by (1 - gamma^3).",
+        "With gamma = 0.9, one period (+3, +3, -1) gives 3 + 0.9(3) + 0.81(-1) = 3 + 2.7 - 0.81 = 4.89. The period factor is 1 - 0.9^3 = 1 - 0.729 = 0.271.",
+        "So G0 = 4.89 / 0.271 = 18.044 (rounded to 3 decimal places)."
+      ]
+    },
+    "da5007-2026-t3-quiz1-na-q3": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "A trip is certainly exploratory only if the aisle chosen is not the greedy aisle, because a greedy choice always picks an aisle with the highest current sample-average estimate. So for each trip, recompute the estimates from the earlier rewards and check which aisle is greedy.",
+        "After trips 1 to 3 the estimates are Q(2) = -6, Q(1) = -4, Q(3) = -5, and then trip 3's reward updates Q(3). On trip 2 aisles 1 and 3 were tied at 0 for the greedy choice, so choosing aisle 1 could be greedy and is not certainly exploratory. On trip 5 the estimates of aisles 1 and 3 are tied at -4, so choosing aisle 1 could also be greedy and is not certain.",
+        "On trip 4 the estimates are Q(1) = -4, Q(3) = -5, Q(2) = -6, so the unique greedy aisle is 1, yet the robot chose aisle 3. This choice can only come from the exploratory branch, so the statement about trip 4 must be true.",
+        "On trip 6 the estimates are Q(3) = -4, Q(1) = -5, Q(2) = -6 after the trip 5 update, so the unique greedy aisle is 3, yet the robot chose aisle 2. This must be exploratory, so the statement about trip 6 is true. The correct options are b and d."
+      ]
+    },
+    "da5007-2026-t3-quiz1-na-q9": {
+      "model": "claude-haiku-5-5",
+      "value": "1.2",
+      "steps": [
+        "A single aisle chosen for both shifts should maximise the expected reward 0.6 x (morning reward) + 0.4 x (evening reward). With a contextual choice, the robot picks the best aisle for each shift, so the expected reward is 0.6 x (best morning reward) + 0.4 x (best evening reward). The improvement is the difference between these two values.",
+        "Single-aisle expected rewards: aisle 1 gives 0.6(-4) + 0.4(-7) = -5.2, aisle 2 gives 0.6(-6) + 0.4(-3) = -4.8, and aisle 3 gives 0.6(-5) + 0.4(-5) = -5.0. The best single aisle is aisle 2, with expected reward -4.8.",
+        "With shift known, the best morning aisle is aisle 1 (-4) and the best evening aisle is aisle 2 (-3), so the contextual expected reward is 0.6(-4) + 0.4(-3) = -3.6.",
+        "The improvement is -3.6 - (-4.8) = 1.20 minutes saved per trip."
+      ]
+    },
+    "da5007-2026-t3-quiz1-na-q7": {
+      "model": "claude-haiku-5-5",
+      "value": "-5.712",
+      "steps": [
+        "With a constant step size, each update moves the estimate toward the new reward: new Q = old Q + alpha × (reward − old Q). The weight of the initial estimate after n updates is (1 − alpha)^n.",
+        "Update 1 with reward −8: Q = −5 + 0.2 × (−8 + 5) = −5.6. Update 2 with reward −4: Q = −5.6 + 0.2 × (−4 + 5.6) = −5.28.",
+        "Update 3 with reward −10: Q = −5.28 + 0.2 × (−10 + 5.28) = −6.224, so A = −6.224. The initial estimate's weight is B = (1 − 0.2)^3 = 0.512.",
+        "The sum A + B = −6.224 + 0.512 = −5.712."
+      ]
+    },
+    "da5007-2026-t3-quiz1-na-q4": {
+      "model": "claude-haiku-5-5",
+      "value": "0.4845",
+      "steps": [
+        "Under sample-average estimates, each aisle's Q value is the mean of the rewards it has received so far. Aisle 3 is the only aisle that is not decided by a simple average of one reward, so track each aisle's running mean across the six trips.",
+        "After six trips: Aisle 1 got rewards -4 and -7, so Q(1) = -5. Aisle 2 got rewards -6 and -2, so Q(2) = -4. Aisle 3 got rewards -5 and -3, so Q(3) = -4.",
+        "Aisles 2 and 3 tie for the highest estimate at -4, so the greedy set is {2, 3}. Under epsilon-greedy with epsilon = 0.1, the robot picks uniformly from all three aisles with probability 0.1, and otherwise picks uniformly among the greedy aisles.",
+        "So P(Aisle 3) = 0.1/3 + 0.9 x 1/2 = 0.0333 + 0.45 = 0.4833, which is 0.483 to 3 decimal places."
+      ]
+    },
+    "da5007-2026-t3-quiz1-na-q2": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The question shows only the General Instructions section of the quiz, so the options should be judged against what that section actually says about itself.",
+        "That section says it introduces the problem setting and gives context for the questions that follow, and asks students to read it carefully before attempting the quiz. It does not say it is exempt from evaluation.",
+        "Option b adds a claim that the section is not for evaluation, which the text never states. Option a simply says the instructions were given above, which is true, so option a is the correct choice."
+      ]
+    }
+  }
+}

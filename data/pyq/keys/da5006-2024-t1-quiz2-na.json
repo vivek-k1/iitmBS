@@ -54,6 +54,152 @@
         "BLEU score checks generated text against reference text, so it evaluates RNN outputs such as translations and captions (v). StyleNet is a model that generates captions in different styles, so image captioning goes with it (iii).",
         "The match is 1 -> v, 2 -> i, 3 -> vi, 4 -> iii. GAN and \"Evaluating CNN performance\" are extra entries; BLEU is for text, not for CNN classification."
       ]
+    },
+    "da5006-2024-t1-quiz2-na-q155": {
+      "model": "claude-haiku-5-5",
+      "value": "14",
+      "steps": [
+        "Use the convolution output size formula: output = floor((input - kernel + 2 x padding) / stride) + 1, and apply it once for each convolution, feeding the first output into the second.",
+        "First convolution: input 64, kernel 6, padding 1, stride 2 gives floor((64 - 6 + 2) / 2) + 1 = floor(60 / 2) + 1 = 31, so the intermediate map is 31 x 31.",
+        "Second convolution on the 31 x 31 map with the same parameters gives floor((31 - 6 + 2) / 2) + 1 = floor(27 / 2) + 1 = 13 + 1 = 14, so the final feature map is 14 x 14 and F = 14."
+      ]
+    },
+    "da5006-2024-t1-quiz2-na-q168": {
+      "model": "claude-haiku-5-5",
+      "value": "1.7",
+      "steps": [
+        "A single neuron first computes the weighted sum of its inputs plus the bias, z = w1*x1 + w2*x2 + w3*x3 + w4*x4 + b. The activation a(.) is then applied to this sum, and the problem's tag points to a linear activation, so the value of z is the weighted sum itself.",
+        "Substitute the inputs x = [3, 4, 1, 2], weights w = [0.3, 0, -0.4, 0.5] and bias b = 0.2. The products are 0.3*3 = 0.9, 0*4 = 0, -0.4*1 = -0.4 and 0.5*2 = 1.0.",
+        "Add the products and the bias: 0.9 + 0 - 0.4 + 1.0 + 0.2 = 1.7. Since the activation is linear, this gives z = 1.7."
+      ]
+    },
+    "da5006-2024-t1-quiz2-na-q169": {
+      "model": "claude-haiku-5-5",
+      "value": "1",
+      "steps": [
+        "The hidden neuron first computes the pre-activation value, which is the dot product of the weights with the input plus the bias. The indicator activation then outputs 1 when that value is positive and 0 otherwise.",
+        "The dot product is 0.3(3) + 0(4) + (-0.4)(1) + 0.5(2) = 0.9 + 0 - 0.4 + 1.0 = 1.5. Adding the bias 0.2 gives a pre-activation value of 1.7.",
+        "Since 1.7 is greater than 0, the indicator function outputs 1, so z = 1."
+      ]
+    },
+    "da5006-2024-t1-quiz2-na-q170": {
+      "model": "claude-haiku-5-5",
+      "value": "1.7",
+      "steps": [
+        "The hidden neuron first computes the weighted sum z_in = w·x + b, and then applies the activation. Leaky ReLU returns the input unchanged when it is positive and multiplies it by a small slope when it is negative.",
+        "Compute the dot product: 0.3×3 + 0×4 + (−0.4)×1 + 0.5×2 = 0.9 + 0 − 0.4 + 1.0 = 1.5. Adding the bias 0.2 gives z_in = 1.7.",
+        "Since z_in = 1.7 is positive, Leaky ReLU leaves it unchanged, so z = 1.7. The negative-slope branch would only matter if the pre-activation were negative."
+      ]
+    },
+    "da5006-2024-t1-quiz2-na-q171": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "A distance metric must be symmetric, meaning the distance from P to Q equals the distance from Q to P. The blank should describe whether KL(P||Q) has this property.",
+        "KL divergence is asymmetric in general: KL(P||Q) = sum of P(x) log(P(x)/Q(x)) swaps its terms when the roles of P and Q are exchanged, so the two values differ.",
+        "Check with P = (0.5, 0.5) and Q = (0.9, 0.1). KL(P||Q) is about 0.511, while KL(Q||P) is about 0.368, so the two are not equal.",
+        "So KL(P||Q) is not equal to KL(Q||P), which breaks the symmetry requirement and means KL divergence is not a distance metric."
+      ]
+    },
+    "da5006-2024-t1-quiz2-na-q172": {
+      "model": "claude-haiku-5-5",
+      "value": "0",
+      "steps": [
+        "Recall the standard property of KL divergence between two probability distributions p and q: it measures how far q is from p, and it is never negative (Gibbs' inequality).",
+        "Writing KL(p||q) as the expectation of -log(q/p) under p, and applying Jensen's inequality to the convex function -log, gives KL(p||q) >= -log(sum of q over the support of p), which is at least -log(1) = 0.",
+        "So KL divergence is always greater than or equal to 0, with equality exactly when p and q are the same distribution. It is not always greater than or equal to 1 or to some other positive number, since identical distributions give a divergence of exactly 0."
+      ]
+    },
+    "da5006-2024-t1-quiz2-na-q175": {
+      "model": "claude-haiku-5-5",
+      "value": "0",
+      "steps": [
+        "In a GAN, the discriminator D outputs the probability that its input is a real image, so D(G(z)) is its output on a fake image produced by the generator from noise z.",
+        "At the start of training, the generator produces very poor, noise-like samples that look nothing like real data, so the discriminator can separate them from real images with high confidence.",
+        "Because D is confident the samples are fake, D(G(z)) is close to 0 during the initial phase of training. It rises toward 0.5 only later, as G improves and the game reaches equilibrium."
+      ]
+    },
+    "da5006-2024-t1-quiz2-na-q152": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Hard attention picks a discrete location or subset of the input, so it cannot be trained with ordinary backpropagation. Soft attention takes a weighted average over all positions, which keeps it smooth and differentiable, and hard attention training relies on sampling-based methods such as REINFORCE.",
+        "Option a is true because soft attention weights are continuous functions of the inputs, so gradients flow through them. Option b is true because hard attention is trained with REINFORCE-style gradient estimates, which have high variance, so variance reduction techniques such as baselines are used.",
+        "Option c is false because soft attention must compute a weighted sum over every position of the source, so its cost grows with the input size, whereas hard attention only looks at a few selected locations. Option d is true because at test time hard attention only processes the chosen glimpses, so its inference overhead is low compared with soft attention.",
+        "So the correct options are a, b and d."
+      ]
+    },
+    "da5006-2024-t1-quiz2-na-q153": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "FID compares the mean and covariance of Inception network features of real and generated images, assuming those features are Gaussian. Its limitations come from this feature extractor, the Gaussian assumption, and the sample sizes and computation it needs.",
+        "Option a is a limitation: FID depends on features from a pretrained Inception network, so it may miss some aspects of image quality or diversity that those features do not capture.",
+        "Option b is wrong as written: FID is biased and unreliable with small samples, so it needs a large number of images, not a small sample size.",
+        "Option c is a limitation: FID requires passing many images through the Inception network and computing covariance matrices and a matrix square root, which makes it slow to run. Option d is therefore not correct, so the answer is a and c."
+      ]
+    },
+    "da5006-2024-t1-quiz2-na-q158": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Explaining a CNN through visualization means showing which parts of an input image the network uses to reach its prediction, typically as a heatmap over the image.",
+        "Feature Concatenation joins feature vectors together and Dimension Reduction shrinks data, and neither produces a visual explanation of the network. Random Initialization only sets starting weights before training, so it is not an explanation method.",
+        "Gradient-weighted Class Activation Mapping (Grad-CAM) uses the gradients flowing into the last convolutional layer to weight its feature maps and produces a coloured heatmap showing the image regions that drove the predicted class. So the answer is Gradient-weighted Class Activation Mapping (Grad-CAM)."
+      ]
+    },
+    "da5006-2024-t1-quiz2-na-q160": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Intersection over Union is the area of the overlap divided by the area of the union of the two boxes, where the union is the sum of the two box areas minus the overlap.",
+        "Each box has area 10 x 10 = 100, and the overlapping region is 7 x 7 = 49. So the union is 100 + 100 - 49 = 151.",
+        "IoU = 49 / 151 is about 0.3245, which is about 32.5%. The closest option is 33%, which is option c. The 25% and 37% options are too far away, and 21% is further still."
+      ]
+    },
+    "da5006-2024-t1-quiz2-na-q161": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall the triplet loss, which is max(d(anchor, positive) - d(anchor, negative) + margin, 0). It pushes the anchor-negative distance to exceed the anchor-positive distance by at least the margin.",
+        "Option a reverses this. It says the anchor-negative distance is at least the margin less than the anchor-positive distance, which is the opposite of the intended goal, so it is false. Option c contains this same wrong statement, so it is also false.",
+        "Face identification assigns a face to one of many known identities, which is a multi-class classification problem. Face verification checks whether two faces belong to the same person, a yes/no decision, which is binary classification. So option b is the true statement."
+      ]
+    },
+    "da5006-2024-t1-quiz2-na-q162": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Haar-like features are rectangular, contrast-based filters that compare sums of pixel intensities in adjacent image regions. They were introduced as a fast way to describe visual patterns.",
+        "Their best-known use is the Viola-Jones face detector, where many Haar-like features are combined with an integral image and a boosted cascade of classifiers to find objects such as faces quickly in a window.",
+        "So the right answer is object detection. Segmentation, texture analysis and denoising are not the main purpose of Haar-like features, since they do not assign labels to every pixel, describe fine texture statistics, or remove noise."
+      ]
+    },
+    "da5006-2024-t1-quiz2-na-q165": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Recall the standard building blocks of the Transformer architecture from the Vaswani et al. paper: stacked encoders and decoders built from multi-head self-attention and feed-forward layers, plus positional encodings added to the input embeddings.",
+        "Check each option against these blocks. The encoder stack and the decoder stack are both core parts of the Transformer, and positional encodings are needed because attention alone has no sense of token order, so options a, b and c are all genuine components.",
+        "Recurrent connections are the feature of RNNs and LSTMs. The Transformer was designed to drop recurrence entirely and process all positions in parallel through attention, so recurrent connections are not a component of a Transformer network.",
+        "Therefore the option that is not a component of a Transformer network is Recurrent Connections (option d)."
+      ]
     }
   }
 }

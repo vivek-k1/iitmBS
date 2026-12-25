@@ -1,0 +1,185 @@
+{
+  "paperId": "cs4022-2025-t1-quiz2-na",
+  "questions": {
+    "cs4022-2025-t1-quiz2-na-q71": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In shared memory IPC, processes set up a common memory region and then read and write it directly, so the kernel is involved mainly in setting up the region. The usual setup calls are shmget and shmat (System V) or shm_open and mmap (POSIX).",
+        "The send and receive primitives belong to message passing IPC, where the kernel copies discrete messages between processes through a link or mailbox.",
+        "The statement claims that shared memory uses send and receive, which mixes up the two IPC models. The correct answer is False, option b."
+      ]
+    },
+    "cs4022-2025-t1-quiz2-na-q69": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Recall the standard order for handling a hardware interrupt: the CPU first preserves the interrupted process's state, then works out which device raised the interrupt, runs its handler, may reschedule, and finally restores the saved state.",
+        "Option b is wrong because it invokes the kernel scheduler (iv) before the ISR (iii) has run. Rescheduling is decided only after the interrupt service work is finished, so (iv) must come after (iii).",
+        "Options a and c are wrong because they identify the interrupt source (ii) before saving the CPU state (i). The state must be saved first so the handler can run without corrupting the interrupted process, and the ISR can only be chosen after the source is known.",
+        "The only ordering that keeps save, identify, service, reschedule, restore in the right sequence is (i) → (ii) → (iii) → (iv) → (v), which is option d."
+      ]
+    },
+    "cs4022-2025-t1-quiz2-na-q70": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Recall that Shortest Job First picks the ready process with the smallest CPU burst next, and it is known to give the minimum average waiting time among non-preemptive scheduling policies, so any disadvantage must be a side effect of always favouring short jobs.",
+        "Option a is wrong because SJF gives the lowest, not the highest, average waiting time. Option b is wrong because SJF is defined by its use of burst time. Option d is wrong because SJF has nothing to do with Round-Robin, which uses time quanta.",
+        "Option c is correct: if short jobs keep arriving, a long process can be postponed indefinitely, so it may starve."
+      ]
+    },
+    "cs4022-2025-t1-quiz2-na-q72": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "An ELF executable starts with a 4-byte magic number: the byte 7F followed by the ASCII characters 'E', 'L' and 'F'. In hexadecimal these are 45, 4C and 46, which match the decimal hint values 69, 76 and 70.",
+        "Option a starts 7F 42 43 44, which spells 'BCD' rather than 'ELF', so it is not an ELF file. Option b starts 7F 45 4D 50, which spells 'EMP' and has 4D (M) where 4C (L) is needed. Option d starts 7F 50 51 52, which does not contain the letters E, L, F at all.",
+        "Option c starts 7F 45 4C 46, which is exactly 0x7F followed by 'E', 'L', 'F'. The following bytes (02 01 01 00) are the class, data encoding and version fields, which do not change the identification. So option c is the ELF file."
+      ]
+    },
+    "cs4022-2025-t1-quiz2-na-q74": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall the standard result: among common CPU scheduling algorithms, one is provably optimal for minimising average waiting time when all jobs are available together, and it is the one that always runs the shortest ready job next.",
+        "FCFS can make short jobs wait behind a long job (the convoy effect), and Round Robin trades waiting time for fairness and response time, so neither gives the minimum average waiting time in general. Priority scheduling depends on the chosen priorities, not on minimising waiting time.",
+        "Shortest Job First runs the shortest job first, which is provably optimal for average waiting time (non-preemptive case with all jobs ready at once; the preemptive variant SRTF is also optimal for average waiting time). So the answer is Shortest Job First."
+      ]
+    },
+    "cs4022-2025-t1-quiz2-na-q75": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "In priority scheduling, the CPU is always given to the ready process with the highest priority, so the drawback to look for is one that arises from that rule itself.",
+        "If higher-priority processes keep arriving, a low-priority process may never get the CPU. Its waiting time keeps growing and it can be postponed indefinitely.",
+        "Option a is wrong because priority scheduling is not especially complex. Option b is wrong because it does not waste CPU time. Option c describes a bias that is not the main drawback, since the usual issue is that low-priority jobs get no service at all.",
+        "The main drawback of priority-based scheduling is starvation of low-priority processes, which is option d."
+      ]
+    },
+    "cs4022-2025-t1-quiz2-na-q77": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "e"
+      ],
+      "steps": [
+        "Recall how gcc flags work: -c stops after compiling and assembling, producing one .o file per source file, while omitting -c makes gcc run the linker and produce an executable. Also, -o cannot name a single output when -c is used with several source files.",
+        "Option a is correct: gcc file1.c file2.c -o output compiles both files and links them into an executable called output. Option c is correct: gcc -c file1.c file2.c creates file1.o and file2.o without linking.",
+        "Option e is correct: gcc file1.o file2.o -o output takes existing object files and runs the linker to produce the executable output. Options b and d are wrong because -c combined with several inputs and -o does not produce an executable: b gives an error about -o with multiple files under -c, and d skips linking, so no executable is made.",
+        "The correct options are a, c and e."
+      ]
+    },
+    "cs4022-2025-t1-quiz2-na-q65": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "This is a strict alternation scheme: a process can enter its critical section only when turn holds its own number, and it hands the turn to the other process when it leaves. So the two critical sections can never overlap, and the order of entry is forced by the value of turn.",
+        "turn starts at 1. Process 1 checks while(turn == 2) and finds turn is 1, so it enters its critical section at once. Process 2 spins on while(turn == 1) and cannot enter until Process 1 sets turn = 2 on exit.",
+        "After that the order is fixed: Process 1, then Process 2, then Process 1 again, and so on. Process 1 therefore always enters its critical section before Process 2, so the statement that Process 1 always goes first is correct. The statement that Process 2 always goes first is wrong because turn starts at 1.",
+        "Simultaneous entry and race conditions are impossible because each process waits until turn equals its own number, and deadlock cannot occur here because each process releases the turn on exit. The correct answer is option b."
+      ]
+    },
+    "cs4022-2025-t1-quiz2-na-q79": {
+      "model": "claude-haiku-5-5",
+      "value": "8",
+      "steps": [
+        "Response time here means the time from arrival until a process first gets the CPU. All five processes arrive at time 0, so each response time is simply its first start time under Round Robin.",
+        "With quantum 4 and queue order P1, P2, P3, P4, P5, the first round runs P1 0-4, P2 4-8, P3 8-12, P4 12-16 and P5 16-20. So the first start times are 0, 4, 8, 12 and 16.",
+        "The later rounds only change when processes finish, not when they first start, so the first-start times above are final.",
+        "The average response time is (0 + 4 + 8 + 12 + 16) / 5 = 40 / 5 = 8 units."
+      ]
+    },
+    "cs4022-2025-t1-quiz2-na-q81": {
+      "model": "claude-haiku-5-5",
+      "value": "6.5",
+      "steps": [
+        "Use non-preemptive SJF: when the CPU becomes free, pick the arrived process with the smallest burst time. Response time here is taken as completion time minus arrival time, and the average is taken over all four processes in the table.",
+        "At time 0 only P1 has arrived, so P1 runs from 0 to 5. When it finishes at time 5, P2 (burst 10) and P3 (burst 2) have arrived, so P3 runs from 5 to 7.",
+        "At time 7, P2 (burst 10) and P4 (burst 2, arrived at 6) are waiting, so P4 runs from 7 to 9, and then P2 runs from 9 to 19.",
+        "Response times (completion minus arrival): P1 = 5 - 0 = 5, P3 = 7 - 5 = 2, P4 = 9 - 6 = 3, P2 = 19 - 3 = 16. The average is (5 + 2 + 3 + 16) / 4 = 6.5."
+      ]
+    },
+    "cs4022-2025-t1-quiz2-na-q68": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The line at LINE-1 passes the command name and its arguments directly as separate string arguments, ending with NULL. That is the variadic form used by the exec-l family, and the call must search the PATH to find the grep program.",
+        "execvp takes a single array of strings, so it does not fit this comma-separated argument list. execl needs the full path to the program, and \"grep\" alone is not a full path, so it would not find the binary. exec is not a real system call function.",
+        "execlp is the variadic form that searches the PATH for the program name, so it finds grep from just the name \"grep\". It is therefore the correct call at LINE-1."
+      ]
+    },
+    "cs4022-2025-t1-quiz2-na-q80": {
+      "model": "claude-haiku-5-5",
+      "value": "8.5",
+      "steps": [
+        "Under FCFS, processes run in order of arrival time. Waiting time for each process is its start time minus its arrival time, and the average is the total waiting time divided by the number of processes.",
+        "The table lists four processes, not three, so all four must be included. Arrival order is P1 (time 0), P4 (time 3), P3 (time 6), P2 (time 8). P1 runs from 0 to 8, P4 from 8 to 18, P3 from 18 to 25, and P2 from 25 to 31.",
+        "Waiting times are P1 = 0, P4 = 8 - 3 = 5, P3 = 18 - 6 = 12, and P2 = 25 - 8 = 17. The total is 34, so the average over four processes is 34 / 4 = 8.5."
+      ]
+    },
+    "cs4022-2025-t1-quiz2-na-q76": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "e"
+      ],
+      "steps": [
+        "Each program does a read-modify-write on the shared variable counter (load into a register, change it, store it back), so the final value depends on how these steps interleave and on which store happens last.",
+        "If the programs run one after the other, the result is 80: A first gives 100 + 10 - 30 = 80, and B first gives 100 - 30 + 10 = 80.",
+        "If both load 100 before either stores, the last store wins: A stores 110 and B stores 70. So 110 (A last) and 70 (B last) are both possible, while 90, 100 and 120 cannot be produced by any interleaving."
+      ]
+    },
+    "cs4022-2025-t1-quiz2-na-q67": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "When a program is started with exec, the arguments passed to exec become the program's argv array. argv[0] holds the program path itself, and argc counts every entry in argv, including argv[0].",
+        "The call passes four strings: \"/process_data\", \"input1.csv\", \"input2.csv\" and \"output.csv\". So argv[0] is \"/process_data\", argv[1] is \"input1.csv\", argv[2] is \"input2.csv\", and argv[3] is \"output.csv\", giving argc = 4.",
+        "So argc is 4 and argv[2] is \"input2.csv\", which is the option with 4 and \"input2.csv\". The options with argc 3 are wrong because they leave out the program name, and the option with 4 and \"output.csv\" is wrong because argv[2] is not the output file."
+      ]
+    },
+    "cs4022-2025-t1-quiz2-na-q73": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "In the scause register, the interrupt bit (bit SXLEN-1) is set to 1 only for interrupts. A store/AMO page fault is a synchronous exception, so the interrupt bit must be 0, and the exception code is taken from the table.",
+        "From the table, Store/AMO page fault has exception code 15 (decimal), which is 0xF in hexadecimal.",
+        "With SXLEN = 64, the exception code sits in the low bits and the interrupt bit is bit 63. Since the interrupt bit is 0, scause = 0x000000000000000F, which is option c. The options with the top bit set (a and d) describe interrupts, and option b uses 13, which is the load page fault code."
+      ]
+    },
+    "cs4022-2025-t1-quiz2-na-q66": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall the three requirements for a critical-section solution: mutual exclusion (no two processes inside the critical section together), progress (if no process is in its critical section, the choice of the next entrant cannot be postponed indefinitely), and bounded waiting (a limit on how many times others may enter after a process has requested entry).",
+        "In the given situation each process waits for the other to release the resource, so neither ever enters. Nobody is inside the critical section, so there is no violation of mutual exclusion, which is satisfied here.",
+        "Since no process is in its critical section yet both want to enter, the decision of who goes next is postponed indefinitely. This is exactly what the progress condition forbids, so progress is the condition not satisfied. The tempting option of bounded waiting is also affected by indefinite waiting, but the defining failure of this deadlock-like situation is progress, and the intended answer is Progress."
+      ]
+    }
+  }
+}

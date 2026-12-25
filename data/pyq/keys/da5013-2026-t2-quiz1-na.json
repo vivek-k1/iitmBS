@@ -56,6 +56,132 @@
         "padding=True pads to the longest sequence in the batch, so the first sentence is padded from 3 to 5. Its mask is [1, 1, 1, 0, 0].",
         "mask.count(0) counts the padding positions, 5 - 3 = 2, so the code prints 2."
       ]
+    },
+    "da5013-2026-t2-quiz1-na-q15": {
+      "model": "claude-haiku-5-5",
+      "value": "106",
+      "steps": [
+        "Token embedding table has one row per vocabulary entry and one column per embedding dimension, and learned positional embeddings add one row per context position with the same width. So the total is (vocabulary size + context length) times embedding dimension.",
+        "Token embeddings: 65,000 x 1,536 = 99,840,000 parameters.",
+        "Positional embeddings: 4,096 x 1,536 = 6,291,456 parameters.",
+        "Total: 99,840,000 + 6,291,456 = 106,131,456 parameters, which is about 106.1 million."
+      ]
+    },
+    "da5013-2026-t2-quiz1-na-q16": {
+      "model": "claude-haiku-5-5",
+      "value": "9.5",
+      "steps": [
+        "Standard multi-head self-attention uses four linear projections (query, key, value, output). Without biases, each one is a weight matrix of size d_model by d_model, so each contributes d_model squared parameters.",
+        "With d_model = 1536, one projection has 1536 x 1536 = 2,359,296 parameters.",
+        "Four projections give 4 x 2,359,296 = 9,437,184 parameters. In millions this is 9.437184, which rounds to 9.4. The feed-forward layers and layer norms are not part of the listed components, so they are not counted."
+      ]
+    },
+    "da5013-2026-t2-quiz1-na-q17": {
+      "model": "claude-haiku-5-5",
+      "value": "80",
+      "steps": [
+        "Each trainable parameter needs memory for four quantities here: the weight, its gradient, and the two AdamW optimiser states (momentum and variance). Total memory is the number of parameters times the sum of these per-parameter byte costs, converted to GB using 1 GB = 10^9 bytes.",
+        "Each parameter takes 4 + 4 + 4 + 4 = 16 bytes. With 5 billion (5 x 10^9) parameters, the total is 5 x 10^9 x 16 = 8 x 10^10 bytes.",
+        "Dividing 8 x 10^10 bytes by 10^9 bytes per GB gives 80 GB, which rounds to 80.0 GB at one decimal place."
+      ]
+    },
+    "da5013-2026-t2-quiz1-na-q19": {
+      "model": "claude-haiku-5-5",
+      "value": "1310.5",
+      "steps": [
+        "Each optimizer update uses gradient accumulation, so the tokens behind one update equal batch size × context length × accumulation steps.",
+        "For one update: 8 × 4096 × 4 = 131,072 tokens. Gradient accumulation multiplies the micro-batch tokens because each micro-batch is processed before the single weight update.",
+        "Over 10,000 optimizer updates: 131,072 × 10,000 = 1,310,720,000 tokens, which is 1,310.72 million.",
+        "Rounded to one decimal place, the total is 1310.7 million tokens."
+      ]
+    },
+    "da5013-2026-t2-quiz1-na-q2": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The problem is out-of-vocabulary words. A word-level tokenizer maps each whole word to one entry in a fixed 30,000-word vocabulary, so any word form not seen often enough in training becomes [UNK]. Agglutinative languages create huge numbers of rare word forms by stacking suffixes, so this happens often.",
+        "Subword tokenizers such as BPE or SentencePiece break rare words into smaller known pieces (roots, suffixes, characters if needed). Almost any word can then be written as a sequence of pieces already in the vocabulary, so the [UNK] rate drops sharply while the vocabulary stays at a fixed, manageable size.",
+        "The other options do not address this. Increasing batch size only changes training speed and memory use, not tokenization. Raising the minimum frequency threshold removes more rare words from the vocabulary, which pushes even more words to [UNK]. Disabling normalization stores every surface variant separately, which makes the vocabulary explode rather than stay manageable.",
+        "Answer: option a, use SentencePiece or BPE."
+      ]
+    },
+    "da5013-2026-t2-quiz1-na-q4": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "LoRA (Low-Rank Adaptation) keeps the pretrained weights of the base model frozen and adds small trainable low-rank matrices next to selected weight matrices, so only those small matrices receive gradient updates.",
+        "Because the trainable part is a tiny fraction of the 13B parameters, the trainable share can be well under one percent. The low-rank factors have far fewer parameters than the full weight matrices they modify, which is why only about 0.15% of parameters show as updated.",
+        "The option about training only the embedding layer is wrong, since LoRA targets weight matrices such as attention projections, not just embeddings. The option about automatic quantization is wrong, because quantization changes numerical precision rather than which parameters are trained. The option about removing attention layers is wrong, because LoRA keeps the full architecture and only adds small adapters.",
+        "The best explanation is option a: LoRA updates low-rank matrices while freezing most of the pretrained weights, which accounts for the very small fraction of trainable parameters."
+      ]
+    },
+    "da5013-2026-t2-quiz1-na-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The company has a large amount of unlabeled domain text but only a small set of labelled question-answer pairs, so the best strategy should use both: adapt the model to the medical domain first, then teach it to answer questions.",
+        "Continued pretraining on the 8 million unlabeled medical documents lets the model learn medical vocabulary and facts from the large corpus, which the 300 labelled pairs alone could never provide.",
+        "Training a new tokenizer only, increasing context length, or increasing batch size do not add any medical knowledge or answering ability, so they are unlikely to give a large gain. Instruction tuning on the 300 doctor-reviewed pairs then shapes the model into a chatbot that answers in the right format, so the answer is option b."
+      ]
+    },
+    "da5013-2026-t2-quiz1-na-q6": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Weight memory is the number of parameters times the bytes each parameter takes. FP32 (single precision) stores each value in 4 bytes.",
+        "Here that is 7 billion parameters times 4 bytes, which is 28 billion bytes, or about 28 GB. The smaller options correspond to 1 byte (7 GB, INT8) or 2 bytes (14 GB, FP16/BF16) per parameter, and 56 GB would need 8 bytes per parameter.",
+        "So the weights alone need approximately 28 GB, which is option c."
+      ]
+    },
+    "da5013-2026-t2-quiz1-na-q7": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Vocabulary size controls how many tokens the tokenizer can use, and a larger vocabulary lets common words and word pieces be stored as single tokens rather than being split into many small pieces.",
+        "Growing the vocabulary from 16K to 128K on the same corpus therefore makes each text encode into fewer tokens, so sequences get shorter.",
+        "The embedding table has one row per vocabulary entry (vocabulary size times model dimension), so an eightfold larger vocabulary makes the embedding layer much bigger, not smaller, and the output softmax grows too.",
+        "So the tradeoff is shorter sequences paired with a larger embedding layer, which is option a. Option b and c wrongly say the embedding shrinks, and option d ignores both effects."
+      ]
+    },
+    "da5013-2026-t2-quiz1-na-q12": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "GPU out-of-memory errors during fine-tuning come from weights, gradients, optimizer states and activations. Any technique that cuts one of these, or the precision or number of values stored, can help.",
+        "Mixed precision training stores activations and many tensors in 16-bit formats, roughly halving their memory. Gradient checkpointing discards most stored activations and recomputes them during the backward pass, trading extra compute for much less activation memory.",
+        "Quantization stores model weights in fewer bits (for example 8-bit or 4-bit), which shrinks the memory the model occupies. LoRA freezes the base weights and trains only small low-rank adapters, which greatly reduces gradient and optimizer-state memory.",
+        "Increasing the vocabulary size does the opposite: it enlarges the embedding and output layers and adds parameters and memory, so it does not help. The correct options are mixed precision training, quantization, gradient checkpointing and LoRA."
+      ]
+    },
+    "da5013-2026-t2-quiz1-na-q14": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c",
+        "e"
+      ],
+      "steps": [
+        "A Hugging Face tokenizer turns raw text into model inputs, so its outputs are the encoded fields such as token ids, masks and alignment information. Anything computed by the model's forward pass is not a tokenizer output.",
+        "input_ids, attention_mask and token_type_ids are all standard tokenizer outputs. input_ids holds the token ids, attention_mask marks real tokens versus padding, and token_type_ids separates sentence pairs for models that use them, such as BERT.",
+        "offset_mapping is also a tokenizer output when a fast tokenizer is called with return_offsets_mapping=True. It gives the character span of each token in the original text. hidden_states is not a tokenizer output: it is produced by the model when output_hidden_states=True.",
+        "The tokenizer can produce input_ids, attention_mask, token_type_ids and offset_mapping, so the correct options are a, b, c and e. Option d, hidden_states, is excluded."
+      ]
     }
   }
 }

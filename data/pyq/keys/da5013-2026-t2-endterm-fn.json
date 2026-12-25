@@ -125,6 +125,174 @@
         "The grid has 14 * 14 = 196 cells, so the total is 196 * 40 = 7840.",
         "The answer is 7840. Counting the 25 class scores separately for every box is the common mistake."
       ]
+    },
+    "da5013-2026-t2-endterm-fn-q17": {
+      "model": "claude-haiku-5-5",
+      "value": "12800",
+      "steps": [
+        "In a convolutional layer, each filter has a weight for every input channel at every position of its spatial kernel, so the weights per filter equal kernel height times kernel width times number of input channels (bias not counted).",
+        "Here each filter is 5 × 5 and spans all 16 input channels, so one filter has 5 × 5 × 16 = 400 weights.",
+        "The layer has 32 such filters, so the total is 32 × 400 = 12800 weights, which is the total number of weights excluding bias."
+      ]
+    },
+    "da5013-2026-t2-endterm-fn-q18": {
+      "model": "claude-haiku-5-5",
+      "value": "16",
+      "steps": [
+        "The standard convolution output-size formula for one spatial dimension is floor((W - F + 2P) / S) + 1, where W is the input size, F the filter size, P the padding and S the stride.",
+        "Substitute W = 32, F = 5, P = 2 and S = 2 into the formula. This gives floor((32 - 5 + 4) / 2) + 1 = floor(31 / 2) + 1.",
+        "floor(31 / 2) = 15, so the output width is 15 + 1 = 16. The height is also 16."
+      ]
+    },
+    "da5013-2026-t2-endterm-fn-q19": {
+      "model": "claude-haiku-5-5",
+      "value": "0.84",
+      "steps": [
+        "Softmax turns logits z into probabilities p_i = exp(z_i) / sum over j of exp(z_j), so the first class probability is exp(3) divided by the sum of exp(3), exp(1) and exp(0).",
+        "The exponentials are exp(3) = 20.0855, exp(1) = 2.7183 and exp(0) = 1, which add up to about 23.8038.",
+        "So the probability for the first class is 20.0855 / 23.8038 = 0.8438, which rounds to 0.84."
+      ]
+    },
+    "da5013-2026-t2-endterm-fn-q20": {
+      "model": "claude-haiku-5-5",
+      "value": "5",
+      "steps": [
+        "Each stride-1 convolution with kernel size k adds (k - 1) to the receptive field, so n stacked layers of size k give a receptive field of 1 + n(k - 1).",
+        "For 3 × 3 kernels, each layer adds 2 to the receptive field, so n layers give 1 + 2n. A single 3 × 3 layer covers 3, two layers cover 5, and so on.",
+        "Setting 1 + 2n equal to 11 gives n = 5. Five stacked 3 × 3 stride-1 layers therefore match the effective receptive field of one 11 × 11 convolution, so the answer is 5."
+      ]
+    },
+    "da5013-2026-t2-endterm-fn-q22": {
+      "model": "claude-haiku-5-5",
+      "value": "60",
+      "steps": [
+        "A transposed convolution's output size is (input - 1) × stride - 2 × padding + kernel size, assuming no extra output padding.",
+        "Plug in the values for one spatial dimension: input 30, stride 2, padding 1, kernel 4, giving (30 - 1) × 2 - 2 × 1 + 4.",
+        "That is 58 - 2 + 4 = 60, so the output height is 60 (the width is also 60)."
+      ]
+    },
+    "da5013-2026-t2-endterm-fn-q23": {
+      "model": "claude-haiku-5-5",
+      "value": "68",
+      "steps": [
+        "A 3x3 convolution with no padding and stride 1 shrinks each spatial dimension by 2, and a 2x2 max-pooling with stride 2 halves it (floor of input divided by 2).",
+        "Applying the first 3x3 convolution to the 140 height gives 140 - 2 = 138, and the second gives 138 - 2 = 136.",
+        "The 2x2 max-pooling with stride 2 then maps 136 to 136 / 2 = 68, so the output height is 68."
+      ]
+    },
+    "da5013-2026-t2-endterm-fn-q24": {
+      "model": "claude-haiku-5-5",
+      "value": "6",
+      "steps": [
+        "For a convolution with kernel 3, padding 1 and stride s, the output size is floor((n + 2 - 3) / s) + 1, which is floor((n - 1) / s) + 1. Stride-1 layers keep the size unchanged, and each stride-2 layer roughly halves it.",
+        "Starting at 96, layer 1 (stride 1) keeps 96. Layer 2 (stride 2) gives floor(95/2) + 1 = 48. Layer 3 (stride 1) keeps 48. Layer 4 (stride 2) gives 24.",
+        "Layer 5 (stride 1) keeps 24. Layer 6 (stride 2) gives 12. Layer 7 (stride 1) keeps 12. Layer 8 (stride 2) gives 6, so the output height after the last convolution is 6."
+      ]
+    },
+    "da5013-2026-t2-endterm-fn-q25": {
+      "model": "claude-haiku-5-5",
+      "value": "0.67",
+      "steps": [
+        "A depth-wise separable convolution splits the work into two parts: a depth-wise step, where each input channel is filtered by its own 3 × 3 kernel, and a point-wise step, where a 1 × 1 convolution mixes the channels. Each step's cost is the number of output positions times the multiplications per output value.",
+        "Depth-wise step: the output stays 32 × 32 with 16 channels, so there are 32 × 32 × 16 = 16,384 output values. Each needs 3 × 3 = 9 multiplications, giving 16,384 × 9 = 147,456 multiplications.",
+        "Point-wise step: the 1 × 1 convolution maps 16 input channels to 32 output channels over the 32 × 32 grid. That is 32 × 32 × 32 output values, each needing 16 multiplications, giving 1,024 × 32 × 16 = 524,288 multiplications.",
+        "Total = 147,456 + 524,288 = 671,744 multiplications. In millions this is 0.671744, which rounds to 0.67."
+      ]
+    },
+    "da5013-2026-t2-endterm-fn-q28": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "Recall how the Region Proposal Network in Faster R-CNN works: it slides a small convolutional network over a shared feature map and, at each location, predicts objectness and box offsets for a set of anchor boxes.",
+        "Option a is correct. The RPN is fully convolutional and shares its convolutional feature maps with the Fast R-CNN detection head, which is what makes proposal generation nearly free. Option b is wrong, because the RPN replaces Selective Search entirely; that external step was the bottleneck Faster R-CNN removed.",
+        "Option c is correct. At each sliding-window position the RPN outputs objectness scores and box regression values for each of the k anchors, so each anchor's box is refined relative to that anchor. Option d is also correct. Using anchors with several scales and aspect ratios lets one set of shared features propose boxes for objects of very different sizes and shapes.",
+        "So the statements that correctly describe the RPN are a, c and d."
+      ]
+    },
+    "da5013-2026-t2-endterm-fn-q30": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "CBAM's channel attention module asks 'what' is meaningful. It squeezes the spatial dimensions of the C x H x W feature map into per-channel descriptors, processes them with a shared MLP, and turns the result into weights between 0 and 1 that rescale each channel.",
+        "Option a is correct: the module models inter-channel relationships and re-weights channels to capture 'what'. Option c is correct: the spatial dimensions are squeezed with both average pooling and max pooling, giving two C x 1 x 1 descriptors.",
+        "Option d is correct: both descriptors go through the same shared MLP, the outputs are added element-wise, a sigmoid gives the C x 1 x 1 channel weights, and these multiply the input feature map. Option b is wrong because an H x W x 1 map is the spatial attention module's output, while channel attention keeps the channel information and discards spatial positions.",
+        "Correct options: a, c and d."
+      ]
+    },
+    "da5013-2026-t2-endterm-fn-q32": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "In the Eigen et al. multi-scale network, the coarse and fine networks split the work by scale: one sees the whole scene to get global layout, and the other works at higher resolution to add local detail.",
+        "The coarse network looks at the entire image through convolutional and fully connected layers, which gives it a large receptive field. It predicts a low-resolution depth map that captures the overall scene depth.",
+        "The fine network takes the input image together with the coarse prediction and refines it locally, adding edges and detail. This matches option a, which states that the coarse network predicts global depth and the fine network refines it using input-image details.",
+        "Option b is wrong because it reverses the roles. Option c is wrong because the two networks have different architectures and are trained as a cascade, not averaged. Option d is wrong because the coarse network uses fully connected layers to take in global context, not per-pixel processing."
+      ]
+    },
+    "da5013-2026-t2-endterm-fn-q26": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "Compare the gradient and computational behaviour of ReLU and sigmoid: sigmoid saturates in its flat tails and its derivative is at most 0.25, while ReLU is a simple max(0, x) with derivative 1 for positive inputs.",
+        "Option a is correct: for positive inputs ReLU has a constant slope of 1, so it does not saturate, whereas sigmoid's flat tails give near-zero gradients. Option c is also correct: ReLU is just a threshold at zero, while sigmoid and tanh need exponentials. Option d is correct too: the sigmoid derivative peaks at 0.25 (at x = 0), so products of many such factors shrink toward zero across layers.",
+        "Option b is wrong. ReLU is not bounded above; it maps inputs to [0, infinity), so activations can grow large. Bounding to [0, 1] describes sigmoid, not ReLU. The correct choices are a, c and d."
+      ]
+    },
+    "da5013-2026-t2-endterm-fn-q27": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "The key ideas are receptive field growth and parameter count. Each stride-1 3 × 3 layer adds 2 to the receptive field, and a conv layer with C input and C output channels has about 9C² weights for a 3 × 3 kernel (49C² for a 7 × 7 kernel).",
+        "Option a is correct: three stacked 3 × 3 stride-1 layers give a receptive field of 1 + 3 × 2 = 7, the same as one 7 × 7 layer. Option b is correct: three 3 × 3 layers need 3 × 9C² = 27C² weights, against 49C² for one 7 × 7 layer.",
+        "Option c is wrong: a single 3 × 3 convolution only sees a 3 × 3 region, so stacking is needed to reach 7 × 7. Option d is correct: the ReLU between layers adds non-linearities, so the stack computes a more discriminative function than one linear 7 × 7 projection over the same region.",
+        "The correct options are a, b and d."
+      ]
+    },
+    "da5013-2026-t2-endterm-fn-q29": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Recall the YOLOv1 loss: it sums a localization term, a confidence term and a classification term, with weights lambda_coord and lambda_noobj, and each statement should be checked against that formula.",
+        "Option a is correct: YOLOv1 regresses the square roots of width and height, so the same absolute error on a small box produces a larger change in the square root and is penalized more than on a large box. Option b is correct: the paper sets lambda_coord = 5 and lambda_noobj = 0.5.",
+        "Option c is correct: the class probability term is applied only to grid cells that contain an object's centre. Option d is wrong: for the responsible predictor the confidence target is the IoU between the predicted box and the ground truth (Pr(Object) times IoU), not a fixed 1.",
+        "So the correct statements are a, b and c; only d is false."
+      ]
+    },
+    "da5013-2026-t2-endterm-fn-q31": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "SRGAN's generator is trained with a perceptual loss, which is a weighted sum of a content loss and an adversarial loss. The content loss compares features from a pre-trained network (VGG), not raw pixels, and the adversarial loss pushes outputs toward the natural-image distribution. Judge each option against that structure and against the known trade-off between PSNR and perceptual quality.",
+        "Option a is correct: the perceptual loss is content loss plus adversarial loss, not pixel MSE alone. Option b is correct: the content loss is computed on VGG feature maps, so it measures perceptual similarity rather than pixel differences.",
+        "Option c is correct: an MSE-optimal prediction is the conditional mean over many plausible high-resolution images, which averages out fine detail and gives overly smooth output. Option d is wrong: the adversarial term does not maximise PSNR, and SRGAN usually scores lower PSNR than the MSE-trained SRResNet while looking more realistic.",
+        "The correct options are a, b and c; option d is the only false statement."
+      ]
     }
   }
 }

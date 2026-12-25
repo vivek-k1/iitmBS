@@ -166,6 +166,43 @@
         "So it can process drawings with cracks and shadows, and it can handle vertices with more than 3 edges. Once lines are labelled as cracks or shadows, they can be separated out from the real object edges, so it can detect and remove them from the drawing.",
         "The statements that it cannot handle cracks and shadows, or handles only trihedral objects without them, describe the older method. The log running time is also wrong: every line and vertex must be read at least once, and in practice the time grows roughly linearly with the drawing size."
       ]
+    },
+    "cs3003-2026-t2-endterm-fn-q22": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Recall that GraphPlan is a planning algorithm for STRIPS-style problems. It alternates between expanding a planning graph (action and proposition layers, with mutex relations) and searching that graph for a valid plan, so its ability depends on whether the problem fits this model.",
+        "The Sussman anomaly is a small blocks-world problem with three blocks, and it is a standard STRIPS problem. Its delete effects are handled in GraphPlan through the mutex relations between actions and propositions, so option c is wrong: GraphPlan does not forbid deleting propositions.",
+        "Because the problem is tiny, GraphPlan finds a plan after expanding only a few layers, so the running time is modest. Option d is therefore wrong, since it does not take anything close to the age of the universe.",
+        "GraphPlan can solve the Sussman anomaly, so the correct answer is that it can, which is option a."
+      ]
+    },
+    "cs3003-2026-t2-endterm-fn-q21": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "GraphPlan builds a planning graph level by level, alternating proposition and action layers and tracking mutex relations, and it searches backward for a plan at each level.",
+        "A goal that is absent from a level, or two goals that are mutex at that level, rules out a plan at that level only. The planning graph is not yet proof that no plan exists, because more levels may still help.",
+        "The graph is expanded until it levels off, meaning two consecutive levels have the same propositions and the same mutex relations, so further expansion adds nothing new.",
+        "GraphPlan reports that no plan exists only when the graph has leveled off and backward search fails at every level, so no conflict-free set of actions can achieve all the goals."
+      ]
+    },
+    "cs3003-2026-t2-endterm-fn-q8": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "Leaves are numbered 0 to 2^k - 1 from left to right, and the root is MAX. Since k is even, the nodes just above the leaves are MIN, so each MIN node takes the smaller of its two leaves, and each MAX node above that takes the larger of its two children.",
+        "Working up the tree, the MIN nodes just above the leaves give values 0, 2, 4, ... (the left leaf of each pair). The MAX nodes one level higher then give 2, 6, 10, ... in the next level, and so on. Tracking the leftmost root-level value gives the pattern 2 for k = 2, 10 for k = 4, and 42 for k = 6.",
+        "Check k = 2: leaves 0, 1, 2, 3. The MIN nodes give 0 and 2, and the MAX root gives 2. The pattern fits the formula 2(2^k - 1)/3 at every case checked, so the general value is 2(2^k - 1)/3, equivalently (2^(k+1) - 2)/3."
+      ]
+    },
+    "cs3003-2026-t2-endterm-fn-q20": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "In the worst case every block has to be taken off and put back on, which takes up to four operations per block (unstack, putdown, pickup, stack). With n blocks that is about 4n operations in total, and the arms can only share this work because independent tasks may run at the same time.",
+        "Here n = 2^(2^k) and the number of arms is m = 2^k, so the work is split evenly across the arms. Each arm handles about n/m = 2^(2^k) / 2^k = 2^(2^k - k) blocks.",
+        "Multiplying the per-arm share by the four operations per block gives 4n/m = 2^(2^k - k + 2) time steps. This is the worst-case makespan under the assumption that arms can be kept busy evenly, and it is the value I give as the answer."
+      ]
     }
   }
 }

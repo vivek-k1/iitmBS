@@ -125,6 +125,176 @@
         "The grid has 16 * 16 = 256 cells, so the total is 256 * 30 = 7680.",
         "The answer is 7680. Counting the 20 class scores separately for every box is the common mistake."
       ]
+    },
+    "da5013-2026-t2-endterm-an-q17": {
+      "model": "claude-haiku-5-5",
+      "value": "24000",
+      "steps": [
+        "Under the generic view, each filter spans all input channels, so the weights in one filter equal kernel height times kernel width times the number of input channels.",
+        "For one filter here, that is 5 × 5 × 24 = 600 weights.",
+        "With 40 filters and bias excluded, the layer has 40 × 600 = 24000 weights in total."
+      ]
+    },
+    "da5013-2026-t2-endterm-an-q18": {
+      "model": "claude-haiku-5-5",
+      "value": "24",
+      "steps": [
+        "Use the standard convolution output-size formula: output = floor((W - K + 2P) / S) + 1, where W is the input size, K the filter size, P the padding and S the stride.",
+        "Substitute W = 48, K = 5, P = 2 and S = 2. The numerator is 48 - 5 + 2 x 2 = 47.",
+        "Divide 47 by the stride 2 to get 23.5, round down to 23, and add 1. The output width is 24, and the height is also 24."
+      ]
+    },
+    "da5013-2026-t2-endterm-an-q19": {
+      "model": "claude-haiku-5-5",
+      "value": "0.665",
+      "steps": [
+        "Softmax turns logits z into probabilities p_i = exp(z_i) / sum over j of exp(z_j), so every probability is positive and the three sum to 1.",
+        "For the logits [2, 1, 0], the exponentials are e^2 = 7.389, e^1 = 2.718 and e^0 = 1, giving a sum of about 11.107.",
+        "The probability for the first class is 7.389 / 11.107 = 0.6652, which rounds to 0.67."
+      ]
+    },
+    "da5013-2026-t2-endterm-an-q20": {
+      "model": "claude-haiku-5-5",
+      "value": "6",
+      "steps": [
+        "With stride-1 convolutions, each extra 3 x 3 layer adds 2 to the receptive field, since a kernel of size k widens the field by k - 1. So L stacked 3 x 3 layers give a one-dimensional receptive field of 1 + 2L.",
+        "We need 1 + 2L to equal the 13 x 13 kernel's receptive field of 13, so 2L = 12.",
+        "Solving gives L = 6. Six stacked 3 x 3 stride-1 convolutions cover the same 13 x 13 effective field as one 13 x 13 convolution."
+      ]
+    },
+    "da5013-2026-t2-endterm-an-q22": {
+      "model": "claude-haiku-5-5",
+      "value": "48",
+      "steps": [
+        "A transposed convolution's output size is (input - 1) × stride − 2 × padding + kernel size, which is the standard formula for transposed convolution output length.",
+        "Substitute the given values: input 24, stride 2, padding 1, kernel 4. That gives (24 − 1) × 2 − 2 × 1 + 4 = 46 − 2 + 4.",
+        "The output height is 48, and since the width is the same, the output is 48 × 48."
+      ]
+    },
+    "da5013-2026-t2-endterm-an-q23": {
+      "model": "claude-haiku-5-5",
+      "value": "64",
+      "steps": [
+        "Each 3x3 convolution with no padding and stride 1 reduces the height by 2, since the output size is input minus kernel size plus 1. The 2x2 max-pooling with stride 2 halves the height.",
+        "Applying the first 3x3 convolution to 132 gives 130, and the second gives 128.",
+        "The 2x2 max-pooling with stride 2 then halves 128 to 64, so the output height is 64."
+      ]
+    },
+    "da5013-2026-t2-endterm-an-q24": {
+      "model": "claude-haiku-5-5",
+      "value": "8",
+      "steps": [
+        "Use the output size formula for a convolution: out = floor((in + 2·padding − kernel) / stride) + 1. Stride-1 layers with 3 × 3 kernels and padding 1 keep the size unchanged, so only the stride-2 layers change it.",
+        "With input 128, a stride-2 layer gives floor((128 + 2 − 3) / 2) + 1 = 64. Applying the layers in order: layer 1 (stride 1) keeps 128, layer 2 (stride 2) gives 64, layer 3 keeps 64, layer 4 gives 32, layer 5 keeps 32, layer 6 gives 16, layer 7 keeps 16, and layer 8 gives 8.",
+        "So the feature map after the 8th convolution is 8 × 8, and the output height is 8."
+      ]
+    },
+    "da5013-2026-t2-endterm-an-q25": {
+      "model": "claude-haiku-5-5",
+      "value": "0.79",
+      "steps": [
+        "A depth-wise separable convolution splits the work into two parts: a depth-wise step with one k x k filter per input channel, and a point-wise 1 x 1 step that mixes channels. Each part's multiplications are (number of output positions) x (per-position cost), where output positions = H x W when padding and stride 1 keep the size.",
+        "The input is 24 x 24 spatially with 24 channels, so there are 24 x 24 = 576 output positions. Depth-wise step: 24 channels x 3 x 3 kernel = 216 weights per position, giving 576 x 216 = 124,416 multiplications.",
+        "Point-wise step: each of the 576 positions multiplies the 24 input channels by 48 output channels, giving 576 x 24 x 48 = 663,552 multiplications.",
+        "Total = 124,416 + 663,552 = 787,968, which is about 0.79 million."
+      ]
+    },
+    "da5013-2026-t2-endterm-an-q26": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "Recall the standard ResNet design: each conv layer is followed by Batch Normalization, residual blocks use identity skip connections, and the head uses global average pooling instead of large fully-connected layers.",
+        "Option b is correct: in the standard recipe every convolution is followed by Batch Normalization, before the ReLU. Option c is correct: the identity shortcut adds the block input to its output, so the gradient has a direct path past the weight layers, which eases vanishing gradients in very deep networks.",
+        "Option d is correct: global average pooling follows the last convolutional stage, and the only fully-connected layer is the final 1000-way classifier. Option a is wrong because the original ResNet does not use dropout after residual blocks; its regularisation comes mainly from batch normalisation and weight decay.",
+        "The correct options are b, c and d."
+      ]
+    },
+    "da5013-2026-t2-endterm-an-q27": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Recall the key GoogLeNet design choices: channel concatenation of parallel branches, 1x1 bottleneck convolutions, global average pooling instead of large fully-connected layers, and auxiliary classifiers on intermediate layers.",
+        "Option a is correct: the branches are concatenated along the channel axis, so the output depth is the sum of each branch's output filter count. Filter sizes only control spatial size (with suitable padding), not depth.",
+        "Option b is correct: 1x1 convolutions placed before the 3x3 and 5x5 convolutions (and after pooling) reduce the input depth, which cuts the multiply-add count substantially.",
+        "Option c is wrong: GoogLeNet replaces the AlexNet-style FC6/FC7 layers with global average pooling, so it has only one small final linear layer and roughly 5 to 7 million parameters in total, not dominated by big FC layers.",
+        "Option d is correct: the two auxiliary classifiers on intermediate layers add extra gradient signal during training and help against vanishing gradients. So the correct options are a, b and d."
+      ]
+    },
+    "da5013-2026-t2-endterm-an-q28": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "Recall how the Region Proposal Network in Faster R-CNN works: it slides a small convolutional network over a shared feature map and, at each location, predicts objectness and box offsets for a set of anchor boxes.",
+        "Option a is correct. The RPN is fully convolutional and shares its convolutional feature maps with the Fast R-CNN detection head, which is what makes proposal generation nearly free. Option b is wrong, because the RPN replaces Selective Search entirely; that external step was the bottleneck Faster R-CNN removed.",
+        "Option c is correct. At each sliding-window position the RPN outputs objectness scores and box regression values for each of the k anchors, so each anchor's box is refined relative to that anchor. Option d is also correct. Using anchors with several scales and aspect ratios lets one set of shared features propose boxes for objects of very different sizes and shapes.",
+        "So the statements that correctly describe the RPN are a, c and d."
+      ]
+    },
+    "da5013-2026-t2-endterm-an-q29": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "mAP is built from per-class Average Precision, which is the area under the Precision-Recall curve, and mAP is the mean of these APs. Detections are matched to ground-truth boxes using IoU, so localization quality directly affects the result.",
+        "Option a is false: mAP depends on IoU, because a detection counts as correct only when its box overlaps the ground truth enough. Poor localization lowers the score even when the class is right.",
+        "Option b is true: IoU is the area of intersection divided by the area of union of the predicted and ground-truth boxes. Option c is also true: a detection with IoU above the threshold and the correct class is a True Positive, and one at or below the threshold, or with no matching ground-truth box, is a False Positive.",
+        "Option d is true: AP for each class is the area under its Precision-Recall curve, and mAP is the average of those AP values over all classes, so the statement that mAP is the mean of AP is correct. The correct options are therefore b, c and d."
+      ]
+    },
+    "da5013-2026-t2-endterm-an-q30": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "An encoder-decoder (U-Net style) network downsamples the input to build context and then upsamples back to full resolution. Depth estimation needs a per-pixel output, so the decoder must rebuild spatial detail, and skip connections help with that.",
+        "The first statement is correct: the encoder reduces spatial resolution while increasing channels, which captures high-level context. The second is also correct: skip connections carry high-resolution encoder features to the decoder to recover fine detail lost during downsampling.",
+        "The third statement is correct: the decoder restores resolution with transposed convolutions or upsampling until the predicted depth map matches the input size. The fourth is wrong because depth is a dense per-pixel map, not a single global scalar. Global average pooling after every decoder block would destroy the spatial layout the map needs.",
+        "So the correct options are a, b and c. Option d is the only incorrect statement."
+      ]
+    },
+    "da5013-2026-t2-endterm-an-q31": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "CBAM's channel attention module asks 'what' is meaningful. It squeezes the spatial dimensions of the C x H x W feature map into per-channel descriptors, processes them with a shared MLP, and turns the result into weights between 0 and 1 that rescale each channel.",
+        "Option a is correct: the module models inter-channel relationships and re-weights channels to capture 'what'. Option c is correct: the spatial dimensions are squeezed with both average pooling and max pooling, giving two C x 1 x 1 descriptors.",
+        "Option d is correct: both descriptors go through the same shared MLP, the outputs are added element-wise, a sigmoid gives the C x 1 x 1 channel weights, and these multiply the input feature map. Option b is wrong because an H x W x 1 map is the spatial attention module's output, while channel attention keeps the channel information and discards spatial positions.",
+        "Correct options: a, c and d."
+      ]
+    },
+    "da5013-2026-t2-endterm-an-q32": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "In the Eigen et al. multi-scale network, the coarse and fine networks split the work by scale: one sees the whole scene to get global layout, and the other works at higher resolution to add local detail.",
+        "The coarse network looks at the entire image through convolutional and fully connected layers, which gives it a large receptive field. It predicts a low-resolution depth map that captures the overall scene depth.",
+        "The fine network takes the input image together with the coarse prediction and refines it locally, adding edges and detail. This matches option a, which states that the coarse network predicts global depth and the fine network refines it using input-image details.",
+        "Option b is wrong because it reverses the roles. Option c is wrong because the two networks have different architectures and are trained as a cascade, not averaged. Option d is wrong because the coarse network uses fully connected layers to take in global context, not per-pixel processing."
+      ]
     }
   }
 }

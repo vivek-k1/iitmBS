@@ -1,0 +1,199 @@
+{
+  "paperId": "cs4022-2024-t2-quiz1-na",
+  "questions": {
+    "cs4022-2024-t2-quiz1-na-q13": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "This is the xv6 allocproc() routine, which sets up a new process slot. Recall its order: first claim a free proc entry, then allocate the trapframe, then build the process page table, and only then set up the kernel context.",
+        "Step (i), finding an unused proc entry, must come first, because the trapframe and page table are stored in that entry. Step (ii) allocates the trapframe page, which is recorded in the proc structure. Step (iii) creates the empty user page table with proc_pagetable(), which needs the trapframe to map it.",
+        "Step (iv), creating the context, comes last: the context's return address is set to forkret and its stack pointer to the top of the kernel stack. The options that put the trapframe before the proc entry (c and d) or the context before the page table (d) are wrong.",
+        "So the correct sequence is (i) → (ii) → (iii) → (iv), which is option a."
+      ]
+    },
+    "cs4022-2024-t2-quiz1-na-q3": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Recall what ecall does on RISC-V, the processor xv6 runs on: it is the instruction a program uses to make a system call, and it raises an environment-call exception that traps the CPU into a more privileged mode.",
+        "In xv6, a user program running in user mode executes ecall to request a kernel service. The hardware then switches the CPU from user mode to supervisor mode and jumps to the kernel's trap handler, which is the transition the statement describes.",
+        "So the statement is correct. The tempting FALSE option would only be right if ecall moved the CPU in the other direction, or if the switch were to machine mode, and neither is the case for xv6's user-to-kernel system call path. The answer is TRUE."
+      ]
+    },
+    "cs4022-2024-t2-quiz1-na-q6": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall that init is the first user process the kernel starts (PID 1), and it is the ancestor of every other process. Ask whether the system can survive if that ancestor terminates.",
+        "If init called exit, every orphaned child process would have no parent to reap it, and the system's process management would break. That is why Unix-like kernels (for example Linux, which panics with 'Attempted to kill init') and teaching systems like xv6 keep init running for the life of the system and never let it exit.",
+        "So the statement that init can exit using the exit system call is false. The correct option is FALSE."
+      ]
+    },
+    "cs4022-2024-t2-quiz1-na-q4": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A race condition arises when two or more processes or threads access shared data concurrently, and the final result depends on the exact order or timing in which their operations interleave.",
+        "Option a describes competition for CPU time, which is a scheduling concern rather than a race condition, since the outcome of the computation is not what is at stake. Option c is about hardware compatibility, and option d describes general instability, which is too vague to define the term.",
+        "Option b, concurrent access leading to unpredictable results, matches the definition: when unsynchronised access to shared data gives results that depend on timing, that is a race condition."
+      ]
+    },
+    "cs4022-2024-t2-quiz1-na-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "In xv6, the kernel's startup code builds page tables for the kernel's own address space before it turns on paging; the function that does this is named for kvm, meaning kernel virtual memory.",
+        "kvminit creates the kernel page table and maps the kernel's code, data, devices and physical memory into it. Per-process user page tables are not set up here; they are created later, for example by uvmcreate when a process is made.",
+        "So the purpose of kvminit is initializing the kernel's virtual memory, which is the first option. The interrupt vector table, process scheduling and user-level page tables are handled by other parts of xv6."
+      ]
+    },
+    "cs4022-2024-t2-quiz1-na-q7": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Recall what a zombie process is in xv6: when a process calls exit(), it stops running but its process table entry is kept until its parent calls wait() to collect the exit status.",
+        "Option b describes a sleeping or blocked process waiting for input, and option c describes a runnable process in the ready state. Neither matches a process that has already finished executing.",
+        "So the zombie state is a process that has terminated but whose resources have not yet been released by the operating system, which is option a: a process that has terminated, but whose resources have not yet been deallocated by the operating system."
+      ]
+    },
+    "cs4022-2024-t2-quiz1-na-q8": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "In xv6, a timer interrupt is a hardware interrupt that the kernel uses for preemption. The trap handler calls yield(), which gives up the CPU so another process can run.",
+        "yield() changes the current process's state from RUNNING to RUNNABLE and then calls sched() to switch back to the scheduler. The process stays ready to run again, so it is not blocked or freed.",
+        "Sleeping is wrong because a process only enters SLEEPING when it waits for an event through sleep(), such as I/O or a pipe. Unused is wrong because that state means the process slot is free, which happens after exit and cleanup. Staying unchanged is wrong because yield() always updates the state.",
+        "So the state transition is Running → Runnable, which is option c."
+      ]
+    },
+    "cs4022-2024-t2-quiz1-na-q10": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A memory map of a given size starts at a base address, so its last address is the base address plus the size minus 1.",
+        "The size 512 is 0x200 in hexadecimal, so the last offset is 0x200 - 1 = 0x1FF. Adding this to the base 0x30004000 gives 0x300041FF.",
+        "The last address is 0x300041FF, which is option b. Option a (0x30004100) corresponds to only 256 bytes, option c (0x30004200) is the first address after the map, and option d (0x30003FFF) lies before the start."
+      ]
+    },
+    "cs4022-2024-t2-quiz1-na-q14": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "When a process terminates while one of its children is still running, that child becomes an orphan and the operating system gives it a new parent.",
+        "Here P3 is the parent of P4, and P3 terminates while P4 is still running, so P4 is orphaned. P1 and P2 are still alive, but they are not P4's parent, so P4 does not stay with P2 or P1.",
+        "The orphan is adopted by the init process (the process with PID 1), so the parent of P4 is init, which is option c."
+      ]
+    },
+    "cs4022-2024-t2-quiz1-na-q18": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Page frame size equals the virtual address space divided by the number of pages, and the number of pages equals the number of page table entries.",
+        "Taking the question literally, 8 GB = 2^33 bytes and the page table has 2 entries, so each page (and frame) is 2^33 / 2 = 2^32 bytes = 4 GB. This does not match any of the options.",
+        "The options correspond to page tables with 2^8 (32 MB), 2^17 (64 KB), 2^19 (16 KB) or 2^18 (32 KB) entries, so the entry count in the question is probably garbled (for example a lost exponent). Without the correct count, no option can be confirmed, so the best guess is 32 KB, which would correspond to a page table with 2^18 entries."
+      ]
+    },
+    "cs4022-2024-t2-quiz1-na-q16": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "In xv6, userinit() builds the very first user process by calling allocproc, setupkvm, inituvm and then setting up the trap frame, current directory and state. Check each option against what this function does itself, not what other functions do.",
+        "userinit calls setupkvm to create the process's page directory, so the option about creating a page directory is correct. It also calls allocproc, which allocates the process id and the trap frame, so the option about allocating a pid and trapframe is correct too.",
+        "procinit is not called by userinit; it is called once from main at boot. userinit also marks the process RUNNABLE, not sleeping, and it sets the entry point eip to 0 rather than creating a user stack at address 0.",
+        "So the actions performed by userinit are: it creates a page directory and it allocates a process id and trapframe."
+      ]
+    },
+    "cs4022-2024-t2-quiz1-na-q17": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c",
+        "e"
+      ],
+      "steps": [
+        "Recall the three process states: RUNNING means the process is on the CPU, RUNNABLE means it is ready and waiting for the CPU, and SLEEPING means it is blocked waiting for an event such as input or I/O.",
+        "Processes P2 and P4 are waiting for input, so they are SLEEPING. That makes 'P4 is in the SLEEPING state' correct, while 'P2 is in the RUNNABLE state' is wrong because a process waiting for input is not ready to run.",
+        "P1 is the process currently running, so 'P1 is in the RUNNING state' is correct. P3 was running but is now waiting for its turn on the CPU, so it is RUNNABLE, which makes 'P3 is in the RUNNABLE state' correct and 'P3 is in the SLEEPING state' wrong."
+      ]
+    },
+    "cs4022-2024-t2-quiz1-na-q9": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The proc array is a fixed-size static array with 64 entries, and each entry holds the bookkeeping for one process. So the number of entries limits how many processes the kernel can track at once.",
+        "Option a is wrong because the number of CPUs is set separately (NCPU, typically 8 in xv6) and has nothing to do with the 64 in the array declaration. Option b is wrong because 64 is the number of elements, not the size of one struct proc, which holds many fields and is much larger than 64 bytes.",
+        "Option c is wrong because a C array declared with a fixed size in proc.c cannot grow at run time; xv6 has no dynamic resizing of this table. That leaves option d as the statement that matches: the array has 64 slots, so at most 64 processes can exist simultaneously."
+      ]
+    },
+    "cs4022-2024-t2-quiz1-na-q20": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "fork() creates two processes that each continue from the same point with their own copy of a. In the child, fork returns 0, so the branch with the label Parent runs there, and it prints a = 20. The parent process has a nonzero pid, so it runs the else branch, which prints Child 20, sets a to 15, and prints Child 15.",
+        "Each process has its own copy of a, so changing a to 15 in the parent never affects the child. The Parent line must always print 20, and the parent's two Child lines always appear in the order 20 then 15. The only thing that can vary is where the Parent line falls among them, because the two processes can run in either order.",
+        "Option a is wrong because the Parent line prints 15 instead of 20, and option d is wrong for the same reason. Option b (Child 20, Child 15, Parent 20) is possible when the parent runs to completion before the child prints. Option c (Parent 20, Child 20, Child 15) is possible when the child runs first. So the answer is options b and c."
+      ]
+    },
+    "cs4022-2024-t2-quiz1-na-q11": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A memory-mapped register's size is set by the type of the pointer it is accessed through, so the size of each register is the size of the type it is declared or cast with.",
+        "The control register is declared as uint16_t *, which is 2 bytes. The data register is cast to uint32_t *, which is 4 bytes. The status register is cast to uint8_t *, which is 1 byte.",
+        "So the control, data and status registers are 2-byte, 4-byte and 1-byte respectively, which is the option stating 2-byte, 4-byte and 1-byte."
+      ]
+    },
+    "cs4022-2024-t2-quiz1-na-q12": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall that fork() returns 0 in the child and the child's PID (greater than 0) in the parent, so the if and else branches run in different processes.",
+        "The parent (pid > 0) only calls wait(), which blocks until the child terminates. The child (pid == 0) takes the else branch, where execlp replaces its image with the pwd program, so the child is the one that runs pwd.",
+        "Since the child's execlp overwrites its code and pwd then exits, wait() returns only after pwd has finished. So the parent waits for the child to finish executing pwd, which matches the second option."
+      ]
+    },
+    "cs4022-2024-t2-quiz1-na-q15": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "In xv6, a user program puts the system call number in register a7 before executing the trap instruction, and the kernel reads it from the trapframe saved for that process.",
+        "The code on line 7 sets num = p->tf->a7, then uses num to index the syscalls table on line 8 and to report an unknown call on line 11. So num must be the identifier of the requested system call.",
+        "The value in a7 is therefore the number that identifies the system call. It is not the return address, which is kept in the epc field, not a7. It is not the return value, which the kernel writes into a0 on line 9 or line 13. And it is not the process ID, which is p->pid."
+      ]
+    }
+  }
+}

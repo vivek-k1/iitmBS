@@ -393,6 +393,51 @@
         "Node A: -2/3 - 3/sqrt(12) - 4/3 = -2.87. Node C: -1/2 - 3/sqrt(8) = -1.56.",
         "Node B: -3/4 - 2/sqrt(12) - 1/sqrt(8) - 4/sqrt(12) = -2.84. Node D has the same neighbours as A, counting itself, so it is also -2.87. The result is [-2.87, -2.84, -1.56, -2.87]."
       ]
+    },
+    "bt4002-2023-t1-endterm-an-q177": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "Treat the hypothesis as something to test against rival ranking methods on the same networks, measuring how quickly each strategy fragments the network.",
+        "On real biological networks such as protein interaction graphs, remove nodes in descending betweenness order and record the largest connected component size and global efficiency after each removal.",
+        "Repeat the process using degree, closeness, eigenvector centrality and random removal as baselines, and compare a static betweenness ranking with recalculating betweenness after each removal.",
+        "Test generality on synthetic scale-free, small-world and random networks, and correlate each node's betweenness with the actual damage its removal causes.",
+        "Accept the hypothesis only if betweenness consistently breaks networks faster than the baselines across many networks and runs with statistical significance, and if its O(nm) computational cost is justified."
+      ]
+    },
+    "bt4002-2023-t1-endterm-an-q178": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "Use the edge labels as time intervals and link two persons if they were at the same locality at overlapping times. This gives a time-aware contact network.",
+        "For a), split the timeline into windows, keep only the person-locality edges active in each window, and find the connected components. Lock down the localities in the largest components for that window only, so the rest of the city stays open.",
+        "For b), rank persons by how many distinct people they can infect through time-respecting paths, meaning contacts that occur in increasing time order. The persons with the largest reach are the super spreaders.",
+        "For c), treat a road between two localities as an edge labelled with the time of heavy movement, and block the roads with the highest flow or betweenness in each window. Check with a minimum cut that this separates infected persons from the rest of the network."
+      ]
+    },
+    "bt4002-2023-t1-endterm-an-q180": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "Treat each 4-mer as an edge from its first 3 letters to its last 3 letters (a de Bruijn style graph). Assembling the sequence means finding a path that uses every edge exactly once, so each consecutive pair of k-mers must overlap by 3 letters.",
+        "Edges: ATC to TCG, TCG to CGG, CGG to GGT, GGT to GTA, GTA to TAC, TAC to ACA, ACA to CAA, CAA to AAC, AAC to ACT, ACT to CTC. Starting at ATC, this chain uses all 10 k-mers exactly once, so no k-mer is left out.",
+        "Chain the k-mers in that order: ATCG, TCGG, CGGT, GGTA, GTAC, TACA, ACAA, CAAC, AACT, ACTC. Each one shares its first 3 letters with the last 3 letters of the previous one.",
+        "Joining them gives a sequence of length 4 + 9 = 13, which is ATCGGTACAACTC."
+      ]
+    },
+    "bt4002-2023-t1-endterm-an-q181": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "Node embedding maps each node to a vector. The key difference between the two approaches is whether the method learns a fixed table of vectors for the training nodes, or a function that can be applied to any node.",
+        "Consider what happens when a new node or a new graph appears. A transductive method has no vector for it and must be retrained, whereas an inductive method can apply its learned function directly.",
+        "Transductive embedding learns a separate vector for each node of one fixed graph, as in DeepWalk, node2vec or matrix factorisation. Its limitations are that it cannot embed unseen nodes without retraining, does not transfer to other graphs, needs memory that grows with the number of nodes, and usually ignores node features. Inductive embedding learns an encoder that aggregates node features and neighbourhoods, as in GraphSAGE or GCN, so it generalises to new nodes and graphs. Its limitations are that it needs informative node attributes, costs more computation for neighbourhood aggregation, and may do worse on purely structural tasks where features are weak."
+      ]
+    },
+    "bt4002-2023-t1-endterm-an-q182": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "Graph classification assigns one label to an entire graph, so the model must turn each graph into a single fixed-size vector before it can predict a class.",
+        "The training data is a set of labelled graphs {(G_i, y_i)}, where each graph has node features and an adjacency structure. The objective is to learn a function that predicts the correct label for unseen graphs.",
+        "The loss is usually cross-entropy, L = minus the sum over training graphs of log p(y_i | G_i), where the probabilities come from a softmax. Parameters are learned by gradient descent with backpropagation, adjusting the weights to reduce L.",
+        "A GNN uses message passing: over several layers, each node aggregates its neighbours' features and updates its own state with a learnable function. A readout step (sum, mean or max pooling) then gives one graph embedding, which a softmax classifier maps to the label."
+      ]
     }
   }
 }

@@ -1,0 +1,223 @@
+{
+  "paperId": "da5013-2025-t2-endterm-an",
+  "questions": {
+    "da5013-2025-t2-endterm-an-q216": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Recall the original U-Net design: the expanding (decoder) path upsamples the coarse feature maps and then fuses them with the matching high-resolution maps from the contracting (encoder) path via skip connections.",
+        "Option a matches this design. Each decoder stage uses a 2 x 2 up-convolution (transposed convolution) that doubles the spatial size and halves the channels, then concatenates the result with the cropped encoder feature map of the same level.",
+        "Option b is wrong because max pooling reduces resolution and is used in the encoder, not the decoder. Option c is wrong because 1 x 1 convolutions do not change spatial dimensions, and the decoder's upsampling is done by the 2 x 2 transposed convolution. Option d is wrong because the original U-Net merges features by concatenation, not element-wise addition (addition is used in residual networks).",
+        "Option a is the correct statement."
+      ]
+    },
+    "da5013-2025-t2-endterm-an-q224": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "MPRNet (Zamir et al., CVPR 2021) is built from multiple stages, each using a UNet-style encoder-decoder, with a Supervised Attention Module passed between stages and cross-stage feature fusion carrying information across stages. Check each option against that design.",
+        "The UNet-style encoder-decoder at each stage (option a) and the Supervised Attention Module (option c) are explicit components of the original MPRNet design.",
+        "Cross-stage connections (option d) are also part of MPRNet, through its cross-stage feature fusion, so this skip-style connection is explicit as well.",
+        "The Residual Channel Attention Network (option b) is a separate full architecture. MPRNet only uses channel attention blocks inside its Original Resolution Block, so RCAN is not explicitly part of it. The Non-local Attention Module (option e) is not used in MPRNet at all.",
+        "So three options apply: a, c and d, giving a count of 3."
+      ]
+    },
+    "da5013-2025-t2-endterm-an-q218": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "e"
+      ],
+      "steps": [
+        "RoI Pooling in Faster R-CNN takes a region proposal of arbitrary size, snaps it to the shared convolutional feature map, divides it into a fixed grid (for example 7 by 7) and max-pools each cell, so the output size does not depend on the proposal size.",
+        "Options a and c follow directly from this: the fixed-size output turns variable-sized proposals into a uniform feature map for the classifier head, and because every proposal now has the same shape, proposals can be batched and fed to fully connected layers.",
+        "Option e is also correct, since RoI Pooling works on the convolutional feature map computed once for the whole image, not on the raw pixels. Option b is wrong because nothing is cropped from the input image, and option d is wrong because RoI Pooling uses quantised bins with max pooling, not bilinear interpolation (that is RoI Align). Option f is wrong because discarding low-scoring proposals is done by the RPN scoring and non-maximum suppression, not by RoI Pooling. So the answer is a, c and e."
+      ]
+    },
+    "da5013-2025-t2-endterm-an-q222": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "e",
+        "f"
+      ],
+      "steps": [
+        "Recall the GAN setup: the generator produces samples and the discriminator tries to tell real samples from generated ones, so each option should be checked against that adversarial objective and the known failure modes of training.",
+        "Options a, c, e and f are correct. The generator tries to make its output indistinguishable from real data, GAN training is a min-max game with opposing goals, and balancing the two learning rates helps keep training stable. Conditional GANs feed label information into both networks.",
+        "Option b is wrong because the discriminator is trained to maximise its ability to separate real from generated data, not to minimise a distance between the two distributions. Option d is wrong because mode collapse means the generator produces little diversity and misses modes, which is the opposite of what the option describes.",
+        "So the correct selection is a, c, e and f."
+      ]
+    },
+    "da5013-2025-t2-endterm-an-q212": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Shallowness is judged by the number of layers in a network: the more layers, the less shallow it is. The ordering should therefore follow layer count, from deepest to shallowest.",
+        "Approximate layer counts: ResNet-50 has 50 weighted layers, Inception-v3 has about 48 layers, VGG-19 has 19 weight layers (16 convolutional plus 3 fully connected), and AlexNet has 8 (5 convolutional plus 3 fully connected).",
+        "So the list from least shallow to most shallow is ResNet-50, then Inception-v3, then VGG-19, then AlexNet. This is the ordering given in the first option, ResNet-50 > Inception-v3 > VGG-19 > AlexNet."
+      ]
+    },
+    "da5013-2025-t2-endterm-an-q211": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "For a pooling layer, the output size along each side is floor((input + 2 × padding − dilation × (kernel_size − 1) − 1) / stride) + 1, and the effective receptive field is set by the kernel size and dilation, which is dilation × (kernel_size − 1) + 1.",
+        "Plug in the values: input 15, padding 2, dilation 1, kernel 5, stride 1. The output side is (15 + 4 − 4 − 1) / 1 + 1 = 15, so the output is 15 × 15. Option b (17 × 17) would need the padding to be added without subtracting the kernel span, and option c (13 × 13) would need no padding, so both are wrong.",
+        "The effective receptive field is 1 × (5 − 1) + 1 = 5, so each output value depends on a 5 × 5 patch of the input. Option d's 3 × 3 would only fit a kernel of size 3, so it is wrong. The correct choice is output 15 × 15 with effective receptive field 5 × 5."
+      ]
+    },
+    "da5013-2025-t2-endterm-an-q226": {
+      "model": "claude-haiku-5-5",
+      "value": "0.63",
+      "steps": [
+        "For the positive class, F1 is the harmonic mean of precision and recall, which can also be written as 2TP / (2TP + FP + FN), using the true positives (TP), false positives (FP) and false negatives (FN) read from the confusion matrix.",
+        "From the matrix, TP = 600 (actual positive, predicted positive), FN = 400 (actual positive, predicted negative), and FP = 300 (actual negative, predicted positive). The count of 6700 true negatives is not needed for F1.",
+        "Substituting gives F1 = 2 x 600 / (2 x 600 + 300 + 400) = 1200 / 1900 = 0.6316, which rounds to 0.63. This matches precision 600/900 = 0.667 and recall 600/1000 = 0.6 combined in the harmonic mean."
+      ]
+    },
+    "da5013-2025-t2-endterm-an-q228": {
+      "model": "claude-haiku-5-5",
+      "value": "25",
+      "steps": [
+        "For a convolution layer, each output spatial size is floor((input size + 2 x padding - kernel size) / stride) + 1, applied separately to height and width.",
+        "Here the input is 10 by 10, padding is 1, kernel size is 3 and stride is 2. For each dimension this gives floor((10 + 2 - 3) / 2) + 1 = floor(9 / 2) + 1 = 4 + 1 = 5.",
+        "So the output feature map is 5 by 5 (the 32 input channels and 16 output channels do not change the spatial size), and the total number of output pixels is 5 x 5 = 25."
+      ]
+    },
+    "da5013-2025-t2-endterm-an-q225": {
+      "model": "claude-haiku-5-5",
+      "value": "394264576",
+      "steps": [
+        "For a convolution with 'same' padding, the number of operations is the output positions times the work per output value. Each output value needs k x k x Cin multiplications, and each filter gives one output channel, so the count is H x W x Cout x k x k x Cin (counting each multiply-accumulate as one operation).",
+        "The spatial size is 64 x 64 = 4096 positions, and Cin = 64. For the 1 x 1 convolution with 128 filters: 4096 x 128 x 1 x 1 x 64 = 33,554,432.",
+        "For the 3 x 3 convolution with 64 filters: 4096 x 64 x 3 x 3 x 64 = 150,994,944. For the 5 x 5 convolution with 32 filters: 4096 x 32 x 5 x 5 x 64 = 209,715,200.",
+        "Adding the three results gives 33,554,432 + 150,994,944 + 209,715,200 = 394,264,576 multiply-accumulate operations in total. If each multiply and add is counted separately (FLOPs), this doubles to 788,529,152."
+      ]
+    },
+    "da5013-2025-t2-endterm-an-q227": {
+      "model": "claude-haiku-5-5",
+      "value": "0.32",
+      "steps": [
+        "Each pair is scored by IoU = intersection area / union area, where union = area of predicted box + area of ground truth box - intersection. The mean IoU is the average of the three pair scores.",
+        "Pair 1: predicted (20,20)-(50,50) has area 900 and ground truth (30,30)-(60,60) has area 900. The overlap is (30,30)-(50,50), area 400, so the union is 1400 and IoU = 400/1400 = 0.2857.",
+        "Pair 2: predicted (60,60)-(80,80) has area 400 and ground truth (55,55)-(75,75) has area 400. The overlap is (60,60)-(75,75), area 225, so the union is 575 and IoU = 225/575 = 0.3913.",
+        "Pair 3: predicted (100,100)-(130,130) has area 900 and ground truth (110,110)-(140,140) has area 900. The overlap is (110,110)-(130,130), area 400, so the union is 1400 and IoU = 0.2857.",
+        "Mean IoU = (0.2857 + 0.3913 + 0.2857) / 3 = 0.3209, which rounds to 0.32."
+      ]
+    },
+    "da5013-2025-t2-endterm-an-q213": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A deeper network only helps when the data is large and complex enough to need its extra capacity. Deep models with many parameters can also overfit small datasets, so the question is whether the data matches the model's capacity.",
+        "The original SmallCNN is a shallow network with about two convolution blocks, which already suits a small 32 x 32 RGB dataset. VGG-19 has far more layers and parameters, so on a small dataset it can memorise the training data instead of generalising.",
+        "The option claiming VGG-19 uses too many skip connections is wrong, because the original VGG-19 design has no residual skip connections at all. The option about batch normalisation is a minor architectural detail that would not explain worse results, and the option saying VGG-19 only helps on grayscale images is false, since it works on RGB images.",
+        "The most likely reason is that the dataset is too small and simple for a deep architecture like VGG-19 to show its advantages, and the extra depth may even lead to overfitting. The answer is the option stating this."
+      ]
+    },
+    "da5013-2025-t2-endterm-an-q231": {
+      "model": "claude-haiku-5-5",
+      "value": "1",
+      "steps": [
+        "A lower MSE means the reconstructed image is closer to the ground truth, and a higher PSNR means the same thing, since PSNR = 10 log10(MAX^2 / MSE) falls as MSE rises.",
+        "With MAX = 255, MAX^2 = 65025. For Model 1, PSNR = 10 log10(65025 / 150.25), which is about 26.4 dB. For Model 2, PSNR = 10 log10(65025 / 210.90), which is about 24.9 dB.",
+        "Model 1 has the lower MSE (150.25 against 210.90) and the higher PSNR, so Model 1 produces the image more similar to the ground truth."
+      ]
+    },
+    "da5013-2025-t2-endterm-an-q229": {
+      "model": "claude-haiku-5-5",
+      "value": "26.35",
+      "steps": [
+        "PSNR is 10 times log10 of MAX squared divided by MSE. Here MAX = 255, so MAX squared is 65025.",
+        "Divide by the Model 1 MSE: 65025 / 150.25 = about 432.78.",
+        "Take the base-10 log: log10(432.78) is about 2.6363, so PSNR = 10 x 2.6363 = about 26.36 dB. Model 2 is not needed for this part."
+      ]
+    },
+    "da5013-2025-t2-endterm-an-q230": {
+      "model": "claude-haiku-5-5",
+      "value": "24.88",
+      "steps": [
+        "PSNR = 10 * log10(MAX^2 / MSE). Here MAX = 255, so MAX^2 = 65025, and the Model 2 MSE is 210.90.",
+        "The ratio is 65025 / 210.90, which is about 308.32. Taking base-10 logarithm gives log10(308.32) which is about 2.48900.",
+        "Multiplying by 10 gives PSNR for Model 2 of about 24.89 dB."
+      ]
+    },
+    "da5013-2025-t2-endterm-an-q210": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "With stride 1, the output size of a convolution is input + 2 × padding − kernel + 1, so the spatial size is kept when padding = (kernel − 1) / 2.",
+        "Option b uses kernel 3 with padding 2, which gives 111 + 4 − 3 + 1 = 113, so the size grows. Option c uses kernel 5 with padding 1, which gives 111 + 2 − 5 + 1 = 109, so the size shrinks.",
+        "Option d (kernel 1, padding 0) also gives 111 and keeps the size, but it is a 1 × 1 convolution that does no spatial mixing, so it is not the standard way to preserve dimensions and is not the intended choice here.",
+        "Option a uses kernel 3 with padding 1, which gives 111 + 2 − 3 + 1 = 111, so the 111 × 111 spatial dimensions are retained. Option a is the answer."
+      ]
+    },
+    "da5013-2025-t2-endterm-an-q214": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "In torchvision, ResNet models end with a global average pool followed by a fully connected layer stored as the attribute fc. Replacing that layer is how you change the number of output classes.",
+        "ResNet-18 produces 512 features before its final layer, so self.base.fc = nn.Linear(512, 5) gives a 5-way output, which is the correct adaptation. Option a is the only one that targets the real final layer.",
+        "The other options fail for different reasons: ResNet-18 has no attribute called classifier or output (those names belong to models like VGG, AlexNet or MobileNet), and layer4[1] is a residual block of convolutions, not the classification head. Replacing it would break the network's structure."
+      ]
+    },
+    "da5013-2025-t2-endterm-an-q221": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "e"
+      ],
+      "steps": [
+        "Data augmentation means applying random transformations to training images, so each epoch the model sees a slightly different version of each image. Deterministic steps such as resizing, center cropping, normalising or converting to grayscale do not count as augmentation.",
+        "Options a, c and e each contain a random transform: a random vertical flip and random resized crop in the first, a random perspective distortion and random colour inversion in the third, and a random blur and random rotation in the fifth. These change the training images differently every time they are loaded, so they are valid augmentation pipelines.",
+        "Option b only resizes and center-crops, which always produces the same output for the same image, so it is not augmentation. Option d only converts to tensor, converts to grayscale and normalises, all deterministic, so it is not augmentation either.",
+        "The snippets that can be used for data augmentation during training are a, c and e."
+      ]
+    },
+    "da5013-2025-t2-endterm-an-q219": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d",
+        "f"
+      ],
+      "steps": [
+        "YOLO treats detection as one regression problem over a grid, so it avoids the separate region-proposal stage and per-region classification used by Fast and Faster R-CNN. Its advantages are therefore about speed, simplicity and deployment, not about accuracy on every object type.",
+        "Option a is valid: YOLO predicts boxes and class probabilities in a single forward pass, which makes inference faster than the two-stage R-CNN pipeline. Option b is also valid: YOLO is trained end to end and has no external proposal step such as Selective Search or a separate region proposal network.",
+        "Option d is valid: YOLO combines bounding-box and objectness regression with class classification in one unified output, which is the source of its simplicity and speed. Option f is valid: the compact YOLO variants are light enough for real-time use on edge devices.",
+        "Option c is wrong because YOLO usually has lower recall than Faster R-CNN, and it struggles with small and overlapping objects. Option e is wrong because multi-scale fusion is not a unique YOLO advantage: Faster R-CNN with feature pyramid networks uses it too, and the original YOLO did not use it. So the answer is a, b, d and f."
+      ]
+    },
+    "da5013-2025-t2-endterm-an-q215": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Faster R-CNN runs in this order: the input image goes into a backbone CNN (such as ResNet) to get a feature map, then RoI pooling extracts fixed-size features for each proposal, and finally classification and bounding box regression produce the output.",
+        "So the input image is A (d), the backbone CNN is B (e), RoI pooling is D (b), and classification with box regression is E (c). The only remaining block is image warping using disparity (a), which is not part of Faster R-CNN and is a distractor, so it has to fill the leftover slot C.",
+        "Option a is the only choice that keeps input image, backbone, RoI pooling and classification/regression in their correct relative order, with image warping at C. Option b puts the backbone after warping and option d puts RoI pooling before the warping step, so both break the pipeline order. The final answer is option a: A-(d), B-(e), C-(a), D-(b), E-(c)."
+      ]
+    }
+  }
+}

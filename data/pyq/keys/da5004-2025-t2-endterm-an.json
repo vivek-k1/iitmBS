@@ -1,0 +1,189 @@
+{
+  "paperId": "da5004-2025-t2-endterm-an",
+  "questions": {
+    "da5004-2025-t2-endterm-an-q196": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "Standard self-attention costs grow quadratically with sequence length, because every token attends to every other token. So a modification counts only if it reduces that attention cost or its memory use.",
+        "Sparse attention patterns (as in Longformer, BigBird and Sparse Transformer) let each token attend to only a subset of positions, which cuts the computation well below quadratic. Low-rank approximation (as in Linformer) projects the keys and values to a smaller length, which also reduces the cost of attention. Both options therefore address long sequences directly.",
+        "Widening only the feed-forward network leaves the attention cost unchanged, so it does nothing for longer sequences. Replacing softmax with another activation for faster training is not the standard remedy and does not change the quadratic cost of attention in the way the option describes. Those two options are wrong, so the answer is a and b."
+      ]
+    },
+    "da5004-2025-t2-endterm-an-q197": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Clipping in relative position embeddings replaces each relative distance i - j with a clipped value, typically sign(i - j) times min(|i - j|, k) for some chosen bound k. The embedding table then only needs entries for distances from -k to k.",
+        "Option a is correct: any distance larger than the maximum is mapped to that fixed maximum, so very long-range distances share one embedding. Option d is also correct, since with bound k every distance greater than k lands on the same index.",
+        "Option b is correct: without clipping, the model would need a separate learned embedding for every possible relative distance, and that number grows with sequence length, which is impractical for long sequences. Option c is wrong, because clipping removes distinctions between large distances, so it lowers rather than increases their precision.",
+        "The correct options are a, b and d."
+      ]
+    },
+    "da5004-2025-t2-endterm-an-q193": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "In causal language modeling, each token may attend only to itself and earlier tokens, so the mask must block every position above the diagonal. Applied to the logits by addition, blocked positions get minus infinity (so softmax gives them zero weight) and allowed positions get 0.",
+        "For T = 4, the allowed entries form the lower triangle including the diagonal. Row 1 can see only position 1, row 2 positions 1 to 2, row 3 positions 1 to 3, and row 4 all four positions.",
+        "The matrix with 0 on and below the diagonal and minus infinity above it matches this pattern exactly. The option with plus infinity above the diagonal would boost future tokens rather than block them, and the 0/1 matrix is a boolean mask that would not produce the required minus infinity when added to the logits. The option with 1s in the upper right, or with the mask reversed, lets tokens see the future or blocks the wrong positions."
+      ]
+    },
+    "da5004-2025-t2-endterm-an-q198": {
+      "model": "claude-haiku-5-5",
+      "value": "6",
+      "steps": [
+        "Top-p sampling keeps the smallest set of most probable tokens whose cumulative probability is at least p. So sort the probabilities in descending order and add them until the running total reaches 0.7.",
+        "Sorted: 0.20, 0.15, 0.14, 0.11, 0.09, 0.08, 0.06, 0.06, 0.06, 0.05. The running sums are 0.20, 0.35, 0.49, 0.60, 0.69, 0.77. The five largest reach only 0.69, which is below 0.7, so five tokens are not enough.",
+        "The sixth token brings the total to 0.77, which is at least 0.7, so the sampling pool contains 6 tokens."
+      ]
+    },
+    "da5004-2025-t2-endterm-an-q199": {
+      "model": "claude-haiku-5-5",
+      "value": "0.96",
+      "steps": [
+        "Each word's embedding is its row of E, so the input rows are you = [1,1], enjoy = [1,0], tea = [0,1], often = [-1,1]. The attention output for enjoy is the attention row for enjoy, multiplied by the value vectors (X·WV), and then multiplied by WO.",
+        "The value vectors X·WV, using WV = [[1, 0.2], [0.5, 1]], are: you = [1.5, 1.2], enjoy = [1, 0.2], tea = [0.5, 1], often = [-0.5, 0.8].",
+        "The attention row for enjoy (second row of A) is [0.43, 0.25, 0.21, 0.1]. Weighting the value vectors gives 0.43·[1.5, 1.2] + 0.25·[1, 0.2] + 0.21·[0.5, 1] + 0.1·[-0.5, 0.8] = [0.95, 0.856].",
+        "Multiplying by WO = [[0.5, 0.5], [1, -1]] gives [0.95·0.5 + 0.856, 0.95·0.5 − 0.856] = [1.331, −0.381]. Their sum is 0.95 (the sum equals the first component of the weighted vector, since the columns of WO cancel in the second coordinate), so the answer is 0.95."
+      ]
+    },
+    "da5004-2025-t2-endterm-an-q202": {
+      "model": "claude-haiku-5-5",
+      "value": "120",
+      "steps": [
+        "The mapping pi is a permutation of the block indices {0, 1, ..., n-1}, so the number of possible permutations of n items is n factorial.",
+        "Here n = 5, so the permutations of {0, 1, 2, 3, 4} are counted as 5 x 4 x 3 x 2 x 1.",
+        "This gives 5! = 120 possible permutations of pi."
+      ]
+    },
+    "da5004-2025-t2-endterm-an-q204": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The relative position is j minus i, where i is the current token (the row) and j is the other token (the column). Here the current token is \"sometimes\", so i = 2.",
+        "Going through every other token j from 0 to 5 gives j - 2 = -2, -1, 0, 1, 2, 3. These values are the relative positions of \"sometimes\" with respect to each token in the sentence.",
+        "So the sequence is (-2, -1, 0, 1, 2, 3), which is option d. Option b is wrong because it uses a shift of 1 instead of 2, and option a is wrong because it ignores the current position entirely."
+      ]
+    },
+    "da5004-2025-t2-endterm-an-q207": {
+      "model": "claude-haiku-5-5",
+      "value": "24",
+      "steps": [
+        "The score is a dot product: e_ij = (x_i W_Q)(x_j W_K + p_(j-i))^T. With W_Q = I and W_K = 2I, this becomes x_i dotted with (2 x_j + p_(j-i)).",
+        "\"big\" is token 4 and \"small\" is token 0 (zero-based). Row 4 of X (zero-based, so the fifth row) is [5, 5, 5, 5], and row 0 is [1, 1, 1, 1]. The relative position is j - i = 0 - 4 = -4, so p(-4) = [-4/5, -4/5, -4/5, -4/5] = [-0.8, -0.8, -0.8, -0.8].",
+        "Compute x_j W_K + p = 2[1, 1, 1, 1] + [-0.8, -0.8, -0.8, -0.8] = [1.2, 1.2, 1.2, 1.2]. Then take the dot product with x_i W_Q = [5, 5, 5, 5], giving 4 × (5 × 1.2) = 24.0, so e_ij = 24.0."
+      ]
+    },
+    "da5004-2025-t2-endterm-an-q192": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Viterbi tokenization picks the segmentation of the input whose subwords sum to the highest total log-probability (the least negative sum), using only vocabulary entries.",
+        "Splitting sunshine as su + nshine gives -0.3 + (-0.4) = -0.7. The other valid segmentations give: sunshine alone -1.6, sun + shine -1.2, sun + shi + ne -1.6, su + n + shine -2.8, su + n + shi + ne -3.2.",
+        "The segmentation [su, nshine] has the highest total of -0.7, so it is the most probable tokenization of the string sunshine."
+      ]
+    },
+    "da5004-2025-t2-endterm-an-q206": {
+      "model": "claude-haiku-5-5",
+      "value": "15.2",
+      "steps": [
+        "Each combined embedding is h_i = x_i + sum over j of p_(j-i), where p_(j-i) is the vector with every entry equal to (j-i)/5. So the sum of all elements of h_i is the sum of the elements of x_i plus 4 times the sum of the values (j-i)/5 over j.",
+        "For i = 1, the token embedding x_1 is the row [2, 2, 2, 2], whose elements sum to 8.",
+        "The relative positions j - 1 for j = 0, ..., 5 are -1, 0, 1, 2, 3, 4, which add up to 9. So the positional part contributes 4 × (9/5) = 36/5 = 7.2 to the total.",
+        "Adding the two parts gives 8 + 7.2 = 15.2, so the sum of all elements of h_1 is 15.2."
+      ]
+    },
+    "da5004-2025-t2-endterm-an-q205": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The relative position is defined as j minus i, where i is the current token and j is the other token, and each component of the positional embedding is that relative position divided by 5.",
+        "The current token is \"big\", which is at position 4 (i = 4), and the other token is \"small\", which is at position 0 (j = 0). So the relative position is j - i = 0 - 4 = -4.",
+        "Dividing -4 by 5 gives -0.8 for each of the four components, so p(j-i) = [-0.8, -0.8, -0.8, -0.8], which is option c."
+      ]
+    },
+    "da5004-2025-t2-endterm-an-q203": {
+      "model": "claude-haiku-5-5",
+      "value": "80",
+      "steps": [
+        "The attention mask is a T x T = 30 x 30 grid, so it has 900 entries. Each query block has T/n = 30/5 = 6 rows, and each one is allowed to attend to exactly one key block of 6 columns.",
+        "Each query block therefore contributes 6 x 6 = 36 entries equal to 1. With 5 query blocks, the total number of ones is 5 x 36 = 180, which matches the five black 6 x 6 squares in the image.",
+        "The number of zeros is 900 - 180 = 720. The sparsity is 720 / 900 = 0.8, so 80% of the entries in the attention matrix are zero."
+      ]
+    },
+    "da5004-2025-t2-endterm-an-q208": {
+      "model": "claude-haiku-5-5",
+      "value": "39",
+      "steps": [
+        "In ALiBi, the pre-attention score is e_ij = x_i W_Q (x_j W_K)^T + m_h * (j - i). With W_Q = I and W_K = 2I, the dot-product term becomes 2 (x_i . x_j), so you need the embeddings of \"big\" and \"small\" and the slope for head h = 2.",
+        "Zero-based indexing puts \"big\" at position i = 4 and \"small\" at position j = 0. In the matrix X, the row for position 4 is [5, 5, 5, 5] and the row for position 0 is [1, 1, 1, 1].",
+        "The dot product is x_4 . x_0 = 4 x (5 x 1) = 20, so the content term is 2 x 20 = 40. The slope for head h = 2 is m_2 = 1/2^2 = 1/4, and the relative position is j - i = 0 - 4 = -4, so the bias is (1/4) x (-4) = -1.",
+        "Adding the two parts gives e_40 = 40 - 1 = 39.0 for head 2."
+      ]
+    },
+    "da5004-2025-t2-endterm-an-q201": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "With T = 30 and n = 5, each block has 6 tokens: rows and columns 0-5 are block 0, 6-11 are block 1, 12-17 are block 2, 18-23 are block 3, and 24-29 are block 4. The mask says query block r may attend only to key block π(r), so for each row block, read off the column block that is black.",
+        "Reading the image: row block 0 (rows 0-5) is black at columns 0-5, so π(0) = 0. Row block 1 (rows 6-11) is black at columns 18-23, so π(1) = 3. Row block 2 (rows 12-17) is black at columns 24-29, so π(2) = 4.",
+        "Row block 3 (rows 18-23) is black at columns 12-17, so π(3) = 2. Row block 4 (rows 24-29) is black at columns 6-11, so π(4) = 1. This gives π = (0, 3, 4, 2, 1), which is option c.",
+        "Option a fails at once because it sends row block 0 to column block 2, but the image shows row block 0 attending only to block 0. Option b fails because it sends row block 1 to column block 4, while the image shows block 3. So the answer is option c alone, not \"All of these\"."
+      ]
+    },
+    "da5004-2025-t2-endterm-an-q195": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Think about what BERT's input pipeline actually does: text is split into tokens, special markers are inserted, and the model's embedding layer adds position information before the transformer layers. Remove any option that breaks the standard practice of keeping the text's surface form.",
+        "Option a is correct: BERT expects a [CLS] token at the start of the input, which is used for classification, and [SEP] tokens to mark the end of each sentence or segment.",
+        "Option b is correct: BERT uses WordPiece, a model-specific subword tokenizer, which splits rare or unknown words into smaller known pieces so the vocabulary stays fixed in size.",
+        "Option d is correct: transformers have no built-in notion of order, so BERT adds learned positional embeddings to each token embedding. This is applied in the embedding layer, but it is part of the input preparation.",
+        "Option c is wrong: BERT's pretrained tokenizer keeps punctuation, since punctuation carries meaning such as sentence boundaries and question marks. Removing it would discard useful information and mismatch the pretraining data. So the answer is a, b and d."
+      ]
+    },
+    "da5004-2025-t2-endterm-an-q200": {
+      "model": "claude-haiku-5-5",
+      "value": "0.07",
+      "steps": [
+        "Attention scores depend only on the word embeddings and the weight matrices, not on word order, because no positional encodings are used. So the entry for \"tea\" attending to \"often\" is the same whichever order the words appear in, and it can be read from the given matrix A.",
+        "The given A is for the sentence \"you enjoy tea often\", so its row for \"tea\" is the third row: 0.39, 0.39, 0.16, 0.07. The column for \"often\" is the last column, which gives 0.07.",
+        "Checking by hand: the query for tea is [1, 0.5] and the key for often is [-1.5, 0.5], giving a raw dot product of -1.25. Scaling by 1/sqrt(2) gives about -0.884. Comparing this with the other scores in the tea row (0.884, 0.884, 0 and -0.884) and applying softmax gives about 0.066, which rounds to 0.07, matching the matrix.",
+        "The attention score from \"tea\" to \"often\" is approximately 0.07."
+      ]
+    },
+    "da5004-2025-t2-endterm-an-q194": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall the usual sparse attention patterns: local attention is a band along the diagonal, strided adds regularly spaced columns, global adds whole rows and columns for special tokens, block attention is a block-diagonal grid, and random adds scattered off-band cells.",
+        "Figure (b) has a fully coloured top row and a coloured first column on top of the diagonal band, which is the signature of Local + Global attention. Figure (d) is made of separate 2x2 blocks along the diagonal, so it is Sparse Block attention.",
+        "Figure (c) has scattered light cells away from the band with no regular stride or full global rows, so it is Random Local attention, and figure (a) has the band plus regularly spaced columns, so it is Strided Local attention. Only the option pairing (a) Strided, (b) Local + Global, (c) Random Local, (d) Sparse Block matches all four figures."
+      ]
+    }
+  }
+}

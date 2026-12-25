@@ -111,6 +111,69 @@
         "For s1 = (1, 2) the hidden outputs are (0, 9, 5). So q(O1) = -5 and q(O2) = 45 - 5 = 40, and O2 is greedy.",
         "P(O2) = (1 - epsilon) + epsilon / 2 = 0.92 + 0.04 = 0.96. Answering 0.92 misses the 0.04 from exploration."
       ]
+    },
+    "da5007-2026-t1-quiz2-na-q2": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Think about what n-step TD changes compared with one-step TD: it uses n actual rewards before bootstrapping from the estimated value of a later state, so a reward can influence the value of states several steps earlier in one update.",
+        "Option b matches this. Because the update spans n steps, delayed rewards are credited back over multiple time steps more directly than one-step TD, which passes information back only one step per update.",
+        "Option a is wrong because n-step TD must store the last n rewards and states, so it needs more memory and computation per update, not less.",
+        "Options c and d are wrong because n-step TD does not guarantee faster convergence to the optimal policy, and convergence to the optimal value function is not guaranteed for any learning rate; it depends on suitable step-size conditions and the setting. So the answer is option b."
+      ]
+    },
+    "da5007-2026-t1-quiz2-na-q3": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Expected SARSA updates towards the expected value of the next action-value under the current policy, rather than the value of one sampled next action. Ask which scenario this averaging helps most with.",
+        "Averaging over next actions removes the variance that comes from sampling a single next action. This is most useful when randomness in the environment makes the bootstrapped targets noisy.",
+        "Options a, b and d describe other methods: deep function approximation (DQN-style networks), separating value and advantage streams (dueling networks), and experience replay (DQN-style buffers). None of these is the defining feature of Expected SARSA.",
+        "Option c is the correct answer: Expected SARSA is a good fit when the environment is highly stochastic, because its expectation-based target is more stable than the sampled target used in SARSA."
+      ]
+    },
+    "da5007-2026-t1-quiz2-na-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "Generalized Policy Iteration (GPI) is the general idea of letting policy evaluation and policy improvement interact, whether they alternate fully or are interleaved at a finer grain. Ask whether each option is an actual algorithm built on that interaction.",
+        "Policy Improvement on its own is only one half of GPI (making the policy greedy with respect to the current value estimate). It is a component, not a complete method, so it is not a form of GPI by itself.",
+        "Value Iteration, Q-Learning and SARSA, and Monte Carlo control methods each keep a value or action-value estimate and repeatedly improve the policy greedily from it while evaluating it. Each is a form of GPI, with the evaluation step truncated to a single backup (Value Iteration, Q-learning, SARSA) or done over whole episodes (Monte Carlo control).",
+        "So the methods that are a form of Generalized Policy Iteration are Value Iteration, Q-Learning and SARSA, and Monte Carlo control methods, which are options b, c and d."
+      ]
+    },
+    "da5007-2026-t1-quiz2-na-q11": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In DQN, the TD target r + γ max Q(s', a'; θ⁻) is computed with a separate target network. If that network changed at every step, the target would move with each update, which makes the regression problem unstable and can make training diverge.",
+        "Copying the weights from the online network only every few thousand steps keeps the target values fixed for a stretch of training. The online network then fits a stable regression target, and the learning curve becomes much less oscillatory.",
+        "The tempting options do not fit this purpose. Option a is wrong because the target network does not change the learning rate. Option c is the opposite of the design, since the target is meant to lag behind the online network. Option d describes actor-critic methods, not DQN.",
+        "So the primary reason is option b: to stabilise learning by keeping the target values fixed for several steps."
+      ]
+    },
+    "da5007-2026-t1-quiz2-na-q12": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "The target network in DQN is there to make the bootstrapped targets used in the Q-learning update more stable, so ask what fixing the target weights between copies does to that target.",
+        "Because the target network's weights stay frozen between periodic copies, the targets r + γ max Q_target(s', a') stay fixed for many updates. This gives the main network stable targets to regress toward, which is option a.",
+        "Holding the targets fixed also damps the feedback loop where every update shifts the target itself. That reduces the divergence and oscillation problems of bootstrapped Q-learning, which is option c.",
+        "Option b is wrong because it describes the opposite effect: the target is kept fixed between copies, so it is made less moving, not made non-stationary. Option d is wrong because the replay buffer is a separate mechanism; the target network does not remove the need for it. So the correct options are a and c."
+      ]
     }
   }
 }

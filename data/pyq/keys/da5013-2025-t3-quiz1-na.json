@@ -31,6 +31,105 @@
         "Weights: 600 x 10^6 x 4 bytes = 2.4 x 10^9 bytes = 2.4 GB.",
         "Gradients take the same space, 2.4 GB. Total = 2.4 + 2.4 = 4.8 GB. Optimizer states are not included because the question asks only for parameters and gradients."
       ]
+    },
+    "da5013-2025-t3-quiz1-na-q93": {
+      "model": "claude-haiku-5-5",
+      "value": "4.2",
+      "steps": [
+        "Each of the Q, K, V and output projection layers in multi-head self attention is a linear map from d_model to d_model, so each has a weight matrix of size d_model x d_model plus a bias vector of length d_model. The number of heads only splits this width into heads and does not change the total count.",
+        "With d_model = 1024, each projection has 1024 x 1024 = 1,048,576 weights and 1024 biases, giving 1,049,600 parameters per layer.",
+        "Across the four projection layers (Q, K, V, output), the total is 4 x 1,049,600 = 4,198,400 parameters. Dropping the biases would give 4,194,304, which rounds to the same value.",
+        "Expressed in millions and rounded to one decimal place, the total is 4.2 M."
+      ]
+    },
+    "da5013-2025-t3-quiz1-na-q80": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Recall what distinguishes SentencePiece from standard BPE: BPE usually relies on a language-specific pre-tokenizer that splits text on whitespace first, while SentencePiece works on the raw text as a stream of characters.",
+        "Option a is wrong because SentencePiece still counts pair frequencies to learn merges; its advantage is not faster training. Option b is wrong because merge order is driven by frequency, not by token length, and vocabulary size is set by a parameter rather than shrunk by this rule.",
+        "Option d is wrong because SentencePiece also supports sampling-based subword regularization, so it is not inherently deterministic, and standard BPE encoding is itself deterministic.",
+        "Option c is correct: because SentencePiece treats text as a raw Unicode character stream (encoding spaces as a special symbol), it needs no language-specific word splitting, which makes it well suited to languages like Japanese or Thai that have no clear word delimiters."
+      ]
+    },
+    "da5013-2025-t3-quiz1-na-q81": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Full fine-tuning keeps four kinds of data in GPU memory: the weights, the gradients (one per parameter), the optimizer states, and the activations. For Adam, the optimizer keeps extra per-parameter values, so the question is which of the listed items is largest.",
+        "Weights and gradients each take one value per parameter. Adam adds two more values per parameter, the first moment (momentum) and the second moment (variance), and these are usually kept in fp32 even when training in mixed precision. For a 10B model that is about 80 GB of optimizer state, which is typically more than the weights or gradients.",
+        "The vocabulary and embedding matrix is not a separate memory category. It is part of the model weights (and its gradients and optimizer states), so it does not add a fourth, larger component on its own.",
+        "So the optimizer states (momentum and variance) consume the most GPU memory, making option c the correct answer."
+      ]
+    },
+    "da5013-2025-t3-quiz1-na-q82": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Look for the adaptation method that uses human preference signals to shape a model's behaviour toward goals such as helpfulness, harmlessness and honesty.",
+        "The question describes two kinds of human input: ideal responses written by labelers, and rankings of AI-generated outputs. Ranking outputs is a preference signal used to train a reward model, which then guides reinforcement learning.",
+        "Instruction tuning only fits the model to example instruction-response pairs and does not use rankings. Zero-shot prompting changes no weights at all. Continued pre-training just adds more unlabelled text. None of these uses a ranking-based reward signal.",
+        "Reinforcement Learning from Human Feedback (RLHF) is the technique built for this, so option c is correct."
+      ]
+    },
+    "da5013-2025-t3-quiz1-na-q85": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Parameter-Efficient Fine-Tuning methods such as LoRA adapt a pretrained model by keeping its original weights fixed and adding or training a small set of extra parameters.",
+        "Option b says exactly this: only a small number of new parameters are trained while the original weights stay frozen, which is the core idea behind LoRA's low-rank update matrices.",
+        "The other options are wrong: LoRA does not make inference 10 times faster (the added low-rank matrices can even be merged into the base weights, so speed is roughly unchanged), it still needs labeled task data for supervised adaptation, and it is specifically designed to avoid retraining from scratch. So the answer is b."
+      ]
+    },
+    "da5013-2025-t3-quiz1-na-q91": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Match each architecture to the pre-training objective it is usually trained with and the kind of task it suits best. Encoder-only models read the whole input at once, decoder-only models predict the next token, and encoder-decoder models map an input sequence to an output sequence.",
+        "Encoder-only models such as BERT are pre-trained with Masked Language Modeling, where hidden tokens are predicted from context on both sides. That bidirectional understanding makes them suitable for classification tasks such as sentiment analysis, so the first option is correct.",
+        "Decoder-only models such as GPT are pre-trained with Causal Language Modeling, predicting each token from the tokens before it. This suits open-ended text generation, and encoder-decoder models such as T5 and BART suit sequence-to-sequence tasks like translation and summarization, so the second and third options are correct.",
+        "The fourth option is wrong because the three families do not share one objective. Encoder-only models use masked modeling, while only decoder-only models use causal modeling as their main pre-training objective. The answer is options a, b and c."
+      ]
+    },
+    "da5013-2025-t3-quiz1-na-q87": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c",
+        "e"
+      ],
+      "steps": [
+        "Recall what Causal Language Modeling trains: the model reads tokens left to right and learns to predict each token from the ones before it, which is the setup used by GPT-style decoder models. Check each option against that setup.",
+        "Option a describes Masked Language Modeling (BERT), where random tokens are hidden and predicted from both sides, so it is not CLM. Option d is also wrong, because CLM suits decoder-only models like GPT, not encoder-only models like BERT.",
+        "Option b is correct: CLM is auto-regressive next-token prediction, where each token is generated from the previous ones. Option c is correct: the attention is causal, so each position can only attend to earlier positions, which requires a causal mask.",
+        "Option e is correct: by the chain rule, the probability of the whole sequence factorises into a product of next-token conditionals, and CLM training maximises that joint probability (equivalently, the log-likelihood). The correct options are b, c and e."
+      ]
+    },
+    "da5013-2025-t3-quiz1-na-q90": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Trace the three stages in order: statistical models, pre-train then fine-tune, and large general-purpose LLMs, and check each option against what that stage actually did.",
+        "Options a, b and c match the history. N-gram models were statistical, needed task-specific design and generalised poorly. BERT and GPT used transfer learning: pre-train on general language data, then adapt to a downstream task. Large LLMs such as GPT-4 can do new tasks from a few examples in the prompt (in-context learning) with no weight updates.",
+        "Options d and e are wrong. Word2vec only learns static word embeddings and cannot generate text, unlike GPT. Transformers removed recurrence and use self-attention, which allows parallel training; recurrence was the RNN feature they dropped, not added.",
+        "The correct options are a, b and c."
+      ]
     }
   }
 }

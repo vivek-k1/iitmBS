@@ -120,6 +120,97 @@
         "Beam search with width 5 keeps the 5 best scoring sequences without any sampling, so it is deterministic.",
         "Top-K with K = 50 at T = 1 and Top-p with p = 0.9 at T = 0.7 both sample from several tokens, so their outputs can change from run to run."
       ]
+    },
+    "da5004-2025-t3-endterm-fn-q2": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Batch Normalization, in training mode, normalizes each feature using the mean and variance computed across the examples in the current batch.",
+        "With a batch size of 1, each feature's batch mean is just that single sample's value and its variance is zero, so the normalized output collapses to roughly zero and the statistics carry no information about the data distribution.",
+        "So option b is the answer: the statistics become degenerate (the std is zero, and the 'mean' merely equals the lone sample, so it is not a meaningful estimate). Option a is wrong because the layer stops learning useful normalized signal, option c is wrong because nothing switches to Layer Normalization automatically, and option d is wrong because running statistics are used only at inference, not during training with batch statistics."
+      ]
+    },
+    "da5004-2025-t3-endterm-fn-q3": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Temperature scaling divides every logit by T before softmax, which flattens or sharpens the distribution but keeps the ranking of the tokens unchanged. Top-K filtering then keeps only the K tokens with the highest scaled scores.",
+        "Dividing by T = 2.0 gives cat 1.6, dog 1.45, bird 0.55, fish 0.25, snake -0.2. The order is the same as the original logits, so the top three are cat, dog and bird.",
+        "With K = 3, the tokens that remain eligible for sampling are 'cat', 'dog' or 'bird', which is option c. Option a and option b keep too few tokens, and option d wrongly includes fish, which is only fourth."
+      ]
+    },
+    "da5004-2025-t3-endterm-fn-q6": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "For multi-label classification, each label is an independent yes/no decision, so the output layer should give one independent probability per topic rather than a single softmax over topics.",
+        "Option b feeds the [CLS] embedding, which is the standard sequence-level representation BERT produces for classification, into a linear layer with a sigmoid on each label. Each topic gets its own probability, and training with binary cross-entropy lets an abstract be positive for several topics at once.",
+        "The other options are weaker: averaging top attention heads is not a standard way to get a sentence representation, classifying each token is a token-level task rather than a per-abstract one, and the [SEP] token is only a separator and does not summarise the abstract."
+      ]
+    },
+    "da5004-2025-t3-endterm-fn-q7": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Think about what the task needs. Correcting noisy OCR text means taking a corrupted sequence (misspellings, missing words, scrambled phrases) and generating a clean version, so the model must be a sequence-to-sequence denoiser.",
+        "BART is a denoising encoder-decoder trained by corrupting text (token masking, deletion, shuffling of sentences) and then reconstructing the original with an autoregressive decoder. That matches the three error types in OCR output almost exactly.",
+        "BERT (options a and d) only predicts masked tokens independently or produces a [CLS] summary vector. It does not generate a corrected sequence, so it cannot reorder scrambled phrases or insert missing words. GPT (option c) is a left-to-right decoder and is not inherently suited to bidirectional correction of corrupted input.",
+        "So the correct choice is option b: BART, because it is trained with text corruption and autoregressive reconstruction."
+      ]
+    },
+    "da5004-2025-t3-endterm-fn-q9": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Think about what the KV cache stores. It keeps the keys and values of every token generated so far, for every layer and attention head, so its size grows with the length of the sequence.",
+        "If that cache is never capped or evicted, its memory footprint keeps increasing as generation goes on. Because it lives in GPU memory alongside the model weights, a long enough output or a large batch can use up all available memory.",
+        "The other options do not follow from an unbounded cache. Latency per step grows with cache length, but that is the normal cost of attention and not a failure caused by unlimited growth. Token generation is still sequential, not blocked by the cache. Beam search does not collapse to one token because of the cache.",
+        "The failure mode that unlimited KV cache growth can cause is GPU memory exhaustion, so the answer is option a."
+      ]
+    },
+    "da5004-2025-t3-endterm-fn-q12": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Absolute Positional Embeddings assign one position vector to each index in the sequence, so the number of position vectors has to match the maximum sequence length.",
+        "Going from a maximum length of 100 to 1000 means positions 100 through 999 need vectors that did not exist before, which is 1000 minus 100 = 900 new vectors.",
+        "So the correct answer is that 900 additional positional embedding vectors are needed. The option saying no new parameters is wrong for learned APE, and the rotation matrix and distance-based bias belong to RoPE and ALiBi-style methods, not APE."
+      ]
+    },
+    "da5004-2025-t3-endterm-fn-q15": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Look for the method that builds a distance-based penalty directly into the attention scores, so that attention weakens as the gap between two tokens grows.",
+        "ALiBi (Attention with Linear Biases) subtracts a bias from each query-key attention score that grows linearly with the distance between the two tokens, so distant tokens receive lower attention. This is exactly the idea stated in the question.",
+        "APE (absolute position embedding) adds a fixed or learned vector for each absolute position to the token embeddings, and it does not penalise attention by distance. RPE (relative position encoding, as in Shaw et al.) learns embeddings for relative offsets but does not impose a distance-decay rule. RoPE encodes relative position by rotating query and key vectors, so it does not add an explicit penalty that reduces attention with distance.",
+        "Therefore the only method that uses this concept is ALiBi, which is option c."
+      ]
+    },
+    "da5004-2025-t3-endterm-fn-q16": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The key question is which positional encoding can handle positions it never saw during training. Learned absolute embeddings have no vectors for positions past 512, and rotary or clipped relative schemes also see angles or distances outside their training range.",
+        "Learned absolute position embeddings (APE) have a fixed table of 512 vectors, so positions 513 to 4096 have no embedding at all and cannot be processed without retraining. RoPE and clipped relative encodings (RPE) can compute values for new positions, but the rotation angles or relative distances fall outside the training range, so quality drops sharply out of the box.",
+        "ALiBi adds no learned position parameters. It subtracts a head-specific linear penalty proportional to the query-key distance from the attention scores, so a distance of 3000 is just a larger penalty of the same form that the model already learned to handle. This is why ALiBi extrapolates best without retraining, making option d the answer."
+      ]
     }
   }
 }

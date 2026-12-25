@@ -1,0 +1,245 @@
+{
+  "paperId": "da5005-2025-t1-endterm-an",
+  "questions": {
+    "da5005-2025-t1-endterm-an-q162": {
+      "model": "claude-haiku-5-5",
+      "value": "0.015",
+      "steps": [
+        "TF-IDF is the product of term frequency and inverse document frequency. Here term frequency is the count of the term in the document divided by the total words in the document, and inverse document frequency is log10(N / df), where N is the number of documents and df is the number of documents containing the term.",
+        "Term frequency: TF = 8 / 1200 = 0.006667. Inverse document frequency: IDF = log10(50000 / 750) = log10(66.667), which is about 1.8239.",
+        "Multiply the two values: TF-IDF = 0.006667 x 1.8239 = 0.01216, which rounds to 0.012 to three decimal places."
+      ]
+    },
+    "da5005-2025-t1-endterm-an-q163": {
+      "model": "claude-haiku-5-5",
+      "value": "4",
+      "steps": [
+        "Beam search keeps only a fixed number of partial hypotheses (the beam width) after each decoding step. Every surviving hypothesis is extended by every vocabulary word, and then the best candidates are pruned back to the beam width.",
+        "At each step, the 4 surviving sequences are each extended with 8 possible words, giving 4 x 8 = 32 candidate sequences. Pruning keeps only the 4 highest-scoring candidates, so the beam size stays at 4 rather than growing to 32 or 8 to the power of 3.",
+        "The same pruning happens at every one of the 3 steps, so the count never grows beyond the beam width. After the third step's pruning, exactly 4 sequences remain, which is the answer."
+      ]
+    },
+    "da5005-2025-t1-endterm-an-q164": {
+      "model": "claude-haiku-5-5",
+      "value": "6",
+      "steps": [
+        "The model's context window is 4096 tokens, and the query reserve takes part of it. Subtracting the reserved space leaves the tokens available for retrieved passages.",
+        "Remaining space = 4096 - 1024 = 3072 tokens. The question gives no separate figure for special tokens, so none are subtracted.",
+        "Each passage takes 512 tokens, so the number of full passages that fit is 3072 / 512 = 6. Only 6 of the top-10 passages can be included in full.",
+        "Answer: 6 full passages fit in the remaining context window."
+      ]
+    },
+    "da5005-2025-t1-endterm-an-q165": {
+      "model": "claude-haiku-5-5",
+      "value": "50000",
+      "steps": [
+        "Integrated Gradients for a feature is the input-minus-baseline difference for that feature, multiplied by the average of the model's gradient with respect to that feature along the straight path from the baseline to the input.",
+        "For F(x) = 500 * Age + 1000 * Income + 20000, the partial derivative with respect to Income is 1000 everywhere, so the path average is just 1000 and does not depend on the path.",
+        "The difference for Income is 50 - 0 = 50, so the attribution is 50 * 1000 = 50000. As a check, the Age attribution is 30 * 500 = 15000, and the total 65000 equals F(input) - F(baseline) = 65000 - 20000 + 20000, which confirms the completeness property.",
+        "The Integrated Gradient for the feature Income is 50000."
+      ]
+    },
+    "da5005-2025-t1-endterm-an-q142": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Accuracy is the fraction of tokens tagged correctly. Each token counts once, so when one tag is very common, the score is dominated by that tag and says little about the rare tags.",
+        "Option a is wrong because accuracy does use true negatives: it is (TP + TN) / total, so it is not blind to them. Option d is wrong because accuracy falls as false positives and false negatives rise, so it is affected by both.",
+        "Option c is wrong because accuracy is not a precision measure and does not ignore recall. It mixes all correct decisions into one number rather than isolating precision.",
+        "Option b is the best answer: accuracy gives each token the same weight, so rare tags barely affect the score. A tagger that always predicts the most frequent tag can score high accuracy while failing on the rare tags. The option's wording says 'classes' where it means tokens, but it is the only option that identifies the real problem."
+      ]
+    },
+    "da5005-2025-t1-endterm-an-q143": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Stochastic tagging (for example an HMM tagger) picks the tag sequence that maximises the product of two kinds of probability: how likely each word is given its tag, and how likely each tag is given the tags before it.",
+        "Option a fails because word probabilities alone ignore the surrounding tags, so they cannot resolve ambiguous words such as 'book' or 'fish' that need context. Option b fails because both kinds of probability are used for every word, not split by word frequency.",
+        "Option d fails because using both probabilities is about modelling accuracy, not about reducing computational complexity; the search over tag sequences is handled separately, for example by Viterbi.",
+        "Option c is correct: the tag sequence probabilities determine the most likely overall sequence of tags, while the word-given-tag probabilities supply the local evidence that ties each tag to its word."
+      ]
+    },
+    "da5005-2025-t1-endterm-an-q144": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Standard parametric models like GPT-3 store all their knowledge in the weights learned during pre-training, so answering relies entirely on that fixed memory. Think about what a retrieval component adds to this setup.",
+        "A RAG system pairs a retriever with a generator. At inference time the retriever fetches relevant documents from an external corpus, and the generator conditions on them, so the answer does not depend only on what was learned during pre-training.",
+        "Option d matches this: it retrieves external documents dynamically and reduces reliance on pre-trained knowledge. Option a is wrong because RAG still uses a transformer generator to produce tokens. Option b is wrong because RAG's knowledge can be updated by changing the document index without retraining. Option c is wrong because RAG does not require labelled question-answer data to work.",
+        "So the correct answer is d: RAG retrieves external documents dynamically, reducing reliance on pre-trained knowledge."
+      ]
+    },
+    "da5005-2025-t1-endterm-an-q145": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A RAG model combines a retriever that fetches relevant documents with a generator that writes the answer, so the generator must be a text-producing (sequence-to-sequence or decoder) model.",
+        "BERT and RoBERTa are encoder-only models trained for understanding tasks such as classification, so they cannot generate free-form text and are unsuitable as the generator.",
+        "GPT-3 is a decoder-only language model that can generate text, but it is not the standard generator in the original RAG design. The usual choice is BART, an encoder-decoder model, which is the generator used in the original RAG paper (Lewis et al., 2020), so the answer is BART."
+      ]
+    },
+    "da5005-2025-t1-endterm-an-q146": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "When labeled data is scarce, the most efficient approach is the one that needs the least new training. Few-shot prompting uses a pretrained LLM as-is and adapts it to a task with only a handful of examples placed in the prompt.",
+        "Training a new model from scratch on a large programming dataset (option a) needs a lot of data and compute, which the company does not have. Applying a BERT-based model instead of transformers (option d) is a mistake, because BERT is itself a transformer and is not a way around the data problem.",
+        "Fine-tuning with instruction tuning (option b) can work with small data, but it still needs a curated labeled instruction dataset and a training run. That makes it less efficient than prompting an existing LLM with a few examples.",
+        "Few-shot prompting with an existing LLM (option c) gives the best trade-off here, since it needs no gradient updates and only a few labeled examples."
+      ]
+    },
+    "da5005-2025-t1-endterm-an-q147": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Attention flow is a method for tracing how information from input tokens propagates through the layers of a Transformer, so it has to aggregate attention over depth rather than look at a single layer.",
+        "Option c fits this: attention flow combines the attention scores across all layers (taking residual connections into account, typically via a max-flow computation) to estimate how strongly each input token influences a given output token.",
+        "Option a is wrong because attention flow explicitly depends on the attention paths that connect tokens across layers, so it does not treat tokens independently. Option b is wrong because there is no built-in bias toward earlier positions.",
+        "Option d is wrong because the raw attention weights in each row sum to 1, but the aggregated attention flow values are not guaranteed to be normalised across all tokens to sum to 1."
+      ]
+    },
+    "da5005-2025-t1-endterm-an-q148": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "An ethical concern with an LLM arises when the system behaves unfairly, causes harm, or treats people differently in ways that are not justified, such as through bias or discrimination.",
+        "Option a is not a concern: a summarizer that keeps the facts intact is doing its job correctly. Option c is a safety feature, since refusing offensive or harmful content reduces harm. Option d is a performance difference in a technical domain and does not involve treating people unequally.",
+        "Option b is the ethical concern: giving different salary negotiation advice depending on a person's demographic group can reinforce pay inequality and discriminate against some users. So the answer is option b."
+      ]
+    },
+    "da5005-2025-t1-endterm-an-q149": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "An LSTM is a recurrent network designed to keep information over long sequences. The key question is what mechanism it adds to a plain RNN to control what is remembered and forgotten.",
+        "A standard RNN updates its hidden state with a single transformation at every step, so earlier information is easily overwritten or lost over long spans. An LSTM instead maintains a separate cell state and regulates it with learned gates (input, forget and output gates).",
+        "The gates are sigmoid layers that decide how much new information is written, how much old information is discarded, and how much is exposed as output. So the correct answer is that an LSTM introduces gates to control the flow of information."
+      ]
+    },
+    "da5005-2025-t1-endterm-an-q150": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In speculative decoding, a draft token x is accepted with probability min(1, p_main(x) / p_draft(x)), so the ratio of the two model probabilities decides how likely each token is to survive verification.",
+        "For \"a\", the ratio is 0.8 / 0.7, about 1.14, which is above 1, so it is always accepted. For \"fox\", the ratio is 0.8 / 0.9, about 0.89, so it is accepted about 89% of the time.",
+        "For \"quick\", the ratio is 0.6 / 0.9, about 0.67, so it is accepted only about two-thirds of the time, making it the least likely of the three to pass. The option naming only \"a\" and \"fox\" is therefore the best answer, since those are the two most likely to be accepted, while \"all three\" and \"only a\" overstate or understate the outcome and \"none\" is clearly wrong."
+      ]
+    },
+    "da5005-2025-t1-endterm-an-q154": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Recall what each method does: RLHF trains a reward model from human preference rankings and then optimises the policy against it, LoRA freezes the base weights and learns low-rank update matrices, and QLoRA combines LoRA with a quantised (for example 4-bit) base model to save memory.",
+        "Check option a: RLHF does learn from human preference rankings, so this statement is correct. Check option b: LoRA does use low-rank matrices, which sharply reduces the number of trainable parameters, so this is correct. Check option d: QLoRA quantises the frozen base model to lower precision, which reduces memory use during fine-tuning, so this is also correct.",
+        "Check option c: supervised instruction fine-tuning is plain supervised learning on instruction and target response pairs, using a cross-entropy loss. It does not involve reinforcement learning, so this statement is incorrect. Reinforcement learning appears in RLHF, not in supervised fine-tuning.",
+        "Only option c is incorrect."
+      ]
+    },
+    "da5005-2025-t1-endterm-an-q155": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Teacher Forcing and Student Forcing differ in which previous token the decoder receives as input during training: the ground-truth token or the model's own prediction.",
+        "Option b is correct. Teacher Forcing feeds the correct previous output during training, while Student Forcing feeds the model's own previous predictions. Option a is wrong because it reverses the roles: inference cannot use ground truth, so it works like Student Forcing, and Teacher Forcing is a training technique.",
+        "Option c is wrong because Teacher Forcing usually converges faster and more stably, since each step gets the correct context. Student Forcing can be slower and less stable because early errors propagate. Option d is wrong because Teacher Forcing is a sequence-to-sequence training technique, not a reinforcement learning setting.",
+        "Only option b is correct."
+      ]
+    },
+    "da5005-2025-t1-endterm-an-q156": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Beam search keeps the top B partial sequences (the beam) at each decoding step, extending each one and pruning back to B. Greedy search keeps only the single best token at each step, which is the same as a beam of size 1.",
+        "Option a is correct: keeping several candidates at once balances exploring alternatives with exploiting the highest-scoring ones. Option b is correct: a larger beam means more candidates to score at each step, so cost rises, but the search is more likely to find a higher-probability sequence. Option c is correct: with B = 1 only the single best partial sequence survives each step, which is exactly greedy decoding.",
+        "Option d is incorrect: beam search is a heuristic that prunes candidates, so a good sequence can be discarded early and the result is not guaranteed to be the globally optimal sequence. Only exhaustive search gives that guarantee. So the incorrect statement is d alone."
+      ]
+    },
+    "da5005-2025-t1-endterm-an-q158": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "Unintended bias in an NLP model is a systematic, unwanted skew in outputs, often coming from the training data, that favours or disfavours certain groups, topics or attributes even though no one designed it that way.",
+        "Option d is a clear case: translating gender-neutral text so that \"doctor\" becomes \"he\" and \"nurse\" becomes \"she\" reproduces gender stereotypes learned from the training corpus.",
+        "Option a is also a systematic skew: the model labels every political tweet as negative, so its sentiment output is biased against a topic rather than reflecting the actual sentiment of each tweet.",
+        "Option b is not bias but a limit of scope: a model trained for medical consultations is expected to do poorly on legal queries because it was never trained for them. Option c is not bias either: producing longer summaries for long academic papers is a normal, content-driven behaviour. So the answer is a and d."
+      ]
+    },
+    "da5005-2025-t1-endterm-an-q159": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "Bias amplification happens when a model learns a bias from its data or training signal and then reproduces it more strongly than the data itself does, so the question is which options feed biased signals into training.",
+        "Option a is a contributor: if reinforcement learning uses human feedback that favours stereotyped or biased responses, the model is rewarded for producing them. Option b is also a contributor: if the training data is unbalanced and contains stereotypes, for example gendered associations of occupations, the model learns and strengthens those associations.",
+        "Option c is not a cause. Zeroing out gender-related embeddings is a debiasing technique meant to reduce bias, though it is an imperfect fix. Option d is not a cause either: a larger model size is a capacity choice about performance and does not by itself inject or strengthen bias.",
+        "The correct options are a and b."
+      ]
+    },
+    "da5005-2025-t1-endterm-an-q152": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Sarcasm and irony create pragmatic ambiguity when the literal words say one thing but the speaker means the opposite, so the intended meaning depends on context and world knowledge rather than on the words alone.",
+        "Options a, b and c all fit this pattern. \"Wow, another Monday! Just what I needed.\" and \"I love spending hours in traffic\" express delight at something unpleasant, while \"So productive!\" after a meeting that was only three hours long mocks the meeting.",
+        "Options d and e do not fit. \"The weather is perfect for a picnic today\" is a plain literal statement with no reversed meaning. \"She always arrives on time, unlike some people\" is a direct comparison that implies others are late, which is an implicature rather than sarcasm or irony.",
+        "The sentences with pragmatic ambiguity due to sarcasm or irony are a, b and c."
+      ]
+    },
+    "da5005-2025-t1-endterm-an-q160": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Temperature rescales the scores before softmax: each word's probability is proportional to p^(1/T), so a lower T makes the distribution sharper and pushes probability mass toward the most likely word.",
+        "Here apple has the highest probability (0.50). Lowering T makes its share grow further, so its probability increases, which makes the first statement true.",
+        "The gap between apple and banana/cherry widens instead of narrowing, so the second statement is false. The probabilities also change, so the third statement is false. Under sampling, the model does not always pick banana or cherry. The most likely outcome becomes apple, not banana or cherry, so the fourth and fifth statements are false.",
+        "Only option a is true."
+      ]
+    },
+    "da5005-2025-t1-endterm-an-q151": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Attention rollout combines the layer matrices by matrix multiplication, so the rolled-out attention is the product of the layer matrices, and the entry in row 2, column 1 gives the attention from token 2 to token 1.",
+        "Multiplying in the order A1 times A2, the row 2 of A1 is [0.1, 0.7] and the column 1 of A2 is [0.5, 0.3]. So the entry is 0.1 x 0.5 + 0.7 x 0.3 = 0.05 + 0.21 = 0.26.",
+        "The other order, A2 times A1, gives 0.18 for this entry, which is not among the options, so the 0.26 from A1 times A2 is the intended result. The answer is option d, 0.26."
+      ]
+    }
+  }
+}

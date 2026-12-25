@@ -1,0 +1,222 @@
+{
+  "paperId": "da5013-2025-t2-endterm-fn",
+  "questions": {
+    "da5013-2025-t2-endterm-fn-q282": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The original U-Net (Ronneberger et al., 2015) uses 3 x 3 convolutions in the contracting path, with 2 x 2 max pooling and stride 2 to halve the spatial resolution at each downsampling step, and 2 x 2 up-convolutions in the expanding path.",
+        "Option a is wrong because U-Net uses 3 x 3 filters, not 5 x 5, although its pooling (2 x 2, stride 2) is right. Option b is wrong because U-Net uses max pooling, not average pooling, and the pooling stride is 2, not 1.",
+        "Option d is wrong because pooling is what reduces resolution in the contracting path, and a 1 x 1 pooling window would not do that. Its premise that dimensions are preserved between the paths does not describe U-Net's downsampling and upsampling.",
+        "Option c matches both the 3 x 3 convolutions and the 2 x 2 max pooling with stride 2 that halves resolution in the encoder. The original paper used unpadded ('valid') convolutions, so the '(with padding)' remark is not exact, but c is still the only option that is correct on the operations asked about."
+      ]
+    },
+    "da5013-2025-t2-endterm-fn-q289": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "e"
+      ],
+      "steps": [
+        "The key ESRGAN changes over SRGAN are the RRDB generator block, a relativistic discriminator, pre-activation VGG features for the perceptual loss, and an added L1 pixel loss. SRGAN's generator loss is a VGG-based perceptual (content) loss plus an adversarial loss.",
+        "Option a is correct: ESRGAN swaps SRGAN's basic residual blocks for Residual-in-Residual Dense Blocks. Option c is correct: the architecture and loss changes give sharper, more realistic textures than SRGAN. Option e is correct: SRGAN's training uses only adversarial and perceptual (content) losses, while ESRGAN adds an L1 pixel-wise content loss.",
+        "Option b is wrong because ESRGAN keeps the perceptual loss and does not remove it. Option d is wrong because ESRGAN does not use shallower layers; it uses VGG features taken before the activation, a different choice from SRGAN's post-activation features. So the correct options are a, c and e."
+      ]
+    },
+    "da5013-2025-t2-endterm-fn-q290": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "MPRNet (Zamir et al., CVPR 2021) stacks three stages. The first two use multi-scale encoder-decoder subnetworks in the UNet style, and each stage's blocks are built from channel attention blocks (CAB). Stages are linked by Supervised Attention Modules (SAM), which pass refined features forward. So the test is which listed items appear in that original design.",
+        "UNet is the option that matches: the first two stages are UNet-style encoder-decoder subnetworks. Supervised Attention Module is correct because SAM is the module that connects consecutive stages. Channel Attention Block is correct because the original-resolution and encoder-decoder blocks use CABs.",
+        "A single layer neural network is not part of MPRNet, which is a deep multi-stage encoder-decoder design. Fast RCNN block is also not part of it, since Fast RCNN is an object detection component unrelated to image restoration. Therefore three options apply: UNet, Supervised Attention Module and Channel Attention Block."
+      ]
+    },
+    "da5013-2025-t2-endterm-fn-q284": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "d",
+        "f"
+      ],
+      "steps": [
+        "The Region Proposal Network in Faster R-CNN is a small fully convolutional network that slides over a shared feature map, uses anchors of several scales and aspect ratios, and outputs class-agnostic objectness scores and box refinements for proposals. Its job is to propose regions, not to name object classes.",
+        "Option a is correct: the RPN outputs class-agnostic proposals, meaning it only says whether an anchor likely contains an object, not what the object is. Option c is correct: the RPN slides a small network over the convolutional feature map with anchors of multiple scales and aspect ratios at each location.",
+        "Option d is correct: the RPN replaces selective search with a learned proposal step that shares convolutional features with the detector, so the whole pipeline can be trained end to end and runs faster. Option f is correct: each anchor gets an objectness score, which lets low-scoring background anchors be filtered out.",
+        "Option b is wrong because the RPN only does binary objectness plus box regression; the final multi-class classification and refined box regression are done by the Fast R-CNN head. Option e is wrong because the RPN does not output fixed-size feature maps for classification; that job belongs to RoI pooling applied to the shared feature map. The correct options are a, c, d and f."
+      ]
+    },
+    "da5013-2025-t2-endterm-fn-q286": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Recall the key difference between the two architectures: VGG-19 is a plain stack of convolution layers with a very large number of weights, while ResNet adds identity skip connections so that gradients can flow through very deep networks. An advantage of ResNet must be a property that VGG-19 lacks.",
+        "Options a, b and d are true advantages. ResNet-50 and ResNet-152 have far fewer parameters than VGG-19 (roughly 144 million) yet reach higher ImageNet accuracy, the residual connections ease the vanishing gradient problem, and the skip connections let networks well beyond 100 layers train without the degradation seen in plain deep networks.",
+        "Options c, e and f are not advantages. Option c makes a dataset-specific claim that ResNet uses significantly fewer conv layers than VGG-19, which is not true in general (ResNet-18 has about as many conv layers as VGG-19). Option e describes a disadvantage, since skip connections add memory and training cost. Option f is backwards, because VGG-19 is much heavier than ResNet and is harder to deploy on edge devices.",
+        "The advantages of ResNet over VGG-19 are options a, b and d."
+      ]
+    },
+    "da5013-2025-t2-endterm-fn-q288": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d",
+        "e"
+      ],
+      "steps": [
+        "Recall the GAN minimax game: the discriminator tries to classify real and generated samples correctly, while the generator tries to produce samples the discriminator mistakes for real, and the generator learns only through the discriminator's feedback.",
+        "Options a, b, d and e match this game. The generator minimises the chance that the discriminator correctly labels its fakes (a), the discriminator maximises correct classification of real and fake data (b), the generator is updated using gradients passed back through the discriminator (d), and the adversarial objective is known to cause instability and mode collapse (e).",
+        "Option c is wrong because the generator never sees labelled training data; it only receives the discriminator's feedback. Option f is wrong because a perfect discriminator pushes D(G(z)) to 0, where the generator's gradient vanishes, which slows learning instead of speeding it up.",
+        "The correct options are a, b, d and e."
+      ]
+    },
+    "da5013-2025-t2-endterm-fn-q294": {
+      "model": "claude-haiku-5-5",
+      "value": "64",
+      "steps": [
+        "For a 2D convolution, each output spatial dimension is floor((input + 2 × padding − kernel_size) / stride) + 1, applied separately to height and width.",
+        "Here the input is 16 × 16, padding is 1, kernel size is 4 and stride is 2. For each dimension, (16 + 2 − 4) / 2 = 7, so the output size per dimension is 7 + 1 = 8.",
+        "The output feature map is therefore 8 × 8, and the total number of output pixels is 8 × 8 = 64."
+      ]
+    },
+    "da5013-2025-t2-endterm-fn-q295": {
+      "model": "claude-haiku-5-5",
+      "value": "25.00",
+      "steps": [
+        "PSNR is found from PSNR = 10 * log10(MAX^2 / MSE), so we need MAX^2 and the given MSE of Model 1.",
+        "MAX^2 = 255^2 = 65025, and MSE for Model 1 is 205.80, so the ratio is 65025 / 205.80 = about 315.96.",
+        "log10(315.96) is about 2.49964, so PSNR = 10 * 2.49964 = 24.9964 dB, which rounds to 25.00 dB."
+      ]
+    },
+    "da5013-2025-t2-endterm-fn-q277": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Use the pooling output formula: out = floor((in + 2*padding - dilation*(kernel - 1) - 1) / stride) + 1, and the effective kernel extent of a dilated kernel is dilation*(kernel - 1) + 1.",
+        "Here the effective kernel extent is 2*(3 - 1) + 1 = 5, so the effective receptive field is 5 × 5. This rules out the 3 × 3 option.",
+        "Plugging in the input size 10, padding 2, kernel 3, dilation 2 and stride 1 gives floor((10 + 4 - 4 - 1)/1) + 1 = 10, so the output is 10 × 10. This rules out the 8 × 8 and 12 × 12 options.",
+        "The output is 10 × 10 and the effective receptive field is 5 × 5, which is option b."
+      ]
+    },
+    "da5013-2025-t2-endterm-fn-q278": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Compare the usual layer counts of each architecture: AlexNet has 8 weight layers (5 convolutional and 3 fully connected), VGG-19 has 19 weight layers, Inception-v3 is commonly described as 42 layers deep, and ResNet-50 has 50 layers.",
+        "Sort these counts from smallest to largest: AlexNet (8) < VGG-19 (19) < Inception-v3 (42) < ResNet-50 (50).",
+        "This matches the order AlexNet < VGG-19 < Inception-v3 < ResNet-50, which is the option listing AlexNet first, then VGG-19, then Inception-v3, then ResNet-50. The options that put Inception-v3 before VGG-19 or ResNet-50 before VGG-19 are wrong, so the answer is option b."
+      ]
+    },
+    "da5013-2025-t2-endterm-fn-q292": {
+      "model": "claude-haiku-5-5",
+      "value": "0.63",
+      "steps": [
+        "The F1 score is the harmonic mean of precision and recall for the positive class, which can also be written as 2TP / (2TP + FP + FN).",
+        "From the matrix, true positives are 300 (actual positive, predicted positive), false negatives are 200 (actual positive, predicted negative), and false positives are 150 (actual negative, predicted positive). The 9350 true negatives are not needed for F1.",
+        "Plugging in gives F1 = 2 x 300 / (2 x 300 + 150 + 200) = 600 / 950 = 0.6316, which rounds to 0.63. The same value follows from precision 300/450 = 0.667 and recall 300/500 = 0.6."
+      ]
+    },
+    "da5013-2025-t2-endterm-fn-q279": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Residual connections are designed to make very deep networks trainable by easing vanishing gradients and the degradation problem, so their main benefit shows up when depth is the limiting factor.",
+        "The given model has only two convolution blocks, so it is shallow and depth is probably not what limits it. Adding a deeper ResNet therefore does not address the real bottleneck, such as capacity, data, or training setup.",
+        "Option b states exactly this: residual connections help mainly for very deep networks, and this task does not need that depth. Option a is wrong because parameter count alone does not hurt performance, and ResNets can be sized small. Option c is wrong because ResNets work fine on low-resolution inputs. Option d is unsupported, since nothing suggests InceptionNet would be better here."
+      ]
+    },
+    "da5013-2025-t2-endterm-fn-q296": {
+      "model": "claude-haiku-5-5",
+      "value": "25.57",
+      "steps": [
+        "PSNR is found from the formula 10 times log10 of (MAX squared divided by MSE), where MAX is the peak pixel value and MSE is the mean squared error.",
+        "For Model 2, MAX = 255 so MAX squared = 65025, and MSE = 180.50. The ratio is 65025 / 180.50, which is about 360.25.",
+        "Taking the base-10 logarithm gives log10(360.25) which is about 2.5566, and multiplying by 10 gives about 25.566 dB, so the PSNR for Model 2 is 25.57 dB."
+      ]
+    },
+    "da5013-2025-t2-endterm-fn-q281": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The pipeline should start with the input, so A is the input stereo pair (d), then disparity map prediction (c) comes next, followed by image warping/reconstruction (a), photometric loss computation (b), and finally the left-right consistency loss (e). The correct sequence is therefore A-(d), B-(c), C-(a), D-(b), E-(e).",
+        "None of the four options matches this sequence. Option a is the closest, since it gets B-(c) and C-(a) right, but it wrongly places the left-right consistency loss at A and the input pair at D.",
+        "Because no option gives the correct full mapping, the question appears to be flawed, and the best available choice is option a."
+      ]
+    },
+    "da5013-2025-t2-endterm-fn-q276": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "For a convolution, the output size per dimension is floor((N + 2P - K) / S) + 1, where N is the input size, P the padding, K the kernel size and S the stride. To keep the size unchanged with stride 1, you need 2P = K - 1, so a 3 x 3 kernel with padding 1 works.",
+        "Checking the options with N = 227 and S = 1: option d (kernel 3, stride 1, padding 1) gives (227 + 2 - 3) / 1 + 1 = 227, so the size is preserved. Option a and option b use stride 2, which halves the output to about 114, and option c also uses stride 2, so none of them keep the size at 227.",
+        "Option d is the only snippet that both uses stride 1 and keeps the spatial dimensions at 227 x 227. The in_channels=3 setting does not match a grayscale input, which would need in_channels=1, but no option fixes that, and the size-preserving choice of kernel, stride and padding is still option d."
+      ]
+    },
+    "da5013-2025-t2-endterm-fn-q280": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "To adapt a pretrained VGG-16 for a new number of classes, you replace the final fully connected layer of the classifier head. In torchvision, self.base.classifier is an nn.Sequential whose last element is the Linear(4096, 1000) ImageNet output layer, so that is the layer to swap.",
+        "Indexing with [-1] selects that last Linear layer. Replacing it with nn.Linear(4096, 12) keeps the 4096 inputs that the preceding Dropout and ReLU layers produce and gives 12 outputs for the Nature12K categories.",
+        "Option b replaces the first classifier layer, which takes 25088 inputs, with a 4096-input layer, so the shapes break and the pretrained hidden layers are lost. Option c appends a Linear(4096, 12) after the 1000-output layer, so its input size does not match. Option d replaces a convolution layer inside features with a Linear layer, which is invalid. So the answer is option a."
+      ]
+    },
+    "da5013-2025-t2-endterm-fn-q293": {
+      "model": "claude-haiku-5-5",
+      "value": "0.51",
+      "steps": [
+        "Mean IoU pairs each predicted box with its ground truth box, computes intersection over union for each pair, then averages the three values. For each pair, IoU = intersection area / (area1 + area2 - intersection).",
+        "Pair 1: predicted (10,10)-(30,30) and ground truth (15,15)-(35,35). Each box has area 400. The overlap is (15,15)-(30,30), area 225, so the union is 400 + 400 - 225 = 575 and IoU = 225/575 = 0.3913.",
+        "Pair 2: predicted (40,40)-(60,60) and ground truth (40,40)-(60,60) are identical, so IoU = 400/400 = 1.0. Pair 3: predicted (70,70)-(90,90) and ground truth (80,80)-(100,100) overlap in (80,80)-(90,90), area 100, so the union is 400 + 400 - 100 = 700 and IoU = 100/700 = 0.1429.",
+        "Mean IoU = (0.3913 + 1.0 + 0.1429) / 3 = 1.5342 / 3 = 0.5114, which rounds to 0.51."
+      ]
+    },
+    "da5013-2025-t2-endterm-fn-q287": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "e"
+      ],
+      "steps": [
+        "Data augmentation means applying random transformations to each training image, so the model sees a different variant of the same picture every epoch. Transforms such as RandomHorizontalFlip, RandomRotation, RandomCrop, RandomAffine, ColorJitter and RandomGrayscale do this, while Resize, CenterCrop, Normalize and ToTensor are deterministic preprocessing steps.",
+        "Option a is augmentation: RandomHorizontalFlip and RandomRotation(15) randomly flip and rotate each image. Option c is augmentation: ColorJitter randomly changes brightness and contrast, and RandomGrayscale randomly converts images to grayscale with probability 0.1. Option e is augmentation: RandomCrop(224) takes a random crop and RandomAffine(10) applies a random affine change of up to 10 degrees.",
+        "Option b is not augmentation: Resize and CenterCrop always produce the same output for the same image, so they only standardise the size. Option d is not augmentation either: ToTensor and Normalize are fixed preprocessing with no randomness. So the answer is a, c and e."
+      ]
+    },
+    "da5013-2025-t2-endterm-fn-q297": {
+      "model": "claude-haiku-5-5",
+      "value": "2",
+      "steps": [
+        "A lower MSE means the reconstructed image is closer to the ground truth, since MSE measures the average squared pixel difference. PSNR is a monotonic function of MSE, so the same comparison holds for PSNR.",
+        "Model 1 has MSE 205.80 and Model 2 has MSE 180.50. Since 180.50 is smaller, Model 2 has the smaller pixel error.",
+        "As a check, PSNR for Model 1 is 10 log10(255^2 / 205.80), about 25.00 dB. PSNR for Model 2 is 10 log10(255^2 / 180.50), about 25.57 dB. The higher PSNR confirms that Model 2 is more similar to the ground truth."
+      ]
+    }
+  }
+}

@@ -158,6 +158,50 @@
         "A = 2 forces B = 6 and C = 8, but (6,8) is not in R_BC, so this fails.",
         "A = 3 forces B = 5 and C = 7, and (5,7) is in R_BC. So the only solution is 3,5,7."
       ]
+    },
+    "cs3003-2025-t3-endterm-an-q8": {
+      "model": "claude-haiku-5-5",
+      "value": "11",
+      "steps": [
+        "Levels alternate from the root, which is MAX. So the path values 5, 17, 7, 11, 9 sit at depths 0 to 4, and N sits at depth 5, a MIN node whose parent (eval 9) is a MAX node.",
+        "Pruning the siblings of N happens at the MAX parent (eval 9) once that parent's value reaches the beta bound. Beta is the smallest value among the MIN ancestors on the path, which are 17 and 11, so beta = 11.",
+        "So N must be at least 11 for the parent to be cut off. The smallest odd value that does this, and the threshold value, is 11; 13 also works but 11 is the bound."
+      ]
+    },
+    "cs3003-2025-t3-endterm-an-q18": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "In STRIPS planning, an ordering of two actions is feasible only if each action's preconditions hold when it is applied, so a deleted precondition is what blocks an ordering.",
+        "Take P in pre(a) and P in del-effects(b). In the order (b then a), b removes P before a runs, so a's precondition fails and that ordering is infeasible.",
+        "In the order (a then b), a needs P, which holds beforehand, and a does not remove it, so a runs first and b then removes P without any conflict. Only this ordering is feasible, so the first option is the answer. The second option (P added by a and deleted by b) only changes the final state, and both orderings remain feasible, so it does not decide feasibility."
+      ]
+    },
+    "cs3003-2025-t3-endterm-an-q20": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In GraphPlan, two propositions in the same layer are mutex only when every pair of actions that could achieve them (one adding P, one adding Q) is itself mutex. So they are non-mutex as soon as some achiever pair is non-mutex.",
+        "Option a requires every achiever pair to be non-mutex. That is too strong: a single mutex achiever pair is enough to make the propositions mutex only if all pairs are mutex, so requiring all pairs to be non-mutex is the wrong condition.",
+        "Option b says at least one achiever pair (a, b) with P in add-effects(a) and Q in add-effects(b) is non-mutex. This matches the GraphPlan definition: the propositions stay non-mutex because at least one way of achieving both is still possible.",
+        "Option c is wrong because option b correctly states the condition, so the answer is not none of these."
+      ]
+    },
+    "cs3003-2025-t3-endterm-an-q9": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Read the snapshot as the path from the root: 5 (MAX), 17 (MIN), 7 (MAX), 11 (MIN), 9 (MAX), then N (MIN). The node just above N is a MAX node with current value 9, so its alpha is 9. The nearest MIN ancestor, with value 11, gives its beta as 11.",
+        "Alpha-beta cutoffs are decided by comparing a value with these bounds. A MAX node is cut off (beta cutoff) when a child's value is at least beta, and a MIN node is cut off (alpha cutoff) when a child's value is at most alpha.",
+        "Since evals are odd numbers, no odd value lies strictly between alpha = 9 and beta = 11. So the eval chosen for N is either 9 or below, or 11 or above.",
+        "A value of 11 or more for N reaches the parent MAX node's beta bound of 11, so that parent is cut off. This is a beta cutoff, which is the answer."
+      ]
     }
   }
 }

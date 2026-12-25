@@ -1,0 +1,232 @@
+{
+  "paperId": "da5013-2025-t1-endterm-an",
+  "questions": {
+    "da5013-2025-t1-endterm-an-q169": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Grayscale conversion collapses the three RGB channels into one, so the input becomes 227 × 227 × 1. The spatial size is unchanged by this step.",
+        "For a convolution, the output size per spatial dimension is (input + 2 × padding − kernel) / stride + 1. Here that is (227 + 2 × 1 − 3) / 1 + 1 = 227, so the 3 × 3 kernel with padding 1 keeps the height and width at 227.",
+        "The number of output channels equals the number of filters, which is 16. So the output feature map is 227 × 227 × 16, which matches the option (227, 227, 16). The option (227, 227, 3) wrongly keeps the RGB depth, and the options (225, 225, 16) and (114, 114, 16) ignore the padding or assume a different stride."
+      ]
+    },
+    "da5013-2025-t1-endterm-an-q171": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "A fully connected layer has (number of inputs × number of outputs) weights plus one bias per output neuron. So the first task is to find how many inputs the flattened feature map gives.",
+        "Flattening the (8, 8, 64) feature map gives 8 × 8 × 64 = 4096 input values.",
+        "The weights are 4096 × 256 = 1,048,576, and the biases are 256, giving 1,048,576 + 256 = 1,048,832 parameters. This is the value written as 10, 48, 832 in the Indian digit grouping, so option d is correct. Option a (524,544) and option b (65,536) are too small, and option c (258,048) is wrong because it does not equal 4096 × 256 + 256."
+      ]
+    },
+    "da5013-2025-t1-endterm-an-q173": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Fast R-CNN preprocessing covers preparing the input before the network runs: resizing the image and obtaining candidate regions (region proposals) that the network will classify.",
+        "Resizing the image to a fixed size and extracting region proposals with Selective Search are both preparation steps in the original Fast R-CNN pipeline, so options a and b are part of preprocessing.",
+        "A Region Proposal Network is the component that defines Faster R-CNN, which replaced Selective Search with a learned proposal module. Fast R-CNN itself does not use an RPN, so option c is not part of its pipeline.",
+        "Option d describes the CNN feature extraction that Fast R-CNN runs on the whole image, which is the core network computation rather than preprocessing. Since the question asks for the step that is not part of Fast R-CNN preprocessing, the best answer is c, the RPN."
+      ]
+    },
+    "da5013-2025-t1-endterm-an-q176": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Start from what the question asks for: the core architectural improvement that helps both feature extraction and knowledge distillation. A design aimed at that goal usually adds a module that reweights features, so think about which mechanism does that.",
+        "Options b, c and d each bring in a different family of models: graph convolutions for relations between nodes, recurrent networks for sequences over time, and transformer self-attention for global context. None of these is about improving feature aggregation in a convolutional feature extractor, and the question does not describe graph, sequence or token-based inputs.",
+        "A dual attention mechanism applies spatial attention (where to look in the feature map) and channel attention (which feature channels matter) to the feature maps. This improves how features are aggregated and passed on, which fits the stated goal of better feature extraction and distillation.",
+        "So the best answer is option a, the dual attention mechanism with spatial and channel attention to improve feature aggregation. I could not verify this against the original LAKDNet paper, so treat it as the best fit among the options rather than a confirmed fact."
+      ]
+    },
+    "da5013-2025-t1-endterm-an-q178": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In SRGAN, the generator is trained together with a discriminator. The adversarial loss is the part of the objective that comes from this two-player game, so it pushes the output toward the distribution of real high-resolution images.",
+        "Option a describes the pixel-wise content (MSE) loss, not the adversarial loss. Option c is wrong because SSIM is not optimized directly by the adversarial term, and option d describes a PSNR goal, which the adversarial loss does not target; PSNR tends to favour blurry, smooth outputs.",
+        "Option b matches this role: the generator learns to produce upscaled images that the discriminator cannot tell apart from real high-resolution images, which gives sharper, more perceptually realistic textures."
+      ]
+    },
+    "da5013-2025-t1-endterm-an-q182": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Memory use during training comes mostly from stored activations, which are largest where the feature maps have the highest spatial resolution. Parameter count comes from weight matrices, which are largest in layers with many inputs and outputs.",
+        "In VGGNet the early convolutional layers work on 224x224 and 112x112 feature maps with 64 to 128 channels, so they store the most activations and use the most memory. The fully connected layers are the opposite: fc6 alone maps 25088 inputs to 4096 outputs, roughly 100 million weights, which is most of the network's parameters.",
+        "So the early convolutional layers have the highest memory utilization, and the fully connected layers have the highest number of parameters. This matches the first option. The second option reverses both roles, the third names pooling layers, which have no parameters, and the fourth refers to batch normalization and skip connections, which VGGNet does not use."
+      ]
+    },
+    "da5013-2025-t1-endterm-an-q184": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "A 1 x 1 convolution applies the same linear mix of channels at every pixel, so it changes the channel count and mixes information across channels but leaves height and width unchanged.",
+        "Options a and c are correct. Reducing channels before a larger convolution (as in Inception and ResNet bottlenecks) cuts computation, and each output channel is a weighted sum of all input channels, which gives cross-channel interaction.",
+        "Option d is also correct: ResNet bottleneck blocks use 1 x 1 convolutions to reduce and then restore channel depth, and projection shortcuts use a 1 x 1 convolution so the skip path matches the output dimensions.",
+        "Option b is wrong because a 1 x 1 convolution is linear; without an activation function it adds no non-linearity. Option e is wrong because a 1 x 1 convolution keeps the spatial size and cannot restore resolution lost in pooling. So the correct options are a, c and d."
+      ]
+    },
+    "da5013-2025-t1-endterm-an-q186": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Single-image (monocular) depth estimation has no second view, so the challenges are the ones that come from having only one image: understanding the overall scene layout, resolving scale, and keeping depth sharp at edges.",
+        "Option a is a real challenge: a multiscale network needs a coarse global view to judge scene geometry, and textureless regions give almost no local cues, so the depth there must be inferred from context.",
+        "Option b is a real challenge: a single image does not fix absolute scale, so the network must learn scale from cues like object sizes, and there is no metric reference to anchor the depth.",
+        "Option d is a real challenge: depth jumps at object boundaries and occluded regions are hard to predict, and the coarse-to-fine outputs often blur these edges.",
+        "Options c and e are not challenges for single-image depth estimation. They describe stereo or two-view problems (point matching across two images and disparity alignment), which need a second image that a monocular network does not have. The correct answers are a, b and d."
+      ]
+    },
+    "da5013-2025-t1-endterm-an-q172": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The left-right consistency idea is to warp one view's depth map into the other view's geometry using disparity, then penalise the difference from the original map. The warped map must be built from the source view you are reconstructing from, and compared against the target view you are reconstructing.",
+        "Options b and d never use the disparity at all, so they just compare the two depth maps directly and cannot reconstruct anything. They are ruled out.",
+        "Option a warps depth_left and compares the result with depth_right, so it reconstructs the right map from the left. That is the reverse of what the question asks.",
+        "Option c warps depth_right with disparity_right to get depth_reconstructed, then compares it with depth_left. This reconstructs the left depth map from the right one using disparity, which is exactly what the question describes, so option c is correct."
+      ]
+    },
+    "da5013-2025-t1-endterm-an-q170": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "IoU is the area of overlap between the two boxes divided by the area of their union (the combined area covered by either box, counting the overlap once).",
+        "Each box is 150 by 150 pixels, so the ground truth area is 22500 and the predicted box area is also 22500. The overlap runs from x = 100 to 200 and from y = 100 to 200, giving an intersection of 100 by 100 = 10000.",
+        "The union is 22500 + 22500 - 10000 = 35000, so IoU = 10000 / 35000 = 0.2857, which rounds to 0.29. The option of 0.45 would need a much larger overlap, and 0.25 or 0.21 do not match this geometry.",
+        "The IoU is 0.29, so the correct answer is option b."
+      ]
+    },
+    "da5013-2025-t1-endterm-an-q174": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The MAE averages the absolute differences |GT - P| over all four coordinates of each box, then averages those per-box values over the N boxes. Here N = 5 and there are 4 coordinates per box.",
+        "Box 1 differences are 2, 3, 2, 2 (sum 9). Box 2 differences are 5, 2, 2, 2 (sum 11). Box 3 differences are 2, 3, 2, 2 (sum 9). Box 4 differences are 2, 2, 2, 2 (sum 8). Box 5 differences are 3, 2, 3, 3 (sum 11).",
+        "The total of all absolute differences is 9 + 11 + 9 + 8 + 11 = 48. So MAE = 48 / (5 × 4) = 48 / 20 = 2.40, which matches option c."
+      ]
+    },
+    "da5013-2025-t1-endterm-an-q181": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The F1-score is the harmonic mean of precision and recall, which can also be written as 2TP / (2TP + FP + FN). First count the true positives, false positives and false negatives by comparing the two lists position by position.",
+        "Pairing the 10 predictions with the 10 ground truth labels gives TP = 4 (positions 1, 4, 7, 9), FP = 2 (positions 2 and 10) and FN = 1 (position 6).",
+        "Precision = 4 / (4 + 2) = 0.667 and recall = 4 / (4 + 1) = 0.8, so F1 = 2 × 0.667 × 0.8 / (0.667 + 0.8) ≈ 0.727, which equals 8 / 11. Rounded to two decimals, the F1-score is 0.73, so option c is correct."
+      ]
+    },
+    "da5013-2025-t1-endterm-an-q168": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "In torchvision's AlexNet, the pretrained feature extractor is self.alexnet.features and the classifier is an nn.Sequential. The last layer, classifier[6], is a Linear(4096, 1000) that outputs the 1000 ImageNet classes, so it must be swapped for a layer with num_classes outputs while keeping the rest of the classifier.",
+        "Option a replaces classifier[6] with nn.Linear(classifier[6].in_features, num_classes). This keeps the input size of 4096 from the original layer and outputs 10 classes, and the forward pass still runs self.alexnet.classifier unchanged, so it is the correct choice.",
+        "Option b is wrong because features[6] is a convolution layer inside the feature extractor, not the classifier, so replacing it would break the pretrained features. Option c is wrong because AlexNet has no fc attribute, and forward() never uses the new self.alexnet.fc. Option d is wrong because add_module appends a layer after the existing 1000-way output, so the new Linear(4096, ...) would receive a 1000-dimensional input and fail."
+      ]
+    },
+    "da5013-2025-t1-endterm-an-q185": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "A residual block adds the block's output to a skip path, and the skip path must have the same shape as the output. Here the block is built with in_channels=64, out_channels=128 and stride=2, so the stored identity has 64 channels at full resolution while out has 128 channels at half resolution.",
+        "Since stride is 2 and the channels change, the constructor sets self.shortcut to a 1x1 convolution (stride 2) followed by BatchNorm. Running the identity through self.shortcut turns it into 128 channels at half resolution, which matches out.",
+        "Adding the raw identity (out += identity) fails because the shapes differ. Concatenating with torch.cat along dim 1 gives 256 channels instead of the 128 the block produces, so it is not a residual addition. Setting out = self.shortcut(x) throws away the main branch, so it is also wrong.",
+        "Both 'out += self.shortcut(identity)' and 'identity = self.shortcut(identity)' followed by 'out += identity' compute the same thing: out plus the projected skip. These two options are the correct fills."
+      ]
+    },
+    "da5013-2025-t1-endterm-an-q180": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Each prediction is compared with the ground truths using IoU, and a prediction counts as a true positive when its IoU with some ground truth is at least 0.5. Otherwise it is a false positive. Each matched ground truth reduces the false-negative count, which starts at 3.",
+        "The first three predictions match ground truths exactly, with IoU 1.0 each: [40,40,90,90], [20,20,60,60] and [150,150,200,200]. The second prediction's IoU with the first ground truth is only about 0.11, but the loop breaks at the matching ground truth, so this does not change the result. That gives 3 true positives and 0 false negatives.",
+        "The fourth prediction [250,250,300,300] does not overlap any ground truth, so its intersection is zero and it becomes a false positive. The totals are TP = 3, FP = 1, FN = 0.",
+        "Precision = 3 / (3 + 1) = 0.75 and Recall = 3 / (3 + 0) = 1.00, so the correct answer is the option showing Precision 0.75 and Recall 1.00."
+      ]
+    },
+    "da5013-2025-t1-endterm-an-q177": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Both convolutions use kernel 3, stride 1, padding 1, so they keep the spatial size, while each 2x2 max pool with stride 2 halves height and width. The flattened vector therefore has 32 * (H/4) * (W/4) features, where 32 is the channel count from conv2 and H, W are the input height and width.",
+        "Option a matches this for a 32x32 input (the usual CIFAR-10 setting with 10 classes): 32 * 8 * 8 = 2048 features go into fc1, followed by a ReLU, then fc2 maps 128 to 10 outputs, and forward correctly uses both layers. Option c is wrong because it uses 16 channels, but conv2 outputs 32.",
+        "Option b is wrong because its forward method never calls fc2, so the 10-class output layer is skipped. Option d is wrong because it applies ReLU to the final 10-class logits, which blocks negative scores, and its size 32 * 4 * 4 assumes a 16x16 input.",
+        "Option a is the only choice that is consistent with the convolution and pooling sizes and that correctly passes data through both fully connected layers, so it is the correct completion."
+      ]
+    },
+    "da5013-2025-t1-endterm-an-q183": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "Min pooling over a window equals the negative of max pooling applied to the negated input, because min(x) = -max(-x). So a correct snippet must negate the input before a max pool and negate the result afterwards (or use an equivalent trick).",
+        "Option a negates the input, applies nn.MaxPool2d with kernel 2 and stride 2, then negates the output again, so it computes the minimum of each window. Option b does the same with F.max_pool2d, so it is also a correct min pool.",
+        "Option c uses nn.AvgPool2d, which averages each window instead of taking the minimum, so it is wrong. Option d uses nn.MaxPool2d without any negation, so it takes the maximum and is wrong.",
+        "The correct options are a and b."
+      ]
+    },
+    "da5013-2025-t1-endterm-an-q175": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "An Inception module runs several branches in parallel on the same input x (a 1x1 conv, a 3x3 conv, a 5x5 conv, and a pooling branch followed by a 1x1 conv), then concatenates the outputs along the channel dimension (dim=1 for NCHW tensors).",
+        "Option b is wrong because it adds the branch outputs (x1 + x2 + x3 + x4) instead of concatenating them, and its pooling branch has no 1x1 projection. Option d is wrong because torch.cat with dim=0 joins along the batch dimension, not the channel dimension.",
+        "Option a is wrong because the 3x3 and 5x5 convolutions are chained: x2 and x3 are computed from x1 (the 1x1 output) rather than from the input x, so they are not parallel branches. Its pooling branch and channel-wise concatenation are fine, but the chaining breaks the design.",
+        "Option c is correct: the 1x1, 3x3 and 5x5 branches all take x, the pooling branch is pool(x) followed by a 1x1 conv, and torch.cat along dim=1 concatenates the four branches on the channel axis, which is the standard Inception module."
+      ]
+    },
+    "da5013-2025-t1-endterm-an-q179": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "U-Net halves the spatial dimensions at each encoder level using max pooling with a 2x2 window and stride 2, so each pooled output keeps the strongest activation in each block.",
+        "Option a builds nn.MaxPool2d(kernel_size=2, stride=2) and applies it in forward, which matches this standard downsampling step exactly.",
+        "Option b uses average pooling instead of max pooling, which is not the pooling used in the original U-Net. Option c uses a 3x3 window with stride 1, which does not halve the spatial size. Option d uses a 4x4 window with stride 4, which reduces the size by four and does not match the standard U-Net design."
+      ]
+    }
+  }
+}

@@ -48,6 +48,67 @@
         "If a big event such as losing a queen comes one move after the horizon, the score does not show it. The program may even play delaying moves that push the loss out of sight.",
         "Model answer: the horizon effect is the error caused by searching to a limited depth, where an important or unavoidable event just beyond that depth is not seen, so the program misjudges the position and chooses a poor move. Searching deeper at unstable positions (quiescence search) reduces it."
       ]
+    },
+    "cs3003-2026-t2-quiz2-na-q7": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Recall what branch and bound guarantees for TSP: it explores partial tours and prunes a branch only when its lower bound cannot beat the best complete tour found so far, so correctness depends on the bounds being valid rather than on any particular speed-up.",
+        "Segment inferencing is a refinement that tightens bounds or eliminates infeasible edges so the search runs faster. Turning it off only makes the search potentially slower or larger, and it does not make the pruning rule unsafe.",
+        "So the procedure still finds the optimal tour when segment inferencing is disabled during node refinement. Option a, which says the optimal tour is returned even if node refinement disables segment inferencing, is therefore correct. Option b wrongly makes optimality depend on inferencing being used."
+      ]
+    },
+    "cs3003-2026-t2-quiz2-na-q8": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "Each node of the relaxed tree branches on one edge variable XY, giving one child where that edge is included and one where it is excluded, with no pruning. So the number of leaves equals 2 raised to the number of edge variables.",
+        "A complete graph on N cities has N(N-1)/2 distinct edges, so the tree is a full binary tree of depth N(N-1)/2 with no branch cut off early.",
+        "That gives 2^(N(N-1)/2) leaf nodes exactly. Since N(N-1)/2 is at most N^2, this is of the order of O(2^(N^2)) in Big-O notation."
+      ]
+    },
+    "cs3003-2026-t2-quiz2-na-q13": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The Sussman Anomaly is a blocks-world problem where planners that tackle one goal at a time often fail because of goal interactions. Forward state space planning instead searches from the initial state through the space of all reachable states, so it does not commit to goal order in the same way.",
+        "Start state: C on A, with A and B on the table. Goal: A on B and B on C. Forward search can apply actions such as unstack C from A, put C on the table, pick up B, and stack B on C.",
+        "From there, forward search can pick up A and stack A on B, which satisfies both goals. A complete search over the state space therefore finds this valid plan, so the answer is Yes (option a)."
+      ]
+    },
+    "cs3003-2026-t2-quiz2-na-q9": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "A relaxed search tree for the TSP branches on the next city to visit, so a root-to-leaf path is an ordering of cities. Pruning every node that breaks the tour condition (repeating a city or leaving one unvisited) keeps only the paths that are complete tours.",
+        "Fix the starting city. The remaining n - 1 cities can be arranged in any order, so the complete tours, which are the leaves of the pruned tree, number (n - 1)!.",
+        "Since (n - 1)! is within a factor of n of n!, the number of leaf nodes in the pruned tree is of the order of O(n!)."
+      ]
+    },
+    "cs3003-2026-t2-quiz2-na-q15": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Goal Stack Planning keeps a stack of goals and, for each unit goal it pops, either finds it already true or chooses an operator that achieves it and pushes that operator's preconditions onto the stack. Because it chooses among operators, it searches with backtracking, and a goal can be undone by later actions and so pushed and achieved again.",
+        "Option a is false: a unit goal may be solved more than once during plan building, for example when a later action deletes an earlier achieved goal and the goal is pushed back on the stack.",
+        "Option b is false: the final plan can repeat the same ground action, such as moving the robot back to a room it has already visited, so no such guarantee holds.",
+        "Option c is false: the algorithm chooses operators and backtracks when a choice fails, so it is not a purely linear build without backtracking.",
+        "None of the options a, b or c is true, so the answer is d."
+      ]
+    },
+    "cs3003-2026-t2-quiz2-na-q6": {
+      "model": "claude-haiku-5-5",
+      "value": "1",
+      "steps": [
+        "In a TSP branch and bound node, an included edge (like BE) must appear in every tour under that node, and an excluded edge (like AB) must not. A tour must visit each city exactly once and return to its start, so every city has exactly two tour edges.",
+        "City A cannot use AB, AC or DA, so its two tour edges must be AE and AF. Since E already has BE, the edges AE and AF are permanent, giving the forced path B-E-A-F.",
+        "City F now needs one more edge, and E is already full, so it must be F-B, F-C or F-D. F-B would close the 4-cycle B-E-A-F-B early, so it is not allowed, which leaves F-C or F-D. City B cannot use AB or DB, so its second edge must be BC or BF, and BF is ruled out, so B-C is forced, giving the path C-B-E-A-F.",
+        "The only remaining city is D, which must sit between F and C. The edges F-D and D-C are both allowed (DA and DB are excluded but not these), so the single tour is C-B-E-A-F-D-C. The number of tours represented by this node is 1."
+      ]
     }
   }
 }

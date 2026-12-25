@@ -69,6 +69,160 @@
         "For a Gaussian policy, the derivative is (a - mu)/sigma^2 = (4 - 2)/1 = 2.",
         "Gradient = 2 * 2 = 4, using the reward R = 2 stated in the question. The formula R(a) would give 4 at a = 4, but the question explicitly tells us to take R = 2."
       ]
+    },
+    "da5007-2024-t2-endterm-fn-q163": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Reinforcement learning is a separate paradigm from unsupervised learning. It learns from a scalar reward signal through trial and error, so the assertion that it is a type of unsupervised learning is wrong, even though both lack labelled correct answers.",
+        "The reason is correct. Unsupervised learning (for example clustering or dimensionality reduction) finds structure in unlabelled data and does not maximise any reward-like quantity, whereas reinforcement learning's whole goal is to maximise expected cumulative reward.",
+        "So the assertion is false and the reason is true. The correct choice is the option stating that the Assertion is false but the Reason is true."
+      ]
+    },
+    "da5007-2024-t2-endterm-fn-q178": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "Monte Carlo value estimation is model-free: it averages the actual returns observed from complete episodes, so it does not need the transition or reward model of the environment.",
+        "Option b is false for that reason, because Monte Carlo needs no knowledge of the full model. Option c is true: the return from a state is only known once the episode ends, so first-visit and every-visit Monte Carlo update their value estimates only at the end of each episode.",
+        "Option a is true: any set of complete trajectories that together encounter every state at least once gives a return sample for every state, so all state-values can be updated from that subset. Option d (None of these) is therefore false, since options a and c are correct.",
+        "The correct answers are a and c."
+      ]
+    },
+    "da5007-2024-t2-endterm-fn-q165": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Recall the core difference between the two methods: a Monte Carlo update moves the value toward the full sampled return G_t, while a TD update moves it toward a bootstrapped target such as R + gamma V(S'), which uses the current, possibly wrong, estimate V.",
+        "Because E[G_t] equals the true value of the state, Monte Carlo updates are unbiased, whereas the TD target depends on the current estimate V and so introduces bias until V is accurate. This makes the statement that Monte Carlo is unbiased and TD may be biased correct.",
+        "The other options fail. TD is not guaranteed to reach the optimal value function (it estimates the value of the policy being followed), and Monte Carlo also converges, so option b is wrong. Monte Carlo needs whole episodes stored and is not cheaper in memory, so option c is wrong. TD has lower variance, but that is a trade-off with bias, not a general robustness advantage, so option d is wrong.",
+        "Therefore the correct answer is option a."
+      ]
+    },
+    "da5007-2024-t2-endterm-fn-q166": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Recall the key difference between the two methods: SARSA is on-policy and Q-learning is off-policy. This comes from which next-state value each one uses in its update target.",
+        "SARSA's target is reward + gamma times Q(next state, next action), where the next action is the one the agent actually takes under its current epsilon-greedy policy. Q-learning's target is reward + gamma times the maximum of Q(next state, a) over all actions a, whatever action is actually taken.",
+        "Option a states exactly this difference, so it is correct. Option b is wrong because tabular Q-learning is known to converge to the optimal action values under standard step-size conditions, and it does not diverge in this setting. Option c is wrong because neither method is inherently cheaper per update or needs fewer updates. Option d is wrong because the two can behave differently in convergence and in the policy they learn, such as SARSA learning a safer path near hazards.",
+        "The answer is option a."
+      ]
+    },
+    "da5007-2024-t2-endterm-fn-q167": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Q-learning's target uses a max over estimated action values, and when those estimates are noisy, taking the max of noisy estimates systematically overstates the true best value. This is called maximization bias.",
+        "Option a matches this: the overestimation of action values can push the agent toward actions that only look good because of noise, giving suboptimal policies and slower convergence. This is the standard consequence in complex environments with many actions and sparse or noisy rewards.",
+        "Option b is wrong because the bias inflates values for the wrong reasons, so it does not speed up correct learning. Option c is wrong because maximization bias does not reduce the exploration-exploitation trade-off or improve generalization. Option d is wrong because the bias does not reliably wash out, and it can persist and harm performance.",
+        "The correct answer is option a: maximization bias causes overestimation of action values, leading to suboptimal policies and slower convergence."
+      ]
+    },
+    "da5007-2024-t2-endterm-fn-q170": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The dueling architecture splits the Q-network into two streams, one estimating the state value V(s) and one estimating the advantage A(s, a) of each action, which are then combined to give Q(s, a).",
+        "The motivation is that in many states the choice of action barely changes the outcome, so a single Q-value per action is learned inefficiently. Separating V(s) lets the network learn the state's worth from every update, while the advantage captures only the relative differences between actions.",
+        "Option d describes exactly this inefficiency in estimating Q-values for actions that have little impact on the state value, so it is the correct choice. Options a, b and c describe other issues (large action spaces, sparse rewards, slow policy optimisation) that dueling networks do not target."
+      ]
+    },
+    "da5007-2024-t2-endterm-fn-q171": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall the basic distinction: value function methods learn estimates of state or action values and then act greedily or near-greedily with respect to them, while policy gradient methods parameterise the policy itself and improve it by gradient ascent on expected return.",
+        "Check option a: it reverses the roles, since policy gradient methods do not optimise the value function directly and value function methods do not optimise policy parameters. It is wrong.",
+        "Check options c and d: both swap the two families, saying policy gradient methods learn the value function and value function methods optimise the policy directly. That contradicts the distinction above, so both are wrong.",
+        "Option b matches the distinction: value function methods learn a value function and derive the policy from it, and policy gradient methods directly optimise policy parameters using gradients of expected reward. So the answer is option b."
+      ]
+    },
+    "da5007-2024-t2-endterm-fn-q172": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Hierarchical Reinforcement Learning splits a large task into sub-tasks or options at different levels of abstraction, so the agent does not have to plan over every low-level state and action at once.",
+        "This decomposition shrinks the effective search space and horizon, which is the main way HRL tackles the curse of dimensionality in large state spaces.",
+        "The other options do not fit HRL's core purpose: overfitting to specific environments, lack of early exploration, and non-stationary environments are different problems that HRL is not designed to solve directly, so the answer is option b, the curse of dimensionality in large state spaces."
+      ]
+    },
+    "da5007-2024-t2-endterm-fn-q173": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "In hierarchical reinforcement learning, an option is a temporally extended behaviour. The standard options framework (Sutton, Precup and Singh) defines it by three components: where it can start, how it acts, and when it stops.",
+        "Single actions and fixed action sequences are too rigid to be options, since an option's policy can choose actions depending on the state. A sequence of random actions is not a meaningful option either, because options are designed behaviours, not random ones.",
+        "So the correct choice is the one listing a policy, a termination condition and an initiation set. This is option c."
+      ]
+    },
+    "da5007-2024-t2-endterm-fn-q174": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Hierarchical reinforcement learning (HRL) is a family of methods that organise a policy into levels, where higher-level decisions choose subgoals or options and lower-level policies carry them out.",
+        "The main source of efficiency is that a long, complex task is broken into smaller subtasks that can be learned, reused and combined, so the agent does not have to search the whole problem as one flat decision process.",
+        "Increasing the learning rate is just a hyperparameter change and does not structurally make learning easier. Reducing the action space is at most a side effect and not the defining mechanism. Using a single policy for all tasks is the opposite of the hierarchical idea, which uses separate policies at different levels.",
+        "So the correct answer is that HRL improves learning efficiency by decomposing a complex task into simpler subtasks."
+      ]
+    },
+    "da5007-2024-t2-endterm-fn-q175": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Hierarchical Reinforcement Learning is a family of methods that organise a learning problem into levels, where higher-level policies choose subtasks or sub-goals and lower-level policies carry them out.",
+        "Option b matches this idea: it describes the explicit decomposition of a task into a hierarchy of subtasks, which is the defining feature that sets hierarchical methods apart from flat, traditional RL.",
+        "Option a is wrong because hierarchical RL does not depend on Q-learning; it can be built on Q-learning, policy gradients or other learners. Option c is wrong because continuous action spaces are a property of the problem, not of the hierarchy. Option d is wrong because real-time learning is not what defines the hierarchical approach.",
+        "So the answer is option b, the explicit decomposition of tasks into a hierarchy of subtasks."
+      ]
+    },
+    "da5007-2024-t2-endterm-fn-q176": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Monte Carlo Tree Search repeats four steps: selection, expansion, simulation and backup. UCT (Upper Confidence bounds applied to Trees) is a specific way of carrying out one of these steps, so the question is which step it changes.",
+        "In the original MCTS, the selection step can use any tree policy to descend through the tree. UCT specifically uses the UCB1 score, which is the average value of a child plus an exploration bonus that grows with the parent's visit count and shrinks with the child's visit count, to choose which child to follow.",
+        "Expansion, simulation (random rollout) and backup (propagating returns up the visited path) are carried out in the same way in UCT as in the original MCTS. So the options Expansion, Simulation and Backup are not correct, and 'None of these' is also wrong.",
+        "The only step that differs is Selection (option b), where UCT chooses children using the UCB1 rule."
+      ]
+    },
+    "da5007-2024-t2-endterm-fn-q179": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Recall that the full return G_t is an unbiased sample of the action value, but it sums many random rewards over the rest of the episode, so its variance is high. The TD target r + γV(s') replaces the rest of that sum with a single reward plus a bootstrapped value estimate, which is the key idea behind the critic.",
+        "Because the TD target depends on only one random reward and one random next state, it has much lower variance than G_t. So the gradient estimate becomes less noisy, which rules out option a (increases variance) and confirms option b (decreases variance).",
+        "The TD target uses the critic's estimate V(s'), which is generally not exact. Its error feeds into the gradient, so the estimate is biased. This makes option c correct and option d (no bias) wrong.",
+        "The correct options are b (decreases variance) and c (introduces bias). Option e (None of these) is therefore not the answer."
+      ]
     }
   }
 }

@@ -1,0 +1,167 @@
+{
+  "paperId": "cs4022-2025-t1-quiz1-na",
+  "questions": {
+    "cs4022-2025-t1-quiz1-na-q166": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "This is the xv6 allocproc() routine, which sets up a new process slot. Recall its order: first claim a free proc entry, then allocate the trapframe, then build the process page table, and only then set up the kernel context.",
+        "Step (i), finding an unused proc entry, must come first, because the trapframe and page table are stored in that entry. Step (ii) allocates the trapframe page, which is recorded in the proc structure. Step (iii) creates the empty user page table with proc_pagetable(), which needs the trapframe to map it.",
+        "Step (iv), creating the context, comes last: the context's return address is set to forkret and its stack pointer to the top of the kernel stack. The options that put the trapframe before the proc entry (c and d) or the context before the page table (d) are wrong.",
+        "So the correct sequence is (i) → (ii) → (iii) → (iv), which is option a."
+      ]
+    },
+    "cs4022-2025-t1-quiz1-na-q172": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Recall the standard definition: a deadlock is a state in which a set of processes each hold some resource and wait for a resource held by another process in the same set, so none of them can ever proceed.",
+        "Check option a: processes waiting for user input are simply blocked on I/O, not necessarily in a circular wait that can never resolve, so this is not deadlock.",
+        "Check options b and d: a process hogging the CPU describes starvation or high CPU usage, and consuming excess memory describes a memory leak or overuse, neither of which is a deadlock.",
+        "Option c matches the definition: two or more processes are blocked forever, each waiting on the other, so the situation can never resolve."
+      ]
+    },
+    "cs4022-2025-t1-quiz1-na-q176": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In xv6, a process that must wait for something such as disk I/O gives up the CPU by calling sleep(), which changes its state from the one it was in while running to a blocked state.",
+        "A running process that starts waiting for I/O is therefore moved to the SLEEPING state, so the transition is Running to Sleeping. It is not moved to Runnable, because Runnable means ready to run and waiting for the CPU, not waiting for an event.",
+        "The other options are wrong: a process waiting for I/O does not become Runnable while still waiting, a Runnable process does not go to Unused by waiting for I/O (Unused means the process slot is free), and the state does change from Running to Sleeping."
+      ]
+    },
+    "cs4022-2025-t1-quiz1-na-q177": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A shell runs an external program such as ls by creating a child process with fork, having the child replace its image with the program using exec, and having the parent call wait until the child finishes before showing the prompt again.",
+        "When the user types ls -l, the shell first calls fork to create a child process, since exec would otherwise replace the shell itself and it could never prompt again.",
+        "The child then calls exec to load and run ls -l, while the parent shell calls wait to block until that child terminates. Only after that does the shell resume and print the next prompt, so the order is fork-exec-wait."
+      ]
+    },
+    "cs4022-2025-t1-quiz1-na-q179": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The exec system call replaces the current process's program image with a new program. Some PCB fields are rebuilt for the new program (memory mappings, page tables, program counter), while identity fields such as the PID stay the same.",
+        "Page table entries must change, because exec discards the old address space and builds a new one for the new program. The program counter also changes, because it is reset to the entry point of the new program. So options a and c are wrong.",
+        "The file descriptor table and memory information are not both unchanged: the memory information is replaced by exec, so option d is wrong. The process identifier is kept, because exec does not create a new process; it only overlays the existing one.",
+        "The only component that remains unchanged is the process identifier (PID), so the answer is option b."
+      ]
+    },
+    "cs4022-2025-t1-quiz1-na-q167": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The parent of any newly created process is the process that called fork() to create it. Later events, such as the termination of an ancestor, do not change this relationship.",
+        "Process C is the one that calls fork() to create process D, so D's parent is set to C at the moment of creation. Process A terminating only affects A's own children (which are re-parented to init when they lose their parent), and it has no effect on D.",
+        "So the parent process of D is Process C, which is option c."
+      ]
+    },
+    "cs4022-2025-t1-quiz1-na-q174": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall that init is the first user-space process started by the kernel, with process ID 1, and that the kernel depends on it to adopt orphaned processes and manage the system's lifetime.",
+        "Because init must keep running for the whole life of the system, it is never meant to call exit. If it did exit, the kernel would panic (on Linux, the error is 'Attempted to kill init'), so the statement that it can exit is wrong.",
+        "The statement is therefore FALSE. Option a (TRUE) is the tempting wrong answer because init is created first like any other process, but being first does not allow it to exit."
+      ]
+    },
+    "cs4022-2025-t1-quiz1-na-q173": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "In xv6, kvminit is defined in vm.c and is called once during boot from main. Its job is to build the kernel's own page table, which maps the kernel's code, data, devices and physical memory into the kernel virtual address space.",
+        "The option about initializing the kernel's virtual memory matches this exactly, so it is the correct answer.",
+        "The option about user-level page tables is wrong, because each process's user page table is created later by functions such as setupkvm and uvmalloc when a process is set up, not by kvminit.",
+        "The option about the interrupt vector table is wrong, because that is set up by tvinit in trap.c. The option about process scheduling is wrong, because scheduling lives in proc.c and the scheduler function."
+      ]
+    },
+    "cs4022-2025-t1-quiz1-na-q180": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "userinit does its setup mainly through allocproc(), which assigns a new process id, allocates the trapframe, and builds an empty user page table (the page directory) for the new process.",
+        "userinit never calls procinit (that is done once at boot from main), so the option saying it invokes procinit is wrong.",
+        "The last statement sets p->state to RUNNABLE, not a sleeping state, so the sleeping option is wrong. The code also never creates a user stack at address 0X0; it only sets the stack pointer to PGSIZE, the top of the single page loaded by uvmfirst.",
+        "So the actions performed by userinit are: it creates a page directory (option a) and it allocates a process id and trapframe (option d)."
+      ]
+    },
+    "cs4022-2025-t1-quiz1-na-q178": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "In RISC-V, mtvec is the machine-mode trap vector register. It stores where the processor jumps when an exception or interrupt occurs in machine mode.",
+        "The upper bits of mtvec hold the base address of the trap handler, and the lowest two bits select the mode (direct or vectored). So the register does hold the handler address, and the statement is TRUE.",
+        "The FALSE option would only be right if mtvec stored something else, such as the cause code (that is mcause) or the saved program counter (that is mepc). Neither of those is the handler address, so option a is the answer."
+      ]
+    },
+    "cs4022-2025-t1-quiz1-na-q171": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Each process has its own copy of x. After fork, the child starts with the parent's current value of x, and later changes in one process do not affect the other.",
+        "The first child starts with x = 10, so it does x += 5 and prints Child 1: 15. The original parent does x += 10, so it prints Parent 1: 20, then forks again.",
+        "The second child copies x = 20 from Parent 1, so it does x += 20 and prints Child 2: 40. Parent 2 is the original parent continuing from 20, so it does x += 30 and prints Parent 2: 50.",
+        "Option a is the only one with the correct values for Child 1 (15), Parent 1 (20) and Parent 2 (50), and its print order is possible. However, it shows Child 2: 30 where the correct value is 40, so no option is fully correct. Option a is the closest choice."
+      ]
+    },
+    "cs4022-2025-t1-quiz1-na-q165": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "fork() returns 0 in the child and the child's process ID in the parent, so the if and else if branches run in different processes.",
+        "In the child (pid == 0), execlp replaces the process image with the ls program and runs \"ls -l\". The exit(0) after it is only reached if execlp fails.",
+        "In the parent (pid > 0), wait(&status) blocks until the child finishes, so the parent waits for the ls -l output to complete before continuing. Option a is wrong because the parent does not run ls, and option c is wrong because the parent, not the child, is the one that waits.",
+        "The child runs ls -l and the parent waits for it to complete, which is option b."
+      ]
+    },
+    "cs4022-2025-t1-quiz1-na-q168": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The trapframe saves the user program's registers when it enters the kernel, and the kernel reads the requested system call's number from one of these saved argument registers.",
+        "The line syscall_num = p->tf->a6 copies the saved a6 value into syscall_num. That number is then used to index the syscalls table and check it against MAX_SYSCALLS.",
+        "So a6 holds the number identifying the requested system call. It is not a memory address, a count of calls, or a priority. Option c is the correct answer."
+      ]
+    },
+    "cs4022-2025-t1-quiz1-na-q164": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Each memory-mapped register is accessed through a pointer, and the size of the register is the size of the type that pointer points to.",
+        "config_reg is declared as a pointer to uint32_t, which is 4 bytes, so it is a 4-byte register. status_reg is a pointer to uint8_t, which is 1 byte, and counter_reg is a pointer to uint16_t, which is 2 bytes. The other options give wrong sizes, such as 2 bytes for config_reg or 4 bytes for counter_reg, so they do not match the declared types.",
+        "So the sizes of config_reg, status_reg and counter_reg are 4-byte, 1-byte and 2-byte respectively, which is option b."
+      ]
+    }
+  }
+}

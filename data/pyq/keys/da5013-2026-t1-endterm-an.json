@@ -1,0 +1,256 @@
+{
+  "paperId": "da5013-2026-t1-endterm-an",
+  "questions": {
+    "da5013-2026-t1-endterm-an-q2": {
+      "model": "claude-haiku-5-5",
+      "value": "3",
+      "steps": [
+        "In a YOLO dataset YAML file, the nc field gives the number of object classes the model is trained to detect, and the names list gives the label for each class.",
+        "The configuration sets nc: 3, and its names list contains three labels: 'helmet', 'no_helmet' and 'person'. The two fields agree.",
+        "So the model is trained to detect 3 object classes. The image size and the sample annotation do not change this count."
+      ]
+    },
+    "da5013-2026-t1-endterm-an-q3": {
+      "model": "claude-haiku-5-5",
+      "value": "320",
+      "steps": [
+        "In YOLO format, the box centre coordinates are normalised, so each value is a fraction of the image size. To get the x-coordinate in pixels, multiply the normalised x-centre by the image width.",
+        "The sample annotation gives an x-centre of 0.50, and the image width is 640 pixels (the height of 480 is not needed for x).",
+        "The x-coordinate in pixels is 0.50 × 640 = 320 pixels."
+      ]
+    },
+    "da5013-2026-t1-endterm-an-q4": {
+      "model": "claude-haiku-5-5",
+      "value": "256",
+      "steps": [
+        "In YOLO format the box centre x and width are stored as fractions of the image width, so pixel values come from multiplying by 640, and the top-left x is the centre x minus half the box width.",
+        "The centre x is 0.50 × 640 = 320 pixels, and the box width is 0.20 × 640 = 128 pixels, so half the width is 64 pixels.",
+        "The top-left x-coordinate is 320 − 64 = 256 pixels."
+      ]
+    },
+    "da5013-2026-t1-endterm-an-q5": {
+      "model": "claude-haiku-5-5",
+      "value": "57500",
+      "steps": [
+        "Each convolution output size is found with floor((input - kernel + 2 x padding) / stride) + 1, and the number of output channels equals the number of filters.",
+        "The first layer (3x3 kernel, stride 1, no padding) maps 64x64x3 to floor((64 - 3)/1) + 1 = 62, giving a 62x62x32 volume.",
+        "The second layer (3x3 kernel, stride 2, no padding) maps 62x62x32 to floor((62 - 3)/2) + 1 = 29 + 1 = 30, giving a 30x30x64 volume.",
+        "Flattening 30 x 30 x 64 gives 900 x 64 = 57600 elements in the flattened vector."
+      ]
+    },
+    "da5013-2026-t1-endterm-an-q6": {
+      "model": "claude-haiku-5-5",
+      "value": "12.75",
+      "steps": [
+        "A 1 × 1 convolution computes, at each spatial position, a dot product between the input channel vector and each filter. So the total multiplications equal (number of output positions) × (number of filters) × (number of input channels).",
+        "The output spatial size is 14 × 14 = 196 positions, since a 1 × 1 kernel with stride 1 and no padding keeps the spatial size. There are 128 filters and 512 input channels.",
+        "Total multiplications = 196 × 128 × 512 = 196 × 65,536 = 12,845,056, which is about 12.845 million. Answer: 12.845056 (approximately 12.8 million)."
+      ]
+    },
+    "da5013-2026-t1-endterm-an-q7": {
+      "model": "claude-haiku-5-5",
+      "value": "30",
+      "steps": [
+        "In the standard YOLO v1 output, each grid cell stores, for every bounding box, five values (x, y, w, h and objectness confidence), plus one probability per class that is shared by all boxes in that cell. So the depth is B × 5 + C.",
+        "Here B = 2 and C = 20, so the depth is 2 × 5 + 20 = 10 + 20 = 30. The full output tensor is therefore 7 × 7 × 30.",
+        "The total number of channels in the final output tensor is 30."
+      ]
+    },
+    "da5013-2026-t1-endterm-an-q8": {
+      "model": "claude-haiku-5-5",
+      "value": "18432",
+      "steps": [
+        "Each filter in a standard convolutional layer has one weight for every position in its kernel and every input channel, so its weight count is kernel height × kernel width × number of input channels.",
+        "For one filter here, that is 3 × 3 × 32 = 288 weights, since the filter spans all 32 input channels. Bias terms are ignored, so nothing is added.",
+        "With 64 such filters, the total is 64 × 288 = 18432 learnable weights."
+      ]
+    },
+    "da5013-2026-t1-endterm-an-q9": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Think about what each technique changes: memory per step, number of parameters that receive gradient updates, and how fast data reaches the GPU. A valid efficiency strategy should improve at least one of these without a hidden cost.",
+        "Mixed precision training stores and computes many tensors in 16-bit formats instead of 32-bit, which cuts memory use and speeds up matrix operations on modern GPUs. Freezing early layers stops their weights from being updated, so fewer parameters are trainable and fewer gradients and optimizer states are stored.",
+        "Using multiple data loading workers lets batches be prepared in parallel while the GPU computes, which reduces idle time in the input pipeline. Increasing batch size does not always reduce GPU memory: a larger batch needs more activation memory, so it usually increases memory use and is not a valid memory-saving strategy.",
+        "The valid strategies are a (mixed precision training), b (freezing early layers) and c (multiple data loading workers). Option d is false because a larger batch size generally consumes more GPU memory."
+      ]
+    },
+    "da5013-2026-t1-endterm-an-q10": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Recall what a PyTorch state dict is: a mapping from names to parameter and buffer tensors, and it does not store the Python class that defines the network.",
+        "Option a is correct: computation fails with a device mismatch error unless the model parameters and the input tensors live on the same device, such as both on the CPU or both on the GPU.",
+        "Option c is correct: load_state_dict copies saved tensors into an existing module, so the architecture must be instantiated first. Option d is wrong because the state dict holds only tensors, not the architecture definition, which is why the model class must be available to rebuild it.",
+        "Option b is correct: saving the state dict is the recommended practice because it stays portable across code changes and is more flexible than pickling the whole model object. The correct options are a, b and c."
+      ]
+    },
+    "da5013-2026-t1-endterm-an-q11": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "YOLOv8 is a single-stage, anchor-free detector. Its Detect head predicts boxes and classes directly from feature maps, with no separate region proposal step, so the statements to check are about anchors, the head design and the number of stages.",
+        "Option d is wrong because a Region Proposal Network belongs to two-stage detectors such as Faster R-CNN. YOLOv8 has no RPN, and the named_modules printout shows only backbone, neck and Detect head modules, with no RPN module.",
+        "Options a, b and c are correct. YOLOv8 predicts box centres and sizes directly without predefined anchor boxes, its Detect head has separate convolutional branches for box regression and classification, and it produces detections in one forward pass.",
+        "The correct options are a, b and c; option d is not correct."
+      ]
+    },
+    "da5013-2026-t1-endterm-an-q12": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Recall what each technique does: Batch Normalization rescales activations using mini-batch statistics, Dropout randomly zeroes units during training, and data augmentation creates modified copies of training inputs. Then check each claim against that behaviour.",
+        "Option a is correct: Batch Normalization computes the mean and variance of activations over each mini-batch and normalizes them, which stabilizes and speeds up training. Option b is correct: Dropout randomly switches off neurons on each training pass, which reduces co-adaptation and overfitting.",
+        "Option c is correct: augmentations such as flips, crops and colour changes add variety to the training data, which usually improves generalization. Option d is wrong: Batch Normalization is only a normalization step and does not replace the non-linearity, because stacked linear transformations would still collapse into one linear map.",
+        "The correct options are a, b and c; option d is the only incorrect statement."
+      ]
+    },
+    "da5013-2026-t1-endterm-an-q13": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Recall the U-Net design: a fully convolutional network with a contracting encoder that captures context, an expanding decoder that restores spatial detail, and skip connections linking matching resolutions between the two.",
+        "Option a is correct: the encoder and decoder mirror each other, so coarse context from the bottom of the network and precise localisation from the early layers are both used.",
+        "Option b is correct: skip connections copy high-resolution encoder feature maps into the decoder, which helps recover fine boundaries that pooling would otherwise lose.",
+        "Option c is correct: the decoder uses upsampling (such as transposed convolutions) to bring the feature maps step by step back to the input resolution, which dense per-pixel prediction needs.",
+        "Option d is wrong: U-Net has no fully connected prediction layers. It is fully convolutional, which is why it can handle dense outputs at full image resolution. The answer is a, b and c."
+      ]
+    },
+    "da5013-2026-t1-endterm-an-q14": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "Faster R-CNN is a two-stage detector. Its Region Proposal Network produces a set of candidate boxes whose surviving number depends on what the image contains, and the final detections are then selected by score and overlap filtering, so the output count is not fixed in advance.",
+        "Option a is correct: the region proposals come from the RPN and the number kept after its own NMS step depends on the image content. Option b is also correct: the ROI head keeps only boxes whose class confidence passes a threshold (0.05 by default in torchvision), and then applies per-class non-maximum suppression, so the count of final boxes changes from image to image.",
+        "Option c is wrong because a fixed grid with a fixed number of predictions per cell is the YOLO-style approach, which is exactly the contrast the question draws. Option d is wrong because the number of boxes is not constant; the model returns a different number for each image."
+      ]
+    },
+    "da5013-2026-t1-endterm-an-q15": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Recall the two defining ideas of GoogLeNet: the Inception module, which runs several filter sizes side by side and concatenates the results, and the bottleneck 1 x 1 convolutions used to cut channel counts before costly larger filters. It also has auxiliary classifiers attached to intermediate layers during training.",
+        "Option a is correct: each Inception module applies 1 x 1, 3 x 3 and 5 x 5 convolutions and max pooling in parallel, so features at several scales are captured together.",
+        "Options b and c are correct too. The 1 x 1 convolutions reduce the depth of the feature maps before the 3 x 3 and 5 x 5 convolutions, which lowers computation. The auxiliary classifiers add extra loss signals at middle depths, which helps gradients reach earlier layers and acts as a regulariser.",
+        "Option d is wrong because the architecture is built on parallel paths inside each module, not on purely sequential stacking. The correct options are a, b and c."
+      ]
+    },
+    "da5013-2026-t1-endterm-an-q16": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "Think about what makes a CNN cheaper than a fully connected network on images: each neuron sees fewer inputs, and the same weights are reused across the image, so the number of parameters drops sharply.",
+        "Option a is correct. Local connectivity means each neuron connects only to a small spatial patch of the input (its receptive field), which cuts the number of connections compared with connecting every neuron to every pixel.",
+        "Option b is correct. Parameter sharing means one filter's weights are reused at every spatial location, so a small set of weights covers the whole image instead of separate weights for each position.",
+        "Options c and d are wrong. A fully connected layer applied at every location independently gives no weight reuse, and removing non-linear activations would make the network linear and far less expressive, not more efficient. So the answer is a and b."
+      ]
+    },
+    "da5013-2026-t1-endterm-an-q17": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall how a Conv2d layer computes its output: the output spatial size is (input + 2 × padding − kernel) / stride + 1, and the number of output channels is the out_channels argument, regardless of the input channel count.",
+        "Here the input is 64 × 64, kernel_size is 3, padding is 1 and stride defaults to 1, so the spatial size is (64 + 2 − 3) + 1 = 64 in each direction. The layer maps 3 input channels to 32 output channels, and the batch size of 1 is kept, so y has shape (1, 32, 64, 64).",
+        "Option b is the only statement that matches: the padding keeps the height and width at 64, and the channel depth rises to 32. Option a is wrong because the padding offsets the reduction from the kernel, and option c is wrong because the channels change from 3 to 32. Option d is wrong because the batch dimension is preserved."
+      ]
+    },
+    "da5013-2026-t1-endterm-an-q18": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall that a residual block computes y = F(x) + x, so the layers only need to learn the residual F(x) on top of an identity path that passes the input straight through.",
+        "Because the identity path carries x (and its gradient) unchanged across many layers, gradients can flow backward through deep stacks without vanishing, and an extra block can default to near-identity, which eases optimisation of very deep networks.",
+        "The option saying residual connections enable identity mappings that let gradients flow more easily through deep networks is correct. The option about reducing parameters is wrong because skip connections add no weights, the option about removing activation functions is wrong because ResNets keep ReLUs, and the option about converting convolutions to fully connected layers is wrong because ResNets remain convolutional."
+      ]
+    },
+    "da5013-2026-t1-endterm-an-q19": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall how YOLO defines the confidence score for a bounding box: it is meant to measure both whether an object is present in the box and how accurately the box fits that object.",
+        "Option a is wrong because the class probability is only one part of the score; in YOLO the class probabilities are conditioned on an object being present and are combined with the box confidence later at inference. Option c is wrong because the IoU alone ignores whether an object is in the box at all. Option d is wrong because the distance from the image centre plays no role in the score.",
+        "The score is the probability that an object exists in the box, Pr(Object), multiplied by the IoU between the predicted box and the ground truth box. This is option b."
+      ]
+    },
+    "da5013-2026-t1-endterm-an-q20": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "YOLO predicts a fixed number of raw candidate boxes for every image, because the output grid and anchor count do not depend on the image content. The number of boxes returned can still change, so the cause must come from a later stage.",
+        "The later stage is post-processing: predictions whose confidence score falls below a threshold are discarded, and non-maximum suppression removes overlapping boxes that refer to the same object. How many boxes survive depends on how many confident, non-redundant objects appear in each image, so the count varies.",
+        "The tempting alternatives are wrong. A fixed grid alone gives a fixed set of raw predictions, not a variable final count. A Region Proposal Network belongs to two-stage detectors such as Faster R-CNN, not YOLO. The number of classes only sets the size of each box's class-score vector, not how many boxes are output."
+      ]
+    },
+    "da5013-2026-t1-endterm-an-q21": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Pixel Shuffle (sub-pixel convolution) upsamples a feature map by moving values from the channel dimension into the spatial dimensions: a tensor of shape C*r^2 by H by W becomes C by rH by rW.",
+        "In SRResNet-style models, a convolution first produces the extra channels, so the upsampling step is learned from data rather than fixed like bilinear or nearest-neighbour interpolation, and it avoids the extra computation of upsampling at high resolution.",
+        "Option a is wrong because pixel shuffle does not remove convolutional layers, and option b is wrong because it is an upsampling step, not a downsampling one, and does not guarantee lossless processing. Option d is wrong because global pooling discards spatial resolution and is not part of pixel shuffle. The answer is option c: it rearranges channel information into spatial dimensions, enabling learnable and efficient upsampling."
+      ]
+    },
+    "da5013-2026-t1-endterm-an-q22": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Anchors are fixed reference boxes placed at every location of the feature map, with several scales and aspect ratios. The network does not predict boxes from scratch; it predicts offsets relative to these anchors.",
+        "During training, each anchor is labelled positive or negative by its overlap (IoU) with ground truth objects. The region proposal network then learns a classification score and a box regression for each anchor, so the positive anchors are adjusted toward the matching ground truth boxes.",
+        "The option saying anchors serve as reference boxes that are adjusted by regression to match ground truth objects is correct. The option saying anchors directly output final class predictions is wrong because classification and refinement are done by the network heads. The option saying anchors are only used at inference is wrong because they are central to training labels and losses. The option saying anchors replace convolutional feature extraction is wrong because the backbone CNN still extracts the features."
+      ]
+    },
+    "da5013-2026-t1-endterm-an-q23": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall how receptive field, parameter count and non-linearity behave when convolutions are stacked: each extra layer widens the region of input that one output unit sees, and each layer can be followed by an activation function.",
+        "Three stacked 3×3 layers see a 7×7 region, the same as one 7×7 layer. With C channels in and out, they need about 3×9C² = 27C² weights versus 49C² for a single 7×7 layer, and the two extra ReLUs add non-linearity between them.",
+        "Option b is the only statement that matches: fewer parameters for the same receptive field, plus extra non-linearities that improve representational power. Option a is wrong because activations are still needed and are what add the extra non-linearity. Option c is wrong because the receptive field is the same (7×7), not smaller. Option d is wrong because stacking layers does not guarantee avoiding overfitting."
+      ]
+    }
+  }
+}

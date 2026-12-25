@@ -115,14 +115,17 @@
       ]
     },
     "da5001-2023-t2-quiz2-na-q154": {
+      "model": "claude-haiku-5-5",
       "optionIds": [
         "a",
-        "c"
+        "c",
+        "d"
       ],
       "steps": [
-        "Broadcast the small geo list.",
-        "Filter on the workers before the driver.",
-        "Those two changes are a and c."
+        "The program collects every transaction to the Driver before filtering, so the performance fix is to do as much filtering as possible on the Workers, and to ship the small shared data to the Workers efficiently rather than moving the large data to the Driver.",
+        "Option a is correct: the suspected-locations file is small and needed by every Worker, so a broadcast variable sends it once to each Worker instead of re-sending it with every task. Option c is correct: applying the threshold and location checks on the Workers before collecting means only the suspicious transactions travel to the Driver, which cuts network transfer.",
+        "Option d is also correct: putting the threshold condition inside the filter that runs on the Workers means the amount check happens where the data lives and reduces what is returned. Option b is wrong because a filter on the Driver still runs only after all the transactions have already been pulled over the network, so it gives no speed-up.",
+        "The correct options are a, c and d."
       ]
     },
     "da5001-2023-t2-quiz2-na-q155": {
@@ -194,16 +197,17 @@
       ]
     },
     "da5001-2023-t2-quiz2-na-q162": {
+      "model": "claude-haiku-5-5",
       "optionIds": [
-        "a",
         "b",
         "c",
         "e"
       ],
       "steps": [
-        "A daily pull matches a current table, an append log, SCD-II history, and static Drive files.",
-        "A live weather API only returns the query instant.",
-        "The complete sources are a, b, c, e."
+        "A daily extract can only be complete if every change made to the source during the day is still retrievable the next day. Sources that keep their full history (append-only or versioned) meet this, while sources that overwrite or only show the present moment do not.",
+        "The MySQL table (option a) fails because updates happen in place, so the old value is overwritten and a once-a-day extract cannot see intermediate or replaced values. The weather API (option d) fails because it only returns readings for the instant it is queried, so readings from other times are never stored and cannot be recovered.",
+        "The system.log file (option b) is append-only, so a daily program can read every new line since its last read. The share transactions stored as facts and share prices stored as SCD Type II dimensions (option c) keep every change as a new row with validity dates, so nothing is lost. The historical census data on Google Drive (option e) is static, so one daily read captures all of it.",
+        "The sources that can be read without missing data are b, c and e."
       ]
     },
     "da5001-2023-t2-quiz2-na-q163": {

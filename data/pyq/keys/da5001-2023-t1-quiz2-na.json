@@ -194,16 +194,17 @@
       ]
     },
     "da5001-2023-t1-quiz2-na-q275": {
+      "model": "claude-haiku-5-5",
       "optionIds": [
-        "a",
         "b",
         "c",
         "e"
       ],
       "steps": [
-        "A daily pull matches a current MySQL table, an append-only log, SCD-II history, and static Drive files.",
-        "A live weather API only returns the instant of the query, so past readings are lost.",
-        "The complete sources are a, b, c, e."
+        "A daily extract loses data only when records are overwritten or disappear between two runs. Sources that only add new records, or keep every version of a record, can be read once a day without loss.",
+        "Option a is not safe: updates happen in place, so the old values are overwritten and a once-a-day read cannot recover the intermediate states. Option d is not safe either: the weather API returns only the readings at the moment of querying, so readings that change between your daily calls are never stored anywhere you can read.",
+        "Option b is safe because every process only appends events to system.log, so nothing already written is ever changed. Option c is safe because transactions are facts that are only added, and SCD Type II keeps every earlier share price as its own row with effective dates instead of overwriting it.",
+        "Option e is safe because historical census data is stored as a complete, static collection that is not modified, so a daily read gets all of it. Options b, c and e are the correct answers."
       ]
     },
     "da5001-2023-t1-quiz2-na-q276": {

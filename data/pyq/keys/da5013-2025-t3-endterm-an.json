@@ -8,6 +8,250 @@
         "Each group of r^2 channels at one position is rearranged into an r x r block of pixels. So the shape goes from (H, W, C r^2) to (H r, W r, C).",
         "Going to (H/r, W/r, C r^2) is the reverse operation (pixel unshuffle). Pixel shuffle uses no bilinear interpolation or max pooling."
       ]
+    },
+    "da5013-2025-t3-endterm-an-q17": {
+      "model": "claude-haiku-5-5",
+      "value": "55",
+      "steps": [
+        "For a convolution, the output width (and height) is floor((W - K + 2P) / S) + 1, where W is the input size, K the kernel size, P the padding and S the stride.",
+        "Here W = 227, K = 11, P = 0 and S = 4, so the numerator is 227 - 11 + 0 = 216.",
+        "Dividing by the stride gives 216 / 4 = 54 exactly, and adding 1 gives 55. The spatial width/height of the output feature map is 55 (so the output is 55 × 55)."
+      ]
+    },
+    "da5013-2025-t3-endterm-an-q18": {
+      "model": "claude-haiku-5-5",
+      "value": "98",
+      "steps": [
+        "YOLO divides the image into a grid, and each grid cell predicts a fixed number B of bounding boxes, so the total is (number of cells) multiplied by B.",
+        "The grid is 7 × 7, which gives 49 cells.",
+        "Each of the 49 cells predicts B = 2 boxes, so the total is 49 × 2 = 98 bounding boxes for the whole image."
+      ]
+    },
+    "da5013-2025-t3-endterm-an-q19": {
+      "model": "claude-haiku-5-5",
+      "value": "0.33",
+      "steps": [
+        "Intersection over Union for 1D segments is the length of the overlap divided by the length of the combined span covered by both segments (sum of the two lengths minus the overlap).",
+        "Segment A = [2, 6] has length 4, and segment B = [4, 8] has length 4.",
+        "The overlap is [4, 6], which has length 2. The union length is 4 + 4 - 2 = 6.",
+        "IoU = 2 / 6 = 0.333..., which rounds to 0.33."
+      ]
+    },
+    "da5013-2025-t3-endterm-an-q20": {
+      "model": "claude-haiku-5-5",
+      "value": "65535",
+      "steps": [
+        "The weight count of a convolution layer is kernel height × kernel width × input channels × number of filters. The spatial size of the feature map does not enter this count.",
+        "Here the kernel is 1 × 1, the input has 512 channels (the depth of the 14 × 14 × 512 map), and there are 128 filters. So each filter holds 1 × 1 × 512 = 512 weights.",
+        "Across all 128 filters the layer has 128 × 512 = 65536 weights, which is the answer (the 14 × 14 spatial size and the bias terms are not counted)."
+      ]
+    },
+    "da5013-2025-t3-endterm-an-q21": {
+      "model": "claude-haiku-5-5",
+      "value": "0.88",
+      "steps": [
+        "Precision for a class is the fraction of images predicted as that class which really belong to it: True Positives divided by (True Positives + False Positives).",
+        "The model predicts Cat for 85 images, and 75 of those are actually Cats, so True Positives = 75. The remaining 85 - 75 = 10 predicted Cats are actually Dogs, so False Positives = 10.",
+        "Precision for Cat = 75 / (75 + 10) = 75 / 85 = 0.88235..., which rounds to 0.88."
+      ]
+    },
+    "da5013-2025-t3-endterm-an-q22": {
+      "model": "claude-haiku-5-5",
+      "value": "0.94",
+      "steps": [
+        "Recall for a class is the number of images of that class the model correctly predicts, divided by the total number of actual images of that class.",
+        "The dataset has 80 actual Cat images. Of the 85 Cat predictions, 75 are correct, so True Positives for Cat = 75 and the other 10 Cat predictions are actually Dogs.",
+        "Check the counts: 80 actual Cats minus 75 correct gives 5 Cats predicted as Dog, and 15 Dog predictions minus those 5 gives 10 correctly predicted Dogs out of 20, which is consistent with the passage.",
+        "Recall for Cat = 75 / 80 = 0.9375, which rounds to 0.94."
+      ]
+    },
+    "da5013-2025-t3-endterm-an-q23": {
+      "model": "claude-haiku-5-5",
+      "value": "0.91",
+      "steps": [
+        "For the Cat class, F1 is the harmonic mean of precision and recall, which can be computed as F1 = 2TP / (2TP + FP + FN), where TP, FP and FN are counted with Cat as the positive class.",
+        "Cat is predicted 85 times and 75 of those are correct, so TP = 75 and FP = 85 - 75 = 10. There are 80 actual cats, so FN = 80 - 75 = 5.",
+        "F1 = 2 x 75 / (2 x 75 + 10 + 5) = 150 / 165 = 0.909..., which rounds to 0.91. As a check, precision is 75/85 = 0.882 and recall is 75/80 = 0.9375, giving F1 = 2 x 0.882 x 0.9375 / (0.882 + 0.9375) = 0.91."
+      ]
+    },
+    "da5013-2025-t3-endterm-an-q3": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "YOLO v1 regresses the square roots of the box width and height inside its localization loss. The point of this choice is how the same pixel error affects boxes of different sizes.",
+        "Take two errors of the same size, say 10 pixels. For a large box of width 200 the square-root difference is small, but for a small box of width 20 the square-root difference is much larger. So the loss punishes the same absolute error more heavily when the box is small.",
+        "This matches what matters in detection: a 10-pixel mistake on a small object destroys its overlap (IoU) far more than the same mistake on a large object, so the loss should weight small boxes more strongly. Positivity, speed, and coordinate normalization are not the reason.",
+        "The correct answer is option b: the square root makes small deviations in small boxes penalized more than in large boxes."
+      ]
+    },
+    "da5013-2025-t3-endterm-an-q4": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A ResNet building block uses a skip (identity) connection that adds the block's input to the output of the stacked layers, so the block computes the residual mapping F(x) and then adds x back.",
+        "Option a (H(x) = F(x)) drops the identity shortcut, so it is just a plain network block and does not have the residual form. Option c (multiplying F(x) by x) is not a shortcut at all, and option d (subtracting x) would reverse the skip direction, which is not how ResNet is defined.",
+        "The equation with the shortcut added is H(x) = F(x) + x, which is the option that reads H(x) = F(x) + x."
+      ]
+    },
+    "da5013-2025-t3-endterm-an-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "In unsupervised depth estimation, no depth labels are available, so the training signal must come from the images themselves. Think about what a network can be checked against without any depth ground truth.",
+        "The method predicts a disparity map from the left image and uses it to warp the right image into a synthesised left view. The training loss is the photometric reconstruction error between this warped image and the real left image, so the network is pushed to produce depth that makes the views agree.",
+        "Options a and b are wrong because they require ground truth depth from sensors or human labels, which this approach deliberately avoids. Option d is wrong because object classification accuracy is not a depth supervision signal at all.",
+        "So the supervisory signal is the photometric consistency (reconstruction error) between the left image and the warped right image, which is option c."
+      ]
+    },
+    "da5013-2025-t3-endterm-an-q6": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Recall what Local Response Normalization does in AlexNet: for each spatial position, it normalizes a neuron's activation using the activities of neighbouring kernel maps at the same position, so the normalizer depends on neighbours rather than on batch statistics.",
+        "The purpose of this neighbour-based normalization was lateral inhibition: strongly responding kernels suppress their neighbours, which creates competition among the outputs of different kernels. The AlexNet authors reported that this helped generalization.",
+        "Option b is wrong because vanishing gradients were addressed mainly by using ReLU activations, not by LRN. Option c is wrong because LRN has no learnable parameters and does nothing to fully connected layer size.",
+        "Option d describes Batch Normalization, which uses per-batch mean and variance and learned scale and shift. LRN does not enforce a mean of 0 and variance of 1 across the batch. So the correct answer is option a: creating competition for big activities among neuron outputs computed from different kernels, which aids generalization."
+      ]
+    },
+    "da5013-2025-t3-endterm-an-q7": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall the difference between noise sources in a camera sensor. Some noise comes from the random arrival of photons and grows with the signal, while other noise is added by the readout electronics and does not depend on how bright the scene is.",
+        "Photon shot noise and Poisson noise both come from the random arrival of photons. Their variance grows with the signal intensity, so they are ruled out.",
+        "Quantization noise comes from converting the continuous analogue voltage to discrete digital levels in the analogue-to-digital converter. It is not caused by amplifiers and is not the electronic noise described here.",
+        "Read noise is the electronic noise added while the charge is read out and amplified. It is roughly constant regardless of signal level, so the answer is Read noise (option b)."
+      ]
+    },
+    "da5013-2025-t3-endterm-an-q8": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Auxiliary classifiers are small classification heads attached to intermediate layers of a deep network. Their loss is added to the main loss during training, so the idea to recall is what extra training signal they provide to earlier layers.",
+        "In GoogLeNet, the auxiliary classifiers sit partway through the network and each has its own softmax loss. Their gradients flow backward into the lower layers, which helps those layers receive a useful learning signal despite the depth.",
+        "This directly targets the vanishing gradient problem in a very deep network, since gradients from the output would otherwise weaken as they travel back through many layers. The auxiliary heads are discarded at inference time, so they do not affect the final prediction.",
+        "The option about injecting additional gradient signal at lower layers to combat vanishing gradients is therefore correct. The option about background objects is wrong because they are not for catching missed objects, the region proposal option describes a detection method that GoogLeNet does not use for this purpose, and the unsupervised pre-training option is wrong because the heads are trained jointly with the supervised loss."
+      ]
+    },
+    "da5013-2025-t3-endterm-an-q9": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Monocular depth cues are the cues about depth that a single image can give on its own. Binocular cues such as stereo disparity need two views of the same scene.",
+        "Texture gradient, linear perspective with vanishing points, and known object size all appear in one image. Texture gets denser with distance, parallel lines converge toward vanishing points, and familiar objects look smaller when far away.",
+        "Stereo parallax is the disparity between the left and right views, so it needs two images and is a binocular cue, not a monocular one. The correct options are a, b and c."
+      ]
+    },
+    "da5013-2025-t3-endterm-an-q10": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "Think about what a 1 × 1 convolution does to the input: it looks at one pixel position at a time, so it leaves the spatial size and receptive field unchanged, and it only mixes information across channels.",
+        "Because it mixes channels, a 1 × 1 convolution with fewer output filters than input channels shrinks the depth before a costly 3 × 3 or 5 × 5 convolution, which is the bottleneck idea used in GoogLeNet and ResNet. This is the first correct option.",
+        "Each 1 × 1 convolution is followed by a ReLU, so it adds a non-linearity to the decision function while keeping the receptive field the same. This is the second correct option.",
+        "The other two options are wrong: a 1 × 1 convolution with stride 1 does not increase spatial resolution, and max pooling is a separate operation that a 1 × 1 convolution does not perform. The answer is the first and second options: reducing channels before expensive convolutions, and adding non-linearity without changing the receptive field."
+      ]
+    },
+    "da5013-2025-t3-endterm-an-q11": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Recall how YOLO assigns responsibility: the grid cell that contains an object's centre is the one responsible for predicting that object, and each cell's confidence score is defined relative to whether an object is present and how well the predicted box overlaps the truth.",
+        "Check the statements about responsibility and probabilities. The cell containing the centre is responsible for the object's class and box, and the class probabilities are conditioned on an object being present, P(Class|Object). The confidence score is Pr(Object) times the IoU between the predicted and true boxes, so option b is also correct.",
+        "Check the statement about duplicates. Neighbouring cells can also produce boxes for the same object, but YOLO does not keep them all. Non-maximum suppression removes the redundant overlapping boxes, so the claim that all are kept without filtering is false.",
+        "The correct options are a, b and d. Option c is the only false statement."
+      ]
+    },
+    "da5013-2025-t3-endterm-an-q12": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "Recall the defining design of VGGNet: it is a plain, deep stack of convolution layers with very uniform building blocks, and it ends with fully connected classifier layers rather than a global pooling layer or multi-branch modules.",
+        "Check option a: VGG replaces large filters such as 7 × 7 with stacks of small 3 × 3 convolutions. Two stacked 3 × 3 layers cover the same receptive field as one 5 × 5, and three cover that of one 7 × 7, with fewer parameters and more non-linearities. So this is correct.",
+        "Check option b: VGG downsamples with 2 × 2 max pooling using stride 2 between blocks. This is correct.",
+        "Check options c and d: VGG uses fully connected layers (4096, 4096, 1000 in VGG-16) at the end, not global average pooling, which is a feature of GoogLeNet and later networks. Inception modules are the building block of GoogLeNet, not VGGNet. Both statements are therefore wrong.",
+        "The correct options are a and b."
+      ]
+    },
+    "da5013-2025-t3-endterm-an-q13": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "SRGAN's perceptual loss is a weighted sum of a content loss and an adversarial loss, where the content loss is computed in a feature space rather than pixel space.",
+        "The content loss compares feature maps taken from a pretrained VGG network, so option b is part of the loss. The adversarial loss comes from the discriminator, so option a is also part of it.",
+        "Pixel-wise MSE is not a component of the final SRGAN perceptual loss. It appears only in the SRResNet baseline, which SRGAN improves on by swapping MSE for VGG-based content loss, so option d is wrong. Cross-entropy for pixel classification is not used anywhere in SRGAN, so option c is wrong.",
+        "The correct options are a (Adversarial Loss) and b (Content Loss based on VGG feature maps)."
+      ]
+    },
+    "da5013-2025-t3-endterm-an-q14": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "For two parallel cameras, depth follows the stereo relation Z = f × B / d, where f is the focal length, B is the baseline between the cameras, and d is the disparity of the matched point.",
+        "Focal length (option a), baseline (option b) and disparity (option c) all appear in this formula, so each one changes the estimated depth. Depth grows with f and B and shrinks as d grows.",
+        "Shutter speed (option d) does not appear anywhere in the relation. It controls exposure and motion blur, not the geometry of triangulation, so it does not affect Z. The correct options are a, b and c."
+      ]
+    },
+    "da5013-2025-t3-endterm-an-q15": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "LaKDNet is a deblurring network built on large kernel distillation, so check whether it is a convolutional design, what its core building block is, and what kind of convolution gives its large receptive field.",
+        "Option a is correct: LaKDNet is a pure CNN aimed at efficiency, not a transformer. Option b is correct: its core units are LaKD blocks, which are specialised blocks for handling blur.",
+        "Option c is correct: the large receptive field comes from depth-wise convolutions with large kernels, which capture long-range context cheaply. Option d is wrong: the network works from the blurry image alone and needs no LiDAR sensor, so the answer is a, b and c."
+      ]
+    },
+    "da5013-2025-t3-endterm-an-q16": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "The semantic gap is the distance between the raw pixel values a computer sees and the high-level object category a human sees. Nuisances are factors that change the pixel values without changing the object's identity, so they widen this gap.",
+        "Viewpoint variation and illumination changes both alter the pixel pattern of the same object a lot. A change of camera angle or lighting can make one object look like a completely different set of pixels.",
+        "Occlusion, where part of the object is hidden, and background clutter, where the object blends into its surroundings, both make it hard to separate the object's pixels from everything else in the image. Each of these is a standard nuisance in object recognition.",
+        "All four listed options are standard nuisances that contribute to the semantic gap, so all of a, b, c and d are correct."
+      ]
     }
   }
 }

@@ -1,0 +1,541 @@
+{
+  "paperId": "cs4021-2024-t2-endterm-fn",
+  "questions": {
+    "cs4021-2024-t2-endterm-fn-q341": {
+      "model": "claude-haiku-5-5",
+      "value": "10",
+      "steps": [
+        "Count ordered rolls: the number of ordered triples (a, b, c) with each value from 1 to 4 and a + b + c = 9 is the answer, since [2, 3, 1] and [3, 2, 1] are counted separately.",
+        "Shift each die to y = value - 1, so each y runs from 0 to 3 and the y's must sum to 9 - 3 = 6. Without the upper limit there are C(8, 2) = 28 solutions to y1 + y2 + y3 = 6 in non-negative integers.",
+        "Remove the solutions where some y is 4 or more. If one y is at least 4, setting y' = y - 4 gives a sum of 2, which has C(4, 2) = 6 solutions, and this happens for each of the 3 dice, giving 18. Two dice cannot both reach 4 because that needs a sum of at least 8, which is more than 6. So the count is 28 - 18 = 10.",
+        "The answer is 10. A check of the full distribution for three 4-sided dice gives 10 ways to total 9 out of 64 outcomes."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q345": {
+      "model": "claude-haiku-5-5",
+      "value": "1",
+      "steps": [
+        "Let DP[i, j] be the number of ordered dice-roll sequences using i dice whose values sum to j, so the recurrence can build each entry from the entries with one fewer die.",
+        "DP[0, 0] is the base case of this table: it counts the ways to roll zero dice and get a sum of zero.",
+        "There is exactly one such outcome, the empty roll with no dice showing, so the base case is 1. This is the starting value the recurrence needs, and it is not zero even though no dice are rolled.",
+        "Therefore DP[0, 0] = 1."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q346": {
+      "model": "claude-haiku-5-5",
+      "value": "0",
+      "steps": [
+        "DP[i,j] counts the ordered ways that i dice can sum to exactly j. Row 0 is the base case: with zero dice, the only possible sum is 0, and there is exactly one way to get it (the empty roll).",
+        "For any target T > 0, zero dice cannot reach a positive sum, so no roll sequence exists. Therefore DP[0,T] = 0 for every T > 0, which is the value the question asks for."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q347": {
+      "model": "claude-haiku-5-5",
+      "value": "0",
+      "steps": [
+        "DP[n, t] counts the ordered ways to roll n dice, each showing a value from 1 to S, so that the values sum to t. Every die shows at least 1, so any roll of N dice sums to at least N.",
+        "For N greater than 0, the sum is at least N, which is at least 1, so it can never equal 0. Equivalently, in the recurrence DP[n, t] = sum over k from 1 to S of DP[n-1, t-k], every term for t = 0 uses a negative index, which is treated as 0.",
+        "So there are no roll combinations that give a sum of 0, and DP[N, 0] = 0 for every N > 0."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q348": {
+      "model": "claude-haiku-5-5",
+      "value": "0",
+      "steps": [
+        "Every die shows a value of at least 1, so any roll of N dice has a total of at least N.",
+        "If the target T is less than N, no combination of N dice can reach it, because the smallest possible sum already exceeds T.",
+        "So DP[N,T] = 0 whenever T < N, regardless of the number of sides S."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q356": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The LP relaxation drops the integrality requirement, so every feasible solution of the ILP is also feasible for the LP. For a minimization problem, the LP optimum is therefore a lower bound on the ILP optimum.",
+        "Here the LP relaxation has optimal value 54.3. Any feasible integer solution of the ILP is a feasible LP point, so its objective value is at least 54.3, and the best ILP solution is at least 54.3 as well.",
+        "The statement is TRUE, so the answer is option a. The option b (FALSE) would only be correct if integrality could make the ILP optimum smaller than the LP optimum, which cannot happen when minimizing over a larger feasible region."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q357": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "For a minimization problem, the LP relaxation drops the integrality requirement, so its feasible region contains every feasible solution of the ILP. Therefore the LP optimum is a lower bound on the ILP optimum.",
+        "Any feasible ILP solution is also feasible for the LP relaxation, so its objective value is at least the LP optimum of 54.3. This means the ILP optimum is greater than or equal to 54.3, not less than or equal to it.",
+        "So the statement that the ILP optimum must be less than or equal to 54.3 is false. The claim only holds with equality when the LP optimum happens to be integral, and in general the ILP optimum can be strictly larger, so the answer is FALSE (option b)."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q360": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The ILP's feasible region is a subset of the LP relaxation's feasible region, because the relaxation only drops the requirement that variables be integers.",
+        "Finding an optimal LP solution with value 54.3 only shows that the LP relaxation has a feasible point. It says nothing about whether any integer point satisfies all the constraints.",
+        "A simple counterexample: the constraint 2x = 1 with x integer has a feasible LP relaxation (x = 0.5) but no integer solution, so the ILP can be infeasible even when the LP is feasible. Therefore the claim that the ILP is guaranteed to be feasible is false, and the answer is option b, FALSE."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q331": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A set S is half-independent exactly when the subgraph induced by S has maximum degree at most 1. Every independent set is half-independent, so the problem is at least as general as maximum independent set, which is NP-hard. To prove hardness, one reduces the known NP-hard problem to this one, not the other way round.",
+        "The claim that the problem is in P through maximum matching is wrong. A matching chooses edges, but a half-independent set is a vertex set whose induced subgraph has degree at most 1, and that constraint does not reduce to matching. The problem is in fact NP-hard.",
+        "Option b reverses the direction of the reduction. Reducing half-independent set to maximum independent set would only show that the first problem is no harder than the second, which does not establish NP-hardness.",
+        "Option a is the correct answer: yes, the problem is NP-hard, and this follows from a reduction from maximum independent set, which is the right direction for proving hardness."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q328": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Recall that increasing one edge's capacity raises the maximum flow only if that edge crosses every minimum (s,t)-cut, so a statement claiming this always holds needs a graph where some edge is on every minimum cut.",
+        "Statement 1 is false. Take vertices s, a, t with one edge s to a of capacity 1 and no edge into t. The maximum flow is 0, and raising the capacity of s to a (or any other edge) still gives maximum flow 0, because no path from s to t exists.",
+        "Statement 2 is false. Take two parallel edges from s to t, each of capacity 1, so the maximum flow is f = 2. After raising every capacity by 1, each edge has capacity 2 and the maximum flow becomes 4, which exceeds f + 1 = 3.",
+        "Neither statement is true, so the correct option is d."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q339": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Count the ordered rolls whose values add up to the target. With only one die, each roll is just a single face value, so the question is whether the target itself is a face of that die.",
+        "The die has 6 sides, so its faces are 1, 2, 3, 4, 5 and 6. The target sum is 4, which is one of those faces, so rolling a 4 is the only possible outcome that reaches the target.",
+        "Exactly one roll works, namely a single 4, so there is 1 way to reach the target sum of 4. The option of 0 is wrong because 4 is a valid face, and 2 or 3 are wrong because there is only one possible single-die outcome."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q340": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Count the ordered rolls: we need the number of ordered triples (a, b, c) where each die shows a value from 1 to 17 and the three values add up to 7. Because order matters, this is a count of ordered solutions, not of distinct multisets.",
+        "Since every die has at least 1 and the target is only 7, no single die can exceed 7 - 2 = 5, so the 17-sided limit never restricts anything. The problem reduces to counting positive integer solutions of a + b + c = 7.",
+        "Using stars and bars, the number of positive integer solutions of a + b + c = 7 is C(7 - 1, 3 - 1) = C(6, 2) = 15. So there are 15 ordered dice-roll permutations that reach the target of 7, which matches option b (15)."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q342": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "Each die shows a value from 1 to S, so N dice can sum to anything from N (all ones) to N×S (all maximum faces). The count is zero exactly when the target lies outside that range.",
+        "Option a is zero: if the target is less than N, it is impossible, since even the smallest roll of N dice gives at least N. Option b is also zero: if the target exceeds N×S, it is impossible, since the largest possible total is N×S.",
+        "Option c is not a guaranteed zero: divisibility by N has no bearing on feasibility. For example, with 2 dice of 3 sides and target 3, the rolls [1, 2] and [2, 1] both work, so the count is 2. Option d is not zero either: a target equal to N is reached by the single roll of all ones.",
+        "The scenarios where the answer is zero are option a (target less than the number of dice) and option b (target greater than the product of dice and sides)."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q343": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "With a single die, the achievable targets are exactly the values that the die can show, since the sum is just the one face that comes up.",
+        "A six-sided die has faces numbered 1 to 6, so no face shows 0 and nothing above 6 is possible. This rules out options a, c and d, which include 0 or 7.",
+        "The achievable targets are therefore 1, 2, 3, 4, 5 and 6, which is option b."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q353": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "In a DFS of an undirected graph, every non-tree edge joins a vertex to one of its ancestors, so every non-tree edge is a back edge and no cross edges can occur.",
+        "Option a is false because a graph with a cycle always has back edges. Option b is true for the reason above.",
+        "Option c is false because DFS runs in linear time and does not decide whether a Hamiltonian path exists, a problem that is NP-complete. Option d is true because two leaves are never ancestor and descendant of each other, so no back edge can join them, and the tree edges never join two leaves.",
+        "The true statements are option b (no cross edges) and option d (the leaves of T form an independent set)."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q371": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Deleting a vertex v outside S is a reduction step for this problem only if it is counted against the budget: any solution that uses v spends one unit of k, so after deleting v the remaining instance must be solved with budget k minus 1, not k.",
+        "Check the claim on a small case. Take S = {a, b} with a and b non-adjacent (two cliques of size 1) and a vertex v adjacent to both. Here k = 1, and the solutions {v}, {a} and {b} all work, so the reduction in the statement is not forced to delete v.",
+        "The statement's claim that the parameter can stay unchanged after deleting v is not justified: the deletion uses up one unit of the budget, so the parameter must drop by one. The statement is therefore FALSE."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q375": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Once the instance is modified, the disjoint problem reduces to deciding whether the vertices of S can each be paired with a distinct clique of G minus S, which is a bipartite matching question between S and those cliques.",
+        "Because S has k+1 vertices and at most k of them can be removed, at least one vertex of S must stay in the cluster graph, so the matching structure is what decides whether a valid deletion set T exists.",
+        "So the statement that the problem can be solved by a bipartite matching after modifying the input is correct, and the answer is TRUE."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q370": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The key fact is that cluster graphs are closed under taking induced subgraphs: a cluster graph contains no induced path on three vertices, so any induced subgraph of a cluster graph is also a cluster graph.",
+        "Any solution T must be disjoint from S, so every vertex of S remains in G minus T. Hence the subgraph induced on V(G) minus T contains the subgraph induced on S as an induced subgraph.",
+        "If the subgraph induced on S is not a cluster graph, then G minus T cannot be a cluster graph for any valid T, because it would have a non-cluster induced subgraph. So the instance is a NO instance and returning NO immediately is correct, which makes the statement TRUE (option a)."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q374": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "In the disjoint version, the set T to delete is disjoint from S, so every vertex of S, and in particular the whole clique in G[S], stays in G minus T.",
+        "Suppose a vertex v outside S is adjacent to some but not all vertices of a clique Q in G[S], and v is not in T. Pick a neighbour q1 of v in Q and a non-neighbour q2 of v in Q. Then v, q1, q2 induce a path v-q1-q2 (q1 and q2 are adjacent, v is not adjacent to q2), which is not a cluster graph.",
+        "So v must belong to every valid solution T, and deleting v is safe. Removing it leaves a valid instance with the budget reduced by 1, so the statement is true."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q373": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Deleting a vertex from the graph uses up one unit of the budget k, because the deleted vertices form the set whose size is bounded by k (or k in the disjoint version). So any rule that deletes a vertex must reduce the parameter by one, not leave it unchanged.",
+        "The statement's situation is a vertex v outside S that is adjacent to some but not all vertices of a clique K in G[S]. Such a v cannot be left alone safely: if it stays, the clique K would need to be split to make the graph a cluster graph, and the standard argument shows v itself must be deleted.",
+        "Since that deletion counts against the budget, the correct reduction is to delete v and decrease k by one. The statement claims the parameter stays the same, which is wrong, so the statement is FALSE."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q372": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "This is a reduction rule for DISJOINT CLUSTER VERTEX DELETION: when a vertex outside S is forced into any solution, it can be removed and k reduced by 1 without changing the answer.",
+        "Here S has k+1 vertices and induces a cluster graph. A vertex v outside S that is adjacent to two vertices u and w lying in different cliques of G[S] creates an induced path u-v-w, because u and w are not adjacent. Since any solution T of size at most k misses some vertex of S, the structure forced by S shows v must be deleted in every solution.",
+        "So the statement is true: deleting v and decreasing the parameter by 1 keeps the instance equivalent. The tempting FALSE answer would come from thinking the solution could instead remove u or w, but the rule is the standard safe reduction stated for this setting."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q377": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Recall the known fixed-parameter result for CLUSTER VERTEX DELETION: it can be solved in time 2^k times a polynomial in n, which is the form 2^k * n^O(1) stated in the option.",
+        "This matches the literature: Iwata, Oka and Yoshida gave an algorithm for Cluster Vertex Deletion running in roughly O(2^k * m) time using network flow, where m is the number of edges, which is 2^k * n^O(1). So the statement is true, and option a is correct.",
+        "The tempting alternative, option b, would require no such algorithm to exist, but that is contradicted by the 2^k-type algorithms above. Hence the statement is TRUE."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q369": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Cluster graphs are closed under taking induced subgraphs, because a graph is a cluster graph exactly when it has no induced path on three vertices (P3). So if an induced subgraph is not a cluster graph, no graph containing it as an induced subgraph can be a cluster graph.",
+        "In this problem the solution T must be disjoint from S, so every vertex of S stays in V(G) \\ T. Therefore G[S] is always an induced subgraph of G - T for any valid T.",
+        "Since G[S] is not a cluster graph, G - T is not a cluster graph for every candidate T. No valid T exists, so the correct answer in this case is NO, not YES.",
+        "The statement claims the answer should be YES, which is wrong, so it is FALSE."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q368": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A cluster graph is a disjoint union of cliques, so the question is whether having no induced path on 3 vertices forces every connected part of the graph to be a clique.",
+        "Suppose two vertices in the same connected component are not adjacent. Take a shortest path between them; it has length at least 2, and its first three vertices form an induced path on 3 vertices, since a shortest path has no shortcut edges.",
+        "So if the graph has no induced P3, every connected component has all its vertices pairwise adjacent, which makes each component a clique. Conversely, a clique union has no induced P3, because the endpoints of any 3-vertex path inside one clique are adjacent.",
+        "Therefore the statement is true, and the option claiming it is FALSE is wrong."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q344": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A recurrence for counting dice outcomes should condition on the value i shown by the last die, so the remaining N-1 dice must reach the target T minus i. The sum must run over all S faces, from i = 1 to S, and the subproblem must use N-1 dice.",
+        "Option a stops the sum at S-1, so it ignores the face showing S and undercounts. Option b keeps N dice instead of N-1, so it never reduces the problem and would not terminate. Option d adds i to T instead of subtracting it, which moves away from the target rather than toward it.",
+        "Option c sums i from 1 to S, uses DP[N-1, ...] for the remaining dice, and subtracts each face value from the target, so it has the correct structure. The max(T-i, 0) clamp only keeps the index non-negative; the base cases handle the zero-sum and no-dice situations.",
+        "So the correct recursive formula is option c."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q349": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The standard method counts ordered sequences with a DP table dp[i][t], the number of ways for the first i dice to sum to t. Each entry is the sum of dp[i-1][t-f] over all faces f from 1 to S.",
+        "There are N dice, and for each die the target sums t range over 0 to T. Filling each cell means trying up to S faces, so the work is N × T × S.",
+        "Each cell takes O(S) time, and there are O(N·T) cells, so the total running time is O(N·S·T), which is option a. The other options, such as O(N²·S·T) or O(N·log(N·T)), do not match this table size and per-cell cost."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q354": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Every non-tree edge of a DFS tree joins a vertex to one of its ancestors, so the root-to-vertex paths of T give useful bags: the bag of a vertex can be its set of ancestors plus itself, and the tree depth q bounds how large these bags can be.",
+        "Treewidth: the bags formed by the ancestors of each vertex form a tree decomposition of width at most q, so the treewidth of G is at most q. Pathwidth: the treedepth of G is at most q+1 (the DFS tree is an elimination forest of height q+1), and pathwidth is at most treedepth minus 1, so the pathwidth of G is at most q. Hence the statements about treewidth and pathwidth are both true, and the claim of no relation is false.",
+        "Since the treewidth is at most q, dynamic programming over a tree decomposition solves Maximum Independent Set in time 2^{O(q)} n^{O(1)}, which is within the bound stated in the last option.",
+        "So the correct options are the ones saying the treewidth is at most q, the pathwidth is at most q, and Maximum Independent Set can be solved in the stated time bound; the option claiming no relation between q and treewidth is wrong."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q350": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Recall the hereditary property: if a family is hereditary, then every subset of a member of the family is also a member. Here, a set is good when it contains at most three complete couples.",
+        "Take a good set A and any subset B of A. A couple counts toward B only if both of its people lie in B, and then both people also lie in A, so every couple fully inside B is also fully inside A.",
+        "So the number of couples inside B is at most the number of couples inside A, which is at most three. Hence B is also good, and the statement that the family satisfies the hereditary property is true."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q325": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "This is the interval scheduling problem. The known greedy rule for choosing a maximum set of non-overlapping intervals is to repeatedly pick the compatible request that finishes earliest, and then discard everything that conflicts with it.",
+        "Check the rivals against this. Earliest start time fails because a request can start first yet run very long and block many others, as with (2, 51) in the example. Fewest conflicts fails on the standard counterexample where a request with few conflicts still blocks a better pair. Smallest duration fails too: take X = (3, 4), Y = (1, 3.5) and Z = (3.6, 6). X has the smallest duration and conflicts with both Y and Z, so picking it yields only 1 request, while Y and Z together give 2.",
+        "Earliest finish time always leaves the most room for the remaining requests. An exchange argument shows that replacing the first pick of any optimal solution with the earliest-finishing request keeps the solution feasible and no larger, so this rule always reaches an optimal solution. The answer is option c."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q332": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A disk can sit on another only if it is strictly smaller in width, depth and height than the disk below it, with no rotation allowed.",
+        "The upper disk is [2,1,2] and the lower disk is [3,2,3]. Comparing them: width 2 is less than 3, depth 1 is less than 2, and height 2 is less than 3.",
+        "All three comparisons are strict, so the condition holds and the disk [2,1,2] can be placed above [3,2,3]. The answer is YES."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q334": {
+      "model": "claude-haiku-5-5",
+      "value": "11",
+      "steps": [
+        "This is a maximum-weight chain problem: a disk can sit on another only if it is strictly smaller in width, depth and height, and the stack's total height is the sum of the heights of the disks used, so we look for the chain with the largest height sum.",
+        "Check which pairs can be stacked. The disk (3, 2, 2) can sit on (5, 5, 9), since 3 < 5, 2 < 5 and 2 < 9. The disk (3, 1, 1) can also sit on (5, 5, 9), since 3 < 5, 1 < 5 and 1 < 9.",
+        "The disks (3, 2, 2) and (3, 1, 1) cannot be stacked on each other, because their widths are both 3 and the width must be strictly smaller. The disk (3, 5, 7) cannot sit on (5, 5, 9) either, because the depths are both 5. So the only stacks of two or more disks are (5, 5, 9) with one of the two small disks on top of it.",
+        "The best stack is (5, 5, 9) at the bottom with (3, 2, 2) on top, giving a total height of 9 + 2 = 11. The alternative with (3, 1, 1) gives only 9 + 1 = 10, and the disk (3, 5, 7) alone gives 7, so the answer is 11."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q327": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Key idea: in a tree, any vertex of degree one (a leaf) must be matched to its only neighbour in every perfect matching, so an algorithm that always removes a leaf together with its neighbour is safe, while removing a high-degree vertex can make it miss a matching.",
+        "Algorithm A fails on the path with four vertices 1-2-3-4, which has a perfect matching {1-2, 3-4}. Its maximum-degree vertices are 2 and 3; if it picks 2 and the edge 2-3, it deletes 2 and 3, leaves 1 and 4 isolated with no edges, and wrongly outputs \"no perfect matching\".",
+        "Algorithm B always picks a vertex of minimum non-zero degree. While the remaining forest has any edge, every tree component with an edge has a leaf, so the chosen vertex has degree one and its single edge is forced, which is exactly the safe leaf-matching move.",
+        "Algorithm B therefore always gives the correct answer, including when isolated vertices remain (it correctly reports no perfect matching) and when everything is removed (a perfect matching exists). So only option c, where B is always correct and A is not, is right."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q326": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Treewidth measures how far a graph is from being a tree. Trees (and forests) have treewidth one, so any graph containing a cycle must have treewidth at least two.",
+        "A simple cycle on n vertices can be decomposed with bags of size three: fix vertex v1 and use the bags {v1, vi, vi+1} for i = 2, ..., n-1. These bags form a valid tree decomposition (a path of bags) with maximum bag size three, so the width is two.",
+        "So the treewidth of C_n is two for every n of at least three, regardless of whether n is odd or even, and it does not grow with n. The answer is Two (option b), not One, not n, and not a function of n like floor or ceiling of n/2."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q329": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Check the three parts of the LP against the flow definition: capacity limits on each edge, flow conservation at every vertex other than s and t, and non-negativity. Also note that the sums are implicitly over existing edges only, because no variable exists for a non-edge.",
+        "Under that reading, the second constraint sums x_uv over in-neighbours u of v and x_vw over out-neighbours w of v, which is exactly flow conservation at v. The capacity and non-negativity constraints match the definition of a feasible flow.",
+        "The objective sums x_ut over the in-neighbours u of t, which is the total flow entering t. Conservation at every vertex except s and t, together with the fact that s has no incoming edges and t has no outgoing edges, gives total flow out of s equal to total flow into t. So the LP maximises the value of a feasible flow, and option a is correct. Option b is wrong because the objective already only uses in-neighbours of t, and option c is wrong because the sums are already restricted to edges, so that restriction is implicit."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q351": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "This is the augmentation property of a matroid. To check it, look at how adding one element x to B can make B ∪ {x} not good: that happens only when B already contains exactly three complete couples and x completes a fourth couple.",
+        "Take A and B good with |A| > |B| and A ∩ B = ∅. Since A is nonempty and disjoint from B, every x in A \\ B is outside B. If B has at most two complete couples, adding any such x leaves at most three complete couples, so B ∪ {x} is good.",
+        "If B has exactly three complete couples, then any x in A \\ B that is good to add must have its partner outside B, or else it would complete a fourth couple. A bad x must be the partner of a half-couple element of B. So the number of bad elements is at most the number k of half-couple elements in B.",
+        "Since B has three complete couples (6 elements) plus k half-couple elements, |B| = 6 + k, so |A| ≤ k < |B|. This contradicts |A| > |B|, so some x in A \\ B works and B ∪ {x} is good. The statement is true, so option a (TRUE) is correct and option b (FALSE) is wrong.",
+        "Hence the family of good sets satisfies the augmentation property, which together with the hereditary property makes it a matroid. The statement in the question holds, so the answer is a."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q333": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A disk can sit on top of another only if its width, depth and height are all strictly smaller than the corresponding dimensions of the disk below it.",
+        "Here the disk below is [3,2,3] and the proposed upper disk is [2,2,2]. The width 2 is smaller than 3 and the height 2 is smaller than 3, but the depth 2 is not strictly smaller than the depth 2.",
+        "Because the depth condition fails, [2,2,2] cannot be placed above [3,2,3], so the answer is NO (option b)."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q336": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The DP is only correct if, when DP[j] is read, it already holds the final best stack value for disk d_j. That requires d_j to have been fully processed before d_i uses it.",
+        "The alternate approach processes disks in index order, not in size order. A disk d_j that can sit on top of d_i may have a larger index than i, so DP[j] has not been updated yet when DP[i] reads it.",
+        "So the values looked up may be stale or uncomputed, and the answer can be wrong. Option c is the correct assessment. Option a is false, and option b is false because the loop does check every disk j, so no disk is missed; the problem is the processing order."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q330": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Write Y = X1*X2 and Z = X2*X3. Both products share the die roll X2, so they are not built from disjoint random variables. Independence needs P(Y=y, Z=z) = P(Y=y)P(Z=z) for all values, so one counterexample is enough to rule it out.",
+        "Check the joint event Y = 1 and Z = 1. This requires X1 = X2 = X3 = 1, which has probability 1/216. But P(Y = 1) = 1/36 and P(Z = 1) = 1/36, so their product is 1/1296. Since 1/216 is not 1/1296, Y and Z are not independent.",
+        "Compute the expectations. E[Y] = E[X1]E[X2] = 3.5 x 3.5 = 12.25, and similarly E[Z] = 12.25, so E[Y]E[Z] = 12.25^2. Next, E[Y*Z] = E[X1]E[X2^2]E[X3] = 3.5 x (91/6) x 3.5, because E[X2^2] = (1+4+9+16+25+36)/6 = 91/6 which is not 12.25. So E[Y*Z] is not equal to E[Y]E[Z], even though the dependence does not show up in the expectation. The correct statement is that Y and Z are not independent and E[Y*Z] is not equal to E[Y]E[Z]."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q352": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The exchange property says: if A and B are good with |A| > |B|, some x in A \\ B makes B ∪ {x} good. So the question is whether the family of good sets (sets containing at most three complete couples) has this property, with no assumption on A ∩ B.",
+        "Adding one element x to B can only create a new complete couple if x's partner is already in B and that couple was half-filled in B. So B ∪ {x} can break the rule only when B already has exactly three complete couples and a half-filled couple whose missing partner is x.",
+        "Suppose such a bad case occurs for every x in A \\ B. Then A would have to lie inside B plus that single partner element. Since A has more than |B| elements and at most three complete couples, this forces A to contain four complete couples, which is not allowed. So some x in A \\ B always works.",
+        "Hence the family of good sets satisfies the exchange property, so the statement in option a (TRUE) is correct. Option b is wrong because no counterexample exists under the complete-couples reading."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q337": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Sorting the disks by non-decreasing height means that any disk d_j that can sit on top of d_i must have strictly smaller height, so it must appear before d_i (j < i). Therefore every candidate for the disk above d_i is already visited when DP[i] is updated.",
+        "Each DP[j] with j < i is final before it is used, because all updates to DP[j] come from indices smaller than j, which are processed earlier in the increasing-index loop. So the values looked up are always correct when needed.",
+        "The strict-fit check (smaller in width, depth and height) is still applied to each pair, so equal-height disks are never stacked on each other. Hence the recurrence DP[i] = max(DP[i], DP[j] + H_i) correctly builds the optimal stack, and the approach is correct."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q363": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The intersection A_0 ∩ A_1 ∩ A_2 contains exactly the sequences in which none of the digits 0, 1 and 2 occurs, since each A_i is the set of sequences where digit i does not occur.",
+        "Every sequence of length n ≥ 1 has at least one position, and each position must hold one of the digits 0, 1 or 2. Since all three digits are forbidden, no such sequence can be built, so the intersection is empty.",
+        "The size of the intersection is 0, which is option d. The tempting option a (3^n) is the size of the full set of all sequences, not of this intersection, and options b and c are not supported by the argument."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q335": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The DP is only correct if, when DP[i] is computed, every value it reads is already final and every disk that can sit on d_i has been considered. Check both conditions for the given loop, which scans j < i in increasing order of i.",
+        "The lookup DP[j] for j < i is fine, because those values are computed earlier and are correct. The real flaw is the range of j: the loop only checks disks with index j < i, but the array is not sorted by size, so a disk d_j with j > i can still fit on top of d_i and is never considered.",
+        "Counterexample: take d_1 = (5,5,5) and d_2 = (1,1,1). d_2 fits on top of d_1, but when i = 1 the loop has no j < 1 to check, so DP[1] stays at 5 instead of 6. The approach misses this stack.",
+        "So the approach is incorrect because it can miss disks that can be placed on top of d_i, since the array is not sorted by size. Option b is the correct answer, and option a is wrong; option c is wrong because the values it reads are already computed correctly."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q362": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Each set A_i is the set of sequences in which the digit i does not occur, so a sequence in A_i ∩ A_j avoids both digit i and digit j (for i ≠ j).",
+        "With i and j both excluded, only the one remaining digit k from {0, 1, 2} can be used, so every position of the sequence must hold k.",
+        "That leaves exactly one sequence for each pair (the constant sequence of the remaining digit), so the size of each pairwise intersection is 1, which is option c."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q338": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "This is the stacking-disks problem, which is solved with dynamic programming: sort the disks, then for each disk find the best stack that can sit on top of it using only disks it strictly dominates in width, depth and height.",
+        "Sorting the N disks takes O(N log N). The DP then has one subproblem per disk, and each subproblem scans the other disks (up to N of them) to find which ones can sit below it, so the scanning costs O(N) per subproblem.",
+        "That gives N subproblems of O(N) work each, so the total is O(N) times O(N), which is O(N^2). The sorting cost O(N log N) is dominated by this, so the overall complexity is O(N^2). The O(N log N) option is too small because the DP still checks pairs of disks, and the O(N^3) and O(N^2 log N) options overcount the work."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q367": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A number in [1; r] is not relatively prime to n exactly when it shares at least one prime factor with n, that is, when it is divisible by at least one of the primes p_1, ..., p_k. So the set we want to count is the union of the sets S_i over i = 1 to k.",
+        "Option b uses an intersection of the sets U together with S_i. That would require a number to be in every S_i, meaning divisible by all the prime factors at once, which is far too strict and gives the wrong count.",
+        "Option c takes a union of the sets U together with S_i. Since each S_i is contained in U, this union is just U, which counts every number in [1; r] and not only those sharing a factor with n. So it is also wrong.",
+        "Therefore the correct choice is option a, the size of the union of S_i for i from 1 to k, which counts exactly the integers in [1; r] that are not relatively prime to n."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q355": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A tree deletion set S leaves G \\ S as a tree, which is in particular a forest. So every tree deletion set is also a feedback vertex set, and the smallest feedback vertex set can never be larger than the smallest tree deletion set: beta(G) is at most alpha(G).",
+        "The inequality alpha(G) at most beta(G) is therefore wrong, and so is any claim of equality for all graphs, since the requirement that G \\ S be connected can force extra vertices into the tree deletion set.",
+        "Take G to be two disjoint triangles. Deleting one vertex from each triangle gives a feedback vertex set of size 2, but the remainder has two separate components, so it is not a tree. Any tree deletion set needs at least 3 vertices here, so alpha(G) is strictly greater than beta(G).",
+        "So alpha(G) at least beta(G) always holds, and there are graphs where the inequality is strict. This is the statement in the first option."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q366": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The multiples of a prime p_i in the interval [1; r] are p_i, 2p_i, 3p_i, and so on, up to the largest multiple not exceeding r. So the count is the number of positive integers j with j·p_i ≤ r, which means j ≤ r/p_i.",
+        "Since j must be a whole number, the largest possible j is the integer part of r/p_i. This is the floor of r/p_i, not the ceiling, because a partial multiple beyond r does not count.",
+        "So the number of elements of S_i is floor(r/p_i), which is the option written with the floor brackets around r/p_i. The ceiling version overcounts whenever p_i does not divide r, and the options with p_i/r are not meaningful counts since they are less than 1 in most cases."
+      ]
+    },
+    "cs4021-2024-t2-endterm-fn-q364": {
+      "model": "claude-haiku-5-5",
+      "value": "36",
+      "steps": [
+        "The passage defines the sequence length as n, so with n = 4 we count sequences of length 4 over {0, 1, 2} in which all three digits appear, using inclusion-exclusion on the bad sets A0, A1, A2.",
+        "There are 3^4 = 81 sequences of length 4 in total. Each set Ai (digit i missing) has 2^4 = 16 sequences, so the three single sets contribute 3 × 16 = 48.",
+        "Each pairwise intersection, such as A0 ∩ A1, contains only sequences made of the one remaining digit, giving 1 sequence each, so the three pairs contribute 3 × 1 = 3. The triple intersection A0 ∩ A1 ∩ A2 is empty, contributing 0.",
+        "The number of bad sequences is 48 − 3 + 0 = 45, so the good sequences number 81 − 45 = 36. This matches the count of surjections from 4 positions onto 3 digits, 3^4 − 3·2^4 + 3·1^4 = 36. The answer is 36."
+      ]
+    }
+  }
+}

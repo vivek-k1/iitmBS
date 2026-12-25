@@ -1,0 +1,246 @@
+{
+  "paperId": "da5006-2026-t2-quiz2-na",
+  "questions": {
+    "da5006-2026-t2-quiz2-na-q18": {
+      "model": "claude-haiku-5-5",
+      "value": "294912",
+      "steps": [
+        "A standard convolution layer has one kernel of size k x k x C_in for each output channel, so its weight count is k x k x C_in x C_out. Bias terms are excluded here, and the spatial size (14x14) and padding do not change the parameter count.",
+        "Here k = 3, C_in = 128 (from the input 14x14x128) and C_out = 256 (from the output 14x14x256). Multiplying gives 3 x 3 x 128 x 256 = 9 x 32768 = 294912 parameters."
+      ]
+    },
+    "da5006-2026-t2-quiz2-na-q20": {
+      "model": "claude-haiku-5-5",
+      "value": "917504",
+      "steps": [
+        "A convolution layer with no bias has parameters equal to kernel height times kernel width times input channels times output channels.",
+        "The first 1x1 conv maps 256 to 256 channels, giving 1 x 1 x 256 x 256 = 65,536 parameters. The 3x3 conv maps 256 to 256 channels, giving 3 x 3 x 256 x 256 = 589,824 parameters.",
+        "The last 1x1 conv maps 256 to 1024 channels, giving 1 x 1 x 256 x 1024 = 262,144 parameters. Adding the three: 65,536 + 589,824 + 262,144 = 917,504 total parameters."
+      ]
+    },
+    "da5006-2026-t2-quiz2-na-q21": {
+      "model": "claude-haiku-5-5",
+      "value": "75600",
+      "steps": [
+        "Total anchors equal the number of spatial locations on each pyramid level, multiplied by the anchors per location, and then summed over all levels.",
+        "The locations are 80 x 80 = 6400 on P3, 40 x 40 = 1600 on P4, and 20 x 20 = 400 on P5, giving 8400 locations in total.",
+        "With 9 anchors at each location, the total is 8400 x 9 = 75600 anchors per image."
+      ]
+    },
+    "da5006-2026-t2-quiz2-na-q22": {
+      "model": "claude-haiku-5-5",
+      "value": "0.212",
+      "steps": [
+        "IoU is the area of intersection divided by the area of union of the two boxes, where union = area A + area B - intersection.",
+        "Box A spans x from 2 to 10 and y from 2 to 12, so its area is 8 x 10 = 80. Box B spans x from 6 to 14 and y from 5 to 15, so its area is 8 x 10 = 80.",
+        "The overlap runs x from 6 to 10 (width 4) and y from 5 to 12 (height 7), so the intersection area is 4 x 7 = 28. The union is 80 + 80 - 28 = 132.",
+        "IoU = 28 / 132 = 0.2121..., which rounds to 0.212."
+      ]
+    },
+    "da5006-2026-t2-quiz2-na-q19": {
+      "model": "claude-haiku-5-5",
+      "value": "57802752",
+      "steps": [
+        "For a standard convolution, the number of multiply-accumulates is output height × output width × output channels × (kernel height × kernel width × input channels). Bias is ignored, so it adds nothing.",
+        "With same padding and stride 1, the output stays 14×14. Each of the 14×14×256 output values needs 3×3×128 = 1152 multiply-accumulates, so the count is 14 × 14 × 256 × 1152.",
+        "14 × 14 × 256 = 50,176, and 50,176 × 1152 = 57,802,752. So the total is 57,802,752 MACs (about 57.8 million). Using the input channels or the output channels in the wrong place gives a different count, so keep the kernel terms tied to the input channels."
+      ]
+    },
+    "da5006-2026-t2-quiz2-na-q23": {
+      "model": "claude-haiku-5-5",
+      "value": "0.645",
+      "steps": [
+        "The attention weights come from a softmax over the scores, so each weight is exp(score_i) divided by the sum of exp(score_j) over all keys j.",
+        "The scores are dot products with q = [1,2]^T: q^T k1 = 1, q^T k2 = 2, and q^T k3 = 3.",
+        "The exponentials are 2.72, 7.39 and 20.09, which sum to 30.20. So α3 = 20.09 / 30.20 ≈ 0.665, meaning the key k3 gets about 66.5% of the attention."
+      ]
+    },
+    "da5006-2026-t2-quiz2-na-q2": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Think about what a deeper plain network must learn. In principle it could copy a shallower network and pass extra layers as identity, so the training error should not be worse, but gradient-based optimization does not find that solution easily.",
+        "Option a is wrong because the higher training error is not overfitting; overfitting would show up as low training error with high test error. Option c is wrong because BatchNorm does not guarantee anything of the kind. Option d is wrong because sigmoid activations make vanishing gradients worse, not better.",
+        "Option b is correct: optimization becomes harder in very deep plain networks, and skip connections make identity mappings easy to learn and keep gradients flowing, so the deeper model can match or beat the shallower one on training error."
+      ]
+    },
+    "da5006-2026-t2-quiz2-na-q3": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "MobileNetV1 is built to cut the multiply-add count of a standard convolution, so the key question is which building block it uses to do this.",
+        "A standard convolution mixes spatial filtering and channel mixing in one step, which is expensive. MobileNetV1 splits it into a depthwise convolution (one spatial filter per input channel) followed by a 1x1 pointwise convolution that mixes channels.",
+        "Dilated convolutions enlarge the receptive field without reducing cost, ROI pooling is a region-extraction step used in detection models, and replacing convolutions with fully-connected layers would increase parameters rather than reduce computation. So the depthwise separable convolution option is the correct one."
+      ]
+    },
+    "da5006-2026-t2-quiz2-na-q4": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "EfficientNet proposes a systematic way to scale a convolutional network when more compute is available, rather than tuning one dimension at a time.",
+        "Its method, compound scaling, grows network depth, width and input resolution together, controlled by one compound coefficient phi, with fixed ratios between the three factors found by a small grid search.",
+        "Options a, b and d each scale only one dimension or trade depth against width, which is single-dimension or ad hoc scaling rather than the EfficientNet idea. Option c, compound scaling of depth, width and resolution with a single coefficient, is the correct choice."
+      ]
+    },
+    "da5006-2026-t2-quiz2-na-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Catastrophic forgetting happens when fine-tuning updates pretrained backbone weights too aggressively, overwriting the features learned earlier. The fix should therefore limit how much those pretrained weights move.",
+        "Differential learning rates do this directly: the backbone gets a small learning rate so its pretrained features change slowly, while the newly added head gets a larger rate so it can learn the new task quickly.",
+        "Very high weight decay on the backbone pulls weights toward zero, which erodes the pretrained features rather than protecting them. Replacing ReLU with sigmoid and removing skip connections change the architecture and do not address forgetting. So the answer is the option using a small learning rate for the backbone and a larger one for the head."
+      ]
+    },
+    "da5006-2026-t2-quiz2-na-q6": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Think about which visualisation technique uses gradients flowing back into a convolutional layer to explain a network's prediction for a chosen class.",
+        "Grad-CAM computes the gradient of the target class score with respect to the feature maps of a convolutional layer, averages these gradients to get one weight per channel, and forms a weighted sum of the feature maps followed by a ReLU to produce a class-discriminative heatmap.",
+        "Grad-CAM is the only option that does this. PCA and t-SNE are dimensionality reduction methods that do not produce class heatmaps, and histogram equalization is an image contrast adjustment that uses no gradients or network features."
+      ]
+    },
+    "da5006-2026-t2-quiz2-na-q7": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A two-stage detector first generates region proposals and then classifies and refines each proposed region. A Region Proposal Network (RPN) followed by ROI feature extraction (ROI pooling or ROI align) is the hallmark of this design.",
+        "SSD, YOLO and RetinaNet are all single-stage detectors. They predict boxes and classes directly from feature maps in one pass and do not use an RPN with ROI feature extraction.",
+        "Faster R-CNN is the classic two-stage detector that combines an RPN with ROI feature extraction. So the answer is Faster R-CNN, option c."
+      ]
+    },
+    "da5006-2026-t2-quiz2-na-q8": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "RetinaNet is a one-stage object detector, and its main contribution is a training loss that handles the huge imbalance between many easy background anchors and few object anchors.",
+        "ROI Align belongs to two-stage detectors such as Mask R-CNN, and depthwise separable convolutions come from efficient architectures like MobileNet. Self-attention is the core of transformer detectors such as DETR, so none of these is RetinaNet's key idea.",
+        "The option that matches RetinaNet's key contribution is focal loss, which down-weights well-classified easy examples so training is not dominated by background anchors. So the answer is: Focal loss to address class imbalance."
+      ]
+    },
+    "da5006-2026-t2-quiz2-na-q9": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Recall the difference between the main pixel-level and region-level vision tasks: some assign a label to every pixel, while others find and separate individual objects.",
+        "The question asks for a model that gives each pixel a class label but does not distinguish between separate objects of the same class. Object detection draws boxes around objects, and captioning produces a sentence, so neither fits.",
+        "Instance segmentation does separate individual objects, so it is not the answer. Semantic segmentation labels every pixel by class and treats all objects of one class as a single region, which matches the description, so the answer is Semantic segmentation."
+      ]
+    },
+    "da5006-2026-t2-quiz2-na-q10": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Recall the basic property of self-attention: every token computes attention weights against every other token in the same layer, with no recurrence or convolution needed to link them.",
+        "Option a is false because transformers drop recurrence and process all positions in parallel. Option b is false because transformers handle variable-length inputs, using padding and masks. Option d is false because transformers do not need optical flow; vision transformers work directly on image patches.",
+        "Option c is the true statement: within a single self-attention layer, any token can directly exchange information with any other token, so the only remaining option is the correct one."
+      ]
+    },
+    "da5006-2026-t2-quiz2-na-q11": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A bottleneck block is designed to save computation: a cheap 1x1 convolution first reduces the number of channels, the costly spatial work is done on the smaller tensor, and another 1x1 convolution then restores the channel count.",
+        "Option a (3x3, 3x3, 3x3) is the plain basic block used in ResNet-18 and ResNet-34, with no channel reduction. Option c (5x5, 3x3, 1x1) and option d (1x1, 1x1, 3x3) do not match the reduce-process-expand pattern, since the 3x3 sits in the wrong place or the kernel sizes are wrong.",
+        "So the three convolutions in a standard ResNet-50 bottleneck are 1x1, then 3x3, then 1x1, which is option b."
+      ]
+    },
+    "da5006-2026-t2-quiz2-na-q12": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall what a 1×1 convolution does: it mixes the channels at each spatial position without looking at neighbouring pixels, so it leaves the height and width of the feature map unchanged.",
+        "In GoogLeNet/Inception modules, 1×1 convolutions are placed before the expensive 3×3 and 5×5 convolutions and after the pooling branch. Since they have fewer output channels than input channels, they shrink the depth of the tensor, which cuts the number of multiplications.",
+        "Each 1×1 convolution is followed by a ReLU, so it also adds extra non-linearity without changing the spatial size. The option that matches this bottleneck role and the added non-linearity is option b. Option a is wrong because spatial resolution is unchanged, option c is wrong because pooling is a separate branch, and option d describes residual connections from ResNet."
+      ]
+    },
+    "da5006-2026-t2-quiz2-na-q13": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Recall how object detectors are organised: two-stage detectors (such as the R-CNN family) first produce candidate regions and then classify and refine them, while single-stage detectors (such as YOLO or SSD) predict classes and boxes directly from the feature map in one pass.",
+        "Option a is false, because two-stage detectors such as Faster R-CNN rely on CNN backbones for their feature extraction.",
+        "Option b is false, because single-stage detectors regress bounding box coordinates directly; that is part of how they work.",
+        "Option d is false, because ROI pooling belongs to the two-stage pipeline, where region proposals are pooled into fixed-size features. Single-stage detectors do not need it.",
+        "Option c is the correct statement: two-stage detectors typically generate region proposals first and then classify and refine each proposal."
+      ]
+    },
+    "da5006-2026-t2-quiz2-na-q14": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In a vanilla RNN, backpropagation through time multiplies the gradient by the recurrent Jacobian once for every time step that the error travels back through.",
+        "When the Jacobians have spectral norm below 1, which is typical for the recurrent weight matrix combined with saturating tanh derivatives, these repeated products shrink the gradient exponentially with the number of steps.",
+        "Data augmentation, convolutions before the RNN, and attention layers do not by themselves cause this repeated shrinking of the gradient through time, so those options are wrong.",
+        "The cause of vanishing gradients in vanilla RNNs is repeated multiplication by Jacobians whose spectral norm is often less than 1, which is option b."
+      ]
+    },
+    "da5006-2026-t2-quiz2-na-q15": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "Batch normalisation normalises activations using batch statistics during training and running statistics at inference. With small batches, the batch mean and variance are noisy, so their effect on fine-tuning needs careful handling.",
+        "Option a is true in practice: freezing the running statistics (keeping BN in eval mode) removes the noisy batch-level updates and can make fine-tuning more stable. Option b is also true: if the new dataset's distribution differs, re-estimating the BN statistics on the new data can help the network adapt to that shift.",
+        "Option c is false: with batch size 1, the batch statistics are unreliable or degenerate, so BN does not always help and can hurt. Option d is false: eval mode only changes how the mean and variance are computed (using running statistics); the learned scale γ and shift β are still applied and can still be trained.",
+        "The statements that can be true in practice are a and b."
+      ]
+    },
+    "da5006-2026-t2-quiz2-na-q16": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Recall what each loss is designed for: Smooth L1 and focal loss are standard detection losses, IoU-based losses are used directly for boxes, and two-stage detectors train the Region Proposal Network with its own objectness and box terms.",
+        "Option a is true. Smooth L1 (Huber) behaves like squared loss for small errors and like absolute loss for large errors, so large outlier offsets do not dominate the box regression gradient. Option b is true. Focal loss down-weights easy, well-classified examples so the many easy background anchors do not overwhelm the few foreground ones.",
+        "Option c is false. IoU-based losses (such as IoU, GIoU, DIoU and CIoU) are widely used for box regression, often preferred because they optimise overlap directly. Option d is true. The RPN is a small network that predicts objectness (foreground vs background) and refines box offsets, and each has its own loss term.",
+        "So the true statements are a, b and d; only c is false."
+      ]
+    },
+    "da5006-2026-t2-quiz2-na-q17": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Recall the key difference between soft and hard attention: soft attention takes a weighted average over all locations, so every operation is smooth, while hard attention picks a location (or samples one) at each step, which breaks differentiability.",
+        "Option a is true: soft attention is a weighted sum with differentiable softmax weights, so gradients flow through it and it trains with ordinary backpropagation. Option b is true: because hard attention samples discrete choices, the gradient cannot pass through the sampling step, so methods like REINFORCE (a score-function gradient estimator) are used instead.",
+        "Option c is false: the word \"always\" is wrong. Soft attention touches every location, so it costs more per step over the full input, whereas hard attention can look at only a few sampled locations and may be cheaper at test time. Option d is true: in cross-attention, queries come from the decoder and keys and values come from the encoder, so a word in a caption can attend to relevant image regions.",
+        "The true statements are a, b and d; option c is the only one that is false."
+      ]
+    }
+  }
+}

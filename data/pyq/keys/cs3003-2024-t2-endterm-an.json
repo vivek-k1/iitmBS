@@ -1,0 +1,246 @@
+{
+  "paperId": "cs3003-2024-t2-endterm-an",
+  "questions": {
+    "cs3003-2024-t2-endterm-an-q75": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "In a best-first Branch-and-Bound search, a complete tour is found at a leaf, and it is optimal once no unexpanded node has a lower bound than that tour's cost.",
+        "The leaf nodes in the tree are e1 (AB, 282), e2 (not AB, 286), d3 (BD, 300), d4 (not BD, 305), c4 (not AD, 308) and d2 (not BD, 342). The cheapest of these is e1 with cost 282.",
+        "The only internal node with a bound below 282 is d1 (271), and its only child e2 has cost 286, so no unexplored branch can give a cheaper tour. Hence the tour at e1 costs 282 and is optimal, which gives the answer e1,282."
+      ]
+    },
+    "cs3003-2024-t2-endterm-an-q73": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A heuristic is admissible if, for every node, its Manhattan estimate never exceeds the true cheapest cost to reach the goal G.",
+        "Reading grid positions from the figure (column, row from top), G is at (2,0), A (3,2), B (8,2), C (5,3), D (1,4), E (0,7), F (6,7) and S (3,9). Manhattan estimates are then: S 10, F 11, E 9, C 6, B 8, D 5, A 3, G 0.",
+        "Cheapest true costs to G are: S 24 (S-F-C-A-G), F 16 (F-C-A-G), E 16 (E-D-G), C 8 (C-A-G), B 12 (B-G), D 8 (D-G), A 4 (A-G). Every estimate is at or below its true cost, so the heuristic is admissible; the answer is the option saying it is admissible."
+      ]
+    },
+    "cs3003-2024-t2-endterm-an-q74": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "Branch-and-Bound refines the live node with the lowest cost value next (best-first), breaking ties by reference number. Children are only created when a node is refined.",
+        "After a1 (254) is refined, its children are b1 (254) and b2 (279). b1 has the lower cost, so it is refined second.",
+        "b1's children are c1 (302) and c2 (271). c2 is the cheapest live node, so it is refined third. Its children are d1 (271) and d2 (342), so the live nodes are now d1 (271), b2 (279), c1 (302) and d2 (342).",
+        "d1 (271) is the cheapest live node, so it is refined fourth. Its children e1 (282) and e2 (286) are now live, but b2 (279) is still cheaper than both, so b2 is refined fifth. The answer is b1,c2,d1,b2."
+      ]
+    },
+    "cs3003-2024-t2-endterm-an-q71": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "Branch and Bound expands the open path with the lowest cost so far (sum of edge costs from S), and the cycle-avoiding variant never extends a path to a node already on that path. The goal is accepted when its path is popped from the queue.",
+        "From S the open paths are S-F (8), S-E (12). Expanding S-F gives S-F-B (16), S-F-C (16), S-F-D (20); expanding S-E gives S-E-D (20).",
+        "Expanding S-F-C gives S-F-C-A (20) and S-F-C-B (24). Expanding S-F-C-A gives S-F-C-A-G at cost 24, while the other routes to G (S-F-B-G at 28, S-E-D-G at 28, S-F-D-G at 28) cost more.",
+        "The path S-F-C-A-G at cost 24 is the first goal path popped from the queue, so it is the answer. The remaining cost-24 paths do not reach G more cheaply, so this result does not depend on the tie-break."
+      ]
+    },
+    "cs3003-2024-t2-endterm-an-q81": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "SSS* works best-first on the OPEN list: a MAX node that is LIVE is replaced by all its children (each keeping the same upper bound h), a MIN node is replaced only by its first child, and a leaf becomes SOLVED with h = min(h, leaf value). A solved child of a MIN node passes the bound to its next sibling, while a solved child of a MAX node solves the parent and removes the other children.",
+        "The root is MAX with children P1, P2, P3 (all h = infinity). P1 expands only to its first child A (value 48), which becomes SOLVED with h = 48, so the next sibling X goes LIVE with h = 48. Then P2 expands to D (value 56), which is SOLVED, so its next sibling Y goes LIVE with h = 56. Then P3 expands to G (value 20), which is SOLVED, so Z goes LIVE with h = 20.",
+        "Y now has the highest h (56), so it expands to both E and F. E (value 78) is solved with h = min(56, 78) = 56, which solves Y and then P2 (MIN, all children done) with 56. P2 then solves the root, which removes P1 and P3 and their unexplored leaves B, C, H, I, J, K and F.",
+        "The leaves that receive SOLVED status are A, D, E and G, giving the root value 56, which matches the minimax value. F was never solved because its parent was removed first."
+      ]
+    },
+    "cs3003-2024-t2-endterm-an-q72": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Read the graph from the map: S connects to F (8) and E (12); F connects to C (8), B (8), D (12); C connects to A (4) and B (8); A connects to G (4) and D (8); G connects to D (8) and B (12); E connects to D (8).",
+        "Compare the candidate paths from S to G: S-F-C-A-G costs 8+8+4+4 = 24, while S-E-D-G, S-F-B-G and S-F-D-G each cost 28, and S-F-C-B-G costs 36. So the true shortest cost is 24.",
+        "Best First Search (greedy on Manhattan distance) expands E (h=9) before F (h=11) and then D, reaching G through S-E-D-G with cost 28, so it does not find the shortest path. A* with f = g + h expands F, C, A and reaches G with f = 24 as the cheapest frontier node, so it finds the optimal path. Branch-and-Bound (uniform-cost expansion by path cost) also reaches G at cost 24 first.",
+        "The algorithms that find the shortest path are A* Search and Branch-and-Bound Search, so the answer is options b and c."
+      ]
+    },
+    "cs3003-2024-t2-endterm-an-q78": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "A strategy for MAX is a sub-tree in which MAX picks exactly one child at each of its own nodes, while MIN keeps every child at its nodes. So a valid set of leaves must include one branch at the root and at each MAX node below it, and all branches at MIN nodes.",
+        "Check the root first: MAX must pick exactly one of the three MIN nodes. Option b (A,D,G) takes leaves from all three, so it is not a strategy. Option d (D,E,F) takes both E and F, but the MAX node above them may pick only one, so it is not a strategy either.",
+        "Option a (A,C) works: MAX picks the left MIN node, MIN may answer with A, and MAX then picks C from the square node (its other child B is not needed). Option c (G,J,K) also works: MAX picks the right MIN node, MIN may answer with G, and MAX then picks the J-K branch, where MIN keeps both J and K.",
+        "So the sets that form a valid MAX strategy are A,C and G,J,K. Options a and c are the answer."
+      ]
+    },
+    "cs3003-2024-t2-endterm-an-q70": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "A* orders nodes by f = g + h, where g is the cost so far and h is the Manhattan distance to G. Read the tile positions from the grid to get h for each node, for example S is 10, F is 11, C is 6, A is 3 and B is 8.",
+        "Start at S (f = 10) and expand it. F gets g = 8 (f = 19) and E gets g = 12 (f = 21). Expanding F then gives C with g = 16 (f = 22), B with g = 16 (f = 24) and D with g = 20 (f = 25).",
+        "Expanding C gives A with g = 20 (f = 23). Expanding A gives G with g = 24 (f = 24), which is cheaper than the route through B (S, F, B, G costs 28).",
+        "G is reached with the lowest cost, 24, via S, F, C, A, G, so this is the path A* returns. The path is S,F,C,A,G."
+      ]
+    },
+    "cs3003-2024-t2-endterm-an-q69": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "Best First Search expands the frontier node with the smallest heuristic value h, here the Manhattan distance to goal G, and ignores the edge costs. Ties are broken alphabetically.",
+        "Reading grid positions from the figure, the Manhattan heuristic values are S=10, E=9, F=11, D=5, A=3, C=6, B=8, G=0. Starting from S, the frontier holds E (9) and F (11), so E is expanded first.",
+        "Expanding E adds D (5) to the frontier, which is now D (5) and F (11), so D is expanded next. D's neighbours include G (0) and A (3), and G has the lowest value of all.",
+        "G is the goal and is reached through the path S, E, D, G."
+      ]
+    },
+    "cs3003-2024-t2-endterm-an-q79": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "Work bottom-up with minimax: a MAX node takes the largest value among its children, and a MIN node takes the smallest. The best strategy follows the child that gives the best value at each node, so the leaves on it are the ones reached under optimal play.",
+        "The left MIN node has children A (48) and a MAX node over B (68) and C (30), which is 68, so its value is min(48, 68) = 48. The middle MIN node has children D (56) and a MAX node over E (78) and F (22), which is 78, so its value is min(56, 78) = 56. The right MIN node has G (20) and a deeper MAX node with value 88, so its value is min(20, 88) = 20.",
+        "At the root, MAX picks the largest of 48, 56 and 20, which is 56, so it moves to the middle MIN node. There MIN chooses the smaller of leaf D (56) and the MAX node worth 78, so it picks D. The leaf reached by the best strategy is therefore D alone."
+      ]
+    },
+    "cs3003-2024-t2-endterm-an-q80": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "Alpha-Beta searches the tree left to right and stops exploring a node's remaining children once its value can no longer affect the root's choice. Root is MAX, the three top circles are MIN nodes.",
+        "Left MIN node: A = 48 sets its bound to 48. In the square below it, B = 68 already exceeds 48, so C = 30 is never looked at.",
+        "Middle MIN node: D = 56 sets its bound to 56. In the square below it, E = 78 exceeds 56, so F = 22 is never looked at. The root's best guaranteed value is now 56.",
+        "Right MIN node: G = 20 is below 56, so this MIN node cannot beat the root's current best and its whole remaining subtree is cut off. So H, I, J and K are all pruned.",
+        "The pruned leaf nodes are C, F, H, I, J and K."
+      ]
+    },
+    "cs3003-2024-t2-endterm-an-q84": {
+      "model": "claude-haiku-5-5",
+      "value": "56",
+      "steps": [
+        "AO* assigns each node the cost of its best solution: an OR node takes the cheapest child (edge cost 2 plus child cost), and an AND node (joined by an arc) sums all its children (each edge cost 2 plus child cost). Primitive nodes keep their given actual costs.",
+        "S has two options: the single OR edge to A, or the AND pair {B, C}. A is an AND node over the primitives D (30) and E (20), so its cost is (2 + 30) + (2 + 20) = 54.",
+        "B is an AND node over the primitives E (20) and F (16), so its cost is (2 + 20) + (2 + 16) = 40. C is an OR node over F (16) and G (18), so its cost is 2 + 16 = 18, giving the AND pair {B, C} a cost of (2 + 40) + (2 + 18) = 62.",
+        "Comparing the two options for S, going through A gives 2 + 54 = 56, which is less than 62, so the final value of S is 56."
+      ]
+    },
+    "cs3003-2024-t2-endterm-an-q92": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "Each edge has one label (convex +, concave -, or occluding arrow) that must agree at both of its ends. Outer silhouette edges must be occluding arrows, so only the interior edge between junctions 3 and 4 can carry a + or - label.",
+        "Junction 3 has three edges with no collinear pair, so it is a Y-type junction. Its two outline edges (to 2 and to 6) must be arrows, so the only non-arrow edge (to 4) must be concave, matching Y1 (two arrows and a minus on the lower stem).",
+        "Junction 4 has edges to 1 and 5 (both outline, so arrows) and the interior edge to 3. Its angles include one above 180 degrees, so it is a W-type junction. A W junction with exactly one non-arrow edge is W1, which needs a plus on that edge.",
+        "The edge 3-4 would need to be concave (from junction 3) and convex (from junction 4) at the same time. This is impossible, so no consistent labelling exists and the answer is NIL."
+      ]
+    },
+    "cs3003-2024-t2-endterm-an-q93": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "Junctions 1 and 2 each have only two edges, so they are L-type junctions. Every L junction in the catalogue has at least one arrow (occluding) edge, and an L junction with no arrows does not exist.",
+        "The line 5-1-2-3 splits the triangle into two faces: a thin face bounded by 5, 1, 2, 3 and the large face on the other side. Both faces are adjacent to the interior edges 5-1, 1-2 and 2-3, so none of these edges can be an occluding arrow unless one of the faces is background.",
+        "If the thin face is background, then the outer edge 5-3 has background on both of its sides (the thin face and the outside of the triangle), which is impossible for a boundary edge. If the thin face is object material, then 5-1 and 1-2 must be non-arrow edges, so junctions 1 and 2 would have no valid L label.",
+        "Both options fail, so no consistent edge and junction labelling exists for this drawing, and the answer is NIL."
+      ]
+    },
+    "cs3003-2024-t2-endterm-an-q77": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "A tour with a cost bound is only useful if it is a complete tour, so the optimal tour is the complete leaf with the lowest cost that the search has found, which is the node labelled AB with cost 282 (reference e1).",
+        "That leaf sits under the node BD (d1, cost 271), which sits under the node AC (b1), so its tour contains the edges AC, BD and AB.",
+        "The only remaining edge needed to close a tour on the four cities A, B, C, D is CD, so the tour is A-B-D-C-A with cost 282.",
+        "Starting from A and moving along the edge AB first gives the path A,B,D,C. The other leaves (AD 302 and ¬AB 286) are not the optimal tour, and the tour is undirected, so the reverse A,C,D,B describes the same tour."
+      ]
+    },
+    "cs3003-2024-t2-endterm-an-q82": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "AO* starts from S and always expands a non-primitive node of the current best partial solution graph. Each option is costed as the edge costs plus the heuristic values of the children it needs, so an AND option sums all its branches.",
+        "At the start, S's options are: A alone at 2 + 10 = 12, and the AND pair B and C at (2 + 10) + (2 + 14) = 28. The best partial solution is A, so A is expanded second. Expanding A adds the AND pair D and E at (2 + 30) + (2 + 20) = 54, so A's cost rises to 54.",
+        "Now the AND pair B and C at 28 beats A at 2 + 54 = 56, so the best partial solution is {B, C}. Both B (10) and C (14) are unsolved, and tie-breaker 2 picks the branch with the highest cost, which is C. Expanding C gives F (2 + 16 = 18) as its best option, which is primitive, so the third expansion is C.",
+        "So the first three nodes expanded are S, A, C."
+      ]
+    },
+    "cs3003-2024-t2-endterm-an-q86": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Specificity resolves conflicts by preferring the rule with the most conditions (the most specific rule). So the tuple that qualifies must belong to a rule whose full set of conditions is matched by working memory elements that join consistently on the variable vin.",
+        "In the Rete net, Luxury-Car (B1) is fed by limit 2 (A7) and hp >= 700 (A9), and Minivan (B2) by limit 8 (A8) and hp >= 100 (A10). Both are valid matches (104+107 and 103+106), but each has only a few tests.",
+        "Truck (B3) is fed by the limit 2 node (A7), the hp nodes A11, A12 and A13, and the bed node A14, which spans the Cargo, Passenger and Power branches. Its wmes 101 (bed flat, vin A1), 102 (limit 2, vin A1) and 105 (hp 400, vin A1) all join on vin A1 and reach the Truck node.",
+        "Option d is invalid because 108 (Wheel) matches no rule in the net. Since Truck has the most conditions, it is the most specific rule in the conflict set and is the one that qualifies, so the answer is the Truck tuple 101, 102, 105."
+      ]
+    },
+    "cs3003-2024-t2-endterm-an-q88": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "An action is applicable in a state only if all of its preconditions hold in that state. The start state has armEmpty, onTable(B), onTable(A), onTable(E), clear(D), clear(C), clear(E), on(D,B) and on(C,A).",
+        "Putdown(D) and Stack(B,A) and Stack(A,C) need the arm to be holding a block, but armEmpty is true and nothing is held, so they are not applicable. Pickup(A) needs clear(A), but C sits on A, so it is not applicable.",
+        "Unstack(D,B) is applicable because armEmpty, clear(D) and on(D,B) hold. Unstack(C,A) is applicable because armEmpty, clear(C) and on(C,A) hold. Pickup(E) is applicable because armEmpty, clear(E) and onTable(E) hold.",
+        "The applicable actions are Unstack(D,B), Unstack(C,A) and Pickup(E), that is options b, c and d."
+      ]
+    },
+    "cs3003-2024-t2-endterm-an-q87": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Under the Recency strategy, the rule whose matching WMEs have the most recent timestamps is chosen first. So first find every complete match in the conflict set and list its WME timestamps.",
+        "Sorting the WMEs into alpha nodes: 102 and 104 (limit 2) feed A7, 103 (limit 8) feeds A8, 107 (hp 900) feeds A9, 106 (hp 250) feeds A10, 105 (hp 400) feeds A10, A12 and A13, and 101 (bed flat) feeds A14. Wheel WMEs 108 and 109 match no alpha node. Joining on the same vin gives three full matches: Luxury-Car with (104, 107), Minivan with (103, 106), and Truck with (101, 102, 105).",
+        "Recency compares the newest WME in each match: Luxury-Car has 107, Minivan has 106, and Truck has 105. Luxury-Car is the most recent, so its tuple (104, 107) is the one that qualifies first. The Truck and Minivan options are valid matches but rank lower, and the Wheel WME 108 in option d matches no alpha node, so option d is wrong.",
+        "Option a, Luxury-Car,104,107, is the answer."
+      ]
+    },
+    "cs3003-2024-t2-endterm-an-q89": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "f",
+        "g"
+      ],
+      "steps": [
+        "An action is relevant to the goal if one of its add effects makes a goal literal true. Here the goal literals are on(A,C) and on(B,A), so we look for actions that add either of these.",
+        "Stack(X,Y) adds armEmpty and on(X,Y). Stack(A,C) adds on(A,C) and Stack(B,A) adds on(B,A), so both of these are relevant.",
+        "Putdown(D) adds onTable(D) and armEmpty, Unstack(D,B) adds holding(D) and clear(B), Unstack(C,A) adds holding(C) and clear(A), Pickup(E) adds holding(E) and Pickup(A) adds holding(A). None of these adds on(A,C) or on(B,A), so none is relevant to the goal. The relevant actions are Stack(B,A) and Stack(A,C)."
+      ]
+    },
+    "cs3003-2024-t2-endterm-an-q90": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "Layer 1 of a planning graph holds only the actions whose preconditions are all true in the start state (layer 0), and two such actions are mutex if one deletes a precondition of the other, or they delete each other's add effects, or they need mutually exclusive facts.",
+        "In the start state, armEmpty, clear(D), on(D,B), clear(C), on(C,A), clear(E) and onTable(E) are all true, so the applicable actions in layer 1 are Unstack(D,B), Unstack(C,A) and Pickup(E). Stack(B,A) and Stack(A,C) are not in layer 1 because holding(B) and holding(A) are false at layer 0.",
+        "Unstack(D,B) and Pickup(E) are mutex because both need armEmpty and both delete it. Unstack(D,B) and Unstack(C,A) are mutex for the same reason: each deletes armEmpty, which the other needs.",
+        "So the mutex pairs in Layer 1 are the ones in option a (Unstack(D,B), Pickup(E)) and option b (Unstack(D,B), Unstack(C,A)). Options c and d contain Stack actions that do not appear in Layer 1 at all."
+      ]
+    },
+    "cs3003-2024-t2-endterm-an-q91": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "Two propositions in a planning graph layer are mutex if they cannot both hold: either one is the negation of the other, or every action that adds one of them is mutex with every action that adds the other, or one action deletes a precondition of the other. Layer 1 is built from the actions whose preconditions hold in the start state.",
+        "In the start state, Unstack(D,B) and Unstack(C,A) are applicable, along with Pickup(E) and the no-op actions. Unstack(D,B) adds clear(B) and holding(D), and Unstack(C,A) adds clear(A) and holding(C). Both Unstacks need armEmpty and both delete armEmpty, so each one interferes with the other and they are mutex.",
+        "Because of that interference, clear(B) (only achieved by Unstack(D,B)) and holding(C) (only achieved by Unstack(C,A)) are mutex, and clear(B) and clear(A) are mutex too. Those are the pairs in options a and b.",
+        "The pairs clear(E) with on(D,B) and clear(E) with holding(D) are not mutex. Both clear(E) and on(D,B) are carried over unchanged from layer 0, where no mutexes exist, and Unstack(D,B) does not delete clear(E). So options c and d are wrong, and the mutex pairs are a and b."
+      ]
+    },
+    "cs3003-2024-t2-endterm-an-q68": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The sign is a notice telling people to request printed graph sheets, with a note that they are 10 pages and double-sided. Options about whether something was or was not provided to a person are statements about a past event, so the sign must be read for what it actually says.",
+        "The sign only describes what is on offer and how to get it: you ask for the sheets. It does not say that any particular person received sheets, and it does not say that anyone used or did not use graph sheets.",
+        "So none of the three options is directly stated by the sign. The closest match is option a, since asking for the sheets is how one would get them, but this is a best guess rather than a fact the sign confirms."
+      ]
+    }
+  }
+}

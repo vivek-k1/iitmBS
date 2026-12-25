@@ -1,0 +1,202 @@
+{
+  "paperId": "da5001-2023-t3-endterm-fn",
+  "questions": {
+    "da5001-2023-t3-endterm-fn-q35": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The requirement has three parts: the view must cover all stations (even those with no bookings), it must be a running picture rather than only the latest batch, and it must refresh every minute. In Spark Structured Streaming, a periodic trigger sets the refresh interval, and the output mode controls which rows are emitted.",
+        "Option a reads continuously and uses Update mode, which only emits rows whose aggregates changed. Stations with no new bookings would never appear, so the map would not show all stations, and the refresh is not a fixed one-minute cycle.",
+        "Option c counts only the destinations inside each one-minute batch and emits them in Append mode. It shows only that batch, not the running totals, and stations with no bookings in that batch are missing, so it fails the requirement.",
+        "Option b reads every minute and keeps the aggregates by destination, emitting all of them in Complete mode each time. That gives the full set of stations on every refresh, the totals are current, and the one-minute cadence matches what the business head needs, so this is the best answer."
+      ]
+    },
+    "da5001-2023-t3-endterm-fn-q32": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Structured Streaming makes the computed results reliable by replaying a failed micro-batch from the same offsets, so the Kafka output stays consistent. But the audit file is a side effect written directly by the application code, and nothing rolls it back or deduplicates it.",
+        "When the 10-second run fails and is retried, the audit code runs again. The file therefore gets a second Start timestamp for the same batch, and the failed attempt never wrote an End timestamp.",
+        "Option a is wrong because the retry is visible in the audit file, not just as a slower run. Option b is wrong because the exactly-once guarantee covers the engine's own state and sink writes, not arbitrary file writes in the application. Option d is wrong because it ignores the side effect entirely.",
+        "So the failure is visible to anyone reading the audit file: two consecutive Start timestamps with no End timestamp between them. The answer is option c."
+      ]
+    },
+    "da5001-2023-t3-endterm-fn-q27": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The key constraints are low latency (feedback needed before every ball) and improving accuracy over the whole match. Good big data design puts latency-critical inference close to the data source (edge) and uses the cloud for heavier work like training and model updates.",
+        "Options a and c send data to the cloud and back for every prediction. That round trip adds delay and could miss the window before each ball, so they fail the latency requirement.",
+        "Option b runs the compressed model on the spider cam, which gives fast feedback. But it never sends data back or retrains, so accuracy cannot improve over the match, and it fails the accuracy requirement.",
+        "Option d runs the compressed model on the spider cam for instant feedback before each ball. It also sends data periodically to the cloud, retrains the model with Google Cloud ML, and redeploys it, so accuracy keeps improving. It meets both requirements, so it is the best answer."
+      ]
+    },
+    "da5001-2023-t3-endterm-fn-q28": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Think about what a scalar UDF does: it takes one input row, computes a value, and returns it right away, so it never needs to hold anything between rows. A UDAF has to combine many rows into one result, which is a different situation.",
+        "In Spark, the rows for one group are spread across partitions on different executors. Each partition builds a partial aggregate, and these partial results are merged later, so the partial values must be stored somewhere in between. That storage is the buffer.",
+        "Option c matches this: a UDF works on one row at a time and outputs immediately, while a UDAF uses a divide-and-conquer approach where the intermediate buffer holds partial values before the final aggregate is produced. Option a gets the UDF part right but describes the UDAF only as needing multiple passes, which misses the partial-merge idea. Option d is wrong because a UDF does not operate on many rows grouped by a key; that is a grouped or aggregate operation, not a scalar UDF.",
+        "The answer is option c."
+      ]
+    },
+    "da5001-2023-t3-endterm-fn-q33": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Structured Streaming uses the same DataFrame API as batch Spark, so the transformations (filters, groupBy, window aggregates) are written the same way whether the input is a stream or a static dataset.",
+        "The streaming-specific parts are the source and sink: readStream becomes read, with explicit starting and ending offsets for the pre-determined Kafka range, and writeStream becomes write. Time-based window() aggregations still work on batch DataFrames, so that logic does not change.",
+        "Option a is wrong because operations on static DataFrames are fully supported, and option c is wrong because the APIs share the same DataFrame and SQL interface. Option d is wrong because window functions remain valid in batch, so they need no rewrite.",
+        "Only the read and write commands need to change to batch form, so the correct answer is option b."
+      ]
+    },
+    "da5001-2023-t3-endterm-fn-q36": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Dynamic scaling in a streaming application means changing the amount of parallel processing capacity as the incoming load changes, so that resources are added when data volume rises and released when it falls.",
+        "Option b is wrong because controlling how often data is persisted is a checkpointing or write-frequency setting, not scaling. Option d is wrong because optimizing Spark SQL execution plans is the job of the Catalyst optimizer, not dynamic scaling.",
+        "Option c is tempting but wrong: backpressure is a flow-control mechanism that slows ingestion when processing falls behind. Scaling can help with it, but it is not necessary for it, and it is not the purpose of dynamic scaling.",
+        "Option a is the correct answer: dynamic scaling adjusts the parallel capacity (partitions or workers) to the data volume, so resources are not sitting idle during low load or overloaded during peaks, which optimizes resource utilization."
+      ]
+    },
+    "da5001-2023-t3-endterm-fn-q37": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "In Spark Structured Streaming, a watermark is set using withWatermark on the event-time column, and it tells the engine how late an event may arrive and still be included in a windowed aggregation.",
+        "Option b is wrong because checkpointing frequency is controlled by the trigger and checkpoint settings, not by the watermark. Option c is wrong because the watermark is derived from the maximum event time seen minus the allowed delay, not from the processing clock. Option d is wrong because the window size is set by the window duration in the groupBy window function.",
+        "So the watermark defines the maximum allowed lateness for events, which is option a."
+      ]
+    },
+    "da5001-2023-t3-endterm-fn-q41": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The key idea is that the legacy Spark Streaming (DStream) API uses a fixed batch interval, whereas Spark Structured Streaming treats a stream as an unbounded table and lets you set the processing interval through a trigger, which can be changed without redesigning the pipeline.",
+        "Option a only changes the interval to a new fixed value of 5 minutes, so the stakeholders still cannot adjust it and the result is not near-real-time. Option c also hardwires a 5-minute schedule and turns a continuous stream into periodic batch jobs, which works against the near-real-time goal.",
+        "Option d would switch the engine to Apache Flink. That is a large migration, and Flink does not by itself give the business the configurable processing interval they asked for. Option b is the best fit: rewriting the job in Structured Streaming and exposing the trigger interval as a configuration setting gives flexibility and near-real-time processing while keeping the Kafka source and Spark cluster."
+      ]
+    },
+    "da5001-2023-t3-endterm-fn-q23": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Spark Structured Streaming records the Kafka offsets it has processed in a checkpoint. Because Kafka can replay data from any offset, a failed query can resume from its last committed offsets instead of losing or skipping records.",
+        "A machine failure in either cluster does not have to stop the data flow for good. Kafka replication keeps the topic data available, and the Spark query can be restarted from its checkpoint so it continues from the last committed offsets. Options a and c wrongly assume the pipeline always halts, and option b wrongly says a restart from the committed offset is impossible.",
+        "Option d is the correct answer: the restarted pipeline picks up the exact data that was being processed when the error happened, which gives exactly-once semantics when the sink is idempotent or transactional. Option e is wrong because records in flight are replayed, not dropped, so the semantics are not at-most-once."
+      ]
+    },
+    "da5001-2023-t3-endterm-fn-q26": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The bottleneck is that the dashboard reads from the operational MongoDB, so the fix is to stop querying that database directly for every refresh. A good design captures changes from the source and computes the KPIs from that stream instead.",
+        "Option d does this: Change Data Capture reads the MongoDB change log once a minute and pushes the raw changes into Kafka, so the source database is hit only lightly. Spark Streaming then computes the counts incrementally and writes the results to Redis, which the UI reads quickly.",
+        "Option c still queries MongoDB directly every minute, so it keeps loading the overloaded source. Its timestamp check can also miss updates to existing documents. Option a replaces the database with Hadoop, which is a large migration and not a minimal-effort fix. Option b only changes the language or framework of the reporting code and leaves the source overload in place. Option e changes the language and adds a database, but still reads from the overloaded source.",
+        "Option d is the answer. It removes the read pressure from MongoDB and gives near real-time KPIs with a standard, low-maintenance pipeline."
+      ]
+    },
+    "da5001-2023-t3-endterm-fn-q34": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Rank each pipeline by how much of the stack you manage yourself. IaaS means you run and maintain the VMs and software, while PaaS means the provider runs the platform and you only supply code or data.",
+        "Pipeline (i) is the most IaaS: its producer runs on a plain VM, and both Spark and HBase run on self-managed Hadoop VMs. Pipeline (v) is slightly less IaaS because its producer runs in Kubernetes rather than on a bare VM, but it still uses the same self-managed Hadoop VMs for Spark and HBase.",
+        "Pipeline (iii) moves the Spark work onto managed Google Dataproc and the storage onto Datastore, so it is more PaaS. Pipeline (iv) keeps a VM producer but uses fully managed Dataflow and Datastore, and pipeline (ii) uses Cloud Functions with Dataflow and Datastore, making it the most PaaS, despite its Kafka VM.",
+        "So the order from most IaaS to most PaaS is (i), (v), (iii), (iv), (ii), which is Option a. Option d is wrong because it places (v) before (i), even though (i) has the VM-based producer and is more IaaS."
+      ]
+    },
+    "da5001-2023-t3-endterm-fn-q45": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "Best practices for streaming applications aim to avoid data loss, keep accuracy under control and choose suitable tools. Judge each option against that aim.",
+        "Option a is correct: a message store that supports replay lets the application re-read messages after a failure, so no data is lost during processing. Option d is correct: checkpointing saves the processing state so the application can recover with accurate results, which matters for mission-critical workloads.",
+        "Option c is wrong because Hadoop's batch model (MapReduce) is not suited to streaming; streaming engines such as Storm, Spark Streaming or Flink are the better fit. Option e is wrong because state pollution is handled by restarting or resetting the streaming application's state, not by restarting the persistent store.",
+        "Option b is wrong because the hot potato principle is about passing messages through the pipeline quickly rather than holding and operating on data in a cache to get high throughput. The best practices are therefore a and d."
+      ]
+    },
+    "da5001-2023-t3-endterm-fn-q39": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In Kafka, consumers that share a group_id form a consumer group, and Kafka spreads the partitions of a topic across the members of that group so each message is handled once by the group.",
+        "In the constructor shown, group_id='my-consumer-group' is the name that identifies this consumer's group, while 'my-topic' is the topic being read and 'localhost:9092' is the broker address.",
+        "So the option saying group_id uniquely identifies the consumer group the consumer belongs to is correct. The options naming the topic, the deserialization format, or the maximum records per poll describe other settings (the first positional argument, value_deserializer, and max_poll_records)."
+      ]
+    },
+    "da5001-2023-t3-endterm-fn-q40": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A partitioner in a Kafka producer decides which partition a record goes to. Here the partitioner is a custom lambda function, so it replaces Kafka's default partitioning logic.",
+        "The lambda takes the record key, converts it to an integer with int(key), and checks whether it is divisible by 2. Even keys return partition 0, and odd keys return partition 1.",
+        "So the destination partition is chosen from the key's value on every record. This is the behaviour described in the option saying it dynamically selects the partition based on the key value. The other options are wrong: it is not the default strategy, it does not send everything to partition 0, and it is not round-robin."
+      ]
+    },
+    "da5001-2023-t3-endterm-fn-q42": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "In a publish-subscribe system, a topic receives messages from publishers, and each subscription attached to that topic receives a full copy of every message published to the topic.",
+        "In the diagram, Publisher 1 and Publisher 2 both publish into Topic 1, and Topic 1 feeds Subscription 1, Subscription 2 and Subscription 3. Each subscription then passes its messages on to its own subscriber, so no messages are split or filtered along the way.",
+        "So Subscriber 1, Subscriber 2 and Subscriber 3 each receive every message published into Topic 1 by either publisher. The statement that each subscriber gets all messages published into Topic 1 is the correct one, while the claims of one third of messages, Publisher 1 being restricted to Subscriber 1, and Subscriber 2 getting only half of Publisher 2's messages are all false."
+      ]
+    },
+    "da5001-2023-t3-endterm-fn-q29": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The predict() function is an iterator-style UDF, so model_fn() and model.eval() run once per worker, not once per batch of data. The point of this setup is to avoid reloading a large deep learning model over and over.",
+        "Those two lines exist because the MobileNet_v2 model is a large PyTorch network, so loading it repeatedly would be costly. model.eval() also switches a PyTorch network into inference mode, which is a deep learning step.",
+        "An XGBoost model is small and loads in negligible time, so the repeated-load problem does not arise. If a simpler XGBoost model matches or beats the F1 score, these lines are not needed in the pipeline, which is option c."
+      ]
+    },
+    "da5001-2023-t3-endterm-fn-q31": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A pandas UDF must be applied to the inner function that actually processes the data (the one taking the Iterator of pandas Series), and the resulting UDF object is what gets called on a column. Check where each option places the decorator or the pandas_udf call.",
+        "In options a, c and d, the pandas_udf is applied to predict (directly or as pandas_udf(predict, schema)), so imagenet_model_udf() returns a valid UDF that can be called on col(\"content\"). In option b, the @pandas_udf decorator sits on the outer imagenet_model_udf instead, so imagenet_model_udf() returns a Column rather than a callable UDF.",
+        "Because of this, imagenet = imagenet_model_udf() is a Column object in option b, and the next line imagenet(col(\"content\")) tries to call a Column, which raises a TypeError when the code runs. The other three options build a proper pandas UDF and do not fail in this way, so option b is the snippet that gives a runtime error."
+      ]
+    }
+  }
+}

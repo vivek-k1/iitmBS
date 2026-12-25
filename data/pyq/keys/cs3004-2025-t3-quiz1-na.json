@@ -98,6 +98,67 @@
         "If w becomes w - x, the new score is (w - x).x = w.x - ||x||^2, which is lower than before.",
         "So the update is w = w - x. The rule w = w + x is for misclassified points of P, and the learning-rate rules are gradient descent, not the perceptron algorithm."
       ]
+    },
+    "cs3004-2025-t3-quiz1-na-q61": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Backpropagation sends the output error back to the hidden layer through W2, so the gradient for W1 is proportional to W2 transposed times the output error, multiplied by the sigmoid derivative and the input.",
+        "Here W2 is all zeros, so W2 transposed times the output error is a zero vector, which makes the gradient for every entry of W1 zero, regardless of the random W1 values or the input.",
+        "Since the gradient for W1 is zero, stochastic gradient descent leaves W1 unchanged after the first iteration, so the new W1 equals the previous W1. Only W2 changes, because its gradient depends on the non-zero hidden activations.",
+        "Therefore the answer is Yes: the new W1 is the same as the previous W1."
+      ]
+    },
+    "cs3004-2025-t3-quiz1-na-q62": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall that the gradient of the loss with respect to the output weights is (y_hat - y) times the hidden activations h, so W2 changes after a gradient step whenever this product is nonzero.",
+        "Here W2 is all zeros, so the scores are zero and the softmax output y_hat is uniform over the classes. The one-hot target y is not uniform, so y_hat - y is nonzero.",
+        "The hidden activations h = sigmoid(W1 x) are random and lie strictly between 0 and 1, so they are not zero. Therefore the gradient for W2 is nonzero and W2 is updated to a different value.",
+        "So the new W2 is not the same as the previous one. (Only W1 stays unchanged in the first step, because its gradient passes through the zero W2.)"
+      ]
+    },
+    "cs3004-2025-t3-quiz1-na-q47": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Recall that a single-layer perceptron computes one weighted sum followed by a threshold or activation, so its decision boundary is a single hyperplane and it can only separate linearly separable classes.",
+        "An MLP stacks one or more hidden layers with non-linear activation functions, so it composes non-linear transformations and can represent non-linear decision boundaries. This lets it handle data such as XOR that no single hyperplane can separate.",
+        "Check the other options: faster convergence on linearly separable data is not a representational advantage, extra parameters do not make a model less prone to overfitting, and an MLP is not restricted to classification while an SLP is not a general regressor by nature.",
+        "The statement that an MLP can learn non-linear decision boundaries, so it classifies data that is not linearly separable, is the correct one, which is option a."
+      ]
+    },
+    "cs3004-2025-t3-quiz1-na-q48": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Batch GD computes the gradient of the loss averaged over every training example before it makes a single parameter update, so the cost of one update grows with the size of the dataset.",
+        "With billions of data points, each update means a full pass over the data, so the model gets very few updates in any reasonable time. SGD instead updates the parameters after each example or a small mini-batch, which is far cheaper per step.",
+        "The option saying the full dataset cannot fit in RAM is not the core reason, since data can be streamed or loaded in batches. The claim that Batch GD gradients are too noisy is backwards, because Batch GD gives the exact gradient and SGD is the noisy one. The claim about sharp local minima is also not the main reason.",
+        "So the correct answer is the option saying Batch GD needs the gradient over the entire dataset for a single update, which is computationally very expensive."
+      ]
+    },
+    "cs3004-2025-t3-quiz1-na-q50": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Regression differs from classification in what the network outputs and how its error is measured. A regression output is an unbounded real number, so the output layer, loss and metric must suit a continuous target rather than a set of class probabilities.",
+        "For a single predicted price, the output layer needs one neuron, and its activation should be linear so the prediction is not squashed into a fixed range. The loss should be a regression loss such as Mean Squared Error, since Categorical Cross-Entropy is built for class probabilities.",
+        "Softmax is wrong here because it forces outputs to be positive and sum to 1, which is meaningless for a car price. Accuracy is also wrong because it counts exact class matches; regression is judged with errors such as MAE, RMSE or R-squared. So the correct options are a, b and c."
+      ]
     }
   }
 }

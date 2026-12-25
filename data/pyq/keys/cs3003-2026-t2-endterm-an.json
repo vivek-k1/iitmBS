@@ -166,6 +166,34 @@
         "So it can process drawings with cracks and shadows, and it can handle vertices with more than 3 edges. Once lines are labelled as cracks or shadows, they can be separated out from the real object edges, so it can remove them from the drawing.",
         "The statements that it cannot handle cracks and shadows, or handles only trihedral objects without them, describe the older method. The log running time is also wrong: every line and vertex must be read at least once, and in practice the time grows roughly linearly with the drawing size."
       ]
+    },
+    "cs3003-2026-t2-endterm-an-q22": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "GraphPlan builds a planning graph layer by layer and then searches it for a valid plan. It is sound and complete for STRIPS-style problems, so it does not depend on achieving subgoals in a fixed order, which is what the Sussman anomaly tests.",
+        "The Sussman anomaly is a small three-block blocks world. Achieving one subgoal first forces undoing it later, but GraphPlan considers all actions in each layer and uses mutex relations to handle delete effects, so it can find the six-step plan after a few layers.",
+        "Option c is wrong because GraphPlan does handle deleted propositions, using mutexes between conflicting actions and facts rather than forbidding deletion. Option d is wrong because the search space is tiny and does not take anything close to the age of the universe. So the answer is Yes, option a."
+      ]
+    },
+    "cs3003-2026-t2-endterm-an-q21": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "GraphPlan builds a planning graph level by level and then runs a backward search on it, so the question is when that search at some level succeeds.",
+        "The search succeeds at level k only if every goal literal appears at level k and no two goals are mutex there. It also needs a set of actions at each level below k that are pairwise non-mutex.",
+        "GraphPlan returns a valid plan when, at some planning-graph level k, all goal literals are present and pairwise non-mutex, and backward search finds a set of non-mutex actions at each level 0 to k-1 that achieves the goals, with each action's preconditions supported at the previous level. For a solvable problem it therefore returns a plan, and it reports failure otherwise."
+      ]
+    },
+    "cs3003-2026-t2-endterm-an-q8": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "Minimax backs up values from the leaves: a MAX node takes the larger value of its children and a MIN node takes the smaller. With k odd and MAX at the root, the last ply (the leaf level) is also a MAX move, so each bottom-level node takes the larger of its two leaves.",
+        "Check small cases. For k = 1 the leaves are 0 and 1, so the value is 1. For k = 3 there are 8 leaves 0 to 7: the bottom MAX nodes give 1, 3, 5, 7; the MIN nodes give 1 and 5; the root gives 5.",
+        "For k = 5 there are 32 leaves 0 to 31. Repeating the same pass gives bottom values 1, 3, ..., 31; then MIN gives 1, 5, 9, ..., 29; then MAX gives 5, 13, 21, 29; then MIN gives 5 and 21; and the root gives 21. The values 1, 5, 21 fit the pattern (2^(k+1) - 1)/3.",
+        "So for an odd k-ply tree the minimax value is (2^(k+1) - 1)/3. For example, k = 3 gives 5 and k = 5 gives 21."
+      ]
     }
   }
 }

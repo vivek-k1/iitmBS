@@ -71,6 +71,93 @@
         "\"this is second sentence\" adds only two new ones: o and d.",
         "Total = 10 + 2 = 12. If you leave out the space you get 11, but the space is a character in the text, so it is in the set."
       ]
+    },
+    "da5013-2026-t1-quiz2-na-q4": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In the Hugging Face transformers library, a processor is a wrapper that bundles the components needed for one modality pipeline, so think about which pieces the Whisper pipeline needs for audio and for text.",
+        "WhisperProcessor bundles a WhisperFeatureExtractor, which turns raw audio into log-Mel input features, and a WhisperTokenizer, which turns transcript text into label token IDs. Its call方式 handles both sides of the data in one object.",
+        "Option a is wrong because the processor does not generate text; the model (WhisperForConditionalGeneration) does that. Option c is wrong because resampling is a separate audio step (for example with datasets Audio casting), not the processor's role. Option d is wrong because the loss is computed by the model, and WER is an evaluation metric, not a loss.",
+        "Option b is the correct answer: it is a wrapper combining the feature extractor and tokenizer into one object, which simplifies preprocessing and padding."
+      ]
+    },
+    "da5013-2026-t1-quiz2-na-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In TTS models such as SpeechT5, the speaker embedding is a fixed numerical vector that the model is conditioned on, so the output audio takes on a particular sound.",
+        "The text is converted to speech by the model's encoder-decoder, and the speaker embedding is passed in alongside the text so the decoder knows which voice to produce. It does not change the words, the language, the noise level or the speed of generation.",
+        "The option saying the embedding defines the specific vocal characteristics (voice identity) of the speaker is the correct one. The other options describe translation, noise removal and speed-up, none of which is the job of a speaker embedding."
+      ]
+    },
+    "da5013-2026-t1-quiz2-na-q9": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "Whisper is an automatic speech recognition model: it turns audio into text and can also output timestamps. Diarization answers a different question, namely who spoke when, so Whisper can only help a diarization pipeline by covering the speech-to-text or timing side.",
+        "Option a is correct: a pipeline can first split the audio into speaker turns and then send each turn to Whisper for transcription, as in WhisperX-style systems. Option b is correct: Whisper can produce word-level timestamps, which can be matched against speaker segments to assign each word to a speaker.",
+        "Option c is wrong because clustering of speaker embeddings is done by algorithms such as agglomerative clustering, spectral clustering or k-means, not by Whisper. Option d is wrong because Whisper's encoder is trained for recognising speech content, not for producing speaker-identity embeddings, so dedicated speaker encoders are used instead."
+      ]
+    },
+    "da5013-2026-t1-quiz2-na-q16": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "In a text-to-speech pipeline, the acoustic model first turns text into an intermediate representation such as a mel-spectrogram, and a separate neural component then produces the actual sound. That second component is the vocoder.",
+        "The vocoder takes these intermediate acoustic features (for example mel-spectrograms) and generates the audio waveform that can actually be heard.",
+        "The option saying it converts intermediate acoustic features like mel-spectrograms into audible waveforms is the correct one. The translation option describes a machine translation task, the sub-word tokenization option describes the tokenizer's job, and the ZIP option describes file compression, which is not part of TTS synthesis."
+      ]
+    },
+    "da5013-2026-t1-quiz2-na-q17": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Speaker embedding models such as the x-vector model used with SpeechT5 learn their features from audio at one fixed sampling rate. Inputs at a different rate produce features the model was never trained on, so the embedding is unreliable.",
+        "Option a is wrong because the goal is not to inflate file size. Option b is wrong because Python and audio libraries handle frequencies well above 16 kHz without difficulty.",
+        "Option c is wrong because humans hear up to roughly 20 kHz, so 16 kHz is not the upper limit of human hearing. The real reason is that the model was trained on 16 kHz audio, so resampling reference audio to 16,000 Hz is needed so the input matches the training data. That makes option d the correct answer."
+      ]
+    },
+    "da5013-2026-t1-quiz2-na-q8": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "e"
+      ],
+      "steps": [
+        "A modular speaker diarization pipeline works on the acoustic signal: it cuts speech into segments, turns each segment into a speaker representation, measures how similar segments are, and then groups them. Ask which options act on speaker voice characteristics rather than on the words spoken.",
+        "Option a is part of the pipeline: speaker embedding extraction (for example x-vectors) turns each speech segment into a fixed-length vector that captures who is speaking.",
+        "Option e is also part of the pipeline: cosine similarity or PLDA-style distances between these embeddings tell the system which segments likely come from the same speaker.",
+        "Option c is part of the pipeline: clustering such as spectral clustering or agglomerative hierarchical clustering (AHC) groups the embeddings into one cluster per speaker.",
+        "Options b and d are text-based NLP tasks. POS tagging analyses grammar and NER extracts names from a transcript, so neither groups segments by speaker characteristics. The correct answer is a, c and e."
+      ]
+    },
+    "da5013-2026-t1-quiz2-na-q10": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c",
+        "e"
+      ],
+      "steps": [
+        "Think about what a diarization pipeline needs: speaker embedding models are neural networks that run on audio, so good practice covers device placement, input preparation, efficient batching, and inference-time memory use, while the input must be audio rather than text.",
+        "Option d is wrong because a speaker encoder takes acoustic input such as waveforms or filterbank features, not text tokens. Raw text tokens carry no speaker identity information and the model cannot process them.",
+        "Options a, b, c and e are all sound practices. Moving the model and tensors with .to(device) lets the work run on the GPU, normalizing waveforms gives the embedding model inputs in the range it expects, batching segments speeds up embedding extraction, and torch.no_grad() during inference stops PyTorch from storing gradients, which saves memory.",
+        "The recommended practices are a, b, c and e. Option d is the only one that is not recommended."
+      ]
     }
   }
 }

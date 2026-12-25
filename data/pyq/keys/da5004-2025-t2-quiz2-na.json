@@ -1,0 +1,196 @@
+{
+  "paperId": "da5004-2025-t2-quiz2-na",
+  "questions": {
+    "da5004-2025-t2-quiz2-na-q269": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Subword tokenizers such as BPE or WordPiece split rare or unseen words into smaller known pieces, so a fixed vocabulary can still represent any input string.",
+        "Check each option against this idea: a larger vocabulary, removing the tokenizer altogether, and removing the need for positional encoding are not reasons for subword methods.",
+        "The option stating that subword tokenization helps handle out-of-vocabulary words more effectively is the correct motivation."
+      ]
+    },
+    "da5004-2025-t2-quiz2-na-q270": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Scaling laws describe how a language model's loss falls as a power law when you increase parameters, training data and compute, and they show which of these resources must grow together for efficient training.",
+        "Option a is wrong because returns diminish: for a fixed model size, training longer on more tokens eventually stops improving loss, so more training alone does not always help.",
+        "Option b is wrong because larger models need more data, not less. Compute-optimal results such as Chinchilla show that parameters and training tokens should grow roughly in proportion.",
+        "So the key implication is that model size and dataset size must scale together to keep performance optimal, which is option c. Option d is therefore not needed."
+      ]
+    },
+    "da5004-2025-t2-quiz2-na-q271": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Recall how BPE builds its vocabulary: it starts from a base set of characters or bytes and repeatedly merges the most frequent adjacent pair of symbols into a new symbol.",
+        "Each merge creates one new symbol that is added to the vocabulary, so the Assertion is true. The vocabulary grows with every merge; it is not reduced.",
+        "The Reason is false. BPE does not shrink the initial vocabulary. The initial vocabulary is the base set of characters, and merging adds new tokens on top of it, so the Reason does not describe what BPE does.",
+        "So the Assertion is true but the Reason is false, which is the option stating exactly that: Assertion is true, but Reason is false."
+      ]
+    },
+    "da5004-2025-t2-quiz2-na-q272": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "T5 frames every NLP problem as a text-in, text-out task: the task is named in the input prefix (for example \"translate English to German:\" or \"summarize:\") and the model always produces text as output. So the key idea is one unified format, not a special cost saving or a guarantee.",
+        "Because classification, translation, summarisation and similar tasks all share the same encoder-decoder model, loss function and training setup, one architecture can be pre-trained once and then transferred to many different tasks without changing the model structure.",
+        "The option claiming a single model and architecture can be applied to a wide variety of NLP tasks without modification is the correct one. The option about reduced computational cost is wrong because the text-to-text format does not inherently cut training cost, the option about guaranteed optimal performance without fine-tuning is wrong because T5 still benefits from fine-tuning and no approach guarantees optimality, and the option about eliminating pre-training data is wrong because T5 depends on large-scale pre-training on the C4 corpus."
+      ]
+    },
+    "da5004-2025-t2-quiz2-na-q275": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Scaling laws (Kaplan et al. and the Chinchilla refinement) say that model loss falls as a power law in both parameter count N and training tokens D, and that compute is roughly proportional to N times D (about 6ND FLOPs). To get the best performance for a fixed compute increase, N and D should be scaled up together in roughly equal proportion.",
+        "Here the compute budget grows 4x. Since compute scales with the product N times D, a 4x increase is split as about 2x in model size and about 2x in training data, because 2 times 2 gives 4.",
+        "Option a grows only the parameters and leaves the data unchanged, so the model becomes under-trained for its size and the gains are poor. Option b keeps the model fixed and only adds data, which also leaves the model capacity as the bottleneck. Option d shrinks the data while doubling the model, which goes against the scaling law that data should grow with model size.",
+        "Option c is the correct answer: increase the model size by about 2x and the training data by about 2x."
+      ]
+    },
+    "da5004-2025-t2-quiz2-na-q277": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "Vocabulary design involves a trade-off: the vocabulary size affects memory, computation, and how well rare or unseen words are handled. Check each option against that trade-off.",
+        "Option a is a real challenge. Every vocabulary entry needs a row in the embedding matrix, and the softmax over the output layer scales with the vocabulary size, so a larger vocabulary means more memory and more computation.",
+        "Option b is also a real challenge. Words that are not in the fixed vocabulary cannot be looked up directly, so the model needs a strategy such as an unknown token or subword units to handle them.",
+        "Option c is wrong. The embedding dimension is fixed by the model design. The number of OOV words changes neither the size of each vector nor the dimension, so only the count of rows could change, and OOV words are not stored as rows at all.",
+        "Option d is wrong. Adding more entries, especially rare ones with few training examples, does not guarantee better generalization and can make learning of those rare embeddings poor. The correct answers are a and b."
+      ]
+    },
+    "da5004-2025-t2-quiz2-na-q276": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Preprocessing for LLM training data aims for three things: clean text, diverse content, and safe content. Examples are removed if they are toxic, expose personal information, or add redundant copies that reduce diversity.",
+        "Option a is hateful and inflammatory generalisation about a group of people, so it is removed under safety filtering. Option b contains personal data (a PAN number and a home address), which is removed for privacy.",
+        "Option c is the same sentence repeated twice in a list. Exact duplicates are removed by deduplication because they add no new information and skew the data. Options d and e are neutral, factual, non-personal statements, so they are kept.",
+        "Options a, b and c are filtered out. Option f is therefore wrong, because at least one listed example is removed."
+      ]
+    },
+    "da5004-2025-t2-quiz2-na-q273": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In T5's span-corruption objective, random spans of the input are replaced by unique sentinel tokens, and the model must reconstruct the missing content as its target output.",
+        "The target is not the full sentence with blanks filled in, and it is not a binary classification or a mix of original and corrupted spans. It is a sequence where each dropped span is introduced by its own sentinel token, with the spans listed in the order they appear in the input.",
+        "So the correct format is the concatenation of the masked spans in order, each preceded by its corresponding sentinel token, which is the second option."
+      ]
+    },
+    "da5004-2025-t2-quiz2-na-q278": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "Each pretraining objective defines its own input-output format: span corruption replaces spans with sentinel tokens and asks for the missing spans, causal LM predicts the next token from the prefix, MLM predicts the hidden tokens at the mask positions, and prefix LM conditions on a prompt and generates the continuation.",
+        "Option a is correct: T5 replaces the spans \"quick brown\" and \"lazy\" with sentinels <X> and <Y>, and the target lists each sentinel followed by its missing span, ending with a final sentinel <Z>.",
+        "Option b is wrong: in causal LM the target is the input shifted by one position, so the output should start from \"quick brown...\" (or be just the next token \"dog\"), not repeat the full sentence starting with \"The\".",
+        "Option c is wrong: a single [MASK] stands for one token, so the target should be just \"quick\", not the two words \"quick brown\".",
+        "Option d is correct: the prompt \"finish the sentence: The quick brown fox jumps\" is the prefix, and the output \"over the lazy dog\" is the continuation the model must generate. So the correct options are a and d."
+      ]
+    },
+    "da5004-2025-t2-quiz2-na-q282": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "In Byte Pair Encoding each word is split into characters, with </w> appended, and every adjacent pair is counted with weight equal to the word's frequency (gentler 4, brighter 5, crisper 3).",
+        "The pair ('p', 'e') occurs only in crisper</w>, so its count is 3. The pair ('t', 'l') occurs only in gentler</w>, so its count is 4.",
+        "The pair ('b', 'r') occurs only in brighter</w>, so its count is 5, and the pair ('e', 'r') occurs in all three words, so its count is 4 + 5 + 3 = 12.",
+        "Comparing the four options, ('p', 'e') has the lowest count of 3, so the answer is the option giving ('p', 'e')."
+      ]
+    },
+    "da5004-2025-t2-quiz2-na-q283": {
+      "model": "claude-haiku-5-5",
+      "value": "12",
+      "steps": [
+        "Byte Pair Encoding counts every adjacent pair of symbols across the words, weighting each pair by the word's frequency. First append </w> to each word: gentler</w> (4), brighter</w> (5), crisper</w> (3).",
+        "The pair \"er\" appears once in each word: gentler (4), brighter (5) and crisper (3), giving 4 + 5 + 3 = 12. The pair \"r</w>\" also occurs once in each word, giving the same total of 12.",
+        "No other pair reaches this total. For example, \"ri\" appears only in brighter and crisper, giving 5 + 3 = 8. So the most frequent pair before the first merge has frequency 12."
+      ]
+    },
+    "da5004-2025-t2-quiz2-na-q279": {
+      "model": "claude-haiku-5-5",
+      "value": "10000",
+      "steps": [
+        "The sampling probability of each task is its capped size divided by the sum of all capped sizes, so for two tasks r_A = min(10000, K) / (min(10000, K) + min(1000000, K)) and r_B is the same with the capped size of task B in the numerator.",
+        "If K is above 10000, task A is capped at 10000 and task B is capped at K (when K is at most 1000000), so r_B = K / (10000 + K). This exceeds 0.5 for any K above 10000, so the condition fails.",
+        "If K is above 1000000, task B is capped at 1000000 and its probability is 1000000 / 1010000, about 0.99, which is also more than 0.5.",
+        "At K = 10000 both tasks are capped at 10000, so r_A = r_B = 10000 / 20000 = 0.5, which satisfies the condition of not more than 50%. The largest such K is therefore 10000."
+      ]
+    },
+    "da5004-2025-t2-quiz2-na-q281": {
+      "model": "claude-haiku-5-5",
+      "value": "13",
+      "steps": [
+        "In BPE the initial vocabulary is the set of single characters in the training words, with the end-of-word marker </w> counted as its own token, so we count distinct symbols across all three words.",
+        "Letters in gentler: g, e, n, t, l, r (6 distinct). Brighter adds b, i, h (its other letters r, g, t, e are already counted). Crisper adds c, s, p (its other letters r, i, e are already counted). That gives 6 + 3 + 3 = 12 distinct characters.",
+        "Adding the end-of-word marker </w> gives 12 + 1 = 13 distinct tokens in the initial vocabulary."
+      ]
+    },
+    "da5004-2025-t2-quiz2-na-q284": {
+      "model": "claude-haiku-5-5",
+      "value": "4",
+      "steps": [
+        "Byte Pair Encoding starts from single characters and repeatedly merges the most frequent adjacent pair. Tokenizing a new word means applying the learned merges in the order they were learned, so the final vocabulary tells you which pieces are available.",
+        "The three merges that produce the given vocabulary are 'e' + 'r' into 'er' (appears in gentler, brighter and crisper), then 'er' + '</w>' into 'er</w>', then 'r' + 'i' into 'ri' (in brighter and crisper). Applying these to writer</w> in order: first 'er' gives w r i t er </w>, then 'er</w>' gives w r i t er</w>, then 'ri' gives w ri t er</w>.",
+        "The resulting pieces are 'w', 'ri', 't' and 'er</w>', so the word is split into 4 subword tokens."
+      ]
+    },
+    "da5004-2025-t2-quiz2-na-q274": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The Viterbi algorithm finds the segmentation of the string that maximises the total score, where the score of a tokenization is the sum of the log-probabilities of its subwords (so the least negative total wins).",
+        "Option c, [peanut, butter], covers the string exactly (6 + 6 = 12 letters) with a total of -0.5 + (-1.0) = -1.5. Option a, [peanut, but, ter], also covers it but scores -0.5 - 1.2 - 0.7 = -2.4.",
+        "Option b, [pea, nut, butter], scores -1.0 - 0.8 - 1.0 = -2.8, and option d, [pea, nut, but, ter], scores -1.0 - 0.8 - 1.2 - 0.7 = -3.7. Both are worse than -1.5, so the best segmentation is [peanut, butter]."
+      ]
+    },
+    "da5004-2025-t2-quiz2-na-q280": {
+      "model": "claude-haiku-5-5",
+      "value": "0.9445",
+      "steps": [
+        "The loss has the form L = A^(-αN) + B^(-αD), where A = N/Nc and B = D/Dc. Doubling N and D doubles both A and B, so the new loss is (2A)^(-αN) + (2B)^(-αD) = 2^(-0.076) A^(-0.076) + 2^(-0.095) B^(-0.095).",
+        "The ratio depends on the actual value of B, which the question does not give. The only fixed value the question provides is the relation A = 2B. To get a number, this solution takes B = 1 (that is, D = Dc) and A = 2.",
+        "With B = 1 and A = 2, the original loss is L(N, D) = 2^(-0.076) + 1 ≈ 0.94868 + 1 = 1.94868.",
+        "After doubling, L(2N, 2D) = 2^(-0.152) + 2^(-0.095) ≈ 0.90000 + 0.93627 = 1.83627.",
+        "The ratio is 1.83627 / 1.94868 ≈ 0.942. Note that this value holds only under the B = 1 assumption; a different B would give a different ratio."
+      ]
+    },
+    "da5004-2025-t2-quiz2-na-q285": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "WordPiece scores each adjacent pair as count(pair) divided by (count of first symbol times count of second symbol), so a pair made of rare symbols that always appear together scores high. Counts are weighted by word frequency (gentler 4, brighter 5, crisper 3), with each word split into characters and ending in </w>.",
+        "Symbol counts: e = 16, r = 20, s = 3, p = 3, i = 8, c = 3, g = 9, t = 9, </w> = 12. Pair counts: s followed by p occurs only in crisper, so count = 3. Other pairs include e followed by r = 12, r followed by </w> = 12, i followed by g = 5, and c followed by r = 3.",
+        "Scores: s,p = 3/(3 x 3) = 1/3 ≈ 0.333. The next highest are i,s = 3/(8 x 3) = 0.125 and g,h or h,t at about 0.111, while e,r = 0.0375 and r,</w> = 0.05. So the pair s and p is merged first.",
+        "The pair (s, p) is merged in the first iteration, since it has the highest score of 1/3."
+      ]
+    }
+  }
+}

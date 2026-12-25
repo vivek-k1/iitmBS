@@ -85,6 +85,133 @@
         "Token table: 5000 x 128 = 640,000. Position table: 64 x 128 = 8,192. Segment table: 2 x 128 = 256.",
         "Total = 640,000 + 8,192 + 256 = 648,448."
       ]
+    },
+    "da5004-2026-t1-quiz2-na-q4": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Masked Language Modeling fills in a hidden word using the words on both sides of it, so the model's attention must be able to look in both directions at once.",
+        "A GPT decoder uses a causal mask, so each position can attend only to itself and earlier positions. When a token is masked, the words after it are hidden from the model, so the right-side context that MLM relies on is unavailable. The claim that GPT is too small, lacks positional embeddings, or uses ReLU instead of GELU does not explain the mismatch: size and activation choice do not block bidirectional attention, and GPT does use positional embeddings.",
+        "Option b is therefore correct: the causal mask prevents attention to future tokens, so right-side context cannot be used to predict a masked token."
+      ]
+    },
+    "da5004-2026-t1-quiz2-na-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "T5 treats every task as text in, text out: the input is a task prefix plus the sentences, and the target is a string. So the question is whether the STS-B score is produced as a number from a regression head or as text from the decoder.",
+        "In T5, the STS-B target is written as a string such as \"3.8\". The decoder generates this string token by token, just like any other output text, so no separate regression head is used.",
+        "The option about a scalar from a regression head on the encoder is wrong because T5 has no such head. The bucketed class label option is wrong because the output is a numeric string, not a named category. The claim that T5 cannot do regression is wrong because STS-B is handled through text generation.",
+        "The correct answer is the option stating that the model generates the string \"3.8\" token by token using the decoder."
+      ]
+    },
+    "da5004-2026-t1-quiz2-na-q7": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Think about what the training dataset itself is made of. The question asks about the properties of the data, not the model architecture, optimizer or hardware, so the answer should describe qualities of the data.",
+        "Option b names scale (how much data), diversity (how varied the sources and domains are) and quality (how clean and accurate the text is). These are the three data-side properties that must be traded off when building an LLM training corpus.",
+        "Options a, c and d each mix in model or training settings such as depth, parameter count, learning rate, vocabulary size, batch size, optimizer or hardware. These are model or training hyperparameters, not dataset construction factors, so they are not the answer.",
+        "Option b is the correct choice: scale, diversity and quality of the training data."
+      ]
+    },
+    "da5004-2026-t1-quiz2-na-q8": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "A standard Transformer encoder layer is built from two sub-layers: a multi-head self-attention block and a position-wise feed-forward network, each wrapped with a residual connection and layer normalisation. Decide for each option whether it belongs to the encoder or only to the decoder.",
+        "Option a (Multi-Head Self-Attention) is correct, because the encoder layer attends over its own input sequence. Option b (Position-wise Feed-Forward Networks) is also correct, because each position passes through the same two-layer feed-forward network.",
+        "Option c (Cross-Attention, encoder-decoder attention) is wrong, because it belongs to the decoder layer and takes the encoder output as keys and values. Option d (Masked Multi-Head Self-Attention) is wrong, because the causal mask is used only in the decoder so that a position cannot see future tokens.",
+        "The correct answers are a and b: Multi-Head Self-Attention and Position-wise Feed-Forward Networks."
+      ]
+    },
+    "da5004-2026-t1-quiz2-na-q10": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "The T5 paper compares unsupervised pre-training objectives in its Section 3.3 ablations, using the span-corruption baseline (15% corruption, mean span length 3) as the reference point.",
+        "Corruption rate and span length change the downstream GLUE, SQuAD and translation scores only slightly. Span corruption with mean length 3 also edges out the BERT-style objective, which masks single tokens. So options a and b are correct.",
+        "Deshuffling (reordering shuffled sentences) was far worse than span corruption, with an average score around 73 against about 83. So option c is wrong. Dropping corrupted tokens without sentinels also scored clearly below span corruption, which makes the sentinel replacement the better choice, so option d is correct."
+      ]
+    },
+    "da5004-2026-t1-quiz2-na-q11": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "Zero-shot transfer means the pretrained language model performs a task from a natural language description or prompt alone, with no gradient updates and no task-specific training. Its advantages are therefore about not needing task data and not needing a new model per task.",
+        "Option a is correct: zero-shot needs no labeled training data for the target task, so it can handle tasks where such data does not exist. Option c is correct: one set of pretrained weights serves every task, so there is no separate fine-tuned checkpoint to store for each downstream task. Option d is correct: the model is steered by instructions, much as a person can follow a verbal instruction without studying thousands of examples.",
+        "Option b is wrong. Zero-shot does not always beat a fine-tuned state-of-the-art model; GPT-2's zero-shot results were often well below fine-tuned SOTA systems. Its advantage is flexibility and data efficiency, not guaranteed accuracy. The correct options are a, c and d."
+      ]
+    },
+    "da5004-2026-t1-quiz2-na-q19": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Character-level tokenization splits text into individual characters, so the vocabulary is small (the set of distinct characters) but each sentence becomes a much longer sequence of tokens.",
+        "Option a is wrong because punctuation marks and special symbols are themselves characters, so they can be represented. Option b is wrong because the vocabulary is small, not very large, since it contains only the characters of the alphabet and symbols rather than every word.",
+        "Option d describes a limitation of word-level or some subword schemes, and character-level models can in principle learn prefix and suffix patterns from the character sequence, so it is not the major disadvantage here.",
+        "The major disadvantage is option c: the much longer input sequences raise computational cost for training and inference, since attention and sequence processing scale with sequence length."
+      ]
+    },
+    "da5004-2026-t1-quiz2-na-q20": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Recall that SentencePiece is a tokenizer that learns its subword vocabulary directly from raw text, and its main selection method is the unigram language model, which scores candidate subword pieces with a probability.",
+        "Option a matches this: the unigram model starts from a large candidate set, estimates piece probabilities with EM so that the likelihood of the training data is maximised, and then prunes the pieces that lose the least likelihood until the target vocabulary size is reached.",
+        "Option d describes byte-pair encoding (BPE), which is a different merge-based method. SentencePiece can run BPE as an alternative, but merging frequent pairs is not what defines SentencePiece's selection.",
+        "Option b is wrong because random selection is not used, and option c is wrong because subwords are not whole words chosen by frequency. So the answer is option a."
+      ]
+    },
+    "da5004-2026-t1-quiz2-na-q22": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "Deduplication removes repeated or near-identical documents from the training corpus. The question asks which statements correctly describe why this helps, so check each claim against what duplicates actually cause during training.",
+        "Option a is correct. Repeated samples are seen more often, so they get disproportionate weight in the gradient updates and encourage memorisation, which is a form of overfitting. Removing them reduces this effect.",
+        "Option c is correct. If copies of test or evaluation items appear in the training data, the model can reproduce them rather than generalise, which inflates benchmark scores. Deduplication across splits reduces this leakage and makes the metrics more trustworthy.",
+        "Option b is wrong because deduplication cannot guarantee higher accuracy on all downstream tasks; it is a data-quality step that helps in general but gives no guarantee. Option d is wrong because deduplication does not replace regularisation such as dropout or weight decay, which address overfitting in other ways. So the correct choices are a and c."
+      ]
+    },
+    "da5004-2026-t1-quiz2-na-q21": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c",
+        "d",
+        "e",
+        "f"
+      ],
+      "steps": [
+        "Web-text pre-processing aims to clean and filter raw documents before training, using steps such as deduplication, language identification, quality filtering, safety filtering and privacy removal. Ask of each option whether it removes or selects text, or belongs to a different stage of building the model.",
+        "Deduplicating at line, paragraph and document level (option b) removes repeated boilerplate and copies, which improves the training data. Identifying the language of each page (option d) lets the pipeline keep the wanted languages. Assessing content quality to drop low-value or spam text (option e) is a standard heuristic or classifier filter.",
+        "Detecting and filtering toxic content such as hate speech and profanity (option c) and detecting and removing PII (option f) are both standard safety and privacy steps in web-corpus cleaning.",
+        "Byte Pair Encoding (option a) is tokenisation, which converts text into model units but does not decide which text is high quality. RLHF (option g) is a post-training alignment step applied to the model, not a data pre-processing step. So the answer is options b, c, d, e and f."
+      ]
     }
   }
 }

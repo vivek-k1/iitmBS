@@ -110,6 +110,46 @@
         "save_strategy=\"epoch\" saves a checkpoint after every epoch, and output_dir is the folder where it goes. So both the accumulation statement and the output_dir statement are true.",
         "3 epochs cannot guarantee perfect speech. 3e-5 is a normal fine-tuning rate, while a rate above 1e-1 would make training unstable."
       ]
+    },
+    "da5013-2025-t1-quiz2-na-q189": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "Whisper only produces the text and its timestamps. Speaker labels come from a separate diarization step that clusters speaker embeddings, so the cause of label switching lies in how the audio segments and timestamps are handled, not in the words themselves.",
+        "Option a is a real cause: very short segments give the clustering model too little voice information to build a reliable speaker embedding, so the same person can be assigned different labels within one sentence.",
+        "Option c is a real cause: if Whisper's word or sentence timestamps do not line up with the diarization segment boundaries, each word can be matched to the wrong speaker turn, so the label flips mid-sentence.",
+        "Option b is wrong because Whisper is not meant to perform diarization, and diarization labels are not assigned randomly. Option d is wrong because the transcript is stated to be accurate, and speaker identification depends on the audio, not on the recognised words. So the answer is a and c."
+      ]
+    },
+    "da5013-2025-t1-quiz2-na-q188": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Recall the roles of the two classes. Wav2Vec2Processor is the preprocessing wrapper (feature extractor plus tokenizer) that turns a raw waveform into normalized, padded input_values. Wav2Vec2Model is the neural network that takes input_values and produces representations, so it does not take raw audio.",
+        "Check each option against those roles. Option b is true because the processor does the raw-audio-to-input_values conversion. Option a is false because the model expects input_values, not raw waveforms. Option c is false because the processor is only preprocessing code, not a deep network, while the model is one.",
+        "Check the last two options. Option d is true because Wav2Vec2 masks spans of the latent audio representations and learns to identify the correct quantized latent, which is the same masked-prediction idea BERT uses. Option e is false because Wav2Vec2 uses a bidirectional transformer encoder over the whole utterance, not left-to-right autoregressive modelling like GPT's CLM.",
+        "The correct options are b and d."
+      ]
+    },
+    "da5013-2025-t1-quiz2-na-q191": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Speaker diarization answers the question \"who spoke when\", so a component is essential only if it helps find speech segments and group them by speaker identity.",
+        "Voice Activity Detection is essential because it removes silence and non-speech so that only speech segments are passed on for speaker analysis. Speaker embedding extraction, such as ECAPA-TDNN or x-vectors, is essential because it turns each speech segment into a vector that captures speaker characteristics.",
+        "Speech-to-text transcription and automatic language identification are not needed to decide who spoke when, so they are not essential. Clustering, such as agglomerative clustering or K-Means, is essential because it groups similar speaker embeddings so that each group corresponds to one speaker.",
+        "The essential components are VAD (option a), speaker embedding extraction (option b) and clustering (option d)."
+      ]
     }
   }
 }

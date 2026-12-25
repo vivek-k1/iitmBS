@@ -147,6 +147,110 @@
         "Step 4 uses the updated critic to compute the TD error (advantage) delta_hat(s, a) = r + gamma*v_hat(s', w) - v_hat(s, w). The minus sign is missing in the printed text.",
         "Step 2 is last, because the actor update theta <- theta + alpha*delta_hat*grad log pi needs delta_hat. The order is 3, 1, 4, 2, so enter 3142."
       ]
+    },
+    "da5007-2023-t3-endterm-fn-q154": {
+      "model": "claude-haiku-5-5",
+      "value": "10",
+      "steps": [
+        "A DQN approximates the action-value function Q(s, a), and its output layer produces one Q-value for each possible action in the current state.",
+        "The game has 10 actions, so the network's final layer needs one output neuron per action, giving 10 outputs, one Q-value for each action.",
+        "The final layer therefore has 10 neurons."
+      ]
+    },
+    "da5007-2023-t3-endterm-fn-q126": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Recall that in a stationary bandit, regret measures how often the algorithm picks suboptimal arms over time, and a good algorithm should make that frequency shrink as it learns.",
+        "Epsilon-greedy explores with a fixed probability epsilon at every step, and each exploratory pick is a suboptimal arm with fixed probability, so the chance of choosing a suboptimal arm stays constant and the total regret grows linearly with time. This makes the Reason a true statement.",
+        "UCB adds a confidence bonus that shrinks for arms that have been pulled often, so the probability of pulling a suboptimal arm falls over time and regret grows only logarithmically. So the Assertion is true, and the constant suboptimal-arm probability of epsilon-greedy is exactly why UCB achieves lower regret, making the Reason a correct explanation."
+      ]
+    },
+    "da5007-2023-t3-endterm-fn-q127": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Policy iteration alternates policy evaluation with greedy policy improvement, and it stops when the greedy policy no longer changes. So whether it terminates depends on how the greedy policy is chosen when several actions tie.",
+        "If ties are broken randomly, the policy can switch between different actions from one iteration to the next even when the value function has already converged. Each of these policies is optimal, so the value estimates stay correct, but the policy never becomes stable, and the stopping test may never be met or is reached only after extra iterations.",
+        "So convergence is not independent of tie-breaking, which rules out the first option. The claim that it will certainly not converge is too strong, since a fixed tie-breaking rule or a lucky sequence can still stabilise. The option saying the algorithm may oscillate between multiple optimal policies, with convergence never reached or delayed, is the correct one."
+      ]
+    },
+    "da5007-2023-t3-endterm-fn-q147": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "UCT (Upper Confidence bounds applied to Trees) is a variant of Monte Carlo Tree Search, so the question is which of the four MCTS phases UCT changes: expansion, selection, backup or simulation.",
+        "The defining feature of UCT is its tree policy: during selection, it picks the child that maximises the UCB1 score (average value plus an exploration bonus that shrinks with visit count). Original MCTS did not prescribe this rule.",
+        "Expansion (adding a new node), simulation (random or default rollout) and backup (propagating the returned value up the visited path) remain the same in UCT as in the original MCTS.",
+        "So UCT differs from the original MCTS in the selection step, which is option b."
+      ]
+    },
+    "da5007-2023-t3-endterm-fn-q148": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Recall that classic dynamic programming updates each state using a full expected backup, which sums over every possible next state weighted by the transition probabilities, and it bootstraps from current value estimates without sampling.",
+        "Option a is true: when the state space is large or computation is limited, updating only some states (by random sampling or by focusing on states seen in trajectories) is the practical choice, so it is not one of the false statements. Option d is also true: DP bootstraps from successor-state estimates and does not sample transitions.",
+        "Option b is false: the full backup needs the transition probabilities p(s' | s, a), so knowing them is necessary for classic DP, unlike sample-based methods such as Monte Carlo or TD learning.",
+        "Option c is false: updating only a subset of states (asynchronous DP) does not guarantee performance equal to or better than classic DP. It can still converge to the optimal values under conditions such as every state being updated infinitely often, but it may be slower, so no such guarantee exists. Therefore the false statements are b and c."
+      ]
+    },
+    "da5007-2023-t3-endterm-fn-q128": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Real-time dynamic programming applies Bellman backups only to states visited along trajectories generated by the current greedy policy, instead of sweeping the whole state space as classical dynamic programming does.",
+        "The full-sweep method that uses the Bellman optimality backup over all states is value iteration. RTDP keeps exactly that backup but samples the states along simulated trajectories, which makes it an on-policy, trajectory-sampling version of value iteration.",
+        "Q-learning and SARSA are model-free sample-based control methods that learn from single observed transitions, and TD is a prediction method, so none of them is the algorithm RTDP is a version of. The answer is therefore option a, value iteration."
+      ]
+    },
+    "da5007-2023-t3-endterm-fn-q135": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Every-visit Monte Carlo averages the returns from every occurrence of a state in an episode, not just the first. The key question is whether this changes the bias or the variance of the estimate.",
+        "Several returns used for the same state come from the same trajectory, so they are correlated rather than independent samples. This correlation means the average is no longer an unbiased estimate of the value, which is why every-visit MC is biased.",
+        "First-visit MC, by contrast, uses only one return per episode for each state, and those returns are independent, so its estimate is unbiased. The every-visit method therefore has an increase in bias, which is option a.",
+        "The other options fail: the bias is not unaffected (c), the variance increase is not the stated effect (b), and bias and variance do not both increase as the single answer (d). So the answer is a."
+      ]
+    },
+    "da5007-2023-t3-endterm-fn-q145": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Monte Carlo Tree Search runs in repeated iterations, and each iteration goes through four phases in a fixed order: first the tree is traversed from the root to a leaf, then the tree is grown, then a rollout is played out, and finally the result is propagated back up the tree.",
+        "Selection (D) comes first, since the algorithm walks down from the root using a policy such as UCT until it reaches a node that is not fully expanded. Expansion (C) follows, where one or more children of that node are added to the tree.",
+        "Simulation (A) comes next, where a rollout is played from the new node to a terminal state or depth limit to estimate its value. Backup (B) is last, where the simulated return is propagated back up through the visited nodes to update their statistics.",
+        "So the chronological order is D, C, A, B, which matches option b, DCAB. Options a, c and d put Simulation or Backup before Selection or Expansion, which is wrong."
+      ]
+    },
+    "da5007-2023-t3-endterm-fn-q149": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "An on-policy algorithm learns the value of the same policy it uses to pick actions, so its update target is computed from actions the behaviour policy actually takes. Off-policy algorithms learn about a different (usually greedy) target policy from data gathered by another policy.",
+        "SARSA is on-policy because its update uses the next action actually chosen by the current epsilon-greedy policy, giving the target r + gamma Q(s', a') with a' drawn from that policy.",
+        "Expected SARSA is also on-policy: its target averages Q(s', a') over the actions weighted by the current policy's probabilities, so it still evaluates the policy being followed. Q-Learning, DQN and Double DQN are off-policy because their targets use a max over next actions, which is the greedy policy rather than the one being followed.",
+        "So the on-policy algorithms in the list are SARSA (option a) and Expected SARSA (option b). Option f is false because at least two options are on-policy."
+      ]
     }
   }
 }

@@ -90,13 +90,15 @@
       ]
     },
     "da5001-2024-t1-endterm-fn-q175": {
+      "model": "claude-haiku-5-5",
       "optionIds": [
-        "a"
+        "b"
       ],
       "steps": [
-        "The weekly close moves with India’s weekend.",
-        "Change the weekly sum to Monday 3AM India time.",
-        "The answer is a."
+        "Separate the three time notions in the pipeline: event time is when a sale actually happens, business time is the company's calendar (its day and week boundaries), and operational time is when the pipeline physically runs.",
+        "The business calendar is still Sunday to Thursday, with the weekly sum taken at the start of Sunday. Relocating the headquarters only changes the clock that the pipeline and reports run on, not which events belong to which business week, so the business time and event time stay the same.",
+        "Only the operational time shifts. Expressed in India time, the 1AM daily job, the 3AM weekly sum and the 8AM run still finish well before the 9AM report, so the schedule only needs its clock reference updated while the logic stays the same. Option d reaches the same no-change conclusion, but for the wrong reason, since it ignores the business calendar.",
+        "Option b is therefore the correct answer: zero change to the logic is needed because neither event time nor business time changes, and only the operational time changes."
       ]
     },
     "da5001-2024-t1-endterm-fn-q176": {
@@ -150,13 +152,15 @@
       ]
     },
     "da5001-2024-t1-endterm-fn-q181": {
+      "model": "claude-haiku-5-5",
       "optionIds": [
-        "a"
+        "d"
       ],
       "steps": [
-        "The Kafka sink retries to the same answers.",
-        "Consumers mainly see a slower micro-batch.",
-        "The answer is a."
+        "Structured Streaming processes data in micro-batches and checkpoints progress. If a batch fails, Spark re-runs that same batch from the last committed offsets, so any side effect the batch performed before failing can happen again.",
+        "The audit file is written by the application's own code, not by Spark's transactional sink, so Spark cannot undo or deduplicate it. The failed run already wrote its start timestamp before crashing, so the file shows a start with no matching end, followed by the retried run's start and end.",
+        "Options b and c are wrong because Spark does not make arbitrary side effects transactional or idempotent, and replaying data does not stop the audit writes from repeating. Option a is wrong because the audit file shows the failure, not just a slowdown. Option e is wrong because backend logs are not the external output.",
+        "Option d is the correct answer: yes, the failure is visible, because the audit trail shows two consecutive start timestamps with no end timestamp for the failed run."
       ]
     },
     "da5001-2024-t1-endterm-fn-q182": {

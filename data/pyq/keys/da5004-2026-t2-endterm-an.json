@@ -87,6 +87,109 @@
         "Dot product = 5(-7.120) + 3(1.140) + (-1)(-1.960) + (-1)(-2.040) = -35.602 + 3.421 + 1.960 + 2.040 = -28.18.",
         "Note: the official key accepts about -20.5 (from -22 to -19), which differs from the value -28.18 obtained from the matrices and formula given here."
       ]
+    },
+    "da5004-2026-t2-endterm-an-q16": {
+      "model": "claude-haiku-5-5",
+      "value": "512",
+      "steps": [
+        "The KV cache stores one Key and one Value vector per layer, per KV head, per token, per batch item. Its size is 2 x layers x KV heads x head dimension x sequence length x batch size x bytes per value. With grouped query attention, only the 8 Key/Value heads are cached, not the 32 query heads.",
+        "Plug in the values: 2 x 32 layers x 8 KV heads x 128 head dimension x 1024 tokens x 4 batch items x 2 bytes. This gives 536,870,912 bytes.",
+        "Divide by 1,048,576 bytes per MB to get 512 MB, so the total KV cache memory is 512 MB."
+      ]
+    },
+    "da5004-2026-t2-endterm-an-q4": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The question asks for a decoding method that keeps several candidate word sequences alive at once, without the cost of checking every possible sequence. Think about what each family of methods does with the candidates it considers.",
+        "Greedy decoding commits to the single highest-probability word at each step, which is exactly what the question rules out. Exhaustive search does consider every sequence, but the number of sequences grows exponentially with length, so it is computationally too expensive.",
+        "Top-p sampling picks the next word at random from a probability nucleus rather than tracking a set of high-scoring sequences, so it is stochastic and not the standard choice for translation where the best output is wanted. Beam search keeps a fixed number of the best partial sequences (the beam width) at each step and extends only those, so it explores several options at modest cost.",
+        "Beam search is therefore the right answer: it considers a few candidate sequences while keeping complexity low, unlike exhaustive search, and it avoids the single-path commitment of greedy decoding."
+      ]
+    },
+    "da5004-2026-t2-endterm-an-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "BERT builds each input embedding by summing three parts: the token embedding, the positional embedding and a segment embedding. The segment embedding tells the model which sentence a token belongs to.",
+        "In Next Sentence Prediction, the two sentences are packed into one sequence separated by a [SEP] token. Every token of the first sentence gets segment embedding A and every token of the second gets segment embedding B, so the single shared encoder can tell them apart.",
+        "Option b matches this exactly: learnable segment embeddings are added to the token and positional embeddings. Option a is wrong because BERT uses one shared encoder, not separate encoders per sentence. Option c is wrong because [MASK] is used for masked language modelling, not to separate sentences. Option d is wrong because attention heads are not dedicated to sentences; the separation comes from the segment embeddings."
+      ]
+    },
+    "da5004-2026-t2-endterm-an-q11": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall how GPT-2 was evaluated in zero-shot settings: the pre-trained language model was given no task-specific training, and the task was expressed through the text it was asked to continue.",
+        "The options that add adapter layers, a second pre-training phase, or a switch to a bidirectional encoder all require either extra trained parameters, extra training, or an architecture change. Zero-shot transfer in GPT-2 needed none of these, so those options are ruled out.",
+        "GPT-2 instead placed natural language cues in the raw input, such as appending \"TL;DR:\" to get summaries or writing an English sentence followed by \"french:\" to get translations, and let the unchanged model continue the text. The correct answer is option b, formatting the raw input with natural language prompts to induce task-specific outputs without updating model weights."
+      ]
+    },
+    "da5004-2026-t2-endterm-an-q14": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In strided local attention, each token attends only to a fixed window of c positions, so the cost of one token's attention does not grow with the sequence length. The total cost is therefore proportional to the number of tokens times c, which gives O(T * c).",
+        "When the sequence length T doubles to 2T, with c fixed, the cost becomes proportional to 2T * c. The ratio of the new cost to the old cost is (2T * c) / (T * c) = 2.",
+        "The factor of 2 is the correct answer. The factor of 4 would apply to full (global) self-attention, where every token attends to every other token and the cost is O(T^2), but that is not the case here."
+      ]
+    },
+    "da5004-2026-t2-endterm-an-q15": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A KV cache stores the key and value vectors of tokens that have already been processed, so that they do not have to be recomputed at every new decoding step.",
+        "Without the cache, each new token would redo the key and value projections for the whole prefix, which wastes computation. With the cache, each step only computes the projections for the newest token and reuses the stored ones.",
+        "The price is memory: the cache grows with sequence length, number of layers, heads and batch size, so GPU memory usage goes up. The cache is an exact optimisation, so it does not reduce accuracy, and it only applies to inference, not training time.",
+        "So the primary trade-off is reduced computational overhead in exchange for increased memory usage, which is option c: It reduces computational overhead but increases memory usage."
+      ]
+    },
+    "da5004-2026-t2-endterm-an-q17": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "Length generalization is about how well an LLM keeps working on inputs longer than those it mostly saw during training, not about speed or memory cost. So the statement describing it as a performance-on-longer-sequences ability is the correct definition.",
+        "The statement that length generalization refers specifically to computational efficiency is wrong. Efficiency is a separate concern, such as the cost of attention or memory use, and it is not what the term means.",
+        "Whether a model generalizes to longer sequences depends on several factors: the architecture, the positional encoding (for example, how position is represented), the training procedure, and the kind of task. So the statement listing these factors is correct.",
+        "Training on a wider spread of sequence lengths generally helps a model handle longer inputs than it was trained on, so the statement about wider length exposure is correct. The correct options are a, c and d; only b is wrong."
+      ]
+    },
+    "da5004-2026-t2-endterm-an-q2": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Recall how self-attention works in the encoder: it is bidirectional, so every token's query can score against every token's key in the input, including tokens before and after it.",
+        "Check the Assertion: this is true, because the encoder places no restriction on which positions a token can attend to, so each token sees the whole sequence.",
+        "Check the Reason: this is false, because a causal (look-ahead) mask is used in the decoder's masked self-attention to stop tokens seeing future positions. The encoder does not use a causal mask.",
+        "So the Assertion is true and the Reason is false, which matches the option stating exactly that."
+      ]
+    },
+    "da5004-2026-t2-endterm-an-q12": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Each objective is defined by what the decoder must produce as its target. Prefix language modelling feeds the model a prefix and asks it to generate the continuation, so its target is the suffix of the original text (I matches C).",
+        "Masked seq-to-seq pretraining (MASS-style) masks part of the input and has the decoder reconstruct the full original sequence, so its target is the entire original text (II matches B).",
+        "Random span corruption (T5-style) replaces each corrupted span with a sentinel token in the input and asks the model to output the sentinel tokens followed by the missing text, so its target is interleaved sentinel tokens and missing text (III matches A). This gives I-C, II-B, III-A, which is option d."
+      ]
     }
   }
 }

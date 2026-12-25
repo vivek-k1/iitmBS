@@ -120,6 +120,76 @@
         "The source sentence information sits in the final encoder hidden states, which form the Keys to match against and the Values to read.",
         "So Q comes from the decoder and K, V come from the encoder. The reversed choice would make the source ask questions of the partly generated output."
       ]
+    },
+    "da5004-2025-t3-quiz2-na-q114": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "A dataset counts as primarily multilingual if it is built from text in many languages, not mainly from one language such as English.",
+        "Sangraha is a large corpus built for Indian languages, so it is primarily multilingual. Common Crawl is a web archive that gathers pages in many languages across the world, so it is also multilingual.",
+        "DOLMA is an English-focused pretraining corpus, and BookCorpus is a collection of English-language books, so neither is primarily multilingual.",
+        "The primarily multilingual datasets are Sangraha and CommonCrawl, so the answer is options a and d."
+      ]
+    },
+    "da5004-2025-t3-quiz2-na-q116": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Each stage removes a percentage of what is left at that point, so the remaining fraction is found by multiplying the retained parts of each stage together, starting from 100% of the snapshot.",
+        "After language identification removes 50%, 50% of the original remains. Quality filtering then removes 24% of that, leaving 76% of 50%, which is 38% of the original.",
+        "Deduplication removes 12% of the 38% that remained, leaving 88% of 38%, which is about 33.4% of the original. This is closest to 33%, so the answer is option c."
+      ]
+    },
+    "da5004-2025-t3-quiz2-na-q120": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Compare the architectures first: BERT is encoder-only and produces representations for classification, while BART is an encoder-decoder model built mainly for generation. Ask which design fits a task that needs only a label and must run fast on limited memory.",
+        "The task is a three-way label (positive, negative, neutral) with no explanations or generated text, so the decoder adds parameters, memory use and compute without helping the output. Option A's claim of significantly better accuracy is unsupported, and Option B's idea that a decoder validates the encoder is not how BART works. Option C would still carry BART's encoder size, so it would not match BERT's efficiency.",
+        "Option D is the best choice: BERT's encoder-only design matches the classification-only requirement and is faster and lighter for 10,000 reviews per minute on memory-constrained instances. Its one overstatement is 'without sacrificing accuracy', since accuracy is not guaranteed, but it is still the statement that correctly describes the trade-off."
+      ]
+    },
+    "da5004-2025-t3-quiz2-na-q121": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "T5 frames every task as text-to-text: the model reads an input sequence and generates a target sequence. Span corruption and supervised tasks such as translation or summarisation both fit this framing, so the format is the same across pre-training and fine-tuning.",
+        "In span corruption, spans of the input are replaced by sentinel tokens and the decoder generates the dropped spans. Fine-tuning on translation or summarisation uses the same encoder-decoder setup, with the target being the translated or summarised text. Neither stage uses a CLM objective, and neither uses [MASK] or [CLS] tokens, so options a and c are wrong.",
+        "Option d is also wrong because fine-tuning does not freeze the encoder, and both stages train the whole encoder-decoder. The only real difference is the source of the data (unlabelled text versus labelled input-output pairs), which makes option b the correct choice: there is no fundamental difference in the objective's form."
+      ]
+    },
+    "da5004-2025-t3-quiz2-na-q124": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "BART is trained as a denoising autoencoder: the encoder reads a corrupted version of the text, and the decoder must reconstruct the original text autoregressively, using teacher forcing during training.",
+        "So the decoder does not receive the corrupted input, and it does not receive a block of [MASK] tokens. Its input is the target text itself, shifted right by one position so that each token is predicted from the tokens before it.",
+        "Option (b), the original uncorrupted text shifted right by one token, is therefore the correct choice. Option (a) is what the encoder gets, option (c) is not how BART works, and option (d) is wrong because the decoder is given the full target sequence during training."
+      ]
+    },
+    "da5004-2025-t3-quiz2-na-q115": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "e",
+        "f"
+      ],
+      "steps": [
+        "A decoding method is deterministic for a fixed prompt only if it always picks the same token at each step, with no random sampling. Top-k and top-p both sample from a restricted set of tokens, so they are random unless the set shrinks to a single token.",
+        "Options a to d all use sampling. Top-k with k = 3 and top-p with p = 0.2 at temperature 1 still draw randomly from their candidate sets, and a temperature above 1 only flattens the distribution further, so none of them gives the same response every time.",
+        "Beam search keeps the highest-scoring sequences and involves no random draw, so it is deterministic at any beam size. Beam size 5 (option e) and beam size 1 (option f, which is greedy decoding) both give the same output for the same prompt.",
+        "Therefore the methods that ensure the same response every time are Beam Search with beam-size = 5 and Beam Search with beam-size = 1."
+      ]
     }
   }
 }

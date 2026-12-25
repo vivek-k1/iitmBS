@@ -32,6 +32,144 @@
         "The cross-entropy loss at one step is -ln(1/8) = ln(8) = 2.0794, whichever letter is the true one.",
         "The total over 20 steps is 20 * ln(8) = 41.589. This is inside the accepted range around 41.58."
       ]
+    },
+    "cs3004-2024-t1-endterm-an-q52": {
+      "model": "claude-haiku-5-5",
+      "value": "4",
+      "steps": [
+        "A tower function is a sum of box-shaped bumps, and each bump is built from step-like sigmoid units. For one rectangular bump in 2D, the bump is the set of points lying between a left and right edge in x and between a bottom and top edge in y.",
+        "Each of the four edges (left, right, bottom, top) needs one sigmoid neuron acting as a sharp step. Together these give four hidden neurons per tower.",
+        "Only the four neurons together can detect the rectangle: the output neuron's bias is set so that it fires only when all four inputs are on. The answer is therefore 4 sigmoid neurons for one tower, and the approximation uses that many per tower."
+      ]
+    },
+    "cs3004-2024-t1-endterm-an-q57": {
+      "model": "claude-haiku-5-5",
+      "value": "0.5",
+      "steps": [
+        "Under a simple majority vote with independent models, the ensemble is wrong exactly when at least a majority of the models are wrong. This makes the number of wrong models a binomial random variable, with n = 5 and p = 0.5.",
+        "A majority of 5 models means at least 3 models must be wrong. The probability is the sum of C(5,3), C(5,4) and C(5,5) times 0.5^5, which is (10 + 5 + 1)/32 = 16/32.",
+        "The probability that the ensemble misclassifies a given instance is 0.5, so the answer is 0.5 (50%)."
+      ]
+    },
+    "cs3004-2024-t1-endterm-an-q58": {
+      "model": "claude-haiku-5-5",
+      "value": "0.06",
+      "steps": [
+        "Variance in this setting is measured across the three models at each data point: for each point, take the spread of the three predictions around their mean, then average those spreads over the four points (using the population form, dividing by 3 models).",
+        "At x = 1: predictions 1.1, 0.9, 2 have mean 1.3333, squared deviations sum to 0.6867, so the variance is 0.6867 / 3 = 0.2289. At x = 2, 3 and 4 the predictions are (1.9, 2.1, 2), (3.1, 2.9, 3) and (3.9, 4.1, 4); each has squared deviations summing to 0.02, so each variance is 0.02 / 3 = 0.00667.",
+        "Averaging the four pointwise variances gives (0.2289 + 0.00667 + 0.00667 + 0.00667) / 4 = 0.2489 / 4 = 0.0622, which rounds to 0.062 (the average variance across the models)."
+      ]
+    },
+    "cs3004-2024-t1-endterm-an-q60": {
+      "model": "claude-haiku-5-5",
+      "value": "2500000",
+      "steps": [
+        "The embedding layer is a lookup table with one row per vocabulary word and one column per embedding dimension, so its size is vocabulary size times embedding dimension. The context window size does not change this table.",
+        "Here the vocabulary has 5,000 words and the embedding dimension is 500, so the table has 5,000 rows and 500 columns.",
+        "The number of embedding weights is 5,000 × 500 = 2,500,000. The window size of 3 on each side has no effect on this count."
+      ]
+    },
+    "cs3004-2024-t1-endterm-an-q61": {
+      "model": "claude-haiku-5-5",
+      "value": "1.2",
+      "steps": [
+        "For a single prediction with a one-hot target, the cross-entropy loss is the negative natural log of the probability the model assigns to the correct word, L = -ln(p_correct).",
+        "Here the correct word is word 200 and its predicted probability is 0.3. The vocabulary size (10,000) and the word's index do not change the formula, only the probability matters.",
+        "So the loss is -ln(0.3), which is about 1.204 (natural log). Using log base 2 would instead give about 1.737, but the standard convention is the natural log."
+      ]
+    },
+    "cs3004-2024-t1-endterm-an-q62": {
+      "model": "claude-haiku-5-5",
+      "value": "19",
+      "steps": [
+        "Skip-gram with a window of 2 on each side pairs every target word with the words up to two positions away on either side. Counting the position-based pairs first gives 22 pairs, but the question asks for unique word pairs, so repeated word pairs must be removed.",
+        "The sentence has 7 tokens: Finish, easy, questions, as, early, as, possible. The word 'as' appears twice (positions 4 and 6), so some word pairs repeat even though they come from different positions.",
+        "Listing the 22 position-based pairs and removing repeats leaves three duplicates: (early, as) appears from positions 5 to 4 and 5 to 6, (as, early) from positions 4 to 5 and 6 to 5, and (as, as) from positions 4 to 6 and 6 to 4. That gives 22 - 3 = 19 unique pairs, so the answer is 19."
+      ]
+    },
+    "cs3004-2024-t1-endterm-an-q63": {
+      "model": "claude-haiku-5-5",
+      "value": "204",
+      "steps": [
+        "Skip-gram builds positive (target, context) pairs from words within the window, and negative sampling adds 5 random noise words for each positive pair. So the total is positive pairs times (1 + 5).",
+        "With a window of 2 on each side, each word has up to 4 context words, but words near the sentence edges have fewer. Position 1 and position 10 have 2 context words each, positions 2 and 9 have 3 each, and positions 3 to 8 have 4 each.",
+        "Positive pairs = 2 + 3 + 4×6 + 3 + 2 = 34. Each positive pair gives 5 negatives, so there are 34 × 5 = 170 negative samples, and 34 + 170 = 204 samples in total."
+      ]
+    },
+    "cs3004-2024-t1-endterm-an-q68": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A GRU (Gated Recurrent Unit) is a simplified LSTM. It has only two gates, an update gate and a reset gate, and it merges the cell state and hidden state into one.",
+        "The LSTM's forget and input gates are the ones combined into a single update gate in a GRU. The output gate is removed altogether, not merged with the forget gate.",
+        "So the claim that a GRU combines the output and forget gates is wrong, and the correct answer is FALSE."
+      ]
+    },
+    "cs3004-2024-t1-endterm-an-q51": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "An MP neuron outputs 1 when the weighted sum of its boolean inputs reaches a threshold, so a single neuron can only compute linearly separable boolean functions such as AND, OR and NOT.",
+        "Option a is correct: adjusting weights and thresholds covers many boolean functions, but not all, since functions like XOR are excluded. Option b is wrong because a single MP neuron cannot represent non-linear functions, so it cannot approximate arbitrary boolean functions.",
+        "Option c is wrong: XOR is not linearly separable, so no choice of weights and threshold for a single MP neuron gives XOR exactly. Option d is correct: combining MP neurons in layers (for example, two layers for XOR, or a DNF-style construction) can represent any boolean function, so the representation power increases.",
+        "The correct options are a and d."
+      ]
+    },
+    "cs3004-2024-t1-endterm-an-q55": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "AdaMax is a variant of Adam. Adam scales each step by the root mean square (an L2 norm) of past gradients, while AdaMax replaces this with an infinity-norm, i.e. the maximum of the scaled past gradient magnitudes.",
+        "Option a is false: the learning rate is not updated using the average of past gradients. The average of past gradients is the first-moment (momentum) term, which affects the direction of the update, not the learning rate itself.",
+        "Option d is false: AdaMax is an adaptive method, so it does use an adaptive learning rate mechanism based on past gradients.",
+        "Option b describes adaptive behaviour in general, but it does not identify what is specific to AdaMax. The statement that matches AdaMax's defining feature is option c: it uses the maximum of past gradients instead of their root mean square."
+      ]
+    },
+    "cs3004-2024-t1-endterm-an-q67": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "Recall the main training difficulty of vanilla RNNs: gradients shrink or blow up as they are propagated back through many time steps, which limits how well the network learns long-range dependencies and makes training sensitive to how the weights are set up.",
+        "Option a is correct. The vanishing gradient problem makes an RNN lose information from early time steps on long sequences, which is the 'short-term memory' limitation. Option b is the opposite of this and is false.",
+        "Option c is correct. Poor initialisation of weights and biases can push units into saturated regions or produce vanishing or exploding gradients, so learning becomes slow or unstable, and careful initialisation helps stable convergence.",
+        "Option d is correct. LSTM and GRU add gating mechanisms that control what is kept or forgotten, which lets gradients and information flow across many time steps and so reduces the short-term memory problem.",
+        "So the statements that accurately describe training challenges are a, c and d. Option b is the only one that is false."
+      ]
+    },
+    "cs3004-2024-t1-endterm-an-q54": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall that the number of parameter updates per epoch equals the number of minibatches, N/B, where N is the dataset size and B is the minibatch size. So total updates = epochs x N/B.",
+        "Original setup: B per batch, E epochs, so total updates = E x N/B.",
+        "Halved batch: B/2 per batch, so each epoch has 2N/B updates. With three times as many epochs (3E), total updates = 3E x 2N/B = 6E x N/B, which is six times the original count.",
+        "So the total number of updates increases six times, which is option b. Options that say the count decreases are wrong, since smaller batches mean more updates per epoch, and the 3/2 and 2/3 factors ignore the doubling of updates per epoch."
+      ]
+    },
+    "cs3004-2024-t1-endterm-an-q56": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Think about which schemes change the learning rate in a sudden jump versus a smooth way. Triangular cyclic and plain cosine annealing change the rate smoothly, while cosine annealing with warm restarts resets it abruptly, and warm restarts begin from a high rate and then decay it again.",
+        "Option a is wrong because the triangular cyclic rate rises and falls linearly and continuously between a minimum and maximum; it does not jump abruptly.",
+        "Option c is wrong because step decay halves the learning rate on a fixed schedule (every set number of epochs), not based on whether the validation error improved. Option b is correct in the restart sense: cosine annealing with warm restarts jumps back to a high rate after a set number of iterations. Option d is correct because a warm restart starts again from a high initial learning rate and then decays it."
+      ]
     }
   }
 }

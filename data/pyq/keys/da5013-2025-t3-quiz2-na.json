@@ -31,6 +31,119 @@
         "gradient_checkpointing = True saves VRAM by recomputing activations in the backward pass instead of storing them. This frees memory for a larger batch, so it also helps.",
         "per_device_train_batch_size = 64 would run out of memory, since the GPU can handle only 8. learning_rate has no effect on memory or batch size."
       ]
+    },
+    "da5013-2025-t3-quiz2-na-q212": {
+      "model": "claude-haiku-5-5",
+      "value": "0.33",
+      "steps": [
+        "Word Error Rate is the minimum number of word substitutions (S), deletions (D) and insertions (I) needed to turn the hypothesis into the reference, divided by the number of words in the reference: WER = (S + D + I) / N.",
+        "Align the reference (9 words) with the hypothesis (8 words). The words the, quick, fox, over, lazy and dog match. The word brown has no counterpart, so it is one deletion. The word jumps is replaced by jumped, and the word the is replaced by a, giving two substitutions.",
+        "That gives S = 2, D = 1, I = 0, so the number of errors is 3. No alignment does better, since six words match and the two unmatched hypothesis words (jumped and a) must each be a substitution.",
+        "WER = 3 / 9 = 0.333..., which rounds to 0.33."
+      ]
+    },
+    "da5013-2025-t3-quiz2-na-q214": {
+      "model": "claude-haiku-5-5",
+      "value": "6",
+      "steps": [
+        "Start by counting the total number of embeddings: 200 speakers times 15 segments each gives 3000 embeddings. Each embedding is 512 values, and each value takes 4 bytes, so one embedding needs 2048 bytes.",
+        "Multiply the number of embeddings by the bytes per embedding: 3000 times 2048 gives 6,144,000 bytes in total.",
+        "Convert to megabytes using 1 MB = 1024 KB and 1 KB = 1024 bytes, so 1 MB = 1,048,576 bytes. Then 6,144,000 divided by 1,048,576 is about 5.86 MB, which rounds to 6 MB."
+      ]
+    },
+    "da5013-2025-t3-quiz2-na-q200": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "An embedding-based diarization pipeline works in stages: voice activity detection, splitting speech into segments, extracting a speaker embedding for each segment, and then clustering those embeddings so that segments from the same speaker share a label.",
+        "Options a, b and d each describe a different stage. Transcribing with Whisper is speech recognition, extracting a 512-dimensional x-vector is the embedding model's job, and detecting and discarding non-speech is voice activity detection. None of these groups segments by speaker.",
+        "Agglomerative clustering is the grouping stage. It starts with each segment as its own cluster, measures the cosine distance between embeddings, and repeatedly merges the closest clusters until it reaches the target number of speakers (or a distance threshold).",
+        "So the primary role of Agglomerative Clustering is option c: comparing cosine distances between segment embeddings and iteratively merging the closest ones until the target number of speakers is reached."
+      ]
+    },
+    "da5013-2025-t3-quiz2-na-q201": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Recall the two-stage design of neural TTS: an acoustic model (such as Tacotron2 or FastSpeech) maps text or phonemes to an intermediate acoustic representation, and a separate neural network then turns that representation into sound. Ask which option describes that second stage.",
+        "Option a describes grapheme-to-phoneme conversion, which is a text front-end step and not the job of a waveform generator. Option b describes duration prediction, which FastSpeech handles with a duration predictor. Option d describes speaker encoding, which is done by a speaker encoder in multi-speaker systems.",
+        "HiFi-GAN and WaveNet are vocoders. Their role is to take the mel-spectrogram produced by the acoustic model and generate the raw audio waveform sample by sample or in parallel chunks.",
+        "The correct answer is option c: converting the intermediate mel-spectrogram into a raw audio waveform."
+      ]
+    },
+    "da5013-2025-t3-quiz2-na-q202": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The last hidden state of a transformer encoder has shape (batch, time, hidden). Wav2Vec2's convolutional feature encoder shrinks the raw waveform along the time axis, so the middle dimension counts downsampled frames and the last dimension is the model's feature size.",
+        "The first dimension, 1, is the batch size. The raw 16000 samples are reduced by a stride of about 320 (roughly 20 ms per frame), giving about 50 frames, and the convolution kernel edges bring this to 49 frames.",
+        "So 49 is the downsampled sequence length (timesteps), and 768 is the hidden feature dimension of the Wav2Vec2 base model. The answer is option c. Option a wrongly makes 768 the batch size, option b swaps the two roles, and option d confuses the layout with attention heads and vocabulary size."
+      ]
+    },
+    "da5013-2025-t3-quiz2-na-q203": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The final linear layer of a CTC model maps each frame's hidden representation to one score per symbol in the output vocabulary, and CTC adds a special blank symbol to that vocabulary. Logits are the raw values before softmax, so they are not yet probabilities.",
+        "Option a is wrong because the logits are not text; text only appears after CTC decoding (collapsing repeats and removing blanks) of the per-frame best tokens. Option b is wrong because the model is not identifying speakers, and the output is over tokens, not speakers. Option d is wrong because the mel-spectrogram is an input feature, not an output of the final layer.",
+        "Option c is correct: the tensor has one unnormalized score per vocabulary token, including the blank, for each time step of the audio."
+      ]
+    },
+    "da5013-2025-t3-quiz2-na-q204": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Tacotron2 is auto-regressive: it generates mel-spectrogram frames one at a time, and each frame depends on the previous ones and on an attention alignment learned step by step. FastSpeech's key idea is to remove that sequential dependence so all frames can be produced in parallel.",
+        "FastSpeech does this with a Duration Predictor, which estimates how many mel frames each input phoneme should cover, and a Length Regulator, which repeats each phoneme's hidden vector by its predicted duration. This gives a fixed alignment between text and frames, so a Transformer decoder can output the whole mel-spectrogram in one pass.",
+        "Option a is wrong because the vocoder is a separate component (HiFi-GAN is only one choice) and is not what makes FastSpeech's architecture faster. Option b is wrong because FastSpeech still predicts mel-spectrograms, not raw audio. Option d is wrong because the gain comes from parallel decoding, not from a larger encoder. So the answer is option c: the Duration Predictor and Length Regulator that replace Tacotron2's auto-regressive attention."
+      ]
+    },
+    "da5013-2025-t3-quiz2-na-q205": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The number of samples in a clip equals its duration multiplied by its sample rate, so the total count depends directly on the sampling rate.",
+        "At 44.1 kHz, a 5-second clip has 5 × 44,100 = 220,500 samples. At 22.05 kHz, the same 5-second clip has 5 × 22,050 = 110,250 samples. The duration stays the same, so only the rate changes.",
+        "The count drops from 220,500 to 110,250, which is exactly half. So the option saying the number of samples is halved is correct, while staying the same, doubling, or becoming one-quarter are all wrong."
+      ]
+    },
+    "da5013-2025-t3-quiz2-na-q207": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "A modern embedding-based diarization pipeline works in stages: it first finds the speech regions, then turns each region into a speaker embedding, and finally groups the embeddings by speaker.",
+        "Voice Activity Detection removes silence and non-speech so that only speech segments are passed on, which is essential. A speaker embedding model such as ECAPA-TDNN produces a fixed-length vector for each speech segment that captures the voice characteristics, which is also essential.",
+        "A clustering step such as Agglomerative Clustering groups the segment embeddings so that segments from the same speaker share a label, which is the core step that answers who spoke when. A Text-to-Speech engine does the opposite of diarization (it generates speech), so it is not part of the pipeline, and the correct options are a, b and c."
+      ]
+    },
+    "da5013-2025-t3-quiz2-na-q210": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "Recall the SpeechT5 design: a shared encoder-decoder Transformer with modality-specific pre-nets and post-nets, pre-trained on both unlabeled speech and text, and it produces a mel spectrogram that a separate vocoder turns into a waveform.",
+        "Option a is true, since SpeechT5 is an encoder-decoder Transformer. Option b is true, because multi-speaker TTS needs a speaker embedding (typically an x-vector) as an extra input to set the voice.",
+        "Option c is false: HiFi-GAN is a separate neural vocoder used after SpeechT5 to convert the spectrogram to audio, not a built-in part of the SpeechT5 architecture. Option d is false: SpeechT5 is pre-trained on both speech and text, not on text alone like BERT.",
+        "So the correct statements are a and b."
+      ]
     }
   }
 }

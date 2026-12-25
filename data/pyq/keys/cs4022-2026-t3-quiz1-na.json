@@ -1,0 +1,185 @@
+{
+  "paperId": "cs4022-2026-t3-quiz1-na",
+  "questions": {
+    "cs4022-2026-t3-quiz1-na-q14": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Recall how xv6 handles fork(): the kernel creates a new process and copies the parent's state into it, including the saved user registers kept in the trapframe.",
+        "Each xv6 process has its own trapframe page, allocated for it in allocproc(). fork() copies the parent's trapframe contents into the child's trapframe page, so the child gets a separate copy rather than sharing the parent's.",
+        "Because the two trapframes are distinct memory, the child can change its copy (for example, setting its return register to 0) without affecting the parent's trapframe, and the reverse is also true. The statement is therefore True, which is option a."
+      ]
+    },
+    "cs4022-2026-t3-quiz1-na-q2": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "A memory map covering a region of N bytes that starts at address S has its last address at S + N - 1, because the first byte is at offset 0 and the last byte is at offset N - 1.",
+        "Here the size is 2048 bytes, which is 0x800 in hexadecimal. The start address is 0x50001000, so the last address is 0x50001000 + 0x800 - 1 = 0x500017FF.",
+        "The option 0x50001800 is one past the end of the region, not the last address. The option 0x500027FF adds 0x1800 instead of 0x800, and 0x50000FFF lies before the start. So the last address is 0x500017FF."
+      ]
+    },
+    "cs4022-2026-t3-quiz1-na-q6": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "In xv6, fork() first calls allocproc() to get a new process structure (this also sets up the child's trapframe page), then copies the parent's memory with uvmcopy, then copies the parent's trapframe contents into the child, and finally sets the child's state to RUNNABLE.",
+        "Checking the options against that order: option a copies the trapframe before the address space, which is wrong. Option b starts with copying the address space before any process structure exists, which is impossible. Option d also copies the trapframe before the address space.",
+        "Option c follows the actual order: (i) allocate the process structure, then (ii) copy the address space, then (iii) copy the trapframe, then (iv) mark the child runnable."
+      ]
+    },
+    "cs4022-2026-t3-quiz1-na-q9": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "To run an external command, the shell must first create a new process with fork, then have that new child process load the program with exec, while the parent shell uses wait to block until the child finishes and then gets control back.",
+        "Calling exec first would replace the shell's own process image with pwd, so the shell would be gone and could never return control. Calling wait first makes no sense because no child process exists yet to wait for.",
+        "So the correct order is fork, then exec in the child, then wait in the parent, which is fork-exec-wait, the option that matches this sequence."
+      ]
+    },
+    "cs4022-2026-t3-quiz1-na-q10": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "When a trap such as a system call occurs in RISC-V, the hardware saves the address of the interrupted or faulting instruction in a dedicated supervisor-level CSR, and each CSR has a specific role: one holds status flags, one holds the trap handler address, one holds the cause code, and one holds the saved program counter.",
+        "mstatus holds machine status flags such as interrupt enable bits, stvec holds the base address of the trap handler, and scause holds the numeric reason for the trap (for example, an environment call from user mode). None of these stores the faulting instruction's address.",
+        "sepc (supervisor exception program counter) is the CSR that stores the address of the instruction that caused the exception, so the answer is sepc."
+      ]
+    },
+    "cs4022-2026-t3-quiz1-na-q15": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In xv6, a process that calls exit() does not vanish immediately. Its kernel process structure stays in place until the parent collects its exit status with wait(), so the question is which state xv6 gives it at that point.",
+        "xv6 defines a fixed set of process states (UNUSED, EMBRYO, SLEEPING, RUNNABLE, RUNNING, ZOMBIE). exit() closes the open files, wakes the parent, sets the caller's state to ZOMBIE, and then calls sched() so the CPU never returns to it.",
+        "So the transition is Running to Zombie, which is option b. Sleeping (blocking) and Runnable (yielding or waiting for a CPU) do not apply, and Terminated is not a state name in xv6."
+      ]
+    },
+    "cs4022-2026-t3-quiz1-na-q16": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The exec system call does not create a new process. It replaces the program image of the calling process with a new program, so only the parts of the PCB that describe the running program's memory and execution point are rewritten, while the process's identity stays the same.",
+        "Page table entries and process memory information must change, because the old code, data and stack are discarded and a fresh address space is built for the new program. The program counter must also change, because it is reset to the entry point of the new program.",
+        "The process identifier (PID) and the process state are kept. The PID stays the same because it is the same process, and the state remains running (or ready) as before. So the component that remains unchanged is the PID and process state, which is option c."
+      ]
+    },
+    "cs4022-2026-t3-quiz1-na-q17": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The trampoline page is mapped at the same virtual address in both the kernel and user page tables, so the page-table switch can happen while the trampoline code runs. Only the assembly routines written in kernel/trampoline.S can do this, so check which options are defined there.",
+        "usertrap and usertrapret are C functions in kernel/trap.c, not in trampoline.S, so they are ruled out. trampoline is the name of the section or page holding the code, not a function, so it is also ruled out.",
+        "userret is the assembly routine in kernel/trampoline.S that loads the process page table into satp and returns to user space. Its counterpart uservec does the switch in the other direction, from user to kernel page table. So the answer is userret, option a."
+      ]
+    },
+    "cs4022-2026-t3-quiz1-na-q18": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "When a parent process terminates while its child is still running, the orphaned child is reparented. By default in UNIX/Linux, the new parent is the init process (PID 1), or a designated subreaper if one exists.",
+        "Here P3 is the child of P2. When P2 terminates before P3 and P4 finish, P3 loses its parent and is adopted by the system's init process, not by its original grandparent P1 or by its own child P4.",
+        "Init then calls wait() on P3 when it terminates, so init is the process that reaps it. The answer is Process init (option c)."
+      ]
+    },
+    "cs4022-2026-t3-quiz1-na-q19": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "Recall the xv6 process states: RUNNING means the process is on a CPU right now, RUNNABLE means it is ready and waiting for the scheduler, SLEEPING means it is blocked in sleep() on some event, and ZOMBIE means it has exited but its parent has not yet collected its status with wait().",
+        "P1 is executing on the CPU, so it is RUNNING, which makes the statement about P1 correct. P2 was preempted and is waiting to be scheduled, so it is RUNNABLE, not SLEEPING, which makes the statement about P2 being RUNNABLE correct and the one about P2 being SLEEPING wrong. P3 is blocked in sleep() until an interrupt, so it is SLEEPING, which makes that statement correct.",
+        "P4 has terminated but its parent has not called wait(), so it is a ZOMBIE, which makes that statement correct. A terminated process cannot be RUNNING, so the statement that P4 is RUNNING is wrong. The correct options are a, b, c and d."
+      ]
+    },
+    "cs4022-2026-t3-quiz1-na-q4": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Each device in the memory map has a fixed size, and devices are laid out one after another in address order, so the address 0x20000100 falls in the block that starts right after the first 256-byte block at the bottom of the device stack.",
+        "The Interrupt Controller is the 256-byte block that begins at 0x20000000, so it covers 0x20000000 to 0x200000FF. The next 256-byte block, which starts at 0x20000100, is the one stacked directly above it, labelled Timers.",
+        "Mouse and Keyboard sit higher in the stack, so they start at 0x20000200 or above. The address 0x20000100 therefore corresponds to the Timers device."
+      ]
+    },
+    "cs4022-2026-t3-quiz1-na-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Recall that fork() returns 0 in the child and the child's pid in the parent, so the if branch runs only in the child and the else branch only in the parent.",
+        "The child takes the if branch and prints \"Child process\" straight away. The parent takes the else branch, where wait() blocks it until the child has exited, so the parent cannot print before the child is done.",
+        "So the child's line is always printed first, followed by the parent's line. Option c is correct. Option a and option b are wrong because both lines are printed, and option d is wrong because the wait() forces the order."
+      ]
+    },
+    "cs4022-2026-t3-quiz1-na-q8": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "In xv6, the kernel reads the system call number from a register and writes the result back into a register that user code can read after the trap returns. The question is which register carries that result.",
+        "The code reads the system call number from p->trapframe->a7, so a7 is the input register for the number, not the output.",
+        "The result of the handler is stored with p->trapframe->a0 = syscalls[syscall_num](), and the error path sets p->trapframe->a0 = -1, so a0 holds whatever the system call returns to the user program.",
+        "So a0 is used to store the return value of the system call. It does not hold the process pointer (myproc()) or the stack pointer."
+      ]
+    },
+    "cs4022-2026-t3-quiz1-na-q3": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A memory-mapped register is read or written through a pointer, so the access size is the size of the type that the pointer points to.",
+        "data_reg is declared as uint32_t *, and uint32_t is 32 bits, so every access through it is a 4-byte access. Options b and c are wrong because they give 1-byte or both-4-byte sizes, and option d swaps the two sizes.",
+        "status_reg is declared as uint16_t *, and uint16_t is 16 bits, so every access through it is a 2-byte access. The answer is option a: data_reg is 4-byte and status_reg is 2-byte."
+      ]
+    },
+    "cs4022-2026-t3-quiz1-na-q7": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The low bits of a RISC-V page table entry are, from the right: V (bit 0), R (bit 1), W (bit 2), X (bit 3), U (bit 4). The kernel's mapping code sets the valid bit V on every entry it creates, along with the permission bits passed in.",
+        "The call kvmmap(KERNBASE, KERNBASE, etext-KERNBASE, PTE_R | PTE_X) passes only read and execute permissions. So R and X are set, W and U are clear, and V is set by the mapping code.",
+        "Reading bits 4 to 0 gives U=0, X=1, W=0, R=1, V=1, which is 01011. Option 01001 has no R bit set, and 00111 and 01111 wrongly set W or U, so option b is the answer."
+      ]
+    },
+    "cs4022-2026-t3-quiz1-na-q11": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Page size equals virtual address space divided by the number of page table entries, since a single-level page table has one entry per virtual page.",
+        "The question text appears to have lost a superscript. Reading the entry count as 2^22 (the standard form of this question), the virtual space 16 GB = 2^34 bytes divided by 2^22 entries gives a page size of 2^12 bytes.",
+        "2^12 bytes is 4 KB, so the page frame size is 4 KB. The other options (2 KB, 8 KB, 16 KB) would need 2^23, 2^21 or 2^20 entries, which does not match this reading."
+      ]
+    }
+  }
+}

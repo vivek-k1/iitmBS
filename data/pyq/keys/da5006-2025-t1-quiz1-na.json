@@ -182,6 +182,129 @@
         "Path through c gives 3 * 1 = 3, and path through d gives 52 * 1 = 52.",
         "de/db = 3 + 52 = 55. Using only one of the paths would wrongly give 3 or 52."
       ]
+    },
+    "da5006-2025-t1-quiz1-na-q158": {
+      "model": "claude-haiku-5-5",
+      "value": "8",
+      "steps": [
+        "For a convolution, the output size is floor((n + 2p - k) / s) + 1, where n is the input size, p is the padding, k is the kernel size and s is the stride.",
+        "First convolution: n = 64, p = 2, k = 3, s = 3 gives floor((64 + 4 - 3) / 3) + 1 = floor(21.67) + 1 = 22, so the first feature map is 22 x 22.",
+        "Second convolution on the 22 x 22 map: floor((22 + 4 - 3) / 3) + 1 = floor(7.67) + 1 = 8, so the final feature map is 8 x 8, and F = 8."
+      ]
+    },
+    "da5006-2025-t1-quiz1-na-q159": {
+      "model": "claude-haiku-5-5",
+      "value": "160000",
+      "steps": [
+        "A convolution layer has one k × k × (input channels) kernel for each output channel, so with the bias ignored its parameter count is k × k × M × N, where M is the number of input channels and N is the number of output channels.",
+        "Here k = 5, M = 100 and N = 64, so the count is 5 × 5 × 100 × 64. The spatial size D = 32 does not change the count, because the same weights are shared across all spatial positions.",
+        "5 × 5 = 25, 100 × 64 = 6400, and 25 × 6400 = 160000 parameters."
+      ]
+    },
+    "da5006-2025-t1-quiz1-na-q162": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A filter is separable when its 2D kernel can be written as the product of a column vector and a row vector, so it can be applied as two 1D passes. Separability is a property of linear convolution kernels, not of whether a filter is linear or non-linear.",
+        "The Gaussian and mean (box) kernels are both linear and separable, so options a and d are wrong. The Gaussian is also a low-pass filter that smooths the image, so option c, which calls it a high-pass filter, is wrong.",
+        "The median filter is non-linear and cannot be written as a convolution with a fixed kernel, so it cannot be split into two 1D passes. It is therefore non-separable, which makes option b the true statement."
+      ]
+    },
+    "da5006-2025-t1-quiz1-na-q164": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The Canny pipeline runs in this order: smooth the image to suppress noise, compute gradient magnitude and direction, thin the edges with non-maximum suppression, classify pixels with a double threshold into strong, weak or no edge, and finally connect weak edges to strong ones through hysteresis.",
+        "Step 3 (smoothen the image) must come first, since the gradients are noise-sensitive. Step 1 (gradient magnitude and direction) comes next, then step 6 (non-maximum suppression) to thin the ridges. Step 4 (threshold into strong, weak, or none) follows, and step 2 (connect components) is last.",
+        "Option a starts with non-maximum suppression before any smoothing or gradient computation, so it is wrong. Option c puts the Gaussian filter and hysteresis before the gradient step, which is also out of order. Option d applies a derivative and connects components before thresholding, which is wrong too.",
+        "The correct sequence is 3 → 1 → 6 → 4 → 2, which is Option b."
+      ]
+    },
+    "da5006-2025-t1-quiz1-na-q165": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "SIFT works as a pipeline: it first finds candidate interest points across scales, then refines them, assigns orientations, and finally builds descriptors from the oriented neighbourhoods.",
+        "Scale-space extrema detection comes first, using the difference-of-Gaussian pyramid to find local maxima and minima across scale and space. Keypoint localization follows, refining these candidates to sub-pixel accuracy and discarding low-contrast points and edge responses.",
+        "Orientation estimation comes next, assigning one or more dominant gradient orientations to each keypoint so the descriptor can be made rotation invariant. The keypoint descriptor is computed last, from gradient histograms in a region rotated to that orientation.",
+        "So the correct sequence is 3 → 2 → 4 → 1, which is option b. Option a starts with the descriptor and option c computes the descriptor before orientation, so both are wrong."
+      ]
+    },
+    "da5006-2025-t1-quiz1-na-q167": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "A bag-of-words descriptor is a histogram over the codebook: it has one bin per visual word, and each bin counts how many local descriptors in the image are assigned to that word.",
+        "The image has 1000 SIFT descriptors, and each is assigned to exactly one of the codebook words, so the number of descriptors only changes the bin counts, not the number of bins. The 128 dimensions of each SIFT descriptor are used only for finding the nearest word, and they do not appear in the final vector.",
+        "The codebook has 2048 words, so the BoW descriptor has 2048 dimensions. The answer is 2048 (option d). The option 1000 is the descriptor count, 128 is the SIFT dimension, and 128 × 2048 would describe concatenating the descriptors per word rather than a histogram."
+      ]
+    },
+    "da5006-2025-t1-quiz1-na-q169": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The receptive field of a neuron in a layer grows with each layer's kernel size, scaled by the stride (jump) of the layers before it: RF = RF_previous + (kernel size - 1) × jump_previous.",
+        "The first convolution has a 5 × 5 kernel with stride 1, so each conv output neuron sees a 5 × 5 region of the RGB input, and the jump between conv outputs is 1.",
+        "A 5 × 5 max-pooling window looks at 5 × 5 conv outputs. Its receptive field is 5 + (5 − 1) × 1 = 9 input pixels in each direction, so the pooling neuron sees a 9 × 9 region. The answer is option c, 9 × 9."
+      ]
+    },
+    "da5006-2025-t1-quiz1-na-q170": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Recall two standard facts: convolution is commutative and associative, and the convolution theorem says the Fourier transform of a convolution equals the product of the individual Fourier transforms.",
+        "Statement (a) is true: a*b = b*a, and (a*b)*c = a*(b*c), so convolution is both commutative and associative.",
+        "Statement (b) is false: the convolution theorem gives FT(a*b) = FT(a) x FT(b), so the product is exactly equal to the transform of the convolution, not different from it.",
+        "Since (a) is true and (b) is false, the correct choice is the option saying a but not b."
+      ]
+    },
+    "da5006-2025-t1-quiz1-na-q171": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Each output pixel is produced by placing the kernel over the input and doing one multiplication per kernel element, so the work per output pixel equals the number of kernel weights.",
+        "The output is 20x20, which gives 400 output pixels. A 3x3 kernel has 9 weights, so each pixel needs 9 multiplications (plus about 9 additions), giving roughly 400 x 9 = 3600 operations.",
+        "The answer is 3600, option a. Option c (400) counts only the output pixels and ignores the work per pixel, option b (180) is 20 x 9 and misses one dimension, and option d (9) is just the kernel size."
+      ]
+    },
+    "da5006-2025-t1-quiz1-na-q172": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Momentum adds a velocity term that accumulates past gradients, so it usually reaches the minimum faster than vanilla gradient descent, which makes option a false.",
+        "Because the velocity keeps building up, momentum overshoots the minimum and swings back and forth around it before settling, so option b is the true statement.",
+        "Noise in SGD updates makes the path to the minimum fluctuate and generally slows or destabilises convergence, even though it can help escape saddle points. So option c is not the intended true statement.",
+        "Since option b is true, the answer is b and not d."
+      ]
+    },
+    "da5006-2025-t1-quiz1-na-q174": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "Recall that a local operation computes each output pixel from a small neighbourhood of input pixels, while a point operation depends only on the single input pixel. Also recall that spatial convolution corresponds to multiplication (not addition) of spectra in the frequency domain.",
+        "Linear contrast stretching maps each pixel's intensity through a single linear function, so it is a point operation, not a local (neighbourhood) operation. Statement a is therefore false.",
+        "A moving average replaces each pixel with the mean of its neighbourhood, so it is a genuine local operation and statement b is true. Convolution in the spatial domain equals multiplication in the frequency domain, so statement c is false.",
+        "Since statement b is true, the claim in option d that all the statements are false cannot hold. The false statements are a and c."
+      ]
     }
   }
 }

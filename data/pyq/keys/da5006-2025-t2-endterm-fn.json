@@ -1,0 +1,457 @@
+{
+  "paperId": "da5006-2025-t2-endterm-fn",
+  "questions": {
+    "da5006-2025-t2-endterm-fn-q165": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Hyperparameters should be chosen using data the model was not trained on, and the test set must stay untouched until the final evaluation so it gives an honest estimate of generalization.",
+        "Option a is true: a separate validation set is the standard place to compare hyperparameter settings. Option b is true: choosing settings that do best on the training data rewards memorisation and leads to overfitting. Option d is true: if hyperparameters were picked on the validation set and the test set is used only once at the end, the test score is a realistic estimate of performance on new data.",
+        "Option c is the false statement: tuning hyperparameters against the test set leaks test information into the model selection, so the test score becomes optimistically biased and no longer measures generalization to new data."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q158": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall the standard Canny pipeline: first smooth the image to reduce noise, then find the gradient, then thin the edges with non-maximum suppression, then classify pixels with a double threshold, and finally link weak edges to strong ones by hysteresis.",
+        "Options a and d both start with non-maximum suppression or a derivative step before any smoothing or gradient computation, so they break this order. Option c places the Gaussian and hysteresis step before the gradient is computed, which is also out of order.",
+        "Option b runs smoothing (3), then gradient magnitude and direction (1), then non-maximum suppression (6), then strong/weak/no-edge thresholding (4), and ends with connecting components (2). This matches the canonical order exactly, so option b is the correct sequence."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q161": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "SIFT works as a pipeline: first find candidate points across scales, then refine and filter them, then assign orientation, and finally build the descriptor. Work out where each listed step fits in that pipeline.",
+        "Step 5 (detecting extrema in scale space using a Difference of Gaussian, which approximates the Laplacian of Gaussian) must come first, and step 1 (refining keypoint locations with a Taylor series expansion of the scale-space function) comes right after it.",
+        "Step 3 (removing edge-like points using the eigenvalues of the Hessian) follows the localisation step, and step 2 (assigning orientations from local image gradients) comes after the points have been filtered, with step 4 (building the raw gradient-orientation descriptor around each keypoint) last. This gives the order 5, 1, 3, 2, 4, which is option b."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q163": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Check each statement against what is known about attention, image captioning and transformers. Attention can be added to any sequence model, including a bidirectional RNN encoder as in Bahdanau-style attention, so option a is false.",
+        "An image captioning network is usually a CNN image encoder feeding an RNN or transformer decoder. Both parts are differentiable, so the whole network can be trained end-to-end with a captioning loss, which makes option b false.",
+        "The vanilla transformer has no recurrent connections. It handles variable input length through self-attention and positional encodings, so option c is false.",
+        "Since options a, b and c are all false, the correct choice is d, None of these."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q169": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Think about what sets SAM apart from conventional segmentation models, which are usually trained for a fixed set of classes. SAM is a promptable segmentation model trained on a very large and diverse dataset, so its ability to transfer to new situations is the key property to check.",
+        "Option c matches this: SAM can produce masks for objects it was never explicitly trained to recognise, using points, boxes or masks as prompts. This zero-shot generalisation is what cuts down manual annotation effort.",
+        "Option a is wrong because SAM is not perfectly accurate and can miss fine boundaries or ambiguous objects. Option b is wrong because the large ViT-based SAM models are computationally heavy. Option d is wrong because SAM does not label every object without guidance; it segments the region indicated by a prompt and does not assign class names.",
+        "So the answer is option c: SAM can generalise to segment objects it was not specifically trained on."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q170": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Recall how SAM was built: it is a promptable segmentation model trained on the SA-1B dataset (about 11 million images and over 1 billion masks), and it is designed to take points, boxes or masks as prompts.",
+        "Statement 1 is correct: SAM was shown to transfer zero-shot to many downstream segmentation tasks and datasets without task-specific retraining.",
+        "Statement 2 is also correct: its training used a large-scale, diverse mask dataset together with a prompt-based segmentation task.",
+        "Statement 2 is the reason for Statement 1: the promptable task and the large, diverse data are what let the model generalise zero-shot. So both are correct and Statement 2 explains Statement 1, which is option a."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q171": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "DETR uses a CNN backbone followed by a transformer encoder-decoder, and its attention runs over all spatial positions of a feature map. The question asks which property of this design hurts small objects, so check each option against how the architecture actually works.",
+        "Options c, d and e describe rules that DETR does not have. Its loss is Hungarian-matched set prediction with no size cutoff, its object queries are learned embeddings that are not restricted by object size, and it was not designed to detect only large objects. These can be ruled out.",
+        "Option a is also wrong because the CNN backbone does not have a fixed, overly large receptive field that causes the problem. The real issue is that small objects occupy only a few tokens in a coarse feature map, and global self-attention spreads attention over every location, so their signal is diluted. That makes option b the best answer.",
+        "Option b is the correct choice: global self-attention dilutes the signal from small objects across all image locations."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q173": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "An autoencoder is a network that compresses its input into a smaller latent code and reconstructs the input from it. Its behaviour depends on whether the layers are linear or non-linear, and whether attention or positional encoding is used.",
+        "Option a is true: a linear autoencoder trained with squared error learns the same subspace that PCA finds, so without non-linear activations it is equivalent to PCA. Option b is true: global attention computes alignment weights over the encoder hidden states for every time step of the source sequence.",
+        "Option c is true: transformers have no recurrence or convolution, so positional encodings are what give the model information about the order of tokens. Option d is false, because captions with the same meaning but different tone or style can be generated, for example by sampling or by conditioning on a style.",
+        "Option e is false: the bottleneck of an autoencoder is smaller than its input, so the encoder compresses the data and the latent code is the compressed representation. The correct options are a, b and c."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q174": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "CLIP is trained on image and text pairs scraped from the web, using a contrastive objective (InfoNCE-style) that pulls the embeddings of matching image-text pairs together and pushes non-matching pairs apart in a shared embedding space.",
+        "Option a is true: the contrastive loss is what aligns the text and image embeddings. Option c is also true: the training maximises the cosine similarity of matching pairs within each batch, while lowering it for mismatched pairs.",
+        "Option b is false, because CLIP learns from natural language captions rather than manually assigned class labels. Option d is false, because CLIP does not use pretext tasks like rotation prediction or inpainting; its signal comes from image-text matching.",
+        "Option e is false, because CLIP can classify images zero-shot by comparing an image embedding with text embeddings of prompts such as 'a photo of a dog', so finetuning is not required. The correct options are a and c."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q176": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "A high-pass filter passes rapid changes such as edges and suppresses smooth regions, so its kernel coefficients must add up to zero. That makes its response to a constant patch (the DC component) zero.",
+        "Option a (Sobel x) sums to -1-2-1+1+2+1 = 0, and option b (Sobel y) sums to -1-2-1+0+0+0+1+2+1 = 0. Both are gradient kernels that respond only to changes across the image, so both are high-pass.",
+        "Option c, the Laplacian-style kernel with centre 4 and four neighbours of -1, sums to 4 - 4 = 0. Option d, the Prewitt x kernel with each row (-1, 0, 1), sums to 0 as well. Both are high-pass, so all four options are high-pass filters."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q177": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Recall the standard relations for the sigmoid: sigma(x) = 1/(1+e^(-x)), its range is (0, 1) so it is centred at 0.5, and its derivative is sigma'(x) = sigma(x)(1 - sigma(x)). Also recall that tanh is centred at 0 with range (-1, 1).",
+        "Check the identity in the first option: the correct identity is sigma(x) = (tanh(x/2) + 1)/2, which gives values between 0 and 1. The version with minus 1 gives values between -1 and 0, so that statement is false. The fourth option is false because it reverses the centring: sigmoid is centred around 0.5 and tanh around 0.",
+        "The derivative sigma'(x) = sigma(x)(1 - sigma(x)) is unchanged when x is replaced by -x, so it is an even function and symmetric about the y-axis. In the saturation regions (large |x|) sigma'(x) approaches 0, so the gradient vanishes there. Both of these statements are true.",
+        "So the true statements are the second option (derivative symmetric about the y-axis) and the third option (gradient vanishes at saturation). The first and fourth options are false."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q159": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Check each statement against what AlexNet actually introduced and how its parameters and computation are split between layer types.",
+        "Statement P is true. AlexNet used Local Response Normalization, which mimics the lateral inhibition seen in real neurons: strongly active neurons dampen their neighbours, so the kernel outputs compete with each other.",
+        "Statement Q is false. The convolutional layers hold only about 5% of AlexNet's roughly 60 million parameters, but they perform most of the computation (over 90% of the operations). The fully connected layers hold most of the parameters yet do comparatively little computation, so Q gets the 'least computation' part backwards.",
+        "Since only P is true, the correct choice is the option saying only statement P is true."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q157": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Match each filter to what it does: a Gaussian filter smooths the image, a Sobel filter is a gradient-based edge detector, the first derivative of a Gaussian marks edges at high gradient magnitude (peaks), and the second derivative of a Gaussian marks edges at zero crossings.",
+        "So 1 (Gaussian filter) goes with iii (edge smoothing), and 2 (Sobel filter) goes with iv (edge detection).",
+        "For 3 (first derivative of Gaussian), edges appear where the gradient is high, which is option v, not option i (low gradient). For 4 (second derivative of Gaussian), edges appear at zero crossings, which is option ii.",
+        "Therefore the correct matching is 1-iii, 2-iv, 3-v, 4-ii, which is option c."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q156": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Each picture shows an edge, and the gradient of the image f points across the edge, so its components are the partial derivatives. A horizontal edge changes only in the vertical direction, and a vertical edge changes only in the horizontal direction.",
+        "Picture (ii), the horizontal band, changes only vertically, so its gradient is (0, df/dy). Picture (iii), the vertical band, changes only horizontally, so its gradient is (df/dx, 0).",
+        "Picture (i), the diagonal line, changes in both directions, so it is the general vector (df/dx, df/dy). Picture (iv) shows an angle theta, so it is the orientation angle tan^-1((df/dy)/(df/dx)).",
+        "The option that matches all four is: (i) = (df/dx, df/dy), (ii) = (0, df/dy), (iii) = (df/dx, 0), (iv) = tan^-1((df/dy)/(df/dx)). This is option d; the other options swap the vector and angle forms or the horizontal and vertical cases."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q189": {
+      "model": "claude-haiku-5-5",
+      "value": "0.19",
+      "steps": [
+        "A VAE encoder outputs a mean and a standard deviation, and the latent vector is obtained by the reparameterisation trick: z = mu + sigma * epsilon, applied element by element.",
+        "For the third element, mu = 0.1, sigma = 0.3 and epsilon = 0.3, so z3 = 0.1 + 0.3 × 0.3 = 0.1 + 0.09 = 0.19.",
+        "The third element of the latent vector given to the decoder is 0.19. The other components (0.54, 0.25, 0.58) are not needed for this blank."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q186": {
+      "model": "claude-haiku-5-5",
+      "value": "5",
+      "steps": [
+        "The graph has e = c*d with c = a + b and d = b + 1, so b reaches e along two paths. The multivariable chain rule adds the contributions: de/db = (de/dc)(dc/db) + (de/dd)(dd/db).",
+        "With a = 10 and b = -3, the forward values are c = 10 + (-3) = 7 and d = -3 + 1 = -2, so e = 7 * (-2) = -14.",
+        "The local derivatives are de/dc = d = -2, de/dd = c = 7, dc/db = 1 and dd/db = 1. So de/db = (-2)(1) + (7)(1) = 5, which matches differentiating e = (10 + b)(b + 1) directly to get (b + 1) + (10 + b) = 5."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q190": {
+      "model": "claude-haiku-5-5",
+      "value": "0.58",
+      "steps": [
+        "In a VAE the latent value is computed with the reparameterisation trick: z = mu + sigma * epsilon, applied element by element, where epsilon is the noise sampled from N(0, I).",
+        "For element 4, mu = 0.5, sigma = 0.4 and epsilon = 0.2, so z4 = 0.5 + 0.4 × 0.2 = 0.5 + 0.08 = 0.58.",
+        "The fourth element of the latent vector z is therefore 0.58 (rounded to 2 decimal places)."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q192": {
+      "model": "claude-haiku-5-5",
+      "value": "3",
+      "steps": [
+        "The neuron first computes a weighted sum of the inputs plus the bias, call it a = w·x + b, and then applies the activation function a(.) to get z.",
+        "Here a = 0.4(5) + 0.6(3) + 0.8(-1) + (-0.2)(2) + 0.4 = 2 + 1.8 - 0.8 - 0.4 + 0.4 = 3.",
+        "A Linear activation returns its input unchanged, so z = a = 3 for the Linear row."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q201": {
+      "model": "claude-haiku-5-5",
+      "value": "8",
+      "steps": [
+        "In BLIP, each text input starts with a special token that tells the shared transformer which task it is doing: a [CLS] token for the unimodal text encoder used in image-text contrastive learning, an [Encode] token for the image-grounded text encoder used in image-text matching, and a [Decode] token for the text decoder used in language modelling.",
+        "Among the three text inputs at the bottom of the figure, the one feeding the unimodal text encoder (the left-hand text branch, which connects to the ITC loss box 10) starts with box 8 followed by the hatched text part.",
+        "Box 2 feeds the image-grounded text encoder (the ITM branch, with loss 11), and box 9 feeds the text decoder (the LM branch), so these are the [Encode] and [Decode] tokens rather than the [CLS] token.",
+        "So the <CLS> prompt entity is box 8."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q198": {
+      "model": "claude-haiku-5-5",
+      "value": "5",
+      "steps": [
+        "In BLIP, the text encoder used for image-text contrast (ITC) is a unimodal BERT-style encoder. Its bi-directional self-attention block is the red box that sits directly above the text input, and its cross-attention layer is hatched, meaning it is switched off.",
+        "In the figure, the second column is this unimodal encoder. Its input is the text tokens with the [CLS] token (box 8), and the red bi-directional self-attention block at the bottom of that column is box 5.",
+        "Box 7 is also a bi-directional self-attention block, but it belongs to the third column (image-text matching encoder), which has active cross-attention (box 4). The answer is therefore 5, though the question wording is not fully shown, so the ITC reading is the one taken here."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q203": {
+      "model": "claude-haiku-5-5",
+      "value": "10",
+      "steps": [
+        "Image-Text Contrastive Loss (ITC) in BLIP aligns the global image and text representations. It is computed from the unimodal image encoder output and the unimodal text encoder output, so it sits on top of both encoders rather than inside the fusion layers.",
+        "In the figure, the box that receives the image feature from the left image encoder and the text feature from the unimodal text encoder is the yellow box labelled 10. Box 11 is the Image-Text Matching head fed by the multimodal encoder, and LM is the language modelling head, so neither is the contrastive loss.",
+        "The number for Image-Text Contrastive Loss is 10."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q199": {
+      "model": "claude-haiku-5-5",
+      "value": "11",
+      "steps": [
+        "In BLIP, the Image-Text Matching loss (ITM) is computed by a binary classification head on the output of the image-grounded text encoder, the third column in the figure, which uses cross-attention to the image features.",
+        "The output box that sits above that third column, fed by its Feed Forward block and labelled as the matching-loss output, is box 11. The other numbered boxes are the image encoder (1), unimodal text encoder (5, 8), the text-encoder input token (2), the cross-attention layer (4), the decoder input token (9), causal self-attention (3), decoder cross-attention (6), and the ITC contrastive loss (10).",
+        "So the entity Image-Text Matching Loss (LITM) corresponds to number 11."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q205": {
+      "model": "claude-haiku-5-5",
+      "value": "3",
+      "steps": [
+        "In BLIP, the text decoder (the LM branch on the right) uses causal self-attention, meaning each token can only attend to earlier tokens. Look for the self-attention block inside the LM decoder that is not connected to the image.",
+        "In the figure, the LM decoder's bottom block (green, numbered 3) sits directly above the [Decode] input token (9) and feeds the next sub-layer. It is the self-attention layer, while box 6 is the cross-attention layer that receives the image features from the top.",
+        "Box 3 is therefore the causal self-attention block. Box 4 (cross-attention in the image-grounded encoder), box 7 (bidirectional self-attention in that encoder) and box 5 (self-attention in the text encoder) are the other attention blocks and are not causal."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q207": {
+      "model": "claude-haiku-5-5",
+      "value": "6",
+      "steps": [
+        "In BLIP, the image-grounded text decoder is the right-hand column (the one feeding the LM head). Each of its layers has a causal self-attention block, a cross-attention block that attends to the image features, and a feed-forward block, so the question is which numbered box sits in the cross-attention position of that column.",
+        "In the rightmost column, box 9 is the text input with the [Decode] token and box 3 is the self-attention block directly above it. The box between box 3's residual connection and the Feed Forward block is box 6, which takes the image features from the top of the image encoder as its cross-attention input.",
+        "Box 4 is the cross-attention in the middle column, which belongs to the image-grounded text encoder, not the decoder. So the cross-attention for the Image Grounded Text Decoder is box 6."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q195": {
+      "model": "claude-haiku-5-5",
+      "value": "3",
+      "steps": [
+        "Find the pre-activation value first: compute the weighted sum of the inputs plus the bias, w·x + b. ReLU then returns that value if it is positive and 0 otherwise.",
+        "The weighted sum is 0.4(5) + 0.6(3) + 0.8(-1) + (-0.2)(2) = 2 + 1.8 - 0.8 - 0.4 = 2.6. Adding the bias 0.4 gives 3.0.",
+        "ReLU(3.0) = max(0, 3.0) = 3, so the blank is 3. This is the same as the linear output, since the input is positive, while sigmoid, Softplus and the indicator function give different values."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q204": {
+      "model": "claude-haiku-5-5",
+      "value": "9",
+      "steps": [
+        "In BLIP, each text branch starts with a special token that tells the model which mode to run: [CLS] for the image-text contrastive branch, [Encode] for the image-text matching branch, and [Decode] for the language modelling (LM) branch.",
+        "The LM branch is the rightmost column, which generates the caption. Its input is the text box at the bottom right, and its prompt is written as \"<Decode> Prompt:\", so the box holding the special decode token is the one labelled 9.",
+        "The box labelled 8 is the [CLS] token of the contrastive branch and the box labelled 2 is the [Encode] token of the matching branch, so neither of these is the decode token.",
+        "So the [Decode] token in the figure is box 9."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q202": {
+      "model": "claude-haiku-5-5",
+      "value": "4",
+      "steps": [
+        "The Image Grounded Text Encoder is the third block in the figure, the one that feeds the ITM output (box 11). Its cross-attention layer is the one that receives image features from the image encoder, so it is the orange box that sits between the feed-forward layer and the self-attention layer.",
+        "In that block the orange cross-attention box is labelled 4. The pink box labelled 7 is the self-attention layer on the text input, and box 2 is the text input token, so neither of these is the cross-attention layer.",
+        "Box 4 is the Image Grounded Text Encoder Cross Attention, so the answer is 4."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q196": {
+      "model": "claude-haiku-5-5",
+      "value": "3",
+      "steps": [
+        "First find the pre-activation of the neuron: the weighted sum w·x plus the bias. Here w·x = 0.4·5 + 0.6·3 + 0.8·(−1) + (−0.2)·2 = 2 + 1.8 − 0.8 − 0.4 = 2.6, and adding the bias 0.4 gives 3.0.",
+        "Leaky ReLU returns the input unchanged when it is positive and multiplies it by a small slope (commonly 0.01) when it is negative. So for a positive input the output is just the input itself.",
+        "Since the pre-activation 3.0 is positive, the Leaky ReLU output is z = 3. This is the same as the plain ReLU output, because the leaky slope only matters for negative inputs."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q193": {
+      "model": "claude-haiku-5-5",
+      "value": "1",
+      "steps": [
+        "First compute the pre-activation value, which is the weighted sum w·x plus the bias, and then apply the indicator function to it. The indicator returns 1 for a positive input and 0 otherwise.",
+        "The weighted sum is 0.4(5) + 0.6(3) + 0.8(-1) + (-0.2)(2) = 2 + 1.8 - 0.8 - 0.4 = 2.6, and adding the bias 0.4 gives a pre-activation of 3.0.",
+        "Since 3.0 is positive, the indicator function outputs 1, so the value of z for the Indicator function is 1."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q164": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "In SegNet, each stored max-pool index tells the upsampling layer which position inside the 2x2 block the maximum came from, and the input value is placed there while the rest of the block is filled with zeros.",
+        "In the 4x4 output, a sits at row 2, column 2; b at row 2, column 3; c at row 3, column 2; d at row 3, column 3. So each value lies in a different 2x2 block, at the bottom-right (a), bottom-left (b), top-right (c) and top-left (d) position of its block.",
+        "Using 0-indexed 2-bit codes for the positions (top-left 00, top-right 01, bottom-left 10, bottom-right 11), the indices are a = 11, b = 10, c = 01 and d = 00. Arranged in the 2x2 grid of blocks, this gives [11 10; 01 00], which is the option with top row 11, 10 and bottom row 01, 00."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q167": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Match each item to the standard building block it is usually associated with: Laplacian of Gaussian is approximated by Difference of Gaussian, texture is captured by filter banks, Gabor filter is a Gaussian multiplied by a sinusoid, and scale-invariant detection works over an image pyramid.",
+        "Laplacian of Gaussian (1) matches Difference of Gaussian (iii), since DoG is the standard approximation of LoG. Texture (3) matches filter banks (ii), because texture is described by responses to a bank of filters.",
+        "Gabor filter (4) matches Gaussian + Sinusoid (v), which is exactly how a Gabor filter is built. Scale-invariant interest point detection (2) matches the image pyramid (i), which gives the multi-scale representation needed for scale invariance.",
+        "Option d gives 1→iii, 2→i, 3→ii, 4→v, which matches all four pairs. The other options wrongly pair the Gabor filter with image pyramid (a), or pair Laplacian of Gaussian with image pyramid (b) and Gabor with filter banks, or pair Gabor with image pyramid (c)."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q160": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Recall the derivative of each activation: sigmoid's derivative is f(x)(1 - f(x)), tanh's derivative is 1 - f(x)^2, ReLU's derivative is 0 for x < 0 and 1 for x > 0, and Leaky ReLU's derivative is 0.01 for x < 0 and 1 for x > 0.",
+        "Leaky ReLU has slope 0.01 for negative inputs and 1 for positive inputs, which is option iv, not the 0 in option v or the reversed pattern in option vi.",
+        "Tanh's derivative 1 - f(x)^2 is option iii, while ReLU's derivative 0 for x < 0 and 1 for x > 0 is option ii, and sigmoid's derivative f(x)(1 - f(x)) is option i.",
+        "So the correct matching is 1 to iv, 2 to iii, 3 to ii and 4 to i, which is option d."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q162": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The context vector is a weighted sum of encoder states, so the weights alpha_tj should be non-negative and sum to one across all encoder positions j, turning the alignment scores into a probability distribution.",
+        "Sigmoid squashes each score independently into (0, 1), so the weights would not sum to one across j. ReLU only clips negative scores to zero and is not normalised either. A linear projection is just a linear map and gives no normalisation at all, so none of these three produce valid attention weights.",
+        "Softmax exponentiates each alignment score and divides by the sum over all encoder states, so the weights are positive and sum to one. Therefore alpha_tj is the softmax of the alignment scores, which is option c."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q168": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Match each method to the idea it is known for: RetinaNet is known for Focal Loss, which down-weights easy examples to handle class imbalance, and SegNet is known for its encoder-decoder architecture for segmentation.",
+        "SSD (Single Shot MultiBox Detector) predicts detections from several intermediate feature maps, each with its own classifiers, so it matches 'Intermediate Classifiers'.",
+        "That leaves YOLO with OverFeat. YOLO, like OverFeat, runs one convolutional network over the whole image in a single pass to predict boxes and classes, so YOLO matches OverFeat.",
+        "Selective Search is the region proposal method used by R-CNN, not by any of the four detectors listed, so option b and option d, which pair it with YOLO or SSD, are wrong. Option c pairs SegNet with Focal Loss, which is incorrect.",
+        "So the correct matching is 1 to iv, 2 to v, 3 to i, 4 to ii, which is option a."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q182": {
+      "model": "claude-haiku-5-5",
+      "value": "45",
+      "steps": [
+        "Each reverse step lowers the noise variance by a fixed amount of 0.02, so the variance after n steps is 1.0 minus 0.02 times n.",
+        "To reach a variance of 0.1, the total reduction needed is 1.0 minus 0.1, which is 0.9.",
+        "The number of steps is 0.9 divided by 0.02, which equals 45. The starting timestep T = 50 does not change this count, since only 45 of the available reverse steps are needed."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q181": {
+      "model": "claude-haiku-5-5",
+      "value": "-0.21",
+      "steps": [
+        "Momentum gradient descent keeps a velocity: V_t = γ·V_(t-1) + α·∇L(θ_t), and then updates the parameter with θ_(t+1) = θ_t − V_t.",
+        "Compute the new velocity with γ = 0.8, V_(t-1) = 0.7, α = 0.75 and ∇L(θ_t) = 0.2: V_t = 0.8 × 0.7 + 0.75 × 0.2 = 0.56 + 0.15 = 0.71.",
+        "Update the parameter with θ_t = 0.5: θ_(t+1) = 0.5 − 0.71 = −0.21, so the new value is −0.210 (to 3 decimal places)."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q166": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A 2D kernel can be split into a column kernel v and a row kernel h when it equals their outer product, so that applying v then h gives the same result as the full kernel but needs only 2k multiplications instead of k squared.",
+        "Each row of the given matrix (1 2 1), (2 4 2), (1 2 1) is a multiple of the pattern 1 2 1, and the column pattern is also 1, 2, 1. So the 3 by 3 integer matrix equals the outer product of the column [1, 2, 1] with the row [1, 2, 1]. The overall factor 1/16 splits as (1/4) times (1/4), one factor for each 1D kernel.",
+        "Therefore v = (1/4)[1, 2, 1] as a column and h = (1/4)[1, 2, 1] as a row, which is option a. Option b fails because its column [1, 2, 2] would give a last row of 2, 4, 4, not 1, 2, 1. Option c and option d do not multiply out to the given kernel."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q185": {
+      "model": "claude-haiku-5-5",
+      "value": "-2",
+      "steps": [
+        "Since e depends on a only through c, use the chain rule: de/da = (de/dc) * (dc/da), where e = c*d and c = a + b.",
+        "With a = 10 and b = -3, we get c = a + b = 7 and d = b + 1 = -2. Then de/dc = d = -2 and dc/da = 1.",
+        "So de/da = (-2) * 1 = -2. This matches the direct check e = (a + b)(b + 1), whose partial derivative with respect to a is b + 1 = -2."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q179": {
+      "model": "claude-haiku-5-5",
+      "value": "0",
+      "steps": [
+        "Linear contrast stretching maps the smallest pixel value in the image to 0 and the largest to 255, scaling everything in between linearly: new = (old - min) / (max - min) x 255.",
+        "The image values run from a minimum of 30 to a maximum of 120, so the range is 120 - 30 = 90.",
+        "The central element is 30, which is the image minimum. Its stretched value is (30 - 30) / 90 x 255 = 0.",
+        "The central element after linear contrast stretching is 0."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q183": {
+      "model": "claude-haiku-5-5",
+      "value": "3.75",
+      "steps": [
+        "The total variance added over T steps is the sum of the per-step variances beta_t. The hint says to use the average per-step variance multiplied by the number of steps.",
+        "For a linear schedule, the average of the first and last values gives the average variance: (0.03 + 0.02) / 2 = 0.025.",
+        "Over 150 timesteps the total is 150 x 0.025 = 3.75. Checking by summing the arithmetic series directly gives 150 x 0.03 - 0.75 = 3.75, which agrees.",
+        "The total variance of the noise added over 150 timesteps is 3.75."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q180": {
+      "model": "claude-haiku-5-5",
+      "value": "30",
+      "steps": [
+        "A 3 x 3 median filter with stride 1 and no padding slides a 3 x 3 window over the image. Each output pixel is the median (the middle value after sorting) of the nine input values under the window.",
+        "With the output's top-left entry at (1,1), output position (2,2) uses the window whose top-left input pixel is at row 2, column 2. That window covers rows 2 to 4 and columns 2 to 4 of the 5 x 5 matrix.",
+        "The window values are 10, 40, 35 (row 2), 20, 30, 25 (row 3), and 40, 35, 15 (row 4). Sorted, they are 10, 15, 20, 25, 30, 35, 35, 40, 40, so the 5th value is 30. The value at position (2,2) in the filtered image is 30."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q188": {
+      "model": "claude-haiku-5-5",
+      "value": "0.25",
+      "steps": [
+        "In a VAE, the latent value is obtained with the reparameterisation trick: z = mu + sigma * epsilon, applied element by element, where epsilon is the noise sampled from N(0, I).",
+        "Element 2 is the second component. There mu = 0.2, sigma = 0.5 and epsilon = 0.1, so z2 = 0.2 + 0.5 * 0.1 = 0.2 + 0.05 = 0.25.",
+        "The latent value for element 2 is 0.25 (the full vector is [0.54, 0.25, 0.19, 0.58])."
+      ]
+    },
+    "da5006-2025-t2-endterm-fn-q200": {
+      "model": "claude-haiku-5-5",
+      "value": "7",
+      "steps": [
+        "In BLIP, the Image-grounded Text Encoder is the third column of the figure. It has a bi-directional self-attention layer that reads the text tokens, followed by a cross-attention layer that attends to the image features.",
+        "The bi-directional self-attention sits at the bottom of that column, directly above the text input tokens (box 2) and below the cross-attention layer (box 4). It is the red box labelled 7.",
+        "Box 5 is the self-attention of the unimodal text encoder, box 3 is the causal self-attention of the text decoder, and box 1 is the image encoder's self-attention, so none of them is the one asked for. The answer is 7."
+      ]
+    }
+  }
+}
