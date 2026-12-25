@@ -40,7 +40,7 @@ function writeUrl(code: string, tab: Tab, exam: string) {
   if (code) params.set("code", code); else params.delete("code");
   if (view) params.set("exam", view); else params.delete("exam");
   const query = params.toString();
-  window.history.replaceState(window.history.state, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
+  window.history.replaceState(window.history.state, "", `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`);
 }
 
 export function PracticeLibrary({ courses, levels }: { courses: Record<string, PracticeCourse>; levels: PracticeLevel[] }) {
