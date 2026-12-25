@@ -1,0 +1,123 @@
+<!-- Sources: course slides on peptide sequencing (cyclopeptides, branch and bound, leaderboard, spectral convolution); past papers (cyclic spectrum of NQEL, parent mass of PSLR = 453, which candidates survive, convolution of TLC and GAS, trimming at 0.75n); Compeau and Pevzner, chapter 4. All numbers computed with src/pep.js.
+Reproduced: cyclic spectrum of NQEL = 0 113 114 128 129 227 242 242 257 355 356 370 371 484; branch and bound on it tries 4, 16, 32, 32 candidates and keeps 4, 8, 8, 0, ending with 8 answers (the rotations and the two directions); convolution of the cyclic spectrum of TLC gives 101, 103 and 113 four times each; leaderboard with N = 10 on TLAM returns 8 best peptides with score 14.
+Teixobactin: Ling and others, Nature 2015, 11 residues, found with the iChip; Tyrocidine and Gramicidin S are cyclic ten and ten-residue peptides. T. rex collagen: Asara and others 2007; doubts by Buckley 2008, Bern 2009 and Pevzner and others. -->
+
+<section id="why">
+<h2>Proteins that no gene spells out</h2>
+<h3 id="nrp">Made by machines, not by ribosomes</h3>
+<p>Most proteins are written out by the <a href="dna.html#code">genetic code</a>, three letters at a time. Some are not. Bacteria build short peptides on assembly lines of enzymes, each enzyme adding one residue. The result does not follow the code, can be a ring instead of a chain, and may contain residues that no codon stands for.</p>
+<p>These peptides are where many antibiotics come from. So one wants to know their sequence, and the gene does not tell it. What is measured instead is their mass.</p>
+<h3 id="ms">What the machine gives you</h3>
+<p>A mass spectrometer breaks many copies of the peptide into pieces and weighs them. From a ring, every stretch of consecutive residues can appear, including those that run over the join. The result is a list of masses, with no labels and no order, called the <b>spectrum</b>.</p>
+<p>The question of this chapter: given the list of masses, which peptide was it?</p>
+{{M:why}}
+{{Q:whyq}}
+</section>
+
+<section id="spec">
+<h2>From peptide to spectrum</h2>
+<h3 id="masses">Whole numbers are enough</h3>
+<p>Each of the twenty residues has a mass. For this work the masses are rounded to whole daltons, which makes the arithmetic exact. Two pairs share a mass, I and L at 113, K and Q at 128, so they cannot be told apart by mass alone.</p>
+<h3 id="cyc">All the pieces of a ring</h3>
+<p>For a ring of $n$ residues there are $n(n-1)$ stretches that are neither empty nor the whole thing: $n$ starting places times $n-1$ lengths. With 0 and the whole mass that makes $n^2-n+2$ numbers.</p>
+<div class="demo" id="d-spec"><h4>Break the ring</h4><p class="hint">Which pieces run over the join? What changes if the peptide is a chain?</p><div class="body"></div></div>
+<p>The largest number in the list is the mass of the whole peptide, called the <b>parent mass</b>. It is the first thing to read off, because it says when a candidate is complete.</p>
+<div class="ex"><h4>Example</h4><p>For PSLR the masses are 97, 87, 113 and 156, so the parent mass is 453. Any candidate whose residues add up to more than 453 can be thrown away at once.</p></div>
+{{M:spec}}
+{{Q:nq}}
+{{Q:parq}}
+</section>
+
+<section id="search">
+<h2>Growing and cutting</h2>
+<h3 id="bb">Branch and bound</h3>
+<p>The idea is the one from the <a href="motifs.html#brute">search for motifs</a>, in its cleanest form:</p>
+<ol><li><b>Branch:</b> extend every candidate by one residue, in all possible ways.</li><li><b>Bound:</b> throw away every candidate that does not fit, and every one that is too heavy.</li><li>Report those whose mass equals the parent mass and whose own spectrum is the given one.</li></ol>
+<p>"Fits" means that every mass of the candidate's own pieces, as a chain, appears in the given list, and not more often than it appears there. One mass too many, and the candidate is impossible.</p>
+<div class="demo" id="d-grow"><h4>Grow and cut</h4><p class="hint">How many candidates would survive without the cut?</p><div class="body"></div></div>
+<h3 id="many">Several answers, all right</h3>
+<p>A ring has no beginning, so every rotation gives the same masses. Reading it the other way round does too. A spectrum of four residues therefore has eight answers, which are all the same ring. Add the pairs that share a mass, and the list grows further without any of them being wrong.</p>
+{{M:search}}
+{{Q:growq}}
+{{Q:rotq}}
+</section>
+
+<section id="noise">
+<h2>Real spectra</h2>
+<h3 id="dirty">Missing and extra</h3>
+<p>A real spectrum is not the clean list above. Some pieces never show up, and other masses appear that belong to nothing. The exact method now fails twice over: the true peptide is thrown away because a mass is missing, and nothing is left at the end.</p>
+<p>So the test is softened. Instead of "fits or not", count how many masses of the candidate appear in the list. That is the <b>score</b>. The best peptide is the one with the highest score, not the one that fits.</p>
+<h3 id="board">The leaderboard</h3>
+<p>Keeping everything is impossible, so only the best $N$ candidates are kept after each round, together with everyone tied with the last of them. That tie matters: without it, a good peptide can be lost because of the order in a list.</p>
+<div class="demo" id="d-board"><h4>Keep the best few</h4><p class="hint">How small can N be before the right answer is lost?</p><div class="body"></div></div>
+<p>This is a heuristic. A larger $N$ costs time and finds more, and nothing guarantees the best answer. The same trade as in <a href="gibbs.html#count">randomised searching</a>.</p>
+{{M:noise}}
+{{Q:scoreq}}
+{{Q:tieq}}
+</section>
+
+<section id="conv">
+<h2>Letting the data choose the alphabet</h2>
+<h3 id="diff">Differences between masses</h3>
+<p>Peptides made by assembly lines contain residues outside the twenty. Then no search over the standard alphabet can find them. The way out: take all differences between pairs of masses in the spectrum, and count them.</p>
+<p>A difference that appears often is probably a residue, because two pieces that differ by one residue have exactly that difference. The most frequent differences become the alphabet, and the search runs over them.</p>
+<div class="demo" id="d-conv"><h4>Which masses come back?</h4><p class="hint">Which of the frequent differences are really residues?</p><div class="body"></div></div>
+<p>Only differences between 57 and 200 are considered, because nothing outside that range can be a residue. For the cyclic spectrum of TLC the differences 101, 103 and 113 each appear four times, which are exactly T, C and L.</p>
+{{M:conv}}
+{{Q:convq}}
+</section>
+
+<section id="cases">
+<h2>Where it is used</h2>
+<h3 id="anti">Looking for antibiotics</h3>
+<p>Many antibiotics are peptides of this kind, and the search for new ones is urgent. In 2015 a group grew bacteria from soil in their own surroundings, using a device that let them grow where normal plates failed. One of the new substances, a ring-containing peptide of eleven residues, killed resistant bacteria without resistance appearing in the laboratory.</p>
+<p>Mass spectrometry is how such a molecule is read. The gene cluster that builds it can then be found, but the sequence comes first from the masses.</p>
+<h3 id="rex">A famous argument</h3>
+<p>In 2007 a group reported peptides from a bone of a dinosaur, some seventy million years old. The objections came quickly, in two kinds. One was about method: the paper never said how probable such matches are by chance, so the evidence could not be weighed at all. The other was about the sample: a reanalysis of the same spectra found common laboratory contaminants and soil bacteria in it, next to the bird-like collagen. A later reanalysis again found nothing clearly wrong with the collagen itself, and the argument has gone on since.</p>
+<p>The lesson is one about method, not about dinosaurs. A score alone means nothing. One has to know how good a score is <em>by chance</em>, and for a spectrum that is easy to test: search the same spectrum against sequences that cannot be the answer, and see what score comes back.</p>
+{{M:cases}}
+{{Q:rexq}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Why can a cyclic peptide not be read from the genome?</summary>
+<p>"Non-ribosomal peptides are assembled by enzyme machinery, not translated from a codon sequence. They can be cyclic and contain non-standard residues, so there is no reading frame to translate. The sequence has to be determined from the mass spectrum."</p></details>
+<details class="more"><summary>Explain branch and bound for this problem.</summary>
+<p>"Extend every candidate by one residue, then drop any candidate whose linear spectrum is not contained in the experimental spectrum or whose mass exceeds the parent mass. Report candidates whose cyclic spectrum equals the experimental one. The bound is what keeps the tree from exploding."</p></details>
+<details class="more"><summary>Why does your program return several peptides?</summary>
+<p>"A cycle has no start, so all rotations and both directions give the same spectrum, and I and L, K and Q are identical by mass. They are the same molecule, reported in several equivalent ways."</p></details>
+<details class="more"><summary>Real spectra have noise. What changes?</summary>
+<p>"Exact matching fails, so I score instead: count how many masses of the candidate appear in the spectrum. I keep a leaderboard of the top N candidates per round, including ties with the Nth score, and report the highest-scoring complete peptide."</p></details>
+<details class="more"><summary>The peptide contains a non-standard residue. Now what?</summary>
+<p>"I take the spectral convolution: all pairwise differences, counted. Frequent differences in the plausible mass range are candidate residues. I build the alphabet from the most frequent ones and run the leaderboard search over that alphabet."</p></details>
+<details class="more"><summary>How do you know your top hit is real?</summary>
+<p>"I compare its score against a null: decoy sequences, or the same search on shuffled spectra. If a decoy reaches a similar score, the hit means nothing. That is the lesson of the disputed ancient-protein identifications."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Write the exact search and the leaderboard. Take a ring of six residues, compute its spectrum, then remove a fifth of the masses at random and add a few wrong ones. At which N does the leaderboard find the right peptide again? And what score do random peptides of the same mass reach?</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

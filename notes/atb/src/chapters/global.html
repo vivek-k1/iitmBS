@@ -1,0 +1,137 @@
+<!-- Sources: course slides on alignment; assignment on alignment; past papers; Compeau and Pevzner, chapter 5. All tables computed with src/align.js, which agrees with brute force on 300 random pairs (linear, affine and local).
+Needleman and Wunsch 1970. Number of alignments of two sequences of length n: Delannoy numbers, D(10,10)=8097453.
+CFTR F508del: ...ATCATCTTTGG... loses three letters. HGVS names the rightmost place (c.1521_1523del, CTT), VCF the leftmost (ATCT to A at rs113993960). General knowledge, both conventions are documented by HGVS and the VCF tools. The two contiguous placements checked by code.
+Edit distance: Levenshtein 1965. -->
+
+<section id="why">
+<h2>Why compare sequences?</h2>
+<h3 id="family">Similar text, similar task</h3>
+<p>You have found a new gene and want to know what it does. The quickest way: look for a similar gene whose task is known. Genes with a common ancestor are called <b>homologous</b>. They often still do similar work, even if one belongs to a fly and the other to you.</p>
+<p>So we need a number that says how similar two texts are. Simply putting them on top of each other and counting equal letters does not work. During evolution, letters are not only exchanged. Some are lost, others are added, and then everything behind them is shifted:</p>
+<pre><code>GATTACAGATTACA        GATTACAGATTACA
+ATTACAGATTACA         -ATTACAGATTACA</code></pre>
+<p>On the left almost nothing fits. On the right, one gap is enough, and thirteen letters agree.</p>
+<h3 id="align">What an alignment is</h3>
+<p>Write the two sequences in two rows and put gaps (-) into them until both have the same length. No column may contain two gaps. Then there are three kinds of columns:</p>
+<ul><li><b>match</b>: two equal letters,</li><li><b>mismatch</b>: two different letters, as if one had been exchanged,</li><li><b>indel</b>: a letter against a gap, an <em>in</em>sertion or a <em>del</em>etion. Without knowing the ancestor, one cannot say which.</li></ul>
+<p>There are very many alignments. For two sequences of only ten letters there are more than eight million. We need a rule that says which one is best, and a method that finds it without trying all.</p>
+{{M:why}}
+{{Q:columns}}
+</section>
+
+<section id="score">
+<h2>Points for a good match</h2>
+<h3 id="lcs">The simplest rule: only matches count</h3>
+<p>Give one point for each match and nothing for the rest. The letters in the matching columns, read from left to right, occur in both sequences in the same order. Such a text is a <b>common subsequence</b>. Letters may be missing in between. With this rule we find the longest common subsequence, LCS for short.</p>
+<div class="ex"><h4>Example: subsequence or substring?</h4>
+<p>The longest common subsequence of TGCATA and ATCTGA is TCTA. The letters T, C, T, A stand in this order in both texts. It is a substring of neither: in TGCATA there are other letters in between, and in ATCTGA the G stands before the last A.</p></div>
+<h3 id="penalty">Mistakes must cost something</h3>
+<p>Without penalties you can put in as many gaps as you like, and even unrelated texts get many points. So subtract something for each mismatch ($\mu$) and for each indel ($\sigma$):</p>
+<div class="key">$$\text{score}=\#\text{matches}-\mu\cdot\#\text{mismatches}-\sigma\cdot\#\text{indels}$$</div>
+<p>The <b>global alignment</b> is the one with the highest score over the whole length of both sequences. The values are a choice. If the gap is cheap, you get many gaps. If it is dear, you get many mismatches.</p>
+<div class="demo" id="d-score"><h4>What do mistakes cost?</h4><p class="hint">The same two texts, other prices. When does the program prefer two gaps to a mismatch?</p><div class="body"></div></div>
+<p>A mismatch and two gaps do the same job: they get rid of one letter in each text. So the mismatch is chosen if $\mu$ is smaller than $2\sigma$.</p>
+{{M:score}}
+{{Q:rate}}
+</section>
+
+<section id="table">
+<h2>A table instead of eight million attempts</h2>
+<h3 id="last">Look at the last column</h3>
+<p>Take the best alignment of two texts $v$ and $w$. What can its last column look like? There are only three possibilities: the last letter of $v$ against a gap, the last letter of $w$ against a gap, or the two last letters against each other. If you cut off this column, the rest must be the best alignment of the rest. Otherwise it could be improved.</p>
+<p>So let $s_{i,j}$ be the best score for the first $i$ letters of $v$ and the first $j$ letters of $w$:</p>
+<div class="key">$$s_{i,j}=\max\begin{cases}s_{i-1,j}-\sigma\\ s_{i,j-1}-\sigma\\ s_{i-1,j-1}+1&\text{if }v_i=w_j\\ s_{i-1,j-1}-\mu&\text{if }v_i\ne w_j\end{cases}$$</div>
+<h3 id="edge">Do not forget the border</h3>
+<p>The first row and the first column stand for the empty text. Aligning three letters with nothing costs three gaps, so the border holds $0,-\sigma,-2\sigma,\dots$ The table has $(n+1)(m+1)$ cells, one row and one column more than there are letters.</p>
+<div class="ex"><h4>Example: CAT against CGAT</h4>
+<p>Match +1, mismatch −1, gap −2.</p>
+<div class="scroll"><table class="nums"><thead><tr><th></th><th>–</th><th>C</th><th>G</th><th>A</th><th>T</th></tr></thead><tbody>
+<tr><th>–</th><td>0</td><td>−2</td><td>−4</td><td>−6</td><td>−8</td></tr><tr><th>C</th><td>−2</td><td>1</td><td>−1</td><td>−3</td><td>−5</td></tr><tr><th>A</th><td>−4</td><td>−1</td><td>0</td><td>0</td><td>−2</td></tr><tr><th>T</th><td>−6</td><td>−3</td><td>−2</td><td>−1</td><td>1</td></tr></tbody></table></div>
+<p>The cell for A and A: from above $-3-2=-5$, from the left $0-2=-2$, from the corner $-1+1=0$. The largest is 0. The answer stands at the bottom right: 1.</p></div>
+<div class="demo" id="d-fill"><h4>Which way wins?</h4><p class="hint">Fill the table cell by cell. For each cell, choose the largest of the three candidates.</p><div class="body"></div></div>
+{{M:table}}
+{{Q:cell}}
+{{Q:border}}
+</section>
+
+<section id="back">
+<h2>From the score to the alignment</h2>
+<h3 id="arrows">Follow the arrows back</h3>
+<p>The score alone does not show the alignment. So note in each cell which of the three ways was the best one. In the end, begin at the bottom right and follow the arrows back:</p>
+<ul><li>diagonal: write both letters,</li><li>up: write the letter of $v$ (the rows) and a gap,</li><li>left: write a gap and the letter of $w$ (the columns).</li></ul>
+<p>You get the alignment from back to front.</p>
+<h3 id="ties">Several winners</h3>
+<p>If two ways are equally good, both arrows are correct, and there are several best alignments. A program usually prints only one. Which one depends on the order of its comparisons, not on biology.</p>
+<div class="demo" id="d-ties"><h4>Where is the gap?</h4><p class="hint">Three letters are missing in the lower text. In how many places can the gap stand without losing a point?</p><div class="body"></div></div>
+{{M:back}}
+{{Q:arrow}}
+</section>
+
+<section id="graph">
+<h2>A walk through a city</h2>
+<h3 id="manhattan">The tourist in Manhattan</h3>
+<p>A tourist walks from the top left corner of a grid of streets to the bottom right, only south and east, and wants to pass as many sights as possible. Each street has a number: its sights. That is the same problem. The cells are crossings, the ways are streets, and an alignment is a walk. Diagonal streets are the matches and mismatches.</p>
+<p>The greedy tourist who always takes the street with more sights may miss the best part of the city. The table looks at each crossing only once and is still sure to find the best walk.</p>
+<h3 id="dag">In any graph without circles</h3>
+<p>The idea works for every directed graph without cycles (a DAG). The best value of a node is the best value of a predecessor plus the edge from it:</p>
+<div class="key">$$s_b=\max_{a\to b}\,\{s_a+w(a,b)\}$$</div>
+<p>You only have to visit the nodes in an order in which all predecessors come first, a topological order. For the table, row by row is one such order. Column by column works just as well.</p>
+<h3 id="time">Time and memory</h3>
+<p>Each cell needs a fixed number of steps, so the time grows with $n\cdot m$. For two genes of 1000 letters that is a million cells, the work of a moment. For two whole genomes it is hopeless, and we will need <a href="saving.html#many">other ideas</a>.</p>
+{{M:graph}}
+{{Q:order}}
+</section>
+
+<section id="cases">
+<h2>Where it is used</h2>
+<h3 id="cftr">One mutation, two names</h3>
+<p>The most common cause of cystic fibrosis is the loss of three letters in a gene called CFTR. The protein then lacks one amino acid, number 508. But which three letters are missing? The healthy text contains ATCATCTTTGG, the changed one ATCATTGG. You can take away TCT or CTT and get the same result. The demo above showed exactly this place.</p>
+<p>Both answers have the same score, so mathematics does not decide. Conventions do. In medical reports the gap is moved as far to the right as possible, in the usual files for variants as far to the left as possible. So the same mutation can have two positions in two databases. Whoever compares such lists without first bringing them into the same form misses matches. There are tools that do only this, called normalisation.</p>
+<h3 id="diff">What has changed in the program?</h3>
+<p>When Git shows which lines of a file are new, it solves the same problem. The "letters" are whole lines, and the common subsequence is what stayed the same. A spelling checker counts how many changes lead from "algoritm" to a known word. This number is called edit distance: match 0, mismatch and gap each cost 1, and one looks for the smallest total.</p>
+{{M:cases}}
+{{Q:normal}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Explain global alignment with dynamic programming.</summary>
+<p>"The best alignment of two prefixes ends in one of three ways: letter against gap, gap against letter, or letter against letter. So each cell of the table is the maximum of three neighbours plus a cost. I fill it row by row, keep the arrows and trace back from the corner. Time and memory are n times m."</p></details>
+<details class="more"><summary>What is the difference between longest common subsequence, edit distance and global alignment?</summary>
+<p>"All three use the same table with different prices. For the subsequence only matches count. For the edit distance I minimise, match costs 0 and every change 1. Global alignment is the general case with a score for each pair of letters and for gaps."</p></details>
+<details class="more"><summary>How do you choose the penalties?</summary>
+<p>"They should reflect how likely the changes are in evolution. For proteins I use a matrix such as BLOSUM and separate costs for opening and extending a gap. In addition I test on pairs whose correct alignment is known from their structure. The default values of the tools are a reasonable start for typical pairs."</p></details>
+<details class="more"><summary>Implement the edit distance. How much memory do you need?</summary>
+<p>"For the distance alone two rows are enough, or even one with a temporary variable, because each cell needs only its left, upper and upper-left neighbour. If the alignment itself is wanted, I either keep all arrows or use the divide-and-conquer method of Hirschberg."</p></details>
+<details class="more"><summary>Two sequences of 200 letters are 40 per cent identical after alignment. Are they related?</summary>
+<p>"For proteins, over this length, very probably. For DNA it says little: with four letters and gaps, unrelated sequences reach similar values. I would compute how likely such a score is for random sequences, and look at the protein level."</p></details>
+<details class="more"><summary>Why does the greedy approach fail?</summary>
+<p>"Because an early good match can force costs later. A locally best step ignores what comes behind it. The table keeps the best value for every pair of prefixes, so nothing is decided too early."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Write global alignment with arrows and let it return all best alignments, not only one. Test it on ATCATCTTTGG and ATCATTGG. Then write a function that moves every gap as far to the left as possible, and check that all solutions with one gap become the same.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

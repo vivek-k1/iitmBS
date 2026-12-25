@@ -1,0 +1,138 @@
+<!-- Sources: course slides and past papers (affine gap convention: opening pays for the first letter, extension for each further one, checked against three answer keys: 1, 0 and -16); Compeau and Pevzner, chapter 5. BLOSUM62 from Biopython.
+Smith and Waterman 1981; Gotoh 1982; Henikoff and Henikoff 1992; Karlin and Altschul 1990.
+BLAST: Altschul et al. 1990, order of magnitude faster than tools of comparable sensitivity.
+v-sis and PDGF: Doolittle et al., Science 221 (1983) 275; Waterfield et al., Nature 304 (1983) 35: 104 amino acids virtually identical.
+Furin cleavage site: 12-nucleotide insertion (PRRA), out of frame, not in the closest relatives known (Coutard et al. 2020; Holmes et al. 2021, Cell; Chan and Zhan 2021). Origin debated; such sites arose several times in other coronaviruses. The second text on the page is simplified. Opened 2026-12-26. -->
+
+<section id="part">
+<h2>Similar only in part</h2>
+<h3 id="domain">Proteins are built from modules</h3>
+<p>Many proteins consist of several modules with different tasks. Two proteins can share one module and have nothing else in common. A <a href="global.html#table">global alignment</a> forces both together from end to end. The good part is then buried under the costs of the rest.</p>
+<p>So we ask another question: which <b>part</b> of the first sequence and which part of the second fit together best? This is the <b>local alignment</b>.</p>
+<h3 id="naive">Trying all parts is too expensive</h3>
+<p>A text of $n$ letters has about $n^2/2$ sections. For two texts these are about $n^2m^2/4$ pairs, and each needs its own table. A tiny change in the old table does it in one go.</p>
+{{M:part}}
+{{Q:which}}
+</section>
+
+<section id="free">
+<h2>A free taxi ride</h2>
+<h3 id="zero">The zero in the maximum</h3>
+<p>Think of the tourist in the grid again. He may take a taxi, free of charge, from the start to any crossing, walk from there, and take a taxi from any crossing to the end. Whatever would cost him points, he skips. In the formula this is a single zero:</p>
+<div class="key">$$s_{i,j}=\max\{0,\ s_{i-1,j}-\sigma,\ s_{i,j-1}-\sigma,\ s_{i-1,j-1}+\delta(v_i,w_j)\}$$</div>
+<p>Here $\delta$ is the score for the pair of letters. The zero says: if all three ways are below zero, begin anew here.</p>
+<h3 id="differences">Three differences from the global table</h3>
+<div class="scroll"><table><thead><tr><th></th><th>Global</th><th>Local</th></tr></thead><tbody>
+<tr><td>Border</td><td>$0,-\sigma,-2\sigma,\dots$</td><td>zeros</td></tr><tr><td>Smallest value</td><td>may be negative</td><td>0</td></tr><tr><td>Where is the answer?</td><td>bottom right corner</td><td>largest number in the whole table</td></tr><tr><td>Way back ends</td><td>top left corner</td><td>at the first 0</td></tr></tbody></table></div>
+<p>The method is named after Smith and Waterman, who published it in 1981.</p>
+<div class="ex"><h4>Example: GCCTACG and TTACGTT</h4>
+<p>Match +1, mismatch −1, gap −2. The best global score is −5. The best local alignment is TACG with TACG, score 4.</p></div>
+<div class="demo" id="d-local"><h4>Global or local?</h4><p class="hint">The same two texts. Where is the largest number in the local table? Change the texts.</p><div class="body"></div></div>
+<p>One condition is important: on average, unrelated letters must cost points. If matches give much and mistakes cost nothing, the local alignment grows over everything and says nothing.</p>
+<h3 id="between">In between</h3>
+<p>To find a short text inside a long one, only the gaps at both ends of the <em>long</em> text should be free. This is called fitting or semi-global alignment. For the end of one read against the beginning of the next, one frees one end of each: overlap alignment. It is always the same table, only with other free taxis.</p>
+{{M:free}}
+{{Q:zeroq}}
+{{Q:end}}
+</section>
+
+<section id="matrix">
+<h2>Not every mismatch is equal</h2>
+<h3 id="blosum">Matrices for amino acids</h3>
+<p>Some amino acids resemble each other. Leucine (L) and isoleucine (I) are almost twins, and proteins often survive such an exchange. Tryptophan (W) and glycine (G) have nothing in common. So one uses a table with a score for each pair.</p>
+<p>The BLOSUM matrices were computed from sections of related proteins. One counts how often two amino acids stand opposite each other and compares this with chance:</p>
+<div class="key">$$\delta(a,b)\approx 2\log_2\frac{\text{observed frequency of }ab}{\text{frequency expected by chance}}$$</div>
+<p>Positive means: more often than by chance. The result is rounded to a whole number. The formula is for BLOSUM62, other matrices use another factor.</p>
+<div class="demo" id="d-blosum"><h4>Twins and strangers</h4><p class="hint">Choose two amino acids. Which exchange gives points although the letters are different? Why does W with W give more than A with A?</p><div class="body"></div></div>
+<h3 id="which">Which matrix?</h3>
+<p>The number tells how similar the sequences were at most that count separately in the training. BLOSUM80 is for closely related proteins, BLOSUM45 for distant ones, BLOSUM62 is the usual starting point. For DNA, a simple match and mismatch is mostly enough.</p>
+{{M:matrix}}
+{{Q:pairs}}
+</section>
+
+<section id="gaps">
+<h2>Fair prices for gaps</h2>
+<h3 id="affine">Open dearly, extend cheaply</h3>
+<p>When a gene loses nine letters, it usually happens in one accident, not in nine. With a fixed price per letter, however, one gap of nine letters costs as much as nine gaps of one. So one distinguishes: the <b>first</b> letter of a gap costs much ($\sigma$, opening), each <b>further</b> one little ($\varepsilon$, extension):</p>
+<div class="key">$$\text{cost of a gap of length }k=\sigma+\varepsilon\,(k-1)$$</div>
+<p>These costs are called affine. Take care: some programs count differently and charge opening <em>plus</em> extension for the first letter as well. Then the same gap costs $\sigma+\varepsilon k$. Look it up in the manual.</p>
+<div class="ex"><h4>Example: opening 11, extension 1</h4>
+<p>A gap of 4 letters costs $11+3\cdot1=14$. Four single gaps cost $4\cdot11=44$.</p></div>
+<div class="demo" id="d-gap"><h4>One piece or many?</h4><p class="hint">Twelve letters are missing below. Compare a price per letter with affine costs. How many pieces does the gap have each time?</p><div class="body"></div></div>
+<h3 id="levels">Three tables instead of one</h3>
+<p>Now a cell must know whether a gap is already open. One idea is to look back at all gap lengths, but that makes the time grow with $n^3$. Better: use three levels, a lower one for gaps in $w$, an upper one for gaps in $v$ and a middle one for matches and mismatches.</p>
+<ul><li>From the middle to a gap level: pay $\sigma$.</li><li>Stay in a gap level: pay $\varepsilon$.</li><li>Back to the middle: free.</li></ul>
+<div class="key">$$\begin{aligned}\text{lower}_{i,j}&=\max\{\text{lower}_{i-1,j}-\varepsilon,\ \text{middle}_{i-1,j}-\sigma\}\\ \text{upper}_{i,j}&=\max\{\text{upper}_{i,j-1}-\varepsilon,\ \text{middle}_{i,j-1}-\sigma\}\\ \text{middle}_{i,j}&=\max\{\text{lower}_{i,j},\ \text{middle}_{i-1,j-1}+\delta,\ \text{upper}_{i,j}\}\end{aligned}$$</div>
+<p>The time stays proportional to $n\cdot m$, only about three times as long.</p>
+{{M:gaps}}
+{{Q:cost}}
+{{Q:peptide}}
+</section>
+
+<section id="signif">
+<h2>Luck or relationship?</h2>
+<h3 id="evalue">The E-value</h3>
+<p>A local alignment always finds something, even between random texts. So a score needs a comparison. The <b>E-value</b> says how many hits with this score or a better one you would expect by chance in this search:</p>
+<div class="key">$$E=K\,m\,n\,e^{-\lambda S}$$</div>
+<p>Here $S$ is the score, $m$ the length of your sequence and $n$ the size of the database. $K$ and $\lambda$ depend on the matrix and the gap costs. $E=10^{-30}$ is not luck. $E=3$ is noise.</p>
+<p>Two consequences are often overlooked. If the database doubles, so does $E$ for the same hit. And a few more points make a huge difference, because the score stands in the exponent.</p>
+<h3 id="blast">Faster, but without a guarantee</h3>
+<p>The full table for each of millions of sequences takes long. The program BLAST first looks for short words that agree well, and extends only these hits to both sides. That is much faster, and it may miss a weak hit.</p>
+{{M:signif}}
+{{Q:evalq}}
+</section>
+
+<section id="cases">
+<h2>What alignments have found</h2>
+<h3 id="sis">1983: a virus with a stolen gene</h3>
+<p>A virus causes tumours in monkeys. Its gene v-sis was known, but not what it does. In 1983 two groups found almost at the same time that the protein of this gene closely resembles a human growth factor, a protein with which blood platelets heal wounds. In a section of 104 amino acids the two were almost identical.</p>
+<p>Suddenly the matter was clear. The virus carries a copy of a gene that says "grow", and it says so all the time. A comparison of letters had connected cancer with normal growth. Since then, searching a database has been the first thing one does with a new sequence.</p>
+<h3 id="furin">Twelve letters in a spike</h3>
+<p>If you align the genome of the coronavirus SARS-CoV-2 with its closest known relatives from bats, there is a gap of twelve letters in the gene of the spike protein. The virus has four amino acids more there, and at this place an enzyme of human cells can cut the protein, which helps the virus.</p>
+<p>The demo above shows this place in a simplified form. With a price per letter the gap falls into pieces, and is easily overlooked. With affine costs it stands there in one piece. Where the insertion came from is still debated. Similar sites have arisen several times in other coronaviruses. An alignment shows <em>that</em> something is different, not <em>how</em> it came about.</p>
+{{M:cases}}
+{{Q:shows}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>What is the difference between Needleman-Wunsch and Smith-Waterman?</summary>
+<p>"The first aligns two sequences from end to end, the second finds the best matching sections. In the table there are three changes: a zero in the maximum, zeros at the border, and the way back begins at the largest value and stops at zero. I use global alignment for similar sequences of equal length, local for shared domains and database searches."</p></details>
+<details class="more"><summary>Why affine gap costs, and how do you implement them efficiently?</summary>
+<p>"One mutation can remove many letters, so one long gap should be cheaper than many short ones. I keep three tables: gap in the first sequence, gap in the second, and match. Opening moves from the match table to a gap table, extending stays there. It is still n times m."</p></details>
+<details class="more"><summary>What is an E-value, and is it a probability?</summary>
+<p>"It is the expected number of hits at least this good by chance in a search of this size. It can be larger than 1, so it is no probability. For small values the probability of at least one such hit is almost the same number, one minus e to the minus E."</p></details>
+<details class="more"><summary>My hit had an E-value of 0.001 last year, now it has 0.004. What has happened?</summary>
+<p>"Most likely the database has grown by a factor of about four, since E grows in proportion to its size. The score of the alignment is unchanged. To compare over time I use the bit score."</p></details>
+<details class="more"><summary>How does BLAST work, in broad strokes?</summary>
+<p>"Seed, extend, evaluate. It finds short words from the query, or similar ones, in the database with an index. From there it extends in both directions until the score drops too far. For the good ones it computes a gapped alignment and an E-value. It trades sensitivity for speed."</p></details>
+<details class="more"><summary>What does a BLOSUM score of −4 mean?</summary>
+<p>"In related proteins this pair stands opposite each other less often than chance would suggest. For BLOSUM62 the score is in half bits, so −4 is a factor of about four less often."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Write Smith-Waterman with affine gaps. Take a protein of your choice and shuffle its letters 1000 times. Align a second protein with the original and with all shuffled versions, and draw the distribution of the scores. Where does the true score lie? Then compare your judgement with the E-value of BLAST on the NCBI website.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

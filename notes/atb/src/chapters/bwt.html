@@ -1,0 +1,132 @@
+<!-- Sources: weekly notes and assignment on the Burrows-Wheeler transform; past papers (BWT of a given text, inversion, memory, size of the matrix, run-length encoding); Compeau and Pevzner, chapter 9.
+Burrows and Wheeler 1994; Ferragina and Manzini 2000. BWT of ATATGTGCC$ = C$TCGTTAGA agrees with the answer key. Backward search checked against counting on 300 random texts.
+Bowtie: Langmead et al., Genome Biology 2009: more than 25 million reads of 35 letters per CPU hour, about 1.3 gigabytes for the human genome; 107 times faster than Maq in one comparison (28.8 against 0.27 million reads per hour), but Maq aligned 74.7 against 71.9 per cent.
+Pangenome: Liao et al., Nature 2023: 47 people, 94 assemblies; 34 per cent fewer errors for small variants, 104 per cent more structural variants found per haplotype than with GRCh38.
+XIAP: Worthey et al. 2011: 16,124 variants, one hemizygous missense change in XIAP; cord blood transplant. Opened 2026-12-26. -->
+
+<section id="squeeze">
+<h2>A strange way to pack a text</h2>
+<h3 id="runs">Runs are easy to pack</h3>
+<p>The text AAAAAAGGG can be written shorter: A6G3. This is called <b>run-length encoding</b>. For a genome it helps little, because long runs of one letter are rare. But genomes contain many repeated <em>words</em>. Can repeated words be turned into runs of equal letters, in such a way that one can find the way back?</p>
+<h3 id="rotations">The Burrows–Wheeler transform</h3>
+<ol><li>Put a &#36; at the end of the text.</li><li>Write down all rotations: move the first sign to the end again and again. A text of $n$ signs gives $n$ rows.</li><li>Sort the rows alphabetically, with &#36; first.</li><li>Read the <b>last column</b> from top to bottom.</li></ol>
+<div class="ex"><h4>Example: ACACGT&#36;</h4>
+<pre><code>&#36;ACACG T
+ACACGT &#36;
+ACGT&#36;A C
+CACGT&#36; A
+CGT&#36;AC A
+GT&#36;ACA C
+T&#36;ACAC G</code></pre>
+<p>The last column gives T&#36;CAACG. This is the Burrows–Wheeler transform, BWT for short.</p></div>
+<div class="demo" id="d-rot"><h4>Turn, sort, read</h4><p class="hint">Take a text with a repeated word. Are there longer runs in the last column than in the text?</p><div class="body"></div></div>
+<h3 id="whyruns">Why runs appear</h3>
+<p>In an English text there are many "the". Among the sorted rotations, all rows that begin with "he " stand together. What is their last sign? Mostly a "t", because in the text it stands directly before "he". So the last column gets a run of t. In a genome, repeated sections do the same.</p>
+<p>The BWT is only a new order of the same signs. It is exactly as long as the text, no shorter. Only the packing afterwards saves space. And for a short text without repeats it saves nothing.</p>
+{{M:squeeze}}
+{{Q:transform}}
+{{Q:sizes}}
+</section>
+
+<section id="back">
+<h2>The way back</h2>
+<h3 id="firstcol">Two columns are enough</h3>
+<p>Only the last column is known. But it contains all signs of the text, so sorting it gives the <b>first column</b>. And in every row the last sign stands directly <em>before</em> the first one in the text, because the rows are rotations.</p>
+<h3 id="property">The first-last property</h3>
+<p>Now the same letter often occurs several times. Which A in the last column is which A in the first? The answer is surprisingly simple:</p>
+<div class="def"><h4>First-last property</h4><p>The $k$-th occurrence of a letter in the last column and its $k$-th occurrence in the first column are the same letter of the text.</p></div>
+<p>Why? Look at all rows that begin with A. They are sorted by what comes after the A. If you move this A to the end, you get exactly the rows that end with A, and they are sorted by the same rest. The order stays the same.</p>
+<h3 id="invert">Step by step backwards</h3>
+<ol><li>Begin in the row that starts with &#36;. Its last sign is the last letter of the text.</li><li>Find the same letter in the first column, by its number.</li><li>The last sign of this row is the letter before. Repeat until you meet the &#36;.</li></ol>
+<div class="demo" id="d-inv"><h4>Unpack it</h4><p class="hint">Follow the numbered letters. The text grows from back to front.</p><div class="body"></div></div>
+{{M:back}}
+{{Q:lf}}
+{{Q:invq}}
+</section>
+
+<section id="backward">
+<h2>Searching backwards</h2>
+<h3 id="block">A block that shrinks</h3>
+<p>The real surprise came in 2000: one can search in the BWT without unpacking it. All rows that begin with a word stand together, so a hit is a <b>block of rows</b>, described by its first and last row, top and bottom.</p>
+<p>Take the letters of the pattern from <em>back to front</em>. At the beginning, the block is the whole table. For each letter $c$:</p>
+<ul><li>look at the last column within the block. Every $c$ there marks a place where $c$ stands before what has been found so far,</li><li>jump with the first and the last of these $c$ to the first column. This is the new block.</li></ul>
+<div class="demo" id="d-back"><h4>Search from behind</h4><p class="hint">How many rows are left after each letter? The size of the last block is the number of hits.</p><div class="body"></div></div>
+<h3 id="formula">With counts instead of looking</h3>
+<p>Let $C(c)$ be the row in the first column where the letter $c$ begins, and $\text{Count}_c(i)$ the number of $c$ in the last column before row $i$. Then</p>
+<div class="key">$$\text{top}'=C(c)+\text{Count}_c(\text{top}),\qquad \text{bottom}'=C(c)+\text{Count}_c(\text{bottom}+1)-1$$</div>
+<p>The number of hits is $\text{bottom}-\text{top}+1$. If bottom becomes smaller than top, the pattern does not occur. For a pattern of $m$ letters that is $m$ steps, no matter how long the genome is.</p>
+{{M:find}}
+{{Q:hits}}
+</section>
+
+<section id="fm">
+<h2>A small index for a large genome</h2>
+<h3 id="where">How often, and where?</h3>
+<p>The block says how often the pattern occurs, but not where. The suffix array would tell, because its rows stand in the same order. But it needs 12 gigabytes. The trick: keep only every 32nd position of the text, for example. If the entry of a row is missing, go back letter by letter with the first-last property until you meet a row that has one. Add the number of steps.</p>
+<h3 id="checkpoints">Counts at checkpoints</h3>
+<p>The table of all counts would also be large. So store them only every 100 rows or so, and count the few letters in between when needed. BWT, sparse counts and sparse positions together are called an <b>FM-index</b>. For the human genome, little more than one gigabyte is enough. That fits into a laptop.</p>
+<h3 id="mismatch">Reads with differences</h3>
+<p>A search that only finds exact hits would miss just what one is looking for: the differences. There are two ways.</p>
+<ul><li><b>Seeds.</b> If a read has at most $d$ differences, cut it into $d+1$ parts. At least one part has no difference. Search the parts exactly and check the surroundings of each hit.</li>
+<li><b>Try other letters.</b> At each step backwards, allow another letter as well, as long as the number of differences is not exceeded.</li></ul>
+{{M:fm}}
+{{Q:seeds}}
+{{Q:walkback}}
+</section>
+
+<section id="cases">
+<h2>What it made possible</h2>
+<h3 id="bowtie">2009: genomes on an ordinary computer</h3>
+<p>Around 2008 new machines suddenly delivered hundreds of millions of reads, and the comparison with the genome took longer than the reading. In 2009 the program Bowtie appeared. It used the BWT and needed about 1.3 gigabytes of memory for the human genome. One processor placed more than 25 million short reads in an hour.</p>
+<p>In one comparison it was about a hundred times as fast as an established program. It did, however, place slightly fewer of the reads, 72 instead of 75 per cent. Speed had a small price, and the authors stated it openly. This kind of index has been in many programs ever since.</p>
+<h3 id="xiap">One among sixteen thousand</h3>
+<p>A small boy in Wisconsin had an illness of the bowel that no doctor could name. By the age of three he had been operated on more than a hundred times. In 2009 his doctors read the parts of his genome that code for proteins. Comparison with the known genome gave 16124 differences. Nearly all were harmless, as in everybody. One in the gene XIAP explained the illness. He received stem cells from the blood of an umbilical cord.</p>
+<p>Finding the places of the reads is the easy part of such a diagnosis today. The hard question is which of the thousands of differences matters.</p>
+<h3 id="pangenome">Compared with whom?</h3>
+<p>Whoever compares with one known genome finds best what resembles it. Sections that are missing there have no place, and their reads get lost. So in 2023 a first draft of a <b>pangenome</b> was published, built from the genomes of 47 people of different origin. With it, the errors for small differences fell by 34 per cent, and about twice as many large differences were found as with the old reference. The one text has become a graph with many ways, and the index had to learn to search in it.</p>
+{{M:cases}}
+{{Q:bias}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>What is the Burrows-Wheeler transform, and why is it used for read mapping?</summary>
+<p>"I sort all rotations of the text and keep the last column. It can be reversed, it tends to have runs, so it packs well, and it allows a backward search in as many steps as the pattern has letters. With sparse counts and positions I get an index of about 1.3 gigabytes for a human genome, against 12 for a suffix array."</p></details>
+<details class="more"><summary>Explain the first-last property without a formula.</summary>
+<p>"Among the rows that begin with an A, the order is decided by what follows. Among the rows that end with an A, the order is decided by the same thing, because after the last sign comes the first one again. So the third A at the front is the third A at the back."</p></details>
+<details class="more"><summary>How are the BWT and the suffix array related?</summary>
+<p>"Sorting rotations is the same as sorting suffixes, thanks to the &#36;. The BWT sign in row i is the letter before the suffix in row i, so BWT[i] = T[SA[i] − 1], and &#36; if the suffix is the whole text. So I build the suffix array first and read off the BWT."</p></details>
+<details class="more"><summary>How do mappers deal with sequencing errors and mutations?</summary>
+<p>"They look for exact seeds in the index, take the places where several seeds agree, and do a proper alignment with gaps there. The result comes with a mapping quality that says how clearly the best place beats the second best."</p></details>
+<details class="more"><summary>A read fits equally well in five places. What should the program do?</summary>
+<p>"Report it with mapping quality zero, and perhaps one place chosen at random. It must not count as evidence for a difference in one of the places. Longer reads or pairs can solve it."</p></details>
+<details class="more"><summary>Is the BWT itself a compression?</summary>
+<p>"No. It is a rearrangement with the same length. It makes the text easier to compress, and the packing comes afterwards. The program bzip2 works like that. For short texts or random ones there is no gain."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Write the transform, the way back and the backward search, each in about ten lines. Test them on random texts against a simple search. Then take a phage genome, simulate reads with one mistake each, and find their places with seeds. How many reads do you lose?</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

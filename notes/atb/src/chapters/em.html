@@ -1,0 +1,140 @@
+<!-- Sources: assignment on MLE (coin, exponential, normal, density 2(θ−x)/θ²); past papers (MLE for two coins, EM false statements, free parameters 3l, soft k-means versions); Compeau and Pevzner, chapter 8; MacKay chapters 22 and 23; Dempster, Laird and Rubin 1977. All numbers computed with src/motif.js and src/clu.js.
+Keys reproduced: θ=2a for f=2(β−x)/β²; coin MLE 16/25=0.64 and 4/5=0.8; σ²=Σ(x−μ)²/n with μ known; 3l free parameters for a motif of length l.
+Measured: on the demo data the likelihood never fell in 100 runs of 20 rounds (also checked in src/clu.js and src/motif.js).
+kallisto: Bray and others, Nature Biotechnology 2016: EM over equivalence classes, 30 million reads in a few minutes on a laptop.
+Fan, Yuan, Liu, Statistical Science 2010: the EM algorithm and the rise of computational biology. -->
+
+<section id="like">
+<h2>Which explanation fits the data?</h2>
+<h3 id="coin">The probability of what you saw</h3>
+<p>You toss a coin ten times and see seven heads. How likely is the coin to come up heads? Call that unknown number $\theta$. For a given $\theta$, the probability of exactly this result is</p>
+<p>$$L(\theta)=\binom{10}{7}\theta^7(1-\theta)^3$$</p>
+<p>Read as a function of $\theta$, this is the <b>likelihood</b>. It is not a probability for $\theta$: it is the probability of the data, for each explanation. The <b>maximum likelihood estimate</b> is the $\theta$ that makes it largest, here 0.7.</p>
+<div class="demo" id="d-like"><h4>Move the explanation</h4><p class="hint">Where is the top? What happens to its shape with more tosses?</p><div class="body"></div></div>
+<h3 id="log">Work with the logarithm</h3>
+<p>Products of many small numbers underflow to zero, and they are awkward to differentiate. The logarithm turns a product into a sum and has its maximum in the same place, since it rises with its argument. So one maximises</p>
+<div class="key">$$\log L(\theta)=\sum_i\log p(x_i\mid\theta)$$</div>
+<p>For the coin: set the derivative of $7\log\theta+3\log(1-\theta)$ to zero and you get $\theta=0.7$. In general the estimate is heads divided by tosses.</p>
+<div class="ex"><h4>Example: a different density</h4>
+<p>For $f(x;\beta)=\frac{2}{\beta^2}(\beta-x)$ on $0<x<\beta$ and a single observation $a$: differentiate, set to zero, and you get $\hat\beta=2a$. Always check that the result is allowed: here $\beta$ must be larger than $a$, and $2a$ is.</p></div>
+<h3 id="known">What maximum likelihood gives you</h3>
+<p>For a normal distribution with known mean, the estimate of the variance is $\frac1n\sum(x_i-\mu)^2$. For an exponential distribution with density $\frac1\theta e^{-x/\theta}$ it is the sample mean. With much data the estimates converge to the truth. With little data they can be biased: the variance estimated with an <em>unknown</em> mean comes out too small, which is why one often divides by $n-1$.</p>
+{{M:like}}
+{{Q:coinq}}
+{{Q:mleq}}
+</section>
+
+<section id="hidden">
+<h2>When part of the data is missing</h2>
+<h3 id="twocoins">Two coins, and you do not know which</h3>
+<p>Now there are two coins with different biases. Someone picks one at random, tosses it five times, writes down the result, and starts again. If you knew which coin was used each time, the estimate would be easy: count heads for each coin separately.</p>
+<p>But the choice of coin is <b>hidden</b>. Only the five outcomes are written down. Now the counts cannot be split, and the simple formula is useless.</p>
+<div class="ex"><h4>If the coin were known</h4>
+<p>Five rounds with coin 1 and 25 tosses give 16 heads, so $\hat\theta_1=16/25=0.64$. One round with coin 2 and 5 tosses gives 4 heads, so $\hat\theta_2=0.8$.</p></div>
+<h3 id="chicken">The familiar circle</h3>
+<p>If we knew the coins, we could estimate the biases. If we knew the biases, we could say for each round which coin it probably was. The same circle as in <a href="kmeans.html#egg">k-means</a> and in <a href="mixtures.html#em">mixtures</a>. And the same way out.</p>
+{{M:hidden}}
+{{Q:splitq}}
+</section>
+
+<section id="steps">
+<h2>E and M</h2>
+<h3 id="estep">E: how probable is each possibility?</h3>
+<p>Keep the parameters fixed and compute, for each observation, the probability of each hidden possibility. For the coins: for a round with $h$ heads and $t$ tails,</p>
+<div class="key">$$r_1=\frac{\pi_1\theta_1^h(1-\theta_1)^t}{\pi_1\theta_1^h(1-\theta_1)^t+\pi_2\theta_2^h(1-\theta_2)^t}$$</div>
+<p>These shares are called <b>responsibilities</b>. Each round is split between the coins instead of being assigned to one.</p>
+<h3 id="mstep">M: estimate as if you knew</h3>
+<p>Keep the shares fixed and do the easy estimate, but with weights. Each round contributes its heads to coin 1 with the weight $r_1$ and to coin 2 with the weight $r_2$:</p>
+<div class="key">$$\theta_1=\frac{\sum_i r_{1i}h_i}{\sum_i r_{1i}(h_i+t_i)}$$</div>
+<p>That is all. Repeat until nothing changes.</p>
+<div class="demo" id="d-coins"><h4>Two coins</h4><p class="hint">Start with two equal guesses. What happens? Then try two different ones.</p><div class="body"></div></div>
+<h3 id="up">It never gets worse</h3>
+<p>Every round of EM makes the likelihood of the data at least as large as before. The reason in one sentence: the M-step maximises a lower bound on the log likelihood that touches it at the current parameters, so the true value cannot fall.</p>
+<p>It never falls, but it need not reach the highest peak. EM climbs to the nearest one, and where that is depends on the start. So the recipe is the usual one: several starts, keep the best.</p>
+{{M:steps}}
+{{Q:rq}}
+{{Q:whichq}}
+</section>
+
+<section id="motif">
+<h2>EM finds motifs</h2>
+<h3 id="where">The hidden place</h3>
+<p>Back to the <a href="motifs.html#switch">motif problem</a>. The profile is the parameter, and the hidden thing is where the site sits in each sequence. So:</p>
+<ul><li><b>E-step:</b> for each sequence, score every window with the profile and turn the scores into shares that add up to 1. Each place gets a weight.</li><li><b>M-step:</b> build a new profile, with every window counted according to its weight.</li></ul>
+<p>Compare this with <a href="gibbs.html#one">Gibbs sampling</a>: there one window is drawn, here all of them count a little. EM is the soft version of the same step, as soft k-means is the soft version of k-means.</p>
+<div class="demo" id="d-motif"><h4>All places count a little</h4><p class="hint">Watch the weights of one sequence. When does one place win?</p><div class="body"></div></div>
+<h3 id="params">How much is being learned?</h3>
+<p>A profile for a motif of $l$ letters has $4l$ numbers, but each column adds up to 1, so only $3l$ are free. For a motif of 6 letters that is 18 parameters. With ten sequences there is not much data for them, which is why pseudocounts matter here too.</p>
+<p>The program MEME is built on this. It also allows a sequence to contain no site or several, by adding one more hidden thing: whether a window is a site at all.</p>
+{{M:motif}}
+{{Q:paramq}}
+</section>
+
+<section id="family">
+<h2>One recipe, many uses</h2>
+<h3 id="same">The same three questions</h3>
+<p>Every use of EM answers the same three questions. What is hidden, what are the parameters, and what would the estimate be if nothing were hidden?</p>
+<div class="scroll"><table class="nums"><thead><tr><th></th><th>Hidden</th><th>Parameters</th></tr></thead><tbody>
+<tr><th>Two coins</th><td>which coin</td><td>two biases</td></tr>
+<tr><th><a href="mixtures.html#em">Gaussian mixture</a></th><td>which group</td><td>means, widths, weights</td></tr>
+<tr><th>Motifs</th><td>where the site is</td><td>the profile</td></tr>
+<tr><th>Reads and genes</th><td>which gene a read comes from</td><td>how much of each gene</td></tr>
+<tr><th>Hidden Markov models</th><td>the states</td><td>the probabilities of the model</td></tr></tbody></table></div>
+<p>Soft k-means is EM for a mixture of equally wide, round bells. So you have met the method several times already.</p>
+{{M:family}}
+{{Q:familyq}}
+</section>
+
+<section id="cases">
+<h2>Where it counts</h2>
+<h3 id="rna">How much of each gene?</h3>
+<p>To measure how active genes are, one reads millions of short pieces of RNA. Then one wants to know how much came from each gene. The trouble: many reads fit several genes, because related genes share pieces and one gene can be cut in several ways.</p>
+<p>That is a hidden-data problem. Hidden is the gene a read came from, the parameters are the amounts. The E-step shares each read among the genes it fits, in proportion to the current amounts. The M-step adds up the shares. Programs such as kallisto do this for 30 million reads in a few minutes on a laptop, by grouping reads that fit the same set of genes.</p>
+<h3 id="history">A method that found its field</h3>
+<p>EM was given its name and its general form in 1977, in statistics. Biology picked it up, and the early motif finders of the 1990s were among the first large uses. Looking back, people have called motif finding one of the places where probabilistic modelling entered biology for good.</p>
+{{M:cases}}
+{{Q:rnaq}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>What is maximum likelihood?</summary>
+<p>"I write the probability of the observed data as a function of the parameters and take the parameters that make it largest. In practice I maximise the log likelihood, because it turns products into sums and avoids underflow. It is not a probability of the parameters."</p></details>
+<details class="more"><summary>When do you need EM?</summary>
+<p>"When the likelihood would be easy if some missing information were known: a class label, a position, an alignment. EM alternates between filling in that information probabilistically and re-estimating the parameters as if it were observed."</p></details>
+<details class="more"><summary>Does EM find the global maximum?</summary>
+<p>"No. It never decreases the likelihood, so it converges, but to a local maximum that depends on the start. I run several starts from different initial values and keep the best, and I watch out for degenerate solutions."</p></details>
+<details class="more"><summary>What is the difference between EM and Gibbs sampling here?</summary>
+<p>"EM keeps all possibilities with weights and moves to the nearest optimum. Gibbs draws one possibility at random, which lets it jump out of a local optimum and, run long enough, explores the whole distribution. EM is faster and deterministic given the start."</p></details>
+<details class="more"><summary>Your E-step underflows to zero. What do you do?</summary>
+<p>"Work in logarithms and use the log-sum-exp trick: subtract the largest log value before taking exponentials, then add it back. For long sequences the plain product of many small probabilities is hopeless."</p></details>
+<details class="more"><summary>How do you know EM has converged?</summary>
+<p>"I watch the log likelihood and stop when its increase falls below a threshold, with a cap on the number of rounds. A sudden jump to a huge value means a degenerate solution, not success."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Write EM for the two coins. Simulate data where you know the truth, and see how close the estimate gets with 10, 100 and 1000 rounds of tossing. Then start both coins with the same bias and watch what happens. Why does it happen?</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

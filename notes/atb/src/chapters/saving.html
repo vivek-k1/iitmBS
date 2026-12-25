@@ -1,0 +1,123 @@
+<!-- Sources: course slides on space-efficient and multiple alignment; Compeau and Pevzner, chapter 5. Hirschberg 1975; Myers and Miller 1988.
+minimap2: Li, Bioinformatics 2018 (PMC6137996): seed, chain, align; at least 30 times faster than long-read mappers of the time, 3 to 4 times as fast as mainstream short-read mappers.
+AlphaFold: Jumper et al., Nature 2021: uses multiple sequence alignments; threshold of about 30 sequences: PMC9299164 (CASP14 paper of the team). GDT_TS 92.4 in CASP14.
+Progressive alignment: Feng and Doolittle 1987. Pair counts and cells computed. Opened 2026-12-26. -->
+
+<section id="memory">
+<h2>Memory runs out first</h2>
+<h3 id="size">Time is patient, memory is not</h3>
+<p>For two sequences of 100000 letters the table has ten thousand million cells. A computer fills them in a minute or so. But if each cell needs four bytes, 40 gigabytes are gone, and most computers give up. Time can be waited for. Missing memory cannot.</p>
+<h3 id="twocolumns">For the score alone, two columns are enough</h3>
+<p>To compute a column you need only the column before it. So keep two columns and overwrite the older one each time. The memory shrinks from $n\cdot m$ to about $2n$ values.</p>
+<p>There is a catch: at the end you know the best score, but not the alignment. All arrows were overwritten on the way. Can one have both, little memory and the alignment?</p>
+{{M:memory}}
+{{Q:gb}}
+</section>
+
+<section id="middle">
+<h2>Find one point in the middle</h2>
+<h3 id="node">The middle node</h3>
+<p>The best path must cross the middle column somewhere. This crossing is the <b>middle node</b>. If we knew it, the task would fall into two smaller ones: from the start to the middle node, and from there to the end.</p>
+<p>For each node $i$ of the middle column, ask how good the best path <em>through this node</em> is:</p>
+<div class="key">$$\text{length}(i)=\text{fromSource}(i)+\text{toSink}(i)$$</div>
+<ul><li>fromSource$(i)$ is the best score from the start to node $i$. It stands in the middle column of the ordinary table.</li><li>toSink$(i)$ is the best score from node $i$ to the end. It is computed in the same way, but from the end backwards, with the texts reversed.</li></ul>
+<p>Both need only two columns. The node with the largest sum is the middle node, and this sum is the best score of the whole alignment.</p>
+<div class="demo" id="d-middle"><h4>The middle column</h4><p class="hint">Which node wins? Compare the largest sum with the score at the bottom right.</p><div class="body"></div></div>
+{{M:middle}}
+{{Q:sum}}
+</section>
+
+<section id="divide">
+<h2>Divide and conquer</h2>
+<h3 id="recursion">Again and again in the middle</h3>
+<p>For the first middle node one has to go through the whole area $n\cdot m$. "A lot of work for one point", you may think. But now two rectangles are left, and together they have only half the area. The rest will never be needed again. In each of them we look for a middle node, and so on.</p>
+<div class="demo" id="d-area"><h4>Half of it, and half again</h4><p class="hint">How large is the area of all rounds together? Guess before you go on.</p><div class="body"></div></div>
+<h3 id="double">Twice the time, hardly any memory</h3>
+<div class="key">$$nm+\frac{nm}2+\frac{nm}4+\dots\ \le\ 2\,nm$$</div>
+<p>So the time is at most about twice as long, and the memory grows only with the length of the sequences, not with their product. For the example at the beginning, megabytes replace 40 gigabytes.</p>
+<p>The idea comes from Dan Hirschberg (1975). It is a pattern worth remembering: compute a little more in order to store much less.</p>
+{{M:divide}}
+{{Q:area}}
+</section>
+
+<section id="many">
+<h2>More than two sequences</h2>
+<h3 id="whymany">Faint similarity becomes clear</h3>
+<p>Two distant relatives often agree in so few places that it could be chance. Lay ten relatives under each other, and suddenly columns appear in which <em>all</em> have the same letter. Nobody would call that chance. Such columns are often the parts without which the protein does not work.</p>
+<h3 id="cube">The table gets more dimensions</h3>
+<p>For three sequences the table becomes a cube. In general, for $t$ sequences of length $n$:</p>
+<div class="key">$$\text{cells}=(n+1)^t,\qquad\text{ways into a cell}=2^t-1$$</div>
+<p>In each column every sequence either gives a letter or a gap, and only the column of gaps alone is forbidden. For two sequences that gives 3 ways, for three 7. For ten proteins of 200 letters each, no computer in the world is enough.</p>
+<div class="demo" id="d-cube"><h4>One more sequence</h4><p class="hint">From how many sequences on would the exact method take longer than a human life?</p><div class="body"></div></div>
+<h3 id="sp">How to score a column</h3>
+<p>The usual way is the sum over all pairs: compare each sequence with each other one in this column and add. With $t$ sequences there are $t(t-1)/2$ pairs. Another way uses the frequencies of the letters. A column with only one letter is best, a colourful mixture is worst. We will measure this with <a href="motifs.html#entropy">entropy</a> later.</p>
+{{M:many}}
+{{Q:ways}}
+{{Q:pairsum}}
+</section>
+
+<section id="greedy">
+<h2>One after the other</h2>
+<h3 id="progressive">Progressive alignment</h3>
+<p>Since the exact way is closed, one builds the alignment step by step:</p>
+<ol><li>Compare all pairs and note how similar they are.</li><li>Join the most similar pair first.</li><li>Describe this alignment by a <b>profile</b>: for each column, how often each letter occurs.</li><li>Align the next sequence, or another profile, with this profile, and repeat until all are included.</li></ol>
+<h3 id="once">Once a gap, always a gap</h3>
+<p>The method is greedy. A gap that was put in the wrong place at the beginning stays there, even if the later sequences show that it was wrong. That is why one begins with the most similar pair: there, mistakes are rarest. Good programs also go back afterwards, take single sequences out and align them again.</p>
+{{M:greedy}}
+{{Q:orderq}}
+</section>
+
+<section id="cases">
+<h2>Where it is used</h2>
+<h3 id="minimap">A hundred thousand letters in one piece</h3>
+<p>Modern machines deliver reads of 100000 letters. A full table against the human genome of three billion letters would have $3\cdot10^{14}$ cells for a single read. The program minimap2 avoids nearly all of them. It first looks for short exact matches, then connects those that lie in the same order into a chain, and fills only the small tables in the gaps between them.</p>
+<p>According to its author, it was at least 30 times as fast as the other programs for long reads when it appeared in 2018. The table of the last chapters has not disappeared. It is used where it is needed, on small pieces.</p>
+<h3 id="alphafold">How relatives help to fold a protein</h3>
+<p>AlphaFold predicts the shape of a protein from its sequence. One of its most important inputs is a multiple alignment of relatives. If two places always change together, they probably touch each other in the folded protein. This was known before, but the network learned to read it very well.</p>
+<p>If there are too few relatives, the prediction gets worse. Its makers describe about 30 different sequences as a rough threshold. So the old art of laying sequences under each other stands at the beginning of one of the best-known successes of artificial intelligence.</p>
+{{M:cases}}
+{{Q:few}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>How do you align two very long sequences with little memory?</summary>
+<p>"With Hirschberg's divide and conquer. I compute the best scores to the middle column from the front and from the back, each with two columns of memory. The node with the largest sum lies on the best path. Then I solve the two halves in the same way. The time at most doubles, the memory is linear."</p></details>
+<details class="more"><summary>Why does the time only double?</summary>
+<p>"After the first pass, the two remaining rectangles together have half the area, no matter where the middle node lies. So the total is one plus a half plus a quarter and so on, which stays below two."</p></details>
+<details class="more"><summary>Why is multiple alignment hard?</summary>
+<p>"The exact table has one dimension for each sequence, so it grows exponentially with their number. For the sum of pairs the problem is NP-hard. In practice one uses progressive alignment along a guide tree with later corrections."</p></details>
+<details class="more"><summary>What is the weakness of progressive alignment?</summary>
+<p>"Early errors stay. The order comes from rough distances, and a gap placed at the start is never moved. Iterative refinement helps: remove a sequence, align it again with the rest, keep the better result. For important questions I also look at the alignment myself."</p></details>
+<details class="more"><summary>Where else does computing twice instead of storing help?</summary>
+<p>"In training neural networks: with gradient checkpointing one stores only some activations and computes the others again in the backward pass. It is the same exchange of time for memory."</p></details>
+<details class="more"><summary>What is a sequence profile?</summary>
+<p>"A table with one column for each place of the alignment and the frequency of each letter in it. It says which places are fixed and which are free. Searching with a profile finds more distant relatives than searching with a single sequence."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Write both versions: with the full table and with the middle node. Measure time and memory for random sequences of 1000, 5000 and 20000 letters. Check that both give the same score. At what length does the full table fail on your computer?</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

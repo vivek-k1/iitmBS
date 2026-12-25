@@ -1,0 +1,155 @@
+<!-- Sources: Compeau and Pevzner, Bioinformatics Algorithms, chapter 1 (Vibrio cholerae origin, 540 letters; table of most frequent words recomputed and equal). Course slides on frequent words.
+Skew and the origin: Lobry 1996; Grigoriev 1998. Ori-Finder: Gao and Zhang 2008, BMC Bioinformatics 9:79; Ori-Finder 2022 (PMC10225481). DoriC 12.0: NAR 2023, over 200 000 bacterial entries, more than 40 phyla; complications named there: atypical skew, species-specific boxes, loss of dnaA.
+Alu: about 300 letters, more than one million copies, about 10 per cent of the human genome (Lander et al. 2001).
+Measured here: 60 000 random texts of 540 letters, 50 with a 9-mer three times or more (0.08 per cent). Made-up genomes of 6000 letters with surplus 0.06: see demo. -->
+
+<section id="problem">
+<h2>Where does it all begin?</h2>
+<h3 id="replication">A copy before every division</h3>
+<p>A bacterium that divides must give each daughter a complete genome. So it first copies the text. In most bacteria the genome is a ring, and copying begins at one place, the <b>origin of replication</b>, or ori for short. From there two copying machines run round the ring in opposite directions until they meet.</p>
+<p>How does the cell find the place? A protein called DnaA searches for a short word, the DnaA box, and binds to it. Nothing but text tells it where to go. So we should be able to find the word as well.</p>
+<h3 id="question">From a question to a problem</h3>
+<p>"Find the hidden message" is not a task for a computer. It does not say what a message looks like. We need an observation that can be computed:</p>
+<ul><li>DnaA needs several boxes close together to bind firmly.</li><li>So its word should appear unusually often in a short section.</li></ul>
+<p>This gives a clear problem. <b>Input:</b> a text and a number $k$. <b>Output:</b> all words of length $k$ that occur most often. A word of length $k$ is called a <b>k-mer</b>.</p>
+{{M:problem}}
+{{Q:goal}}
+</section>
+
+<section id="count">
+<h2>Counting words</h2>
+<h3 id="kmers">How many k-mers does a text have?</h3>
+<p>Slide a window of width $k$ over the text. With $n$ letters it can stand in</p>
+<div class="key">$$n-k+1$$</div>
+<p>places. Overlaps count: in ATATA the word ATA occurs twice.</p>
+<h3 id="frequent">The most frequent word</h3>
+<p>The slow way takes each window and compares it with all others. For $n$ letters these are about $n^2$ comparisons of up to $k$ letters each. The fast way goes through the text once and keeps a table: word and count.</p>
+<pre><code>count = {}
+for i in range(len(text) - k + 1):
+    word = text[i:i+k]
+    count[word] = count.get(word, 0) + 1
+best = max(count.values())</code></pre>
+<p>That needs about $n\cdot k$ steps. For the genome of a bacterium with 4 million letters this is the difference between seconds and days.</p>
+<div class="demo" id="d-words"><h4>The most frequent words</h4><p class="hint">This is the real origin of the cholera bacterium, 540 letters. Move the length of the word. At which length does the result begin to surprise you?</p><div class="body"></div></div>
+{{M:count}}
+{{Q:windows}}
+</section>
+
+<section id="chance">
+<h2>Is that surprising?</h2>
+<h3 id="expected">What chance would do</h3>
+<p>Short words are frequent in every text. In 540 letters the word TGA appears 25 times, and nobody is impressed. To judge a count, compare it with a random text in which all four letters are equally likely. A given word of length $k$ is then expected</p>
+<div class="key">$$E=\frac{n-k+1}{4^k}$$</div>
+<p>times.</p>
+<div class="ex"><h4>Example: three letters and nine letters</h4>
+<p>For $k=3$: $538/64\approx8.4$. So 25 is more than expected, but such short words say little.</p>
+<p>For $k=9$: $532/262144\approx0.002$. A given word of nine letters should normally not occur at all. In the origin of the cholera bacterium four different ones occur three times each.</p></div>
+<h3 id="many">Many words, many chances</h3>
+<p>Be careful. We did not ask for one given word but for the best of all 262144. Among so many, one can repeat by luck. We tried it: in 60000 random texts of 540 letters, a word of nine letters occurred three times or more in only 50 texts. That is less than one text in a thousand. So the repeats at the origin are hardly luck.</p>
+<p>Real genomes are not random texts, though. They contain long repeats, and some have far more A and T than C and G. A better comparison uses the letters of the same genome, or simply its other sections.</p>
+{{M:chance}}
+{{Q:expect}}
+</section>
+
+<section id="strands">
+<h2>Both strands count</h2>
+<h3 id="pair">Two words that are one</h3>
+<p>The four winners with nine letters are ATGATCAAG, CTTGATCAT, TCTTGATCA and CTCTTGATC. Look at the first two. CTTGATCAT is the <a href="dna.html#strands">reverse complement</a> of ATGATCAAG. DnaA does not care on which strand its word stands. So both are the same signal, and it occurs six times.</p>
+<p>That fits: six boxes in 540 letters. Experiments have confirmed that DnaA binds to this word in the cholera bacterium.</p>
+<h3 id="clump">What if you do not know the section?</h3>
+<p>So far somebody told us where the origin is. In a new genome you must search everywhere. One idea is to look for clumps: words that occur at least $t$ times within some window of $L$ letters. For the bacterium E. coli, however, there are far too many clumps. We need a second clue that points to the right region.</p>
+{{M:strands}}
+{{Q:both}}
+</section>
+
+<section id="skew">
+<h2>The skew diagram</h2>
+<h3 id="reason">The two halves have different lives</h3>
+<p>The copying machine can work in one direction only. So one half of each strand is copied in a single run, while the other must wait and is copied in short pieces. While it waits, it is single and unprotected. Then C often changes into T.</p>
+<p>In that half of the strand, C slowly becomes rarer, so there is more G than C. In the other half it is the other way round. The place where one half ends and the next begins is exactly what we are looking for.</p>
+<h3 id="walk">Walk along the genome</h3>
+<p>Begin at 0. For each G go one step up, for each C one step down. For A and T stay where you are.</p>
+<div class="key">$$\text{skew}_i=\#G-\#C\quad\text{in the first } i \text{ letters}$$</div>
+<p>Before the origin there is more C and the curve falls. After it there is more G and the curve rises. So <b>the origin lies near the lowest point</b>. The end of copying lies near the highest point.</p>
+<div class="ex"><h4>Example: the skew of GAGCCACCGCGATA</h4>
+<p>The values from $i=0$ are 0, 1, 1, 2, 1, 0, 0, −1, −2, −1, −2, −1, −1, −1, −1.</p>
+<p>The lowest value −2 appears after 8 and after 10 letters. There can be several lowest places. Give all of them.</p></div>
+<div class="demo" id="d-skew"><h4>Find the lowest point</h4><p class="hint">A made-up ring of 6000 letters, cut open at a random place. Click in the picture where you suspect the origin.</p><div class="body"></div></div>
+<h3 id="then">Then count again</h3>
+<p>The skew only gives the region. In our made-up rings the lowest point was usually about 60 letters away from the true origin, sometimes several hundred. So cut out a window around it and search there for frequent words. Two weak clues together make a strong one.</p>
+{{M:skew}}
+{{Q:lowest}}
+{{Q:shape}}
+</section>
+
+<section id="fuzzy">
+<h2>With small mistakes</h2>
+<h3 id="hamming">Nearly the same word</h3>
+<p>At the origin of E. coli no word of nine letters occurs three times. Yet the boxes are there. DnaA also binds to words that differ in one letter. So we must accept small differences.</p>
+<p>The number of places at which two words of equal length differ is the <b>Hamming distance</b>. ATGATCAAG and ATGATCAAC have distance 1.</p>
+<h3 id="hood">The neighbours of a word</h3>
+<p>How many words have at most $d$ mismatches to a given word? Choose the places, and for each place one of three other letters:</p>
+<div class="key">$$\sum_{i=0}^{d}\binom ki 3^i$$</div>
+<p>For $k=9$ and $d=1$ these are $1+27=28$ words, for $d=2$ already $1+27+324=352$.</p>
+<p>This gives a neat way to count. Go through the text once. For each window add 1 not only to the word itself, but to all its neighbours. In the end the best word wins, and it may be a word that never occurs exactly in the text.</p>
+<div class="demo" id="d-near"><h4>With a typing error</h4><p class="hint">Search the origin of the cholera bacterium for a word of up to 12 letters. How quickly does the number of hits grow when you allow mistakes?</p><div class="body"></div></div>
+<p>There is a price. With each allowed mistake, chance hits become more frequent too. With two mistakes in nine letters, a given word is expected $532\cdot352/262144\approx0.7$ times in 540 random letters.</p>
+{{M:fuzzy}}
+{{Q:hood}}
+</section>
+
+<section id="cases">
+<h2>Where it is used</h2>
+<h3 id="orifinder">Origins for thousands of bacteria</h3>
+<p>Experiments that find an origin take a long time. Sequencing a bacterium takes a day. So programs such as Ori-Finder propose the place, and they work much as you have just learned: a curve of uneven letters, clusters of DnaA boxes with few mismatches, and in addition the genes nearby. The gene for DnaA itself often lies next to the origin.</p>
+<p>The database DoriC collects such origins and in its version of 2022 already held over 200000 entries for bacteria. Most are predictions, not experiments. Its authors name the hard cases: bacteria with an unusual skew, with other boxes, or without the gene for DnaA. A prediction is a proposal for the laboratory.</p>
+<h3 id="plasmid">Rings for the laboratory</h3>
+<p>To make insulin or another protein, a gene is put into a small ring of DNA, a plasmid, and the ring into bacteria. The bacteria copy the ring only if it carries an origin that they can use. If a designer cuts it out by mistake, the ring is lost after a few divisions. So design programs mark the origin as a part that must not be touched. The type of origin also decides whether a cell holds a few copies of the ring or hundreds.</p>
+<h3 id="alu">Frequent, but no signal</h3>
+<p>In the human genome one word pattern of about 300 letters, called Alu, occurs more than a million times. It is not a signal for copying. It is a piece of text that has copied itself again and again during evolution. Together these copies make up about a tenth of the genome. The lesson: "unusually frequent" is a clue, and the explanation has to come from biology.</p>
+{{M:cases}}
+{{Q:clue}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Find the most frequent k-mers in a string. What is the running time?</summary>
+<p>"One pass with a hash map: for each of the n−k+1 windows I increase a counter. Hashing a word costs k, so about n times k. With two bits for each letter and a rolling code, each step becomes constant for short k. The memory is the number of different words, at most n−k+1. I return all words with the maximum, because ties are common."</p></details>
+<details class="more"><summary>A 9-mer occurs three times in 500 letters. Is that significant?</summary>
+<p>"For one word fixed in advance, very much so: the expected number is about 0.002. But if I picked the best of all words, I must correct for that. A simulation with random texts of the same length and the same letter frequencies shows how often the best word reaches three. I would also check low-complexity words such as AAAAAAAAA, which overlap with themselves."</p></details>
+<details class="more"><summary>What is GC skew, and why does it work?</summary>
+<p>"The running difference of G and C along one strand. The two halves of a bacterial chromosome are copied differently, and mutations accumulate differently, so one half has more G and the other more C. The sign changes at the origin and at the terminus. The minimum points to the origin. It is a rough pointer and fails in some species."</p></details>
+<details class="more"><summary>How would you count k-mers in a data set that does not fit into memory?</summary>
+<p>"Split the words into files by a hash, or by their minimiser, so that equal words land in the same file. Then count file by file. KMC and similar tools work like that. If I only need words that occur at least twice, a Bloom filter can throw out most of the words that occur once, which are mainly sequencing errors."</p></details>
+<details class="more"><summary>Why count a word together with its reverse complement?</summary>
+<p>"A protein can bind on either strand, and a read can come from either strand. So the two words mean the same. The usual trick is a canonical form: store only the alphabetically smaller of the two."</p></details>
+<details class="more"><summary>How do you search for a word with up to d mismatches in a large text?</summary>
+<p>"Sliding the word along costs n times k and is fine for one search. For many searches I use an index. A useful fact: if a word with at most d mismatches is cut into d+1 parts, at least one part matches exactly. So I look up the parts and check only the places found."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Download the genome of a bacterium from NCBI and draw its skew. Mark the lowest point. Cut out 1000 letters around it and list the most frequent words of nine letters with one mismatch, both strands together. Then look up the origin in DoriC. How far apart are you? Repeat it for ten species and note where it fails. The failures are the interesting part.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

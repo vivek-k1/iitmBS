@@ -1,0 +1,109 @@
+<!-- Beyond the course. Checked against the sources named in today.sources.js, December 2026:
+Long reads: Marx / Nature Methods and the review "Approaching complete genomes, transcriptomes and epi-omes with accurate long-read sequencing" (Nature Methods 2023): 30x coverage of a human genome needs about 450 million Illumina reads of ~200 bp, 4.5 million PacBio HiFi reads of ~20 kb, or 900,000 Oxford Nanopore ultra-long reads of ~100 kb; both long-read platforms now average over 99 per cent (Q30) per read in their highest accuracy modes. HiFi circular consensus reaches 99.9 per cent for reads up to 25 kb (Genomics Proteomics Bioinformatics 2025).
+T2T-CHM13 (Nurk and others, Science 2022) closed the remaining gaps of the human reference.
+Pangenome: Liao and others, Nature 2023: 47 ancestrally diverse individuals, 94 de novo haplotype assemblies; NHGRI: over 100 million bases that the old reference did not have.
+Structures: AlphaFold DB holds over 214 million predicted structures, a 500-fold growth since 2021 (Nucleic Acids Research 2024); the PDB held 217,610 protein entries in 2026 (RCSB statistics). AlphaFold 3 (Nature 2024) predicts complexes of proteins, nucleic acids, small molecules and ions; its predictions of molecular interactions were reported as 50 per cent more accurate than the best traditional methods on the PoseBusters benchmark.
+Evo 2 (Nature 2026, preprint February 2025): trained on 9.3 trillion bases from over 128,000 genomes across all three domains, 7 and 40 billion parameters, context of 1 million tokens.
+The numbers in the demos are computed from these figures, not stated by hand. -->
+
+<section id="reads">
+<h2>Reads that span the hard parts</h2>
+<h3 id="long">Long and accurate at the same time</h3>
+<p>Every method in the <a href="assembly.html#pieces">assembly chapters</a> fights the same enemy: repeats longer than a read. For years you could have long reads or accurate ones, not both. That changed. Reads of twenty thousand letters now come with about 99.9 per cent accuracy, reads averaging a hundred thousand letters are routine, and the most accurate modes of both platforms average over 99 per cent per read.</p>
+<div class="demo" id="d-reads"><h4>How many reads, and what do they span?</h4><p class="hint">Which repeats can each kind of read get across in one piece?</p><div class="body"></div></div>
+<h3 id="t2t">The parts that were missing</h3>
+<p>The human reference was called finished in 2003 and still had gaps: centromeres, the short arms of some chromosomes, long tandem repeats. Those are exactly the places where short reads cannot be placed. In 2022 a consortium closed them, publishing a gapless assembly of every chromosome but Y and adding nearly 200 million letters; the Y followed in 2023. The algorithms were the ones in this course, run on reads long enough to walk through the repeats.</p>
+{{M:reads}}
+{{Q:readq}}
+</section>
+
+<section id="pan">
+<h2>One reference is not enough</h2>
+<h3 id="bias">What a single line of text leaves out</h3>
+<p>Everything you align against a reference inherits that reference's version of the genome. Where your sample has a stretch that the reference lacks, the reads from it have nowhere to go, and the variant is invisible. This is not a rare corner case: structural differences between two people run to millions of letters.</p>
+<div class="demo" id="d-pan"><h4>A read with nowhere to go</h4><p class="hint">What happens to the read when the reference is a graph instead of a line?</p><div class="body"></div></div>
+<h3 id="graph">The reference becomes a graph</h3>
+<p>The answer is to stop using one sequence. A <b>pangenome</b> holds many genomes in a graph where shared stretches are one node and differences are alternative paths. The first draft human pangenome, published in 2023, was built from 94 assemblies of 47 people from different ancestries, and added more than a hundred million letters that the old reference did not contain.</p>
+<p>Aligning to a graph is harder than aligning to a line: the exact methods of the <a href="global.html#graph">alignment chapter</a> have to be generalised, and the indexes of the <a href="bwt.html#formula">search chapter</a> too. That is the current research problem in this part of the field.</p>
+{{M:pan}}
+{{Q:panq}}
+</section>
+
+<section id="fold">
+<h2>Structures without experiments</h2>
+<h3 id="gap">A gap that was there for fifty years</h3>
+<p>Sequencing a protein became cheap decades ago. Determining its shape stayed slow and expensive, so the number of known sequences ran far ahead of the number of known structures.</p>
+<div class="demo" id="d-gap"><h4>Known sequences, known shapes</h4><p class="hint">Note the scale before you read the bars.</p><div class="body"></div></div>
+<p>AlphaFold changed the balance in 2020, and the database of its predictions now holds over 214 million structures, against some 218 thousand determined by experiment. The 2024 version goes further and predicts complexes: a protein together with DNA, with a small molecule, with an ion.</p>
+<h3 id="align">Why this chapter belongs here</h3>
+<p>The surprising part, for this course, is what goes into the model. Its main input is an <a href="saving.html#many">alignment of related sequences</a>. Columns that vary together hint that two places touch in the folded shape. The newest models lean less on that alignment, but the idea that a family of sequences carries the structure is an alignment idea, and it is the one that made the breakthrough possible.</p>
+{{M:fold}}
+{{Q:foldq}}
+</section>
+
+<section id="models">
+<h2>Models trained on sequence itself</h2>
+<h3 id="dna">A language model for DNA</h3>
+<p>The newest line of work treats genomes the way a text model treats text: train on billions of letters with no labels, and see what the model has learned. Evo 2, published in 2026, was trained on 9.3 trillion bases from more than 128,000 genomes across all three domains of life, with a context window of a million letters.</p>
+<p>Such a model can be asked how surprising a variant is, without ever being told what a gene is. That is the same move as in the <a href="deepbind.html#limit">chapter on learned binding models</a>, scaled up and with no labels at all.</p>
+<h3 id="careful">How to read the claims</h3>
+<p>This is the fastest-moving part of the field and the easiest place to be misled. Four questions are worth asking about any such result.</p>
+<ul><li><b>What was the split?</b> Genomic data are full of near-duplicates. A random split flatters the model.</li><li><b>What is the baseline?</b> Conservation across species is a strong, old, cheap predictor. A model must beat it, not just do well.</li><li><b>Predicted or measured?</b> A high score is a hypothesis. The chapters on <a href="peptides.html#rex">spectra</a> and on <a href="deepbind.html#careful">binding</a> both end at the same place.</li><li><b>Who checked?</b> A press release is not a paper, and a benchmark chosen by the authors is not an independent test.</li></ul>
+<p>None of that is a reason to dismiss the work. It is the standard every chapter of this course has applied.</p>
+{{M:models}}
+{{Q:modelq}}
+</section>
+
+<section id="old">
+<h2>What has not changed</h2>
+<h3 id="same">The same ideas underneath</h3>
+<p>It is worth noticing how little of the foundation has moved. Dynamic programming still aligns sequences, inside a graph aligner as much as in the table of the <a href="global.html#table">alignment chapter</a>. The de Bruijn graph still assembles genomes. Indexes built on the <a href="bwt.html#formula">Burrows-Wheeler transform</a> still place reads, now against graphs. Hidden Markov models still find genes and still identify protein families.</p>
+<p>What changed is the data: longer, more accurate, and vastly more of it. The algorithms that scale are the ones that were designed to.</p>
+<h3 id="skill">What to be able to do</h3>
+<p>If you remember four things from this site, let them be these. Turn a biological question into a computational one. Know which problems are easy, which are hard, and which have an exact formula. Measure your method against a null instead of trusting a score. And say plainly what your result does not show.</p>
+{{M:old}}
+{{Q:oldq}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Why did long reads matter so much?</summary>
+<p>"Assembly difficulty is governed by repeats longer than a read. Reads of 20 to 100 kb span most repeat classes, which turns a tangled graph into a nearly linear one. That is what made the gapless human genome of 2022 possible."</p></details>
+<details class="more"><summary>What is a pangenome and why move to one?</summary>
+<p>"A graph holding many genomes, with shared sequence as common nodes and differences as alternative paths. It removes the bias of a single reference, where reads from sequence the reference lacks simply fail to map. The cost is that alignment and indexing have to be generalised to graphs."</p></details>
+<details class="more"><summary>What does AlphaFold have to do with alignment?</summary>
+<p>"Its central input is a multiple alignment of homologues. Correlated columns indicate residues in contact, so the structural signal is extracted from evolution. Sequence alignment made structure prediction work."</p></details>
+<details class="more"><summary>Would you trust a DNA language model's variant score?</summary>
+<p>"As a hypothesis, ranked against a proper baseline such as conservation, and only if the train and test split respected sequence similarity. Then I would want experimental support before calling anything causal."</p></details>
+<details class="more"><summary>What stays the same as the data grow?</summary>
+<p>"The core algorithms: dynamic programming, de Bruijn graphs, BWT indexes, hidden Markov models. They are being generalised to graphs and scaled up, not replaced."</p></details>
+<details class="more"><summary>Where would you start on a new biological dataset?</summary>
+<p>"Write down the computational problem precisely, work out whether it is tractable, find the cheapest baseline that could work, and define how I would know the result is not chance. Only then pick the method."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Take a small bacterial genome, simulate reads of 150, 2000 and 20000 letters at the same coverage, assemble each set with the de Bruijn method of the earlier chapters, and compare the N50 of the three assemblies. The curve you get is the argument of this whole chapter.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

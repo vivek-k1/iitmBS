@@ -1,0 +1,121 @@
+<!-- Beyond the course: the official course page names hidden Markov models, the lectures do not teach them. Sources: Durbin, Eddy, Krogh and Mitchison, Biological Sequence Analysis, chapters 3 and 5 (the occasionally dishonest casino, Viterbi, forward and backward, posterior decoding, profile HMMs); Compeau and Pevzner, Bioinformatics Algorithms 2nd ed., chapter 10; Eddy, What is a hidden Markov model?, Nature Biotechnology 2004.
+All three algorithms in src/hmm.js were checked against an exhaustive sum and maximum over every state path: 60 random sequences, no difference beyond 1e-9. Viterbi also returns the same path as the brute-force maximum.
+The casino model of the demos is the one from Durbin: staying fair 0.95, staying loaded 0.9, a loaded die giving a six with probability 0.5. Measured on it, see research.md.
+Profile HMMs and Pfam: Eddy 1998 (HMMER), Pfam as a database of profile HMMs. Gene finding: GENSCAN (Burge and Karlin 1997). -->
+
+<section id="hidden">
+<h2>What you see and what you do not</h2>
+<h3 id="casino">An occasionally dishonest casino</h3>
+<p>A casino mostly uses a fair die. Now and then it swaps in a loaded one that gives a six half the time, and later swaps back. You see the rolls. You do not see which die was in use.</p>
+<p>Two questions follow, and they are the two questions of this whole chapter. Which die was most probably used at each roll? And how probable is this run of rolls at all?</p>
+<h3 id="dna">The same question in a genome</h3>
+<p>Stretches of DNA in front of many human genes are unusually rich in C and G. They are called CG islands, and finding them matters because they mark where genes begin and because their chemical marking switches genes off. You see the letters. You do not see where an island starts or ends.</p>
+<p>The same shape of problem appears again and again: coding or non-coding, inside a gene or between genes, buried in a membrane or not. In each case a hidden label runs along an observed sequence.</p>
+{{M:hidden}}
+{{Q:whyq}}
+</section>
+
+<section id="model">
+<h2>The model</h2>
+<h3 id="parts">States, moves, letters</h3>
+<p>A <b>hidden Markov model</b> has a small set of states. At each step it moves from one state to another with a fixed probability, and in each state it emits one symbol, again with a fixed probability. Two tables hold everything:</p>
+<ul><li><b>Transitions</b> $a_{ij}$: how probable a move from state $i$ to state $j$ is.</li><li><b>Emissions</b> $e_i(s)$: how probable the symbol $s$ is in state $i$.</li></ul>
+<p>Both are the parameters. The states are the hidden label, the symbols are the data.</p>
+<div class="key">$$P(x,\pi)=a_{0\pi_1}\prod_{t=1}^{n}e_{\pi_t}(x_t)\,a_{\pi_t\pi_{t+1}}$$</div>
+<p>In words: the probability of a run of rolls <em>together with</em> a particular history of dice. Each step contributes one move and one symbol. The memory is short, which is what "Markov" means: where you go next depends on where you are now, and on nothing earlier.</p>
+<div class="demo" id="d-casino"><h4>Roll, then guess</h4><p class="hint">Compare the guess with the truth. Where does it miss, and why there?</p><div class="body"></div></div>
+<p>Over 400 runs of sixty rolls this model labels about 79 per cent of the rolls correctly, with the middle run at 80 per cent. A single run can be much worse, which is the usual lesson: judge a method on many runs.</p>
+<h3 id="why-log">Work in logarithms</h3>
+<p>A hundred steps multiply a hundred small numbers together and the result underflows to zero. Every program therefore adds logarithms instead, exactly as in the <a href="signals.html#weights">search for paths</a>.</p>
+{{M:model}}
+{{Q:pathq}}
+</section>
+
+<section id="viterbi">
+<h2>The most probable history</h2>
+<h3 id="idea">A table again</h3>
+<p>There are $2^{n}$ histories for a run of $n$ rolls with two dice, so they cannot be tried one by one. But the best history that ends in state $j$ at step $t$ must continue a best history ending somewhere at step $t-1$. That is the same argument as in <a href="global.html#table">alignment</a>, and it gives the same kind of table.</p>
+<div class="key">$$v_j(t)=e_j(x_t)\cdot\max_i\big(v_i(t-1)\,a_{ij}\big)$$</div>
+<p>Fill the table column by column, remember for each cell which predecessor won, then walk back from the best cell of the last column. This is the <b>Viterbi algorithm</b>, and it costs $n$ columns times $k^2$ work, not $k^n$.</p>
+<div class="demo" id="d-table"><h4>Fill the table</h4><p class="hint">Which predecessor wins in each cell? Follow the arrows back at the end.</p><div class="body"></div></div>
+<h3 id="read">What the answer is, and is not</h3>
+<p>Viterbi gives one history: the single most probable one. It does not say how much better it is than the next, and the best history can still be wrong at any particular place. For a short switch between dice it often rounds the edges off, because a short visit costs two transitions and may not pay for itself.</p>
+{{M:viterbi}}
+{{Q:vitq}}
+{{Q:costq}}
+</section>
+
+<section id="forward">
+<h2>How probable is the data?</h2>
+<h3 id="sum">Replace the maximum by a sum</h3>
+<p>The second question asks for $P(x)$, with no particular history: the probability of these rolls under this model, summed over every history. The same table works, with one change.</p>
+<div class="key">$$f_j(t)=e_j(x_t)\sum_i f_i(t-1)\,a_{ij}$$</div>
+<p>That is the <b>forward algorithm</b>. Summing the last column gives $P(x)$. It is what you need to compare two models: run both and take the one that makes the data more probable. The sum is never smaller than the maximum, and usually much larger: over 400 runs of sixty rolls the sum was between 3 and 2600 times the best single path, with the middle run at 64 times.</p>
+<h3 id="post">Each place on its own</h3>
+<p>Run the same recursion backwards and combine the two halves, and you get, for every single step, the probability of being in each state, now taking all histories into account:</p>
+<div class="key">$$P(\pi_t=i\mid x)=\frac{f_i(t)\,b_i(t)}{P(x)}$$</div>
+<p>This is <b>posterior decoding</b>. It answers a different question from Viterbi: not "what is the best story" but "how sure am I here". The two can disagree, and the honest report usually shows both: the path, and the certainty along it.</p>
+<div class="demo" id="d-post"><h4>How sure, where?</h4><p class="hint">Where is the model confident, and where does it hedge?</p><div class="body"></div></div>
+{{M:forward}}
+{{Q:fwdq}}
+{{Q:postq}}
+</section>
+
+<section id="uses">
+<h2>Where it is used</h2>
+<h3 id="islands">Islands in a genome</h3>
+<div class="demo" id="d-cg"><h4>Find the island</h4><p class="hint">How short can an island get before the model stops seeing it?</p><div class="body"></div></div>
+<p>With two states, one with ordinary letter frequencies and one rich in C and G, the model marks the islands by itself, as long as they are long enough to pay for the two transitions. In sixty runs of this model, an island of 12 letters was found in about four cases in ten, one of 20 letters in seven, one of 30 in nine, and one of 40 letters in all sixty. Real finders use more states and richer emissions, but the shape is this.</p>
+<h3 id="profile">A model of a family</h3>
+<p>The most common use in biology is the <b>profile HMM</b>. Take an alignment of a protein family and build a model with one match state per column, plus states for insertions and deletions. The emissions hold what each column prefers; the transitions hold how tolerated gaps are at each place.</p>
+<p>That turns a family into a model you can score any new sequence against, and it is far more sensitive than comparing against single members, because it knows which columns matter. Pfam is a database of such models, and this is how an unknown protein gets a family name.</p>
+<h3 id="genes">Where genes begin and end</h3>
+<p>Gene finders use the same machinery with many states: start, coding in three reading frames, intron, stop. The hidden path through those states is the proposed gene structure. The classic program of this kind, GENSCAN, was built on exactly this idea.</p>
+<h3 id="limits">Where it strains</h3>
+<ul><li>The length a model spends in a state follows from the transitions, which forces a geometric distribution. Real exons are not distributed that way, so gene finders build extra machinery to get round it.</li><li>The memory is short by construction. Dependence between distant places, such as a base pair in a folded RNA, is outside it.</li><li>The output is only as good as the parameters. Trained on one organism, a model can transfer badly to another.</li></ul>
+{{M:uses}}
+{{Q:profq}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>What is a hidden Markov model?</summary>
+<p>"A Markov chain over hidden states where each state emits an observed symbol. You see the emissions and want the states. It is defined by a transition matrix, an emission matrix and a start distribution."</p></details>
+<details class="more"><summary>Viterbi or forward: which do you need?</summary>
+<p>"Viterbi for the most probable state path, forward for the probability of the observations summed over all paths. Same table, maximum against sum. Forward is what I use to compare models or score a sequence."</p></details>
+<details class="more"><summary>When would you prefer posterior decoding?</summary>
+<p>"When I care about confidence at individual positions rather than one coherent story. Posterior decoding gives per-position probabilities; its drawback is that the resulting label sequence need not be a legal path through the model."</p></details>
+<details class="more"><summary>Why does everything run in log space?</summary>
+<p>"Products of hundreds of probabilities underflow. In logs, products become sums; for the forward algorithm I need log-sum-exp, subtracting the maximum before exponentiating."</p></details>
+<details class="more"><summary>How do you fit the parameters without labelled data?</summary>
+<p>"Baum-Welch, which is <a href="em.html#steps">EM</a> for HMMs: expected transition and emission counts from forward-backward, then re-estimate. It climbs to a local optimum, so I use several starts, and labelled data if I have it."</p></details>
+<details class="more"><summary>What is a profile HMM?</summary>
+<p>"A model built from a multiple alignment with match, insert and delete states per column. It scores new sequences against a family far more sensitively than pairwise comparison, which is what Pfam and HMMER do."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Generate rolls from the casino model with the true dice recorded. Decode with Viterbi and count how many rolls are labelled correctly. Then shorten the loaded stretches, and find the length at which the model stops noticing them.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

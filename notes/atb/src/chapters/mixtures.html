@@ -1,0 +1,156 @@
+<!-- Sources: assignment on clustering; past papers 2023 to 2025 (responsibility with stiffness, new mean from weights, density and origin in a mixture, Poisson mixture, versions of soft k-means and their steps); Compeau and Pevzner, chapter 8; MacKay, chapters 20 and 22. Paper values reproduced: 0.182 and 0.818 for distances 7 and 2 with stiffness 0.3; 0.78 and 0.22; 0.371 for 45; new means 3.29 and 7.54; Poisson 0.448.
+Distance conventions differ: plain distance (book, most papers), squared distance, half the squared distance (MacKay). Said so in the text.
+Checked: the likelihood never fell in 100 runs of 20 rounds.
+Crabs: Pearson 1894, data of Weldon: 1000 crabs from Naples, ratio of forehead breadth to body length, two normal distributions, equation of ninth degree, calculated by hand. Later fits show that a single skewed distribution fits acceptably too (Macdonald, ms.mcmaster.ca/peter/mix/demex/excrabs.html).
+Genotypes: Korn and others, Nature Genetics 2008 (Birdseed): Gaussian mixture in the plane of the A and B signals; Miclaus and others 2010, PMC3136375. -->
+
+<section id="soft">
+<h2>Not everything is either-or</h2>
+<h3 id="between">A point in the middle</h3>
+<p>K-means gives each point to exactly one group. For a point halfway between two centres that is a pity: a tiny change of a centre throws it from one side to the other, with its full weight. More honest would be: 55 per cent here, 45 per cent there.</p>
+<p>So each point $x$ gets a share in every group $k$, the <b>responsibility</b> $r_k(x)$. The shares are between 0 and 1, and for each point they add up to 1.</p>
+<h3 id="stiff">Near means much</h3>
+<p>The share should be large if the centre is near. A common choice uses the exponential function:</p>
+<div class="key">$$r_k(x)=\frac{e^{-\beta\,d(x,c_k)}}{\sum_j e^{-\beta\,d(x,c_j)}}$$</div>
+<p>The number $\beta$ is the <b>stiffness</b>. With $\beta=0$ all groups get equal shares. The larger it is, the harder the decision, and for very large $\beta$ we are back at k-means.</p>
+<div class="ex"><h4>Example</h4>
+<p>Distances 7 and 2, stiffness 0.3. Then $e^{-2.1}=0.1225$ and $e^{-0.6}=0.5488$. The shares are $0.1225/0.6713=0.18$ and $0.5488/0.6713=0.82$. Only the difference of the distances matters: $1/(1+e^{0.3\cdot5})=0.18$.</p></div>
+<div class="warn"><p><b>Which distance?</b> Some books put in the plain distance, others the squared one or half of it. The results differ a lot. Always look at how $d$ is defined.</p></div>
+<div class="demo" id="d-beta"><h4>Soft and hard</h4><p class="hint">Which stiffness turns the slope into a step? What does the squared distance change?</p><div class="body"></div></div>
+<h3 id="weighted">Centres with shares</h3>
+<p>The second step of k-means changes only a little. The new centre is again a mean, but each point counts with its share:</p>
+<div class="key">$$c_k=\frac{\sum_x r_k(x)\,x}{\sum_x r_k(x)}$$</div>
+<p>Note the denominator: the sum of the shares, not the number of points. This method is called <b>soft k-means</b>.</p>
+{{M:soft}}
+{{Q:share}}
+{{Q:wmean}}
+</section>
+
+<section id="bell">
+<h2>A story about how the data arose</h2>
+<h3 id="normal">Bell curves</h3>
+<p>Where does the exponential function come from? Assume that the values in a group scatter around a mean $\mu$, many close to it, few far away. The usual model is the <b>normal distribution</b> with variance $\sigma^2$:</p>
+<p>$$N(x;\mu,\sigma^2)=\frac1{\sqrt{2\pi\sigma^2}}\,e^{-(x-\mu)^2/(2\sigma^2)}$$</p>
+<p>Now several groups together. First a lot decides on the group: group $k$ with probability $\pi_k$. Then the value is drawn from the bell curve of this group. The density of the whole is a <b>Gaussian mixture</b>:</p>
+<div class="key">$$p(x)=\sum_k\pi_k\,N(x;\mu_k,\sigma_k^2),\qquad \sum_k\pi_k=1$$</div>
+<h3 id="bayes">Where does this value come from?</h3>
+<p>We see the value, but not the group. Bayes' rule turns the question round: how probable is group $k$, given $x$?</p>
+<div class="key">$$r_k(x)=\frac{\pi_k\,N(x;\mu_k,\sigma_k^2)}{\sum_j\pi_j\,N(x;\mu_j,\sigma_j^2)}$$</div>
+<p>That is the share in the group from above, now with a meaning. Three things count: the distance, the width of the group, and how frequent it is.</p>
+<div class="ex"><h4>Example</h4>
+<p>30 per cent of the values come from $N(48, 9)$, 70 per cent from $N(42, 36)$. The second number is the variance, so the standard deviations are 3 and 6. We observe 45, exactly in the middle.</p>
+<p>First group: $0.3\cdot0.0807=0.0242$. Second group: $0.7\cdot0.0587=0.0411$. The density at 45 is the sum, 0.0653. The share of the first group is $0.0242/0.0653=0.37$.</p></div>
+<div class="demo" id="d-mix"><h4>Two bells</h4><p class="hint">Move the value. Where does the share change from one group to the other? Make one group rare and look again.</p><div class="body"></div></div>
+{{M:bell}}
+{{Q:density}}
+{{Q:origin}}
+</section>
+
+<section id="em">
+<h2>Learning the bells</h2>
+<h3 id="estep">Guess the groups</h3>
+<p>If we knew the bell curves, we could compute the shares. If we knew the shares, we could compute the bell curves. It is the same puzzle as in k-means, and the same way out: take turns.</p>
+<p><b>E-step:</b> keep the parameters and compute the shares $r_{ik}$ of all points $x_i$.</p>
+<h3 id="mstep">Improve the bells</h3>
+<p><b>M-step:</b> keep the shares and compute the parameters anew. With $n_k=\sum_i r_{ik}$, the number of points that group $k$ gets in total:</p>
+<div class="key">$$\mu_k=\frac1{n_k}\sum_i r_{ik}\,x_i,\qquad \sigma_k^2=\frac1{n_k}\sum_i r_{ik}(x_i-\mu_k)^2,\qquad \pi_k=\frac{n_k}n$$</div>
+<p>The variance uses the <em>new</em> mean. If a group had all points with the share 1, these would be the usual mean and the usual variance, divided by $n$.</p>
+<h3 id="climb">What becomes larger</h3>
+<p>K-means makes an error smaller. Here a probability becomes larger: the <b>likelihood</b>, that is, how probable the data are under the model. Its logarithm is a sum over all points:</p>
+<p>$$\log L=\sum_i\log\sum_k\pi_k\,N(x_i;\mu_k,\sigma_k^2)$$</p>
+<p>It never falls from round to round. The method is a case of <b>EM</b>, a general recipe for hidden information. It returns in a <a href="em.html#steps">later chapter</a>.</p>
+<div class="demo" id="d-em"><h4>Watch it learn</h4><p class="hint">Try the good start first. Then the two bad ones. What goes wrong each time?</p><div class="body"></div></div>
+{{M:em}}
+{{Q:whichstep}}
+{{Q:newmean}}
+</section>
+
+<section id="versions">
+<h2>How much freedom?</h2>
+<h3 id="three">Three versions</h3>
+<p>Between soft k-means and the full mixture there are steps in between:</p>
+<ol><li><b>One width for all.</b> Only the centres are learned. $\beta$ is fixed. With squared distances this is a mixture of equally wide and equally frequent bells, with $\beta=1/(2\sigma^2)$.</li><li><b>Each group has its own width and its own weight.</b> The groups are round, but some are large and rare, others small and frequent.</li><li><b>Its own width in each direction as well.</b> The groups are ellipses along the axes. Compared with version 2, the computation of the shares and of the variances changes. Means and weights stay the same.</li></ol>
+<p>With a full covariance matrix the ellipses may also be tilted.</p>
+<h3 id="count">Counting parameters</h3>
+<p>For $K$ groups in $D$ dimensions:</p>
+<div class="scroll"><table class="nums"><thead><tr><th></th><th>Means</th><th>Widths</th><th>Weights</th></tr></thead><tbody>
+<tr><th>Own width</th><td>$KD$</td><td>$K$</td><td>$K-1$</td></tr>
+<tr><th>Own width in each direction</th><td>$KD$</td><td>$KD$</td><td>$K-1$</td></tr>
+<tr><th>Full covariance</th><td>$KD$</td><td>$KD(D+1)/2$</td><td>$K-1$</td></tr></tbody></table></div>
+<p>Only $K-1$ weights are free, because they add up to 1. More freedom fits the data better, but it needs more data.</p>
+<h3 id="other">Not only bells</h3>
+<p>Nothing in the recipe demands normal distributions. For counts, such as the number of RNA molecules in a cell, one takes <b>Poisson</b> distributions with rates $\lambda_k$. The shares are computed in the same way, only with $e^{-\lambda}\lambda^x/x!$ in place of the bell curve.</p>
+{{M:versions}}
+{{Q:params}}
+</section>
+
+<section id="traps">
+<h2>What can go wrong</h2>
+<h3 id="starts">The start decides again</h3>
+<p>EM climbs to the next peak, not to the highest one. If two groups begin with the same values, they get the same shares, and stay equal for ever. So start at different places, for example with the result of k-means, and try several starts.</p>
+<h3 id="collapse">A bell on a single point</h3>
+<p>If a group sits on a single point, its width shrinks to 0. The curve then becomes infinitely high there, and the likelihood too. The computer is delighted, but it has learned nothing. The remedy: do not let the variance fall below a limit, or throw such a group away and put it somewhere else.</p>
+<h3 id="bic">How many groups?</h3>
+<p>The likelihood always grows with more groups, as the error always fell in k-means. A common way out is to charge for each parameter. The <b>BIC</b> does this, and one takes the model with the smallest value:</p>
+<p>$$\text{BIC}=p\,\ln n-2\log L$$</p>
+<p>Here $p$ is the number of parameters. And as always: a good fit with two bells does not prove that there are two kinds. A single, lopsided distribution can look the same.</p>
+{{M:traps}}
+{{Q:collapseq}}
+</section>
+
+<section id="cases">
+<h2>Where mixtures are used</h2>
+<h3 id="crabs">A thousand crabs</h3>
+<p>In 1892 the zoologist Walter Weldon measured 1000 crabs in the Bay of Naples, 23 measurements for each. Almost all of them followed a bell curve. One did not: the width of the forehead compared with the body. The curve was lopsided. Were these two kinds of crab, mixed together?</p>
+<p>He asked the mathematician Karl Pearson. In 1894 Pearson divided the curve into two normal distributions, often called the first mixture model. He had to solve an equation of the ninth degree, by hand. Today EM does it in the blink of an eye. Whether there really were two kinds is another matter. Later work showed that a single lopsided curve also fits acceptably. The model gives a possible explanation, not the only one.</p>
+<h3 id="genotypes">Which letters did you inherit?</h3>
+<p>You have two copies of almost every place in your genome. If a place occurs as A or as B in the population, you have AA, AB or BB. A DNA chip measures a brightness for A and one for B, at hundreds of thousands of places at once. The values scatter.</p>
+<p>If you draw the values of many people for one place, three clouds appear. The program Birdseed fits a Gaussian mixture to them and reads off for each person which cloud is the most probable. If the shares are not clear, it is better to give no answer than a wrong one. Here the soft decision is worth money: an uncertain value can be left out or measured again.</p>
+<h3 id="odd">Finding what does not belong</h3>
+<p>A mixture also says how usual a value is. A payment, a heartbeat or a sensor value with a very small density $p(x)$ fits no group. Many warning systems begin like this. K-means cannot do it so easily: it gives even the strangest point to some group.</p>
+{{M:cases}}
+{{Q:nocall}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Compare k-means and a Gaussian mixture.</summary>
+<p>"Both alternate between assigning and updating. K-means makes hard decisions and assumes round groups of similar width. The mixture gives probabilities and learns widths, shapes and frequencies. K-means is the limit of a mixture with equal, round bells whose variance goes to zero. It is faster and needs less data."</p></details>
+<details class="more"><summary>Explain the E-step and the M-step.</summary>
+<p>"In the E-step the parameters are fixed, and I compute for each point the probability of each component. In the M-step these probabilities are fixed, and I compute weighted means, weighted variances and new weights. The likelihood never decreases."</p></details>
+<details class="more"><summary>Does EM find the best solution?</summary>
+<p>"No, only a local optimum. I start several times, usually from k-means++, and keep the run with the highest likelihood. And the highest likelihood is meaningless if a component has collapsed onto one point, so I put a lower limit on the variance."</p></details>
+<details class="more"><summary>How do you choose the number of components?</summary>
+<p>"With BIC or with the likelihood on held-out data, and with knowledge of the subject. I also look whether two components lie on top of each other. That often means that the shape of a group is not normal, not that there are two groups."</p></details>
+<details class="more"><summary>In high dimensions the full covariance does not work. Why, and what do you do?</summary>
+<p>"The number of parameters grows with the square of the dimension, and with few points the matrix cannot even be inverted. I use diagonal covariances, a common one for all groups, or reduce the dimension first."</p></details>
+<details class="more"><summary>Your densities underflow to zero. What do you do?</summary>
+<p>"I compute in logarithms. For the denominator I subtract the largest exponent before I take the exponential, the log-sum-exp trick, and add it again afterwards."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Write EM for two normal distributions in one dimension. Draw the curve after each round. Use it for something you can measure: the time between two messages in a chat, or the eruptions of Old Faithful, a well-known data set. Do two bells fit better than one, according to the BIC?</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

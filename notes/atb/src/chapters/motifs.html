@@ -1,0 +1,143 @@
+<!-- Sources: course slides on motif finding (profile, scanning, aggregation); assignment on motifs; past papers 2023 to 2025 (profile-most-probable k-mer, score, consensus, entropy, median string, runtimes); Compeau and Pevzner, chapter 2. All numbers computed with src/motif.js. Keys reproduced: TATA for the profile of January 2023; entropy 1.571 for 0.2, 0.1, 0.1, 0.6; score 16 and consensus TCATAA; d(ATGTGT, …)=1; d(ATG, Dna)=6; 7 of 9 6-mers with a non-zero probability.
+Evening element: Harmer and others, Science 2000: about 8000 genes on the array, 453 with a circadian rhythm, motif AAAATATCT (Compeau and Pevzner: nearly 500 upstream regions). The element is necessary for evening expression: Michael and McClung 2002 (CAT3 promoter).
+DosR: Park and others, Molecular Microbiology 2003: Rv3133c/DosR; nearly all genes strongly induced by low oxygen need it; the motif was found with a program (YMF) and is palindromic; the regulon is given as 47 or 48 genes (Roberts 2004, Leistikow 2010).
+TERT: Huang and others, Science 2013: 50 of 70 melanomas (71 per cent), C228T and C250T, both create the same 11-letter piece with a binding site for ETS factors. -->
+
+<section id="switch">
+<h2>A word that switches a gene on</h2>
+<h3 id="tf">The protein that reads</h3>
+<p>A cell has the same genes everywhere, but it uses different ones in the liver and in the eye. Which gene is read is decided by proteins called <b>transcription factors</b>. Such a protein sits down in front of a gene and switches it on or off, and it finds its place by the letters: it binds where a certain short word stands.</p>
+<p>If you know the genes that a factor switches on together, you can look in front of all of them for a word they share. That word is the <b>motif</b>, and the places where it stands are the binding sites.</p>
+<h3 id="hard">Why it is hard</h3>
+<p>Two things make the search difficult. The word is short, say eight to twenty letters, and the region in front of a gene is long, say a thousand. By chance alone, every eight-letter word appears in a thousand letters about every sixteenth time you look for it.</p>
+<p>And the word is not always the same. The protein tolerates a wrong letter here and there, so the sites differ. A search for an exact word finds nothing.</p>
+<div class="ex"><h4>A hidden word</h4>
+<p>In the lines below, each one contains a word that is close to TTGACCTA. The copies differ in one letter each. Where are they?</p>
+<pre><code>CGATTGACGTAGCCATGACTGGACTA
+TAGCCTTGACCTGAACGTTCAGTCCA
+GGTTCAACCTAGCGATTACGGACCTT</code></pre>
+<p>Reading them off by eye is already tiresome for three lines. The data sets have ten or more.</p></div>
+{{M:switch}}
+{{Q:chance}}
+</section>
+
+<section id="profile">
+<h2>From words to a table</h2>
+<h3 id="count">Count, then divide</h3>
+<p>Suppose we have one candidate word from each sequence, written under each other. Count in each column how often each letter occurs. That is the <b>count matrix</b>. Divide each column by the number of words, and you get the <b>profile</b>: the share of each letter at each place.</p>
+<p>The <b>consensus</b> is the most frequent letter of each column, read from left to right. It is the word the motif looks like on average, although it need not occur anywhere.</p>
+<div class="demo" id="d-prof"><h4>Build the profile</h4><p class="hint">Change a letter in a word and watch which numbers move. When does the consensus change?</p><div class="body"></div></div>
+<h3 id="score">How good is a set of words?</h3>
+<p>The <b>score</b> counts, column by column, how many letters are <em>not</em> the most frequent one:</p>
+<div class="key">$$\text{Score}=\sum_{j}\big(t-\max_b\,\text{Count}[b][j]\big)$$</div>
+<p>with $t$ words. A score of 0 means all words are equal. The smaller the score, the more conserved the motif. The best set of words is the one with the smallest score.</p>
+<h3 id="entropy">Entropy: a finer measure</h3>
+<p>The score only asks whether a letter is the most frequent one. A column with 6 A and 4 C counts the same as one with 6 A, 2 C, 1 G and 1 T, although the first is tidier. <b>Entropy</b> measures the uncertainty of a column:</p>
+<div class="key">$$H=-\sum_{b}p_b\log_2 p_b$$</div>
+<p>with $0\log_2 0=0$. A column with only one letter has $H=0$. A column with all four letters equally often has $H=2$, the largest possible value. So small entropy means a well conserved column.</p>
+<div class="ex"><h4>Example</h4>
+<p>The column with the shares 0.2, 0.1, 0.1 and 0.6 has</p><p>$$H=-(0.2\log_2 0.2+2\cdot 0.1\log_2 0.1+0.6\log_2 0.6)=1.571$$</p></div>
+<h3 id="logo">The picture of a motif</h3>
+<p>The <b>logo</b> shows a profile as a picture. The height of a column is $2-H$, the information it carries. Inside the column, each letter gets a share of that height. A tall column means: here the letter matters. A flat one means: almost anything is allowed.</p>
+<div class="demo" id="d-logo"><h4>Entropy and height</h4><p class="hint">Make a column more even. What happens to its height, and when does it disappear?</p><div class="body"></div></div>
+{{M:profile}}
+{{Q:scoreq}}
+{{Q:entropyq}}
+</section>
+
+<section id="scan">
+<h2>Searching with a profile</h2>
+<h3 id="prob">The probability of a word</h3>
+<p>A profile can judge any word. Multiply the shares of its letters:</p>
+<div class="key">$$\Pr(w\mid\text{Profile})=\prod_{j}\text{Profile}[w_j][j]$$</div>
+<p>The <b>profile-most-probable</b> word of a sequence is the one with the largest value. So a profile is a tool for searching: slide it along a new sequence and look where the value is high.</p>
+<div class="ex"><h4>Example</h4>
+<p>With a profile in which A has the share 3/4 at the second place, the word TATA gets $\tfrac58\cdot\tfrac34\cdot\tfrac18\cdot\tfrac18=\tfrac{15}{2048}$, and GTCT only $\tfrac7{2048}$. So TATA is the better hit.</p></div>
+<div class="demo" id="d-scan"><h4>Slide along</h4><p class="hint">Which place wins? Where does the product become exactly 0, and why?</p><div class="body"></div></div>
+<h3 id="zero">Zeros are dangerous</h3>
+<p>If a letter does not occur at one place, its share is 0, and the whole product becomes 0, however well the rest fits. One missing observation then excludes a word for ever. That is too harsh, because we have seen only a few words.</p>
+<p>The remedy is as simple as it is old: add 1 to every count before dividing. These are <b>pseudocounts</b>, also called Laplace's rule. Now no share is 0, and a word with one unusual letter only becomes unlikely instead of impossible.</p>
+<div class="ex"><h4>Example</h4>
+<p>Four words, and at one place there are 3 A and 1 C. Without pseudocounts: A 0.75, C 0.25, G 0, T 0. With them, 8 instead of 4 counts: A 0.5, C 0.25, G 0.125, T 0.125.</p></div>
+{{M:scan}}
+{{Q:probq}}
+{{Q:pseudo}}
+</section>
+
+<section id="search">
+<h2>Looking for the best motif</h2>
+<h3 id="brute">All possibilities</h3>
+<p>We want the set of words with the smallest score: one word from each sequence. With $t$ sequences of length $n$ and a word length $k$, each sequence offers $n-k+1$ places, so there are</p>
+<div class="key">$$(n-k+1)^t$$</div>
+<p>sets. For 10 sequences of 600 letters that is more than $10^{27}$. Hopeless.</p>
+<h3 id="median">Search the word instead of the places</h3>
+<p>Turn it round. Instead of the places, look for the <b>consensus</b>. There are only $4^k$ words, and for 10 letters that is about a million. For a word $p$, let $d(p,\text{Dna})$ be the sum over all sequences of the smallest number of differences between $p$ and any word of that sequence:</p>
+<p>$$d(p,\text{Dna})=\sum_i\min_{w\in\text{Dna}_i}\,\text{HammingDistance}(p,w)$$</p>
+<p>The <b>median string</b> is the word with the smallest value. It gives exactly the set with the smallest score, because the score counts the same differences, only ordered by column instead of by row.</p>
+<p>The time is $4^k\cdot n\cdot t\cdot k$: much better than the first way, but exponential in $k$. From about 15 letters on it becomes slow.</p>
+<div class="demo" id="d-median"><h4>Which way is shorter?</h4><p class="hint">For which word length does the first way win, and for which the second?</p><div class="body"></div></div>
+<h3 id="greedy">A fast first attempt</h3>
+<p>The greedy method goes through the sequences once. Take each word of the first sequence as a beginning. Then, for each further sequence, take the word that is most probable under the profile of what you already have. In the end, keep the best set found.</p>
+<p>It is fast and often decent. But a bad decision in the second sequence can never be undone. The next chapter does better with chance.</p>
+{{M:search}}
+{{Q:howmanyq}}
+{{Q:medianq}}
+</section>
+
+<section id="cases">
+<h2>Found motifs</h2>
+<h3 id="evening">The clock of a plant</h3>
+<p>Plants have an inner clock. Some genes are busiest in the morning, others in the evening, even if the plant is kept in constant light. In 2000 a team measured about 8000 genes of thale cress every four hours. Some 450 of them followed a daily rhythm.</p>
+<p>The genes with their peak in the evening were taken together, and a program looked for a word they share in the region in front of them. It found AAAATATCT, which the researchers called the <b>evening element</b>. Later it was shown that it is needed: a gene whose element is destroyed loses its evening rhythm.</p>
+<h3 id="dosr">A bacterium goes to sleep</h3>
+<p>The tuberculosis bacterium can lie still in a human for years. Little oxygen is one of the signals that send it into this state. In 2003 researchers switched off a gene called DosR and compared which genes still reacted to a lack of oxygen. Almost none did.</p>
+<p>So DosR is the switch for this programme, which covers around 50 genes. In front of them, a program found a motif that occurs twice in several of the regions, and it is almost a palindrome: it reads the same from both strands. That fits, because such proteins often bind in pairs. Experiments confirmed the place: a changed site no longer binds, and the gene behind it no longer reacts.</p>
+<h3 id="tert">A new site where none belongs</h3>
+<p>In 2013 two groups found a surprising thing in melanomas. Not in a gene, but in the region in front of the gene TERT: a single changed letter, in 50 of 70 tumours examined. There are two such places, and both create the same new word, which fits the binding site of a family of transcription factors.</p>
+<p>So a factor can now bind where it could not bind before, and the gene behind it, which keeps cells dividing, is switched on. A single letter outside all genes can be a cause of cancer. Whoever only reads genes does not find it. A motif tells you what the letter has created.</p>
+{{M:cases}}
+{{Q:tertq}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>What is a position weight matrix, and what is it good for?</summary>
+<p>"A table with one column for each place of the motif and the frequency of each letter in it. I can scan a sequence with it and score every window as the product of the entries, or as the sum of their logarithms. It assumes that the places are independent of each other, which is an approximation."</p></details>
+<details class="more"><summary>Why pseudocounts?</summary>
+<p>"Because a letter that has not been seen in a few examples is not impossible. Without them a single zero kills the whole product, so a good site with one unusual letter scores zero, as low as the worst random window. Adding one to each count is the usual fix."</p></details>
+<details class="more"><summary>What does the entropy of a column tell you?</summary>
+<p>"How uncertain the letter is there. Zero means one letter only, two bits means all four equally likely. Two minus the entropy is the information, and that is the height of the column in a logo. It tells me which places the protein really cares about."</p></details>
+<details class="more"><summary>You score windows of a long genome with a motif and get thousands of hits. What now?</summary>
+<p>"Most are chance. I would compare the score with a background model of the same genome, estimate how many hits of this quality I expect by chance, and only keep the ones well above that. Real sites also come with evidence besides the sequence: open chromatin, conservation between species, measurements of binding."</p></details>
+<details class="more"><summary>Why is motif finding hard?</summary>
+<p>"Because the pattern is short, variable, and buried in much longer sequences. The exact problem is NP-hard, so one uses either an exhaustive search over the consensus for short motifs, or randomised methods that find good solutions without a guarantee."</p></details>
+<details class="more"><summary>Where else do you know this pattern from?</summary>
+<p>"It is the same shape as the naive Bayes classifier: independent positions, multiply the probabilities, compare with a background. Spam filters do it with words."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Write the profile, the score and the entropy. Download a set of binding sites of one transcription factor from a public database, draw the logo, and compare it with the published one. Then scan a chromosome with the profile and count how many hits you get above a threshold. Compare that with the number for the shuffled chromosome.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

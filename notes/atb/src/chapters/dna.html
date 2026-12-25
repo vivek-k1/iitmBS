@@ -1,0 +1,147 @@
+<!-- Sources: course slides on molecular biology terms and the first assignment; Compeau and Pevzner, Bioinformatics Algorithms. Genetic code: standard code (NCBI table 1).
+Human genome 3.055 billion letters, T2T-CHM13: Nurk et al., Science 2022.
+Start of the human beta-globin gene (HBB coding sequence): ATGGTGCATCTGACTCCTGAGGAGAAG. Sickle cell: GAG to GTG, Glu to Val, 6 in the old numbering, 7 when the first Met counts.
+Casgevy: FDA approval 8 December 2023, sickle cell disease, 12 years and older, with recurrent crises; restores fetal haemoglobin, does not repair the letter (GEN, FDA summary basis).
+KJ: Musunuru et al., NEJM 2025;392:2235-43. Q335X (c.1003C>T), day 208, two doses in the paper, a third in April 2025 according to the hospital. Follow-up 7 weeks in the paper. Opened 2026-12-25.
+NIPT: worked example with own numbers. -->
+
+<section id="text">
+<h2>A book with four letters</h2>
+<h3 id="why">Why a programmer can help</h3>
+<p>Almost every cell of your body carries a text of about three billion letters. It uses only four of them: A, C, G and T. The text says how to build the cell and when to do what. One wrong letter can cause an illness, and a new virus can be recognised by its text alone.</p>
+<p>Nobody can read such a text by eye. We need programs that search it, compare it and put it together from pieces. That is bioinformatics, and all of it begins with one idea: a molecule of DNA is a string.</p>
+<div class="def"><h4>Four words you will meet everywhere</h4>
+<p>A <b>nucleotide</b> is one letter of the text. The whole text is the <b>genome</b>. In humans it is divided into long pieces, the <b>chromosomes</b>. A <b>gene</b> is a section with the instructions for a product, usually a protein.</p></div>
+<h3 id="strands">Two strands</h3>
+<p>DNA consists of two strands that hold each other. Opposite an A there is always a T, and opposite a C there is always a G, apart from rare damage. So one strand is enough to know the other.</p>
+<p>Each strand has a direction, from its 5′ end to its 3′ end, and the two run in opposite directions. To write down the partner of a string, exchange each letter and turn the result round. This is the <b>reverse complement</b>.</p>
+<div class="ex"><h4>Example: the partner of ATGGCA</h4>
+<p>Exchange the letters: TACCGT. Turn it round: TGCCAT.</p>
+<p>Do it twice, and you are back at ATGGCA. That is a good test for your program.</p></div>
+<h3 id="bits">How large is the file?</h3>
+<p>Four letters need two bits each. The human genome of 3.055 billion letters therefore fits into $3.055\cdot10^9\cdot2/8$ bytes, about 764 megabytes. The text itself is small. What grows large are the measurements: a sequencing machine reads each place 30 times and more, and it adds a quality value to every letter.</p>
+{{M:text}}
+{{Q:rc}}
+</section>
+
+<section id="flow">
+<h2>From DNA to protein</h2>
+<h3 id="dogma">The direction of the information</h3>
+<p>The genome stays in the nucleus of the cell. When a gene is needed, the cell makes a working copy of it, and this copy travels to a machine that builds the protein.</p>
+<figure class="fig"><svg viewBox="0 0 640 150" role="img" aria-label="DNA is transcribed into RNA, RNA is translated into protein"><rect x="10" y="40" width="150" height="54" class="f-b"/><text x="85" y="74" text-anchor="middle" style="fill:var(--bg)" class="lab">DNA</text><rect x="245" y="40" width="150" height="54" class="f-b"/><text x="320" y="74" text-anchor="middle" style="fill:var(--bg)" class="lab">mRNA</text><rect x="480" y="40" width="150" height="54" class="f-o"/><text x="555" y="74" text-anchor="middle" style="fill:var(--bg)" class="lab">Protein</text><g class="ln"><path d="M164 67H239" marker-end="url(#ah)"/><path d="M399 67H474" marker-end="url(#ah)"/></g><text x="201" y="28" text-anchor="middle" class="tick">transcription</text><text x="437" y="28" text-anchor="middle" class="tick">translation</text><text x="85" y="122" text-anchor="middle" class="tick">the archive</text><text x="320" y="122" text-anchor="middle" class="tick">a working copy</text><text x="555" y="122" text-anchor="middle" class="tick">does the work</text></svg><figcaption>The central dogma of molecular biology. The arrows show the usual flow of information.</figcaption></figure>
+<ul>
+<li><b>Transcription</b> copies a gene into RNA. RNA uses the letter U instead of T.</li>
+<li><b>Translation</b> reads the messenger RNA (mRNA) at a ribosome and joins amino acids into a chain, the protein.</li>
+</ul>
+<p>There are exceptions. Some viruses, HIV for example, write RNA back into DNA. And many RNA molecules are useful themselves and never become a protein.</p>
+<h3 id="template">Which strand is copied?</h3>
+<p>The cell reads one strand, the template, and pairs each letter with its partner. The new RNA therefore looks like the <em>other</em> strand, with U for T. That is why databases show the coding strand: you get the RNA simply by replacing T with U.</p>
+<div class="ex"><h4>Example: the same RNA in two ways</h4>
+<p>The coding strand is ATGGCA. Replace T: AUGGCA.</p>
+<p>The template, read in its own direction, is TGCCAT. Its reverse complement is ATGGCA, and with U we again have AUGGCA.</p></div>
+{{M:flow}}
+{{Q:rna}}
+</section>
+
+<section id="code">
+<h2>The genetic code</h2>
+<h3 id="codon">Three letters for one amino acid</h3>
+<p>Proteins are chains of 20 different amino acids. RNA has only four letters. How many letters must stand together so that each amino acid gets a word of its own?</p>
+<p>One letter gives 4 words, two letters give $4^2=16$. That is not enough. Three give $4^3=64$, which is enough for 20 amino acids and a sign for the end. In general, with $a$ letters and $m$ meanings:</p>
+<div class="key">$$a^k\ge m\quad\Longrightarrow\quad k=\lceil\log_a m\rceil$$</div>
+<p>The brackets mean: round up. Such a word of three letters is a <b>codon</b>.</p>
+<div class="demo" id="d-length"><h4>How long must a word be?</h4><p class="hint">On another planet life has other alphabets. With two letters and 600 amino acids, how long is a word?</p><div class="body"></div></div>
+<h3 id="redundant">64 words for 21 meanings</h3>
+<p>Because 64 is more than needed, most amino acids have several codons, up to six. AUG means methionine (Met) and is also the usual start. UAA, UAG and UGA mean stop. Often the third letter does not matter: GCA, GCC, GCG and GCU all mean alanine (Ala).</p>
+<h3 id="frame">Where does reading begin?</h3>
+<p>There are no spaces between the codons. If you begin one letter later, you read completely different words. There are three ways to begin, called reading frames, and three more on the other strand. A program that looks for genes therefore checks six.</p>
+{{M:code}}
+{{Q:codon}}
+</section>
+
+<section id="change">
+<h2>When a letter changes</h2>
+<h3 id="kinds">Four kinds of mutations</h3>
+<div class="scroll"><table><thead><tr><th>Name</th><th>What happens</th><th>Example</th></tr></thead><tbody>
+<tr><td>Silent</td><td>Another codon, the same amino acid</td><td>GAG to GAA, both Glu</td></tr>
+<tr><td>Missense</td><td>A different amino acid</td><td>GAG to GTG, Glu becomes Val</td></tr>
+<tr><td>Nonsense</td><td>A stop in the middle, the protein is too short</td><td>GAG to TAG, stop</td></tr>
+<tr><td>Frameshift</td><td>Letters are inserted or lost, and their number is not a multiple of three</td><td>Everything behind the place is read differently</td></tr></tbody></table></div>
+<div class="demo" id="d-letter"><h4>Change one letter</h4><p class="hint">This is the beginning of the gene for a part of haemoglobin. Click a letter to change it. Can you find a change that does nothing, and one that destroys the protein?</p><div class="body"></div></div>
+<h3 id="count">How many different texts are there?</h3>
+<p>A place at which people often differ is called a SNP, spoken "snip". If each of $n$ places can hold any of four letters, there are $4^n$ different texts. For 10 places these are already $4^{10}=1048576$. In practice most SNPs occur in only two versions, so $2^{10}=1024$ would be closer to the truth. Read a question carefully: what is allowed at each place?</p>
+{{M:change}}
+{{Q:mut}}
+</section>
+
+<section id="network">
+<h2>Genes that switch genes</h2>
+<h3 id="same">The same text, different cells</h3>
+<p>A nerve cell and a liver cell carry the same genome. They differ because different genes are switched on. How strongly a gene is read is called its expression.</p>
+<p>Some proteins have the task of switching other genes on or off. They are called transcription factors, TFs for short. A TF finds a short pattern near a gene and binds there. Finding such patterns is the subject of <a href="motifs.html#switch">a later chapter</a>.</p>
+<h3 id="grn">A graph of genes</h3>
+<p>If gene 1 makes a TF that acts on gene 2, draw an arrow from 1 to 2. All arrows together form the gene regulatory network. For a program, write it as a table: row = who acts, column = on whom, and 1 where there is an arrow.</p>
+<div class="demo" id="d-net"><h4>Switch off a gene</h4><p class="hint">All arrows mean "switches on". A gene is active if it is a starting gene or if at least one active gene acts on it. Which genes go dark when you switch off B?</p><div class="body"></div></div>
+<p>Row sums tell how many genes a gene acts on, column sums by how many it is controlled. A gene with a large row sum is called a hub. If it breaks, much breaks with it.</p>
+{{M:net}}
+{{Q:matrix}}
+</section>
+
+<section id="cases">
+<h2>What one letter can do</h2>
+<h3 id="sickle">Sickle cell disease: A becomes T</h3>
+<p>In the gene for beta-globin one codon changes from GAG to GTG. A single glutamic acid becomes valine. The haemoglobin then clumps when it carries no oxygen, and red blood cells become stiff and bent like a sickle. People who have inherited the change from both parents suffer severe pain and damage to their organs.</p>
+<p>In December 2023 the first therapy based on CRISPR was approved in the USA for patients from 12 years with repeated crises. Remarkably, it does not repair the wrong letter. It switches on another gene again, the one for the haemoglobin of unborn children. The network of the last section, used as medicine.</p>
+<h3 id="kj">A medicine for one child</h3>
+<p>In August 2024 a boy was born who could not break down ammonia. His genome showed the reasons, one on each copy of the gene CPS1. On one of them, a C had become a T, and a codon for glutamine had turned into a stop: a nonsense mutation. Half of the children with this severe form die in early infancy.</p>
+<p>A team in Philadelphia built an editor that changes exactly this letter back. On day 208 of his life he received the first dose. Afterwards he could eat more protein and needed less of his medicine. The report covers seven weeks, and the authors say themselves that longer observation is needed. No other patient could simply be given this product: it was made for the text of one person.</p>
+<h3 id="nipt">Counting instead of reading</h3>
+<p>The blood of a pregnant woman contains short pieces of DNA, and a part of them, for example $f=10\%$, comes from the placenta. If the child has three copies of chromosome 21 instead of two, there are slightly more pieces of it:</p>
+<div class="key">$$\text{ratio}=1+\frac f2=1+\frac{0.10}2=1.05$$</div>
+<p>Only 5 per cent more. To see so small a difference, millions of pieces are read, each is assigned to its chromosome, and they are counted. The test is a screening. A positive result must be confirmed by a diagnosis.</p>
+{{M:cases}}
+{{Q:nipt}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Explain the central dogma to a software engineer.</summary>
+<p>"DNA is the archive, RNA is a working copy of one file, and the protein is the running program. Transcription makes the copy, translation reads it three letters at a time. The usual flow is from DNA to protein. There are exceptions such as retroviruses, which write RNA back into DNA."</p></details>
+<details class="more"><summary>Why does a codon have three letters?</summary>
+<p>"With four letters, two positions give 16 words, too few for 20 amino acids. Three give 64. That is the smallest length that works. The spare words make the code redundant, so many changes in the third position have no effect on the protein."</p></details>
+<details class="more"><summary>Which is worse, losing one letter or losing three?</summary>
+<p>"Usually losing one. It shifts the reading frame, so every following codon is read differently, and often a stop appears soon. Losing three neighbouring letters removes one amino acid, or removes one and changes one, and leaves the rest intact. But it depends on the place: three letters in an important spot can also do great harm. The most common mutation in cystic fibrosis is such a loss of three."</p></details>
+<details class="more"><summary>You receive a DNA string and must find possible genes. How do you begin?</summary>
+<p>"I look at all six reading frames, three on each strand. In each I search for a start codon followed by a long stretch without a stop. In random DNA a stop comes after about 21 codons on average, so a long open stretch is suspicious. For bacteria that is a good start. In humans genes are interrupted by introns, so I would need RNA data or a trained gene finder."</p></details>
+<details class="more"><summary>How would you store three billion letters?</summary>
+<p>"Two bits for each letter, about 760 megabytes for a human genome. Unknown places marked N need an extra list. For search I would not scan the text but build an index, for example an FM-index from the Burrows-Wheeler transform."</p></details>
+<details class="more"><summary>If all cells have the same DNA, why sequence single cells?</summary>
+<p>"Because the expression differs. RNA sequencing of single cells shows which genes are switched on, and so I can find cell types and states. And the DNA is not perfectly equal: tumours, for example, collect mutations that differ from cell to cell."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Write three functions: reverse complement, transcription and translation. Test the first by applying it twice. Then download the genome of the phage lambda from NCBI, about 48500 letters, and list all open stretches of more than 100 codons in the six frames. Compare your list with the genes in the database. Which did you miss, and which are false alarms?</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

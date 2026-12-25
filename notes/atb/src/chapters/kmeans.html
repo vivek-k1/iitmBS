@@ -1,0 +1,138 @@
+<!-- Sources: assignment on clustering; past papers 2023 to 2025 (iterations, steps in order, when k-means fails); Compeau and Pevzner, chapter 8; MacKay, chapter 20; Lloyd 1982; Arthur and Vassilvitskii 2007 (k-means++). Assignment values reproduced: two rounds, centres (1.5, 1) and (4.5, 3.5).
+Rounds are counted with the last one, in which nothing changes, as in the papers.
+Starting values: measured on the data of the demo with 2000 starts each: random points reach the best result in 31 per cent, k-means++ in 66 per cent.
+Yeast: DeRisi, Iyer, Brown, Science 1997: about 6400 sequences, seven time points; between the first two samples only 19 genes differed by a factor of 2 or more.
+Breast cancer: van 't Veer and others, Nature 2002 (70 genes); Cardoso and others, NEJM 2016 (MINDACT): 6693 women, 1550 (23.2 per cent) with high clinical and low genomic risk, 94.7 per cent without distant metastasis after five years without chemotherapy, 1.5 percentage points less than with it. -->
+
+<section id="genes">
+<h2>Which genes act together?</h2>
+<h3 id="vector">A gene as a point</h3>
+<p>A cell does not use all its genes at the same time. One can measure how active each gene is at several times or in several samples. This gives a table: a row for each gene, a column for each measurement. A gene with seven measurements is a point in a space with seven dimensions.</p>
+<p>Genes that rise and fall together often do the same work. So similar rows should form groups. Finding such groups without being told any beforehand is called <b>clustering</b>.</p>
+<h3 id="scale">Prepare the numbers</h3>
+<p>Usually one looks at how much the activity has changed compared with the beginning, and takes the logarithm to base 2. Then twice as much is $+1$ and half as much is $-1$, equally far from 0. Without the logarithm these would be 2 and 0.5.</p>
+<p>What counts as "similar" is your decision. If only the shape of the curve matters and not its height, bring each row to the mean 0 and the standard deviation 1 first.</p>
+<h3 id="good">What is a good grouping?</h3>
+<p>Points in the same group should be closer to each other than to points of other groups. That sounds simple. But as soon as groups touch, there is often no grouping that fulfils it for all points. So we need a number that says how good a grouping is.</p>
+{{M:genes}}
+{{Q:logq}}
+</section>
+
+<section id="centre">
+<h2>A group and its centre</h2>
+<h3 id="error">The mean squared error</h3>
+<p>Let every group have a <b>centre</b>, and let each point belong to the nearest one. Then we measure how far the points are from their centres, squared, and take the average over all $n$ points:</p>
+<div class="key">$$E=\frac1n\sum_{x}\min_k\,\lVert x-c_k\rVert^2$$</div>
+<p>Few points far from their centre are thus worse than many a little away.</p>
+<h3 id="gravity">The best place is the mean</h3>
+<p>If the group is known, where is the best centre? At the <b>mean</b> of its points, in every coordinate. For squared distances this is a theorem, not a convention.</p>
+<div class="demo" id="d-mean"><h4>Look for the best place</h4><p class="hint">Move the centre until the error is smallest. Then add a point far away. How far does the best place move?</p><div class="body"></div></div>
+<p>The square has a price: a single outlier pulls the centre strongly towards itself. If you have many of them, take the median of the coordinates, or real points as centres (k-medoids).</p>
+{{M:centre}}
+{{Q:meanq}}
+{{Q:errorq}}
+</section>
+
+<section id="lloyd">
+<h2>Two steps, again and again</h2>
+<h3 id="egg">The chicken and the egg</h3>
+<p>If we knew the centres, the groups would be easy: each point to the nearest centre. If we knew the groups, the centres would be easy: the means. We know neither. So we guess the centres and then improve both in turn. This is the <b>k-means</b> method, also called the Lloyd algorithm:</p>
+<ol><li>Choose $k$ centres.</li><li><b>Assign:</b> give each point to the nearest centre.</li><li><b>Move:</b> put each centre at the mean of its points.</li><li>Repeat the last two steps until no centre moves any more.</li></ol>
+<div class="ex"><h4>Example with four points</h4>
+<p>P (1, 1), Q (2, 1), R (4, 3), S (5, 4), and the starting centres (0, 0) and (4, 4).</p>
+<p>Round 1: P and Q are closer to the first centre, R and S to the second. The means are $(1.5, 1)$ and $(4.5, 3.5)$. Round 2: every point stays where it is, so the means stay too. Finished after 2 rounds. The last round, in which nothing changes, is usually counted.</p></div>
+<div class="demo" id="d-lloyd"><h4>Assign and move</h4><p class="hint">Before each move, guess where the centres will go. Try several starts.</p><div class="body"></div></div>
+<h3 id="stops">Why it ends</h3>
+<p>Assigning can only make the error smaller, since each point takes the nearest centre. Moving can only make it smaller, since the mean is the best place. There is only a finite number of ways to divide the points. So the method must stop at some point, and in practice it does so after a few dozen rounds.</p>
+<p>One round computes the distance of each of the $n$ points to each of the $k$ centres in $m$ dimensions. The time is proportional to $n\,k\,m$.</p>
+{{M:lloyd}}
+{{Q:assign}}
+{{Q:move}}
+</section>
+
+<section id="start">
+<h2>A bad start, a bad end</h2>
+<h3 id="local">Stuck</h3>
+<p>The method stops where no single step helps. That need not be the best grouping. If two centres begin in the same clump, they may share it for ever, while another centre has to serve two clumps alone. To find the best grouping of all is NP-hard, already for two groups.</p>
+<h3 id="plus">Better starts</h3>
+<ul><li><b>Several starts.</b> Run the method many times and keep the result with the smallest error.</li><li><b>Farthest point.</b> Each new centre is the point farthest from all centres so far. This covers everything, but outliers are chosen first.</li><li><b>k-means++.</b> Each new centre is drawn at random, with a probability proportional to the squared distance to the nearest centre so far. Far points are likely, but not certain.</li></ul>
+<div class="demo" id="d-start"><h4>A hundred starts</h4><p class="hint">In how many of 100 starts will the best grouping of these five clumps be found? And with k-means++?</p><div class="body"></div></div>
+<p>With these data, 2000 random starts found the best result in 31 per cent of the cases, k-means++ in 66 per cent. Still, one start is not enough for either.</p>
+{{M:start}}
+{{Q:plusq}}
+</section>
+
+<section id="limits">
+<h2>How many groups, and which shape?</h2>
+<h3 id="howmany">The number k</h3>
+<p>You have to choose $k$ yourself. The error does not help directly: it always becomes smaller with more centres, and with $k=n$ it is 0. One therefore draws the error against $k$ and looks for a bend, the "elbow". Before it, each new centre helps a lot, behind it only a little.</p>
+<div class="demo" id="d-elbow"><h4>One more centre</h4><p class="hint">At which number would you stop? Look at the picture and at the curve.</p><div class="body"></div></div>
+<p>Often there is no clear bend. Then try the silhouette, which compares the distance to one's own group with that to the next one. Or ask whether the groups come out again with half of the data. And above all: do the groups mean something?</p>
+<h3 id="shape">What k-means takes for granted</h3>
+<p>Between two centres, k-means draws a straight border exactly in the middle. That fits if the groups are round, about equally wide and equally large. It goes wrong with rings, with long shapes, and with a wide group beside a narrow one.</p>
+<div class="demo" id="d-shape"><h4>What did k-means see?</h4><p class="hint">Look at the true groups first and guess where the border will be.</p><div class="body"></div></div>
+<p>The units matter too. If one coordinate is measured in grams and the other in kilometres, the grams decide everything. Bring all coordinates to the same scale first.</p>
+<h3 id="linkage">Another way: a tree of groups</h3>
+<p><b>Hierarchical clustering</b> needs no $k$ at the start. Join the two closest groups, then the next two, until one is left. You get a tree, and you can cut it at any height. What "closest" means decides the result:</p>
+<ul><li><b>single linkage</b>: the smallest distance between two points of the groups. Finds rings and chains, but a few points in between glue groups together,</li><li><b>complete linkage</b>: the largest distance. Gives compact groups,</li><li><b>average linkage</b>: the average of all distances. You know it as <a href="distance.html#upgma">UPGMA</a>.</li></ul>
+{{M:limits}}
+{{Q:elbowq}}
+{{Q:shapeq}}
+</section>
+
+<section id="cases">
+<h2>Where groups were found</h2>
+<h3 id="yeast">When the sugar runs out</h3>
+<p>Yeast makes alcohol from sugar, even if there is enough oxygen. When the sugar is gone, it switches over and lives on the alcohol. In 1997 researchers measured almost all of its genes at seven times during this change, on one small glass slide each time.</p>
+<p>In the first hours next to nothing happened: only 19 genes changed by a factor of two. When the sugar ran short, well over a thousand did. Genes with the same curve turned out to belong to the same tasks, for example to the building of new proteins, which was shut down. And a gene nobody knew, but whose curve was the same as that of a known group, had suddenly got a first clue to its task.</p>
+<h3 id="breast">Who needs chemotherapy?</h3>
+<p>Breast tumours that look alike under the microscope can behave very differently. In 2002 a Dutch team grouped tumours by the activity of their genes and then picked out 70 genes that best told whether the cancer came back. This grew into a test.</p>
+<p>A later study with 6693 women examined it. About 1550 of them were in danger according to the usual signs, but not according to their genes. Those among them who did without chemotherapy had good prospects: after five years, 94.7 per cent were free of distant tumours. With chemotherapy it was 1.5 percentage points more. Doctor and patient have to weigh this difference against the side effects. The groups were only the beginning, the proof came 14 years later.</p>
+<h3 id="colours">Sixteen colours</h3>
+<p>A photo can contain millions of colours. Take each pixel as a point with the coordinates red, green and blue and look for 16 groups. Replace every colour by its centre. Now 4 bits are enough for each pixel instead of 24, and the picture often looks surprisingly similar. Search engines do the same with vectors: they store only the number of the nearest centre, and save memory by a large factor.</p>
+{{M:cases}}
+{{Q:guiltq}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Explain k-means and say why it converges.</summary>
+<p>"Choose k centres, assign each point to the nearest one, move each centre to the mean of its points, repeat. Each of the two steps never increases the squared error, and there are finitely many assignments, so it stops. It stops at a local optimum, not necessarily the best one."</p></details>
+<details class="more"><summary>How do you choose k?</summary>
+<p>"First from the purpose: how many groups can be used? Then the elbow curve and the silhouette as hints, and stability: do the same groups appear on subsamples? If no k stands out, perhaps there are no clear groups, and I say so."</p></details>
+<details class="more"><summary>When does k-means fail?</summary>
+<p>"With groups that are not round, or that differ in width or size, with outliers, with coordinates on different scales, and with a bad start. For each there is a remedy: density-based or hierarchical clustering, Gaussian mixtures, medoids, scaling, k-means++."</p></details>
+<details class="more"><summary>How does k-means++ work, and why not simply take the farthest point?</summary>
+<p>"It draws the next centre with probability proportional to the squared distance to the nearest existing one. The farthest point is often an outlier. Drawing gives far clumps a good chance, because many points together have much weight. In addition there is a guarantee on the expected error."</p></details>
+<details class="more"><summary>You have 100 million points. What do you do?</summary>
+<p>"Mini-batch k-means: assign a small random sample in each round and move the centres a little. Or cluster a sample and then assign the rest. The assignment is easy to run in parallel, only the sums have to be collected."</p></details>
+<details class="more"><summary>k-means always finds groups. How do you know that they are real?</summary>
+<p>"I run it on data without structure, for example with shuffled columns, and compare the error. I check the stability, and I look for something outside the data that agrees with the groups: known functions, clinical outcome."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Write k-means in twenty lines and reduce a photo of yours to 4, 16 and 64 colours. Then compare random starts with k-means++ over 100 runs: the smallest error, the average, the number of rounds.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

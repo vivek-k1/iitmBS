@@ -1,0 +1,151 @@
+<!-- Sources: assignment on trees; past papers 2023 to 2025; Compeau and Pevzner, chapter 7. All numbers computed with src/tree.js. Checked: 400 random additive matrices, tree and lengths recovered by additive phylogeny; limb formula against the true limbs; UPGMA always gives an ultrametric tree and recovers ultrametric matrices.
+Assignment values reproduced: Hamming matrix, limbs 10, 1, 1, 10, bald and trimmed matrix.
+HIV: Worobey and others, Nature 2008: samples of 1959 (ZR59) and 1960 (DRC60) from Kinshasa, common ancestor of group M near the beginning of the 20th century; 1908, range 1884 to 1924 (press report AP, EurekAlert 560058).
+Klebsiella: Snitkin and others, Science Translational Medicine 2012: 18 patients, 11 died, 6 deaths attributable to the infection; three independent transmissions from one patient who was discharged three weeks before the next case became apparent.
+Jukes and Cantor 1969: d=-3/4 ln(1-4p/3). -->
+
+<section id="why">
+<h2>Who is related to whom?</h2>
+<h3 id="relatives">Differences tell a story</h3>
+<p>When one species splits into two, their genes go separate ways. In each of them, letters change from time to time. The longer ago the split, the more letters are different today. So a comparison of living species tells us something about ancestors nobody has ever seen.</p>
+<p>Take the same gene from four species, align it, and count the places at which two sequences differ. This number is the <b>Hamming distance</b>. All pairs together give a <b>distance matrix</b> $D$.</p>
+<div class="ex"><h4>Example: four short sequences</h4>
+<pre><code>A  GATTACAG
+B  GATCACAG
+C  CATCGCAT
+D  CTTCGCAT</code></pre>
+<p>A and B differ in one place, A and C in four, C and D in one. The matrix is symmetric, and its diagonal is 0:</p>
+<div class="scroll"><table class="nums"><thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr></thead><tbody><tr><th>A</th><td>0</td><td>1</td><td>4</td><td>5</td></tr><tr><th>B</th><td>1</td><td>0</td><td>3</td><td>4</td></tr><tr><th>C</th><td>4</td><td>3</td><td>0</td><td>1</td></tr><tr><th>D</th><td>5</td><td>4</td><td>1</td><td>0</td></tr></tbody></table></div></div>
+<h3 id="hidden">Some changes are hidden</h3>
+<p>If a place changes twice, from A to G and back to A, you see nothing. Over long times, the count therefore says too little. For DNA there is a simple correction for the share $p$ of different places:</p>
+<p>$$d=-\tfrac34\ln\!\left(1-\tfrac43p\right)$$</p>
+<p>For $p=0.1$ it gives 0.107, almost the same. For $p=0.5$ it gives 0.824, a good deal more. It assumes that all changes of letters are equally likely.</p>
+<h3 id="words">Words for trees</h3>
+<p>The species of today are the <b>leaves</b> of the tree, their ancestors the <b>inner nodes</b>. Each edge has a length. The edge that ends in a leaf is its <b>limb</b>. Two leaves whose limbs meet in the same node are <b>neighbours</b>, also called a cherry.</p>
+<div class="scroll"><table class="nums"><thead><tr><th>Every split has two branches, $n$ leaves</th><th>Inner nodes</th><th>Edges</th></tr></thead><tbody><tr><td>without a root</td><td>$n-2$</td><td>$2n-3$</td></tr><tr><td>with a root</td><td>$n-1$</td><td>$2n-2$</td></tr></tbody></table></div>
+<p>Most methods return a tree <em>without</em> a root. It says who is close to whom, but not where the oldest point lies.</p>
+{{M:why}}
+{{Q:ham}}
+{{Q:edges}}
+</section>
+
+<section id="fits">
+<h2>When does a tree fit exactly?</h2>
+<h3 id="additive">Additive matrices</h3>
+<p>In a tree, the distance between two leaves is the sum of the edge lengths on the way between them. Now turn the question round: given a matrix, is there a tree with exactly these distances? If so, the matrix is called <b>additive</b>.</p>
+<p>For three species there is always one, as long as no distance is longer than the detour via the third species. From four species on, it is no longer certain: the matrix has six numbers, but the tree only five edges.</p>
+<h3 id="four">The test with four</h3>
+<p>Take four leaves and pair them up in the three possible ways. Each time, add the two distances:</p>
+<div class="key">$$D_{ij}+D_{kl},\qquad D_{ik}+D_{jl},\qquad D_{il}+D_{jk}$$</div>
+<p>In a tree, two of these sums run over the inner edge twice, and one does not touch it. So the two larger sums are equal, and the smallest shows who the neighbours are. This is the <b>four-point condition</b>. A matrix is additive if it holds for every choice of four.</p>
+<div class="demo" id="d-four"><h4>Three sums</h4><p class="hint">Which two sums stay equal, whatever the lengths are? Then change a single entry.</p><div class="body"></div></div>
+{{M:fits}}
+{{Q:fourq}}
+{{Q:always}}
+</section>
+
+<section id="limb">
+<h2>How long is a limb?</h2>
+<h3 id="detour">Compare a detour with the direct way</h3>
+<p>We want to know the limb of leaf $j$. Go from $i$ to $j$ and on to $k$. If you do that, you walk along the limb of $j$ twice, in and out. The direct way from $i$ to $k$ does not touch it. So half of the difference is the limb, and perhaps a bit more:</p>
+<div class="key">$$\text{Limb}(j)=\min_{i,k}\ \frac{D_{ij}+D_{jk}-D_{ik}}2$$</div>
+<p>Why the minimum? If the way from $i$ to $k$ passes the foot of the limb, the value is exactly right. If it turns off earlier, the piece up to the turning point is counted too, and the value is too large. It is never too small.</p>
+<div class="demo" id="d-limb"><h4>Which pair measures best?</h4><p class="hint">Choose a leaf. For which pairs of the others is the value larger than the limb?</p><div class="body"></div></div>
+<div class="ex"><h4>Example</h4>
+<p>$D_{AB}=5$, $D_{AC}=9$ and $D_{BC}=8$. The limb of A, measured with B and C, is $(5+9-8)/2=3$. If other species D, E, … exist, compute the other pairs as well and take the smallest value.</p></div>
+{{M:limb}}
+{{Q:limbq}}
+</section>
+
+<section id="build">
+<h2>Building the tree leaf by leaf</h2>
+<h3 id="bald">Cut off, solve, put back</h3>
+<p>With limbs one can build the whole tree of an additive matrix. This is called <b>additive phylogeny</b>. The idea is the usual one of recursion: make the problem smaller by one species.</p>
+<ol><li>Compute the limb of the last leaf $n$.</li><li>Subtract it from all distances in its row and column. Now the leaf sits directly on the tree, with a limb of length 0. The matrix is called <b>bald</b>.</li><li>Find two leaves $i$ and $k$ with $D_{ik}=D_{in}+D_{nk}$. The leaf $n$ lies on the way between them. Remember its distance $x=D_{in}$ from $i$.</li><li>Delete the row and the column. This is the <b>trimmed</b> matrix. Build its tree in the same way.</li><li>In that tree, walk $x$ from $i$ towards $k$ and attach the limb of $n$ there.</li></ol>
+<p>The smallest problem has two leaves: one edge.</p>
+<div class="demo" id="d-add"><h4>Down and up again</h4><p class="hint">Where will the last leaf be attached? Look for the pair whose distance is a sum.</p><div class="body"></div></div>
+<h3 id="noise">Real data</h3>
+<p>For an additive matrix this gives the one tree that fits. Measured distances are almost never exactly additive. Then step 3 finds no pair, and the method stops. One way out is to look for the tree whose distances $d$ come closest, measured by the sum of squared errors:</p>
+<p>$$\sum_{i<j}(d_{ij}-D_{ij})^2$$</p>
+<p>For a given shape, the best lengths are easy to compute. To find the best shape is NP-hard. So one uses faster methods that work without a guarantee. The first follows now, a better one in the <a href="nj.html#trap">next chapter</a>.</p>
+{{M:build}}
+{{Q:baldq}}
+{{Q:squares}}
+</section>
+
+<section id="clock">
+<h2>Trees with a clock</h2>
+<h3 id="ultra">All leaves are equally old</h3>
+<p>Suppose changes happen at the same speed everywhere, like the ticking of a clock. Then from the root to each leaf it is equally far, because all leaves live today. Such a tree is called <b>ultrametric</b>, and each inner node has an <b>age</b>.</p>
+<p>There is a simple test for the matrix as well: take any three species. The two larger of the three distances must be equal. Each ultrametric matrix is additive, but not the other way round.</p>
+<div class="ex"><h4>Example: two small matrices</h4>
+<p>Distances 4, 6 and 6: ultrametric, since the two larger ones are equal. Distances 4, 5 and 7: additive, as three species always are here, but not ultrametric.</p></div>
+<h3 id="upgma">UPGMA: always join the closest</h3>
+<p>The method UPGMA begins with each species as a group of its own and repeats:</p>
+<ol><li>Find the two groups with the smallest distance.</li><li>Join them under a new node. Its age is half their distance.</li><li>Compute the distance of the new group to each other one: the average over all pairs of species.</li></ol>
+<p>For the average, large groups count more:</p>
+<div class="key">$$D_{\text{new},m}=\frac{|C_i|\,D_{i,m}+|C_j|\,D_{j,m}}{|C_i|+|C_j|}$$</div>
+<p>The length of an edge is the difference between the ages at its two ends. For $n$ species there are $n-1$ rounds.</p>
+<div class="demo" id="d-upgma"><h4>Join the closest</h4><p class="hint">Compare the clock-like data with the data that contain a fast runner. Who ends up in the wrong place?</p><div class="body"></div></div>
+<h3 id="broken">When the clock is wrong</h3>
+<p>UPGMA gives an ultrametric tree for every matrix, even if there was no clock. In reality, some lines change faster than others: mice have a new generation every few months, elephants every few decades, and that is only one of several reasons. A fast species is far away from all others, even from its closest relative. Then "the closest pair" is not a pair of neighbours.</p>
+{{M:clock}}
+{{Q:age}}
+{{Q:average}}
+{{Q:ultraq}}
+</section>
+
+<section id="cases">
+<h2>What distances have revealed</h2>
+<h3 id="hiv">How old is HIV?</h3>
+<p>AIDS was recognised in 1981. But when did the virus come to humans? In 2008 researchers used two very old samples from Kinshasa, taken in 1959 and 1960. The two viruses already differed a lot. So the common ancestor had to be considerably older.</p>
+<p>Old samples do something modern ones cannot: they set the clock. If you know the year of a leaf, you can work out how many letters change in a year, and count back. The result was about 1908, with a range from 1884 to 1924. The researchers used a relaxed clock, whose speed may differ from branch to branch. The range is as important as the number: it says how much the data really tell us.</p>
+<h3 id="hospital">Who infected whom?</h3>
+<p>In 2011 a bacterium that resisted almost all antibiotics spread in a research hospital of the American health institutes. It was found in 18 patients. Eleven of them died, six because of the infection. The first carrier had already left the hospital when the next case was noticed three weeks later. Was there a connection at all?</p>
+<p>The bacteria of all patients were sequenced and compared letter by letter. The small distances, together with the records of who had been where and when, led back to this one patient, by three separate routes. The bacterium had spread unnoticed, and the usual tests had not seen it. Distances alone would not have been enough. They say who is close, not who came first.</p>
+{{M:cases}}
+{{Q:calib}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>How would you build a tree for 50 related sequences?</summary>
+<p>"I align them, look at the alignment and remove unreliable columns. Then I compute corrected distances and a neighbour-joining tree as a quick first picture. For the result I would report, I use a likelihood method with a suitable model, estimate the support of the branches, and add an outgroup to place the root."</p></details>
+<details class="more"><summary>What does it mean that a distance matrix is additive?</summary>
+<p>"There is a tree whose path lengths give exactly these distances. One can test it with four species at a time: of the three sums of pairs, the two larger must be equal. Real data are at best approximately additive."</p></details>
+<details class="more"><summary>What does UPGMA assume, and what happens if that is wrong?</summary>
+<p>"It assumes a molecular clock, the same rate on all branches. If one line evolves faster, it looks distant from everything, and UPGMA joins the slow ones first, although they are not neighbours. The tree is then wrong in its shape, not only in its lengths."</p></details>
+<details class="more"><summary>Why not simply count differences?</summary>
+<p>"Because several changes at the same place are seen as one or none. The count levels off for distant species. Models such as Jukes-Cantor correct for this. For very distant species the correction becomes uncertain itself, so I would compare proteins instead."</p></details>
+<details class="more"><summary>UPGMA is the same as which clustering method?</summary>
+<p>"Hierarchical clustering with average linkage. The dendrogram is the tree, and the height of a join is the average distance, or half of it if read as an age."</p></details>
+<details class="more"><summary>How would you date a common ancestor?</summary>
+<p>"I need at least one known date: old samples with a year, or fossils. From these I estimate the rate of change and extrapolate back. I would allow the rate to vary and give an interval, not a single year."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Write the four-point test, additive phylogeny and UPGMA. Make random trees, compute their matrices, and check that additive phylogeny finds them again. Then add a little noise to the matrix. How much is needed until the test fails, and how much until UPGMA joins the wrong pair?</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

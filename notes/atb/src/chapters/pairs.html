@@ -1,0 +1,151 @@
+<!-- Sources: Compeau and Pevzner, chapter 3 (read pairs, paired de Bruijn graph, contigs, bubbles). Lander and Waterman 1988 for coverage.
+T2T: Nurk et al., Science 2022 (PMC9186530): 30x HiFi about 20 kb, 0.1 per cent error; 120x ultra-long over 100 kb; string graph from HiFi; tangles by coverage and Nanopore; rDNA with sparse de Bruijn graphs; 3,054,815,472 bp; 8 per cent missing before; no Y; about 1 error in 10 Mbp.
+Tardigrade: Boothby et al. PNAS 2015 (one sixth, 17 per cent foreign); Koutsovoulos et al. PNAS 2016 (artefact of contaminants before assembly; preprint 1-2 per cent of genes; 135 Mb, 120 Mb shorter); Bemm et al. (k-mer spectra); Arakawa; reply Boothby and Goldstein 2016. Opened 2026-12-25.
+Measured: random reads, G=10000, L=100, 600 runs: missing 0.366, 0.053, 0.010, 0.003 for C=1,3,5,8 (formula 0.368, 0.050, 0.007, 0.0003; the ends of a line are read less often); contigs 36.8, 15.0, 4.0 (formula 36.8, 14.9, 3.4). -->
+
+<section id="coverage">
+<h2>How much do you have to read?</h2>
+<h3 id="depth">Coverage</h3>
+<p>Reads fall on the genome at random, like drops of rain on a path. Some places are hit ten times, others stay dry. The average number of reads over a letter is the <b>coverage</b>. With $N$ reads of length $L$ and a genome of $G$ letters:</p>
+<div class="key">$$C=\frac{N\cdot L}{G}$$</div>
+<p>One usually writes 30×, spoken "thirty times".</p>
+<h3 id="dry">How many places stay dry?</h3>
+<p>If the reads fall evenly and independently, the number of reads over a place follows a Poisson distribution with mean $C$. The probability of zero is</p>
+<div class="key">$$P(\text{not read})=e^{-C}$$</div>
+<p>With $C=1$, 37 per cent of the genome is missing although as many letters were read as the genome has. With $C=5$ it is 0.7 per cent, with $C=10$ less than 0.005 per cent. Each gap breaks the text. The expected number of connected islands is about $N e^{-C}$, as long as this is clearly more than 1.</p>
+<div class="demo" id="d-cover"><h4>How much is missing?</h4><p class="hint">A genome of 10000 letters and reads of 100. How much coverage do you need until fewer than five islands are left?</p><div class="body"></div></div>
+<p>Real reads do not fall evenly. Sections with many G and C, for example, are often read less. So in practice one plans 30× and more, not 10×.</p>
+<h3 id="kcover">Coverage of words</h3>
+<p>For the de Bruijn graph, a word of length $k$ must lie completely inside a read. A read of length $L$ contains only $L-k+1$ of them. So the coverage of words is smaller:</p>
+<div class="key">$$C_k=C\cdot\frac{L-k+1}{L}$$</div>
+<p>With reads of 100 letters, 30× and $k=71$ only 9× are left. That is the price of a large $k$.</p>
+{{M:coverage}}
+{{Q:cov}}
+{{Q:dryq}}
+</section>
+
+<section id="errors">
+<h2>Wrong letters</h2>
+<h3 id="spoiled">One error, many wrong words</h3>
+<p>A single wrong letter lies in up to $k$ words. All of them are wrong, and they usually occur nowhere else. In the graph they form a little side road:</p>
+<ul><li>an error in the middle of a read gives a <b>bubble</b>: the side road leaves the main road and joins it again,</li><li>an error near the end of a read gives a <b>tip</b>: the side road is a dead end.</li></ul>
+<div class="demo" id="d-error"><h4>One wrong letter</h4><p class="hint">Five correct copies were read, and one with an error. Move the error along the read. Where does it cause the least damage?</p><div class="body"></div></div>
+<h3 id="rare">Rare words are suspicious</h3>
+<p>With 30× coverage a correct word appears about 20 to 30 times, a wrong one usually once. So count all words and draw how many words occur once, twice, three times. There is a high peak on the left, the errors, and a hill around the real coverage. Programs cut off the left side and remove tips and bubbles with few reads.</p>
+<p>The same picture tells you more. The number of all correct words divided by the position of the hill gives an estimate of the genome size, before anything is assembled.</p>
+<h3 id="careful">Not every bubble is an error</h3>
+<p>You have two copies of each chromosome, one from each parent. Where they differ, there is a bubble too, and both roads are well covered. Whoever removes it loses a real difference. The number of reads on both sides shows which case it is.</p>
+{{M:errors}}
+{{Q:spoil}}
+{{Q:bubble}}
+</section>
+
+<section id="contigs">
+<h2>An honest result: contigs</h2>
+<h3 id="certain">Only what is certain</h3>
+<p>With gaps and repeats there is rarely one walk through everything. So assemblers do not return a genome, but <b>contigs</b>: sections that are the same in every solution. In the graph these are the roads without a junction. Start where a road begins or a junction ends, and go on as long as there is exactly one way in and one way out.</p>
+<h3 id="n50">How good is an assembly? N50</h3>
+<p>The average length of the contigs is of little use, since many tiny pieces pull it down. The usual measure is <b>N50</b>. Sort the contigs from long to short and add up their lengths. The contig at which you reach half of the total gives the value.</p>
+<div class="def"><h4>N50</h4><p>The largest length $\ell$ such that contigs of length $\ell$ or more contain at least half of all assembled letters.</p></div>
+<div class="ex"><h4>Example: seven contigs</h4>
+<p>80, 70, 50, 40, 30, 20 and 10 thousand letters, together 300. Half is 150.</p>
+<p>$80+70=150$. Reached with the second contig, so N50 is 70 thousand.</p></div>
+<div class="demo" id="d-n50"><h4>Two assemblies</h4><p class="hint">Change the assembly with the buttons. Does a higher N50 always mean a better result?</p><div class="body"></div></div>
+<p>N50 measures length, not truth. Whoever joins two contigs wrongly gets a better value. So one also checks whether known genes are complete, and whether the reads fit the result.</p>
+{{M:contigs}}
+{{Q:n50q}}
+</section>
+
+<section id="pairs">
+<h2>Reads with a partner</h2>
+<h3 id="mate">Read both ends</h3>
+<p>Reads are short, but the pieces of DNA in the tube are longer, for example 500 letters. The machine can read a piece from both ends: 150 letters from the left, 150 from the right. The middle remains unknown, but its length is known approximately. Such a <b>read pair</b> says: these two words stand at this distance from each other.</p>
+<p>A repeat of 300 letters is too long for a single read. A pair can reach across it. One partner lies before the repeat, the other behind it.</p>
+<h3 id="kd">The model</h3>
+<p>A paired word consists of two k-mers with exactly $d$ letters between them. It covers $2k+d$ letters. A text of length $L$ therefore has</p>
+<div class="key">$$L-(2k+d)+1$$</div>
+<p>of them. In TACGATACTACGG with $k=3$ and $d=1$ the first pair is TAC and ATA, the last is CTA and CGG. We write them as (TAC|ATA).</p>
+{{M:pairs}}
+{{Q:paircount}}
+</section>
+
+<section id="paired">
+<h2>The paired de Bruijn graph</h2>
+<h3 id="labels">Names with two parts</h3>
+<p>Again each piece becomes an edge from prefix to suffix, but both parts move together:</p>
+<div class="key">$$(a_1\dots a_k\,|\,b_1\dots b_k):\quad (a_1\dots a_{k-1}|b_1\dots b_{k-1})\to(a_2\dots a_k|b_2\dots b_k)$$</div>
+<p>Two nodes are glued only if <em>both</em> parts agree. That happens much less often, so knots open that existed in the simple graph.</p>
+<h3 id="spell">Check the spelling</h3>
+<p>A walk now spells two texts, one from the first parts and one from the second. The second is the first, shifted by $k+d$ letters. Where they overlap, they must agree. In the paired graph there can be walks for which they do not. These are thrown away.</p>
+<div class="demo" id="d-pair"><h4>With a partner</h4><p class="hint">The same three genomes as in the last chapter, but with very short words. How many texts are possible with single words, and how many with pairs?</p><div class="body"></div></div>
+<h3 id="inexact">In real life</h3>
+<p>The distance between the partners varies by some dozens of letters. So the exact paired graph works only on paper. Real programs first build contigs from single words and then use pairs as clues: if many pairs have one partner at the end of contig 1 and the other at the beginning of contig 7, the two are neighbours. The result is a <b>scaffold</b>: contigs in the right order, with gaps of known size in between.</p>
+{{M:paired}}
+{{Q:whyglue}}
+</section>
+
+<section id="long">
+<h2>Long reads</h2>
+<h3 id="hifi">Over the whole knot</h3>
+<p>Newer machines read 20000 letters at once with an error in about one letter of a thousand, or more than 100000 letters with more errors. A read that is longer than a repeat does not need a partner. It simply passes over it.</p>
+<p>With reads of this kind, overlaps between whole reads are used again: a graph in which reads or long sections are the nodes, simplified until only the necessary arrows are left. The de Bruijn graph has not disappeared, though. It is still the tool for short, exact reads, and it also helps in special cases with long ones.</p>
+{{M:long}}
+{{Q:longq}}
+</section>
+
+<section id="cases">
+<h2>What happened in practice</h2>
+<h3 id="t2t">The missing eight per cent</h3>
+<p>In 2003 the human genome was declared finished. In fact about 8 per cent was missing, above all the middle parts of the chromosomes. They consist of the same words thousands of times over, and with short reads they are an endless knot.</p>
+<p>In 2022 a team published the first gapless version. It combined exact reads of about 20000 letters (30×) with very long ones of more than 100000 letters (120×). The exact reads gave the graph. Where knots were left, the long ones decided the way. For the hardest sections, the team used de Bruijn graphs from long reads. The result has 3.055 billion letters, with an estimated one error in ten million.</p>
+<p>Two tricks deserve a mention. The cells came from a rare tissue in which both copies of the genome are almost equal, so there were hardly any real bubbles. And the Y chromosome was missing, because these cells have none. It had to follow later.</p>
+<h3 id="tardigrade">A water bear full of bacteria</h3>
+<p>Tardigrades, also called water bears, survive drying and freezing. In 2015 a study reported that about one sixth of the genes of one species came from bacteria and other foreign organisms, far more than in any other animal. Perhaps that was the secret of its toughness?</p>
+<p>Only months later another group, which had sequenced the same species, disagreed. Most of the foreign genes were not in the animal. They came from bacteria that had been in the sample. The contaminated assembly was about 120 million letters too long, almost as much as the true genome again. The count of words had shown it: the foreign words had a clearly different coverage. The first authors defended a part of their findings, but admitted that they had published an outdated file. Further studies found only a few per cent of foreign genes.</p>
+<p>The lesson: look at the coverage of every contig. Sections with a very different coverage often do not belong to the genome.</p>
+{{M:cases}}
+{{Q:foreign}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>How much coverage do you need?</summary>
+<p>"It depends on the aim. To find differences from a reference in a human, about 30× of short reads is common. For assembly from nothing I need more, and above all longer reads. The formula e to the minus C says that at 10× almost nothing is missing, but real coverage is uneven, and errors have to be outvoted. So I plan well above it."</p></details>
+<details class="more"><summary>What is N50, and how can it mislead?</summary>
+<p>"Sort the contigs by length. N50 is the length of the contig at which half of all letters are reached. It rewards wrong joins, and it rises if I simply throw away short contigs. So I also look at total length, at complete core genes, and at how well reads map back. To compare assemblies of one genome I use NG50, which takes half of the true genome size."</p></details>
+<details class="more"><summary>You see a bubble in the assembly graph. What can it be?</summary>
+<p>"A sequencing error, a difference between the two copies of a chromosome, or two nearly equal repeats. The coverage helps. An error has very few reads on one side. A difference between the copies has about half the usual coverage on each side. Two repeats have more than usual."</p></details>
+<details class="more"><summary>Why do read pairs help?</summary>
+<p>"They carry information about distance. A pair can bridge a repeat that is longer than a read, as long as it is shorter than the distance between the partners. Even if the gap stays unread, I know which contigs are neighbours."</p></details>
+<details class="more"><summary>How do you estimate the size of a genome before assembly?</summary>
+<p>"I count all k-mers in the reads and plot how many occur how often. The hill gives the coverage of words. The total number of k-mers without the errors, divided by this coverage, is the size of the genome. A second hill at half the coverage shows how much the two copies differ."</p></details>
+<details class="more"><summary>Short or long reads for a new bacterium?</summary>
+<p>"Long ones if possible. Most repeats in bacteria are shorter than about 7000 letters, so reads of 10000 and more often give one closed ring. Short reads give perhaps a hundred contigs, but every letter is reliable. If the budget allows, I use both, or exact long reads."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Take a phage genome and simulate reads: random starts, 100 letters, 1 per cent errors, coverage 5, 20 and 50. Count the words of length 31 and draw the histogram. Remove words that occur once or twice, build the graph and print the contigs. Compute N50 for all three coverages. Then add 10 per cent reads from a bacterium and see where they appear in the histogram.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

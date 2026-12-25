@@ -1,0 +1,135 @@
+<!-- Sources: past papers on small parsimony; Compeau and Pevzner, chapter 7; Sankoff 1975; Fitch 1971; Felsenstein 1978 (long branches). All numbers computed with src/pars.js. Checked: 150 random columns against all labellings of the inner nodes; number of trees by listing them for 3 to 7 leaves.
+Long limbs: measured, 200 alignments each, limbs with change probability 0.55 and 0.05: with 100 letters 198 of 200 wrong, with 1000 letters all wrong.
+TRACERx: Jamal-Hanjani and others, NEJM 2017: 100 patients, 327 tumour regions; drivers in EGFR, MET, BRAF and TP53 almost always clonal; elevated copy-number heterogeneity: hazard ratio 4.9.
+Ancestral corticoid receptor: Ortlund and others, Science 2007, about 450 million years; the sequence was inferred with maximum likelihood.
+Number of trees (2n-5)!!: 10 leaves 2027025, 20 leaves 2.2e20, 50 leaves 2.8e74. -->
+
+<section id="letters">
+<h2>Back to the letters</h2>
+<h3 id="lost">What the matrix forgets</h3>
+<p>A distance matrix says that two sequences differ in seven places. It no longer says in which. But perhaps exactly these places tell the story: if A and B share a rare letter that nobody else has, they probably got it from a common ancestor.</p>
+<p>So we now work with the alignment itself, column by column, and ask for more than before: which letters did the ancestors have?</p>
+<h3 id="fewest">The fewest changes</h3>
+<p>Write a sequence at each inner node of a tree. Then count on every edge how many letters change. The sum over all edges depends on what you have written. The smallest possible sum is the <b>parsimony score</b> of the tree. The best tree is the one with the smallest score.</p>
+<p>Behind this stands an old rule of science: do not assume more events than you need. Changes are rare, so an explanation with few of them is more believable than one with many.</p>
+<div class="ex"><h4>Example: one column, two trees</h4>
+<p>Species 1 and 2 have the letter G, species 3 and 4 the letter T. In the tree with the neighbours 1, 2 and 3, 4, one change on the inner edge explains everything. In the tree with the neighbours 1, 3 and 2, 4, at least two are needed. This column speaks for the first tree.</p></div>
+<h3 id="columns">Each column by itself</h3>
+<p>The columns do not influence each other. So compute the score for each one and add. Many columns do not help to choose between trees: if all letters are equal, or if only one species differs, every tree needs the same number of changes. A column is <b>informative</b> only if at least two letters occur at least twice each.</p>
+{{M:letters}}
+{{Q:informative}}
+</section>
+
+<section id="small">
+<h2>The best ancestors for a given tree</h2>
+<h3 id="numbers">Four numbers at each node</h3>
+<p>The tree is given, the letters at the leaves too. This is called the <b>small parsimony problem</b>. It can be solved from the leaves upwards. For each node $v$ and each letter $k$, let $s_k(v)$ be the fewest changes below $v$ if $v$ itself has the letter $k$.</p>
+<ul><li>At a leaf, the value is 0 for its own letter and infinite for the others.</li><li>At an inner node with the children $u$ and $w$:</li></ul>
+<div class="key">$$s_k(v)=\min_i\{s_i(u)+\delta_{ik}\}+\min_j\{s_j(w)+\delta_{jk}\}$$</div>
+<p>Here $\delta_{ik}$ is 0 if the letters are equal, and 1 if not. Each child may choose its best letter. If that is another one than $k$, the edge costs 1. The smallest of the four numbers at the root is the score of the column.</p>
+<div class="ex"><h4>Example: a node above the leaves C and T</h4>
+<p>For C: $0+1=1$, since only the way to the leaf T costs something. For T: $1+0=1$. For A and G: $1+1=2$. In the order A, C, G, T the node has the numbers 2, 1, 2, 1.</p></div>
+<div class="demo" id="d-small"><h4>Change the leaves</h4><p class="hint">Tap a leaf to change its letter. Compute the four numbers of the node next to it before you look.</p><div class="body"></div></div>
+<h3 id="down">And back down</h3>
+<p>Now the letters. At the root, take a letter with the smallest number. Then go down: each child takes the letter that gave the minimum. If several are equally good, prefer the letter of the parent, since that saves a change. As with alignments, there can be several best solutions.</p>
+<h3 id="sets">A shortcut with sets</h3>
+<p>If every change costs the same, sets are enough. Give each leaf the set with its letter. At an inner node, take the letters that both children have in common. If there are none, take all letters of both, and count one change. In the example, C and T have nothing in common, so the node gets the set with C and T and the counter goes up by 1.</p>
+<p>The version with numbers can do more. It also works if some changes are more expensive than others.</p>
+{{M:small}}
+{{Q:node}}
+{{Q:score}}
+</section>
+
+<section id="root">
+<h2>Trees without a root</h2>
+<h3 id="anywhere">Put it anywhere</h3>
+<p>The method goes from the leaves to a root. What if the tree has none? Then put one on any edge. The score stays the same, wherever you put it: a change on an edge counts once, no matter from which side you look. After the calculation, take the root away again.</p>
+<p>This also means that parsimony cannot tell you where the root is. As before, you need an outgroup.</p>
+{{M:root}}
+{{Q:rootq}}
+</section>
+
+<section id="large">
+<h2>Which tree is the best?</h2>
+<h3 id="many">Too many trees</h3>
+<p>So far, the tree was given. The <b>large parsimony problem</b> asks for the best tree of all. For three species there is one tree without a root. The fourth species can be attached to any of its three edges, the fifth to any of five, and so on:</p>
+<div class="key">$$1\cdot3\cdot5\cdots(2n-5)$$</div>
+<div class="demo" id="d-count"><h4>One more species</h4><p class="hint">For how many species could a computer still try all trees within a day?</p><div class="body"></div></div>
+<p>There is no known method that finds the best tree quickly in every case. The problem is NP-complete.</p>
+<h3 id="swap">Climb by small steps</h3>
+<p>So one searches. Every inner edge has four subtrees around it, two at each end. Exchange one from the left with one from the right: that gives two other trees. They are called the <b>nearest neighbours</b> of the tree. A tree with $n$ leaves has $n-3$ inner edges and so $2(n-3)$ nearest neighbours.</p>
+<ol><li>Begin with some tree, for example from <a href="nj.html#rounds">neighbour joining</a>.</li><li>Compute the score of all nearest neighbours.</li><li>Move to the best one if it is better. Otherwise stop.</li></ol>
+<div class="demo" id="d-nni"><h4>Find the better tree</h4><p class="hint">Choose a neighbour with fewer changes. How many steps do you need to reach the best of all?</p><div class="body"></div></div>
+<p>The search can get stuck at a tree that is better than all its neighbours, but not the best. The remedy is always the same: start from several trees, or allow larger jumps, for example cutting off a whole branch and putting it somewhere else.</p>
+{{M:large}}
+{{Q:howmany}}
+{{Q:stuck}}
+</section>
+
+<section id="limits">
+<h2>When the simplest story is wrong</h2>
+<h3 id="twice">The same letter twice</h3>
+<p>There are only four letters. So two species can get the same one independently of each other. Parsimony takes it for a sign of kinship. As long as changes are rare, that seldom happens.</p>
+<h3 id="attract">Long limbs attract each other</h3>
+<p>It becomes dangerous if two species that are <em>not</em> neighbours have both changed a great deal. They then agree by chance in many places, and parsimony puts them together. This is called <b>long branch attraction</b>. The bad thing about it: more data do not help. The error becomes even more certain.</p>
+<div class="demo" id="d-long"><h4>More data, more certain, wrong</h4><p class="hint">A and C have the long limbs, but the true neighbours are A with B and C with D. What will happen with longer sequences?</p><div class="body"></div></div>
+<h3 id="like">The next step: probabilities</h3>
+<p>The method most used today is <b>maximum likelihood</b>. It has a model of how fast letters change, and asks for which tree and which lengths the observed columns are most probable. It knows that much can happen on a long branch, also twice at the same place. It is slower, but it uses all columns. The idea of likelihood gets its own chapter <a href="em.html#steps">later on</a>.</p>
+{{M:limits}}
+{{Q:longq}}
+</section>
+
+<section id="cases">
+<h2>What ancestors tell us</h2>
+<h3 id="tumour">The family tree of a tumour</h3>
+<p>A tumour begins with one cell. Its descendants divide and collect further mutations, so the cells of a tumour are relatives with a common ancestor. In a large British study, doctors took samples from several places of the tumour in 100 patients with lung cancer, 327 places in all, and built a tree for each patient.</p>
+<p>A mutation on the trunk is present in all cells. One on a branch is only in some of them. That matters: a drug against a mutation on a branch leaves the rest of the tumour alive. Changes in well-known cancer genes such as EGFR were almost always on the trunk. And tumours whose cells differed strongly in the number of copies of their chromosome pieces came back more often.</p>
+<h3 id="revive">A protein comes back to life</h3>
+<p>If you can compute the sequence of an ancestor, you can also make it. In 2007 researchers did this with a receptor for hormones that lived in an animal about 450 million years ago. They computed its sequence from many receptors of today, had the gene synthesised, produced the protein in cells and determined its shape.</p>
+<p>So they could see which few changes made a hormone receptor of today out of the old one. For their sequence they used the likelihood method. The question is the same as in this chapter: which letters stood at the inner node? The answer is an estimate, and they also tested what happens if some uncertain letters were different.</p>
+{{M:cases}}
+{{Q:trunk}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>What is the difference between small and large parsimony?</summary>
+<p>"In the small problem the tree is given and I look for the best letters at the inner nodes. Dynamic programming solves it in time proportional to the number of nodes. In the large problem I look for the tree as well. That is NP-complete, so I use heuristics such as nearest neighbour interchange from several starting trees."</p></details>
+<details class="more"><summary>Explain the dynamic program.</summary>
+<p>"From the leaves to the root I compute for each node and each letter the fewest changes in its subtree. For a parent letter, each child contributes the minimum over its letters, plus one if the letter changes. The minimum at the root is the score, and going back down gives the ancestors."</p></details>
+<details class="more"><summary>Distance, parsimony, likelihood: when do you use which?</summary>
+<p>"Distances for a fast first tree. Parsimony where changes are rare and nearly unique, for example for very similar genomes or for the presence of large insertions. Likelihood for most serious questions, because it models repeated changes and different rates."</p></details>
+<details class="more"><summary>What is long branch attraction?</summary>
+<p>"Fast lines gather the same letters by chance and get grouped together. Longer sequences make it worse, because the misleading columns grow too. I would add species that break up the long branches, remove very fast sites, and use a likelihood model."</p></details>
+<details class="more"><summary>How do you know that your heuristic search found the best tree?</summary>
+<p>"I do not know. I start from many trees and look whether the runs arrive at the same score. For up to about ten species I can try all trees, and somewhat beyond that branch and bound gives a guarantee."</p></details>
+<details class="more"><summary>Where does this algorithm occur outside of biology?</summary>
+<p>"It is dynamic programming on a tree, bottom-up and then top-down. The same pattern finds the largest independent set in a tree, optimises expression trees in compilers, and passes messages in graphical models."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Write small parsimony and nearest neighbour interchange. Simulate sequences along a tree of eight species and look whether the search finds the tree. Then make two limbs very long and watch how the answer becomes wrong. At what length does it tip over?</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

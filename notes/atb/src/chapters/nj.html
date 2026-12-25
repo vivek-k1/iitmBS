@@ -1,0 +1,138 @@
+<!-- Sources: assignment on trees; past papers 2023 to 2025 (limb lengths, matrix for the next round, same tree as additive phylogeny); Compeau and Pevzner, chapter 7; Saitou and Nei 1987; Studier and Keppler 1988; Felsenstein 1985 (bootstrap). All numbers computed with src/tree.js. Checked: 400 random additive matrices, neighbour joining finds the tree and all lengths. Matrix of the paper of August 2025 reproduced (new row 2.5, 3, 2.5).
+Bootstrap demo: measured with 60 data sets for each length, see research.md.
+Rank 20 among the most cited papers: Van Noorden, Maher, Nuzzo, Nature 2014 (30176 citations).
+Libya: de Oliveira and others, Nature 2006: strains were circulating before the arrival of the foreign staff in March 1998. 426 children: evolution.berkeley.edu.
+Canterbury Tales: Barbrook and others, Nature 1998: 58 manuscripts of the fifteenth century, 850 lines of the Wife of Bath's Prologue; about 80 versions survive. -->
+
+<section id="trap">
+<h2>The closest is not always the neighbour</h2>
+<h3 id="long">A long limb</h3>
+<p>Four species, and A and B are true neighbours: they share an ancestor that C and D do not have. But the line of B has changed fast. Its limb is long. Now look at the distances: A is closer to C than to its neighbour B.</p>
+<p>A method that joins the smallest distance first falls into this trap. It would put A and C together. We need a better question than "who is closest?".</p>
+<div class="demo" id="d-trap"><h4>Make one limb longer</h4><p class="hint">From which length on is B no longer the closest to A? Which of the two rules still finds the neighbours?</p><div class="body"></div></div>
+<h3 id="fair">Compare with the distance to everybody</h3>
+<p>B is far away from A. But B is far away from <em>everybody</em>. That does not speak against A, it is a property of B. So we take away from each distance what the two species have on average to all others. What is left tells us whether they are <em>especially</em> close.</p>
+<p>This is the idea of <b>neighbour joining</b>, published by Saitou and Nei in 1987.</p>
+{{M:trap}}
+{{Q:whoq}}
+</section>
+
+<section id="star">
+<h2>A fair matrix</h2>
+<h3 id="formula">From $D$ to $D^*$</h3>
+<p>Let $T_i$ be the total distance of species $i$: the sum of its row. For $n$ species compute</p>
+<div class="key">$$D^*_{ij}=(n-2)\,D_{ij}-T_i-T_j$$</div>
+<p>The surprising theorem: if $D$ is additive, the smallest entry of $D^*$ always belongs to a pair of true neighbours. The values are negative, and that is fine. "Smallest" means the most negative.</p>
+<p>Some books divide everything by $n-2$. The numbers are then different, but the smallest entry stands in the same place. In a calculation, look at which form is used.</p>
+<div class="ex"><h4>Example: the trap</h4>
+<div class="scroll"><table class="nums"><thead><tr><th>$D$</th><th>A</th><th>B</th><th>C</th><th>D</th><th>Total</th></tr></thead><tbody><tr><th>A</th><td>0</td><td>7</td><td>4</td><td>5</td><td>16</td></tr><tr><th>B</th><td>7</td><td>0</td><td>9</td><td>10</td><td>26</td></tr><tr><th>C</th><td>4</td><td>9</td><td>0</td><td>5</td><td>18</td></tr><tr><th>D</th><td>5</td><td>10</td><td>5</td><td>0</td><td>20</td></tr></tbody></table></div>
+<p>For A and B: $2\cdot7-16-26=-28$. For A and C, the closest pair: $2\cdot4-16-18=-26$. For C and D: $2\cdot5-18-20=-28$. The others also give $-26$. So A and B win, together with C and D. Both pairs are true neighbours.</p></div>
+{{M:star}}
+{{Q:starq}}
+{{Q:divide}}
+</section>
+
+<section id="lengths">
+<h2>Limbs and the new node</h2>
+<h3 id="delta">Who has the longer limb?</h3>
+<p>We join $i$ and $j$ under a new node $m$. The distance $D_{ij}$ has to be shared between the two limbs. The one that is farther from all others gets more:</p>
+<div class="key">$$\Delta=\frac{T_i-T_j}{n-2},\qquad \text{limb}_i=\frac{D_{ij}+\Delta}2,\qquad \text{limb}_j=\frac{D_{ij}-\Delta}2$$</div>
+<p>In the example, $\Delta=(16-26)/2=-5$. So the limb of A is $(7-5)/2=1$ and the limb of B is $(7+5)/2=6$. Together they are 7 again.</p>
+<h3 id="reduce">One species less</h3>
+<p>Now $m$ takes the place of $i$ and $j$ in the matrix. Its distance to each other species $k$ is</p>
+<div class="key">$$D_{km}=\frac{D_{ki}+D_{kj}-D_{ij}}2$$</div>
+<p>It is the limb formula from the <a href="distance.html#detour">last chapter</a>, seen from $k$. In the example, the distance from $m$ to C is $(4+9-7)/2=3$, and to D it is $(5+10-7)/2=4$.</p>
+<p>Note the difference from UPGMA. There, the new distance is an average. Here, the length of the limbs is taken off, because the new node lies deeper in the tree than the two leaves.</p>
+{{M:lengths}}
+{{Q:limbs}}
+{{Q:newrow}}
+</section>
+
+<section id="whole">
+<h2>The whole method</h2>
+<h3 id="rounds">Repeat until two are left</h3>
+<ol><li>Compute the totals and the matrix $D^*$.</li><li>Find its smallest entry, $i$ and $j$.</li><li>Compute $\Delta$ and the two limbs.</li><li>Replace $i$ and $j$ by the new node $m$ with its new distances.</li><li>Repeat with the smaller matrix. When two nodes are left, connect them by an edge of their distance.</li></ol>
+<p>Always compute $D^*$ from $D$, never from the last $D^*$. The totals change in each round.</p>
+<div class="demo" id="d-nj"><h4>Round by round</h4><p class="hint">Which pair will be joined? Look for the smallest number in the right matrix, then check the left one.</p><div class="body"></div></div>
+<h3 id="promise">What it promises</h3>
+<p>If the matrix is additive, neighbour joining finds the one tree that fits, with all lengths. So it gives the same tree as additive phylogeny. If the matrix is not additive, it still gives a tree, usually a good one. A limb can then get a small negative length. That is a sign of noise, and one sets it to 0.</p>
+<div class="scroll"><table class="nums"><thead><tr><th></th><th>UPGMA</th><th>Additive phylogeny</th><th>Neighbour joining</th></tr></thead><tbody>
+<tr><th>Needs a clock</th><td>yes</td><td>no</td><td>no</td></tr>
+<tr><th>Works with inexact data</th><td>yes</td><td>no</td><td>yes</td></tr>
+<tr><th>Exact for additive data</th><td>only with a clock</td><td>yes</td><td>yes</td></tr>
+<tr><th>Root</th><td>yes</td><td>no</td><td>no</td></tr></tbody></table></div>
+<p>Each round looks at all pairs, so the time grows with $n^3$. For a few thousand sequences this is no problem. For hundreds of thousands there are faster variants.</p>
+{{M:whole}}
+{{Q:same}}
+</section>
+
+<section id="doubt">
+<h2>How sure is the tree?</h2>
+<h3 id="bootstrap">Draw the columns again</h3>
+<p>A method always prints a tree, even for random letters. How much can you trust a branch? A clever test needs no new data. The columns of the alignment are your observations. Draw as many columns as there are, <em>with</em> replacement. Some come twice, some not at all. Build the tree again. Do this 1000 times, and count in how many trees the branch appears.</p>
+<p>This is the <b>bootstrap</b>. A branch that is supported by only a few columns disappears as soon as these happen not to be drawn.</p>
+<div class="demo" id="d-boot"><h4>Would it happen again?</h4><p class="hint">Guess the support for a short branch with 50 letters, and with 1000.</p><div class="body"></div></div>
+<p>A high value means: these data agree on this branch. It does not mean that the branch is right. If all columns are misleading in the same way, for example because the alignment is wrong, the support is high and the tree is false.</p>
+<h3 id="outgroup">Where is the root?</h3>
+<p>Neighbour joining gives no root. The usual trick is an <b>outgroup</b>: add a species that is certainly less related to all others than they are to each other. For a tree of apes, a baboon will do. The root lies on the edge that leads to it.</p>
+{{M:doubt}}
+{{Q:boot}}
+{{Q:outq}}
+</section>
+
+<section id="cases">
+<h2>What such trees have shown</h2>
+<h3 id="libya">A tree as an alibi</h3>
+<p>In a children's hospital in Benghazi, Libya, more than 400 children were infected with HIV in the late 1990s. Five nurses from Bulgaria and a doctor were accused of having done it on purpose, and were sentenced to death. They had started work there in March 1998.</p>
+<p>In 2006 researchers built trees of the viruses from the children. The viruses had a common ancestor, so it was one outbreak. But they were already too different from each other. So many changes need time, and the calculation led back to before the medics arrived. The infections had begun without them, probably through poor hygiene. The six were released in 2007.</p>
+<h3 id="chaucer">Copying by hand</h3>
+<p>Before printing, books were copied by hand, and each writer made mistakes. The next one copied them along with the text. So manuscripts have ancestors, too. In 1998 a team put 58 handwritten copies of a part of the Canterbury Tales into a program for evolutionary trees. The words were the letters, the copying mistakes the mutations.</p>
+<p>The program found groups of manuscripts, most of which experts already knew, and it needed little time. It also showed what does not fit into a tree: some writers had used two originals at once. Viruses and bacteria do something similar when they exchange pieces of their genomes. Then no single tree is right, and one needs a network.</p>
+<h3 id="cited">A method everyone uses</h3>
+<p>In 2014 the journal Nature listed the most cited papers of all time. Neighbour joining was number 20, with about 30,000 citations. It is still the usual first look at a new set of sequences: fast, without a clock, and mostly close to the truth.</p>
+{{M:cases}}
+{{Q:alibi}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Explain neighbour joining in two minutes.</summary>
+<p>"It builds a tree from pairwise distances. In each round it joins two nodes, but not simply the closest. It corrects each distance by how far the two are from everything else, so a fast-evolving line is not punished. Then it computes the two limb lengths, replaces the pair by their ancestor and repeats. For additive distances the result is exact. The time is cubic."</p></details>
+<details class="more"><summary>UPGMA or neighbour joining?</summary>
+<p>"Neighbour joining in almost all cases, because it does not assume a clock. UPGMA makes sense if the rates are really equal, for example for samples of one species over a short time, or as plain average-linkage clustering outside of evolution."</p></details>
+<details class="more"><summary>What does a bootstrap value of 95 mean?</summary>
+<p>"In 95 per cent of the resampled alignments this branch was found again. It measures how consistently the data support it. It is not the probability that the branch is true, and it does not notice systematic errors."</p></details>
+<details class="more"><summary>Your tree has a negative branch length. What is going on?</summary>
+<p>"The distances are not exactly additive, because of noise or a poor correction. If it is small, I set it to zero and mention it. If it is large, I look at the alignment and at the model for the distances."</p></details>
+<details class="more"><summary>When would you not use a distance method?</summary>
+<p>"When the letters themselves matter. The matrix throws away which places changed. For ancestral sequences, for selection, or for a result I want to publish, I use maximum likelihood or Bayesian methods, which work on the columns."</p></details>
+<details class="more"><summary>How do you root the tree?</summary>
+<p>"With an outgroup that is certainly outside the group but not too distant. If there is none, I can use dated samples and a clock, or take the midpoint of the longest path as a makeshift."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Write neighbour joining and test it: random tree, matrix, back to the tree. Then download the same gene of ten animals, align them, and build the tree with bootstrap values. Add a mushroom as the outgroup. Which branch has the lowest support, and do experts argue about it, too?</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

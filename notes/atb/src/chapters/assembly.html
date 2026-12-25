@@ -1,0 +1,139 @@
+<!-- Sources: Compeau and Pevzner, Bioinformatics Algorithms, chapter 3; course slides on assembly; assignment on overlap and de Bruijn graphs. Own example genome TACGATACTACGG: 11 3-mers, 7 nodes, 2 reconstructions for k=3 and k=4, 1 for k=5 (computed).
+SARS-CoV-2: Wu et al., Nature 2020 (PMC7094943): 56,565,928 reads, paired 150; Megahit 384,096 contigs 200-30,474; Trinity 1,329,960 contigs 201-11,760; 89.1 per cent nucleotide identity to bat SL-CoVZC45; final 29,903; ends by RACE.
+Universal protein binding microarray: Berger et al. 2006; all 1,048,576 10-mers in about 44,000 spots (Bulyk lab page).
+Pevzner, Tang, Waterman 2001 (Euler approach). -->
+
+<section id="pieces">
+<h2>A torn newspaper</h2>
+<h3 id="reads">Machines read snippets</h3>
+<p>Imagine a thousand copies of the same newspaper, all torn into shreds at random. Some shreds are lost. Can you rebuild one complete copy? Yes, because the copies were torn in different places. Shreds from different copies overlap, and where the end of one agrees with the beginning of another, they belong together.</p>
+<p>That is genome sequencing. Common machines read pieces of 100 to 300 letters, others many thousands. No machine tells you where a piece, a <b>read</b>, comes from. Finding the text from the reads is called <b>assembly</b>.</p>
+<h3 id="model">A simple model first</h3>
+<p>To see the core of the problem, we make three generous assumptions in this chapter: all reads have the same length $k$, every place of the genome was read exactly once, and there are no errors. The <a href="pairs.html#coverage">next chapter</a> takes all three away.</p>
+<p>All k-mers of a text, repeats included and without an order, are its <b>composition</b>. A text of length $L$ has $L-k+1$ of them. The task: given the composition, find the text.</p>
+<div class="ex"><h4>Example: our small genome</h4>
+<p>TACGATACTACGG has 13 letters, so it has $13-3+1=11$ words of length 3:</p>
+<p>TAC, ACG, CGA, GAT, ATA, TAC, ACT, CTA, TAC, ACG, CGG.</p>
+<p>TAC occurs three times and ACG twice. In a real experiment you get them in random order.</p></div>
+{{M:pieces}}
+{{Q:length}}
+</section>
+
+<section id="overlap">
+<h2>First attempt: each piece is a node</h2>
+<h3 id="hamilton">The overlap graph</h3>
+<p>Two pieces fit if the end of one is the beginning of the other. For a k-mer, the <b>prefix</b> is everything except the last letter, and the <b>suffix</b> everything except the first. Draw a node for each piece, and an arrow from $a$ to $b$ if the suffix of $a$ equals the prefix of $b$.</p>
+<p>The genome is then a path that visits <b>every node exactly once</b>, a Hamiltonian path. In our example, TAC, ACG, CGA and so on.</p>
+<h3 id="trouble">Why nobody wants this</h3>
+<p>Repeats create many arrows. Each TAC could be followed by each ACG and by ACT. If you simply walk on, you often end in a dead end with pieces left over. And there is no known fast method: finding a Hamiltonian path is NP-complete. For millions of pieces that is hopeless.</p>
+<p>The first genomes were nevertheless assembled with overlap graphs, using long reads, clever shortcuts and a lot of computing time. But the search for a better graph was worth it.</p>
+{{M:overlap}}
+{{Q:arrow}}
+</section>
+
+<section id="debruijn">
+<h2>Second attempt: each piece is an edge</h2>
+<h3 id="turn">Turn the picture round</h3>
+<p>Make each piece an <b>edge</b> instead of a node. The k-mer TAC becomes an arrow from its prefix TA to its suffix AC. Then glue all nodes with the same name together. This is the <b>de Bruijn graph</b>.</p>
+<div class="key">$$k\text{-mer}\ x_1x_2\dots x_k:\qquad x_1\dots x_{k-1}\ \longrightarrow\ x_2\dots x_k$$</div>
+<ul><li>One edge for each k-mer, also for each repetition: $L-k+1$ edges.</li><li>One node for each <em>different</em> word of length $k-1$: at most $L-k+2$ nodes, fewer if words repeat.</li></ul>
+<p>Now the genome is a walk that uses <b>every edge exactly once</b>. It may visit a node several times.</p>
+<div class="demo" id="d-build"><h4>Build the graph</h4><p class="hint">Type a genome of your own. What happens to the graph when a word repeats?</p><div class="body"></div></div>
+<h3 id="unknown">You do not need the genome</h3>
+<p>The graph is built from the pieces alone, in any order. For each piece draw an arrow from prefix to suffix and use the node again if it already exists. The result is the same as if you had known the genome. That is the whole trick.</p>
+{{M:debruijn}}
+{{Q:nodes}}
+{{Q:edgeq}}
+</section>
+
+<section id="euler">
+<h2>Walk over every bridge once</h2>
+<h3 id="theorem">Euler's theorem</h3>
+<p>In 1736 Leonhard Euler asked whether one can walk through the city of Königsberg and cross each of its seven bridges exactly once. The answer was no, and his reason works for every graph. A walk over every edge of a graph is named after him.</p>
+<div class="def"><h4>When does it work?</h4>
+<p>A connected directed graph has an <b>Eulerian cycle</b> exactly when it is balanced: at each node as many edges arrive as leave.</p>
+<p>It has an <b>Eulerian path</b> that is not a cycle exactly when one node has one more leaving edge (the start), one node has one more arriving edge (the end), and all others are balanced.</p></div>
+<p>The reason is simple. Whenever you arrive at a node in the middle, you must be able to leave it again. So a look at the nodes tells you at once whether there is a solution and where it begins.</p>
+<div class="demo" id="d-walk"><h4>Walk over every edge</h4><p class="hint">The pieces of our small genome. Find the start from the arrows, then click one edge after the other. Use all of them.</p><div class="body"></div></div>
+<h3 id="ant">Never get stuck: Hierholzer's method</h3>
+<p>What if you get stuck with edges left over? Nothing is lost. For a balanced graph:</p>
+<ol><li>Walk at random over unused edges until you can go no further. In a balanced graph this can only happen at the start. So you have a cycle.</li>
+<li>If edges are left, find a node on the cycle with an unused edge.</li>
+<li>Go round the old cycle from that node, then continue with the unused edges until you are stuck again. The cycle has grown.</li>
+<li>Repeat until no edge is left.</li></ol>
+<p>With good bookkeeping, each edge is touched a fixed number of times. The time grows only in proportion to the number of edges. For a path instead of a cycle, add an artificial edge from the end to the start, and remove it afterwards.</p>
+<div class="scroll"><table><thead><tr><th></th><th>Overlap graph</th><th>De Bruijn graph</th></tr></thead><tbody>
+<tr><td>A piece is</td><td>a node</td><td>an edge</td></tr><tr><td>The genome is</td><td>a path through every node</td><td>a walk over every edge</td></tr><tr><td>Named after</td><td>Hamilton</td><td>Euler</td></tr><tr><td>Difficulty</td><td>NP-complete</td><td>proportional to the number of edges</td></tr></tbody></table></div>
+{{M:euler}}
+{{Q:startq}}
+{{Q:balance}}
+</section>
+
+<section id="several">
+<h2>When there are several answers</h2>
+<h3 id="two">One composition, two genomes</h3>
+<p>Our graph has two complete walks. One spells TACGATACTACGG, the other TACTACGATACGG. Both texts have exactly the same 3-mers. No algorithm can tell them apart, because the information is not in the data.</p>
+<p>The cause is the repeat TAC. The genome passes it three times, and the pieces are too short to say which way out belongs to which way in.</p>
+<h3 id="longer">Longer pieces help</h3>
+<p>If $k-1$ is longer than the repeat, the knot opens. With 5-mers only one solution is left.</p>
+<div class="demo" id="d-k"><h4>Longer pieces</h4><p class="hint">Raise k and watch the knots. From which length on is the answer unique?</p><div class="body"></div></div>
+<p>Then why not always use long pieces? Because the reads are not longer, and because with longer words it becomes less likely that <em>every</em> word was really read. More on this in the next chapter.</p>
+{{M:several}}
+{{Q:unique}}
+</section>
+
+<section id="cases">
+<h2>Where it is used</h2>
+<h3 id="corona">January 2020: an unknown virus</h3>
+<p>A man with a severe lung disease lay in a hospital in Wuhan. The usual tests for viruses found nothing. A team read all RNA in a sample from his lungs, 57 million reads, without knowing what they were looking for: human, bacteria, something else.</p>
+<p>The program Megahit, which works with de Bruijn graphs, assembled the reads into 384096 pieces. The longest had 30474 letters, and it resembled a virus known from bats, with 89.1 per cent equal letters. A second program found the same virus, but only in shorter pieces. The ends were checked in the laboratory, and the final genome has 29903 letters. Tests and vaccines all over the world were later built on this text.</p>
+<p>One detail is worth noting: the longest piece was longer than the finished genome. An assembly is a proposal, and its ends are often wrong.</p>
+<h3 id="array">All words on one glass slide</h3>
+<p>De Bruijn himself asked another question: what is the shortest text that contains every word of length $k$? In the same kind of graph, with all possible words as edges, an Eulerian cycle spells it. For the alphabet 0 and 1 and $k=3$, the ring 00010111 contains each of the eight words exactly once.</p>
+<p>Biologists use this to find out which word a protein likes to bind. A slide has to show all 1048576 words of length 10. Written one by one that would be far too many spots. Packed along a de Bruijn sequence, they fit into about 44000 spots.</p>
+{{M:cases}}
+{{Q:proposal}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>What is a de Bruijn graph, and why is it used for assembly?</summary>
+<p>"Each k-mer is an edge from its first k−1 letters to its last k−1 letters, and equal nodes are merged. The genome is then a walk over all edges, an Eulerian path, which can be found in linear time. With an overlap graph I would need a Hamiltonian path, which is NP-complete, and I would have to compare all reads with each other."</p></details>
+<details class="more"><summary>How do you choose k?</summary>
+<p>"A small k connects well but creates knots, because short words repeat. A large k resolves repeats, but more words are missing, and an error spoils more of them. So it depends on read length, coverage and error rate. Many programs try several values and combine them. An odd k is common, because then no word is its own reverse complement."</p></details>
+<details class="more"><summary>Two texts have the same k-mers. Which one is right?</summary>
+<p>"That cannot be decided from the k-mers. I need more information: longer reads, read pairs, or a related genome. An honest program does not choose. It returns the parts that are the same in all solutions."</p></details>
+<details class="more"><summary>Prove that a balanced connected graph has an Eulerian cycle.</summary>
+<p>"I start anywhere and walk over unused edges. I can only get stuck at the start, because every other node has an exit for each entrance. If edges are left over, connectedness gives me a node on the cycle with an unused edge. I turn the cycle so that it starts there and extend it. Each step uses more edges, so it ends with all of them."</p></details>
+<details class="more"><summary>How would you keep a de Bruijn graph of a human genome in memory?</summary>
+<p>"A human genome has about two and a half billion different 31-mers, plus the ones the errors create. I would throw out k-mers that occur only once, since they are mostly errors, and store the rest compactly: two bits for each letter, a Bloom filter for membership, or a succinct structure based on the Burrows-Wheeler transform. The edges need not be stored, I can ask whether the four possible neighbours exist."</p></details>
+<details class="more"><summary>Where does the model with perfect pieces differ from reality?</summary>
+<p>"Reads contain errors, some places are not read at all, others many times, and reads come from both strands. Humans also have two versions of each chromosome. So the graph has dead ends, bubbles and gaps, and the result is a set of longer pieces instead of one text."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Take the genome of a small phage, for example phiX174 with 5386 letters. Cut it into all words of length k and shuffle them. Build the graph, find an Eulerian path with Hierholzer's method and compare it with the original. From which k on is the result unique? Then delete 1 per cent of the words at random and look at what is left.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

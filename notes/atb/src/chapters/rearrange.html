@@ -1,0 +1,120 @@
+<!-- Sources: course slides week 12 a-e (Manikandan Narayanan, after Compeau and Pevzner chapter 6); graded assignment week 12 with its solutions; Compeau and Pevzner, Bioinformatics Algorithms 2nd ed., chapter 6 "Are there fragile regions in the human genome?".
+Course conventions: a permutation is written with the sentinels 0 and n+1, so adjacencies(P) + breakpoints(P) = n + 1 and the identity has 0 breakpoints; the breakpoint graph of two genomes of n blocks has 2n nodes and 3n edges; blocks(P,Q) = nodes/2; d(P,Q) = blocks − cycles.
+Reproduced with src/rea.js: greedy sorting of the mouse X chromosome takes 11 reversals (book, page 306); the slides' example 2 -4 -3 5 -8 -7 -6 1 has 6 breakpoints, greedy takes 5 reversals and the true distance is 4 (both scenarios are on the slides); graded assignment week 12, questions 5 and 6: P = +1 +4 +2 -3 -5 into Q = -1 +3 -4 +2 +5 has the lower bound 3 and takes greedy 5 operations; the identity has 0 breakpoints and n+1 adjacencies; the largest number of breakpoints is n+1.
+Differs from the answer key: graded assignment week 12, question 7 gives 3 as the reversal distance of -2 -1 +4 +6 +7 -3 -5. Two independent exhaustive searches (breadth-first and iterative deepening) show that no scenario of 3 or 4 reversals exists and that 5 are needed. 3 is the breakpoint lower bound, not the distance.
+Measured: of 400 random permutations of 6 blocks, greedy needs more reversals than the true distance in 270, by up to 6 extra; the breakpoint lower bound is strictly below the true distance in 378 of them. The 2-break formula was checked against an exhaustive search over 2-breaks on matchings in 120 of 120 random pairs.
+Human and mouse: 280 synteny blocks of at least half a million letters, 35 cycles, 2-break distance 245; the random breakage model predicts about 140. Book: the mouse X can be sorted in 7 reversals, one of 1070 seven-step scenarios. -->
+
+<section id="why">
+<h2>When whole blocks move</h2>
+<h3 id="blocks">A genome in eleven pieces</h3>
+<p>Everything so far compared sequences letter by letter. Between two mammals that is the wrong resolution. Most human genes have a counterpart in the mouse, and hundreds of them stand in the same order in both. Such a run of genes is a <b>synteny block</b>.</p>
+<p>The X chromosome is a good test case, because its genes have stayed on it throughout mammalian evolution. Written in blocks, the mouse X and the human X are eleven units long instead of 150 million letters. The mouse order, with the human order as the reference, is</p>
+<div class="key">$$(+1\ -7\ +6\ -10\ +9\ -8\ +2\ -11\ -3\ +5\ +4)$$</div>
+<p>A sign says which way the block points. The question of this chapter: how do you get from this order to $(+1\ +2\ \dots\ +11)$, and how many steps does it take?</p>
+<h3 id="slow">Why count the steps</h3>
+<p>Rearrangements are rare compared with single-letter changes. That is what makes them useful: when two species are so distant that the letters have changed beyond recognition, the order of the blocks still carries a signal. In places where point mutations are rare, the order may be the only thing left to compare.</p>
+{{M:why}}
+{{Q:whyq}}
+</section>
+
+<section id="revs">
+<h2>Reversals</h2>
+<h3 id="rev">Flip a stretch</h3>
+<p>The common move is a <b>reversal</b>: a stretch of the chromosome is turned round. The blocks inside it come in the opposite order, and each of them also points the other way, so every sign in the stretch flips.</p>
+<div class="demo" id="d-rev"><h4>Turn a piece round</h4><p class="hint">Can you reach the sorted order? Watch the orange marks while you try.</p><div class="body"></div></div>
+<p>The <b>reversal distance</b> is the smallest number of reversals that turns one order into the other. Sorting against the identity costs nothing in generality: relabel the blocks by their place in the second genome, and every problem becomes "sort this permutation".</p>
+<h3 id="greedy">The obvious method, and what it costs</h3>
+<p>The greedy way: put block 1 where it belongs, then block 2, and so on. Each block takes at most two reversals, one to bring it to its place and one to turn it round, so a permutation of $n$ blocks is sorted in at most $2n-2$ reversals. It always finishes, and it is easy to write.</p>
+<p>It is also often wasteful, because fixing one block can tear apart a stretch that was already in order.</p>
+<div class="demo" id="d-greedy"><h4>Greedy against the best known</h4><p class="hint">Count the steps, then compare with the shortest scenario.</p><div class="body"></div></div>
+{{M:revs}}
+{{Q:greedyq}}
+</section>
+
+<section id="breaks">
+<h2>Counting what is wrong</h2>
+<h3 id="adj">Adjacencies and breakpoints</h3>
+<p>Write the permutation with two sentinels, 0 in front and $n+1$ behind. Look at each neighbouring pair. If the second number is exactly one more than the first, the pair is an <b>adjacency</b>: those two blocks already sit as they should. Otherwise it is a <b>breakpoint</b>.</p>
+<p>A pair such as $(-8\ -7)$ is an adjacency too, although both are inverted, because reading it backwards gives $+7\ +8$. What counts is the difference, not the sign.</p>
+<div class="key">$$\mathrm{adjacencies}(P)+\mathrm{breakpoints}(P)=n+1$$</div>
+<p>There are $n+1$ neighbouring pairs in all, so the two numbers always add up to that. The identity has 0 breakpoints and $n+1$ adjacencies, and no permutation can have more than $n+1$ breakpoints.</p>
+<div class="demo" id="d-break"><h4>Where are the breaks?</h4><p class="hint">Which single reversal removes two of them at once?</p><div class="body"></div></div>
+<h3 id="theorem">A bound you get for free</h3>
+<p>Sorting means removing every breakpoint. A reversal cuts the permutation in two places, so it can remove at most two breakpoints. That gives the <b>breakpoint theorem</b>:</p>
+<div class="key">$$d(P)\ \ge\ \frac{\mathrm{breakpoints}(P)}{2}$$</div>
+<p>It costs one pass over the permutation and it is a true lower bound, so it is worth computing before any search. It is only a bound: most reversals remove fewer than two breakpoints, and in a test over random permutations of six blocks it was strictly below the true distance in 378 of 400 cases.</p>
+{{M:breaks}}
+{{Q:adjq}}
+{{Q:boundq}}
+</section>
+
+<section id="graph">
+<h2>The graph that gives the exact answer</h2>
+<h3 id="ends">Blocks have two ends</h3>
+<p>The trick is to stop looking at blocks and look at their <b>ends</b>. Each block gets a head and a tail, so $n$ blocks give $2n$ points. A genome is then nothing but a set of joins: which end lies next to which. That is all the order is.</p>
+<p>Draw both genomes on the same $2n$ points: the joins of the first in red, the joins of the second in blue. This is the <b>breakpoint graph</b>. Every point has exactly one red and one blue edge, so the picture falls apart by itself into cycles that alternate red, blue, red, blue.</p>
+<div class="demo" id="d-cycle"><h4>Red, blue, and the cycles</h4><p class="hint">Count the cycles. What happens to them when the genomes agree?</p><div class="body"></div></div>
+<h3 id="twobreak">Two cuts and a reconnection</h3>
+<p>A <b>2-break</b> cuts two joins and reconnects the four loose ends the other way. Reversals, and also fusions and fissions of chromosomes, are all 2-breaks, which is why the operation is worth studying on its own.</p>
+<p>Now the counting argument. When the two genomes are equal, every cycle is as short as it can be, and there are exactly $\mathrm{blocks}$ of them. A single 2-break changes the number of cycles by at most one. So you need at least $\mathrm{blocks}-\mathrm{cycles}$ steps, and it can be shown that a 2-break raising the count by one always exists. Hence an exact formula, not a bound:</p>
+<div class="key">$$d(P,Q)=\mathrm{blocks}(P,Q)-\mathrm{cycles}(P,Q)$$</div>
+<p>This is the rare case where a hard-looking distance has a one-line answer. The reversal distance has no formula this simple, which is why the 2-break version is the one that gets used.</p>
+{{M:graph}}
+{{Q:cycq}}
+{{Q:gq}}
+</section>
+
+<section id="cases">
+<h2>Fragile or not</h2>
+<h3 id="fragile">A number that settled an argument</h3>
+<p>In 1973 Susumu Ohno proposed that breakages happen at random places along the chromosome. The model has a sharp consequence: $N$ rearrangements leave about $2N$ blocks behind. Human and mouse share about 280 blocks of at least half a million letters, so the model predicts roughly 140 rearrangements.</p>
+<p>The breakpoint graph on those blocks has 35 cycles, so the 2-break distance is $280-35=245$. At least 245 steps happened, where the model allows about 140. The model is wrong, and the breakages are not spread evenly: some regions break again and again. That is the fragile breakage model, and the argument that overturned the older one is the formula above.</p>
+<h3 id="tumour">Rearrangements in tumours</h3>
+<p>The same machinery turns up in cancer. A tumour genome can carry dozens of rearrangements that the healthy tissue of the same person does not have, and the join points themselves are what matters: a break in the wrong place can fuse two genes into one that drives the cancer. The methods of this chapter read those genomes as orders of blocks instead of strings.</p>
+{{M:cases}}
+{{Q:fragq}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Why compare genomes as permutations rather than as sequences?</summary>
+<p>"Between distant species the letters have diverged, but the order of conserved blocks still carries signal. Reducing two chromosomes of 150 million letters to eleven signed blocks makes the evolutionary question tractable."</p></details>
+<details class="more"><summary>What is a breakpoint, and why count them?</summary>
+<p>"A neighbouring pair in the permutation whose difference is not one, with sentinels at both ends. Each reversal can remove at most two, so the number of breakpoints over two is a free lower bound on the reversal distance."</p></details>
+<details class="more"><summary>What does the breakpoint graph buy you?</summary>
+<p>"It turns the distance into counting. Put both genomes' adjacencies on the same block ends in two colours; they decompose into alternating cycles, and the 2-break distance is blocks minus cycles. That is exact and computable in linear time."</p></details>
+<details class="more"><summary>Is greedy sorting good enough?</summary>
+<p>"It terminates in at most 2n − 2 reversals but it is frequently far from optimal: on the mouse X chromosome it uses eleven reversals where seven suffice. I would use it only as a quick upper bound."</p></details>
+<details class="more"><summary>Your scenario has 245 steps. Is that what happened?</summary>
+<p>"No. It is the minimum number of 2-breaks, and there are many distinct scenarios of that length. Evolution may well have taken more steps. The minimum is a bound and a statistic, not a history."</p></details>
+<details class="more"><summary>How would you build the synteny blocks in the first place?</summary>
+<p>"Find shared k-mers between the two genomes, plot them, and group the ones that line up into diagonals; each cluster of collinear matches becomes a block. The block size threshold then decides the resolution of everything downstream."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Write the breakpoint counter and the greedy method. Take random permutations of eight blocks, compute the greedy length, the lower bound and the true distance by exhaustive search. How often is greedy optimal? How often is the bound tight? Then plot the three against each other.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

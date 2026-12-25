@@ -1,0 +1,89 @@
+<!-- Revision page. Every link is written slug:id. The cheat sheet takes the memory lines of the chapters themselves (require of each sheet.js), so nothing is repeated in a weaker form.
+Numbers used here are the ones already checked in their own chapters; nothing new is claimed. -->
+
+<section id="patterns">
+<h2>Five ideas behind everything</h2>
+<h3 id="five">The whole course in five moves</h3>
+<p>Twenty-three chapters, and almost every method is one of five moves. Recognising which one a question wants is most of the work in an exam and all of it in an interview.</p>
+<ol>
+<li><b>Build the right graph.</b> Then a hopeless search becomes a walk. <a href="assembly.html#debruijn">De Bruijn graphs</a>, <a href="rearrange.html#ends">breakpoint graphs</a>, <a href="signals.html#paths">path search in networks</a>.</li>
+<li><b>Fill a table, then walk back.</b> Every subproblem once. <a href="global.html#table">Alignment</a>, <a href="parsimony.html#small">parsimony</a>, <a href="hmm.html#idea">Viterbi</a>.</li>
+<li><b>Count what is wrong, and bound the answer.</b> <a href="rearrange.html#theorem">Breakpoints</a>, <a href="motifs.html#score">motif scores</a>, <a href="peptides.html#bb">branch and bound</a>.</li>
+<li><b>Guess, improve, repeat.</b> It ends, but not always at the best place. <a href="kmeans.html#lloyd">k-means</a>, <a href="em.html#steps">EM</a>, <a href="gibbs.html#steps">randomised motif search</a>, <a href="nj.html#star">neighbour joining</a>.</li>
+<li><b>Prepare the text once, search it many times.</b> <a href="suffix.html#compact">Suffix structures</a>, <a href="bwt.html#fm">the Burrows-Wheeler index</a>.</li>
+</ol>
+<div class="demo" id="d-which"><h4>Which move is this?</h4><p class="hint">Read the problem, decide, then check.</p><div class="body"></div></div>
+{{M:patterns}}
+{{Q:moveq}}
+</section>
+
+<section id="choose">
+<h2>Which method when</h2>
+<h3 id="table">A question, and what answers it</h3>
+<div class="scroll"><table class="nums"><thead><tr><th>If the question is</th><th>Use</th><th>Cost</th></tr></thead><tbody>
+<tr><td>Where does copying start?</td><td><a href="origin.html#skew">the skew curve</a>, frequent words</td><td>one pass</td></tr>
+<tr><td>Put these reads together</td><td><a href="assembly.html#debruijn">de Bruijn graph</a>, Euler walk</td><td>linear in the reads</td></tr>
+<tr><td>How similar are these two sequences?</td><td><a href="global.html#table">global</a> or <a href="local.html#part">local alignment</a></td><td>$O(nm)$</td></tr>
+<tr><td>The table does not fit in memory</td><td><a href="saving.html#divide">divide and conquer</a></td><td>$O(n)$ memory</td></tr>
+<tr><td>Place a million reads in a genome</td><td><a href="bwt.html#fm">BWT index</a></td><td>built once, then fast</td></tr>
+<tr><td>Which tree fits these distances?</td><td><a href="distance.html#build">additive phylogeny</a> or <a href="nj.html#star">neighbour joining</a></td><td>$O(n^3)$</td></tr>
+<tr><td>Which tree needs fewest changes?</td><td><a href="parsimony.html#small">small parsimony</a></td><td>one pass per column</td></tr>
+<tr><td>Group these samples</td><td><a href="kmeans.html#lloyd">k-means</a> or a <a href="mixtures.html#bell">mixture</a></td><td>rounds until stable</td></tr>
+<tr><td>Which word is the signal?</td><td><a href="motifs.html#search">profiles</a>, <a href="gibbs.html#steps">randomised search</a>, <a href="em.html#motif">EM</a></td><td>many starts</td></tr>
+<tr><td>Which peptide gave this spectrum?</td><td><a href="peptides.html#bb">branch and bound</a>, <a href="peptides.html#board">leaderboard</a></td><td>grows with the alphabet</td></tr>
+<tr><td>How far apart are these genomes?</td><td><a href="rearrange.html#twobreak">blocks minus cycles</a></td><td>linear, and exact</td></tr>
+<tr><td>Which hidden label at each place?</td><td><a href="hmm.html#idea">Viterbi</a>, or <a href="hmm.html#post">posterior decoding</a></td><td>$O(nk^2)$</td></tr>
+</tbody></table></div>
+<h3 id="exact">Exact, bounded, or neither</h3>
+<p>Worth keeping straight, because the right answer to "how good is this?" depends on it.</p>
+<ul><li><b>Exact and quick:</b> alignment tables, parsimony on a given tree, the 2-break distance, Viterbi.</li><li><b>Exact but expensive:</b> brute-force motif search, peptide sequencing on a clean spectrum, reversal distance by search.</li><li><b>A bound you can trust:</b> <a href="rearrange.html#theorem">breakpoints over two</a>, the <a href="motifs.html#median">median string argument</a>.</li><li><b>Heuristics, judged by how often they work:</b> greedy sorting, k-means, EM, Gibbs, the leaderboard.</li></ul>
+{{M:choose}}
+{{Q:costq}}
+{{Q:exactq}}
+</section>
+
+<section id="traps">
+<h2>What goes wrong</h2>
+<h3 id="common">The mistakes that cost marks</h3>
+<p>These come from the chapters' own lists, and nearly all of them are off-by-one or a confusion of two similar things.</p>
+<div class="demo" id="d-traps"><h4>Spot the mistake</h4><p class="hint">Each card states something. Is it right?</p><div class="body"></div></div>
+<h3 id="honest">The one habit worth keeping</h3>
+<p>Every chapter ended at the same place: a number means nothing without something to compare it with. A motif score needs <a href="gibbs.html#advice">shuffled sequences</a>, a peptide match needs <a href="peptides.html#rex">decoys</a>, a tree branch needs a <a href="nj.html#doubt">bootstrap</a>, a model needs a <a href="deepbind.html#careful">proper split</a>, and a learned predictor needs a <a href="today.html#careful">baseline</a>. That habit is the examinable part of judgement.</p>
+{{M:traps}}
+{{Q:nullq}}
+</section>
+
+<section id="mixed">
+<h2>Mixed questions</h2>
+<h3 id="set">Across the whole course</h3>
+<p>No chapter is named. Work out what the question is about first; that is half the exercise.</p>
+{{M:mixed}}
+{{Q:m1}}
+{{Q:m2}}
+{{Q:m3}}
+{{Q:m4}}
+{{Q:m5}}
+{{Q:m6}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

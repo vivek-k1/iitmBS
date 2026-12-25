@@ -1,0 +1,29 @@
+(()=>{
+  let n=10,h=7,q=.5;const m=say(),W=520,pic=svg(W,210,'Likelihood for each value of theta');
+  const lgam=x=>{const g=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.1208650973866179e-2,-.5395239384953e-5];let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(let j=0;j<6;j++)s+=g[j]/++y;return-t+Math.log(2.5066282746310005*s/x)},bin=(k,N)=>Math.exp(lgam(N+1)-lgam(k+1)-lgam(N-k+1));
+  function draw(){const L=p=>bin(h,n)*Math.pow(p,h)*Math.pow(1-p,n-h),mx=L(h/n)||1,X=p=>36+p*(W-60),Y=v=>170-v/mx*150;let d='';for(let p=0;p<=1.0001;p+=.005)d+=(d?'L':'M')+X(p).toFixed(1)+' '+Y(L(p)).toFixed(1);
+    pic.replaceChildren(S('path',{class:'axis',d:`M36 170H${W-20}`}),S('path',{d,class:'c-b'}),S('path',{d:`M${X(h/n)} ${Y(L(h/n))}V176`,style:'stroke:var(--mut);stroke-width:1.5;stroke-dasharray:4 4'}),S('path',{d:`M${X(q)} 14V176`,style:'stroke:var(--o);stroke-width:2'}),S('circle',{cx:X(q),cy:Y(L(q)),r:7,class:'f-o'}),S('text',{x:40,y:22,class:'tick',style:'font-size:13px'},'likelihood'));
+    [0,.5,1].forEach(p=>pic.append(S('text',{x:X(p),y:192,'text-anchor':'middle',class:'tick'},p.toFixed(1))));pic.append(S('text',{x:X(h/n),y:192,'text-anchor':'middle',class:'tick',style:'fill:var(--mut)'},(h/n).toFixed(2)));
+    m.textContent=`${h} heads in ${n} tosses. For θ = ${q.toFixed(2)} the probability of exactly this result is ${L(q).toExponential(2).replace('e-','· 10^−')}. The largest value is at ${(h/n).toFixed(2)}${Math.abs(q-h/n)<.011?', where you are now':''}.`}
+  const sl=slider('Heads',0,n,1,h,String,x=>{h=x;draw()});
+  body('d-like').append(slider('Tosses',4,40,2,n,String,x=>{const r=h/n;n=x;h=Math.min(Math.max(0,Math.round(r*n)),n);sl.set(h);sl.querySelector('input').max=n;draw()}),sl,slider('θ',0,1,.01,q,x=>x.toFixed(2),x=>{q=x;draw()}),pic,m);draw();
+})();
+(()=>{
+  const R=[[5,0],[0,5],[4,1],[5,0],[4,1],[2,3]],S0={'Both 0.5':[.5,.5],'0.6 and 0.5':[.6,.5],'0.9 and 0.2':[.9,.2]};let s='0.6 and 0.5',t,k,H;const m=say(),tab=el('div',{}),pl=svg(500,120,'Log likelihood after each round');
+  const LL=t=>R.reduce((a,[h,q])=>a+Math.log(.5*Math.pow(t[0],h)*Math.pow(1-t[0],q)+.5*Math.pow(t[1],h)*Math.pow(1-t[1],q)),0);
+  function draw(msg){const r=R.map(([h,q])=>{const a=Math.pow(t[0],h)*Math.pow(1-t[0],q),b=Math.pow(t[1],h)*Math.pow(1-t[1],q);return a+b?a/(a+b):.5}),c='padding:4px 9px;text-align:center';
+    tab.replaceChildren(el('div',{class:'scroll'},el('table',{class:'nums',style:'min-width:0;width:auto'},el('thead',{},el('tr',{},...['Round','Heads','Tails','Coin 1','Coin 2'].map(x=>el('th',{style:c,text:x})))),el('tbody',{},...R.map(([h,q],i)=>el('tr',{},el('td',{style:c,text:String(i+1)}),el('td',{style:c,text:String(h)}),el('td',{style:c,text:String(q)}),el('td',{style:c+';color:var(--b);font-weight:600',text:r[i].toFixed(2)}),el('td',{style:c+';color:var(--o);font-weight:600',text:(1-r[i]).toFixed(2)})))))));
+    const lo=Math.min(...H),hi=Math.max(...H,lo+.01),X=i=>40+i*Math.min(28,430/Math.max(1,H.length-1)),Y=v=>96-(v-lo)/(hi-lo)*72;pl.replaceChildren(S('path',{class:'axis',d:'M34 100H480'}),S('text',{x:34,y:16,class:'tick',style:'font-size:13px'},'log likelihood'),S('path',{class:'c-b',d:H.map((v,i)=>(i?'L':'M')+X(i)+' '+Y(v)).join('')}),...H.map((v,i)=>S('circle',{cx:X(i),cy:Y(v),r:3.5,class:'f-b'})));
+    m.textContent=`${msg} Round ${k}: coin 1 comes up heads with ${t[0].toFixed(3)}, coin 2 with ${t[1].toFixed(3)}. Log likelihood ${neg(H[k],3)}.${t[0].toFixed(3)===t[1].toFixed(3)&&k?' Both coins stay equal: with equal parameters every round is split half and half.':''}`}
+  const start=()=>{t=[...S0[s]];k=0;H=[LL(t)];draw('Start.')},step=q=>{for(let z=0;z<q;z++){const r=R.map(([h,c])=>{const a=Math.pow(t[0],h)*Math.pow(1-t[0],c),b=Math.pow(t[1],h)*Math.pow(1-t[1],c);return a+b?a/(a+b):.5});t=[0,1].map(j=>{let H1=0,N=0;R.forEach(([h,c],i)=>{const w=j?1-r[i]:r[i];H1+=w*h;N+=w*(h+c)});return N?H1/N:t[j]});k++;H.push(LL(t))}draw(q===1?'E-step: the shares. M-step: new values.':`${q} rounds.`)};
+  body('d-coins').append(choice('Start',Object.keys(S0).map(x=>[x,x]),s,x=>{s=x;start()}),tab,pl,m,row(btn('One round',()=>step(1)),btn('Ten rounds',()=>step(10),'btn quiet'),btn('Start again',start,'btn quiet')));start();
+})();
+(()=>{
+  const X=mfPlant(6,26,'TTGACCTA',1,dnRnd(7)),D=X.D,k=8,N=D.map((_,i)=>'s'+(i+1));let P,n,H,seq=0;const m=say(),box=el('div',{}),lg=svg(360,140,'Logo of the profile'),bar=svg(500,110,'Weights of the windows');
+  function draw(msg){const Z=mfE(D,P),w=Z[seq],mx=Math.max(...w),best=D.map((s,i)=>Z[i].indexOf(Math.max(...Z[i])));
+    box.replaceChildren(lgSeqs(D,best,k,N,{cold:[seq]}));lgLogo(lg,P,360,140);
+    const Xp=j=>30+j*(450/w.length);bar.replaceChildren(S('path',{class:'axis',d:`M26 86H${Xp(w.length)+4}`}),S('text',{x:26,y:14,class:'tick',style:'font-size:13px'},`weights of the windows of ${N[seq]}`));w.forEach((v,j)=>{const h=v/mx*62;bar.append(S('rect',{x:Xp(j),y:86-h,width:450/w.length-2,height:Math.max(h,1.2),style:`fill:var(${v===mx?'--o':'--b'});opacity:${v===mx?1:.45}`}))});
+    m.textContent=`${msg} Round ${n}, log likelihood ${neg(mfLL(D,P),2)}. In ${N[seq]} the best place now has the weight ${mx.toFixed(2)}${mx>.9?', so it is almost settled':mx<.3?', so nothing is settled yet':''}. Consensus ${mfCons(mfWords(D,best,k))}.`}
+  const start=()=>{P=mfProf(mfWords(D,mfStart(D,k,Math.random),k),1);n=0;H=[];draw('Start: profile of words chosen at random.')},step=q=>{for(let i=0;i<q;i++){P=mfM(D,mfE(D,P),k,0);n++}draw(q===1?'E-step: weights for all windows. M-step: new profile from the weighted counts.':`${q} rounds.`)};
+  body('d-motif').append(choice('Sequence',N.map((x,i)=>[x,i]),0,x=>{seq=x;draw('')}),box,lg,el('div',{class:'scroll'},bar),m,row(btn('One round',()=>step(1)),btn('Ten rounds',()=>step(10),'btn quiet'),btn('New start',start,'btn quiet')));bar.style.maxWidth='500px';start();
+})();

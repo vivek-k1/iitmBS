@@ -1,0 +1,154 @@
+<!-- Sources: Scott, Ideker, Karp, Sharan: Efficient algorithms for detecting signaling pathways in protein interaction networks (RECOMB 2005, J Comput Biol 13:133). Read 2026-12-25: 4389 proteins, 14319 interactions (DIP, February 2004); three features; negatives random pairs with p=0.1397; 99.9 per cent success; time for 100 paths: length 8 294 s, 9 1241 s, 10 5613 s; exhaustive 1009 s and 17405 s for 8 and 9; 60 of 100 paths of length 8 enriched (p<0.05); pheromone, filamentous growth, cell wall, HOG (rank 11).
+Colour coding: Alon, Yuster, Zwick, J ACM 42 (1995) 844. Path length = number of nodes, as in the paper.
+Imatinib: Hochhaus et al., NEJM 2017;376:917: median follow-up 10.9 years, estimated overall survival at 10 years 83.3 per cent; long-term survival before kinase inhibitors below 15 per cent (PMC6306882). Funded by Novartis.
+Checked by code: colour coding equals brute force on the demo network in 20000 colourings for k=4 and k=5; share of rounds with the best path 0.094 (k=4). -->
+
+<section id="message">
+<h2>A message for the nucleus</h2>
+<h3 id="sense">How a cell senses the world</h3>
+<p>An immune cell follows a bacterium. A fat cell notices insulin in the blood and stores energy. The signal arrives at the outside of the cell, but the decision is made inside, in the nucleus, where genes are switched on and off.</p>
+<p>In between there is a relay. A receptor in the cell membrane catches the signal. It activates a protein inside, which activates the next one. Many of these messengers are <b>kinases</b>: proteins that switch on others by attaching a phosphate group. At the end stands a transcription factor, which acts on genes. Such a chain is called a <b>signalling pathway</b>.</p>
+<h3 id="net">From a cell to a graph</h3>
+<p>In the laboratory one can test which proteins touch each other. Draw a node for each protein and an edge for each pair that interacts. The result is a protein interaction network. A signalling pathway is then a path in this graph:</p>
+<ul><li>it begins at a receptor, a node from a set $S$,</li><li>it ends at a transcription factor, a node from a set $T$,</li><li>it has $k$ nodes, and none occurs twice. Such a path is called <b>simple</b>.</li></ul>
+<p>In this chapter the length of a path is its number of <em>nodes</em>. Many books count edges. Always check which one is meant.</p>
+{{M:message}}
+{{Q:simple}}
+</section>
+
+<section id="weights">
+<h2>How sure is an edge?</h2>
+<h3 id="noise">Experiments make mistakes</h3>
+<p>Tests on thousands of proteins at once deliver many false hits and miss many true ones. So an edge should not say yes or no, but how likely the interaction is. For this we collect clues for each pair of proteins:</p>
+<ul><li>$x_1$: how often the contact was observed,</li><li>$x_2$: how similarly the two genes are switched on, as a correlation,</li><li>$x_3$: how strongly their neighbourhoods in the network overlap.</li></ul>
+<h3 id="logistic">Logistic regression</h3>
+<p>The clues are weighted, added and pressed into a number between 0 and 1:</p>
+<div class="key">$$P(\text{true}\mid x)=\frac1{1+e^{-(\beta_0+\beta_1x_1+\beta_2x_2+\beta_3x_3)}}$$</div>
+<p>The weights $\beta$ are learned from examples. Positive examples are well-known interactions. Negative ones are hard to find, because nobody publishes "these two do not touch". So one takes random pairs and accepts that a few of them are wrong.</p>
+<div class="demo" id="d-edge"><h4>How sure are we of an edge?</h4><p class="hint">Made-up weights, true formula. Can an edge that was seen only once become likely?</p><div class="body"></div></div>
+<h3 id="logs">From products to sums</h3>
+<p>If the edges are independent, the probability of a whole path is the product of its edges. Products of small numbers are unpleasant for a computer, and most graph algorithms add. The negative logarithm turns one into the other:</p>
+<div class="key">$$-\ln(p_1p_2\cdots p_{k-1})=\sum_i-\ln p_i$$</div>
+<p>The most likely path has the largest product, so it has the <b>smallest</b> sum. A path with $k$ nodes has $k-1$ edges.</p>
+<div class="ex"><h4>Example: a path with four nodes</h4>
+<p>The edges have the probabilities 0.9, 0.7 and 0.6. The product is 0.378.</p>
+<p>The sum is $0.105+0.357+0.511=0.973$, and $e^{-0.973}=0.378$.</p></div>
+{{M:weights}}
+{{Q:product}}
+{{Q:neglog}}
+</section>
+
+<section id="paths">
+<h2>Why the search is hard</h2>
+<h3 id="easy">The easy version</h3>
+<p>If the number of nodes does not matter, the task is simple. All values $-\ln p$ are at least 0, so a detour never helps. Dijkstra's algorithm finds the best path, and it is automatically simple.</p>
+<p>But the best path without a length is often just one or two very certain edges. Real pathways are longer. So we want the best simple path with exactly $k$ nodes.</p>
+<h3 id="hard">The hard version</h3>
+<p>Now a program has to remember which nodes it has used, so that none occurs twice. If $k$ is the number of all nodes, this is the problem of the Hamiltonian path, which is NP-hard. Nobody knows a method that is fast for every graph.</p>
+<p>Trying all paths means up to about $n^k$ of them. For a network with $n=4389$ proteins and $k=8$ this is $1.4\cdot10^{29}$. In a real network each protein has only a few neighbours, so it is far less, but the number still explodes with the length.</p>
+<p>There is hope: the graph is large, but $k$ is small. Can we put the whole difficulty into $k$?</p>
+{{M:paths}}
+{{Q:hardq}}
+</section>
+
+<section id="colour">
+<h2>Colour coding</h2>
+<h3 id="idea">Paint first, search afterwards</h3>
+<p>Give every node one of $k$ colours at random. Then search only for paths on which <b>every colour occurs once</b>. Such a path is called colourful.</p>
+<ul><li>A colourful path is always simple, because a node that occurred twice would bring its colour twice.</li><li>So the program does not have to remember which <em>nodes</em> it used, only which <em>colours</em>. With $k$ colours there are only $2^k$ sets of colours, no matter how large the network is.</li></ul>
+<h3 id="luck">The catch</h3>
+<p>The best path may be missed, because two of its nodes happen to have the same colour. How likely is it that it is colourful? Each of the $k$ nodes has $k$ possible colours, so there are $k^k$ colourings of the path. In $k!$ of them all colours differ:</p>
+<div class="key">$$P(\text{colourful})=\frac{k!}{k^k}$$</div>
+<p>For $k=4$ this is $24/256=0.094$. In about 9 of 100 rounds we find the best path. In the others we find another one, or none. So we simply paint again and keep the best result.</p>
+<div class="demo" id="d-colour"><h4>Colour again</h4><p class="hint">We search for the best path with four nodes from R1 or R2 to T1 or T2. In which share of the rounds will the truly best one appear?</p><div class="body"></div></div>
+<h3 id="more">More colours than nodes</h3>
+<p>With $x$ colours for a path of $k$ nodes, the first node has $x$ choices, the second $x-1$ and so on:</p>
+<div class="key">$$P=\frac{x(x-1)\cdots(x-k+1)}{x^k}$$</div>
+<p>With 6 instead of 4 colours, 0.094 becomes 0.278. The price is a larger table. With fewer colours than nodes, no path can be colourful, and the probability is 0.</p>
+{{M:colour}}
+{{Q:four}}
+{{Q:five}}
+</section>
+
+<section id="table">
+<h2>The table of colours</h2>
+<h3 id="state">What is stored</h3>
+<p>For each node $v$ and each set of colours $X$, let $W(v,X)$ be the best score of a path that ends at $v$ and uses each colour of $X$ exactly once. With scores $w=-\ln p$, best means smallest.</p>
+<div class="key">$$W(v,X)=\min_{u}\ \bigl[W(u,\,X\setminus\{c(v)\})+w(u,v)\bigr]$$</div>
+<p>Here $u$ runs over all neighbours of $v$ whose colour lies in $X$ without $c(v)$. A receptor $s$ begins with $W(s,\{c(s)\})=0$, all other single nodes with infinity. The answer stands at the transcription factors, for the set of all $k$ colours.</p>
+<p>Why is this allowed? If you cut off the last node of a best colourful path, the rest must be the best path for its own end and its own colours. Otherwise you could exchange it and improve the whole.</p>
+<div class="demo" id="d-table"><h4>Fill the table</h4><p class="hint">Three colours, paths of three nodes. Go one step further each time. Which entries appear that do not lead to the goal?</p><div class="body"></div></div>
+<h3 id="cost">What it costs</h3>
+<p>There are $n\cdot2^k$ entries. In one round every edge is looked at for each set, so the time grows with $2^k\cdot m$ for $m$ edges. The network may be large, only $k$ is expensive.</p>
+{{M:table}}
+{{Q:states}}
+</section>
+
+<section id="trials">
+<h2>How many rounds?</h2>
+<h3 id="enough">Until you are sure enough</h3>
+<p>One round succeeds with probability $p=k!/k^k$. All of $N$ independent rounds fail with $(1-p)^N$. We want this to be at most $\varepsilon$, for example 0.01:</p>
+<div class="key">$$N\ge\frac{\ln\varepsilon}{\ln(1-p)}$$</div>
+<p>There is a simple bound. For every $k$, $k!/k^k$ is larger than $e^{-k}$. So $e^k\ln(1/\varepsilon)$ rounds are always enough. The exact number is smaller.</p>
+<div class="demo" id="d-trials"><h4>How many rounds?</h4><p class="hint">What costs more: one more node, or ten times the certainty?</p><div class="body"></div></div>
+<p>One node more multiplies the rounds by about 2.6 and the table by 2. Ten times the certainty adds only a fixed number of rounds. That is typical for randomised algorithms: certainty is cheap.</p>
+{{M:trials}}
+{{Q:rounds}}
+</section>
+
+<section id="cases">
+<h2>What came out of it</h2>
+<h3 id="yeast">Known paths in yeast</h3>
+<p>In 2005 four researchers applied this method to baker's yeast, with 4389 proteins and 14319 interactions. The program did not know any pathway. It found the known chain by which yeast cells answer to the scent of a partner, and largely those for growth in threads and for the cell wall. Another known chain, the answer to salt, came only 11th.</p>
+<p>Of the 100 best paths with eight nodes, 60 contained noticeably many proteins with the same task. Some wrong steps had a simple cause: an edge was missing in the data, and the program took a detour. A hundred paths with ten nodes took about an hour and a half. For nine nodes, colour coding was 14 times as fast as trying everything.</p>
+<h3 id="imatinib">A path that never sleeps</h3>
+<p>In one form of blood cancer, chronic myeloid leukaemia, two chromosomes have exchanged pieces. The join creates a kinase, BCR-ABL1, that is always switched on. The cell receives the message "divide" although nobody sent it.</p>
+<p>The drug imatinib blocks exactly this kinase. In a large study, patients treated with it were followed for almost 11 years. The estimated survival after ten years was 83.3 per cent. Before such drugs, fewer than 15 per cent survived for a long time. The study was paid for by the maker. Still, it is one of the best examples of why it is worth knowing the path of a signal: you can interrupt it.</p>
+<h3 id="elsewhere">The same idea elsewhere</h3>
+<p>Colour coding can look for small patterns in any large network, for example rings of accounts that send money in a circle, or repeated building blocks in circuits. The question is always the same: a small structure without repeated nodes in a huge graph.</p>
+{{M:cases}}
+{{Q:detour}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Explain colour coding in four sentences.</summary>
+<p>"I want a simple path with k nodes in a large graph, which is NP-hard in general. I colour the nodes at random with k colours and search only for paths in which all colours differ. That needs a table over sets of colours, 2 to the k, instead of sets of nodes. A given path is colourful with probability k factorial over k to the k, so I repeat with new colours until the chance of missing it is small."</p></details>
+<details class="more"><summary>Why not simply use Dijkstra's algorithm with the negative logarithm?</summary>
+<p>"For the most likely path of any length that is exactly right, because the weights are not negative. But it prefers short paths. With a fixed number of nodes it would have to know which nodes were used, and this information does not fit into Dijkstra's single value for each node."</p></details>
+<details class="more"><summary>What does fixed-parameter tractable mean?</summary>
+<p>"The running time is some function of a small parameter times a polynomial in the size of the input. Here the function is roughly 2e to the power k. So the network may have a million nodes as long as the path is short. For k near the number of nodes it does not help."</p></details>
+<details class="more"><summary>Where do negative examples for protein interactions come from?</summary>
+<p>"Usually random pairs, since most pairs do not interact. Some of them are wrong. That is acceptable if it is few, and one can lower their weight. I would also check that the model does not only learn that well-studied proteins have more edges."</p></details>
+<details class="more"><summary>How do you test whether a path you found means something?</summary>
+<p>"I compare with random networks that have the same number of edges at each node, and with random weights. Then I test whether the proteins share a function more often than by chance, with a correction for many tests. In the end only an experiment decides."</p></details>
+<details class="more"><summary>The method gives a wrong answer with probability 0.1 per cent. Is that acceptable?</summary>
+<p>"Each further round lowers it by a constant factor, so I can choose it. The data themselves are far less certain than 99.9 per cent. If a guarantee is required, the random colours can be replaced by a fixed family of colourings that is certain to work, but it is slower in practice."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Download the yeast network from the database STRING and keep only edges with a high score. Write the table with bit masks for the sets of colours. Search for paths with six nodes from a receptor to the transcription factor STE12. Count how many rounds you need until the best path no longer changes, and compare with the formula.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

@@ -1,0 +1,125 @@
+<!-- Sources: weekly notes and assignment on tries, suffix trees and arrays; past papers (counting of edges and nodes, children of a node, leaves, suffix array to text); Compeau and Pevzner, chapter 9; Gusfield 1997. Weiner 1973, Ukkonen 1995, Manber and Myers 1990.
+Counts recomputed: AGTCCAGT$ 13 edges in the tree with the branch for the lone $, 12 without (agrees with the answer key); patterns GTC AGC GTGC GTA CAGT: 13 edges.
+MUMmer: Delcher et al., NAR 1999: suffix tree, two strains of M. tuberculosis of about 4 million letters, two Mycoplasma species, human and mouse section; 30 s to 2 min; 2002 version: original needed much memory. Opened 2026-12-26. -->
+
+<section id="search">
+<h2>Where does this word occur?</h2>
+<h3 id="reads">Millions of questions to the same text</h3>
+<p>The human genome is known. If you want to know how <em>your</em> genome differs, you need not assemble it anew. You cut it into short reads and look for each read's place in the known genome. This is called read mapping. The task is a search: one long text, millions of short patterns.</p>
+<h3 id="brute">Letter by letter</h3>
+<p>The simplest method lays the pattern on every place of the text and compares. For a text of length $n$ and a pattern of length $m$ this takes up to $n\cdot m$ steps. With three billion letters and a million reads of 100 letters, that is far too much: up to $3\cdot10^{17}$ comparisons.</p>
+<p>The text is always the same, only the patterns change. So prepare the text <b>once</b>, thoroughly, and then answer each question fast. Such a preparation is called an <b>index</b>, like the one at the end of a book.</p>
+{{M:search}}
+{{Q:brutecost}}
+</section>
+
+<section id="trie">
+<h2>Tries: share the beginnings</h2>
+<h3 id="patterns">A tree of words</h3>
+<p>Many words begin alike. A <b>trie</b> stores a set of words so that common beginnings are stored only once. Each edge carries one letter, and each word is a path from the root. (The name comes from re<em>trie</em>val. Many say "try".)</p>
+<div class="ex"><h4>Example: three words</h4>
+<p>GAT, GAC and TA have $3+3+2=8$ letters. In the trie, GA is shared, so there are only 6 edges: G, A, T, C and T, A.</p></div>
+<p>The number of edges lies between two limits. If no two words begin with the same letter, nothing is shared, and there are as many edges as letters. If each word is the beginning of the next longer one, there are only as many as the longest word has letters.</p>
+<h3 id="suffixtrie">The trick with the endings</h3>
+<p>Turn the matter round and put the <em>text</em> into a trie, not the patterns. Every word inside a text is the beginning of one of its endings. An ending from some place to the end is called a <b>suffix</b>. So put all suffixes into a trie, and you can look up <em>every</em> word:</p>
+<ul><li>Follow the letters of the pattern from the root.</li><li>If you get stuck, the pattern does not occur.</li><li>If you get through, the leaves below tell all the places at which it begins.</li></ul>
+<p>The search takes only as many steps as the pattern has letters, no matter how long the genome is.</p>
+<h3 id="dollar">What the dollar sign is good for</h3>
+<p>We put a special sign, &#36;, at the end of the text. It occurs nowhere else and comes before all letters in the alphabet. Without it, a suffix could be the beginning of another one and would end somewhere in the middle of the tree. With it, each suffix ends in its own leaf. So a text of $n$ signs, &#36; included, has $n$ leaves.</p>
+{{M:trie}}
+{{Q:trieedges}}
+</section>
+
+<section id="compact">
+<h2>From the trie to the suffix tree</h2>
+<h3 id="size">The trie is too large</h3>
+<p>All suffixes together have $n(n+1)/2$ signs. For a genome this is hopeless. But look at the picture: there are long chains without a fork. They need no nodes of their own.</p>
+<h3 id="compress">Pull the chains together</h3>
+<p>In the <b>suffix tree</b>, each chain without a fork becomes a single edge that carries a whole word. Now every inner node has at least two children. With $n$ leaves there can be at most $n-1$ inner nodes, so at most $2n-2$ edges. The tree grows only in proportion to the text.</p>
+<p>The words on the edges need no space of their own either. It is enough to note where the word stands in the text: beginning and length, two numbers.</p>
+<div class="demo" id="d-tree"><h4>Trie and tree</h4><p class="hint">Type a text of up to nine letters. How many edges are left after pulling the chains together?</p><div class="body"></div></div>
+<h3 id="count">Counting correctly</h3>
+<ul><li>The suffix trie has as many edges as the labels in the suffix tree have signs.</li><li>A tree always has one node more than edges.</li><li>A node has at most as many children as there are different signs, for DNA five: A, C, G, T and &#36;.</li><li>The shortest suffix is &#36; alone. Some count its branch, others leave it out. Read the question carefully: the result differs by one edge and one node.</li></ul>
+<h3 id="repeats">Reading off repeats</h3>
+<p>An inner node means: this word is followed by at least two different signs, so it occurs at least twice. The inner node with the longest way from the root therefore gives the <b>longest repeat</b>. If you put two texts into one tree, the deepest node with leaves from both gives the longest common substring. Both can be found in one walk through the tree.</p>
+{{M:tree}}
+{{Q:edges}}
+{{Q:children}}
+</section>
+
+<section id="array">
+<h2>The suffix array</h2>
+<h3 id="sorted">A sorted list is enough</h3>
+<p>A suffix tree is small in theory, but large in practice: around 20 bytes for each letter, 60 gigabytes for a human genome. A much simpler idea needs only 4: sort all suffixes alphabetically and note only where each begins. This list of numbers is the <b>suffix array</b>.</p>
+<div class="ex"><h4>Example: ACACGT&#36;</h4>
+<div class="scroll"><table class="nums"><thead><tr><th>Begins at</th><th>Suffix</th></tr></thead><tbody><tr><td>6</td><td>&#36;</td></tr><tr><td>0</td><td>ACACGT&#36;</td></tr><tr><td>2</td><td>ACGT&#36;</td></tr><tr><td>1</td><td>CACGT&#36;</td></tr><tr><td>3</td><td>CGT&#36;</td></tr><tr><td>4</td><td>GT&#36;</td></tr><tr><td>5</td><td>T&#36;</td></tr></tbody></table></div>
+<p>The suffix array is 6, 0, 2, 1, 3, 4, 5. We count from 0. The first entry is always the place of the &#36;.</p></div>
+<h3 id="binary">Search by halving</h3>
+<p>All suffixes that begin with the pattern stand side by side in the sorted list. So look in the middle: does the pattern come before or after? Then only half is left, and so on. With $n$ suffixes and a pattern of length $m$ this takes about</p>
+<div class="key">$$m\cdot\log_2 n$$</div>
+<p>steps. For the human genome, $\log_2 n$ is only about 32.</p>
+<div class="demo" id="d-bin"><h4>Halve the list</h4><p class="hint">How many comparisons will it take to find the first suffix that begins with the pattern?</p><div class="body"></div></div>
+<h3 id="between">From the tree to the array and back</h3>
+<p>If you go through the suffix tree and always take the children in alphabetical order, with &#36; first, you meet the leaves in the order of the suffix array. The other way round, the array together with the lengths of the common beginnings of neighbours is enough to rebuild the tree.</p>
+<h3 id="recover">Even the text can be recovered</h3>
+<p>If you know the suffix array and how often each letter occurs, you know the text. In the example, the counts are A 2, C 2, G 1, T 1. The sorted suffixes begin with &#36;, then twice A, twice C, G, T. So at the places 0 and 2 there is an A, at 1 and 3 a C, at 4 a G and at 5 a T: ACACGT.</p>
+{{M:array}}
+{{Q:firstsa}}
+{{Q:recoverq}}
+</section>
+
+<section id="cases">
+<h2>Where it is used</h2>
+<h3 id="mummer">Two strains of tuberculosis</h3>
+<p>In 1999 the genomes of two strains of the tuberculosis bacterium were available, each about four million letters long. Where do they differ? A full alignment table would have had $1.6\cdot10^{13}$ cells. The program MUMmer put both genomes into one suffix tree and read off the long sections that occur exactly once in each and agree. These anchors were sorted, and only the small gaps in between had to be aligned.</p>
+<p>For its test pairs the program needed between 30 seconds and two minutes. The weak point was the memory, as the authors themselves wrote about the first version. The idea has remained: first find sure anchors, then fill the gaps. You know it from <a href="saving.html#minimap">long reads</a>.</p>
+<h3 id="primer">A word that only the virus has</h3>
+<p>For a laboratory test one needs a short word that occurs in the genome of a virus, but not in the human genome. Otherwise the test reacts to the patient. This is the shortest substring that one text has and the other has not. Put both into one tree, and look for the place where a branch belongs to only one of them.</p>
+<h3 id="texts">Copied sentences</h3>
+<p>The same method finds long equal sections in two essays, repeated parts in program code or in a very long log file. "Longest common substring" is a favourite question in interviews for this reason.</p>
+{{M:cases}}
+{{Q:anchor}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>What is a suffix array, and what is it good for?</summary>
+<p>"The starting positions of all suffixes in alphabetical order. All occurrences of a pattern form one block in it, so I find them by binary search in m times log n. It replaces a suffix tree in most cases and needs much less memory."</p></details>
+<details class="more"><summary>Compare suffix tree and suffix array.</summary>
+<p>"The tree answers a search in m steps and makes many questions easy, such as the longest repeat. But it takes about 20 bytes for each letter. The array takes 4, is simple and kind to the cache, and costs a logarithm more. Together with the array of common prefixes it can do almost everything the tree can."</p></details>
+<details class="more"><summary>Find the longest repeated substring in a text.</summary>
+<p>"I sort the suffixes. The two suffixes with the longest common beginning are neighbours in the sorted list. So I compute the common beginning for each pair of neighbours and take the maximum. In the suffix tree it is the inner node with the greatest depth in letters."</p></details>
+<details class="more"><summary>Find the longest common substring of two texts.</summary>
+<p>"I join them with a separator that occurs in neither, sort the suffixes and look at neighbours that come from different texts. The longest common beginning among these is the answer. With a table it would take n times m."</p></details>
+<details class="more"><summary>How expensive is it to build a suffix array?</summary>
+<p>"Sorting suffixes naively costs n squared log n in the worst case, because each comparison can be long. Prefix doubling gives n log n or n log squared n, and there are linear methods such as SA-IS. For DNA with long repeats, the naive way is really slow."</p></details>
+<details class="more"><summary>When would you use a hash table of k-mers instead?</summary>
+<p>"If all patterns have the same length or I only need seeds of fixed length. A hash table is simple and very fast. The suffix structures are better if the length varies, or if I want the longest possible match."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Build the suffix array of a bacterial genome with a simple method and measure the time. Then find the longest repeat. In many bacteria it is a part of the genes for the ribosome, several thousand letters long. Compare it with the length of the reads you would need to assemble this genome in one piece.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

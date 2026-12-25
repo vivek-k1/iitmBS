@@ -1,0 +1,120 @@
+<!-- Sources: course slides on sequence models; Alipanahi, Delong, Weirauch and Frey, Predicting the sequence specificities of DNA- and RNA-binding proteins by deep learning, Nature Biotechnology 2015. Numbers in the text measured with src/netw.js: one filter of 8 letters, learning rate 0.5, 900 steps, 120 sequences, 60 runs: mean 0.87, median 0.93, lowest 0.65, five runs below 0.70, none below chance.
+DeepBind: f(s) = net_W(pool(rect_b(conv_M(s)))); padding of m−1 on both sides with 0.25 in every row; rect_b(v) = v if v > 0 else 0; mutation map (p(S')−p(S))·max(0, p(S), p(S')); 927 models from 12 terabases of data; trained on protein binding microarrays, HT-SELEX, ChIP-seq and CLIP-seq.
+TERT promoter: Huang and others, Science 2013, C228T and C250T create an ETS binding site, in 50 of 70 melanomas. -->
+
+<section id="limit">
+<h2>Where a profile stops</h2>
+<h3 id="indep">Columns that know nothing of each other</h3>
+<p>A <a href="motifs.html#profile">profile</a> multiplies the columns together. That is the same as saying: what sits in the third place says nothing about the fifth. For many proteins this is close enough. For others it is wrong. Some factors accept A at one place <em>or</em> G at another, but not both, and no product of columns can say that.</p>
+<p>Three more things a profile cannot do. It assumes the site has one fixed length. It needs the sites to be aligned. And it has no way to use the sequence around the site, which often decides whether the protein actually binds.</p>
+<h3 id="data">Enough data to learn from</h3>
+<p>Experiments now give hundreds of thousands of measured sequences for a single protein: how strongly it binds, measured on chips, by repeated selection from a random pool, or across the genome. With that much data one can learn the rule itself instead of assuming the shape of it.</p>
+{{M:limit}}
+{{Q:indepq}}
+</section>
+
+<section id="parts">
+<h2>Four steps</h2>
+<h3 id="chain">From letters to one number</h3>
+<p>The model of DeepBind turns a sequence into a single score through four steps, each simple:</p>
+<div class="key">$$f(s)=\mathrm{net}_W\big(\mathrm{pool}(\mathrm{rect}_b(\mathrm{conv}_M(s)))\big)$$</div>
+<ol><li><b>conv:</b> slide several short weight matrices along the sequence, and note the value at every place.</li><li><b>rect:</b> subtract a threshold and set everything below zero to zero.</li><li><b>pool:</b> keep only the largest value of each matrix over the whole sequence.</li><li><b>net:</b> combine these few numbers into one score.</li></ol>
+<p>The first step is the <a href="motifs.html#scan">sliding of a profile</a> you already know, done with several profiles at once and with the logarithms added instead of the probabilities multiplied.</p>
+<h3 id="onehot">The sequence as a table</h3>
+<p>Each letter becomes a column with a 1 in its row and 0 elsewhere. The ends are padded, so a site that sits at the very edge can still be found. The padding is filled with 0.25 everywhere, which stands for "could be anything".</p>
+<div class="demo" id="d-conv"><h4>Slide and threshold</h4><p class="hint">Change the threshold. What happens to the places that only nearly match?</p><div class="body"></div></div>
+{{M:parts}}
+{{Q:padq}}
+{{Q:poolq}}
+</section>
+
+<section id="pool">
+<h2>Keeping only the maximum</h2>
+<h3 id="why">Where, and how many</h3>
+<p>Pooling throws away where the match was and keeps only how good the best one was. That is exactly right for binding: the protein does not care where its site sits, only that it is there. It also makes the input length unimportant, since one number comes out whatever the length.</p>
+<p>The price is real. Two sites are no better than one, because only the maximum survives. The original work therefore passes on the average of the rectified values as well: the maximum shows that one good site is there, the average catches the cumulative effect of several weaker ones.</p>
+<h3 id="rect">Why the threshold matters</h3>
+<p>Without the step that cuts off at zero, the whole chain would be one long linear calculation, and a sum of linear things is linear. The model could then do no more than a single matrix. The cut is what makes it able to learn "this <em>and</em> that".</p>
+{{M:pool}}
+{{Q:rectq}}
+</section>
+
+<section id="learn">
+<h2>Learning the matrices</h2>
+<h3 id="how">Nudging the weights</h3>
+<p>All the numbers of the model, the matrices, the thresholds and the last weights, start at random and are improved by the same rule: compute the score for a batch of sequences, see how wrong it is, and change every number a little in the direction that makes the error smaller. This is the same climbing as in <a href="em.html#up">EM</a>, only on an error instead of a likelihood, and downhill.</p>
+<div class="demo" id="d-train"><h4>Watch it learn</h4><p class="hint">Guess how many of the test sequences it gets right after training. Then run it.</p><div class="body"></div></div>
+<p>Run it a few times and the number moves: most runs land between 0.85 and 0.99, the middle one at 0.93, but about one in twelve stays below 0.70. One matrix, a random start and 120 sequences are not much, and a bad start ends on a filter that has caught only part of the word. The lesson of the <a href="gibbs.html#count">last chapters</a> holds here too: judge a method by many runs, not by one.</p><p>The real models are trained on hundreds of thousands of sequences, with sixteen matrices of 24 letters each, and the settings are chosen automatically.</p>
+<h3 id="why-k">What the matrices become</h3>
+<p>After training, a matrix can be drawn as a <a href="motifs.html#logo">sequence logo</a>, and the known motifs appear, found by the model without being told. The difference to a profile is what happens next: several matrices together, and the way they are combined, let the model say things a single profile cannot.</p>
+{{M:learn}}
+{{Q:lossq}}
+</section>
+
+<section id="read">
+<h2>Asking the model why</h2>
+<h3 id="mut">Changing one letter</h3>
+<p>A model that gives a number and no reason is hard to use. The way out is simple: change one letter and see how the score moves. Doing this for every letter and every possible change gives a <b>mutation map</b>. The authors weight it so that changes at places with a high score count more:</p>
+<div class="key">$$\big(p(\hat S)-p(S)\big)\cdot\max\big(0,p(S),p(\hat S)\big)$$</div>
+<div class="demo" id="d-map"><h4>Which letters matter?</h4><p class="hint">Which places can be changed freely? Which must not be touched?</p><div class="body"></div></div>
+<h3 id="disease">A single letter that matters</h3>
+<p>This turns the model into a tool for variants. Two changes in the control region of the gene TERT were found in most melanomas studied, at two places a few letters apart. Each one creates a binding site for a family of factors where there was none, and the gene is switched on in cells where it should be silent.</p>
+<p>A map like the one above shows this at a glance: at that place the score jumps when the letter changes. Most changes in such regions do nothing. The value of the method is telling the few apart from the many.</p>
+{{M:read}}
+{{Q:mutq}}
+</section>
+
+<section id="cases">
+<h2>What came of it</h2>
+<h3 id="scale">Nine hundred models</h3>
+<p>The 2015 work trained models for 927 proteins, from about 12 terabases of sequence data, and the same program learned from four quite different kinds of experiment without being changed. The models beat the older methods on data they had not seen.</p>
+<h3 id="after">What followed</h3>
+<p>Later models added more layers, learned on whole genomes, and predicted not only binding but also whether a region is open and which marks sit on it. The pattern stayed the same: a learned matrix as the first step, something nonlinear after it, and a way to ask the model which letters mattered.</p>
+<h3 id="careful">Where to be careful</h3>
+<ul><li>A model learns the experiment as much as the biology. Sequences from one kind of experiment carry its own biases.</li><li>Binding in a dish is not binding in a cell, where the DNA is packed and other proteins compete.</li><li>A score is not a cause. The model says that a letter changes its own output, not that a disease follows.</li><li>Without a proper split by region, a model can look good by recognising neighbourhoods it has already seen.</li></ul>
+{{M:cases}}
+{{Q:careq}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Why a convolutional network for sequences?</summary>
+<p>"A filter sliding along the sequence is a learned motif scanner, and max-pooling makes the score independent of where the site is and of how long the input is. It is the same scan as a position weight matrix, but the matrix is learned and several of them combine nonlinearly."</p></details>
+<details class="more"><summary>What can it capture that a PWM cannot?</summary>
+<p>"Dependence between positions, several alternative motifs combined, variable spacing, and context around the core site. A PWM multiplies independent columns, so it cannot express 'A here or G there, but not both'."</p></details>
+<details class="more"><summary>What is the rectifier for?</summary>
+<p>"Without a nonlinearity the whole network collapses into one linear map, which is no more expressive than a single matrix. The rectifier also acts as a threshold, so weak partial matches contribute nothing."</p></details>
+<details class="more"><summary>How do you interpret the model?</summary>
+<p>"I visualise each filter as a sequence logo, and I compute a mutation map: the change in predicted score for every possible single-letter substitution, weighted so that changes at high-scoring positions dominate. That points at the letters the model relies on."</p></details>
+<details class="more"><summary>How do you validate it?</summary>
+<p>"Split by genomic region or chromosome, never at random, so that overlapping or neighbouring sequences do not appear in both sets. Compare against a PWM baseline. Check performance on a different experimental platform if one exists."</p></details>
+<details class="more"><summary>The model predicts a variant is damaging. What does that mean?</summary>
+<p>"It means the predicted binding of this one protein changes. It is a hypothesis about a mechanism, not evidence of disease. I would check whether the factor is expressed in the relevant tissue and look for experimental support."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Take a known motif, plant it in half of 2000 random sequences, and train a small model with one filter. Does the logo of the filter come out as the motif? Then plant two motifs and demand that the sequence has both. Can one filter do it? Can two?</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

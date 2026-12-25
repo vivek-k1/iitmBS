@@ -1,0 +1,114 @@
+<!-- Sources: course slides (algorithm table: greedy, randomised, Gibbs); past papers 2023 to 2025 (which steps are random, difference after one round, the next set of words, free parameters 3l); Compeau and Pevzner, chapter 2; Lawrence and others, Science 1993. All numbers computed with src/motif.js.
+Paper reproduced: profile 0.4/0.2 and the sequences TACCT, ATGTC, CGGCG, ACTAA give ACCT, ATGT, CGGC, ACTA.
+Measured on the demo data (8 sequences of 32 letters, planted word TTGACCTA with one change each): the planted set has the score 8; the greedy method and the median string also find it; of 2000 starts of the randomised search 8 per cent reach 8 or better; of 500 runs of Gibbs with 200 steps, 29 per cent.
+Lawrence and others 1993: Gibbs sampling for subtle signals, shown on helix-turn-helix proteins, lipocalins and prenyltransferases. -->
+
+<section id="luck">
+<h2>Why chance helps</h2>
+<h3 id="greedy">The weakness of a straight way</h3>
+<p>The greedy method of the <a href="motifs.html#greedy">last chapter</a> goes through the sequences once and never looks back. If the second sequence sends it in the wrong direction, everything after that is lost.</p>
+<p>And trying all sets of places is hopeless. So we do something that sounds strange: begin with a set chosen at random, and improve it.</p>
+<h3 id="why">A random start is not hopeless</h3>
+<p>If a motif is strongly conserved, even a profile built from mostly random words leans a little towards it, because some of the random words happen to sit near real sites. That small lean is enough to pull the next set closer.</p>
+<p>One start may still end badly. So run it many times and keep the best result. This is the same idea as the many starts of <a href="kmeans.html#plus">k-means</a>.</p>
+{{M:luck}}
+{{Q:whyq}}
+</section>
+
+<section id="random">
+<h2>Randomised motif search</h2>
+<h3 id="steps">Three steps</h3>
+<ol><li>Choose one word at random in each sequence.</li><li>Build the profile of these words, with pseudocounts.</li><li>In every sequence, take the most probable word under this profile. These are the new words.</li></ol>
+<p>Repeat steps 2 and 3. As soon as the score no longer falls, stop and report the best set. Then start again from new random words.</p>
+<p>Note how radical step 3 is: <em>all</em> words are thrown away and chosen anew. The method can change everything in one round, which is its strength, and also why it sometimes jumps away from a good solution.</p>
+<div class="demo" id="d-rand"><h4>From chance to a motif</h4><p class="hint">How many rounds does it take? Run it a few times: does it always find the same thing?</p><div class="body"></div></div>
+<h3 id="stop">It ends</h3>
+<p>The run goes on only while the score falls. As soon as a round leaves it unchanged or raises it, the run stops and reports the best set it had. Since the score is a whole number that cannot fall below 0, and strictly falls while the run continues, the run must end: in these data after three rounds on average, never more than ten. That is why one can afford thousands of starts.</p>
+{{M:random}}
+{{Q:nextq}}
+{{Q:endq}}
+</section>
+
+<section id="gibbs">
+<h2>One step at a time</h2>
+<h3 id="one">Leave one out</h3>
+<p>Changing everything at once is a wide jump. <b>Gibbs sampling</b> moves more carefully. In each step:</p>
+<ol><li>Choose one of the $t$ sequences at random, and take its word out.</li><li>Build the profile from the other $t-1$ words.</li><li>Score every window of the chosen sequence with this profile.</li><li>Draw a new word for it, with a probability proportional to its score. Not the best one: a draw.</li></ol>
+<p>So chance enters three times: at the start, in the choice of the sequence, and in the draw. Building the profile is the only step without it.</p>
+<div class="demo" id="d-gibbs"><h4>Draw a new word</h4><p class="hint">Which window has the best chance? Watch how the set improves over many steps, and how it sometimes gets worse.</p><div class="body"></div></div>
+<h3 id="why-draw">Why draw instead of take the best?</h3>
+<p>If you always take the best window, a wrong word can hold its place for ever: the profile supports it, and it supports the profile. The draw gives the second best window a chance, and that is how the method escapes.</p>
+<p>It is the same idea as in <a href="parsimony.html#swap">the search for a tree</a>, but with a twist: here a worse step is allowed, which lets the method leave a peak that is not the highest one.</p>
+<h3 id="diff">Not the same after one step</h3>
+<p>The two methods differ even from the same start. The randomised search builds its profile from all $t$ words and then picks the best window in every sequence, which is a fixed result. Gibbs leaves one sequence out, so its profile is another one, and it draws instead of picking. Two runs of Gibbs from the same start usually go different ways.</p>
+<p>Gibbs also keeps the best set it has seen, because the current set can get worse again. Without that, a late unlucky draw would throw away the result.</p>
+{{M:gibbs}}
+{{Q:randq}}
+{{Q:diffq}}
+</section>
+
+<section id="compare">
+<h2>Which one finds it?</h2>
+<h3 id="count">Counting the successes</h3>
+<p>The only honest test is to hide a motif in random sequences and look how often a method finds it. Eight sequences of 32 letters, a word of 8 letters planted in each with one letter changed:</p>
+<div class="demo" id="d-race"><h4>A hundred runs</h4><p class="hint">Guess first: how many of 100 starts find the planted motif?</p><div class="body"></div></div>
+<p>With these data the planted set has the score 8. Of 2000 random starts of the first method, about 8 per cent reach it. Of 500 runs of Gibbs with 200 steps each, about 29 per cent. The lesson is not which method is best, but that a single run proves nothing.</p>
+<h3 id="advice">What to do in practice</h3>
+<ul><li>Many starts, and keep the best score.</li><li>Look at how often the best score comes back. If it appears once in a thousand runs, be careful.</li><li>Compare with shuffled sequences, as in the last chapter.</li><li>If you can, give the method the shorter regions: a hundred letters instead of a thousand makes the needle easier to find.</li></ul>
+{{M:compare}}
+{{Q:runsq}}
+</section>
+
+<section id="cases">
+<h2>Where the dice were thrown</h2>
+<h3 id="lawrence">Signals too faint to see</h3>
+<p>In 1993 a group around Charles Lawrence brought Gibbs sampling to sequence analysis. Their goal were patterns that no eye and no earlier program could find: proteins whose shared piece is only a vague similarity, spread over a few places.</p>
+<p>They showed it on a family of DNA-binding proteins with a shape called helix-turn-helix, and on two further families. The method found their shared pattern without being told where to look. The paper made Gibbs sampling a standard tool of the field, and the idea is older than the data it is used on today.</p>
+<h3 id="meme">A program with options</h3>
+<p>Later programs took the harsher assumptions away. The best known, MEME, allows a sequence to contain the site several times, or not at all. It uses the method of the <a href="em.html#steps">next chapter</a> instead of drawing, and it reports how surprising a found motif is. Those two things, flexible counts and a measure of surprise, are what turn a search into a usable tool.</p>
+{{M:cases}}
+{{Q:lawq}}
+</section>
+
+<section id="interview">
+<h2>In an interview</h2>
+<h3 id="asked">Questions and strong answers</h3>
+<p>Say your own answer aloud first. Then open the example and compare.</p>
+<details class="more"><summary>Explain randomised motif search.</summary>
+<p>"Pick one window per sequence at random, build a profile with pseudocounts, replace every window by the most probable one under that profile, repeat until the score stops falling. One run is a local search, so I do thousands of restarts and keep the best."</p></details>
+<details class="more"><summary>How does Gibbs sampling differ?</summary>
+<p>"It changes one sequence at a time. It removes one sequence, builds the profile from the rest, and samples a new window with probability proportional to its score instead of taking the maximum. That makes smaller, less greedy moves and lets it leave local optima."</p></details>
+<details class="more"><summary>Why sample instead of taking the best window?</summary>
+<p>"Taking the best makes the method deterministic given the profile, and it can lock onto a wrong site that supports its own profile. Sampling keeps a chance of moving elsewhere, and in the long run it explores the distribution rather than one peak."</p></details>
+<details class="more"><summary>Your result changes every time you run it. Is the program broken?</summary>
+<p>"No, both methods are randomised. I fix the seed for reproducibility, run many restarts, and report the best score together with how often it was reached. If the best score appears only once in a thousand runs, I do not trust it."</p></details>
+<details class="more"><summary>What do you do about the assumption of one site per sequence?</summary>
+<p>"I use a tool that relaxes it, such as MEME with zero or more sites per sequence. Otherwise a sequence without a site contributes a random window that blurs the profile."</p></details>
+<details class="more"><summary>Where else do you meet this kind of sampling?</summary>
+<p>"Gibbs sampling is a general method for drawing from a complicated joint distribution by updating one variable at a time from its conditional. It is used in Bayesian models, in image analysis, and in the inference of population structure."</p></details>
+<h3 id="project">Something small to build</h3>
+<div class="ex"><h4>An evening project</h4><p>Write both methods. Plant a word of 15 letters with four changes in ten sequences of 600 letters, the classic hard case. How often does each find it in 1000 starts? Then plot the score against the round and see how the two move differently.</p></div>
+{{Q:first}}
+</section>
+
+<section id="map">
+<h2>Mind map</h2>
+<p>Click any branch to go to that part. Hide the leaves to see how much you can recall.</p>
+{{MAP}}
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+<p>Hide the formulas and rebuild each one from its memory line. Then click a row to check it.</p>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<p>Enter an answer and press Check. If it is wrong, the page looks for the usual mistakes and tells you which one you made.</p>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>
