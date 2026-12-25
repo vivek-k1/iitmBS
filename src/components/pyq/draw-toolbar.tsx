@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Circle, Eraser, Minus, MousePointer2, Pencil, Redo2, Shapes, Square, Trash2, Type, Undo2, X } from "lucide-react";
+import { ArrowUpRight, Circle, Eraser, Minus, MousePointer2, Pencil, Redo2, Square, Trash2, Type, Undo2, X } from "lucide-react";
 import { clearDrawing, redoDrawing, undoDrawing, useDrawingState, type Brush, type DrawTool } from "@/lib/pyq/drawings";
 
 /** A pen line that fades out towards its end. */
@@ -18,7 +18,7 @@ function FadingLine({ className }: { className?: string }) {
 /** "currentColor" is black on the white sheet and follows the text colour on a question, so it works in dark mode. */
 const COLORS = [["currentColor", "Black"], ["#e5484d", "Red"], ["#3b82f6", "Blue"], ["#2f9e44", "Green"], ["#f08c00", "Orange"]] as const;
 type Icon = typeof Pencil | typeof FadingLine;
-const TOOLS: [DrawTool, string, Icon][] = [["pen", "Pen", Pencil], ["smart", "Smart pen: makes your circles, boxes, triangles, lines and arrows neat", Shapes], ["fade", "Disappearing ink", FadingLine], ["eraser", "Eraser", Eraser]];
+const TOOLS: [DrawTool, string, Icon][] = [["pen", "Pen: circles, boxes, triangles, lines and arrows come out neat (undo to keep yours)", Pencil], ["fade", "Disappearing ink", FadingLine], ["eraser", "Eraser", Eraser]];
 const SHAPES: [DrawTool, string, Icon][] = [["move", "Select and move", MousePointer2], ["text", "Type text", Type], ["line", "Line", Minus], ["arrow", "Arrow", ArrowUpRight], ["rect", "Rectangle", Square], ["ellipse", "Circle", Circle]];
 const SIZES = [[2.5, "Thin"], [6, "Thick"]] as const;
 

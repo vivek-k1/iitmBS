@@ -490,7 +490,7 @@ export function PracticeSession({ paperId, card, fresh = false, startAt = "" }: 
   ];
   const sheetQuestion = phase === "exam" && mode === "learn" && sheet ? (scroll && scored.find((item) => item.questionId === sheet)) || question : null;
   // Text, shapes and moving belong to the rough sheet; on the question those fall back to the pen.
-  const questionBrush: Brush = ["pen", "smart", "fade", "eraser"].includes(brush.tool) ? brush : { ...brush, tool: "pen" };
+  const questionBrush: Brush = ["pen", "fade", "eraser"].includes(brush.tool) ? brush : { ...brush, tool: "pen" };
   const block = (item: PyqQuestion) => (
     <QuestionBlock key={item.questionId} paper={paper} question={item} response={responses[item.questionId] || EMPTY} mode={mode}
       revealed={!!revealed[item.questionId]} hints={hints[item.questionId] || 0} bookmarked={bookmarks.includes(item.questionId)}

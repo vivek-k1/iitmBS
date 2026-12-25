@@ -169,7 +169,7 @@ export function DrawSurface({ docKey, brush, enabled, frameAt, frameOf, onMove, 
     live.current.setAttribute("transform", `translate(${frame.x} ${frame.y}) scale(${frame.scale})`);
     path.setAttribute("stroke", used.color);
     path.setAttribute("stroke-width", String(used.size));
-    path.setAttribute("d", inkPath({ tool: used.tool === "fade" || used.tool === "smart" ? "pen" : used.tool as Stroke["tool"], points, size: used.size }));
+    path.setAttribute("d", inkPath({ tool: used.tool === "fade" ? "pen" : used.tool as Stroke["tool"], points, size: used.size }));
   }
   function erase(at: { x: number; y: number }) {
     const all = getStrokes(docKey);
@@ -283,9 +283,9 @@ export function DrawSurface({ docKey, brush, enabled, frameAt, frameOf, onMove, 
     // A click with a shape tool draws nothing.
     if (isShape(tool) && now.points.length < 2) return;
     const all = getStrokes(docKey), ink = isShape(tool) ? now.points : soften(now.points);
-    const drawn: Stroke = { id, tool: tool === "smart" ? "pen" : tool as Stroke["tool"], color, size, points: ink, ...(part && { part, width }) };
+    const drawn: Stroke = { id, tool: tool as Stroke["tool"], color, size, points: ink, ...(part && { part, width }) };
     changeDrawing(docKey, [...all, drawn]);
-    if (tool !== "smart") return;
+    if (tool !== "pen") return;
     // The neat shape is a step of its own, so one undo brings back what was drawn by hand.
     const last = all[all.length - 1], arrow = last && last.part === part ? arrowFrom(last, now.points, now.frame.scale) : null;
     const shape = arrow ? null : recognise(now.points, now.frame.scale);
