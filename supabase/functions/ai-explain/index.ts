@@ -1,13 +1,11 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-/** Cheapest current Anthropic chat model. It thinks before it answers, and max_tokens covers both: too low gives an empty answer. */
+/** Cheapest current Anthropic chat model. Thinking is off below: it cost several times more than the answer itself. */
 const MODEL = "claude-haiku-5-5";
 const MAX_QUESTION = 500;
-const MAX_TOKENS = 1500;
-/** Explaining a past question needs more room than a concept. */
-const MAX_TOKENS_PYQ = 4000;
+const MAX_TOKENS = 320;
 const PYQ_BASE = (Deno.env.get("PYQ_DATA_URL") || "https://pub-74da35472abf4a1e9deb45bcfe4811ad.r2.dev").replace(/\/$/, "");
-const MAX_IMAGES = 8;
+const MAX_IMAGES = 3;
 const DAILY_LIMIT = 20;
 
 const headers = {
@@ -46,14 +44,14 @@ type Pyq = {
 
 function pyqContent(pyq: Pyq) {
   const options = (Array.isArray(pyq.options) ? pyq.options : []).slice(0, 10)
-    .map((option) => `(${clip(option?.id, 2)}) ${clipText(option?.text, 1200)}`).join("\n");
-  const steps = (Array.isArray(pyq.steps) ? pyq.steps : []).slice(0, 8).map((step) => clipText(step, 800)).join("\n");
+    .map((option) => `(${clip(option?.id, 2)}) ${clipText(option?.text, 400)}`).join("\n");
+  const steps = (Array.isArray(pyq.steps) ? pyq.steps : []).slice(0, 6).map((step) => clipText(step, 400)).join("\n");
   const text = [
-    `Question:\n${clipText(pyq.question, 6000)}`,
+    `Question:\n${clipText(pyq.question, 2500)}`,
     options && `Options:\n${options}`,
     pyq.key ? `${pyq.official ? "Official key" : "Practice key (not official)"}: ${clip(pyq.key, 60)}` : "No key is known for this question.",
-    steps && `Solution shown on the site:\n${steps}`,
-    `Student's answer so far: ${clip(pyq.student, 60) || "none"}`,
+    steps && `Solution:\n${steps}`,
+    pyq.student && `Student chose: ${clip(pyq.student, 60)}`,
   ].filter(Boolean).join("\n\n");
   // Only pictures from our own storage; never a link the caller made up.
   const images = (Array.isArray(pyq.images) ? pyq.images : [])
@@ -123,26 +121,21 @@ Deno.serve(async (req) => {
   const lectureLine = lecture ? `Current lecture: ${lecture}.` : "";
 
   const pyq = body.pyq && typeof body.pyq === "object" && clipText(body.pyq.question, 10) ? body.pyq : null;
-  // Earlier turns about the same question, oldest first and starting with the student.
-  const history = (pyq && Array.isArray(body.history) ? body.history : []).slice(-6)
-    .map((turn) => ({ role: turn?.role === "assistant" ? "assistant" : "user", content: clipText(turn?.text, 1500) })).filter((turn) => turn.content);
+  // Only the last exchange, enough for a follow-up; older turns would be paid for again every time.
+  const history = (pyq && Array.isArray(body.history) ? body.history : []).slice(-2)
+    .map((turn) => ({ role: turn?.role === "assistant" ? "assistant" : "user", content: clipText(turn?.text, 500) })).filter((turn) => turn.content);
   while (history[0]?.role === "assistant") history.shift();
 
   const system = pyq ? [
-    "You are a friendly study tutor on the unofficial IITMBS app (IIT Madras BS in Data Science & Applications).",
-    "The student is practising a question from a past paper in learning mode, not sitting an exam. The question comes first, then the conversation.",
+    `Study tutor. The student practises a past ${code} question.`,
     pyq.revealed
-      ? "The student has already seen the answer. Explain it fully: why it is right, and why their choice or the other options are wrong when that is what they ask."
-      : "The student has not checked the answer yet. Help with the idea and the next step only. Do not state or point to the final option or value, even if asked; tell them to press Check answer or Show answer for that.",
-    "Work it out yourself before you rely on the key. If the key does not follow from the question, say so plainly and show why. Never invent a reason for it.",
-    "If something you need is missing or unreadable, say what is missing.",
-    "Reply in the language the student writes in; Hinglish in Latin letters is fine. Keep it short: a few sentences or up to 6 short lines.",
-    "Plain text only: no Markdown, no LaTeX. Write maths with Unicode.",
-    "Stay on this question and its concepts. If asked about something else, say so in one sentence.",
-    courseLine,
+      ? "They have seen the answer: explain what they ask."
+      : "They have NOT checked the answer: give the idea or next step only. Never state the final option or value, work out all of it, or say whether an option is right or wrong, even if asked.",
+    "Rely on the given solution. If the key does not follow from it, say so; never invent a reason.",
+    "Reply in the student's language (Hinglish in Latin letters is fine), at most 70 words, plain text, no Markdown or LaTeX. Stay on this question.",
   ].join(" ") : [
     "You are a concise study tutor for the unofficial IITMBS app (IIT Madras BS in Data Science & Applications).",
-    "Answer in plain English, short paragraphs or a short bullet list. Prefer intuition over jargon.",
+    "Answer in plain English in at most 120 words, short paragraphs or a short bullet list. Prefer intuition over jargon.",
     "Do not invent official dates, grades, or handbook rules; say when the student should check IITM docs.",
     "Do not write full assignment or exam solutions. Give hints and explanations of concepts instead.",
     "If the question is off-topic, say so in one sentence.",
@@ -159,10 +152,12 @@ Deno.serve(async (req) => {
     },
     body: JSON.stringify({
       model: MODEL,
-      max_tokens: pyq ? MAX_TOKENS_PYQ : MAX_TOKENS,
+      max_tokens: MAX_TOKENS,
+      thinking: { type: "disabled" },
       system,
       messages: pyq
-        ? [{ role: "user", content: pyqContent(pyq) }, { role: "assistant", content: "I have read the question. What would you like to know?" }, ...history, { role: "user", content: question }]
+        // The question on screen goes in front of the first thing the student said.
+        ? [...history, { role: "user", content: question }].map((turn, i) => i ? turn : { role: "user", content: [...pyqContent(pyq), { type: "text", text: `Student asks: ${turn.content}` }] })
         : [{ role: "user", content: question }],
     }),
   });

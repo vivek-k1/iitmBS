@@ -7,7 +7,7 @@ import type { PyqContentBlock, PyqPaper, PyqQuestion, ResponseValue } from "@/li
 import { readInvokeError } from "../ai-explain";
 import { useCompanion } from "../companion-provider";
 
-const LIMIT = 500;
+const LIMIT = 300;
 type Turn = { role: "user" | "assistant"; text: string };
 
 const plain = (html?: string) => String(html || "")
@@ -56,7 +56,7 @@ export default function AskAi({ paper, question, response, revealed, correct }: 
   const answered = question.type === "nat" ? !!response.nat : response.optionIds.length > 0;
   const ideas = revealed
     ? [answered && correct === false ? "Why is my answer wrong?" : "Explain the solution in simple words", ...(question.options.length ? ["Why are the other options wrong?"] : [])]
-    : ["Help me start", "Explain the concept behind this"];
+    : ["Explain the concept behind this"];
 
   async function ask(words: string) {
     const asked = words.trim().slice(0, LIMIT);
@@ -69,7 +69,7 @@ export default function AskAi({ paper, question, response, revealed, correct }: 
     setTurns((list) => [...list, { role: "user", text: asked }]);
     try {
       const { data, error: failed } = await client.functions.invoke("ai-explain", {
-        body: { question: asked, course: { code: paper.code, title: paper.subject }, pyq: describe(paper, question, response, revealed), history: turns.slice(-6) },
+        body: { question: asked, course: { code: paper.code, title: paper.subject }, pyq: describe(paper, question, response, revealed), history: turns.slice(-2) },
       });
       const body = data as { answer?: string; error?: string; remaining?: number | null } | null;
       const problem = failed ? await readInvokeError(failed) : body?.error || (body?.answer ? "" : "No answer came back. Try again in a moment.");
