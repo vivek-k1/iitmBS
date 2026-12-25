@@ -89,6 +89,17 @@ if (!fs.existsSync(LOCAL)) {
   process.exit(1);
 }
 
+// Always refresh public/pyq/catalog.json from the source of truth right before uploading,
+// so a forgotten "prepare-catalog" step can never publish a stale catalog to R2.
+{
+  const src = path.join(ROOT, "data", "pyq", "catalog.json");
+  const dest = path.join(LOCAL, "catalog.json");
+  if (fs.existsSync(src)) {
+    fs.copyFileSync(src, dest);
+    console.log(`Refreshed ${path.relative(ROOT, dest)} from data/pyq/catalog.json before publishing.`);
+  }
+}
+
 const endpoint = `https://${accountId}.r2.cloudflarestorage.com`;
 const client = new AwsClient({
   accessKeyId: accessKey,
@@ -114,7 +125,9 @@ async function uploadOne(file) {
     body,
     headers: {
       "Content-Type": contentType(file.key),
-      "Cache-Control": "public, max-age=86400",
+      // catalog.json changes whenever papers are added; keep it short-lived so new papers
+      // show up quickly instead of being hidden behind a day-long cache.
+      "Cache-Control": file.key === "catalog.json" ? "public, max-age=300" : "public, max-age=86400",
     },
   });
   if (!res.ok) {
