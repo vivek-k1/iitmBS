@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Bookmark, Check, ChevronLeft, Flag, Lightbulb, NotebookPen, Pencil, Sparkles, X } from "lucide-react";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
+import { goBack } from "@/lib/go-back";
 import { pyqAsset } from "@/lib/pyq/assets";
 import { loadPractice, sourcePaperId, touchLists, updateMistakes } from "@/lib/pyq/collect";
 import { deleteDrawings, questionKey, redoDrawing, setActiveDrawing, undoDrawing, type Brush } from "@/lib/pyq/drawings";
@@ -529,7 +530,7 @@ export function PracticeSession({ paperId, card, fresh = false, startAt = "" }: 
       if (event.detail > 0 && button && !button.matches("[data-option], [aria-haspopup]")) button.blur();
     }}>
       <header className="relative z-20 flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-line bg-surface px-3 py-1.5 sm:px-4">
-        <Link href={papersHref} onClick={() => persist()} className="-ml-1 inline-flex min-h-9 items-center gap-0.5 pr-1 text-sm text-muted hover:text-ink"><ChevronLeft aria-hidden="true" className="size-4" />Papers</Link>
+        <Link href={papersHref} onClick={(event) => { persist(); goBack(event); }} className="-ml-1.5 inline-flex min-h-10 shrink-0 items-center gap-0.5 rounded-full border border-line pl-2 pr-3 text-sm text-ink hover:bg-hover"><ChevronLeft aria-hidden="true" className="size-4" />Back</Link>
         <p className="min-w-0 flex-1 truncate text-sm"><span className="font-medium">{paper.code}</span> · {examLabel(paper.examType)} · {paper.term}{paper.slot && paper.slot !== "NA" ? ` ${slotLabel(paper.slot)}` : ""}</p>
         <button type="button" className="hidden min-h-9 rounded-full border border-line px-3 text-xs hover:bg-hover sm:block" onClick={() => setDialog("restart")}>Start again</button>
         {phase === "exam" && (

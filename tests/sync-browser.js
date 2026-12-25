@@ -445,7 +445,7 @@ async (page) => {
     const startPaper = library.getByRole("link", { name: "2026T3, Start", exact: true })
     await startPaper.tap()
     await library.getByRole("heading", { name: "Question 1", exact: true }).waitFor()
-    await library.getByRole("link", { name: "Papers", exact: true }).tap()
+    await library.getByRole("link", { name: "Back", exact: true }).tap()
     await library.waitForURL((url) => url.pathname === "/practice/" && url.searchParams.get("code") === "CS1002" && url.searchParams.get("exam") === "quiz1")
     await library.waitForLoadState("networkidle")
     await library.getByRole("heading", { name: /^CS1002/ }).waitFor()
@@ -454,7 +454,7 @@ async (page) => {
     if (!(await startPaper.getAttribute("href"))?.includes("&fresh=1")) fail("Start would carry over the untouched attempt's timer")
     await startPaper.tap()
     await library.getByRole("button", { name: /Option A/ }).tap()
-    await library.getByRole("link", { name: "Papers", exact: true }).tap()
+    await library.getByRole("link", { name: "Back", exact: true }).tap()
     const resumePaper = library.getByRole("link", { name: "2026T3, Resume", exact: true })
     const neighboringBookmark = practiceId + "-s2-q1"
     await library.evaluate((id) => localStorage.setItem("companion-pyq-bookmarks", JSON.stringify([id])), neighboringBookmark)
@@ -471,7 +471,7 @@ async (page) => {
       await library.getByRole("menuitem", { name, exact: true }).tap()
     }
     await library.getByRole("heading", { name: "Question 2", exact: true }).waitFor()
-    await library.getByRole("link", { name: "Papers", exact: true }).tap()
+    await library.getByRole("link", { name: "Back", exact: true }).tap()
     await resumePaper.waitFor()
     const attempt = await library.evaluate((id) => JSON.parse(localStorage.getItem("companion-pyq-attempt-" + id)), practiceId)
     if (attempt.index !== 1 || attempt.responses[practiceId + "-q1"].status !== "marked" ||

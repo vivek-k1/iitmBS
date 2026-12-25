@@ -29,7 +29,7 @@ function courseBar(course) {
     ...(course.tips?.length ? [["Common problems", `${home}#problems`]] : []),
   ];
   const icon = (d, size) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true"><path d="${d}"/></svg>`;
-  return `<header class="cbar"><div><details><summary aria-label="Course navigation">${icon("M12 19l-7-7 7-7M19 12H5", 15)}<span>Courses</span>${icon("M6 9l6 6 6-6", 13)}</summary><div><a href="${site}tools/my-term/">My courses</a><a href="${site}courses/">All courses</a><a href="${site}">Home</a></div></details>`
+  return `<header class="cbar"><div><a class="back" href="${home}" aria-label="Back">${icon("M12 19l-7-7 7-7M19 12H5", 16)}<span>Back</span></a>`
     + `<span class="code">${course.code}</span><a class="name" href="${home}" title="${text(course.title)}">${text(course.title)}</a>`
     + `<nav class="tabs" aria-label="Course">${tabs.map(([label, href]) => `<a href="${href}"${label === "Notes" ? ' aria-current="true"' : ""}>${text(label)}</a>`).join("")}</nav>`
     + `<select aria-label="Course section">${tabs.map(([label, href]) => `<option value="${href}"${label === "Notes" ? " selected" : ""}>${text(label)}</option>`).join("")}</select>`

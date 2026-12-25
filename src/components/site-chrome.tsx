@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowLeft, BookOpen, ChevronDown, Flower2, Menu, Moon, Search, Sun, X } from "lucide-react";
+import { goBack } from "@/lib/go-back";
 import { THEMES, useTheme, type Theme } from "./theme-provider";
 import { useCompanion } from "./companion-provider";
 import { FestiveFooter } from "./festive-footer";
@@ -164,17 +165,6 @@ export function Navbar({ courseSections, linkSections }: { courseSections: NavSe
   // A course page gets its own slim bar: a way back, the course title and tabs, and sign-in.
   const compact = /^\/courses\/[^/]+\/?$/.test(path);
   const homeWide = path === "/" || path === "";
-  const [back, setBack] = useState(false);
-  const backRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!back) return;
-    const away = (e: MouseEvent) => { if (backRef.current && !backRef.current.contains(e.target as Node)) setBack(false); };
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setBack(false); };
-    document.addEventListener("mousedown", away);
-    document.addEventListener("keydown", esc);
-    return () => { document.removeEventListener("mousedown", away); document.removeEventListener("keydown", esc); };
-  }, [back]);
-  useEffect(() => { setBack(false); }, [path]);
   useEffect(() => {
     document.documentElement.style.setProperty("--nav-h", compact ? "3rem" : "4.25rem");
     (window as unknown as { __companionCompact?: boolean }).__companionCompact = compact;
@@ -223,18 +213,9 @@ export function Navbar({ courseSections, linkSections }: { courseSections: NavSe
     <header className="sticky top-0 z-40 border-b-2 border-accent/40 bg-bar shadow-sm">
       <div className={`mx-auto flex items-center gap-1 sm:gap-3 ${compact ? "h-12 max-w-6xl px-3 sm:px-6 xl:max-w-[80rem]" : homeWide ? "h-[4.25rem] max-w-[1680px] px-2 sm:px-8 xl:px-12" : "h-[4.25rem] max-w-[84rem] px-2 sm:px-6"}`}>
         {compact ? (
-          <div className="relative shrink-0" ref={backRef}>
-            <button type="button" aria-label="Course navigation" aria-haspopup="menu" aria-expanded={back} onClick={() => setBack((v) => !v)} className="flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-1.5 text-sm text-ink hover:bg-hover sm:px-3">
-              <ArrowLeft className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Courses</span> <ChevronDown className="h-3 w-3 text-muted" />
-            </button>
-            {back && (
-              <div role="menu" className="absolute left-0 top-full z-50 mt-2 w-48 rounded-xl border border-line bg-surface p-1.5 shadow-lg">
-                <Link role="menuitem" href="/tools/my-term" className="block rounded-md px-2 py-1.5 text-sm hover:bg-hover">My courses</Link>
-                <Link role="menuitem" href="/courses" className="block rounded-md px-2 py-1.5 text-sm hover:bg-hover">All courses</Link>
-                <Link role="menuitem" href="/" className="block rounded-md px-2 py-1.5 text-sm hover:bg-hover">Home</Link>
-              </div>
-            )}
-          </div>
+          <Link href="/courses/" onClick={goBack} aria-label="Back" className="flex min-h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-line bg-surface px-2 text-sm text-ink hover:bg-hover sm:px-3.5">
+            <ArrowLeft aria-hidden="true" className="size-4" /><span className="hidden sm:inline">Back</span>
+          </Link>
         ) : null}
         {compact && <div id="nav-course-slot" className="flex min-w-0 flex-1 items-center" />}
         {compact ? null : (
