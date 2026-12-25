@@ -197,32 +197,6 @@
         "Therefore the answer is ¬(b ∧ c)."
       ]
     },
-    "cs3002-2023-t1-endterm-fn-q78": {
-      "model": "claude-haiku-5-5",
-      "optionIds": [
-        "c"
-      ],
-      "steps": [
-        "Restricted active clause coverage for a major clause needs test pairs where the predicate's value changes when only that clause flips (a = T versus a = F), while the minor clauses have the same values in both tests of the pair.",
-        "With a = T, p = (T v b) ^ (T v c) is always T. With a = F, p = b ^ c. So a pair is valid only when the two tests share the same b and c, and b ^ c is F when a = F. That rules out any pair with b = T, c = T, and any pair where both tests have a = F.",
-        "Checking the options: option a has a pair with both tests having a = F, so it fails. Option b has a pair {(T,F,T), (F,F,F)} where c changes from T to F, so it fails. Option d has a pair {(F,T,T), (F,F,F)} with both tests having a = F, so it fails.",
-        "Option c has the pairs {(T,T,F), (F,T,F)}, {(T,F,T), (F,F,T)} and {(T,F,F), (F,F,F)}. Each keeps b and c equal, flips a, and changes p from T to F, so option c is the correct answer."
-      ]
-    },
-    "cs3002-2023-t1-endterm-fn-q76": {
-      "model": "claude-sonnet-5-6",
-      "optionIds": [
-        "a",
-        "d"
-      ],
-      "steps": [
-        "Compare what each representation stores: an adjacency list keeps one list per vertex holding its neighbours, while an adjacency matrix keeps one cell for every ordered pair of vertices.",
-        "Adjacency lists need |V| list heads plus |E| entries (directed) or 2|E| entries (undirected), so the memory is Θ(|V| + |E|). A matrix always has |V| × |V| cells, so it needs Θ(|V|²) and not Θ(|V| + |E|).",
-        "BFS with adjacency lists enqueues each vertex at most once, which costs O(V) in total including initialisation. It scans each adjacency list at most once, which costs O(E) in total, so the running time is O(V + E).",
-        "So the adjacency list memory statement, the BFS running time statement and the Θ(|V|²) matrix statement are correct (a, b, d). The official key lists only a and d, but the BFS statement is also a standard true result.",
-        "Note: The official key is a and d, but option b is also correct: BFS using adjacency lists runs in O(V + E) time. The result here is a, b and d."
-      ]
-    },
     "cs3002-2023-t1-endterm-fn-q75": {
       "model": "claude-sonnet-5-6",
       "optionIds": [
@@ -236,6 +210,33 @@
         "a ∧ b ∧ c has only one AND term, and under the standard definition an OR of just one term is allowed, so it is also in DNF.",
         "By the standard definition the DNF predicates are a ∧ b ∧ c, (a ∧ b) ∨ (c ∧ d) and a ∨ (b₁ ∧ b₂) ∨ (c₁ ∧ c₂ ∧ c₃). The official key lists only the last two (options b and d).",
         "Note: The official key is b and d, but a ∧ b ∧ c (option a) is also in DNF under the standard definition, as a disjunction with a single conjunctive term. The key would only follow if DNF were required to contain at least one OR."
+      ]
+    },
+    "cs3002-2023-t1-endterm-fn-q78": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Restricted active clause coverage for clause a needs, for each test pair, two tests that differ only in a, where a alone decides the value of p, and the minor clauses (b and c) keep the same values in both tests of the pair.",
+        "Check which (b, c) combinations make a decide p: with b=F and c=F, p is T when a=T and F when a=F; with b=F and c=T, p is T when a=T and F when a=F; with b=T and c=F, p is T when a=T and F when a=F. With b=T and c=T, or with b=F, c=F written as the only case, p does not change with a in the first case, so that combination gives no pair.",
+        "Option c gives exactly these three valid pairs: {(a=T, b=T, c=F), (a=F, b=T, c=F)}, {(a=T, b=F, c=T), (a=F, b=F, c=T)} and {(a=T, b=F, c=F), (a=F, b=F, c=F)}. Each pair keeps b and c fixed and flips a, so it is the correct answer.",
+        "The other options fail: option a has a pair {(a=F, b=T, c=T), (a=F, b=F, c=T)} that flips b, not a; option b has a pair with identical tests (a=F, b=F, c=T) twice; option d has a pair {(a=F, b=T, c=T), (a=F, b=F, c=F)} that flips both b and a, so it is not a valid restricted pair."
+      ]
+    },
+    "cs3002-2023-t1-endterm-fn-q76": {
+      "model": "claude-sonnet-5-6",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "Count what each representation stores: an adjacency list keeps one list per vertex plus entries for the edges, while an adjacency matrix keeps one cell for every ordered pair of vertices.",
+        "An adjacency list has |V| list heads and |E| entries for a directed graph, or 2|E| entries for an undirected graph. Both cases are Θ(|V| + |E|), so that statement is true.",
+        "An adjacency matrix is |V| × |V| whatever the number of edges, so it needs Θ(|V|²) memory. The Θ(|V| + |E|) claim for a matrix is false.",
+        "BFS with adjacency lists enqueues and dequeues each vertex at most once, costing O(V), and scans each adjacency list at most once, costing O(E) in total. So its running time is O(V + E), which is also true.",
+        "The correct statements are: adjacency lists need Θ(|V| + |E|) memory, BFS with adjacency lists runs in O(V + E), and adjacency matrices need Θ(|V|²) memory (a, b, d). The official key lists only a and d.",
+        "Note: The official key is a and d, but option b (BFS using adjacency lists runs in O(V + E)) is also a correct standard result. So the answer here is a, b and d."
       ]
     }
   }

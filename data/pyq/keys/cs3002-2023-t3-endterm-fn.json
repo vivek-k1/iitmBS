@@ -116,18 +116,6 @@
         "Only the order of the arguments has changed, with no new cast or different type introduced and no change to which method name is called. So the mutation is Argument Order Change (AOC), which is option c. Argument Number Change does not fit because the count is the same, and Overloading Method Change and Actual Type Change do not describe a pure reordering."
       ]
     },
-    "cs3002-2023-t3-endterm-fn-q41": {
-      "model": "claude-haiku-5-5",
-      "optionIds": [
-        "c"
-      ],
-      "steps": [
-        "LINE-1 sits inside the outer if (t1 > 0 && t2 > 0), so every path reaching it must satisfy that condition first. Symbolically, t1 = x0*x0 and t2 = 2*y0, so the outer condition becomes x0*x0 > 0 and 2*y0 > 0.",
-        "The inner if tests t1 * t2 > 10 * z, which symbolically is (x0*x0)*(2*y0) > 10*z0. The true instance adds this as its constraint, and the false instance adds its negation, (x0*x0)*(2*y0) <= 10*z0.",
-        "Both instances come from the same outer true branch, so both must carry the outer constraints (x0*x0 > 0 and 2*y0 > 0). Option c is the only one that keeps 2*y0 > 0 in both instances; option a drops the outer conditions, and options b and d wrongly use 2*y0 <= 0 for one or both paths.",
-        "Answer: option c, (x0*x0 > 0 ∧ 2*y0 > 0) ∧ ((x0*x0)*(2*y0) > 10*z0) and (x0*x0 > 0 ∧ 2*y0 > 0) ∧ ((x0*x0)*(2*y0) <= 10*z0)."
-      ]
-    },
     "cs3002-2023-t3-endterm-fn-q37": {
       "model": "claude-haiku-5-5",
       "optionIds": [
@@ -152,18 +140,6 @@
         "So the valid RICC pairs for a are (1,5) for p = true and (2,6), (4,8) for p = false, which is exactly option b. Option a wrongly includes (2,8) and (4,6), which have different b values."
       ]
     },
-    "cs3002-2023-t3-endterm-fn-q47": {
-      "model": "claude-haiku-5-5",
-      "optionIds": [
-        "c"
-      ],
-      "steps": [
-        "Read the code as a sequence of blocks: P1 runs first, then either the valid-roll-number branch runs (a loop P2 that may repeat zero or more times, followed by one of the two result branches P3 or P4), or the else branch P5 runs, and finally P6 always runs.",
-        "P2 is the for loop body, so it can run zero or more times before the pass/fail choice, which gives P2 raised to the star. The if-else inside the valid branch is a choice between P3 and P4, so it is written (P3 | P4).",
-        "The outer if(total_marks != null) splits the flow into the valid path (P2* followed by P3 or P4) and the else path P5, so the whole middle part is ((P2* · (P3|P4)) | P5). Option c gives exactly P1 · ((P2^* · (P3|P4)) | P5) · P6.",
-        "Option a is wrong because it puts P3 and P4 in sequence (P3 then P4|P5) instead of choosing one. Option b is wrong because it makes P3 repeat and P2 mandatory. Option d is wrong because it makes the loop P2 alternative to P3 and does not join P4 and P5 in the right way."
-      ]
-    },
     "cs3002-2023-t3-endterm-fn-q48": {
       "model": "claude-haiku-5-5",
       "optionIds": [
@@ -185,17 +161,6 @@
         "Checking the rows with p = true: row 1 (a = T) pairs with row 5 (a not true, so a is false there), giving (1, 5). Row 3 (a = T) also pairs with row 5, which is a valid pair that no option lists in full.",
         "Checking the rows with p = false: a = T in rows 2 and 4, and a is false in rows 6 and 8. Every pairing of {2, 4} with {6, 8} keeps p false, giving (2, 6), (2, 8), (4, 6) and (4, 8).",
         "Option c fails because (1, 3) has a true in both rows, and option d fails because it lists no true pair. Option b is valid but omits (2, 8) and (4, 6). Option a lists only valid pairs and is the most complete, so it is the best answer."
-      ]
-    },
-    "cs3002-2023-t3-endterm-fn-q51": {
-      "model": "claude-haiku-5-5",
-      "optionIds": [
-        "c"
-      ],
-      "steps": [
-        "The path condition records the outcome of each branch taken. Here the loop body reads r = sym_input() and then tests if (r < 0), so each pass through the loop body gives one branch outcome, with the 'true' outcome meaning the loop continues and the 'false' outcome meaning it does not.",
-        "A sequence of n trues followed by a false means the first n iterations do not break, so each of r_l through r_(l+n-1) must satisfy r_i >= 0. The next iteration, with fresh value r_(l+n), must hit the break, so r_(l+n) < 0. Option c is exactly this: the conjunction over i in [l, l+n-1] of r_i >= 0, together with r_(l+n) < 0.",
-        "Option a is wrong because its range runs to l+n and it tests r_(l+1) < 0 instead of r_(l+n). Option b is wrong because it requires r_i > 0 (strict, but the branch only requires >= 0) and tests the wrong index l+n+1. Option d is wrong because its range starts at n rather than l and its break index is n+1 instead of l+n. So the answer is option c."
       ]
     },
     "cs3002-2023-t3-endterm-fn-q39": {
@@ -233,6 +198,39 @@
         "A state definition inconsistency anomaly (due to state variable hiding) is exactly this case: the expected definition of the inherited variable never happens because a local variable with the same name takes it.",
         "The other types do not fit. Inconsistent type use is about using a child object as both child and parent type, state definition anomaly is about an overriding method failing to define the variables the overridden method defines (without the cause being variable hiding), and state visibility anomaly is about private variables that a descendant cannot access.",
         "So the answer is state definition inconsistency anomaly (option c)."
+      ]
+    },
+    "cs3002-2023-t3-endterm-fn-q41": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Symbolic execution tracks the conditions that must hold for a path to be taken. LINE-1 sits inside the outer if (t1 > 0 && t2 > 0), so every path reaching it must satisfy that outer condition, and the inner condition (t1 * t2 > 10 * z) decides which of the two instances it is.",
+        "Substitute the symbolic values t1 = squareIt(x0) = x0 * x0 and t2 = doubleIt(y0) = 2 * y0. The outer condition becomes x0 * x0 > 0 and 2 * y0 > 0, and the inner condition becomes (x0 * x0) * (2 * y0) > 10 * z0 on the true branch and (x0 * x0) * (2 * y0) <= 10 * z0 on the false branch.",
+        "Option c is the only one that keeps the outer condition (x0 * x0 > 0 and 2 * y0 > 0) in both instances and pairs it correctly with the true and false inner conditions. Option a drops the outer condition, option b wrongly uses 2 * y0 <= 0 in the false path, and option d wrongly uses 2 * y0 <= 0 in the true path."
+      ]
+    },
+    "cs3002-2023-t3-endterm-fn-q51": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A symbolic path condition records the outcome of each branch decision along a path. Here the branch that matters inside the loop is if (r < 0): a false outcome means the loop body runs (r is non-negative, so prod is multiplied), and a true outcome means break.",
+        "A path with n trues followed by a false is one where the first n values r_l to r_(l+n-1) are non-negative (the if is false, so the loop continues), and then the next value r_(l+n) is negative (the if is true, so the loop breaks).",
+        "Option c, (∧ over i in [l, l+n-1] of r_i >= 0) ∧ (r_(l+n) < 0), matches exactly this pattern with the correct strict and non-strict inequalities and index ranges. Option a uses h instead of n, option b wrongly requires strictly positive values, and option d uses the wrong range [l, n], so the answer is c."
+      ]
+    },
+    "cs3002-2023-t3-endterm-fn-q47": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Read the code as a sequence of blocks: P1 runs first, then the outer if-else on total_marks != null chooses between the valid branch and the Invalid roll number branch (P5), and P6 runs last in every case.",
+        "Inside the valid branch, the for loop runs its body P2 zero or more times, so it becomes P2 starred. After the loop, the if-else on total_marks > 50 chooses exactly one of P3 (Pass) or P4 (Fail), so that part is (P3 | P4).",
+        "Combine these: the valid branch is P2* followed by (P3 | P4), and the whole decision is that branch or P5. Adding P1 in front and P6 at the end gives P1 · ((P2* · (P3|P4)) | P5) · P6, which is option c."
       ]
     }
   }

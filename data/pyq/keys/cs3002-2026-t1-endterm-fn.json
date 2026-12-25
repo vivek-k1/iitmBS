@@ -76,22 +76,6 @@
         "So the full set is {(1,5), (3,7), (4,8)}. The pair (2,6) has p = F in both rows, so a does not affect p there."
       ]
     },
-    "cs3002-2026-t1-endterm-fn-q20": {
-      "steps": [
-        "RICC for a needs rows where a does NOT determine p (p_a = F), a differs, p stays the same, and b, c have the same values.",
-        "p_a = c OR (NOT b), so it is F only when b = T and c = F. In the table these are rows 2 and 6.",
-        "Row 2 is a=T, b=T, c=F and row 6 is a=F, b=T, c=F. Both have p = F, so (2,6) is a pair for p = F.",
-        "No row has p_a = F and p = T, so p = T has no feasible pair. The pairs (1,5), (3,7), (4,8) have p_a = T; they are RACC pairs, not RICC."
-      ]
-    },
-    "cs3002-2026-t1-endterm-fn-q12": {
-      "steps": [
-        "The object is created by new C(). For each call, look in class C first, and if the method is not there go up to B and then to A.",
-        "C itself defines v() and x(), so obj.v() runs C::v() and obj.x() runs C::x().",
-        "C does not define u() or w(). Its parent B has both, so B::u() and B::w() run. A::u() is not reached because B overrides it.",
-        "So the invoked set is {B::u(), C::v(), B::w(), C::x()}."
-      ]
-    },
     "cs3002-2026-t1-endterm-fn-q15": {
       "steps": [
         "Map code structure to symbols: one after another is '.', if/else is '|', and a loop that may run zero or more times is '*'.",
@@ -176,6 +160,31 @@
         "So the valid range is 0 <= discount <= 75, with both ends included.",
         "'discount >= 0 && discount <= 75' is exactly this. Returning false for discount < 0 and for discount > 75, and true otherwise, is the same logic. Both pass all five asserts.",
         "'discount <= 75' alone accepts -1, so it fails. 'discount > 0 && discount < 75' rejects 0 and 75, so it fails too."
+      ]
+    },
+    "cs3002-2026-t1-endterm-fn-q12": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The object is created with new C(), so every call on obj runs the most specific version found by searching upward from class C: C first, then B, then A.",
+        "obj.u() has no version in C, so the search moves to B, which overrides u(). That gives B::u(), which rules out option a (A::u) and option c's A::x in the other place. obj.v() is overridden in C, giving C::v(), which rules out option b (B::v).",
+        "obj.w() is not defined in C, so it is inherited from B, giving B::w(). obj.x() is overridden in C, giving C::x(), which rules out option c (A::x).",
+        "So the set of methods invoked is {B::u(), C::v(), B::w(), C::x()}, which is option d."
+      ]
+    },
+    "cs3002-2026-t1-endterm-fn-q20": {
+      "model": "claude-sonnet-5-6",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Restricted inactive clause coverage (RICC) for a needs a to be inactive (pₐ = F), with a taking both T and F. The other clauses b and c must be identical in the two rows, and this is done once for p = T and once for p = F.",
+        "Here pₐ = c ∨ ¬b, so a is inactive only when b = T and c = F. In the table these are rows 2 and 6.",
+        "Rows 2 and 6 have the same b and c, differ in a, and both give p = F, so (2,6) is a valid pair for p = F.",
+        "When a is inactive, c ∨ ¬b is false, so p can never be true. Options that list pairs such as (1,5), (3,7) or (4,8) use rows where pₐ = T, where a is active.",
+        "The answer is {(2,6)} for p = F, with no feasible pair for p = T (option b)."
       ]
     }
   }

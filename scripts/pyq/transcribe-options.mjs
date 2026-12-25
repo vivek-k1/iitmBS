@@ -4,6 +4,12 @@
  * Results are kept in data/pyq/options/{paperId}.json and written into public/pyq/papers.
  *
  *   node scripts/pyq/transcribe-options.mjs --ids a,b,c [--max-usd 1]
+ *   node scripts/pyq/transcribe-options.mjs --ids a,b,c --verify --model claude-sonnet-5-6
+ *
+ *   node scripts/pyq/transcribe-options.mjs --ids a,b,c --again --model claude-sonnet-5-6
+ *
+ * --again reads the options that are still pictures once more. --verify has another model read the original pictures again; where it reads something else, the picture
+ * comes back. Two readings by one model can share a mistake (a lost "+1" in an exponent did get through).
  */
 import fs from "fs";
 import path from "path";
@@ -44,11 +50,16 @@ Rules:
 - Ignore a missing or cut-off background, borders and page marks.`;
 
 const escape = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+/** x_1, P_{2}, a^n and P^* written as plain characters become real subscripts and superscripts. */
+const indices = (html) => html
+  .replace(/_\{([^{}<>]+)\}/g, "<sub>$1</sub>").replace(/\^\{([^{}<>]+)\}/g, "<sup>$1</sup>")
+  .replace(/(?<![A-Za-z0-9_])([A-Za-z])_([0-9A-Za-z])(?![A-Za-z0-9_])/g, "$1<sub>$2</sub>")
+  .replace(/(?<=[A-Za-z0-9)>])\^(n|\d|\*|\+)(?![A-Za-z0-9_])/g, "<sup>$1</sup>");
 function toHtml(option) {
   const text = String(option.text || "").replace(/\r/g, "");
   if (option.kind === "picture" || !text.trim()) return null;
   if (option.kind === "code") return `${PRE}${escape(text.replace(/^\n+|\s+$/g, ""))}</pre>`;
-  const html = escape(text.trim()).replace(/&lt;(\/?)(sub|sup|b|i)&gt;/g, "<$1$2>").replace(/\n+/g, "<br>");
+  const html = indices(escape(text.trim()).replace(/&lt;(\/?)(sub|sup|b|i)&gt;/g, "<$1$2>").replace(/\n+/g, "<br>"));
   for (const tag of ["sub", "sup", "b", "i"]) if (html.split(`<${tag}>`).length !== html.split(`</${tag}>`).length) return null;
   return `<p>${html}</p>`;
 }
@@ -57,7 +68,7 @@ function same(a, b) {
   const flat = (html) => {
     if (html === null) return null;
     const code = html.startsWith("<pre");
-    const text = html.replace(/<pre[^>]*>/, "").replace(/<\/?(pre|p|b|i)>/g, "").replace(/[−–—]/g, "-").replace(/[‘’ʼ]/g, "'").replace(/[“”]/g, '"').replace(/[·⋅∙]/g, "·").replace(/ϵ/g, "ε").replace(/∣/g, "|");
+    const text = html.replace(/<pre[^>]*>/, "").replace(/<\/?(pre|p|b|i)>/g, "").replace(/[−–—]/g, "-").replace(/[‘’ʼ]/g, "'").replace(/[“”]/g, '"').replace(/[·⋅∙]/g, "·").replace(/∗/g, "*").replace(/[₀-₉]/g, (d) => `<sub>${d.charCodeAt(0) - 0x2080}</sub>`).replace(/ϵ/g, "ε").replace(/∣/g, "|");
     return code ? text.split("\n").map((line) => line.match(/^\s*/)[0] + line.trim().replace(/\s+/g, " ")).join("\n") : text.replace(/<br>/g, "").replace(/\s+/g, "");
   };
   return flat(a) === flat(b);
@@ -86,12 +97,21 @@ async function read(question, reverse) {
   return new Map((result.options || []).map((option) => [String(option.id).trim().toLowerCase(), toHtml(option)]));
 }
 
+/** Puts the original picture back in place of the text. */
+function restore(option) {
+  option.html = "";
+  option.figure = option.scan.figure;
+  if (option.scan.content) option.content = option.scan.content;
+  delete option.scan;
+}
+
 export function applyOptions(paper, overlay) {
   let applied = 0;
   for (const question of paper.questions) {
     const texts = overlay.questions[question.questionId];
     if (!texts) continue;
     for (const option of question.options) {
+      if (option.scan && option.id in texts && texts[option.id] !== option.html) restore(option);
       if (!texts[option.id] || !pictured(option)) continue;
       // The original picture stays on record, so a wrong reading can be undone.
       option.scan = { figure: option.figure ?? null, ...(option.content && { content: option.content }) };
@@ -104,6 +124,8 @@ export function applyOptions(paper, overlay) {
   return applied;
 }
 
+const VERIFY = process.argv.includes("--verify");
+const AGAIN = process.argv.includes("--again");
 const ids = String(arg("ids", "")).split(",").filter(Boolean);
 fs.mkdirSync(OUT, { recursive: true });
 fs.mkdirSync(PAPERS, { recursive: true });
@@ -114,16 +136,37 @@ for (const id of ids) {
   const overlay = readJson(path.join(OUT, `${id}.json`), { paperId: id, questions: {} });
   loaded.push({ paper, overlay });
   for (const question of paper.questions) {
-    if (!question.skipFromScore && !overlay.questions[question.questionId] && question.options.some(pictured)) jobs.push({ question, overlay });
+    if (VERIFY) {
+      const texts = overlay.questions[question.questionId];
+      if (texts && !overlay.verified?.[question.questionId] && Object.values(texts).some(Boolean)) jobs.push({ question, overlay, id });
+    } else if (!question.skipFromScore && (AGAIN || !overlay.questions[question.questionId]) && question.options.some(pictured)) jobs.push({ question, overlay });
   }
 }
 const tally = { text: 0, kept: 0 };
-const { done, failed, stop } = await runJobs(jobs, Number(arg("concurrency", 24)), async ({ question, overlay }) => {
+const pictures = (question) => {
+  const copy = structuredClone(question);
+  for (const option of copy.options) if (option.scan) restore(option);
+  return copy;
+};
+async function verify({ question, overlay }) {
+  const texts = overlay.questions[question.questionId];
+  const fresh = await read(pictures(question), false);
+  for (const id of Object.keys(texts)) {
+    if (!texts[id]) continue;
+    const plain = texts[id].startsWith("<pre") ? texts[id] : indices(texts[id]);
+    const agreed = fresh.has(id) && same(plain, fresh.get(id));
+    if (!agreed) console.log(`  differs ${question.questionId} ${id}\n     was ${plain.slice(0, 200)}\n     now ${String(fresh.get(id)).slice(0, 200)}`);
+    texts[id] = agreed ? plain : null;
+    tally[agreed ? "text" : "kept"] += 1;
+  }
+  (overlay.verified ||= {})[question.questionId] = MODEL;
+}
+const { done, failed, stop } = await runJobs(jobs, Number(arg("concurrency", 24)), VERIFY ? verify : async ({ question, overlay }) => {
   const [first, second] = await Promise.all([read(question, false), read(question, true)]);
   const wanted = question.options.filter(pictured);
   const differs = wanted.some((option) => !first.has(option.id) || !second.has(option.id) || !same(first.get(option.id), second.get(option.id)));
   const third = differs ? await read(question, false) : null;
-  const texts = {};
+  const texts = { ...overlay.questions[question.questionId] };
   for (const option of wanted) {
     const [a, b, c] = [first, second, third].map((reading) => reading?.get(option.id) ?? null);
     texts[option.id] = a && same(a, b) ? a : a && same(a, c) ? a : b && same(b, c) ? b : null;

@@ -123,17 +123,6 @@
         "The string of only zeros never reaches S3, and the strings in options c and d end in 0, so they finish in S2, which is not accepting. Option b, a string starting with 1, then zeros, then a final 1 (for example 101), goes S1 to S2, loops on the zeros, then moves to S3, so it is accepted."
       ]
     },
-    "cs3002-2025-t2-endterm-fn-q57": {
-      "model": "claude-haiku-5-5",
-      "optionIds": [
-        "a"
-      ],
-      "steps": [
-        "Each call on obj is dispatched at run time to the most specific class in the chain C, then B, then A that defines the method, since obj is a C object.",
-        "Check each call: u() is overridden in C, so C.u runs; v() is not in C but is overridden in B, so B.v runs; w() is defined only in A, so A.w runs; x() is overridden in C, so C.x runs.",
-        "So the invoked set is {C := u(), B := v(), A := w(), C := x()}, which is option a. The other options are wrong because they pick A for v() (option b), A for u() (option c), or B for x() (option d), when C overrides u() and x() and B is the nearest class defining v()."
-      ]
-    },
     "cs3002-2025-t2-endterm-fn-q63": {
       "model": "claude-haiku-5-5",
       "optionIds": [
@@ -171,14 +160,13 @@
       ]
     },
     "cs3002-2025-t2-endterm-fn-q67": {
-      "model": "claude-haiku-5-5",
-      "optionIds": [
-        "b"
-      ],
+      "value": "8",
+      "tolerance": 0,
       "steps": [
-        "Edge-pair coverage requires a test path for every pair of consecutive edges (a, b) followed by (b, c) in the graph, so the test requirements are the length-2 paths.",
-        "Count the incoming and outgoing edges at each vertex that has both. Vertex 2 gives 1 pair (1,2)(2,4); vertex 3 gives 1 pair (1,3)(3,4); vertex 4 has 2 incoming and 2 outgoing edges, giving 4 pairs; vertex 5 gives 2 pairs (5,6 and 5,7 after 4,5); vertex 6 gives 1 pair (5,6)(6,7). Vertices 1 and 7 have no pairs on one side.",
-        "The total is 1 + 1 + 4 + 2 + 1 = 9 edge pairs, which matches neither option exactly. The closest option is 7, so that is the best choice, though the count itself appears to be 9."
+        "Edge-pair coverage needs one test requirement for every path made of two consecutive edges, so count the paths of length 2 in G.",
+        "Go through the middle vertex of each pair. Through 2: [1,2,4]. Through 3: [1,3,4]. Through 4, two edges come in and two go out: [2,4,5], [2,4,7], [3,4,5], [3,4,7]. Through 5: [4,5,6], [4,5,7]. No edge leaves 6 or 7, so nothing passes through them.",
+        "The total is 1 + 1 + 4 + 2 = 8.",
+        "Note: The original PDF ends after the first two options (6 and 7), and it marks both of them wrong. The other options and the official key are missing, so this is asked as a number here."
       ]
     },
     "cs3002-2025-t2-endterm-fn-q64": {
@@ -237,6 +225,17 @@
         "A State Definition Inconsistency Anomaly occurs when a local variable in a descendant hides an inherited variable, so definitions go to the new variable while inherited methods use the old one. This is exactly what happens to y.",
         "The others do not fit: SDA is about an overriding method failing to define a variable the ancestor's method defines, ITU is about using an object as different types and calling methods that leave it in an inconsistent state, and SVA is about private variables not being visible to a descendant.",
         "So the answer is State Definition Inconsistency Anomaly (SDIA), option b."
+      ]
+    },
+    "cs3002-2025-t2-endterm-fn-q57": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The object is created as new C(), so each call starts looking for the method in class C and moves up the inheritance chain (C, then B, then A) until it finds the first matching definition.",
+        "obj.u() and obj.x() are both defined in C, so they run C::u() and C::x(). obj.v() is not in C, so it falls back to B and runs B::v(). obj.w() is in neither C nor B, so it runs A::w().",
+        "Therefore the methods invoked are C::u(), B::v(), A::w() and C::x(), which is option a. Option b wrongly gives A::v() instead of B::v(), option c wrongly gives A::u() instead of C::u(), and option d wrongly gives B::x() and A::u() instead of C::x() and C::u()."
       ]
     }
   }

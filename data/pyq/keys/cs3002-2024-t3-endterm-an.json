@@ -48,19 +48,6 @@
         "The correct options are b and c: the activities focus on finding defects in the actual products, and they involve product-focused action."
       ]
     },
-    "cs3002-2024-t3-endterm-an-q43": {
-      "model": "claude-haiku-5-5",
-      "optionIds": [
-        "b",
-        "d"
-      ],
-      "steps": [
-        "A predicate is in CNF when it is a conjunction (AND) of clauses, where each clause is a disjunction (OR) of literals, with no AND nested inside an OR.",
-        "Option (a ∧ b) ∨ b ∨ c is not in CNF, because its top-level connective is OR and it contains an AND inside it. Option (a ∧ b) ∨ (c ∧ d) ∨ e is also not in CNF, for the same reason.",
-        "Option (a ∨ b) ∧ c is in CNF: it is the AND of the clause (a ∨ b) and the single literal c. Option (a ∧ b) ∧ (c ∨ d) is in CNF: it is the AND of the literals a and b and the clause (c ∨ d).",
-        "So the predicates in CNF are option b, (a ∨ b) ∧ c, and option d, (a ∧ b) ∧ (c ∨ d)."
-      ]
-    },
     "cs3002-2024-t3-endterm-an-q36": {
       "model": "claude-haiku-5-5",
       "optionIds": [
@@ -234,18 +221,6 @@
         "For s = \"Keep\" and c = 'p' (index 2) and s = \"Open\" and c = 'e' (index 2), the match lies beyond index 0. The mutant again prints \"not present\" while the original prints the index, so both cause infection and failure. The answer is option a."
       ]
     },
-    "cs3002-2024-t3-endterm-an-q45": {
-      "model": "claude-haiku-5-5",
-      "optionIds": [
-        "c"
-      ],
-      "steps": [
-        "Use the path-expression rules: sequence is written as concatenation (dot), a choice between two branches is written with the bar |, and a loop body that may repeat zero or more times gets a star.",
-        "P1 always runs first and P6 always runs last, so the expression starts with P1 and ends with P6. The if-else on emp_salaries == null splits into P2 (the null case) or the else-block, so P2 and the else-block must be joined by a choice.",
-        "The else-block is a for loop (P3*) followed by a second if-else, which chooses between P4 (tax computed) and P5 (empty else). So the else-block is P3* · (P4|P5). Option c contains this correct sub-expression P3*·(P4|P5), but it joins P2 to it with concatenation instead of the choice |, so it is the closest of the four options.",
-        "Option c, P1 · (P2(P3* · (P4|P5))) · P6, is the best match: it correctly captures the loop followed by the tax-threshold choice between P4 and P5, with P1 and P6 around it. The only flaw is the missing | between P2 and the else-block."
-      ]
-    },
     "cs3002-2024-t3-endterm-an-q54": {
       "model": "claude-sonnet-5-6",
       "optionIds": [
@@ -257,6 +232,29 @@
         "As a cross-check, the only decision nodes are 2 and 4, each with two outgoing edges, so M = number of binary decisions + 1 = 3.",
         "M = 7 − 6 + 2 = 3, so the correct value is 3 (option b). The official key says 4 (option c), which does not follow from the graph as given.",
         "Note: The graph as given has 7 edges and 6 nodes, so its cyclomatic complexity is 7 − 6 + 2 = 3 (option b). The official key says 4 (option c), which does not match this graph."
+      ]
+    },
+    "cs3002-2024-t3-endterm-an-q43": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "A predicate is in Conjunctive Normal Form when it is an AND of clauses, where each clause is an OR of literals (single variables or their negations). So the top-level connective must be AND, with OR-only parts beneath it.",
+        "Option (a ∨ b) ∧ c is an AND of two clauses: (a ∨ b) and the single literal c. Option (a ∨ b) ∧ (c ∨ d) is an AND of two OR-clauses. Both fit the CNF pattern, so both are in CNF.",
+        "Option (a ∧ b) ∨ b ∨ c has an OR at the top level with an AND nested inside it, and option (a ∧ b) ∨ (c ∧ d) ∨ e is an OR of ANDs (the disjunctive form). Neither has the required AND-of-ORs structure, so they are not in CNF."
+      ]
+    },
+    "cs3002-2024-t3-endterm-an-q45": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A path expression describes the code as a sequence (·), a choice (|) and repetition (*). The atomic sections here are P1 to P6, and the program first runs P1, then branches on whether emp_salaries is null.",
+        "If emp_salaries is null, the program runs P2 and skips the rest. Otherwise it enters the else block, which loops zero or more times over the salaries (P3*), and then takes exactly one of the two branches of the total_salary check, P4 or P5. So the else block is P3* · (P4|P5).",
+        "Combining these, the whole program is P1 · (P2 | (P3* · (P4|P5))) · P6, since P6 always runs at the end. This matches the option with P3* followed by (P4|P5) inside the choice with P2, which is the option that reads P1 · (P2|(P3^* · (P4|P5))) · P6."
       ]
     }
   }
