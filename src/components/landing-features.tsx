@@ -14,7 +14,7 @@ export type PyqFacts = { papers: number; courses: number; solutions: number; lec
 /** 1742 becomes "1,700+". */
 export const rounded = (count: number) => `${(Math.floor(count / 100) * 100).toLocaleString("en-IN")}+`;
 
-const STAY = 5000;
+const STAY = 3000;
 
 /** One feature at a time: the open one tells its story and shows a small live picture, then hands over to the next. */
 export function LandingFeatures({ pyq }: { pyq: PyqFacts }) {
