@@ -32,6 +32,7 @@ export function AccountPanel({ backupRules }: { backupRules: PlannerBackupRules 
       <PageHeading title="Your account" description={<span className="[overflow-wrap:anywhere]">{name}, {user.email}</span>} />
       {profile?.is_iitm && <p className="text-sm text-good">IITM verified</p>}
       {(profile?.role === "moderator" || profile?.role === "admin") && <Link href="/moderate" className="text-sm text-accent">Moderation queue</Link>}
+      {profile?.role === "admin" && <Link href="/admin" className="block text-sm text-accent">Admin</Link>}
       <PlannerBackup rules={backupRules} />
       <div className="flex flex-wrap gap-2">
         <button type="button" className="border border-line px-3 py-1.5 text-sm" onClick={async () => {
