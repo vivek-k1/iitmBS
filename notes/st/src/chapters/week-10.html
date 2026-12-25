@@ -1,0 +1,71 @@
+<!-- Own text and example. Definitions after Ammann and Offutt, chapters 6 and 7 (first edition). -->
+<section id="oo">
+<h2>What objects change</h2>
+<p>[[In a class, state and methods belong together. Methods are short, so the mistakes move from inside the methods to the connections between them. ~~ Class mein state aur methods saath rehte hain. Methods chhote hote hain, isliye galtiyan methods ke andar se nikalkar unke beech ke rishton mein chali jaati hain.]]</p>
+<ul>
+<li>[[Overriding: the child class writes a method of the parent again, with the same signature. ~~ Overriding: child class parent ka method dobara likhti hai, same signature ke saath.]]</li>
+<li>[[Hiding: the child class declares a variable with a name of the parent. Now there are two variables, and parent methods still use the old one. ~~ Hiding: child class parent ke naam ka variable phir bana deti hai. Ab do variables hain, aur parent ke methods purana wala hi use karte hain.]]</li>
+<li>[[Polymorphism: a variable of the parent type may hold a child object. Which method runs is decided by the object, while the program runs. ~~ Polymorphism: parent type ke variable mein child object ho sakta hai. Kaunsa method chalega, ye object tay karta hai, program chalte waqt.]]</li>
+</ul>
+<div class="ex ana"><h4>[[Comparison: the family shop ~~ Misaal: khandaani dukaan]]</h4><p>[[The father wrote down how the shop closes: count the cash, pay the milkman, lock up. The son takes over and does only "count the cash" in his own way. The list on the wall is the same, but one step now runs differently, and the steps after it get other numbers. That is overriding, and that is where the bugs sit. ~~ Pitaji ne likh rakha hai ki dukaan kaise band hoti hai: cash gino, doodhwale ko paise do, taala lagao. Beta aaya aur sirf "cash gino" apne tareeke se karta hai. Deewar par list wahi hai, par ek kadam alag chalta hai, aur uske baad ke kadmon ko alag numbers milte hain. Yahi overriding hai, aur bugs yahin baithte hain.]]</p></div>
+<h3 id="levels">Four levels</h3>
+<div class="scroll"><table><thead><tr><th>Level</th><th>[[Tests ~~ Kya test hota hai]]</th></tr></thead><tbody>
+<tr><td>Intra-method</td><td>[[one method ~~ ek method]]</td></tr>
+<tr><td>Inter-method</td><td>[[two or more methods of a class together ~~ ek class ke do ya zyada methods saath]]</td></tr>
+<tr><td>Intra-class</td><td>[[sequences of calls on one class ~~ ek class par calls ke silsile]]</td></tr>
+<tr><td>Inter-class</td><td>[[several classes together ~~ kai classes saath]]</td></tr></tbody></table></div>
+</section>
+
+<section id="yoyo">
+<h2>The yo-yo problem</h2>
+<p>[[Calls start at the class of the real object and climb up until the method is found. When a parent method calls another method, the search starts at the bottom again. The run jumps up and down like a yo-yo. A yo-yo graph draws one row per real class. ~~ Call asli object ki class se shuru hota hai aur upar chadhta hai jab tak method na mile. Parent ka method kisi aur method ko call kare, to khoj phir neeche se shuru hoti hai. Run yo-yo ki tarah upar-neeche koodta hai. Yo-yo graph mein har asli class ki ek line hoti hai.]]</p>
+<pre><code>class Account            { close() { settle(); notify(); }
+                           settle() { fee(); }  fee() {..}  notify() {..} }
+class Savings  : Account { settle() { super.settle(); bonus(); }  bonus() {..} }
+class Student  : Savings { fee() {..} }</code></pre>
+<div class="demo" id="d-yoyo"><h4>[[Follow the call ~~ Call ka peecha karo]]</h4><p class="hint">[[Call close() on three different objects. Guess the next method before you press. ~~ Teen alag objects par close() call karo. Dabane se pehle agla method socho.]]</p><div class="body"></div></div>
+{{M:yoyo}}
+{{Q:which}}
+</section>
+
+<section id="anomalies">
+<h2>Faults of inheritance</h2>
+<div class="scroll"><table><thead><tr><th>[[Name ~~ Naam]]</th><th>[[What went wrong ~~ Kya galat hua]]</th></tr></thead><tbody>
+<tr><td>ITU</td><td>[[Inconsistent type use: the child is used as the parent in a way that breaks the child's own rules. A stack used as a plain list. ~~ Inconsistent type use: child ko parent ki tarah aise use kiya ki child ke apne rules toot gaye. Stack ko aam list ki tarah chalana.]]</td></tr>
+<tr><td>SDA</td><td>[[State definition anomaly: the overriding method does not set a variable that others rely on. ~~ State definition anomaly: overriding method wo variable set nahi karta jis par doosre nirbhar hain.]]</td></tr>
+<tr><td>SDIH</td><td>[[A variable with the same name in the child hides the parent's, and the wrong one is set. ~~ Child ka same naam wala variable parent wale ko chhupa deta hai, aur galat wala set hota hai.]]</td></tr>
+<tr><td>SDI</td><td>[[State defined incorrectly: the variable is set, but with a wrong value for the parent. ~~ State defined incorrectly: variable set hua, par parent ke hisaab se galat value.]]</td></tr>
+<tr><td>IISD</td><td>[[A new method of the child changes inherited state behind the parent's back. ~~ Child ka naya method parent ki state chupke se badal deta hai.]]</td></tr>
+<tr><td>ACB</td><td>[[The parent's constructor calls a method that the child overrode, before the child's variables are ready. ~~ Parent ka constructor wo method call karta hai jo child ne override kiya, jabki child ke variables abhi taiyaar nahi.]]</td></tr>
+<tr><td>IC</td><td>[[Incomplete construction: a variable has no value after the constructor. ~~ Incomplete construction: constructor ke baad bhi variable khaali hai.]]</td></tr>
+<tr><td>SVA</td><td>[[State visibility anomaly: a private variable of an ancestor cannot be set where it is needed. ~~ State visibility anomaly: purkhe class ka private variable zaroorat ki jagah set nahi ho paata.]]</td></tr></tbody></table></div>
+<p>[[Do not learn the letters alone. Ask: who sets the variable, who reads it, and are they talking about the same one? ~~ Sirf akshar mat rato. Poocho: variable kaun set karta hai, kaun padhta hai, aur kya dono usi ek ki baat kar rahe hain?]]</p>
+{{M:anomaly}}
+</section>
+
+<section id="coupling">
+<h2>Coupling sequences</h2>
+<p>[[Two calls on the same object, one after another, form a coupling sequence when the first sets a variable of the object and the second reads it, with no other definition in between. ~~ Ek hi object par ek ke baad ek do calls coupling sequence banate hain, jab pehla object ka variable set kare aur doosra use padhe, beech mein koi aur definition na ho.]]</p>
+<div class="scroll"><table><thead><tr><th>Criterion</th><th>[[Asks for ~~ Kya chahiye]]</th></tr></thead><tbody>
+<tr><td>All-Coupling-Sequences (ACS)</td><td>[[every sequence at least once ~~ har sequence kam se kam ek baar]]</td></tr>
+<tr><td>All-Poly-Classes (APC)</td><td>[[every sequence with every possible class of the object ~~ har sequence, object ki har mumkin class ke saath]]</td></tr>
+<tr><td>All-Coupling-Defs-Uses (ACDU)</td><td>[[every last def to every first use ~~ har last def se har first use]]</td></tr>
+<tr><td>All-Poly-Coupling-Defs-Uses (APDU)</td><td>[[both together: every class, every def and use ~~ dono saath: har class, har def aur use]]</td></tr></tbody></table></div>
+<p>[[APDU includes APC and ACDU, and both include ACS. ~~ APDU mein APC aur ACDU aa jaate hain, aur dono mein ACS.]]</p>
+{{M:poly}}
+<p class="pyq"><a href="../../../practice/session/?paper=week-cs3002-10">[[Practise the past questions of week 10 ~~ Week 10 ke past questions karo]]</a></p>
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

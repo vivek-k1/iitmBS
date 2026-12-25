@@ -1,0 +1,75 @@
+<!-- Own text and examples. Input space partitioning after Ammann and Offutt, chapter 6. The counts are checked in week-8.quiz.js. -->
+<section id="functional">
+<h2>Testing without the code</h2>
+<p>[[Functional testing looks at the requirement, not at the code. You feed inputs, compare outputs, and treat the program as a closed box. The problem is always the same: there are far too many inputs. So you group them. ~~ Functional testing requirement dekhta hai, code nahi. Input do, output milao, program ek band dabba hai. Mushkil hamesha wahi hai: inputs bahut zyada hain. Isliye unke group banate hain.]]</p>
+<div class="ex ana"><h4>[[Comparison: buying mangoes ~~ Misaal: aam khareedna]]</h4><p>[[You do not taste all mangoes of the shop. You take one from each crate, because the mangoes of one crate behave alike. A crate is an equivalence class. And you look closely at the edge of the crate, where the bad ones hide. That is boundary value analysis. ~~ Dukaan ka har aam nahi chakhte. Har peti se ek lete ho, kyunki ek peti ke aam ek jaise hote hain. Peti equivalence class hai. Aur peti ke kinaare dhyan se dekhte ho, kharab wahin chhupte hain. Ye boundary value analysis hai.]]</p></div>
+</section>
+
+<section id="classes">
+<h2>Equivalence classes</h2>
+<p>[[An equivalence class is a set of inputs that the program should treat in the same way. Split the inputs into valid and invalid classes and take one value from each. For a child ticket from age 5 to 12: below 5, 5 to 12, above 12, and also "not a number". ~~ Equivalence class un inputs ka set hai jinke saath program ko ek jaisa bartaav karna chahiye. Inputs ko valid aur invalid classes mein baanto, har ek se ek value lo. 5 se 12 saal ke child ticket ke liye: 5 se kam, 5 se 12, 12 se zyada, aur "number hi nahi".]]</p>
+<p>[[Test invalid classes one at a time. If two inputs are wrong together, the first error message can hide the second. ~~ Invalid classes ek-ek karke test karo. Do inputs saath mein galat hue to pehla error doosre ko chhupa sakta hai.]]</p>
+</section>
+
+<section id="bva">
+<h2>Boundary values</h2>
+<p>[[Programmers often write > where >= is needed. Such mistakes show only at the edge. So test the edge itself and its neighbours. ~~ Programmers aksar >= ki jagah > likh dete hain. Aisi galti sirf kinaare par dikhti hai. Isliye kinaara aur uske padosi test karo.]]</p>
+<div class="demo" id="d-bva"><h4>[[Three wrong programs ~~ Teen galat programs]]</h4><p class="hint">[[The rule: ages 5 to 12 pay half. Three programs got it slightly wrong. Press ages to test them. How few ages catch all three? ~~ Rule: 5 se 12 saal wale aadha dete hain. Teen programs thode galat hain. Ages dabakar test karo. Kitni kam ages mein teeno pakde jaate hain?]]</p><div class="body"></div></div>
+<p>[[For n variables with a range each, textbooks count the tests like this. Normal: min, min+, nominal, max−, max for one variable while the others stay nominal. Robust adds min− and max+. ~~ n variables, har ek ki range ho, to books aise ginti hain. Normal: ek variable ke min, min+, nominal, max−, max, baaki nominal par. Robust mein min− aur max+ bhi.]]</p>
+<div class="scroll"><table><thead><tr><th>Kind</th><th>Tests</th><th>n = 2</th></tr></thead><tbody>
+<tr><td>Normal</td><td>$4n+1$</td><td>9</td></tr><tr><td>Robust</td><td>$6n+1$</td><td>13</td></tr><tr><td>Worst case</td><td>$5^n$</td><td>25</td></tr><tr><td>Robust worst case</td><td>$7^n$</td><td>49</td></tr></tbody></table></div>
+{{M:bva}}
+</section>
+
+<section id="tables">
+<h2>Decision tables</h2>
+<p>[[When the result depends on combinations, write a table. Conditions stand on top, actions below, and each column is a rule. Each rule gives one test. With n yes-no conditions there are 2 to the power n rules. A dash means "does not matter" and joins two rules into one. ~~ Jab result combinations par nirbhar ho, to table banao. Upar conditions, neeche actions, har column ek rule. Har rule se ek test. n haan-na conditions se 2 ki power n rules. Dash matlab "farak nahi padta", aur do rules ek ban jaate hain.]]</p>
+<div class="scroll"><table><thead><tr><th></th><th>R1</th><th>R2</th><th>R3</th></tr></thead><tbody>
+<tr><td>[[Has a ticket ~~ Ticket hai]]</td><td>[[yes ~~ haan]]</td><td>[[yes ~~ haan]]</td><td>[[no ~~ na]]</td></tr>
+<tr><td>[[Seat is confirmed ~~ Seat confirm hai]]</td><td>[[yes ~~ haan]]</td><td>[[no ~~ na]]</td><td>–</td></tr>
+<tr><td>[[Action ~~ Action]]</td><td>[[sit ~~ baitho]]</td><td>[[waiting list ~~ waiting list]]</td><td>[[fine ~~ jurmana]]</td></tr></tbody></table></div>
+<h3 id="random">Random testing</h3>
+<p>[[Random testing draws inputs by chance. It is cheap and free of the tester's habits. But it rarely hits a boundary, and you need an oracle that knows the right output for every input. ~~ Random testing inputs kismat se leta hai. Sasta hai, tester ki aadat ka asar nahi. Par boundary par kam hi lagta hai, aur aisa oracle chahiye jo har input ka sahi output jaane.]]</p>
+</section>
+
+<section id="isp">
+<h2>Input space partitioning</h2>
+<p>[[This is the same idea in general form. A characteristic is a property of the input, such as "size of the pizza". It splits the input into blocks. Two rules must hold. ~~ Yahi idea aam roop mein. Characteristic input ki ek khaasiyat hai, jaise "pizza ka size". Wo input ko blocks mein baant-ti hai. Do rules zaroori hain.]]</p>
+<ul>
+<li>[[Complete: every input lies in some block. ~~ Complete: har input kisi block mein aaye.]]</li>
+<li>[[Disjoint: no input lies in two blocks. ~~ Disjoint: koi input do blocks mein na aaye.]]</li>
+</ul>
+<p>[["Sorted ascending, sorted descending, unsorted" is not disjoint: a list with one element is both ascending and descending. Better use two characteristics with yes and no. ~~ "Badhte order mein, ghatte order mein, bina order" disjoint nahi hai: ek element wali list dono order mein hai. Behtar hai do characteristics, har ek haan ya na.]]</p>
+<p>[[Interface-based characteristics look at each parameter alone. Functionality-based ones come from what the program should do, and find more. ~~ Interface-based characteristics har parameter ko akela dekhti hain. Functionality-based program ke kaam se nikalti hain, aur zyada pakadti hain.]]</p>
+{{M:isp}}
+</section>
+
+<section id="combine">
+<h2>Combining the blocks</h2>
+<div class="scroll"><table><thead><tr><th>Criterion</th><th>[[Rule ~~ Rule]]</th><th>[[Number of tests ~~ Tests ki ginti]]</th></tr></thead><tbody>
+<tr><td>All combinations (ACoC)</td><td>[[every block with every block ~~ har block har block ke saath]]</td><td>[[multiply all ~~ sab guna]]</td></tr>
+<tr><td>Each choice (ECC)</td><td>[[every block once ~~ har block ek baar]]</td><td>[[the largest number of blocks ~~ sabse bada block count]]</td></tr>
+<tr><td>Pair-wise (PWC)</td><td>[[every pair of blocks once ~~ blocks ki har jodi ek baar]]</td><td>[[at least the two largest multiplied ~~ kam se kam do sabse bade ka guna]]</td></tr>
+<tr><td>Base choice (BCC)</td><td>[[a base test, then change one block at a time ~~ ek base test, phir ek baar mein ek block badlo]]</td><td>$1+\sum(B_i-1)$</td></tr>
+</tbody></table></div>
+<p>[[A pizza order: 3 sizes, 2 bases, 4 ways to pay. ACoC gives 24, ECC 4, PWC at least 12, BCC 1 + 2 + 1 + 3 = 7. Multiple base choice (MBCC) does the same with several base blocks. ~~ Pizza order: 3 size, 2 base, 4 payment. ACoC 24, ECC 4, PWC kam se kam 12, BCC 1 + 2 + 1 + 3 = 7. Multiple base choice (MBCC) yahi kaam kai base blocks ke saath karta hai.]]</p>
+<div class="demo" id="d-combo"><h4>[[Test the pizza order ~~ Pizza order test karo]]</h4><p class="hint">[[Change the number of blocks and see how fast the test set grows. ~~ Blocks ki ginti badlo aur dekho tests kitni tezi se badhte hain.]]</p><div class="body"></div></div>
+<p>[[ACoC includes PWC and MBCC, MBCC includes BCC, and both PWC and BCC include ECC. PWC and BCC do not include each other. Combinations that cannot exist are written down as constraints and left out. ~~ ACoC mein PWC aur MBCC aa jaate hain, MBCC mein BCC, aur PWC aur BCC dono mein ECC. PWC aur BCC ek doosre mein nahi aate. Jo combinations ho hi nahi sakte, unhe constraint likhkar hata do.]]</p>
+{{M:combine}}
+{{Q:bcc}}
+<p class="pyq"><a href="../../../practice/session/?paper=week-cs3002-8">[[Practise the past questions of week 8 ~~ Week 8 ke past questions karo]]</a></p>
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

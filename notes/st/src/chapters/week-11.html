@@ -1,0 +1,72 @@
+<!-- Own text and example. Ideas after Offutt and Wu, "Modeling presentation layers of web applications for testing", and Offutt et al., "Bypass testing". -->
+<section id="web">
+<h2>Why web apps are different</h2>
+<p>[[A web application runs in two places. The browser shows pages, the server builds them. They talk over HTTP, which forgets everything after each request. So the state sits in cookies, sessions, hidden fields and the database. ~~ Web application do jagah chalti hai. Browser pages dikhata hai, server unhe banata hai. Dono HTTP par baat karte hain, jo har request ke baad sab bhool jaata hai. Isliye state cookies, sessions, hidden fields aur database mein rehti hai.]]</p>
+<ul>
+<li>[[A static page is a stored file, the same for everybody. ~~ Static page rakhi hui file hai, sabke liye same.]]</li>
+<li>[[A dynamic page is built by a program for this request. It has no fixed file to look at. ~~ Dynamic page program is request ke liye banata hai. Dekhne ke liye koi fixed file nahi.]]</li>
+<li>[[The user can press Back, reload, or type a URL, and jump into the middle. The programmer does not control the flow. ~~ User Back daba sakta hai, reload kar sakta hai, ya URL likhkar beech mein kood sakta hai. Flow programmer ke haath mein nahi.]]</li>
+</ul>
+<h3 id="static">Static sites</h3>
+<p>[[For static pages a graph is enough: pages are nodes, links are edges. Testing means finding dead links and pages nobody can reach, so you want edge coverage. ~~ Static pages ke liye graph kaafi hai: pages nodes, links edges. Test matlab dead links aur aise pages dhoondhna jahan koi pahunch nahi sakta, yaani edge coverage.]]</p>
+{{M:web}}
+</section>
+
+<section id="bypass">
+<h2>Bypass testing</h2>
+<p>[[Forms check inputs in the browser: a maximum length, a dropdown, a script. This helps honest users. But nobody is forced to use your form, a request can be sent without it. Bypass testing sends such requests to your own application and checks whether the server defends itself. ~~ Form browser mein hi input jaanchta hai: max length, dropdown, script. Isse imaandaar user ko madad milti hai. Par form use karna kisi ki majboori nahi, request uske bina bhi bheji ja sakti hai. Bypass testing tumhari apni application ko aisi requests bhejkar dekhti hai ki server khud ko bachata hai ya nahi.]]</p>
+<div class="ex ana"><h4>[[Comparison: the counter with a price tag ~~ Misaal: price tag wala counter]]</h4><p>[[The customer brings the goods to the counter, and the price tag hangs on them. If the cashier believes every tag, somebody will write a new tag. A good cashier looks up the price in the shop's own list. The tag is the hidden field, the cashier is the server. ~~ Customer saamaan counter par laata hai, price tag laga hua. Cashier har tag par bharosa kare to koi naya tag likh dega. Achha cashier dukaan ki apni list mein daam dekhta hai. Tag hidden field hai, cashier server hai.]]</p></div>
+<div class="demo" id="d-bypass"><h4>[[Does the server check? ~~ Kya server jaanchta hai?]]</h4><p class="hint">[[An order for a book at 299 rupees, at most 5 pieces. Send it through the form, then without the form. Switch the server check on and off. ~~ 299 rupaye ki kitaab ka order, zyada se zyada 5. Pehle form se bhejo, phir bina form ke. Server ki jaanch on aur off karke dekho.]]</p><div class="body"></div></div>
+<p>[[Checks in the browser come in two kinds. HTML checks: length, choice lists, hidden values, the transfer method, the fields that exist. Script checks: type, format, and rules between fields, such as "end date after start date". A bypass test breaks one of them at a time. ~~ Browser ki jaanch do tarah ki hai. HTML wali: length, list ke options, hidden values, transfer method, kaunse fields hain. Script wali: type, format, aur fields ke beech ke rules, jaise "end date start date ke baad". Bypass test ek baar mein ek ko todta hai.]]</p>
+{{M:bypass}}
+{{Q:server}}
+<h3 id="session">User session data</h3>
+<p>[[Real users have already produced inputs. The server log holds them. You can replay whole sessions, mix parts of different sessions, or join a session with odd form data. It is cheap and realistic, but it only repeats what people already do, so rare cases stay hidden. ~~ Asli users pehle hi inputs bana chuke hain, server log mein pade hain. Poore sessions dobara chalao, alag sessions ke hisse milao, ya session ke saath ajeeb form data jodo. Sasta aur asli jaisa, par sirf wahi dohrata hai jo log karte hain, isliye kam hone wale cases chhupe rehte hain.]]</p>
+</section>
+
+<section id="atomic">
+<h2>Atomic sections</h2>
+<p>[[A server program prints HTML piece by piece, with ifs and loops around the pieces. An atomic section is a piece that is always sent completely or not at all. It is the basic block of a page. Page fragments are joined with four signs. ~~ Server program HTML tukdon mein bhejta hai, aas-paas if aur loops ke saath. Atomic section wo tukda hai jo ya to poora jaata hai ya bilkul nahi. Ye page ka basic block hai. Tukde chaar nishaan se judte hain.]]</p>
+<div class="scroll"><table><thead><tr><th>[[Sign ~~ Nishaan]]</th><th>[[Name ~~ Naam]]</th><th>[[Meaning ~~ Matlab]]</th></tr></thead><tbody>
+<tr><td>p1 · p2</td><td>Sequence</td><td>[[first p1, then p2 ~~ pehle p1, phir p2]]</td></tr>
+<tr><td>p1 | p2</td><td>Selection</td><td>[[one of the two ~~ do mein se ek]]</td></tr>
+<tr><td>p1*</td><td>Iteration</td><td>[[again and again, also zero times ~~ baar-baar, zero baar bhi]]</td></tr>
+<tr><td>p1{p2}</td><td>Aggregation</td><td>[[p2 is included inside p1 ~~ p1 ke andar p2 shaamil hai]]</td></tr></tbody></table></div>
+<pre><code>print header            // p1
+if user.loggedIn:
+    print welcome       // p2
+else:
+    print loginLink     // p3
+for each book:
+    print bookRow       // p4
+print footer            // p5</code></pre>
+<p>[[Component expression: p1 · (p2 | p3) · p4* · p5. From it you choose tests: logged in and not, no book, one book, many books. ~~ Component expression: p1 · (p2 | p3) · p4* · p5. Isse tests nikalte hain: login aur bina login, koi kitaab nahi, ek kitaab, kai kitaabein.]]</p>
+{{M:atomic}}
+</section>
+
+<section id="atg">
+<h2>Application transition graph</h2>
+<p>[[The component expression describes one component, that is the component interaction model, CIM. The application transition graph, ATG, joins all of them: a node is a component, an edge is a move of the user from one to the next. ~~ Component expression ek component batata hai, ye component interaction model, CIM hai. Application transition graph, ATG, sabko jodta hai: node ek component, edge user ka ek se doosre par jaana.]]</p>
+<div class="scroll"><table><thead><tr><th>[[Kind of edge ~~ Edge ka prakaar]]</th><th>[[What the user does ~~ User kya karta hai]]</th></tr></thead><tbody>
+<tr><td>Simple link</td><td>[[presses a link ~~ link dabata hai]]</td></tr>
+<tr><td>Form link</td><td>[[sends a form, inputs travel along ~~ form bhejta hai, inputs saath jaate hain]]</td></tr>
+<tr><td>Component expression</td><td>[[the server joins parts into one page ~~ server hisse jodkar page banata hai]]</td></tr>
+<tr><td>Operational</td><td>[[uses the browser: Back, reload, a typed URL ~~ browser se: Back, reload, likha hua URL]]</td></tr>
+<tr><td>Redirect</td><td>[[the server sends the user on ~~ server user ko aage bhej deta hai]]</td></tr></tbody></table></div>
+<p>[[On the ATG all graph criteria of week 2 work again. Its weak points: an edge that nobody drew is not tested, and operational edges are easily forgotten. ~~ ATG par week 2 ke saare graph criteria phir chalte hain. Kamzori: jo edge kisi ne nahi banaya wo test nahi hota, aur operational edges aasaani se chhoot jaate hain.]]</p>
+<p class="pyq"><a href="../../../practice/session/?paper=week-cs3002-11">[[Practise the past questions of week 11 ~~ Week 11 ke past questions karo]]</a></p>
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

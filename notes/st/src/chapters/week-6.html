@@ -1,0 +1,62 @@
+<!-- Own text and example. Ideas after Ammann and Offutt, chapter 8. -->
+<section id="code">
+<h2>Predicates inside code</h2>
+<p>[[Last week the clauses were free letters. In real code two problems appear before you can cover a predicate. ~~ Pichhle week clauses azaad akshar the. Asli code mein predicate cover karne se pehle do mushkilein aati hain.]]</p>
+<ul>
+<li>[[Reachability: the test must first get to the predicate. ~~ Reachability: test pehle predicate tak pahunche to sahi.]]</li>
+<li>[[Controllability: the variables in it must get the values you need, but you may only choose the inputs. ~~ Controllability: uske variables ko sahi value mile, par tum sirf inputs chun sakte ho.]]</li>
+</ul>
+<div class="ex ana"><h4>[[Comparison: the office on the third floor ~~ Misaal: teesri manzil ka daftar]]</h4><p>[[You want to test how the officer reacts to a missing signature. First you have to pass the guard and the token counter. That is reachability. The officer sees only the form that the counter printed from your data. So you must fill in your data in such a way that the printed form has no signature. That is controllability. ~~ Tumhe dekhna hai ki signature na ho to officer kya karta hai. Pehle guard aur token counter paar karna padega: ye reachability hai. Officer sirf wo form dekhta hai jo counter ne tumhare data se chhapa. Isliye data aisa bharo ki chhape hue form mein signature na ho: ye controllability hai.]]</p></div>
+<pre><code>read marks, days
+if marks >= 40:                 // P1
+    fine = days * 5
+    if fine > 20 and marks &lt; 60: // P2
+        send_reminder()</code></pre>
+<ol>
+<li>[[Reach P2: marks >= 40. ~~ P2 tak pahuncho: marks >= 40.]]</li>
+<li>[[Replace internal variables by inputs: fine > 20 becomes days * 5 > 20, so days > 4. ~~ Andar ke variables ko inputs se badlo: fine > 20 yaani days * 5 > 20, to days > 4.]]</li>
+<li>[[Now apply the criterion to (days > 4) ∧ (marks &lt; 60), always together with marks >= 40. ~~ Ab criterion lagao (days > 4) ∧ (marks &lt; 60) par, hamesha marks >= 40 ke saath.]]</li>
+</ol>
+<p>[[For active clause coverage: (marks 50, days 6) makes both true, (50, 2) makes only the first false, (70, 6) makes only the second false. ~~ Active clause coverage: (marks 50, days 6) dono true, (50, 2) sirf pehla false, (70, 6) sirf doosra false.]]</p>
+{{M:reach}}
+{{Q:inputs}}
+</section>
+
+<section id="spec">
+<h2>Predicates in specifications</h2>
+<p>[[Preconditions are predicates too: "the list is sorted and not empty". So are the guards of a state machine: "the doors close when the train is ready and nobody stands in the way". The same criteria work. For a guard, the state must be reached first, and the expected result is the next state. ~~ Preconditions bhi predicates hain: "list sorted ho aur khaali na ho". State machine ke guards bhi: "darwaze tab band hon jab train taiyaar ho aur beech mein koi na khada ho". Wahi criteria chalte hain. Guard ke liye pehle us state tak pahuncho, aur expected result agla state hai.]]</p>
+<h3 id="chain">Long and-chains</h3>
+<p>[[Preconditions are often long chains of and. Then active clause coverage is easy: one test with all clauses true, then one test for each clause in which only this one is false. That makes n + 1 tests. For a chain of or, turn it round: all false, then each one true alone. ~~ Preconditions aksar and ki lambi chain hote hain. Tab active clause coverage aasaan hai: ek test jisme sab true, phir har clause ke liye ek test jisme sirf wahi false. Kul n + 1 tests. or ki chain mein ulta: sab false, phir ek-ek akela true.]]</p>
+</section>
+
+<section id="forms">
+<h2>CNF and DNF</h2>
+<p>[[A literal is a clause or its negation. CNF is an and of brackets, each bracket an or of literals: (a ∨ b) ∧ (¬a ∨ c). DNF is the other way round: (a ∧ b) ∨ (¬a ∧ c). ~~ Literal matlab clause ya uska not. CNF yaani brackets ka and, har bracket mein literals ka or: (a ∨ b) ∧ (¬a ∨ c). DNF iska ulta: (a ∧ b) ∨ (¬a ∧ c).]]</p>
+<p>[[To get CNF: replace x → y by ¬x ∨ y, push every not inwards with De Morgan, then distribute or over and. ~~ CNF banane ke liye: x → y ko ¬x ∨ y likho, De Morgan se har not andar le jao, phir or ko and par phailao.]]</p>
+<div class="key">$$a\lor(b\land c)=(a\lor b)\land(a\lor c)$$</div>
+{{M:cnf}}
+</section>
+
+<section id="sat">
+<h2>SAT and SMT</h2>
+<p>[[SAT asks: is there any assignment that makes this formula true? If yes, the formula is satisfiable, and the assignment is your test input. If no, that requirement is infeasible. SAT was the first problem shown to be NP-complete. Still, today's solvers handle very large formulas from practice. They usually want CNF. ~~ SAT poochta hai: kya koi aisi values hain jisse formula true ho? Haan, to formula satisfiable hai, aur wahi values tumhara test input hain. Nahi, to wo requirement infeasible hai. SAT pehla problem tha jo NP-complete saabit hua. Phir bhi aaj ke solvers bahut bade asli formulas hal kar lete hain. Unhe aam taur par CNF chahiye.]]</p>
+<div class="demo" id="d-sat"><h4>[[Be the solver ~~ Solver bano]]</h4><p class="hint">[[Switch the variables until every bracket is true. One of the formulas has no solution. Which one? ~~ Variables badlo jab tak har bracket true na ho jaaye. Ek formula ka koi hal nahi hai. Kaunsa?]]</p><div class="body"></div></div>
+<p>[[SMT goes further. It understands numbers, arrays and strings, not only true and false. x > 5 ∧ x + y = 7 ∧ y > 0 is a question for an SMT solver such as Z3. The answer x = 6, y = 1 is a ready test input. ~~ SMT aage jaata hai. Wo sirf true-false nahi, numbers, arrays aur strings bhi samajhta hai. x > 5 ∧ x + y = 7 ∧ y > 0 SMT solver, jaise Z3, ka sawaal hai. Jawab x = 6, y = 1 seedha test input hai.]]</p>
+<p>[[A formula is valid when it is always true. To check that, ask the solver for its negation. If the negation is unsatisfiable, the formula is valid. ~~ Formula valid hai jab wo hamesha true ho. Jaanchne ke liye solver ko uska not do. Not unsatisfiable nikla, to formula valid hai.]]</p>
+{{M:sat}}
+<p class="pyq"><a href="../../../practice/session/?paper=week-cs3002-5">[[Practise the past questions on logic ~~ Logic ke past questions karo]]</a></p>
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

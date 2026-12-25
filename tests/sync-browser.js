@@ -456,6 +456,7 @@ async (page) => {
     await library.getByRole("button", { name: /Option A/ }).tap()
     await library.getByRole("link", { name: "Back", exact: true }).tap()
     const resumePaper = library.getByRole("link", { name: "2026T3, Resume", exact: true })
+    await resumePaper.waitFor() // Back goes through the browser history, so the tap does not wait for the page.
     const neighboringBookmark = practiceId + "-s2-q1"
     await library.evaluate((id) => localStorage.setItem("companion-pyq-bookmarks", JSON.stringify([id])), neighboringBookmark)
     await resumePaper.tap()

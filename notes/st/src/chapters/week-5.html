@@ -1,0 +1,74 @@
+<!-- Own text. Definitions after Ammann and Offutt, chapter 8. The rows and pairs of the worked example are checked in week-5.quiz.js. -->
+<section id="predicate">
+<h2>Predicates and clauses</h2>
+<p>[[A predicate is an expression that is true or false, such as the condition of an if. A clause is a predicate without any logical operator. In (x > 5 ∧ done) ∨ y = 0 there are three clauses: x > 5, done, and y = 0. ~~ Predicate wo expression hai jo true ya false hota hai, jaise if ki condition. Clause wo predicate hai jisme koi logical operator nahi. (x > 5 ∧ done) ∨ y = 0 mein teen clauses hain: x > 5, done, aur y = 0.]]</p>
+<div class="ex ana"><h4>[[Comparison: the metro gate ~~ Misaal: metro ka gate]]</h4><p>[[The gate opens when you have a card, and the card has balance or a pass. Write a for card, b for balance and c for pass: p = a ∧ (b ∨ c). If you left the card at home, nobody cares about your balance. The balance matters only when you have a card and no pass. This week is about finding such moments, in which one clause alone decides. ~~ Gate tab khulta hai jab card ho, aur card mein balance ya pass ho. a card, b balance, c pass: p = a ∧ (b ∨ c). Card ghar bhool gaye to balance koi nahi poochta. Balance ka farak tabhi padta hai jab card ho aur pass na ho. Is week mein aise hi mauke dhoondhne hain, jahan ek clause akela faisla karta hai.]]</p></div>
+</section>
+
+<section id="basic">
+<h2>Three simple criteria</h2>
+<div class="scroll"><table><thead><tr><th>Criterion</th><th>[[Asks for ~~ Kya chahiye]]</th><th>[[Tests for n clauses ~~ n clauses ke liye tests]]</th></tr></thead><tbody>
+<tr><td>Predicate (PC)</td><td>[[the whole predicate true once, false once ~~ poora predicate ek baar true, ek baar false]]</td><td>2</td></tr>
+<tr><td>Clause (CC)</td><td>[[every clause true once, false once ~~ har clause ek baar true, ek baar false]]</td><td>[[2 at least ~~ kam se kam 2]]</td></tr>
+<tr><td>Combinatorial (CoC)</td><td>[[every row of the truth table ~~ truth table ki har row]]</td><td>$2^n$</td></tr>
+</tbody></table></div>
+<p>[[PC and CC do not include each other. For a ∨ b, the rows (T, F) and (F, T) give clause coverage, but the predicate is true both times. CoC includes everything, but it explodes: 10 clauses need 1024 tests. ~~ PC aur CC ek doosre ko include nahi karte. a ∨ b mein rows (T, F) aur (F, T) se clause coverage ho jaata hai, par predicate dono baar true raha. CoC mein sab aa jaata hai, par ginti phat jaati hai: 10 clauses, 1024 tests.]]</p>
+</section>
+
+<section id="determine">
+<h2>When does a clause decide?</h2>
+<p>[[The clause you look at is the major clause. All others are minor clauses. The major clause c determines p when flipping c alone flips p. ~~ Jis clause ko dekh rahe ho wo major clause hai, baaki minor. Major clause c, p ko determine karta hai jab sirf c palatne se p bhi palat jaaye.]]</p>
+<div class="key">$$p_c=p_{c=true}\oplus p_{c=false}$$</div>
+<p>[[Put true for c, put false for c, and join both with xor. The result tells you what the minor clauses must be. ~~ c ki jagah true rakho, phir false rakho, dono ko xor se jodo. Jo bacha, wahi batata hai ki minor clauses kya hone chahiye.]]</p>
+<h3 id="worked">Worked example</h3>
+<p>[[Take p = a ∧ (b ∨ c). ~~ p = a ∧ (b ∨ c) lo.]]</p>
+<ul>
+<li>$p_a=(b\lor c)\oplus false=b\lor c$</li>
+<li>$p_b=a\oplus(a\land c)=a\land\lnot c$</li>
+<li>$p_c=a\oplus(a\land b)=a\land\lnot b$</li>
+</ul>
+<p>[[Four small rules are enough: x ⊕ false = x, x ⊕ true = ¬x, x ⊕ x = false, and x ⊕ (x ∧ y) = x ∧ ¬y. ~~ Chaar chhote rule kaafi hain: x ⊕ false = x, x ⊕ true = ¬x, x ⊕ x = false, aur x ⊕ (x ∧ y) = x ∧ ¬y.]]</p>
+{{M:xor}}
+{{Q:pc}}
+</section>
+
+<section id="acc">
+<h2>Active clause coverage</h2>
+<p>[[For every clause, choose rows in which it determines p: one with the clause true, one with it false. How strict the pair must be gives three versions. ~~ Har clause ke liye aisi rows chuno jahan wo p ko determine kare: ek mein clause true, ek mein false. Jodi kitni sakht ho, is par teen roop hain.]]</p>
+<div class="scroll"><table><thead><tr><th>[[Version ~~ Roop]]</th><th>[[The minor clauses ~~ Minor clauses]]</th><th>[[The predicate ~~ Predicate]]</th></tr></thead><tbody>
+<tr><td>General (GACC)</td><td>[[may differ ~~ alag ho sakte hain]]</td><td>[[may stay the same ~~ same reh sakta hai]]</td></tr>
+<tr><td>Correlated (CACC)</td><td>[[may differ ~~ alag ho sakte hain]]</td><td>[[must be true once, false once ~~ ek baar true, ek baar false]]</td></tr>
+<tr><td>Restricted (RACC)</td><td>[[must be the same ~~ same hone chahiye]]</td><td>[[changes by itself ~~ apne aap palatta hai]]</td></tr>
+</tbody></table></div>
+<p>[[RACC includes CACC, and CACC includes GACC. CACC also includes predicate coverage, GACC does not. MC/DC, which aviation software must reach, is active clause coverage under another name. In its strictest form it is RACC. ~~ RACC mein CACC aa jaata hai, CACC mein GACC. CACC mein predicate coverage bhi aata hai, GACC mein nahi. MC/DC, jo hawai jahaz ke software ke liye zaroori hai, active clause coverage ka hi doosra naam hai. Sabse sakht roop mein wo RACC hai.]]</p>
+{{M:acc}}
+</section>
+
+<section id="lab">
+<h2>Logic lab</h2>
+<div class="demo" id="d-logic"><h4>[[Choose the rows ~~ Rows chuno]]</h4><p class="hint">[[A dot marks the rows in which a clause decides. Press rows to put them into your test set. Reach RACC with as few rows as you can. ~~ Jahan clause faisla karta hai wahan dot hai. Row dabao to wo test set mein aa jaati hai. Kam se kam rows mein RACC tak pahuncho.]]</p><div class="body"></div></div>
+</section>
+
+<section id="inactive">
+<h2>Inactive clause coverage</h2>
+<p>[[Sometimes you want to show the opposite: this clause must not matter now. Example: while the lift door is blocked, the floor button must not move the lift. Inactive clause coverage asks for four rows per clause in which it does not determine p: the clause true and false, each with p true and p false. ~~ Kabhi ulta dikhana hota hai: abhi is clause ka farak nahi padna chahiye. Misaal: lift ka darwaza atka ho to floor button se lift nahi chalni chahiye. Inactive clause coverage har clause ke liye chaar rows maangta hai jahan wo p ko determine nahi karta: clause true aur false, dono p true aur p false ke saath.]]</p>
+<ul>
+<li>[[GICC lets the minor clauses differ. RICC wants them to be the same. ~~ GICC mein minor clauses alag ho sakte hain. RICC mein same hone chahiye.]]</li>
+<li>[[Some of the four can be impossible. For a ∧ b with major clause a, b must be false, so p is never true. ~~ Chaar mein se kuch namumkin ho sakte hain. a ∧ b mein major clause a ho to b false hoga, isliye p kabhi true nahi hoga.]]</li>
+</ul>
+<p class="pyq"><a href="../../../practice/session/?paper=week-cs3002-5">[[Practise the past questions of week 5 ~~ Week 5 ke past questions karo]]</a></p>
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

@@ -1,0 +1,10 @@
+(()=>{
+  const F=[['a|b','!a|c','!b|!c'],['a|b','!a|b','a|!b','!a|!b'],['a|b|c','!a|!b','!b|!c','!a|!c','!a|b']],nice=t=>'('+t.replace(/\|/g,' ∨ ').replace(/!/g,'¬')+')';
+  let k=0,e={},seen=new Set();const top=el('div',{class:'ctl'}),cl=el('div',{class:'ctl'}),m=say(),un=btn('',()=>{const v=B.parse(F[k].join(' ').replace(/\) \(|\s/g,'|')).v,ok=[];for(let r=0;r<2**v.length;r++){const x=Object.fromEntries(v.map((n,i)=>[n,!!(r>>i&1)]));if(F[k].every(c=>B.parse(c).f(x)))ok.push(x)}m.textContent=ok.length?L(`Solutions: ${ok.map(x=>v.map(n=>n+'='+(x[n]?'T':'F')).join(' ')).join('; ')}.`,`Hal: ${ok.map(x=>v.map(n=>n+'='+(x[n]?'T':'F')).join(' ')).join('; ')}.`):L(`None of the ${2**v.length} assignments works: unsatisfiable. A test for this requirement cannot exist.`,`${2**v.length} mein se koi bhi values kaam nahi karti: unsatisfiable. Is requirement ka test ho hi nahi sakta.`)},'btn quiet');
+  function draw(){const v=[...new Set(F[k].join('').match(/[a-e]/g))].sort();v.forEach(n=>e[n]=!!e[n]);
+    top.replaceChildren(...v.map(n=>{const b=btn(`${n} = ${e[n]?'true':'false'}`,()=>{e[n]=!e[n];draw();$$('button',top)[v.indexOf(n)].focus()},'btn');b.setAttribute('aria-pressed',e[n]);return b}));
+    const ok=F[k].map(c=>B.parse(c).f(e));cl.replaceChildren(...F[k].map((c,i)=>el('span',{style:`padding:7px 12px;border-radius:6px;font:16px "Plex Mono",monospace;border:1.5px solid var(${ok[i]?'--g':'--r'});color:var(${ok[i]?'--g':'--r'})`,text:nice(c)+(ok[i]?' ✓':' ✗')})));
+    seen.add(v.map(n=>+e[n]).join(''));const n=ok.filter(Boolean).length;un.textContent=L('Show all solutions','Saare hal dikhao');
+    m.textContent=n===ok.length?L('Every bracket is true. The formula is satisfiable, and this is your test input.','Har bracket true hai. Formula satisfiable hai, aur ye tumhara test input hai.'):L(`${n} of ${ok.length} brackets are true. You tried ${seen.size} of ${2**v.length} assignments.`,`${ok.length} mein se ${n} brackets true. ${2**v.length} mein se ${seen.size} tarah ki values try ki.`)}
+  body('d-sat').append(row(choice('Formula',[['1',0],['2',1],['3',2]],0,v=>{k=v;e={};seen=new Set();draw()})),cl,top,m,row(un));onLang(draw);
+})();

@@ -1,0 +1,79 @@
+<!-- Own text and example. The three paths of the example are checked in week-7.quiz.js. -->
+<section id="symbolic">
+<h2>Running with symbols</h2>
+<p>[[A normal test runs the program with one input. Symbolic execution runs it with letters. Each input is a symbol, and each variable holds an expression over these symbols. One symbolic run stands for all inputs that take the same path. ~~ Normal test program ko ek input se chalata hai. Symbolic execution use aksharon se chalata hai. Har input ek symbol hai, aur har variable mein un symbols ka expression hota hai. Ek symbolic run un saare inputs ki jagah hai jo usi path par jaate hain.]]</p>
+<div class="ex ana"><h4>[[Comparison: the lock with a riddle ~~ Misaal: paheli wala taala]]</h4><p>[[Random testing tries keys from a big box. Symbolic execution opens the lock, reads which teeth it wants, and cuts that key. The list of wishes is the path constraint. The locksmith who cuts the key is the solver. ~~ Random testing bade dabbe se chaabiyan try karta hai. Symbolic execution taala khol kar dekhta hai ki use kaise daant chahiye, aur wahi chaabi banata hai. Shart ki list path constraint hai. Chaabi banane wala solver hai.]]</p></div>
+<p>[[Two things are kept while running: ~~ Chalte waqt do cheezein rakhi jaati hain:]]</p>
+<ul>
+<li>[[The symbolic state σ: variable → expression. An assignment changes it. ~~ Symbolic state σ: variable → expression. Assignment ise badalta hai.]]</li>
+<li>[[The path constraint PC. It starts as true. At a decision e the run splits: PC ∧ σ(e) for the true branch, PC ∧ ¬σ(e) for the false branch. ~~ Path constraint PC. Ye true se shuru hota hai. Decision e par run do mein bant jaata hai: true branch ke liye PC ∧ σ(e), false ke liye PC ∧ ¬σ(e).]]</li>
+</ul>
+{{M:pc}}
+</section>
+
+<section id="tree">
+<h2>The execution tree</h2>
+<pre><code>read x, y
+z = 3 * y
+if x == z:
+    if x > y + 8:
+        error()</code></pre>
+<p>[[With X and Y as symbols, σ holds z = 3Y after the first line. The program has three paths. ~~ X aur Y symbols hain, to pehli line ke baad σ mein z = 3Y hai. Program ke teen paths hain.]]</p>
+<div class="scroll"><table><thead><tr><th>Path</th><th>Path constraint</th><th>[[An input ~~ Ek input]]</th></tr></thead><tbody>
+<tr><td>[[first if false ~~ pehla if false]]</td><td>X ≠ 3Y</td><td>x = 2, y = 1</td></tr>
+<tr><td>[[true, then false ~~ true, phir false]]</td><td>X = 3Y ∧ X ≤ Y + 8</td><td>x = 3, y = 1</td></tr>
+<tr><td>[[true, true: error ~~ true, true: error]]</td><td>X = 3Y ∧ X > Y + 8</td><td>x = 15, y = 5</td></tr>
+</tbody></table></div>
+<p>[[If the constraint of a path has no solution, the path is infeasible and the run stops there. ~~ Kisi path ke constraint ka hal na ho, to path infeasible hai aur run wahin ruk jaata hai.]]</p>
+</section>
+
+<section id="limits">
+<h2>Where it gets stuck</h2>
+<ul>
+<li>[[Path explosion: k decisions in a row give up to 2 to the power k paths. A loop that depends on the input gives endless paths, so tools set a limit. ~~ Path explosion: ek ke baad ek k decisions se 2 ki power k tak paths. Input par nirbhar loop se anant paths, isliye tools ek limit rakhte hain.]]</li>
+<li>[[Hard constraints: the solver gives up on things like a hash function or complicated multiplication. ~~ Mushkil constraints: hash function ya uljhe hue multiplication par solver haar maan leta hai.]]</li>
+<li>[[Unknown code: a library or the operating system cannot be run with symbols. ~~ Anjaan code: library ya operating system ko symbols se nahi chala sakte.]]</li>
+</ul>
+{{Q:paths}}
+</section>
+
+<section id="concolic">
+<h2>Concolic testing</h2>
+<p>[[Concolic is concrete plus symbolic. The program runs with a real input, and the symbols run along to record the path constraint. ~~ Concolic yaani concrete plus symbolic. Program asli input se chalta hai, aur symbols saath-saath path constraint likhte jaate hain.]]</p>
+<ol>
+<li>[[Start with any input, for example a random one. ~~ Kisi bhi input se shuru karo, jaise random.]]</li>
+<li>[[Run it and write down the constraint of the path. ~~ Chalao aur us path ka constraint likho.]]</li>
+<li>[[Negate the last condition that has not been turned yet, and drop what comes after it. ~~ Aakhri condition ko, jo abhi tak palti nahi, not karo, aur uske baad ka hata do.]]</li>
+<li>[[Let the solver find an input for the new constraint, and run again. ~~ Solver se naye constraint ka input lo, aur phir chalao.]]</li>
+</ol>
+<div class="demo" id="d-concolic"><h4>[[Find the error in three runs ~~ Teen run mein error dhoondho]]</h4><p class="hint">[[Try to hit the error with the sliders first. Then let the solver turn one condition at a time. ~~ Pehle sliders se error tak pahunchne ki koshish karo. Phir solver se ek-ek condition palatwao.]]</p><div class="body"></div></div>
+<p>[[The real run also helps when the solver is stuck. If x == hash(y) cannot be solved, take the concrete y, compute hash(y), and simply set x to that number. ~~ Asli run tab bhi kaam aata hai jab solver atak jaaye. x == hash(y) hal na ho, to concrete y lo, hash(y) nikalo, aur x ko wahi number de do.]]</p>
+{{M:concolic}}
+</section>
+
+<section id="dart">
+<h2>DART</h2>
+<p>[[DART, directed automated random testing, puts this into a tool for unit testing. It has three parts. ~~ DART, yaani directed automated random testing, isi cheez ka unit testing tool hai. Iske teen hisse hain.]]</p>
+<ol>
+<li>[[It reads the interface of the program from the source code. ~~ Source code se program ka interface nikalta hai.]]</li>
+<li>[[It writes a test driver that calls the program with random inputs. ~~ Test driver banata hai jo program ko random inputs se chalata hai.]]</li>
+<li>[[It watches the run and directs the next input to a new path. ~~ Run ko dekhta hai aur agla input naye path ki taraf bhejta hai.]]</li>
+</ol>
+<p>[[An error reported by DART is real, because it happened in a real run. If the search ends without any approximation, all feasible paths were covered. If something had to be approximated, DART starts again with a new random input. ~~ DART ka bataya error asli hota hai, kyunki wo asli run mein hua. Agar search bina kisi andaze ke poori ho gayi, to saare feasible paths cover ho gaye. Kahin andaza lagana pada, to DART naye random input se phir shuru karta hai.]]</p>
+{{M:dart}}
+<p class="pyq"><a href="../../../practice/session/?paper=week-cs3002-7">[[Practise the past questions of week 7 ~~ Week 7 ke past questions karo]]</a></p>
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

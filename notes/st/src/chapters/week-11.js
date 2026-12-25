@@ -1,0 +1,9 @@
+(()=>{
+  let n=3,price=299,form=true,check=false;const m=say(),ctl=el('div'),log=el('pre'),send=btn('',()=>{sent=true;draw()});let sent=false;
+  function draw(){const bad=n<1||n>5,fake=price!==299,set=f=>v=>{f(v);sent=false;draw()};
+    ctl.replaceChildren(row(choice(L('Way','Raasta'),[[L('With the form','Form se'),true],[L('Without the form','Bina form ke'),false]],form,set(v=>{form=v;if(v)price=299}))),row(choice(L('Pieces','Kitni'),[1,3,5,50].map(x=>[String(x),x]),n,set(v=>n=v))),row(choice(L('Price sent','Bheja gaya daam'),(form?[299]:[299,1]).map(x=>[x+' ₹',x]),price,set(v=>price=v))),row(choice(L('Server check','Server ki jaanch'),[[L('off','off'),false],[L('on','on'),true]],check,set(v=>check=v))));
+    send.textContent=L('Send the order','Order bhejo');const stop=form&&bad,no=check&&(bad||fake);
+    log.replaceChildren(el('code',{text:!sent?'…':stop?'browser: '+L('at most 5 pieces, nothing is sent','zyada se zyada 5, kuch bheja nahi gaya'):`browser -> server: pieces=${n}, price=${price}\nserver  -> browser: `+(no?L('400, order refused','400, order mana'):L(`200, please pay ${n*price} rupees`,`200, ${n*price} rupaye do`))}));
+    m.textContent=!sent?L('Nothing was sent yet.','Abhi kuch nahi bheja.'):stop?L('The form stopped you. Does the server know the rule too? Try it without the form.','Form ne rok diya. Kya server ko bhi rule pata hai? Bina form ke try karo.'):no?L('The server checks by itself. This is what a bypass test wants to see.','Server khud jaanchta hai. Bypass test yahi dekhna chahta hai.'):bad||fake?L(`Fault found: the server believed the browser. The right total for up to 5 pieces is 299 each.`,'Fault mil gaya: server ne browser par bharosa kar liya. Sahi daam 299 har ek ka hai, aur zyada se zyada 5.'):L('A normal order. It says nothing about the defence.','Aam order. Isse bachaav ke baare mein kuch pata nahi chalta.')}
+  body('d-bypass').append(ctl,row(send),log,m);onLang(draw);
+})();
