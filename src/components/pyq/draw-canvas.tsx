@@ -3,6 +3,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { changeDrawing, getStrokes, newId, previewDrawing, questionKey, setActiveDrawing, useStrokes, type Brush, type Point, type Stroke } from "@/lib/pyq/drawings";
 
+import { arrowFrom, recognise, soften } from "@/lib/pyq/smart-ink";
+
 /** Where a drawing's own coordinates sit inside the svg. */
 type Frame = { x: number; y: number; scale: number; part?: string; width?: number };
 type Ink = Pick<Stroke, "points" | "size"> & { tool: Stroke["tool"] };
@@ -40,6 +42,7 @@ export function inkPath({ tool, points, size }: Ink) {
     const side = (turn: number) => `${round(ex - head * Math.cos(angle + turn))} ${round(ey - head * Math.sin(angle + turn))}`;
     return `M${x} ${y}L${ex} ${ey}M${side(0.5)}L${ex} ${ey}L${side(-0.5)}`;
   }
+  if (tool === "poly") return `M${points.map(([px, py]) => `${px} ${py}`).join("L")}Z`;
   if (tool === "rect") return `M${x} ${y}H${ex}V${ey}H${x}Z`;
   if (tool === "ellipse") {
     const rx = Math.abs(ex - x) / 2, ry = Math.abs(ey - y) / 2, left = Math.min(x, ex), middle = (y + ey) / 2;
@@ -58,6 +61,7 @@ export function inkPath({ tool, points, size }: Ink) {
 /** The line the eraser has to touch. */
 function outline({ tool, points }: Stroke): Point[] {
   const [x, y] = points[0], [ex, ey] = points[points.length - 1];
+  if (tool === "poly") return [...points, points[0]];
   if (tool === "rect") return [[x, y], [ex, y], [ex, ey], [x, ey], [x, y]];
   if (tool === "ellipse") return Array.from({ length: 25 }, (_, i): Point => [
     (x + ex) / 2 + Math.cos((i / 12) * Math.PI) * (ex - x) / 2, (y + ey) / 2 + Math.sin((i / 12) * Math.PI) * (ey - y) / 2]);
@@ -165,7 +169,7 @@ export function DrawSurface({ docKey, brush, enabled, frameAt, frameOf, onMove, 
     live.current.setAttribute("transform", `translate(${frame.x} ${frame.y}) scale(${frame.scale})`);
     path.setAttribute("stroke", used.color);
     path.setAttribute("stroke-width", String(used.size));
-    path.setAttribute("d", inkPath({ tool: used.tool === "fade" ? "pen" : used.tool as Stroke["tool"], points, size: used.size }));
+    path.setAttribute("d", inkPath({ tool: used.tool === "fade" || used.tool === "smart" ? "pen" : used.tool as Stroke["tool"], points, size: used.size }));
   }
   function erase(at: { x: number; y: number }) {
     const all = getStrokes(docKey);
@@ -278,7 +282,15 @@ export function DrawSurface({ docKey, brush, enabled, frameAt, frameOf, onMove, 
     if (tool === "fade") { setFading((list) => [...list, { id, ink: { tool: "pen", points: now.points, size }, color, part, width }]); return; }
     // A click with a shape tool draws nothing.
     if (isShape(tool) && now.points.length < 2) return;
-    changeDrawing(docKey, [...getStrokes(docKey), { id, tool: tool as Stroke["tool"], color, size, points: now.points, ...(part && { part, width }) }]);
+    const all = getStrokes(docKey), ink = isShape(tool) ? now.points : soften(now.points);
+    const drawn: Stroke = { id, tool: tool === "smart" ? "pen" : tool as Stroke["tool"], color, size, points: ink, ...(part && { part, width }) };
+    changeDrawing(docKey, [...all, drawn]);
+    if (tool !== "smart") return;
+    // The neat shape is a step of its own, so one undo brings back what was drawn by hand.
+    const last = all[all.length - 1], arrow = last && last.part === part ? arrowFrom(last, now.points, now.frame.scale) : null;
+    const shape = arrow ? null : recognise(now.points, now.frame.scale);
+    if (arrow) changeDrawing(docKey, [...all.slice(0, -1), arrow]);
+    else if (shape) changeDrawing(docKey, [...all, { ...drawn, ...shape }]);
   }
 
   const chosen = brush.tool === "move" ? strokes.find((stroke) => stroke.id === picked) : undefined;

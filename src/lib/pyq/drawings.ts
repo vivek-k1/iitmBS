@@ -2,13 +2,13 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 
-export type DrawTool = "pen" | "fade" | "eraser" | "line" | "arrow" | "rect" | "ellipse" | "text" | "move";
+export type DrawTool = "pen" | "smart" | "fade" | "eraser" | "line" | "arrow" | "rect" | "ellipse" | "text" | "move";
 export type Brush = { tool: DrawTool; color: string; size: number };
 export type Point = [number, number];
 /** Shapes and pictures keep two points, opposite corners; text keeps its top left corner and `size` is the letter size. */
 export type Stroke = {
   id: string;
-  tool: Exclude<DrawTool, "eraser" | "fade" | "move"> | "image";
+  tool: Exclude<DrawTool, "smart" | "eraser" | "fade" | "move"> | "image" | "poly";
   color: string;
   size: number;
   points: Point[];
