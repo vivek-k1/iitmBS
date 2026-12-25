@@ -1,0 +1,80 @@
+<!-- Sources: course slides "Introduction to different types of omics data" (week 1) and the week 1 and 2 assignments; Zhang et al 2015 figure of the omics hierarchy.
+Human Proteome Map figures (17 adult tissues, 7 fetal tissues, 6 blood cell types, 193 proteins from regions predicted to be non-coding, Fourier-transform mass spectrometers, poor coverage of low-abundance proteins): Kim et al, Nature 2014;509:575, as given in the slides.
+Metabolite counts (bacteria about 10^3, plants about 10^5, humans fewer than 10^5 detected so far; metabolites under 1 kDa): Kohler et al, Eur J Pharm Sci 2017, as given in the slides.
+RNA versus protein: Vogel and Marcotte, Nat Rev Genet 2012 (PMC3654667) - mRNA explains roughly one- to two-thirds of variance depending on organism, about 30-40% in the mammalian cell line shown. Vogel et al, Mol Syst Biol 2010 - sequence features plus mRNA explain two-thirds. Csardi et al / Li, Bickel and Biggin: noise-robust analysis of 24 yeast studies puts mRNA at more than 85%. Opened 2026-12-25.
+The attenuation demo uses the standard result that an observed correlation is the true one times the root of the product of the reliabilities; the scatter is generated in the browser. -->
+
+<section id="dogma">
+<h2>One cell, six kinds of measurement</h2>
+<h3 id="flow">Where the layers sit</h3>
+<p>A cell keeps its instructions in DNA, copies the parts it needs into RNA, and builds proteins from those copies. The proteins then run the chemistry that turns one small molecule into another. Each step of that chain can be measured on its own, and each measurement has a name ending in <i>-omics</i>.</p>
+<figure class="fig"><svg viewBox="0 0 660 196" role="img" aria-label="The omics layers along the central dogma, from genome to flux"><g class="ln"><path d="M104 44H146" marker-end="url(#ah)"/><path d="M104 96H146" marker-end="url(#ah)"/><path d="M322 96H364" marker-end="url(#ah)"/><path d="M540 96H582" marker-end="url(#ah)"/><path d="M104 148H146" marker-end="url(#ah)"/></g><rect x="10" y="74" width="94" height="44" class="f-b"/><text x="57" y="101" text-anchor="middle" class="lab" style="fill:var(--bg)">DNA</text><rect x="152" y="74" width="170" height="44" class="f-b"/><text x="237" y="101" text-anchor="middle" class="lab" style="fill:var(--bg)">RNA</text><rect x="370" y="74" width="170" height="44" class="f-o"/><text x="455" y="101" text-anchor="middle" class="lab" style="fill:var(--bg)">protein</text><rect x="588" y="74" width="62" height="44" style="fill:var(--pane);stroke:var(--ink);stroke-width:2"/><text x="619" y="101" text-anchor="middle" class="lab">small molecules</text><text x="57" y="138" text-anchor="middle" class="tick">genomics</text><text x="57" y="36" text-anchor="middle" class="tick">epigenomics</text><text x="237" y="138" text-anchor="middle" class="tick">transcriptomics</text><text x="455" y="138" text-anchor="middle" class="tick">proteomics</text><text x="619" y="138" text-anchor="middle" class="tick">metabolomics</text><text x="619" y="158" text-anchor="middle" class="tick">fluxomics</text></svg><figcaption>Each layer measures one kind of molecule. The arrows are the usual flow of information, not the flow of data.</figcaption></figure>
+<div class="def"><h4>The one distinction to keep</h4>
+<p>The genome is the same in every cell of your body, apart from rare mutations. Everything downstream of it is not. Which RNA, which protein and which metabolite is present depends on the cell type, the tissue, the time of day and what the cell was doing when you froze it.</p></div>
+<p>That single asymmetry decides which layer can answer which question, and it comes up again and again in what follows.</p>
+{{M:dogma}}
+{{Q:celltype}}
+</section>
+
+<section id="layers">
+<h2>The six layers</h2>
+<h3 id="six">What each one measures</h3>
+<p><b>Genomics</b> is the study of all the DNA of an organism. It is read by Sanger sequencing and by the next-generation methods that replaced it. It answers questions about positional changes in the genome, about single-letter differences between people, about how strains and species are related, and about which genomic change goes with which trait.</p>
+<p><b>Epigenomics</b> studies the marks laid on top of the DNA, which change how it is read without changing the letters: methylation, modified histones, the three-dimensional folding of the chromosome. The methods are chromatin immunoprecipitation, chromosome conformation capture, mass spectrometry, microarrays and sequencing. Faulty marks are strongly linked to cancers and to neurodegenerative and autoimmune disease.</p>
+<p><b>Transcriptomics</b> is the complete set of RNA in a cell, read by RNA-seq, microarrays or quantitative PCR. It gives expression in a particular context, and also which parts of a gene were spliced together, where the RNA was edited, and what the non-coding RNA is doing.</p>
+<p><b>Proteomics</b> is the large-scale study of proteins, done with mass spectrometry. It finds new proteins, changes in structure, which proteins touch which, the chemical groups added after translation, how much of each is present and where in the cell it sits.</p>
+<p><b>Metabolomics</b> covers the small molecules, by convention under one kilodalton, measured by nuclear magnetic resonance, infrared spectroscopy, mass spectrometry and chromatography. A bacterium carries on the order of a thousand of them; a plant about a hundred thousand; in humans fewer than a hundred thousand have been detected so far.</p>
+<p><b>Fluxomics</b> measures not what is present but how fast it flows: the rates through the reactions of metabolism, reversible and irreversible, by labelling carbon or by balancing fluxes through a model. It is the layer behind industrial production of metabolites, cancer metabolism and drug resistance in microbes.</p>
+<div class="demo" id="d-pick"><h4>Which layer answers this?</h4><p class="hint">Ten questions, one layer each. Say which before you look.</p><div class="body"></div></div>
+<h3 id="hard">Each layer is hard in its own way</h3>
+<p>The layers are not equally easy. DNA is stable, present in two copies, and amplifiable, so sequencing it is close to routine. Proteins cannot be amplified, span many orders of magnitude in abundance, and are detected as fragments, so a protein that is present in a few copies is often simply missed. The map of the human proteome, built from seventeen adult tissues, seven fetal tissues and six kinds of blood cell, still noted coverage as a problem, especially for proteins expressed at low levels.</p>
+<p>It also found 193 proteins coming from stretches of DNA that had been predicted not to code for anything, which is a useful reminder that the annotation of a genome is a hypothesis.</p>
+{{M:layers}}
+{{Q:method}}
+</section>
+
+<section id="multi">
+<h2>Putting the layers together</h2>
+<h3 id="why">Why integrate at all</h3>
+<p>A single layer answers a single kind of question. The interesting questions sit between them: a variant is found in the genome, and you want to know whether it changes how much RNA is made, whether that changes the protein, and whether the cell's chemistry shifts as a result. Multi-omics means measuring several layers on the same samples and reasoning across them.</p>
+<h3 id="disagree">Why the layers disagree</h3>
+<p>Here is a question that sounds simple. If a gene has twice as much RNA, does it have twice as much protein? Across all genes in a cell, the two correlate, but loosely. Reviews of mammalian data put the share of variation in protein abundance explained by RNA at roughly a third, and across organisms at between a third and two thirds.</p>
+<p>That looks like strong evidence that what happens after transcription dominates. Then a second group pointed out that both measurements are noisy, and that independent noise in both drags a correlation towards zero. Reanalysing twenty-four yeast studies with the noise accounted for, they put the share above eighty-five per cent.</p>
+<div class="def"><h4>Noise pulls correlations down</h4>
+<p>If two quantities are truly related with correlation $\rho$, and each is measured with reliability $r_1$ and $r_2$, the correlation you observe is only $\rho\sqrt{r_1r_2}$. Unreliable measurement does not scatter a correlation in both directions. It shrinks it, every time.</p></div>
+<div class="demo" id="d-rp"><h4>How much of the gap is noise?</h4><p class="hint">Set a true relationship, then add measurement noise and watch the correlation you would report.</p><div class="body"></div></div>
+<p>So the honest answer to the interview question is that both sides are partly right: post-transcriptional regulation is real, and a sizeable part of the famous gap between RNA and protein is measurement error. The practical lesson stands either way. For an individual gene, RNA is a hint about protein, not a substitute for it.</p>
+<h3 id="change">What a change in one layer does to the others</h3>
+<p>The layers are coupled, but not rigidly. A mutation in a coding region changes the protein's sequence while leaving the amount of RNA alone. A methyl mark on a promoter changes the amount of RNA while leaving the genome untouched. A drug that blocks an enzyme changes the metabolites while leaving RNA and protein where they were. Knowing which layer moves and which does not is how an experiment is designed.</p>
+<div class="demo" id="d-cell"><h4>Disturb one layer</h4><p class="hint">Predict which of the other layers moves before you click.</p><div class="body"></div></div>
+{{M:multi}}
+{{Q:integ}}
+</section>
+
+<section id="cases">
+<h2>Where this shows up</h2>
+<h3 id="real">Choosing the measurement</h3>
+<p><b>A patient's tumour is sequenced and no driver mutation is found.</b> The genome is not the only place a driver can hide. A gene can be silenced by methylation, or over-expressed because of a change in a regulator, neither of which alters the letters. Epigenomics and transcriptomics are the next stops.</p>
+<p><b>A plant strain yields more of a useful compound.</b> The genome tells you what enzymes it could build, the transcriptome which it does build, and only fluxomics tells you how fast the carbon actually moves through the pathway. For yield, the last one is the question.</p>
+<p><b>A biomarker works beautifully in blood plasma and fails in tissue.</b> Metabolite and protein levels are specific to the sample, not to the person. A measurement taken somewhere else, or at another time of day, is a different measurement.</p>
+</section>
+
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Why is genomic data independent of cell type while transcriptomic data is not?</h4>
+<p>Every cell inherits the same genome, so apart from rare somatic mutations, sequencing skin or blood gives the same answer. The transcriptome is the set of genes currently being read, and that is exactly what makes a skin cell different from a nerve cell. So one genome per person is usually enough, while a transcriptome must be labelled with the tissue, the condition and the time.</p></div>
+<div class="qa"><h4>RNA and protein for your genes correlate at only 0.5. Is the experiment broken?</h4>
+<p>Probably not. Part of the gap is real regulation after transcription: translation rates and protein degradation differ by gene. Part of it is measurement noise in both layers, which shrinks any correlation. Check reproducibility between replicates first, because that tells you how much of the gap your own measurements can account for, and only then interpret the rest as biology.</p></div>
+<div class="qa"><h4>You can afford one omics layer. How do you choose?</h4>
+<p>By the question, not by the budget. Is the change inherited or acquired, in which case the genome. Is it about which cells do what, in which case the transcriptome. Is the target a drug acting on an enzyme, in which case proteins or metabolites. Choosing by what is cheapest is how studies end up measuring a layer that cannot contain the answer.</p></div>
+</section>
+
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

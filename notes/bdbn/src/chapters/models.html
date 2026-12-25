@@ -1,0 +1,104 @@
+<!-- Sources: course slides "Network models" (week 4) and week 4 assignment; Erdos and Renyi 1959; Watts and Strogatz, Nature 1998;393:440; Barabasi and Albert, Science 1999;286:509; Albert, Jeong and Barabasi, Nature 2000;406:378.
+Watts-Strogatz table (Nature 1998, Table 1): actors n = 225,226, k = 61, L = 3.65 against 2.99 random, C = 0.79 against 0.00027; power grid n = 4,941, k = 2.67, L = 18.7 against 12.4, C = 0.080 against 0.005; C. elegans n = 282, k = 14, L = 2.65 against 2.25, C = 0.28 against 0.05.
+Checked while writing this page, NetworkX 3.7. Random graphs of 2,000 nodes, 5 runs each: largest component 0.6% of nodes at average degree 0.5, 4.7% at 1, 58.5% at 1.5 (theory 58.3%), 80.5% at 2 (79.7%), 94.4% at 3 (94.0%). Watts-Strogatz n = 400, k = 8, 6 runs each, relative to the lattice (C0 = 0.643, L0 = 25.4): p = 0.001 C 0.997, L 0.846; p = 0.01 C 0.968, L 0.340; p = 0.1 C 0.733, L 0.167; p = 1 C 0.027, L 0.122. Ring lattice n = 30, k = 8: degree, clustering, betweenness and closeness identical for every node. Barabasi-Albert with the site's generator, n = 20,000, m = 2: tail exponent 2.77 from k = 6, 2.82 from k = 10, 2.94 from k = 20.
+Preferential attachment probabilities for degrees 2,4,7,1,5,8,3: 0.067, 0.133, 0.233, 0.033, 0.167, 0.267, 0.1 (week 4 assignment). -->
+
+<section id="why">
+<h2>Why build a network at random</h2>
+<h3 id="ruler">A ruler to measure against</h3>
+<p>You measure a protein network and find that its average clustering coefficient is 0.18. Is that high? There is no way to tell without something to compare it with. A network model is that something: a recipe that produces networks of the same size, and tells you what to expect if nothing special were going on.</p>
+<p>Models also do a second job. If a simple rule, such as "new nodes prefer to join popular ones", produces networks that look like the real thing, the rule becomes a hypothesis about how the real network came to be. Three recipes cover most of what the following chapters need.</p>
+{{M:why}}
+</section>
+
+<section id="er">
+<h2>Random networks</h2>
+<h3 id="recipe">Two ways to draw one</h3>
+<p>The Erdős–Rényi model joins pairs at random. In $G(n,m)$ you pick exactly $m$ of the $\binom n2$ possible pairs. In $G(n,p)$ every pair is joined independently with probability $p$, so the number of edges varies around $p\binom n2$. Only $G(n,m)$ can reproduce the edge count of a real network exactly, which is why it is the one used for comparisons.</p>
+<h3 id="poisson">What comes out</h3>
+<p>Each node has $n-1$ chances to be joined, each with probability $p$, so its degree is binomial, and for large sparse networks very close to Poisson with mean $\langle k\rangle=p(n-1)$:</p>
+<div class="key">$$P(k)=e^{-\langle k\rangle}\frac{\langle k\rangle^k}{k!}$$</div>
+<p>Most nodes have about the average number of links, and hubs are practically impossible. The clustering coefficient is just $p$, since two neighbours of a node are joined with the same probability as any other pair, and it does not depend on a node's degree. Paths are short: the characteristic path length grows only like $\log n$.</p>
+<h3 id="giant">The giant component</h3>
+<p>The most striking thing about random networks happens at an average degree of one. Below it, the network is dust: small fragments, the largest holding a tiny share of the nodes. Above it, a single giant component appears and quickly swallows most of the network. In simulations of 2,000 nodes the largest piece holds under 5 per cent of the nodes at an average degree of 1, 58 per cent at 1.5, and 94 per cent at 3.</p>
+<div class="demo" id="d-er"><h4>Watch the giant appear</h4><p class="hint">Guess the average degree at which most nodes join one piece.</p><div class="body"></div></div>
+{{M:er}}
+{{Q:erq}}
+</section>
+
+<section id="ws">
+<h2>Small worlds</h2>
+<h3 id="lattice">Start from order</h3>
+<p>Real networks are clustered: your friends know each other. Random networks are not. Watts and Strogatz started from the opposite extreme, a ring where every node is joined to its $k$ nearest neighbours. Such a lattice is highly clustered and has very long paths, since getting to the other side of the ring takes many steps. Every node in it is equivalent, so every node has the same degree, clustering, betweenness and closeness.</p>
+<h3 id="rewire">Then add a little disorder</h3>
+<p>Now go round the ring and, with probability $p$, move one end of each edge to a random node. At $p=0$ you keep the lattice and at $p=1$ you have something close to a random graph. The surprise is in between. A few rewired edges act as shortcuts across the ring, and path lengths collapse long before clustering does.</p>
+<div class="ex"><h4>Example: one per cent of the edges</h4>
+<p>On a ring of 400 nodes, each joined to its 8 nearest neighbours, rewiring one edge in a hundred keeps 97 per cent of the clustering and cuts the average path length to a third. Rewire one in ten and paths are a sixth as long, while clustering is still at three quarters.</p></div>
+<div class="demo" id="d-ws"><h4>A few shortcuts</h4><p class="hint">Drag the rewiring, on a logarithmic scale, and watch the two curves part company.</p><div class="body"></div></div>
+<p>That combination of short paths and high clustering is what the original paper found in three very different real networks: film actors, the power grid of the western United States, and the nervous system of the worm <i>C. elegans</i>. All three had path lengths close to a random graph of the same size and clustering far above it. In the worm, the clustering was 0.28 against 0.05 for random, with paths of 2.65 steps against 2.25.</p>
+{{M:ws}}
+{{Q:wsq}}
+</section>
+
+<section id="ba">
+<h2>Networks that grow</h2>
+<h3 id="hubs">Hubs are not rare</h3>
+<p>Count the degrees in a real biological network, a citation network or the web, and you do not find a bell around the average. You find a tail: most nodes have one or two links, and a few have hundreds. Plotted on logarithmic axes, the distribution falls along a straight line, which is the signature of a power law.</p>
+<div class="key">$$P(k)\sim k^{-\gamma}$$</div>
+<h3 id="pa">Rich get richer</h3>
+<p>Barabási and Albert proposed two ingredients. The network grows, one node at a time. And each new node attaches to existing ones with probability proportional to their degree:</p>
+<div class="key">$$p_i=\frac{k_i}{\sum_j k_j}$$</div>
+<p>A node with eight links is eight times as likely to gain the next one as a node with one. Early nodes accumulate links and become hubs. The resulting degree distribution follows a power law with $\gamma=3$. The model's own networks in the demo, grown to 20,000 nodes, give an exponent of about 2.9 when measured from the tail.</p>
+<div class="ex"><h4>Example: where the next link goes</h4>
+<p>Seven nodes have degrees 2, 4, 7, 1, 5, 8 and 3, adding to 30. The next node's link goes to them with probabilities $2/30,4/30,\dots$: 0.067, 0.133, 0.233, 0.033, 0.167, 0.267 and 0.1.</p></div>
+<div class="demo" id="d-ba"><h4>Grow a network</h4><p class="hint">Add nodes one at a time, then a thousand at once, and look at the tail.</p><div class="body"></div></div>
+<h3 id="scale">Why scale-free</h3>
+<p>A power law has no typical scale. Multiply every degree by three and the distribution is still a power law with the same exponent, only shifted; a Poisson distribution has no such property. Networks with $2<\gamma<3$, the range most biological networks fall in, are ultra-small: their characteristic path length grows like $\log\log n$, more slowly even than in random networks. The hubs are the shortcuts.</p>
+<p>At $\gamma=0$ the law gives every degree the same probability, a flat distribution, which is not what anyone means by scale-free.</p>
+{{M:ba}}
+{{Q:paq}}
+</section>
+
+<section id="tails">
+<h2>Living with heavy tails</h2>
+<h3 id="extreme">What a power law does to extremes</h3>
+<p>Human height is roughly normal, so a person three times the average does not exist. If heights followed a power law with the same average, a country of a billion people would contain giants taller than buildings alongside millions of people under two feet. Under a power law, extreme values are rare but nowhere near impossible.</p>
+<p>The same is true in networks. A random network of 20,000 proteins with an average degree of 10 would essentially never contain a protein with 200 partners. A scale-free one does, routinely. Word frequencies follow a power law too, with exponent close to one, which is Zipf's law: the product of a word's rank and its frequency is roughly constant.</p>
+<h3 id="robust">Robust and fragile at once</h3>
+<p>Remove random nodes from a scale-free network and almost nothing happens, because a random node is almost certainly a minor one. Remove the hubs and it falls apart. In a scale-free network of 2,000 nodes, taking out the 20 per cent with the highest degree leaves a largest piece holding 1 per cent of the network; taking out a random 20 per cent leaves 78 per cent connected. A random network of the same size holds 68 and 76 per cent respectively: it barely distinguishes between the two.</p>
+<div class="scroll"><table class="nums"><thead><tr><th>Small world</th><th>Scale-free</th></tr></thead><tbody>
+<tr><td>Every node about equal</td><td>Hubs carry the network</td></tr>
+<tr><td>No growth</td><td>Growth by preferential attachment</td></tr>
+<tr><td>Local clusters plus a few long links</td><td>Power-law degree distribution</td></tr>
+<tr><td>Degrades steadily under attack</td><td>Robust to random failure, fragile under targeted attack</td></tr>
+<tr><td colspan="2">Both have short average distances</td></tr></tbody></table></div>
+{{M:tails}}
+</section>
+
+<section id="cases">
+<h2>Where this shows up</h2>
+<h3 id="real">Using a model as a baseline</h3>
+<p><b>Is this clustering high?</b> Generate random networks with the same number of nodes and edges and compute their clustering. If the real value sits far above all of them, the clustering is a property of the biology, not of the size.</p>
+<p><b>Is this network scale-free?</b> A straight-looking log-log plot is weak evidence: many distributions look straight over one or two decades. The careful test fits the tail by maximum likelihood and compares the power law with alternatives such as a log-normal, and a good share of networks once called scale-free do not pass it.</p>
+<p><b>Which hub is the weak point?</b> The robustness result says where to aim: in a scale-free network, protecting or targeting a handful of hubs changes everything. That is the bridge to the next chapter, on which proteins a cell cannot lose.</p>
+</section>
+
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>What is a small-world network?</h4>
+<p>One whose average path length is close to that of a random network of the same size, growing like the logarithm of the number of nodes, while its clustering coefficient is far higher than random. The Watts–Strogatz model produces one by rewiring a small fraction of the edges of a ring lattice: a few long-range shortcuts shorten paths dramatically while local clustering is barely touched.</p></div>
+<div class="qa"><h4>Why does preferential attachment produce hubs?</h4>
+<p>Because advantage compounds. A node that gets a link early becomes more likely to get the next one, so the oldest and luckiest nodes grow fastest. The result is a power-law degree distribution with exponent 3. Growth is essential: without new nodes arriving, preferential attachment alone does not produce a power law.</p></div>
+<div class="qa"><h4>Why is a scale-free network robust and fragile at the same time?</h4>
+<p>Random failures almost always hit low-degree nodes, of which there are many and whose loss changes little, so the network stays connected. A deliberate attack on the few hubs removes the nodes that hold everything together, and the network fragments quickly. A random network has no hubs, so it behaves about the same under both.</p></div>
+</section>
+
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

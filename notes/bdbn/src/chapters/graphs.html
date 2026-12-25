@@ -1,0 +1,100 @@
+<!-- Sources: course slides "Structure of networks" and "Recap of week 3" (week 3), week 3 assignment; Barabasi and Oltvai, Nat Rev Genet 2004;5:101.
+Complexity table (adjacency matrix against adjacency list: add a vertex O(V^2) against O(1), remove a vertex O(V^2) against O(V+E), add an edge O(1) both, remove an edge O(1) against O(E), query an edge O(1) against O(V)): week 3 recap slides.
+NetworkX: Graph.add_edges_from([(1,2),(2,1),(1,1),(2,2)]) stores (1,2), (1,1), (2,2); a star of 1,000 nodes has average degree 1.998, is bipartite, and its hub has clustering 0 (checked in NetworkX 3.7).
+The example graph on this page (A-B, A-C, B-C, B-D, C-D, D-E, E-F, E-G, F-G, G-H) is our own. Its numbers were computed by the site's code and checked against NetworkX: density 0.3571, average clustering 0.5417, diameter 5, characteristic path length 2.25. -->
+
+<section id="kinds">
+<h2>A network is a list of pairs</h2>
+<h3 id="what">Nodes and edges</h3>
+<p>Strip any network down and what is left is a set of things and a list of which pairs are connected. In a protein interaction network the things are proteins and a pair means the two touch. In a regulatory network the things are genes and a pair means one switches the other on or off. In a metabolic network they are metabolites, joined by the reactions that turn one into another. The mathematics does not care which.</p>
+<p>That indifference is the point. One set of tools for measuring a graph works on all of them, and on social networks, citation networks, food webs and the contact map of a folded protein as well.</p>
+<h3 id="types">Four choices that change everything</h3>
+<ul>
+<li><b>Directed or not.</b> Touching is mutual; switching on is not. A regulatory edge has a direction, and each node then has an in-degree and an out-degree.</li>
+<li><b>Weighted or not.</b> An edge can carry a number: a confidence, a strength, a distance.</li>
+<li><b>Sparse or dense.</b> Biological networks are almost always sparse: a protein touches a handful of others out of twenty thousand.</li>
+<li><b>One kind of node or two.</b> A bipartite graph has two kinds, and edges run only between kinds: genes and the diseases they are linked to, or reactions and the metabolites they use.</li>
+</ul>
+{{M:kinds}}
+{{Q:dirq}}
+</section>
+
+<section id="store">
+<h2>Three ways to store one</h2>
+<h3 id="forms">Edge list, adjacency list, matrix</h3>
+<p>An <b>edge list</b> writes down the pairs, one per line. It is how networks are shipped between programs, and it is the simplest thing that works.</p>
+<p>An <b>adjacency list</b> records, for each node, the nodes it is joined to. Finding a node's neighbours is then immediate, which is what almost every algorithm on these pages does over and over.</p>
+<p>An <b>adjacency matrix</b> has one row and one column per node, with $a_{ij}=1$ when there is an edge from $i$ to $j$, or the weight of that edge, and 0 otherwise. For an undirected graph it is symmetric, so the upper triangle alone holds everything. For a directed graph, row $i$ lists where $i$ points to and column $j$ lists what points to $j$: the row sums are out-degrees and the column sums are in-degrees.</p>
+<div class="demo" id="d-rep"><h4>One graph, three ways</h4><p class="hint">Click two nodes to add or remove the edge between them, and watch all three forms change.</p><div class="body"></div></div>
+<h3 id="cost">What each costs</h3>
+<p>A matrix answers "is there an edge from $i$ to $j$" in one step and costs $n^2$ cells whatever the graph looks like. An adjacency list costs space in proportion to the number of nodes and edges, and finding one edge means scanning a list.</p>
+<div class="scroll"><table class="nums"><thead><tr><th>Operation</th><th>Matrix</th><th>Adjacency list</th></tr></thead><tbody>
+<tr><td>Add a node</td><td>$O(V^2)$</td><td>$O(1)$</td></tr>
+<tr><td>Remove a node</td><td>$O(V^2)$</td><td>$O(V+E)$</td></tr>
+<tr><td>Add an edge</td><td>$O(1)$</td><td>$O(1)$</td></tr>
+<tr><td>Remove an edge</td><td>$O(1)$</td><td>$O(E)$</td></tr>
+<tr><td>Is there an edge?</td><td>$O(1)$</td><td>$O(V)$</td></tr>
+<tr><td>Space</td><td>$O(V^2)$</td><td>$O(V+E)$</td></tr></tbody></table></div>
+<p>For twenty thousand proteins the matrix has four hundred million cells, nearly all of them zero. Sparse networks are stored as lists; matrices come back when the algebra needs them, as it will for eigenvector centrality and for graph neural networks.</p>
+{{M:store}}
+{{Q:matq}}
+</section>
+
+<section id="local">
+<h2>Numbers that belong to a node</h2>
+<h3 id="degree">Degree</h3>
+<p>The degree of a node is how many neighbours it has. Adding all degrees counts every edge twice, once from each end, so in an undirected graph with $n$ nodes and $m$ edges the average degree is</p>
+<div class="key">$$\langle k\rangle=\frac{2m}{n}\qquad\rho=\frac{2m}{n(n-1)}$$</div>
+<p>and the density $\rho$ is the share of all possible pairs that are actually joined. The example graph on this page has 8 nodes and 10 edges: average degree $2\cdot10/8=2.5$ and density $2\cdot10/(8\cdot7)=0.357$.</p>
+<h3 id="clus">Clustering coefficient</h3>
+<p>Are a node's neighbours also neighbours of each other? The clustering coefficient of node $i$ is the number of edges among its neighbours divided by the number there could be:</p>
+<div class="key">$$C_i=\frac{e_i}{k_i(k_i-1)/2}$$</div>
+<p>A node whose neighbours are all joined to each other has $C_i=1$; a node at the centre of a star has $C_i=0$. Every node of a complete graph has $C_i=1$. A node with fewer than two neighbours has no pairs to count, and by convention gets 0.</p>
+<div class="demo" id="d-node"><h4>Measure one node</h4><p class="hint">Click a node. Its neighbours light up, and the edges among them are what clustering counts.</p><div class="body"></div></div>
+{{M:local}}
+{{Q:clusq}}
+</section>
+
+<section id="global">
+<h2>Numbers that belong to the whole network</h2>
+<h3 id="dist">Degree distribution</h3>
+<p>The average degree hides almost everything. A ring where every node has two neighbours and a star where one node has all of them can have almost the same average and nothing else in common. The degree distribution $P(k)$, the share of nodes with exactly $k$ neighbours, keeps the shape, and its shape is what the next chapters are about.</p>
+<div class="demo" id="d-dist"><h4>Same average, different shape</h4><p class="hint">Four networks with nearly the same number of edges. Compare their distributions before you compare anything else.</p><div class="body"></div></div>
+<h3 id="paths">Diameter and characteristic path length</h3>
+<p>The distance between two nodes is the length of the shortest path between them. The <b>diameter</b> is the longest such distance in the graph; the <b>characteristic path length</b> is their average over all pairs,</p>
+<div class="key">$$d=\max_{i,j}d_{ij}\qquad \ell=\frac{1}{\binom n2}\sum_{i<j}d_{ij}$$</div>
+<p>The diameter is set by the single most remote pair, so one dangling chain can inflate it. The average reflects how navigable the network is for a typical pair, which is usually the more useful number. Both are computed within a connected component, because between two components there is no path at all.</p>
+<p>In the example graph the most remote pair is A and H, five steps apart, while the average over all 28 pairs is 2.25.</p>
+<h3 id="which">Node or network?</h3>
+<p>Degree, clustering coefficient and the centralities of the next chapter each give one number per node. Degree distribution, density, diameter and characteristic path length each give one number for the whole network. An average of a node property, such as the average clustering coefficient, is a network property built from node ones.</p>
+{{M:global}}
+{{Q:pathq}}
+</section>
+
+<section id="cases">
+<h2>Where this shows up</h2>
+<h3 id="real">Three practical traps</h3>
+<p><b>A library silently changes your network.</b> In NetworkX, adding the edges (1,2), (2,1), (1,1) and (2,2) to an undirected graph stores three edges: the pair once, and two self-loops. Duplicates vanish without warning, and self-loops stay and quietly distort degrees and clustering.</p>
+<p><b>A matrix of twenty thousand proteins does not fit.</b> Four hundred million cells, as eight-byte numbers, is over three gigabytes for something that is more than 99.9 per cent zeros. Sparse formats store only the nonzero entries.</p>
+<p><b>A star looks unremarkable by its average.</b> A thousand nodes, 999 of them joined only to one hub, has an average degree of 1.998. The number says nothing about the one node that holds the whole graph together.</p>
+</section>
+
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Adjacency matrix or adjacency list: which would you use for a protein interaction network?</h4>
+<p>A list, or a sparse matrix format, because the network is sparse: tens of thousands of nodes and a few hundred thousand edges. A dense matrix wastes space on zeros and makes visiting neighbours cost $O(V)$ per node. A dense matrix makes sense only for small graphs, for dense ones, or when the algorithm is linear algebra on the whole matrix.</p></div>
+<div class="qa"><h4>Why is the characteristic path length more informative than the diameter?</h4>
+<p>The diameter depends on the single most distant pair, so one long chain of nodes on the edge of the graph sets it. The average over all pairs describes how far apart a typical pair is, which is what matters for how quickly a signal or a perturbation can spread.</p></div>
+<div class="qa"><h4>What does a clustering coefficient of zero mean for a node with many neighbours?</h4>
+<p>None of its neighbours are connected to each other. It is a broker between otherwise separate parts of the network, the centre of a star. Such nodes typically sit on many shortest paths, which is exactly what the next chapter's betweenness measures.</p></div>
+</section>
+
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

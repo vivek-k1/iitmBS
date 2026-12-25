@@ -1,0 +1,71 @@
+<!-- Sources: course slides "Genome assembly" (week 7), week 7 assignment; Compeau, Pevzner and Tesler, How to apply de Bruijn graphs to genome assembly, Nat Biotechnol 2011;29:987; Pevzner, Tang and Waterman, An Eulerian path approach to DNA fragment assembly, PNAS 2001;98:9748; Zerbino and Birney, Velvet, Genome Res 2008;18:821; Bankevich et al, SPAdes, J Comput Biol 2012;19:455.
+Slides: nodes are (k-1)-mers, edges k-mers; Eulerian path and cycle; Euler's theorem (balanced and strongly connected); nearly balanced graphs and adding an edge; Fleury and Hierholzer; repeats such as TAC, ACG, CGT, GTA giving TACG or TACGTACG.
+Computed by the page's code (Hierholzer, checked against networkx has_eulerian_path on 300 random multigraphs, 0 mismatches; spelled strings checked on 200 random sequences): ATCGATCAGTCA with k = 3 has two Euler spellings, and the first walk from AT gets stuck after six edges with four left. TTACGTACGTTAGCACGTAGGCTTACG has 50 or more distinct spellings at k = 3, 30 at k = 4, 4 at k = 5 and 6, and 1 at k = 7. The 16 3-mers of ATGCAAAGCCTAGCGCCG give the same 12 strings from Hamiltonian and Euler paths. -->
+
+<section id="idea">
+<h2>Turn the problem round</h2>
+<h3 id="edges">k-mers as edges</h3>
+<p>The overlap graph made k-mers the nodes, and asked for a path through every node: a problem with no fast solution. Swap the roles. Make every distinct $(k-1)$-mer a node, and draw each k-mer as an arrow from its prefix to its suffix. This is the <b>de Bruijn graph</b>.</p>
+<div class="key">$$\text{k-mer } x_1\dots x_k:\quad x_1\dots x_{k-1}\ \longrightarrow\ x_2\dots x_k$$</div>
+<p>Now every k-mer is an edge, and rebuilding the string means a path that uses <b>every edge exactly once</b>, an <b>Eulerian path</b>. Repeated k-mers become repeated edges between the same two nodes, and repeated $(k-1)$-mers collapse into one node, so the graph is smaller too.</p>
+<div class="demo" id="d-dbg"><h4>Build a de Bruijn graph</h4><p class="hint">Pick a sequence and change k. How many strings fit the same reads?</p><div class="body"></div></div>
+{{M:idea}}
+{{Q:dbgq}}
+</section>
+
+<section id="euler">
+<h2>When an Euler path exists</h2>
+<h3 id="theorem">Balanced and connected</h3>
+<p>A node is <b>balanced</b> if as many arrows come in as go out. Euler showed when a walk through every edge is possible:</p>
+<div class="key">$$\text{every node balanced and the graph strongly connected}\ \Longrightarrow\ \text{an Eulerian cycle exists}$$</div>
+<p>Strongly connected means every node can be reached from every other. A cycle returns to where it started. A linear genome gives a path instead, from one end to the other, and then two nodes are out of balance: the start has one more arrow out than in, and the end one more in than out. Such a graph is <b>nearly balanced</b>. Add one arrow from the end back to the start, and it becomes balanced; find the cycle, then cut that arrow.</p>
+<p>In an undirected graph the same idea says: every node must have even degree for a cycle, and exactly two nodes may have odd degree for a path.</p>
+{{M:euler}}
+{{Q:balq}}
+</section>
+
+<section id="hier">
+<h2>Finding the path</h2>
+<h3 id="walk">Walk, get stuck, splice</h3>
+<p>Fleury's algorithm walks edge by edge and avoids crossing a bridge it might need later. Hierholzer's algorithm is simpler and faster. Start somewhere and walk, using unused edges, until you are stuck. In a balanced graph you can only get stuck back where you began. If unused edges remain, go back along the walk to a node that still has some, walk a new loop from there, and splice it in. Each edge is handled a fixed number of times, so the work grows only with the number of edges.</p>
+<div class="key">$$\text{time}\propto\text{number of edges}$$</div>
+<div class="demo" id="d-hier"><h4>Hierholzer, step by step</h4><p class="hint">Step until the first walk gets stuck. Where does the algorithm restart?</p><div class="body"></div></div>
+{{M:hier}}
+</section>
+
+<section id="repeats">
+<h2>Repeats and the choice of k</h2>
+<h3 id="many">Many strings, one set of reads</h3>
+<p>An Euler path always exists for a set of k-mers taken from one sequence, but it is often not unique. Taken as a set, without counting how often each occurs, the 3-mers TAC, ACG, CGT and GTA fit TACGTAC and also TACGTACGTAC: the loop can be walked once or twice. Counting copies helps, but repeats still leave several walks. Whenever a $(k-1)$-mer occurs more than once, the graph has a node where the walk can go two ways, and different walks spell different strings with exactly the same reads. Raising $k$ removes short repeats, so fewer strings fit; but reads have a fixed length, and longer k-mers also mean more of them contain an error.</p>
+<h3 id="practice">In practice</h3>
+<p>Real assemblers build the graph from all k-mers of all reads. Reading errors create short dead-end branches, called tips, and small detours, called bubbles, which are trimmed. Where the graph still branches, the assembler stops and reports the unbranched stretches as contigs. Pairs of reads a known distance apart then help to order and join the contigs.</p>
+{{M:repeats}}
+</section>
+
+<section id="cases">
+<h2>Where this shows up</h2>
+<h3 id="real">Three uses</h3>
+<p><b>Short-read assemblers.</b> Velvet, SPAdes and many others are built on de Bruijn graphs, because they cope with hundreds of millions of reads without comparing reads in pairs.</p>
+<p><b>Transcriptome assembly.</b> Without a reference genome, RNA reads can still be assembled into transcripts; branches in the graph then often reflect different splice forms of one gene.</p>
+<p><b>Mixed samples.</b> In a sample with many microbes, one graph holds reads from all of them, and the assembler separates genomes by coverage and by the structure of the graph.</p>
+</section>
+
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Why did de Bruijn graphs replace overlap graphs for short reads?</h4>
+<p>Building them needs no all-against-all comparison, only counting k-mers, and an Eulerian path is found in time linear in the number of edges, while a Hamiltonian path has no known efficient algorithm. Long reads with high error rates brought overlap-based methods back, because there the reads are few and long.</p></div>
+<div class="qa"><h4>How do you choose k?</h4>
+<p>Small k keeps the graph connected even where coverage is low but leaves repeats unresolved; large k resolves more repeats but fragments the graph where coverage is low or reads have errors. Assemblers often try several values or combine them.</p></div>
+<div class="qa"><h4>What makes a graph Eulerian?</h4>
+<p>For a cycle, every node balanced and the graph strongly connected. For a path, all nodes balanced except a start with one extra outgoing arrow and an end with one extra incoming arrow.</p></div>
+</section>
+
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

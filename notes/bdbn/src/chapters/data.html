@@ -1,0 +1,77 @@
+<!-- Beyond the course. Sources: Luck et al, A reference map of the human binary protein interactome (HuRI), Nature 2020;580:402 (about 53,000 interactions, about four times the high-quality curated small-scale ones; systematic screens cover the proteome more uniformly than curated data); Blumenthal, Lucchetta et al, Emergence of power law distributions in protein-protein interaction networks through study bias, eLife 2024 (study and technical bias suffice to produce power-law degrees); Schaefer et al, Correcting for the study bias associated with protein-protein interaction measurements, Front Genet 2015;6:260; Gillis, Ballouz and Pavlidis, Bias tradeoffs in the creation and analysis of protein-protein interaction networks, J Proteomics 2014; Szklarczyk et al, STRING in 2023, Nucleic Acids Res 2023;51:D638 (score cut-offs 0.15, 0.4, 0.7, 0.9); Oughtred et al, BioGRID, Protein Sci 2021; del Toro et al, IntAct, Nucleic Acids Res 2022; Hagberg, Schult and Swart, NetworkX, SciPy 2008. Checked in December 2026.
+Simulated with the page's code: 300 proteins, every pair truly linked with chance 0.03 (so all proteins alike), study effort lognormal; true edges seen with chance 1 - exp(-0.6 s_i s_j), false edges with chance 0.004 s_i s_j. Mean of 10: with effort spread 1.5, rank correlation of observed degree with effort 0.81 (true degree 0.00), largest observed degree 67.2 against 18.7 true, 45% of observed edges false, 19% of true edges seen. Scored candidates (300 true, 1,700 false): at cut-offs 0.15, 0.4, 0.7, 0.9, kept 1,603, 694, 176, 34; precision 0.187, 0.418, 0.920, 1.000; recall 1.000, 0.967, 0.540, 0.113. -->
+
+<section id="where">
+<h2>Where networks come from</h2>
+<h3 id="sources">Three kinds of source</h3>
+<ul>
+<li><b>Systematic screens</b> test large sets of protein pairs with the same method, such as yeast two-hybrid screens of the human proteome. The human reference interactome from such screens holds about 53,000 interactions, about four times as many as there are high-quality curated interactions from small studies.</li>
+<li><b>Curated literature</b> collects interactions reported in individual papers: BioGRID, IntAct and others. Each entry is well supported, but what gets studied is what someone found interesting.</li>
+<li><b>Integrated and predicted</b> networks such as STRING combine experiments, curated pathways, co-expression, genomic context and text mining into one confidence score per pair, and transfer links between species.</li>
+</ul>
+<p>Pathway databases such as KEGG and Reactome, regulatory databases, metabolic reconstructions and expression archives such as GEO supply the other networks on these pages.</p>
+{{M:where}}
+</section>
+
+<section id="bias">
+<h2>Study bias</h2>
+<h3 id="hubs">Hubs that are only famous</h3>
+<p>Proteins linked to disease, such as known cancer genes, are tested again and again; most proteins have hardly been studied. A protein tested more often collects more reported partners, true and false. Analyses of thousands of interaction networks of known origin found that study bias and technical bias alone are enough to produce the power-law degree distributions often read as a deep property of biology.</p>
+<div class="demo" id="d-bias"><h4>A network seen through study effort</h4><p class="hint">Raise the spread of study effort. What happens to the hubs, and what do they track?</p><div class="body"></div></div>
+<p>This is why the chapters on scale-free networks and on lethality ask whether hubs are hubs because of biology or because of attention. Checks include comparing with systematic screens, which test proteins more evenly, and controlling for how often each protein was studied.</p>
+{{M:bias}}
+{{Q:biasq}}
+</section>
+
+<section id="score">
+<h2>Confidence and cut-offs</h2>
+<h3 id="thresh">Choosing what to keep</h3>
+<p>Integrated networks give every link a score, and the user picks a cut-off. Common choices in STRING are 0.15, 0.4, 0.7 and 0.9 for low, medium, high and highest confidence. A low cut-off keeps nearly every real link and many false ones; a high cut-off keeps few, mostly real. Results such as hubs, modules and enrichments can change with the choice, so check that a finding survives more than one.</p>
+<div class="demo" id="d-thresh"><h4>Where to cut</h4><p class="hint">Move the cut-off through the four common values. What do you gain and lose each time?</p><div class="body"></div></div>
+{{M:score}}
+{{Q:precq}}
+</section>
+
+<section id="hands">
+<h2>In practice</h2>
+<h3 id="steps">A working checklist</h3>
+<ol>
+<li><b>Know the version.</b> Databases change; record the release and the date, and keep the downloaded file.</li>
+<li><b>Map identifiers carefully.</b> Genes, transcripts and proteins have several naming systems; mapping between them loses and duplicates entries. Count before and after.</li>
+<li><b>Pick evidence deliberately.</b> Physical binding, functional association and co-expression are different networks. Mixing them changes what an edge means.</li>
+<li><b>Match the context.</b> A network pooled over all tissues and conditions may contain links that never occur together in the cells you study; expression data can filter it.</li>
+<li><b>Compare with randomised networks</b> that keep the degrees, as in the motifs chapter, before calling a pattern special.</li>
+<li><b>Test on held-out data</b> split as the real question would split it.</li>
+</ol>
+<h3 id="tools">Tools</h3>
+<p>NetworkX in Python, the library behind the numbers on these pages, handles graphs of up to some hundred thousand nodes comfortably; igraph and graph-tool are faster for larger ones; Cytoscape draws and explores networks interactively; PyTorch Geometric and DGL run graph neural networks.</p>
+{{M:hands}}
+</section>
+
+<section id="cases">
+<h2>Where this shows up</h2>
+<h3 id="real">Three uses</h3>
+<p><b>Disease genes.</b> Claims that disease genes are network hubs need correcting for how much more disease genes are studied; after correction, some differences shrink or vanish and others hold.</p>
+<p><b>Drug targets.</b> Ranking targets by network centrality favours famous proteins unless the bias is accounted for.</p>
+<p><b>Reproducible analysis.</b> Recording versions, identifiers and cut-offs is what lets someone else rerun a network study years later and get the same answer.</p>
+</section>
+
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Why might a protein look like a hub when it is not?</h4>
+<p>Because it was studied far more than others, used often as bait in screens, or is sticky in a particular assay. Its many reported partners reflect attention and technique as much as biology.</p></div>
+<div class="qa"><h4>How would you choose a confidence cut-off?</h4>
+<p>By the cost of errors in the task: high confidence when each false link is expensive to follow up, lower when missing real links matters more. Then check that conclusions do not depend on that one choice.</p></div>
+<div class="qa"><h4>What is the difference between a physical and a functional network?</h4>
+<p>A physical edge means the proteins touch; a functional edge means they work together, for example in one pathway, without necessarily touching. Integrated databases mix both unless filtered.</p></div>
+</section>
+
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

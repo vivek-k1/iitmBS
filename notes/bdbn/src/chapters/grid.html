@@ -1,0 +1,65 @@
+<!-- Sources: course slides "Sequence alignment" (weeks 7 and 8), week 8 assignment (grid nodes and edges for two short sequences); Jones and Pevzner, An Introduction to Bioinformatics Algorithms, MIT Press 2004, chapter 6 (Manhattan tourist problem); Durbin, Eddy, Krogh and Mitchison, Biological Sequence Analysis, 1998 (number of alignments C(2n, n)).
+Slides: tourist problem, roads as edges with attractions as weights, largest-weight path from start to end; brute force is hopeless, about 10^77 alignments quoted for two sequences of length 100; dynamic programming.
+Computed for this page: grid paths with diagonal steps (Delannoy numbers) for n = m = 100: 2.05 x 10^75; C(200, 100) = 9.05 x 10^58. A grid for sequences of lengths n and m has (n+1)(m+1) nodes and n(m+1) + m(n+1) + nm edges; for lengths 4 and 3: 20 nodes and 43 edges. -->
+
+<section id="tour">
+<h2>The tourist's problem</h2>
+<h3 id="city">A city on a grid</h3>
+<p>A tourist starts at the top-left corner of a city laid out on a grid and must reach the bottom-right corner. Streets run one way only, east or south. Each block of street passes some number of sights. Which route passes the most?</p>
+<p>Make every junction a node and every street an edge, weighted by its sights. The question is the <b>heaviest path</b> from start to end in a graph with no cycles. Trying every route is hopeless: on a grid of 20 by 20 blocks there are more than $10^{11}$ routes. Walking greedily, always taking the street with more sights next, is fast but can trap you on a poor road.</p>
+<h3 id="dp">Solve the small problems first</h3>
+<p>The best route to any junction must arrive from the junction to its west or the one to its north. So the best score at a junction is the larger of the two neighbours' best scores plus the street between. Fill in the scores row by row, starting from 0 at the corner; each needs only two numbers already known.</p>
+<div class="key">$$s_{i,j}=\max\big(s_{i-1,j}+w_{\downarrow},\ s_{i,j-1}+w_{\rightarrow}\big)$$</div>
+<p>This is <b>dynamic programming</b>: break the problem into smaller ones, solve each once, and build the answer from them. Remembering which neighbour won at each junction lets you trace the best route back from the end.</p>
+<div class="demo" id="d-tour"><h4>Walk the city</h4><p class="hint">Compare the greedy walk with the best route. How often does greed lose?</p><div class="body"></div></div>
+{{M:tour}}
+{{Q:tourq}}
+</section>
+
+<section id="agraph">
+<h2>Alignment is a walk on a grid</h2>
+<h3 id="steps">Three kinds of step</h3>
+<p>Write one sequence along the top of a grid and the other down the side. A walk from the top-left to the bottom-right corner is an alignment. A diagonal step lines up one letter from each; a step east uses a letter of the top sequence against a gap; a step south uses a letter of the side sequence against a gap. Weight each step by its score, and the best alignment is the heaviest path: the tourist's problem with diagonal streets.</p>
+<div class="key">$$s_{i,j}=\max\big(s_{i-1,j-1}+\sigma(v_i,w_j),\ s_{i-1,j}-g,\ s_{i,j-1}-g\big)$$</div>
+<p>For sequences of lengths $n$ and $m$, the grid has $(n+1)(m+1)$ nodes. It has $n(m+1)$ edges going one way, $m(n+1)$ going the other, and $nm$ diagonals.</p>
+<div class="demo" id="d-walk"><h4>Walk an alignment</h4><p class="hint">Build a path step by step, then show the best one. Which steps did you get wrong?</p><div class="body"></div></div>
+{{M:agraph}}
+{{Q:gridq}}
+</section>
+
+<section id="count">
+<h2>Why not try them all</h2>
+<h3 id="explode">Counting alignments</h3>
+<p>Counting every path through the grid, diagonals included, gives the Delannoy numbers. For two sequences of 100 letters that is about $2\times10^{75}$ paths. A common textbook count, which does not distinguish the order of neighbouring gaps in the two sequences, gives $\binom{2n}{n}$, about $9\times10^{58}$ for $n=100$. Either way, brute force is out of reach. Dynamic programming fills $(n+1)(m+1)$ cells with three choices each, so its work grows as $nm$: for two sequences of 100 letters, about ten thousand cells.</p>
+<div class="key">$$\binom{2n}{n}\approx\frac{4^n}{\sqrt{\pi n}}\qquad\text{against}\qquad (n+1)(m+1)\ \text{cells}$$</div>
+<div class="demo" id="d-count"><h4>Paths against cells</h4><p class="hint">Raise the length. How far apart do the two counts grow?</p><div class="body"></div></div>
+{{M:count}}
+</section>
+
+<section id="cases">
+<h2>Where this shows up</h2>
+<h3 id="real">The same trick elsewhere</h3>
+<p><b>Spelling correction.</b> Edit distance between a typed word and a dictionary word is the same grid with a cost for each change, and powers spell-checkers.</p>
+<p><b>Comparing files.</b> Tools that show which lines changed between two versions of a file find the longest common subsequence on the same kind of grid.</p>
+<p><b>Speech and signals.</b> Dynamic time warping aligns two recordings spoken at different speeds by finding the cheapest path through a grid of frame-to-frame distances.</p>
+</section>
+
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>When does dynamic programming apply?</h4>
+<p>When the best solution is built from best solutions of smaller parts, and those parts overlap so that each is reused many times. On a grid with no cycles, the best path to a node uses the best path to one of its predecessors, which is exactly that structure.</p></div>
+<div class="qa"><h4>What are the time and memory costs of filling the grid?</h4>
+<p>Time grows as $nm$. Memory also grows as $nm$ if the whole table is kept for the traceback; if only the score is needed, two rows suffice, and clever divide-and-conquer methods recover the alignment in linear memory too.</p></div>
+<div class="qa"><h4>Why does greedy fail?</h4>
+<p>It commits to the best next step without looking ahead, so a slightly worse step that opens onto a much better road is never taken. Dynamic programming considers every way of arriving at each junction, so it cannot be trapped.</p></div>
+</section>
+
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

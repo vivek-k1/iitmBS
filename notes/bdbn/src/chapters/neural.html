@@ -1,0 +1,101 @@
+<!-- Sources: course slides "Deep learning: an introduction" (week 10); Goodfellow, Bengio and Courville, Deep Learning, MIT Press 2016; Rosenblatt, Psychol Rev 1958;65:386; Rumelhart, Hinton and Williams, Nature 1986;323:533; Glorot and Bengio, AISTATS 2010; He et al, ICCV 2015; Ioffe and Szegedy, Batch normalization, ICML 2015; Srivastava et al, Dropout, JMLR 2014;15:1929; Hamilton, Graph Representation Learning, 2020 (permutation invariance and equivariance).
+Slides: shallow embeddings use structure only, GNNs add node features; feed-forward networks; perceptron with weighted sum, bias and threshold, the spam example; layers h = sigma(W h + b); deep means at least three hidden layers; sigmoid, tanh and ReLU; softmax; output layers and losses for regression, binary and multiclass; a forward pass example; training steps, Xavier and He initialisation, gradient descent and learning rate, backpropagation by the chain rule; batch, stochastic and mini-batch gradient descent and epochs; batch normalisation; L1 and L2 regularisation, dropout, ensembles, early stopping; flattened adjacency matrix as input, and why it is not permutation invariant or equivariant.
+Own worked example: weights W1 = [[0.4, -0.6], [0.9, 0.2]], b1 = (0.1, -0.3), W2 = [0.7, -0.5], b2 = 0.2, ReLU hidden layer, sigmoid output, x = (2, 1): z1 = (0.3, 1.7), h = (0.3, 1.7), z2 = -0.44, output 0.392.
+Measured with the page's code (gradients checked against finite differences, error under 3e-11): on two moons with noise 0.12, 200 training points, 150 epochs, test on 400: no hidden layer 0.89 to 0.90 accuracy; two hidden layers of 8 ReLU units 0.993 to 0.995; tanh 0.985 to 0.993. Full batch 150 updates, mini-batches of 16 1,950, stochastic 30,000. -->
+
+<section id="why">
+<h2>Why go deeper</h2>
+<h3 id="beyond">Beyond a lookup table</h3>
+<p>Shallow embeddings learn one free vector per node from the graph's structure alone. A protein also has a sequence and an expression profile; an atom has a type and a charge; a person in a social network has an age and a location. Deep learning builds a node's vector by computation from such features, with weights shared across all nodes. The ideas are decades old; large data sets and fast hardware are what made them beat earlier methods on speech, images and text.</p>
+<p>This chapter covers the ordinary neural network, the building block of graph neural networks.</p>
+{{M:why}}
+</section>
+
+<section id="perc">
+<h2>One neuron</h2>
+<h3 id="unit">The perceptron</h3>
+<p>A neuron takes inputs $x_1,\dots,x_n$, multiplies each by a weight, adds a bias, and passes the sum through a function. The perceptron uses a step: output 1 if the sum is positive, else 0.</p>
+<div class="key">$$\hat y=f\Big(\sum_i w_ix_i+b\Big)$$</div>
+<p>To flag spam, the inputs might be an email's number of words, average word length, number of capital letters and number of digits. Training finds weights that put spam on one side of a line, or a plane in more dimensions. One neuron can only draw one straight boundary.</p>
+{{M:perc}}
+{{Q:percq}}
+</section>
+
+<section id="layers">
+<h2>Layers</h2>
+<h3 id="ffn">A feed-forward network</h3>
+<p>Many neurons side by side form a layer, and layers in a chain form a network: an input layer that holds the features, hidden layers, and an output layer. Each layer multiplies the previous one's output by a weight matrix, adds a bias vector and applies an activation function element by element:</p>
+<div class="key">$$\mathbf h^{(l)}=\sigma\big(W^{(l)}\mathbf h^{(l-1)}+\mathbf b^{(l)}\big),\qquad \mathbf h^{(0)}=\mathbf x$$</div>
+<p>A network with at least three hidden layers is usually called deep. Without a non-linear activation, every layer is a linear map and the whole chain collapses into one, so the activation is what lets the network bend its boundary.</p>
+<h3 id="act">Activation functions</h3>
+<ul>
+<li><b>Sigmoid</b> $1/(1+e^{-z})$, between 0 and 1.</li>
+<li><b>tanh</b>, between −1 and 1.</li>
+<li><b>ReLU</b> $\max(0,z)$, the most common: cheap, and its gradient does not fade for large positive inputs.</li>
+</ul>
+<p>For several classes the output layer uses the <b>softmax</b>, which turns scores into probabilities that add up to one: $\text{softmax}(z)_k=e^{z_k}/\sum_j e^{z_j}$.</p>
+<div class="demo" id="d-act"><h4>Activations and softmax</h4><p class="hint">Compare the slopes of the three activations far from zero. Then move the softmax scores.</p><div class="body"></div></div>
+<h3 id="out">Output and loss</h3>
+<div class="scroll"><table><thead><tr><th>Task</th><th>Output</th><th>Loss</th></tr></thead><tbody>
+<tr><td>Regression</td><td>no activation</td><td>mean squared error</td></tr>
+<tr><td>Two classes</td><td>sigmoid: probability of class 1</td><td>binary cross-entropy $-[y\log\hat y+(1-y)\log(1-\hat y)]$</td></tr>
+<tr><td>Several classes</td><td>softmax</td><td>cross-entropy $-\log\hat y_{\text{true class}}$</td></tr></tbody></table></div>
+{{M:layers}}
+{{Q:fwdq}}
+</section>
+
+<section id="train">
+<h2>Training</h2>
+<h3 id="gd">Gradient descent</h3>
+<p>Start with small random weights, scaled to the layer's size as in the schemes of Glorot and of He. Compute the output for the training data, measure the loss, and nudge every weight against its gradient:</p>
+<div class="key">$$w\leftarrow w-\eta\,\frac{\partial\mathcal L}{\partial w}$$</div>
+<p>The learning rate $\eta$ matters: too small and training crawls, too large and the loss jumps about or grows.</p>
+<h3 id="bp">Backpropagation</h3>
+<p>The loss depends on every weight through the chain of layers. The chain rule gives all the gradients in one backward sweep: the error at the output is passed back through each layer's weights and the slope of its activation. One forward pass and one backward pass give the gradient of every parameter.</p>
+<h3 id="batch">Batches and epochs</h3>
+<p>An <b>epoch</b> is one pass over all training samples. <b>Batch</b> gradient descent uses them all for each update: steady, but slow and memory-hungry on big data. <b>Stochastic</b> gradient descent updates after every single sample: fast and light, but noisy, and outliers can throw it off. <b>Mini-batch</b> gradient descent, with batches of tens or hundreds, sits in between and is the usual choice.</p>
+<div class="demo" id="d-train"><h4>Train a small network</h4><p class="hint">Train with no hidden layer, then with two. Then change the batch size and the learning rate.</p><div class="body"></div></div>
+<h3 id="reg">Keeping it general</h3>
+<p>Each mini-batch has a slightly different distribution, so layers keep chasing a moving input. <b>Batch normalisation</b> rescales each layer's inputs to mean zero and variance one within the batch, which speeds and steadies training. A network with many parameters can also memorise its training data and fail on new data. Remedies are $L_1$ or $L_2$ penalties on the weights, <b>dropout</b> (setting random weights or units to zero during training), averaging several models, and <b>early stopping</b> when the error on held-out data stops falling.</p>
+{{M:train}}
+{{Q:gdq}}
+</section>
+
+<section id="graphs">
+<h2>Neural networks on graphs</h2>
+<h3 id="flat">The naive way</h3>
+<p>The simplest idea is to flatten the adjacency matrix into one long vector and feed it to a network. It fails for a simple reason: the matrix depends on how the nodes were numbered. Renumber them and the same graph gives a different vector, so the network sees a different input.</p>
+<h3 id="perm">Invariance and equivariance</h3>
+<p>A function of a whole graph should be <b>permutation invariant</b>: renumbering the nodes leaves its output unchanged, as a degree histogram or the number of edges is. A function giving one output per node should be <b>permutation equivariant</b>: renumbering the nodes renumbers the outputs in the same way, as the degree of each node does. Shallow embeddings are equivariant. Graph neural networks are built to be so by design.</p>
+<div class="key">$$f(PAP^\top)=f(A)\quad\text{invariant},\qquad f(PAP^\top)=P\,f(A)\quad\text{equivariant}$$</div>
+<div class="demo" id="d-perm"><h4>Renumber the nodes</h4><p class="hint">Shuffle the numbering. Which descriptions of the graph change?</p><div class="body"></div></div>
+{{M:graphs}}
+</section>
+
+<section id="cases">
+<h2>Where this shows up</h2>
+<h3 id="real">Three uses</h3>
+<p><b>Protein structure.</b> Deep networks predict a protein's 3D structure from its sequence and related sequences, a problem open for fifty years.</p>
+<p><b>Reading the genome.</b> Networks trained on DNA sequence predict where factors bind, which variants change splicing, and how expression responds to a mutation.</p>
+<p><b>Medical images.</b> Convolutional networks find tumours in scans and grade disease in microscope images, often as well as specialists.</p>
+</section>
+
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Why do we need non-linear activations?</h4>
+<p>A chain of linear layers is itself linear, so it can only draw straight boundaries however deep it is. Non-linear activations let the network represent curved boundaries and complex functions.</p></div>
+<div class="qa"><h4>Why ReLU rather than sigmoid in hidden layers?</h4>
+<p>The sigmoid's slope is at most a quarter and vanishes for large inputs, so gradients shrink layer after layer. ReLU has slope one for positive inputs and is cheap to compute, so deep networks train faster.</p></div>
+<div class="qa"><h4>How do you tell overfitting, and what do you do?</h4>
+<p>Training loss keeps falling while loss on held-out data rises. Add regularisation or dropout, collect more data, use a smaller model, or stop training when the held-out loss is lowest.</p></div>
+</section>
+
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

@@ -1,0 +1,79 @@
+<!-- Sources: course slides "Graph embedding" (week 9), week 9 assignment; Belkin and Niyogi, Laplacian eigenmaps for dimensionality reduction and data representation, Neural Comput 2003;15:1373; Ahmed et al, Distributed large-scale natural graph factorization, WWW 2013; Cao, Lu and Xu, GraRep, CIKM 2015; Ou et al, Asymmetric transitivity preserving graph embedding (HOPE), KDD 2016; Eckart and Young, Psychometrika 1936.
+Slides: matrix factorisation A = U V^T with min ||A - U V^T||_F^2; SVD A = U D V^T; graph factorisation Z Z^T ~ A with loss over edges; GraRep with scaled powers of A; HOPE with Z_s Z_t^T ~ a higher-order proximity (Katz, common neighbours, Adamic-Adar, PageRank); Laplacian L = D - A; eigenmaps min y^T L y subject to y^T D y = 1 and y^T D 1 = 0, solved by L y = lambda D y, keeping the smallest non-zero; truncated SVD; summary table.
+Checked against numpy and scipy for this page: Jacobi eigenvalues on 20 random symmetric matrices agree to 3e-14; Laplacian eigenmap of the karate club (unweighted) matches scipy.linalg.eigh(L, D), lambda 0.1323 and 0.2870; the rank-2 factorisation of A gives loss 85.99 over all pairs, the same as numpy. The karate club's A has 14 negative eigenvalues whose squares sum to 64.26 of 156, so no Z Z^T gets below 64.26; the loss is 110.76, 85.99, 72.16, 65.60 and 64.26 at d = 1, 2, 4, 8, 16. The sign of the second factorisation coordinate matches the split for 33 of 34 members; the sign of the first eigenmap coordinate for 32. Own six-node graph (two triangles joined at C-D): Laplacian eigenvalues 0, 0.4384, 3, 3, 3, 4.5616; adding B-E raises the second to 1. -->
+
+<section id="mf">
+<h2>Factorising a matrix</h2>
+<h3 id="idea">Few numbers that rebuild many</h3>
+<p>A matrix of $m\times n$ numbers can often be rebuilt, nearly, from two thin matrices: $A\approx UV^\top$ with $U$ of size $m\times d$ and $V$ of size $n\times d$, and $d$ much smaller than $m$ or $n$. Each row of $U$ is then a short description of one row of $A$. Finding the best pair means making the squared error as small as possible:</p>
+<div class="key">$$\min_{U,V}\ \lVert A-UV^\top\rVert_F^2$$</div>
+<p>Principal component analysis and non-negative matrix factorisation are versions of this. The <b>singular value decomposition</b> writes any matrix exactly as $A=UDV^\top$, with orthonormal columns in $U$ and $V$ and the singular values on the diagonal of $D$. Keeping only the $d$ largest singular values gives the best rank-$d$ approximation possible.</p>
+{{M:mf}}
+</section>
+
+<section id="inner">
+<h2>Embedding by inner products</h2>
+<h3 id="gf">Graph factorisation</h3>
+<p>For a graph, take a similarity matrix $S$ and find one table $Z$ of node vectors with $ZZ^\top\approx S$, so that the dot product of two nodes' vectors approximates how similar they are. With $S=A$:</p>
+<div class="key">$$\mathcal L=\sum_{(u,v)}\big(A_{uv}-\mathbf z_u^\top\mathbf z_v\big)^2$$</div>
+<p>Variants change only $S$. GraRep uses powers of the adjacency matrix, so that nodes several steps apart count as similar too. HOPE uses higher-order measures such as the Katz index, common neighbours or Adamic–Adar, and keeps two tables, one for a node as a source and one as a target, so that it can embed directed graphs.</p>
+<h3 id="rank">How low can the rank go</h3>
+<p>For a symmetric $S$, the best $ZZ^\top$ of rank $d$ keeps the $d$ largest eigenvalues and their eigenvectors: $Z=U_d\Lambda_d^{1/2}$. But $ZZ^\top$ can never be negative in the way an adjacency matrix's spectrum often is. Negative eigenvalues set a floor that no number of dimensions removes.</p>
+<div class="demo" id="d-rank"><h4>Loss against dimensions</h4><p class="hint">Raise d. Where does the loss stop falling, and why?</p><div class="body"></div></div>
+{{M:inner}}
+{{Q:dotq}}
+</section>
+
+<section id="lap">
+<h2>The Laplacian</h2>
+<h3 id="def">D minus A</h3>
+<p>The Laplacian matrix of a graph is the degree matrix minus the adjacency matrix. Its diagonal holds the degrees, every edge puts −1 in two places, and every row sums to zero.</p>
+<div class="key">$$L=D-A,\qquad \mathbf y^\top L\mathbf y=\sum_{(u,v)\in E}(y_u-y_v)^2$$</div>
+<p>The identity on the right is the point: give each node a number $y_u$, and $\mathbf y^\top L\mathbf y$ adds up the squared differences across all edges. It is small when linked nodes get similar numbers. The constant vector makes it zero, which is why the smallest eigenvalue is always 0. The next eigenvalue measures how well connected the graph is: it is small when the graph almost falls into two pieces, and its eigenvector, the Fiedler vector, shows where.</p>
+<div class="demo" id="d-lap"><h4>The Laplacian of a small graph</h4><p class="hint">Add the extra edge. What happens to the second eigenvalue and to the split?</p><div class="body"></div></div>
+{{M:lap}}
+{{Q:lapq}}
+</section>
+
+<section id="eigmap">
+<h2>Laplacian eigenmaps</h2>
+<h3 id="min">Keep neighbours close</h3>
+<p>Choose coordinates that keep linked nodes close, but rule out the trivial answer of putting everything in one spot:</p>
+<div class="key">$$\min_{\mathbf y}\ \mathbf y^\top L\mathbf y\quad\text{subject to}\quad \mathbf y^\top D\mathbf y=1,\ \ \mathbf y^\top D\mathbf 1=0$$</div>
+<p>The solutions are the eigenvectors of $L\mathbf y=\lambda D\mathbf y$. Drop the one with $\lambda=0$, which is constant, and keep the next $d$: they are the $d$ coordinates of each node. In the encoder–decoder view, the decoder is the squared distance $\lVert\mathbf z_u-\mathbf z_v\rVert^2$ and the loss weights it by the similarity, penalising similar nodes placed far apart.</p>
+<div class="demo" id="d-map"><h4>The karate club in two dimensions</h4><p class="hint">Compare the two embeddings. Which coordinate separates the two factions?</p><div class="body"></div></div>
+<div class="scroll"><table><thead><tr><th>Method</th><th>Decoder</th><th>Similarity</th><th>Loss</th></tr></thead><tbody>
+<tr><td>Laplacian eigenmaps</td><td>$\lVert\mathbf z_u-\mathbf z_v\rVert^2$</td><td>$A_{uv}$, through $L$</td><td>$\sum\text{dec}\cdot S_{uv}$</td></tr>
+<tr><td>Graph factorisation</td><td>$\mathbf z_u^\top\mathbf z_v$</td><td>$A_{uv}$</td><td>$\sum(\text{dec}-S_{uv})^2$</td></tr>
+<tr><td>GraRep</td><td>$\mathbf z_u^\top\mathbf z_v$</td><td>$A,A^2,\dots,A^k$</td><td>$\sum(\text{dec}-S_{uv})^2$</td></tr>
+<tr><td>HOPE</td><td>$\mathbf z_{s,u}^\top\mathbf z_{t,v}$</td><td>Katz, Adamic–Adar, …</td><td>$\sum(\text{dec}-S_{uv})^2$</td></tr></tbody></table></div>
+{{M:eigmap}}
+</section>
+
+<section id="cases">
+<h2>Where this shows up</h2>
+<h3 id="real">Three uses</h3>
+<p><b>Spectral clustering.</b> Embed with the smallest Laplacian eigenvectors, then run k-means on the coordinates: groups that are hard to separate in the graph become easy in the plane.</p>
+<p><b>Single-cell maps.</b> Diffusion maps and related methods build a neighbour graph of cells and take eigenvectors of a matrix like the Laplacian to order cells along a differentiation path.</p>
+<p><b>Recommender systems.</b> Factorising a matrix of users by products is how the first large recommenders worked, and the same algebra underlies graph factorisation.</p>
+</section>
+
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Why does the Laplacian always have a zero eigenvalue?</h4>
+<p>Every row sums to zero, so the constant vector is sent to zero. The number of zero eigenvalues equals the number of connected components.</p></div>
+<div class="qa"><h4>What is the drawback of factorisation methods on large graphs?</h4>
+<p>The similarity matrix has $N^2$ entries, and exact decompositions take time growing roughly as $N^3$. Sparse and randomised solvers help, and random-walk methods avoid forming the matrix at all.</p></div>
+<div class="qa"><h4>Why is the dot product not a perfect decoder for adjacency?</h4>
+<p>$ZZ^\top$ is positive semidefinite, while an adjacency matrix usually has negative eigenvalues, for example in any bipartite graph. Some error remains whatever $d$ is.</p></div>
+</section>
+
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

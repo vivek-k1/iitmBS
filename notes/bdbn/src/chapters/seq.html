@@ -1,0 +1,83 @@
+<!-- Sources: course slides "Genomics: sequencing, GWAS and genome projects" (week 2) and the week 2 assignment.
+Sanger: developed by Frederick Sanger and colleagues in 1977, two-time Nobel laureate, sequencing by synthesis with dideoxy nucleotides; bands read from the bottom of the gel upwards; the automated version uses excess dNTPs plus four differently coloured chain-terminating ddNTPs read by a camera. Slides, Essential Cell Biology figures 10-20.
+Illumina: millions of fragments at once, higher sensitivity for low-frequency variants, faster turnaround at high sample volume, multiplexing, hundreds to thousands of genes at once; most whole-genome projects use it. Slides.
+Oxford Nanopore: based on the change in current through a nanopore, no PCR amplification; Pacific Biosciences also needs no PCR amplification; Illumina is the short-read technology. Week 2 assignment.
+Coverage: Lander-Waterman. C = NL/G, the share of the genome left uncovered is e^-C and the expected number of gaps is N e^-C. Both checked against simulation on this site (G = 100,000, N = 1,000, L = 200: uncovered 0.137 simulated against 0.135 predicted; gaps 135.2 against 135.3).
+Genome length 3.055 billion letters: Nurk et al, Science 2022. -->
+
+<section id="sanger">
+<h2>Reading one fragment at a time</h2>
+<h3 id="chain">The trick with the broken letter</h3>
+<p>Sanger's method, published in 1977, does not read DNA directly. It builds a copy, and sabotages the copying at random places.</p>
+<p>The ingredients are the template strand, the four ordinary building blocks, and a small amount of four sabotaged ones. A sabotaged block can be added to a growing chain but nothing can be added after it, so every chain stops the moment one is used. Run the reaction over millions of molecules and you end up with copies of every possible length, each ending in a known letter.</p>
+<div class="def"><h4>Sequencing by synthesis</h4>
+<p>You never measure the original. You measure what an enzyme built from it, and infer the original by complementarity. Almost every method since works this way, which is why a question about which strand you are reading is never idle.</p></div>
+<p>Sorting those chains by length puts them in the order they were made. Reading the ending letters from the shortest chain upwards spells out the new strand. In the automated version each of the four sabotaged blocks carries a different colour, a camera reads the colours as the chains file past, and the computer writes down the sequence.</p>
+<div class="demo" id="d-gel"><h4>Read the ladder</h4><p class="hint">Shortest at the bottom. Read upwards and spell out the strand.</p><div class="body"></div></div>
+{{M:sanger}}
+{{Q:gel}}
+</section>
+
+<section id="ngs">
+<h2>Reading millions at once</h2>
+<h3 id="par">What changed</h3>
+<p>Sanger reads one fragment per reaction. The methods that replaced it, Illumina above all, carry out millions of these reactions side by side on one surface and photograph them all at the same time. Nothing about the chemistry is cleverer; the parallelism is the whole invention, and it is the reason the price collapsed.</p>
+<ul>
+<li>Low-frequency variants become visible, because a place is read many times over.</li>
+<li>Many samples can be run together, each tagged with its own short label.</li>
+<li>Hundreds to thousands of genes, or a whole genome, are read in one run.</li>
+</ul>
+<p>The cost is read length. An Illumina read is short, a couple of hundred letters, which matters the moment a genome repeats itself.</p>
+<h3 id="long">Long reads, and no copying step</h3>
+<p>Two other families of machine solve the opposite problem. Oxford Nanopore pulls a single DNA molecule through a tiny pore and watches the electric current change as each letter passes. Pacific Biosciences watches an enzyme copy one molecule in real time. Both read far longer stretches, and neither needs the DNA to be amplified by PCR first, which removes a source of bias and lets modified letters be seen directly.</p>
+<div class="def"><h4>Three questions that separate the technologies</h4>
+<p>How long is a read? Does the sample have to be amplified first? What kind of mistakes does it make? Short reads are accurate per letter and cheap; long reads cross repeats and need no copying step. Most large projects use both.</p></div>
+{{M:ngs}}
+{{Q:tech}}
+</section>
+
+<section id="shotgun">
+<h2>From fragments to a genome</h2>
+<h3 id="cover">Coverage, and what it buys</h3>
+<p>Whole-genome sequencing is shotgun sequencing: break many copies of the genome into fragments at random, read the fragments, and work out afterwards where each one came from. Because the breaks are random, the only way to be sure every place is read is to read far more letters than the genome contains.</p>
+<div class="key">$$C=\frac{N\,L}{G}$$</div>
+<p>$N$ reads of length $L$ over a genome of length $G$ give a coverage of $C$: the average number of times each place is read. The average hides the thing that matters, though, which is the places read zero times.</p>
+<p>If the reads land at random, the number covering a given letter follows a Poisson distribution with mean $C$, so the share of the genome left uncovered is $e^{-C}$, and the expected number of separate gaps is about $N\,e^{-C}$.</p>
+<div class="ex"><h4>Example: a coverage of 2 is not nearly enough</h4>
+<p>At $C=2$, the uncovered share is $e^{-2}=0.135$. More than one letter in eight is missing, even though on average every letter was read twice. At $C=10$ the share falls to $e^{-10}$, about one letter in twenty-two thousand.</p></div>
+<div class="demo" id="d-cover"><h4>How deep is deep enough?</h4><p class="hint">Guess the coverage that leaves under one per cent of the genome unread.</p><div class="body"></div></div>
+<h3 id="repeat">Why read length decides the outcome</h3>
+<p>A repeated stretch longer than a read is invisible to that read. Two copies of the same sequence produce identical reads, and nothing in the data says which copy they came from. Only a read long enough to reach out of the repeat at both ends can tie it down.</p>
+<p>This is the single reason long-read machines exist, and it is the bridge to assembly: the shape of the problem, and how badly it can go wrong, follows from the relationship between read length and repeat length.</p>
+<div class="demo" id="d-rep"><h4>Reads against a repeat</h4><p class="hint">How long must a read be before the repeat stops being a problem?</p><div class="body"></div></div>
+{{M:shotgun}}
+{{Q:cov}}
+</section>
+
+<section id="cases">
+<h2>Where this shows up</h2>
+<h3 id="real">Choosing a machine</h3>
+<p><b>A clinical panel of 50 genes for 400 patients.</b> Short reads, heavily multiplexed. The regions are small and well behaved, accuracy per letter matters, and the cost per sample is what the hospital will ask about.</p>
+<p><b>A new bacterial genome with no reference.</b> Long reads. There is nothing to map against, so the assembly must come out of the reads themselves, and repeats are what will break it.</p>
+<p><b>A tumour where a mutation may be present in two per cent of cells.</b> Deep short-read sequencing, several hundredfold. Here coverage is not about filling gaps but about telling a rare real variant from a sequencing error.</p>
+</section>
+
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Why sequence at thirtyfold coverage rather than once?</h4>
+<p>Two reasons, and they are different. Random fragments leave holes: at a coverage of one, a third of the genome is never read at all. And a single read cannot be trusted, since every machine makes mistakes, so each place has to be read enough times for the truth to outvote them. Depth beyond that mostly buys the ability to see variants present in only some of the cells.</p></div>
+<div class="qa"><h4>When would you choose long reads despite the higher error rate per letter?</h4>
+<p>Whenever the answer depends on structure rather than on single letters: assembling a genome without a reference, resolving repeats or segmental duplications, finding large rearrangements, phasing variants onto the same chromosome copy, or reading modified bases directly. For calling single-letter variants in a well-mapped genome, short reads are usually still the better buy.</p></div>
+<div class="qa"><h4>Your assembly has thousands of contigs. What is the likely cause?</h4>
+<p>Gaps and repeats. Check coverage first, because low coverage leaves holes that break the assembly into pieces, and the expected number of gaps follows directly from it. If coverage is ample, the breaks are almost certainly repeats longer than the reads, and the fix is longer reads or paired information rather than more of the same.</p></div>
+</section>
+
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

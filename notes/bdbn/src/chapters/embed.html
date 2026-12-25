@@ -1,0 +1,103 @@
+<!-- Sources: course slides "Graph representations" (week 8) and "Graph embedding" (week 9), week 9 assignment; Hamilton, Ying and Leskovec, Representation learning on graphs: methods and applications, IEEE Data Eng Bull 2017; Ma and Tang, Deep Learning on Graphs, Cambridge University Press 2021; Hamilton, Graph Representation Learning, Morgan and Claypool 2020.
+Slides: data must become numbers (tokenised text, images as height x width x channels); molecules, social networks, news profiling and cancer proteome as graphs; node classification, link prediction, community detection, graph classification; one-hot, degree, adjacency and incidence matrices (incidence columns sum to 2); feature engineering against feature learning; embeddings as compressed, meaningful, reusable vectors; node, subgraph and graph level; encoder f_ENC(u) = Z e_u, similarity s_G, decoder, loss; shallow embeddings as a lookup table; vector operations L1, L2, average, Hadamard; limitations of shallow embeddings.
+Own example graph: A-B, A-C, B-C, C-D, D-E, D-F, E-F (two triangles joined at C-D). The demo's two-dimensional embedding minimises the sum over all ordered pairs of (s(u,v) - z_u . z_v)^2 over pairs u different from v, by gradient descent. -->
+
+<section id="why">
+<h2>Models need numbers</h2>
+<h3 id="numbers">Turning data into vectors</h3>
+<p>A learning algorithm cannot read a sentence or look at a picture. Text is split into words and each word given a number; an image is already a grid of pixel values, height by width by colour channel. Before a model can learn anything from a network, the network too must become numbers.</p>
+<p>Graphs are an unusual kind of data. A molecule is atoms joined by bonds; a protein network is proteins joined by interactions; a social network is people joined by contacts. There is no natural order to the nodes and no fixed number of neighbours, so the tricks used for text and images do not carry over directly.</p>
+{{M:why}}
+</section>
+
+<section id="tasks">
+<h2>What we want to learn</h2>
+<h3 id="kinds">Four kinds of task</h3>
+<ul>
+<li><b>Node classification</b>: predict a property of each node, such as the function of an unannotated protein from its place in the interaction network.</li>
+<li><b>Link prediction</b>: predict missing or future edges, such as interactions between proteins, genes and drugs, or a new drug for an old disease.</li>
+<li><b>Community detection</b>: find groups of nodes that belong together, such as proteins doing one job.</li>
+<li><b>Graph classification</b>: predict a property of a whole graph, such as whether a molecule is soluble, toxic or kills bacteria.</li>
+</ul>
+<p>The first three treat nodes as the samples; the last treats each graph as one sample.</p>
+{{M:tasks}}
+</section>
+
+<section id="feats">
+<h2>Hand-made features</h2>
+<h3 id="mats">Four matrices</h3>
+<p>The obvious way to describe a graph of $N$ nodes and $E$ edges is with a matrix:</p>
+<ul>
+<li><b>one-hot</b> encoding, the $N\times N$ identity: each node gets its own column, but nothing about who is connected to whom;</li>
+<li>the <b>degree</b> matrix $D$, diagonal, with each node's number of links: how connected, but not to whom;</li>
+<li>the <b>adjacency</b> matrix $A$, with 1 where two nodes are linked: the full connectivity, and row sums give the degrees;</li>
+<li>the <b>incidence</b> matrix $B$, $N\times E$, with 1 where a node touches an edge: every column sums to 2.</li>
+</ul>
+<div class="demo" id="d-mats"><h4>A graph as matrices</h4><p class="hint">Switch matrix and click a pair of nodes to add or remove an edge. Which matrix changes size?</p><div class="body"></div></div>
+<p>These are large, mostly zeros, and grow with the graph. Hand-designed features such as degree or clustering are compact, but there is no guarantee they capture what a particular task needs, and finding good ones is hard.</p>
+{{M:feats}}
+{{Q:incq}}
+</section>
+
+<section id="learn">
+<h2>Learning the features</h2>
+<h3 id="emb">Embeddings</h3>
+<p>Instead of designing features, learn them. An <b>embedding</b> maps each node to a short vector of, say, 32 numbers, chosen so that nodes that are similar in the graph end up close together. The vectors are dense rather than mostly zero, can be fed to any standard model, such as logistic regression, a decision tree or a neural network, and can be reused for several tasks. The same idea works for subgraphs and for whole graphs.</p>
+<h3 id="encdec">Encoder and decoder</h3>
+<p>Every embedding method in the next chapters fits one pattern:</p>
+<ul>
+<li>an <b>encoder</b> maps a node $u$ to its vector, $f_{\text{ENC}}(u)=\mathbf z_u$;</li>
+<li>a <b>similarity</b> $s_G(u,v)$ says how alike two nodes are in the graph, for example $A_{uv}$;</li>
+<li>a <b>decoder</b> guesses that similarity from the two vectors, for example the dot product $\mathbf z_u^\top\mathbf z_v$;</li>
+<li>a <b>loss</b> compares the guess with the truth over many pairs, and training adjusts the vectors to make it small.</li>
+</ul>
+<div class="key">$$\mathcal L=\sum_{(u,v)}\ell\big(f_{\text{DEC}}(\mathbf z_u,\mathbf z_v),\ s_G(u,v)\big)$$</div>
+<div class="demo" id="d-encdec"><h4>Fit an embedding</h4><p class="hint">Run gradient descent. Do the two triangles separate in the plane?</p><div class="body"></div></div>
+{{M:learn}}
+{{Q:lossq}}
+</section>
+
+<section id="shallow">
+<h2>Shallow embeddings</h2>
+<h3 id="lookup">A lookup table</h3>
+<p>The simplest encoder is a table: a matrix $Z$ with one row of $d$ numbers per node, and the encoder just reads row $u$. Multiplying $Z^\top$ by the one-hot vector of $u$ gives the same thing.</p>
+<div class="key">$$f_{\text{ENC}}(u)=Z^\top\mathbf e_u=\mathbf z_u,\qquad Z\in\mathbb R^{N\times d}$$</div>
+<p>Factorisation methods and random-walk methods, the next two chapters, both learn such a table. Comparing vectors uses simple operations: the $L_1$ distance $\sum_i|x_i-y_i|$, the $L_2$ distance $\sqrt{\sum_i(x_i-y_i)^2}$, the average, and the elementwise or Hadamard product.</p>
+<h3 id="limits">Limits</h3>
+<ul>
+<li>The number of parameters grows with the graph: $N\times d$, with nothing shared between nodes.</li>
+<li>Node features, such as a protein's sequence or an atom's charge, are not used.</li>
+<li>They are <b>transductive</b>: a node not seen in training has no row, so it has no embedding.</li>
+</ul>
+<p>Graph neural networks, later in this group, remove all three limits.</p>
+{{M:shallow}}
+{{Q:vecq}}
+</section>
+
+<section id="cases">
+<h2>Where this shows up</h2>
+<h3 id="real">Three uses</h3>
+<p><b>Protein function.</b> Instead of comparing a new protein's sequence with known ones, embed the interaction network and train a classifier on the vectors of proteins whose function is known.</p>
+<p><b>Disease classes.</b> Embedding a network of diseases linked by shared genes gives vectors that a simple classifier can sort into disease classes.</p>
+<p><b>Recommendations.</b> The same encoder–decoder idea, applied to users and products, drives the recommendations of online shops and streaming services.</p>
+</section>
+
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Why not feed the adjacency matrix straight into a model?</h4>
+<p>It is huge and sparse, its size changes with the graph, and it depends on the arbitrary order in which nodes were numbered. An embedding is short, dense and tied to each node rather than to a position in a list.</p></div>
+<div class="qa"><h4>What does transductive mean, and why does it matter?</h4>
+<p>The method learns a vector for each node it was trained on and has no rule for new nodes. For a network that grows, such as new proteins or new users, the embedding must be retrained. Inductive methods learn a function of a node's features and neighbourhood instead, which applies to any node.</p></div>
+<div class="qa"><h4>Name the four parts of the encoder–decoder view.</h4>
+<p>Encoder, similarity in the graph, decoder, and loss. Choosing each defines a method: for example adjacency similarity, a dot-product decoder and squared error gives graph factorisation.</p></div>
+</section>
+
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

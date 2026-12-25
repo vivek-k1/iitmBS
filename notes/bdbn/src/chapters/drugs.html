@@ -1,0 +1,75 @@
+<!-- Sources: course slides "Graph neural networks: applications to drug discovery" (week 12); Gilmer et al, MPNN, ICML 2017; Yang et al, Analyzing learned molecular representations for property prediction (D-MPNN), J Chem Inf Model 2019;59:3370; Stokes et al, A deep learning approach to antibiotic discovery, Cell 2020;180:688; Fout et al, Protein interface prediction using graph convolutional networks, NeurIPS 2017; Zitnik, Agrawal and Leskovec, Modeling polypharmacy side effects with graph convolutional networks, Bioinformatics 2018;34:i457; Nguyen et al, GraphDTA, Bioinformatics 2021;37:1140; Rogers and Hahn, Extended-connectivity fingerprints, J Chem Inf Model 2010;50:742.
+Slides: computational approaches cut cost and time; tasks: molecular property prediction, protein interface prediction, polypharmacy side effects, drug-target binding affinity, drug similarity integration; MPNN with message, update and readout; D-MPNN with messages on directed bonds; atom features (type, number of bonds, formal charge, chirality, hydrogens, hybridisation, aromaticity, mass) and bond features (type, conjugated, in ring); protein as a graph of residues joined to their k nearest residues, features of residues and of distances and angles, pairs of residues from ligand and receptor classified; drug pairs embedded separately, merged and classified; drug graph with a GNN and protein with a GNN or a sequence model, joined and classified.
+Molecules encoded by hand as heavy-atom graphs and checked by hydrogen count: aspirin C9H8O4, paracetamol C8H9NO2, ibuprofen C13H18O2. Similarity of circular-neighbourhood label sets (Tanimoto), computed by the page's code: aspirin-paracetamol 0.750, 0.391, 0.205, 0.136 at radius 0 to 3; aspirin-ibuprofen 0.667, 0.346, 0.180, 0.120; paracetamol-ibuprofen 0.667, 0.320, 0.174, 0.119. These labels are in the spirit of extended-connectivity fingerprints, not RDKit's implementation. -->
+
+<section id="why">
+<h2>Why drugs need graphs</h2>
+<h3 id="cost">Slow, costly, mostly failing</h3>
+<p>Bringing a new drug to market takes many years and a great deal of money, and most candidates fail along the way, often late, for toxicity or lack of effect. Computing which molecules are worth making, and which are likely to fail, before anyone goes into the laboratory saves both time and money. Deep learning now predicts toxicity, binding to a protein, solubility in water and side effects.</p>
+<p>A molecule is naturally a graph: atoms are nodes, bonds are edges. The tasks of the last chapters map onto drug discovery directly: a property of a molecule is graph classification or regression; a site where two proteins touch is a question about pairs of nodes; a side effect of two drugs taken together, and the strength of binding between a drug and a target, are questions about pairs of graphs.</p>
+{{M:why}}
+</section>
+
+<section id="mol">
+<h2>Molecules as graphs</h2>
+<h3 id="feat">Atom and bond features</h3>
+<p>Each atom carries a feature vector: element, number of bonds, formal charge, chirality, number of hydrogens, hybridisation, whether it is aromatic, and mass. Each bond carries its own: single, double, triple or aromatic, whether it is conjugated, whether it is in a ring.</p>
+<div class="demo" id="d-mol"><h4>A molecule as a graph</h4><p class="hint">Click an atom and raise the number of layers. How much of the molecule does one atom see?</p><div class="body"></div></div>
+<h3 id="mpnn">Message passing and readout</h3>
+<p>A message passing network updates each atom from its bonded neighbours and the bonds between them, for a few rounds, then a readout pools all atoms into one vector for the molecule, and a feed-forward network predicts the property:</p>
+<div class="key">$$\mathbf m_v=\sum_{w\in N(v)}M(\mathbf h_v,\mathbf h_w,\mathbf e_{vw}),\qquad \mathbf h_v'=U(\mathbf h_v,\mathbf m_v),\qquad \hat y=R(\{\mathbf h_v\})$$</div>
+<p>After $k$ rounds an atom's vector depends on every atom within $k$ bonds, the same circular neighbourhood that classic chemical fingerprints count.</p>
+<div class="demo" id="d-fp"><h4>Neighbourhoods and similarity</h4><p class="hint">Raise the radius. Why do the similarities fall, and does the order change?</p><div class="body"></div></div>
+{{M:mol}}
+{{Q:hq}}
+</section>
+
+<section id="dmpnn">
+<h2>Directed messages</h2>
+<h3 id="tot">Messages that do not bounce back</h3>
+<p>In ordinary message passing, a message from atom A to atom B comes straight back to A in the next round, so much of what an atom hears is its own echo. The directed message passing network puts its hidden states on <b>directed bonds</b> instead of atoms. The message on bond A→B is built from the messages arriving at A from every neighbour except B, so information flows along paths that do not turn back on themselves.</p>
+<div class="key">$$\mathbf m_{vw}^{(t+1)}=\sum_{k\in N(v)\setminus\{w\}}M\big(\mathbf h_{kv}^{(t)}\big),\qquad \mathbf h_v=\text{combine}\Big(\mathbf x_v,\sum_{k\in N(v)}\mathbf h_{kv}\Big)$$</div>
+<div class="demo" id="d-walk"><h4>Echoes in message passing</h4><p class="hint">Raise the number of rounds. How many of the walks reaching an atom go back on themselves?</p><div class="body"></div></div>
+<p>With these changes, and a few hand-made molecular features added to the learned vector, directed message passing matched or beat earlier models on most public and industrial property benchmarks. The same model was later used to screen a library of compounds for antibacterial activity, and found halicin, a molecule structurally unlike known antibiotics that killed resistant bacteria in tests.</p>
+{{M:dmpnn}}
+</section>
+
+<section id="pairs">
+<h2>Questions about pairs</h2>
+<h3 id="iface">Where two proteins touch</h3>
+<p>A protein becomes a graph of its amino-acid residues, each joined to its nearest residues in space, with residue properties on the nodes and distances and angles on the edges. Graph filters run on the two proteins, a ligand and a receptor, separately; then the vectors of one residue from each are merged and passed to a classifier that says whether the pair lies in the interface.</p>
+<h3 id="ddi">Side effects of drug pairs</h3>
+<p>Patients with complex diseases often take several drugs at once, and some combinations cause side effects that neither drug causes alone. Each drug's molecule is embedded by a graph network, the two vectors are merged, and a classifier predicts whether the pair interacts. Network-based versions instead put drugs and proteins in one graph and predict typed edges between drugs, one type per side effect.</p>
+<h3 id="dta">How strongly a drug binds</h3>
+<p>For drug–target affinity, the drug goes through a graph network and the protein through a graph network or a sequence model; the two vectors are joined and a feed-forward network predicts the binding strength. Ranking candidates this way narrows the search for new drugs, or new targets for old ones.</p>
+{{M:pairs}}
+{{Q:mergeq}}
+</section>
+
+<section id="cases">
+<h2>Where this shows up</h2>
+<h3 id="real">Three uses</h3>
+<p><b>New antibiotics.</b> Models of the directed message passing kind, trained on a few thousand tested molecules, screened millions more and pointed to new antibacterial compounds that were then confirmed in the laboratory.</p>
+<p><b>Toxicity screens.</b> Pharmaceutical companies run graph models over candidate molecules to flag likely toxicity before synthesis.</p>
+<p><b>Repurposing.</b> Graph models over drug, target and disease networks propose existing drugs for new diseases, to be tested against trial records and in the laboratory.</p>
+</section>
+
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Why put messages on bonds rather than atoms?</h4>
+<p>To stop messages bouncing straight back to their sender. With messages on directed bonds, an update excludes the reverse bond, so information travels along non-backtracking paths and spreads further for the same number of rounds.</p></div>
+<div class="qa"><h4>How would you split a molecular data set for testing?</h4>
+<p>Randomly is optimistic, because near copies end up on both sides. Splitting by scaffold, the core ring system, tests whether the model works on new kinds of molecule, which is what drug discovery needs.</p></div>
+<div class="qa"><h4>What do graph models of molecules still miss?</h4>
+<p>The 2D graph leaves out 3D shape and flexibility, which govern binding; data sets are small and noisy; and a prediction of binding says nothing about absorption, metabolism or safety in a body.</p></div>
+</section>
+
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

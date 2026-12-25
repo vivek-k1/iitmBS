@@ -1,0 +1,76 @@
+<!-- Sources: course slides "Unravelling microbial interactions" / CommunityModelling (week 6), week 6 assignment (MSI 1 - 28/38 and 1 - 29/38); Ravikrishnan, Nasre and Raman, Enumerating all possible biosynthetic pathways in metabolic networks, Sci Rep 2018;8:9932 (MetQuest); Ravikrishnan, Blank, Srivastava and Raman, Investigating metabolic interactions in a microbial co-culture through integrated modelling and experiments, Comput Struct Biotechnol J 2020;18:1249 (MSI and the five co-cultures); Chng et al, Metagenome-wide association analysis identifies microbial determinants of post-antibiotic ecological recovery in the gut, Nat Ecol Evol 2020;4:1256; Henry et al, ModelSEED, Nat Biotechnol 2010.
+Slides: MetQuest guided BFS (visited and stuck reactions), then dynamic-programming assembly of pathways of size up to beta; inputs a directed bipartite graph, seeds S, targets T, beta. Consortium of C. cellulolyticum, D. vulgaris and G. sulfurreducens: 14,265 nodes, 29,073 edges, scope 1,135 metabolites, pathways of size 20; acetate, pyruvate and ethanol most exchanged. Co-culture table of MSI values. Chng 2020: 21 species, 210 pairs, RABs support each other more (Wilcoxon p < 0.001); B. thetaiotaomicron with B. adolescentis restored diversity in mice.
+Toy community made up for this page and computed by its own code: A has 2 stuck reactions alone and 0 with B (MSI 1); B has 5 alone and 1 with A (MSI 0.8). -->
+
+<section id="why">
+<h2>Why communities</h2>
+<h3 id="gut">No microbe lives alone</h3>
+<p>The human gut holds trillions of bacteria of hundreds of species. They break down fibre we cannot digest, make vitamins, and train the immune system. Most of them cannot be grown alone in a laboratory, because they depend on what their neighbours make. A course of antibiotics can knock the community off balance, a state called dysbiosis, and some people never fully recover their earlier diversity.</p>
+<p>The same holds in industry. Two organisms can make a product neither makes alone, or one can clean up a waste product that poisons the other. To design such pairs, or to understand why a gut recovers, we need to ask what each species can make with the help of the others.</p>
+{{M:why}}
+</section>
+
+<section id="model">
+<h2>Joining networks</h2>
+<h3 id="medium">A shared medium</h3>
+<p>Each organism gets its own metabolic network, often a draft reconstruction built automatically from its genome. Its exchange reactions take metabolites in from the environment and release them. To model a community, link every organism's exchange reactions to one shared extracellular pool. What one releases, the other can take up.</p>
+<h3 id="choice">Constraints or graphs</h3>
+<p>Constraint-based community models stack the stoichiometric matrices and solve a flux balance, but they need a community objective, and nobody knows what a community maximises. They also need well-curated models. Graph-based methods ask a simpler question that needs no objective: starting from what is in the medium, which metabolites and reactions can be reached at all? That works on draft models and scales to many species. As in the last chapter, currency metabolites must be handled or every path collapses through ATP.</p>
+{{M:model}}
+</section>
+
+<section id="scope">
+<h2>What can be reached</h2>
+<h3 id="bfs">A guided search</h3>
+<p>Start with the seed metabolites: what is in the medium plus the currency metabolites. A reaction can fire only when <i>all</i> its reactants are available, which is what makes this different from an ordinary breadth-first search, where one visited neighbour is enough. Fire every reaction that can, add its products to the pool, and repeat until nothing new fires.</p>
+<div class="key">$$\text{reaction } r \text{ fires} \iff \text{every reactant of } r \text{ is in the pool}$$</div>
+<p>The metabolites at the end are the <b>scope</b> of the seeds. The reactions that never fired are <b>stuck</b>: they are in the genome, but under these conditions the cell cannot supply their reactants.</p>
+<div class="demo" id="d-scope"><h4>Two organisms, one medium</h4><p class="hint">Run the search for each organism alone, then together. Which reactions come unstuck?</p><div class="body"></div></div>
+{{M:scope}}
+{{Q:fireq}}
+<h3 id="paths">Building the pathways</h3>
+<p>The scope says what can be made, not how. MetQuest's second step builds, for each target metabolite, every set of at most $\beta$ reactions that makes it from the seeds, joining smaller pathways into larger ones by dynamic programming. The size bound keeps the enumeration finite. On a consortium of three bacteria with 14,265 nodes and 29,073 edges, this found pathways of up to 20 reactions to the 1,135 metabolites in the scope, and showed which metabolites the species exchange most: acetate, pyruvate and ethanol.</p>
+<div class="demo" id="d-paths"><h4>Every pathway up to a size</h4><p class="hint">Pick a target and raise the size bound until a pathway appears.</p><div class="body"></div></div>
+{{M:paths}}
+</section>
+
+<section id="msi">
+<h2>How much one helps the other</h2>
+<h3 id="index">The metabolic support index</h3>
+<p>Count the stuck reactions of organism A when it is alone. Then count them again when B is in the same medium. If B releases what A lacks, some of A's reactions come unstuck. The metabolic support index measures the share that did:</p>
+<div class="key">$$\text{MSI}_{A\mid B}=1-\frac{\text{stuck}_{A\mid A\cup B}}{\text{stuck}_{A\mid A}}$$</div>
+<p>It is 0 when B does nothing for A and 1 when B unlocks every stuck reaction. It is not symmetric: B may help A a lot while A barely helps B. If A has 38 stuck reactions alone and 28 with a partner, the index is $1-28/38=0.263$.</p>
+{{M:msi}}
+{{Q:msiq}}
+<h3 id="test">Does it predict anything?</h3>
+<p>For five co-cultures grown in the laboratory, the index was computed both ways from graph models alone. In every pair, the organism with the higher index was the one that reached the higher biomass in co-culture.</p>
+<div class="demo" id="d-pair"><h4>Five co-cultures</h4><p class="hint">Pick a pair. Who gets more help, and by how much?</p><div class="body"></div></div>
+</section>
+
+<section id="cases">
+<h2>Where this shows up</h2>
+<h3 id="rab">Recovering after antibiotics</h3>
+<p>Researchers followed people after a course of antibiotics and found species whose presence went with recovery of the gut community. They built models for 21 species and computed the index for all 210 pairs. The recovery-associated species supported each other more than the others did. Two of them, <i>Bacteroides thetaiotaomicron</i> and <i>Bifidobacterium adolescentis</i>, given together to mice after antibiotics, helped restore the diversity of their gut community.</p>
+<h3 id="industry">Designing a co-culture</h3>
+<p>One organism breaks down cellulose into sugars but grows slowly; another ferments the sugars to a fuel. Scanning candidate partners by their support index, before any experiment, narrows hundreds of possible pairs to a few worth growing.</p>
+</section>
+
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Why is the search for reachable metabolites not a plain breadth-first search?</h4>
+<p>Because a reaction needs all of its reactants, not just one. In a bipartite graph a plain search would pass through a reaction as soon as any reactant is reached. The guided search keeps a reaction waiting until every reactant is in the pool, which is the chemistry.</p></div>
+<div class="qa"><h4>Why use a graph method rather than flux balance for a community?</h4>
+<p>It needs no objective, and no one knows what a community optimises. It works with draft models whose stoichiometry is not yet curated, and it scales to many species. The cost is that it says what is possible, not how much flux goes where.</p></div>
+<div class="qa"><h4>What would make the support index misleading?</h4>
+<p>Gaps in a draft model create stuck reactions that no partner can fix, inflating the denominator. Seeds that do not match the real medium change everything. And it counts reactions, not their importance: unlocking one essential reaction may matter more than unlocking ten side reactions.</p></div>
+</section>
+
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

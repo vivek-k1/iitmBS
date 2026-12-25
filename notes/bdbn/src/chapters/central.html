@@ -1,0 +1,98 @@
+<!-- Sources: course slides "Structure of networks" and "Recap of week 3" (week 3), week 3 assignment; Brandes, J Math Sociol 2001;25:163; Page, Brin, Motwani and Winograd, Stanford tech report 1999.
+Definitions follow the course and NetworkX defaults: closeness = (n-1) over the sum of distances, betweenness unnormalised and counted once per unordered pair, eigenvector centrality L2-normalised, PageRank with damping 0.85.
+Example graph (own): A-B A-C A-D B-C C-D D-E E-F F-G F-H G-H G-I H-I A-J A-K. Checked against NetworkX: degree highest at A (5); betweenness highest at D (25), then E (24), F (21), A (20); closeness highest at D (0.476); eigenvector highest at A (0.556); PageRank highest at A (0.180).
+Directed example (own): A->B A->C B->C C->A D->C E->C E->D F->E B->F; PageRank at 0.85: A 0.2883, B 0.1475, C 0.3097, D 0.0673, E 0.0995, F 0.0877, identical in NetworkX.
+Week 3 assignment: removing the node of highest betweenness is what raises the characteristic path length. -->
+
+<section id="why">
+<h2>What important means</h2>
+<h3 id="many">One question, five answers</h3>
+<p>Which protein matters most in an interaction network? It depends on what you mean by matter. A protein can be important because it touches many others, because it sits on the routes between them, because it can reach everything quickly, or because it touches the few proteins that are themselves important. Each of these is a centrality measure, and on the same network they can name different winners.</p>
+<p>The example graph on this page was built so that they do. A has the most neighbours; D lies on the most shortest paths. Keep both in view as you read.</p>
+<div class="demo" id="d-cent"><h4>Five measures, one network</h4><p class="hint">Before you switch, guess which node each measure will put first.</p><div class="body"></div></div>
+{{M:why}}
+</section>
+
+<section id="local">
+<h2>Counting and reaching</h2>
+<h3 id="deg">Degree centrality</h3>
+<p>The simplest answer: a node matters if it has many neighbours. Normalised, the degree centrality of node $i$ is $k_i/(n-1)$, the share of all other nodes it touches directly. In the example A reaches $5/10=0.5$ of the network in one step. It captures direct influence, and nothing about where in the network those neighbours are.</p>
+<h3 id="close">Closeness centrality</h3>
+<p>A node matters if it is near everything. Take its average distance to all other nodes and turn it upside down:</p>
+<div class="key">$$C_C(i)=\frac{n-1}{\sum_{j\ne i}d_{ij}}$$</div>
+<p>A node with closeness 1 is one step from everyone. In the example D, not A, is closest to everything: A's five neighbours include two dead ends, while D sits between the two halves. Closeness marks points from which something spreads fast. It is defined within a connected component; between components distances are infinite.</p>
+{{M:local}}
+{{Q:closeq}}
+</section>
+
+<section id="between">
+<h2>Lying on the routes</h2>
+<h3 id="bdef">Betweenness</h3>
+<p>A node matters if traffic between others has to pass through it. For every pair of other nodes, count the shortest paths between them and the share of those paths that run through $k$, then add the shares:</p>
+<div class="key">$$C_B(k)=\sum_{i\ne k\ne j}\frac{\sigma_{ij}(k)}{\sigma_{ij}}$$</div>
+<p>$\sigma_{ij}$ is the number of shortest paths from $i$ to $j$ and $\sigma_{ij}(k)$ the number of them that pass through $k$. In an undirected graph each pair is counted once.</p>
+<div class="ex"><h4>Example: a path and a square</h4>
+<p>On a path 1–2–3–4–5, node 3 lies on the only route for the pairs (1,4), (1,5), (2,4) and (2,5), so its betweenness is 4. Node 2 lies on the routes of (1,3), (1,4) and (1,5): 3.</p>
+<p>On a square A–B–C–D–A, A and C are joined by two shortest paths, one through B and one through D. Each carries half the traffic, so that pair adds $1/2$ to B and $1/2$ to D.</p></div>
+<div class="demo" id="d-btw"><h4>Whose routes pass through here?</h4><p class="hint">Click a node and see every pair whose shortest paths it carries.</p><div class="body"></div></div>
+<p>Betweenness picks out bridges and bottlenecks. Removing the node with the highest betweenness lengthens the paths of the most pairs, which is why it is the node to remove if you want the characteristic path length to rise. Brandes' algorithm computes it for every node in $O(nm)$ time on an unweighted graph, which makes it practical on networks of tens of thousands of nodes.</p>
+{{M:between}}
+{{Q:btwq}}
+</section>
+
+<section id="eigen">
+<h2>Being near the important</h2>
+<h3 id="evc">Eigenvector centrality</h3>
+<p>Degree gives every neighbour one point. But a link to a hub is worth more than a link to a dead end. Let each node's score be proportional to the sum of its neighbours' scores:</p>
+<div class="key">$$x_i=\frac1\lambda\sum_j a_{ij}\,x_j\qquad\Longleftrightarrow\qquad A\,x=\lambda\,x$$</div>
+<p>That is an eigenvector equation. Take the eigenvector of the largest eigenvalue: for a connected graph its entries all have the same sign, and they are the scores, usually scaled to length one. In the example A wins again. B, E and I each have two neighbours, yet B, joined to A and C, scores 0.35, E scores 0.20 and I, at the far end, only 0.09.</p>
+<p>Two nodes with the same degree can now differ. A node joined to three hubs outranks a node joined to three leaves.</p>
+<h3 id="pr">PageRank</h3>
+<p>PageRank is eigenvector centrality made to work on directed graphs that have dead ends. Imagine a surfer who follows a random outgoing link from the current page with probability $d$, and with probability $1-d$ jumps to a page chosen at random. The share of time spent on each page is its PageRank:</p>
+<div class="key">$$\mathrm{PR}(i)=\frac{1-d}{n}+d\sum_{j\to i}\frac{\mathrm{PR}(j)}{k^{\text{out}}_j}$$</div>
+<p>A page passes its score on, split equally among the pages it links to. The jump guarantees an answer even where links run into a dead end, and the usual damping is $d=0.85$.</p>
+<div class="demo" id="d-pr"><h4>A random surfer</h4><p class="hint">Let the surfer run and watch the visit counts settle on PageRank.</p><div class="body"></div></div>
+{{M:eigen}}
+{{Q:prq}}
+</section>
+
+<section id="choose">
+<h2>Which one to use</h2>
+<h3 id="table">Matching the measure to the question</h3>
+<div class="scroll"><table class="nums"><thead><tr><th>Measure</th><th>A node scores high when it</th><th>Use it to find</th></tr></thead><tbody>
+<tr><td>Degree</td><td>has many neighbours</td><td>direct influence, hubs</td></tr>
+<tr><td>Closeness</td><td>is a few steps from everything</td><td>points of rapid spread</td></tr>
+<tr><td>Betweenness</td><td>lies on many shortest paths</td><td>bridges, bottlenecks, control of flow</td></tr>
+<tr><td>Eigenvector</td><td>touches well-connected nodes</td><td>influential connections</td></tr>
+<tr><td>PageRank</td><td>receives links from high-scoring nodes</td><td>importance in directed networks</td></tr></tbody></table></div>
+<p>In biological networks the measures are usually correlated, because a protein with many partners also tends to sit on many paths. The interesting cases are the exceptions: a protein of modest degree with very high betweenness joins two modules, and losing it cuts them apart.</p>
+{{M:choose}}
+</section>
+
+<section id="cases">
+<h2>Where this shows up</h2>
+<h3 id="real">Three uses</h3>
+<p><b>Ranking candidate drug targets.</b> Proteins with high degree or betweenness in a disease network are tempting targets, and dangerous ones: the same centrality that makes them effective makes them likely to be essential in healthy cells.</p>
+<p><b>Searching the web.</b> PageRank was the founding idea of a search engine: a page is important if important pages link to it. The same mathematics ranks genes in networks and papers in citation graphs.</p>
+<p><b>Finding the bridge in a contact network.</b> In an outbreak, the person with the most contacts is not necessarily the one to vaccinate first. The person who joins two otherwise separate groups, high in betweenness, may matter more.</p>
+</section>
+
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Degree and betweenness disagree on the most important node. Which do you trust?</h4>
+<p>Neither is wrong; they answer different questions. Degree says who has the most direct partners, betweenness says whose removal would most disrupt communication between the rest. For essentiality in protein networks degree has the longer track record; for identifying bridges between functional modules betweenness is the one. Report both and look at the nodes where they disagree.</p></div>
+<div class="qa"><h4>Why does PageRank need the random jump?</h4>
+<p>Without it the surfer can be trapped in a page with no outgoing links, or in a cycle that never leads out, and the scores either leak away or pile up there. The jump makes the walk able to reach every page from every page, so it has a single stationary distribution, which is the PageRank vector.</p></div>
+<div class="qa"><h4>How would you compute betweenness for a network of a million nodes?</h4>
+<p>Exactly with Brandes' algorithm in $O(nm)$ time, which becomes slow at that size. In practice you sample: run the single-source part from a random subset of nodes and scale up. The ranking of the top nodes stabilises with surprisingly few sources, and the ranking is usually what is needed.</p></div>
+</section>
+
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

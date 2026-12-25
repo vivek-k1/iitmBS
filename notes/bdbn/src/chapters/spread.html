@@ -1,0 +1,93 @@
+<!-- Sources: course slides "Disease spread" (week 6) and week 6 assignment; Eubank et al, Nature 2004;429:180; Kermack and McKendrick 1927; Newman, Phys Rev E 2002;66:016128; Pastor-Satorras and Vespignani, Phys Rev Lett 2001;86:3200; Cohen, Havlin and ben-Avraham, Phys Rev Lett 2003;91:247901.
+Slides: homogeneous mixing in ODE models argues for mass vaccination or mass lockdown; policy questions need higher resolution; EpiSims; people-location bipartite graph G_PL with arrival and departure times on edges; projections G_P (people at the same place at the same time) and G_L (places visited by the same people), static projections; data from census, land use, traffic and GPS; the table of applications.
+Computed while writing this page. Homogeneous SIR final size z = 1 - exp(-R0 z): 0.583 at R0 = 1.5, 0.797 at 2, 0.940 at 3; herd immunity 1 - 1/R0. Networks of 2,000 people, average degree 4, five networks and 200 outbreaks each, bond percolation: threshold <k>/(<k^2>-<k>) = 0.250 for a random network (<k^2> = 20) and 0.096 for a scale-free one (<k^2> = 45.6). At a transmission chance of 0.35 with 20% vaccinated on the scale-free network: mean share infected 11.8% when the vaccinated are chosen at random, 0.1% when they are the hubs, 0.1% when each is a random friend of a random person.
+The visits in the demo are made up for this page. -->
+
+<section id="mix">
+<h2>An epidemic in a well-mixed crowd</h2>
+<h3 id="sir">Susceptible, infected, recovered</h3>
+<p>The classic model of an epidemic divides a population into the susceptible, the infected and the recovered. Infected people meet others at random, infect a susceptible one with some rate $\beta$, and recover with rate $\gamma$:</p>
+<div class="key">$$\frac{ds}{dt}=-\beta si\qquad\frac{di}{dt}=\beta si-\gamma i\qquad R_0=\frac{\beta}{\gamma}$$</div>
+<p>$R_0$, the basic reproduction number, is the number of people one infected person infects in a fully susceptible population. Above one, each case makes more than one new case and the epidemic grows; below one it dies out.</p>
+<h3 id="final">How many end up infected</h3>
+<p>An epidemic does not infect everyone. It burns out when too few susceptible people are left. The share $z$ who were infected by the end solves</p>
+<div class="key">$$z=1-e^{-R_0z}$$</div>
+<p>At $R_0=2$ that is about 80 per cent, at $R_0=1.5$ about 58 per cent. It is the same equation as the size of the giant component of a random network: an epidemic in a well-mixed population is percolation on a random contact network. Vaccinating a share $1-1/R_0$ in advance brings the effective reproduction number below one, which is the herd immunity threshold, half the population at $R_0=2$.</p>
+<div class="demo" id="d-sir"><h4>One outbreak, well mixed</h4><p class="hint">Raise and lower R0 and see how sharply the final size changes around one.</p><div class="body"></div></div>
+<h3 id="limits">What mixing hides</h3>
+<p>Homogeneous mixing assumes everyone is equally likely to meet everyone. That assumption makes the only possible policies uniform ones: vaccinate everyone, or lock everyone down. Questions that matter in practice need more detail: when to impose a lockdown, which places to close, whom to vaccinate first. For those, contacts have to be modelled as a network.</p>
+{{M:mix}}
+{{Q:finq}}
+</section>
+
+<section id="net">
+<h2>Contacts are a network</h2>
+<h3 id="hetero">Who has many contacts matters</h3>
+<p>On a network, an infection can only travel along edges. Let $T$ be the chance that an infected person passes the infection along a given contact before recovering. A person reached through an edge has, on average, more contacts than a person picked at random, because being well connected is what makes you likely to be reached. That is why the threshold depends on the spread of the degrees:</p>
+<div class="key">$$T_c=\frac{\langle k\rangle}{\langle k^2\rangle-\langle k\rangle}$$</div>
+<p>A random network with average degree 4 has $\langle k^2\rangle=20$ and a threshold of $4/16=0.25$. A scale-free network with the same average has a far larger $\langle k^2\rangle$, about 46 in a simulated network of 2,000 people, and a threshold of about 0.1. Hubs make an outbreak possible at transmission rates that a homogeneous population would shrug off. In an infinite scale-free network with exponent below three the threshold vanishes altogether.</p>
+<div class="demo" id="d-net"><h4>An outbreak on a contact network</h4><p class="hint">Vaccinate one person in five. Does it matter which five?</p><div class="body"></div></div>
+<h3 id="target">Whom to vaccinate</h3>
+<p>With 20 per cent vaccinated at random, a disease with $T=0.35$ still infected about 12 per cent of a scale-free population on average in simulation. Vaccinating the 20 per cent with the most contacts brought that down to 0.1 per cent. But nobody knows everyone's number of contacts.</p>
+<p>Acquaintance immunisation gets round that. Pick people at random and vaccinate one of their friends instead. A friend is more likely to be a hub than a random person is, by the same logic as before, and in the same simulation this simple rule did as well as targeting the hubs directly.</p>
+{{M:net}}
+{{Q:tcq}}
+</section>
+
+<section id="gpl">
+<h2>People and places</h2>
+<h3 id="bip">A bipartite contact network</h3>
+<p>Where does a contact network come from? Eubank and colleagues built one for a whole city in the EpiSims simulator. It is a bipartite graph $G_{PL}$ with two kinds of node, people and locations, labelled with demographic and geographic information. An edge joins a person to a place they visit, and carries the times of arrival and departure. The data came from census records, land use, traffic surveys and movement data.</p>
+<p>Transmission happens between people at the same place at the same time; spread across the city happens as people move between places. So two projections matter.</p>
+<h3 id="proj">Two projections</h3>
+<ul>
+<li>$G_P$: people, joined if they were at the same location at the same time. Built one time window at a time, or collapsed into a static graph $\hat G_P$ over the whole day.</li>
+<li>$G_L$: locations, joined if the same person visited both, with the static version $\hat G_L$.</li>
+</ul>
+<div class="demo" id="d-gpl"><h4>A morning in a small town</h4><p class="hint">Move the clock and see who meets whom, and where.</p><div class="body"></div></div>
+{{M:gpl}}
+{{Q:gpq}}
+</section>
+
+<section id="use">
+<h2>Answering policy questions</h2>
+<h3 id="table">Each question, its graph</h3>
+<div class="scroll"><table class="nums"><thead><tr><th>Question</th><th>Approach</th></tr></thead><tbody>
+<tr><td>How many people are at risk from one infected person?</td><td>Size of the largest connected component of $G_P$</td></tr>
+<tr><td>Which locations should be closed?</td><td>Nodes of highest centrality in $\hat G_L$</td></tr>
+<tr><td>When should a lockdown start?</td><td>The time window whose $G_P$ has the most edges</td></tr>
+<tr><td>Which locations, at a given time?</td><td>Highest centrality in $G_L$ at that time</td></tr>
+<tr><td>Whom to vaccinate first?</td><td>Nodes of highest centrality in $\hat G_P$</td></tr>
+<tr><td>Whom to trace after a case?</td><td>The connected component of $G_P$ that contains that person</td></tr>
+<tr><td>Where to place sensors for early warning?</td><td>Nodes of highest centrality in $\hat G_L$</td></tr></tbody></table></div>
+<p>Every entry uses something from the earlier chapters: components, centrality, edge counts. That is the payoff of treating an epidemic as a network problem: the tools already exist, and they answer questions a well-mixed model cannot even ask.</p>
+{{M:use}}
+</section>
+
+<section id="cases">
+<h2>Where this shows up</h2>
+<h3 id="real">Three situations</h3>
+<p><b>Superspreading events.</b> A few gatherings caused a large share of early infections in several recent outbreaks. On a network that is expected: places with many simultaneous visitors are hubs of $G_P$ for that hour.</p>
+<p><b>Closing schools or offices.</b> The location projection shows which places connect otherwise separate groups of people. Closing a place of high betweenness can split the network more than closing a larger one.</p>
+<p><b>Limited vaccine.</b> When there is not enough for everyone, the network says who to start with: people with many contacts, or, if their contacts are unknown, the friends of randomly chosen people.</p>
+</section>
+
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>What does R0 tell you and what does it hide?</h4>
+<p>It is the average number of new infections from one case in a fully susceptible population, so it says whether an outbreak can grow and, under homogeneous mixing, how large it ends and what share must be immune. It hides heterogeneity: two diseases with the same $R_0$ can behave very differently if one spreads through a few people with many contacts, and that is what decides how best to intervene.</p></div>
+<div class="qa"><h4>Why are scale-free contact networks so vulnerable to epidemics?</h4>
+<p>Because the threshold depends on the second moment of the degree distribution, and hubs make it large. A person reached by an infection is likely to have many contacts, so the infection keeps finding well-connected people. In very large scale-free networks the threshold can fall towards zero, so even weakly transmissible infections can spread.</p></div>
+<div class="qa"><h4>How would you choose whom to vaccinate without knowing the network?</h4>
+<p>Acquaintance immunisation: pick random people and vaccinate a random contact of each. A random contact is more likely to be well connected than a random person, so the method approaches targeting hubs without anyone needing to know the whole network.</p></div>
+</section>
+
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

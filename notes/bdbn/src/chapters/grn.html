@@ -1,0 +1,114 @@
+<!-- Sources: course slides "Reconstruction of biological networks" and "Signalling networks" (week 6), week 6 assignment; Papin, Hunter, Palsson and Subramaniam, Reconstruction of cellular signalling networks and analysis of their properties, Nat Rev Mol Cell Biol 2005;6:99; Babu, Luscombe, Aravind, Gerstein and Teichmann, Structure and evolution of transcriptional regulatory networks, Curr Opin Struct Biol 2004;14:283; Brazhnik, de la Fuente and Mendes, Gene networks: how to put the function in genomics, Trends Biotechnol 2002;20:467; Margolin et al, ARACNE, BMC Bioinformatics 2006;7(Suppl 1):S7; Liang, Fuhrman and Somogyi, REVEAL, Pac Symp Biocomput 1998; Shoemaker and Panchenko, PLoS Comput Biol 2007;3:e42 and e43.
+Slides: TF counts from DBD (H. sapiens 2,886; M. musculus 2,548; A. thaliana 1,738; D. melanogaster 1,030; C. elegans 695; S. cerevisiae 177; E. coli 266); n nodes give n^2 possible directed interactions including self-loops; four levels of a TRN; inference inputs, methods and algorithms (REVEAL, MNI, NCA); signalling proteins at about 10 to 10^4 molecules per cell; metabolite concentrations in the micromolar to millimolar range.
+Inference demo: seven genes, edges A->B 0.9, A->C 0.8, B->D 0.7, C->D 0.6, E->F 0.9, F-|G -0.8, Gaussian mutual information from correlation. Measured over 200 data sets of 60 samples at noise 0.5: precision 0.67 and recall 1.00 without pruning, 0.93 and 0.81 with the triangle rule, which removes A->C in the square A, B, C, D.
+Boolean circuits computed by the page's code: toggle switch has fixed points 101 and 010 and a two-state cycle 110, 001 from synchronous updating; the three-gene ring has a six-state cycle and a two-state cycle 101, 010. -->
+
+<section id="recon">
+<h2>Reconstructing a network</h2>
+<h3 id="what">From parts to a map</h3>
+<p>Reconstruction means collecting what is known about a cell's parts and how they act on each other, from many kinds of data, into one map of the chemical events behind a network. It is the first step to any model. The last two chapters did this for metabolism. This one does it for the two other big networks of the cell: genes switching each other on and off, and proteins touching and signalling to each other.</p>
+{{M:recon}}
+</section>
+
+<section id="tf">
+<h2>Gene regulatory networks</h2>
+<h3 id="factors">Transcription factors</h3>
+<p>Whether a gene is read is decided largely by transcription factors: proteins that bind short DNA motifs near a gene and raise or lower its transcription. Each factor is itself the product of a gene, so genes regulate genes. Experiments such as ChIP-seq show where each factor binds.</p>
+<div class="scroll"><table class="nums"><thead><tr><th>Species</th><th>Transcription factors</th></tr></thead><tbody>
+<tr><td><i>Homo sapiens</i></td><td>2,886</td></tr><tr><td><i>Mus musculus</i></td><td>2,548</td></tr><tr><td><i>Arabidopsis thaliana</i></td><td>1,738</td></tr><tr><td><i>Drosophila melanogaster</i></td><td>1,030</td></tr><tr><td><i>Caenorhabditis elegans</i></td><td>695</td></tr><tr><td><i>Escherichia coli</i></td><td>266</td></tr><tr><td><i>Saccharomyces cerevisiae</i></td><td>177</td></tr></tbody></table></div>
+<p>Curated collections include RegulonDB for <i>E. coli</i>, JASPAR and TRANSFAC for binding motifs.</p>
+<h3 id="graph">As a graph</h3>
+<p>Genes are nodes and regulation is a directed edge, drawn as an arrow for activation and a bar for repression. With $n$ genes there are $n^2$ possible directed edges, self-loops included. Most genes have a negative self-loop in effect, because their mRNA is degraded at a rate proportional to how much there is.</p>
+<p>The edges are a projection. In the cell, gene 1 makes a protein that regulates gene 2, or two proteins form a complex that does, or a protein makes a metabolite that does. Collapsing all of that onto the genes gives the gene network, which is why the same term covers several kinds of map.</p>
+{{M:tf}}
+{{Q:n2q}}
+</section>
+
+<section id="levels">
+<h2>Four levels of structure</h2>
+<h3 id="layers">From one edge to the whole network</h3>
+<ul>
+<li>The <b>basic unit</b>: a transcription factor, its target gene, the binding site, and the edge between them.</li>
+<li><b>Motifs</b>: small patterns that recur far more than chance, such as the single-input module (one factor, many targets), the multi-input module (several factors sharing targets) and the feed-forward loop.</li>
+<li><b>Modules</b>: groups of motifs that work semi-independently, found by combining the network with expression data and conservation across species.</li>
+<li>The <b>whole network</b>: the modules and the links between them, the cell's blueprint for regulation.</li>
+</ul>
+{{M:levels}}
+</section>
+
+<section id="infer">
+<h2>Inferring the network</h2>
+<h3 id="goal">Edges you cannot see</h3>
+<p>Binding experiments are slow and miss conditions. Inference tries to recover regulatory edges from data that are easier to collect, mostly expression profiles across many conditions, but also text mining of the literature and comparison with related species. It is more than clustering: clustering says which genes behave alike; inference asks which one drives which.</p>
+<p>Methods include mutual information, Bayesian networks, linear differential equations, and principal or independent component analysis. Named algorithms include REVEAL, which infers Boolean rules, mode-of-action by network identification, and network component analysis.</p>
+<h3 id="mi">Mutual information and the triangle rule</h3>
+<p>The simplest approach scores every pair of genes by how much knowing one tells you about the other, the mutual information, and keeps pairs above a threshold. For roughly normal data it follows from the correlation:</p>
+<div class="key">$$I(X;Y)=-\tfrac12\ln\!\left(1-r^2\right)$$</div>
+<p>The catch is indirect association. If A drives B and B drives D, then A and D are correlated too. A pruning rule helps: in every triangle of kept edges, drop the weakest, on the grounds that information passing through a middleman is lost a little at each step. It removes many false edges, but it can cut a real one where two paths meet.</p>
+<div class="demo" id="d-infer"><h4>Infer a network from expression</h4><p class="hint">Turn pruning on and off. Which false edges disappear, and which real edge goes with them?</p><div class="body"></div></div>
+{{M:infer}}
+{{Q:miq}}
+</section>
+
+<section id="bool">
+<h2>Switches and clocks</h2>
+<h3 id="rules">Boolean networks</h3>
+<p>The crudest model of regulation says each gene is on or off, and its next state is a logical function of its regulators. Updating all genes at once moves the network from state to state until it repeats. The states it settles into are its <b>attractors</b>: a fixed point, like a cell type, or a cycle, like a rhythm.</p>
+<div class="key">$$x_i(t+1)=f_i\big(x_{\text{regulators of }i}(t)\big)$$</div>
+<div class="demo" id="d-bool"><h4>Two small circuits</h4><p class="hint">Set a starting state and step. Where does each circuit end up?</p><div class="body"></div></div>
+<p>Two genes that repress each other form a switch with two stable states, the logic behind a cell committing to one fate. Three genes repressing each other in a ring cannot settle and oscillate instead. Updating all genes in the same instant can also create a cycle that real, unsynchronised genes would not show: a warning that the model's timing is an assumption.</p>
+{{M:bool}}
+</section>
+
+<section id="ppi">
+<h2>Protein networks</h2>
+<h3 id="kinds">Many meanings</h3>
+<p>A protein network may mean physical binding, membership of the same complex, functional linkage, synthetic lethality between the genes, or links inferred from gene networks. The chapter on essential genes used physical binding.</p>
+<h3 id="detect">Finding interactions</h3>
+<p>In the laboratory: yeast two-hybrid screens test pairs by whether binding switches on a reporter; affinity purification pulls a protein out of the cell and mass spectrometry identifies what came with it; protein microarrays test many at once. By computation: two proteins are likely linked if their domains are fused into one protein in another species, if their genes sit side by side across many genomes, if they are present or absent together across species (phylogenetic profiles), or if their sequences change together over evolution. DIP, STRING and HPRD collect the results.</p>
+{{M:ppi}}
+</section>
+
+<section id="signal">
+<h2>Signalling networks</h2>
+<h3 id="trans">From a signal to a response</h3>
+<p>A receptor detects a signal outside the cell and sets off a chain of chemical changes, mostly phosphorylation, that ends in a response such as switching genes on. Most signals act through cascades, each stage activating many copies of the next, so a few molecules outside can change the behaviour of many inside.</p>
+<div class="demo" id="d-cascade"><h4>Amplification in a cascade</h4><p class="hint">Add stages. How fast does the response grow?</p><div class="body"></div></div>
+<h3 id="vs">Signalling and metabolism</h3>
+<div class="scroll"><table><thead><tr><th></th><th>Signalling</th><th>Metabolism</th></tr></thead><tbody>
+<tr><th>Moves</th><td>information</td><td>mass</td></tr>
+<tr><th>Parts</th><td>complexes that assemble when a signal arrives</td><td>the set of enzymes present</td></tr>
+<tr><th>Amounts</th><td>about 10 to 10,000 molecules per cell</td><td>micromolar to millimolar</td></tr></tbody></table></div>
+<h3 id="reps">Three ways to draw it</h3>
+<p>A <b>connectivity</b> map says only which components interact. A <b>causal</b> map adds direction and sign: A activates B, B inhibits C. A <b>stoichiometric</b> map writes each step as a balanced reaction, like a metabolic network, so the same matrix methods apply. Each needs more knowledge than the last. Reconstruction asks, in turn, which proteins take part, which ligands bind which receptors, how receptors talk to internal components, how those talk to each other, and which reach the DNA.</p>
+{{M:signal}}
+{{Q:repq}}
+</section>
+
+<section id="cases">
+<h2>Where this shows up</h2>
+<h3 id="real">Three uses</h3>
+<p><b>Finding master regulators.</b> In a tumour, inference from expression data points to a few factors upstream of many changed genes. Those are candidates for targeted drugs.</p>
+<p><b>Reprogramming cells.</b> Turning a skin cell into a stem cell takes just four transcription factors. Network models are used to suggest small sets like this for turning one cell type into another.</p>
+<p><b>Drugs and signalling.</b> Many cancer drugs block one kinase in a signalling cascade. A causal map shows where feedback or a parallel path will route around the block.</p>
+</section>
+
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Why is correlation not enough to infer regulation?</h4>
+<p>Because indirect effects correlate too: a factor and its target's target, or two genes with the same regulator. Correlation is also symmetric, so it gives no direction. Pruning rules, time series, perturbations such as knockouts, and binding data are what separate direct from indirect and add direction.</p></div>
+<div class="qa"><h4>What does an attractor of a Boolean network stand for?</h4>
+<p>A stable pattern of gene activity. Fixed points are read as cell types or states, cycles as rhythms such as the cell cycle. The set of starting states that lead to an attractor is its basin, and a larger basin is a more robust state.</p></div>
+<div class="qa"><h4>Yeast two-hybrid against affinity purification?</h4>
+<p>Two-hybrid tests one pair at a time for direct binding, in the yeast nucleus, and gives many false positives and misses membrane proteins. Affinity purification finds whole complexes in a more natural setting, but cannot say which members touch directly. Combining both, and requiring a link to be seen more than once, gives a more reliable network.</p></div>
+</section>
+
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

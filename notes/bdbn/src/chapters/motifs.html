@@ -1,0 +1,93 @@
+<!-- Sources: course slides "Community detection, motifs and network perturbation" (week 5) and week 5 assignment; Milo et al, Science 2002;298:824; Shen-Orr et al, Nat Genet 2002;31:64; Mangan and Alon, PNAS 2003;100:11980; Zhang et al, J Biol 2005;4:6; Dobrin et al, BMC Bioinformatics 2004;5:10; Albert et al, Nature 2000.
+Milo 2002, Table 1 (read from the course's reference PDF): E. coli transcription network, 424 nodes, 519 edges, feed-forward loops 40 against 7 +/- 3 randomised, Z 10; bi-fans 203 against 47 +/- 12, Z 13. S. cerevisiae, 685 nodes, 1,052 edges, feed-forward 70 against 11 +/- 4, Z 14; bi-fans 1,812 against 300 +/- 40, Z 41.
+Zhang 2005 integrated yeast network (slides): 3,060 synthetic sick or lethal interactions, 40,438 homology relationships, 57,367 co-expression relationships, 49,537 complex co-memberships, 4,357 regulatory interactions; 5,831 nodes and 154,759 links.
+The site's triad census agrees with NetworkX's triadic_census on all 16 classes for 30 random directed graphs; its edge switching keeps every in- and out-degree. The regulatory network in the demos is made up for this page. Complete graph on 10 nodes: 45 edges, 120 triangles, and no degree-preserving rewiring exists. -->
+
+<section id="what">
+<h2>Small patterns that repeat</h2>
+<h3 id="sub">Subgraphs and motifs</h3>
+<p>Look at any three genes in a regulatory network and the arrows among them form one of a handful of patterns: nothing, a single arrow, a chain, one gene controlling two, a loop. Some of these patterns turn up far more often than you would expect from the network's size and degrees alone. Those over-represented patterns are network motifs.</p>
+<p>The word "over-represented" is doing all the work. A pattern that is merely common is not a motif; a pattern is a motif only if it is more common than in randomised versions of the same network. Without the comparison there is no claim.</p>
+<div class="def"><h4>Sixteen ways three nodes can be wired</h4>
+<p>Between two nodes there can be no arrow, one arrow or arrows both ways. Three nodes have three pairs, and once you ignore which node is which, the combinations fall into 16 classes. The feed-forward loop is the class with one arrow on each pair arranged so that $X\to Y$, $X\to Z$ and $Y\to Z$: a master regulator controls a target both directly and through an intermediate.</p></div>
+<p>The number of possible subgraphs grows explosively with size: 16 classes of three nodes, 218 of four and 9,608 of five. That is why motif studies stop at three or four nodes.</p>
+{{M:what}}
+</section>
+
+<section id="random">
+<h2>What random means here</h2>
+<h3 id="keep">Keep what the network already has</h3>
+<p>A fair random comparison keeps everything you are not testing: the number of nodes, the number of edges, and every node's degree. A gene that regulates forty targets in the real network must regulate forty in each random one, otherwise hubs alone create or destroy patterns and the test measures the degree distribution instead of the wiring.</p>
+<h3 id="config">Two ways to randomise</h3>
+<p>In the <b>configuration model</b> each node gets as many half-edges, or stubs, as its degree, and stubs are joined at random in pairs until none are left. It reproduces any degree sequence, but it can create self-loops and duplicate edges, which then have to be thrown out or tolerated.</p>
+<p>In <b>edge switching</b> you pick two edges at random, $a\to b$ and $c\to d$, and rewire them to $a\to d$ and $c\to b$, skipping a switch that would create a loop or a duplicate. Every node keeps its in-degree and out-degree exactly. Repeat many times and the network is scrambled; repeat the whole process and you have an ensemble.</p>
+<div class="demo" id="d-swap"><h4>Switch two edges</h4><p class="hint">Each switch moves arrows but leaves every count of arrows in and out the same. Watch the loops disappear.</p><div class="body"></div></div>
+<h3 id="z">The z score</h3>
+<p>Count the pattern in the real network and in each random one. The z score measures how far the real count lies from the random ones, in units of their spread:</p>
+<div class="key">$$Z=\frac{N_{\text{real}}-\langle N_{\text{rand}}\rangle}{\sigma_{\text{rand}}}$$</div>
+<p>A pattern with $Z$ near zero is as common as chance allows. One with $Z=4$ lies four standard deviations above, and is a motif. A pattern can also be strongly under-represented, an anti-motif, when $Z$ is large and negative.</p>
+<div class="ex"><h4>Example: the regulatory network of E. coli</h4>
+<p>Milo and colleagues counted 40 feed-forward loops among 424 genes and 519 regulatory arrows. Randomised networks with the same degrees held $7\pm3$. That gives $Z=(40-7)/3=11$, which the paper reports as 10 from the unrounded figures. In yeast: 70 against $11\pm4$, $Z=14$.</p></div>
+{{M:random}}
+{{Q:zq}}
+</section>
+
+<section id="count">
+<h2>Finding them</h2>
+<h3 id="census">A census of every triple</h3>
+<p>The direct method is to look at every set of three nodes and record which class its arrows form. That is $\binom n3$ triples, about 160,000 for a network of a hundred nodes and far too many for a large one, where sampling or smarter enumeration is used. Repeat the census for each random network and compare class by class.</p>
+<div class="demo" id="d-census"><h4>A census against fifty random networks</h4><p class="hint">Before you run it, which pattern would you expect a regulatory network to favour?</p><div class="body"></div></div>
+<h3 id="complete">When nothing can be a motif</h3>
+<p>Take a complete graph on 10 nodes: 45 edges, every pair joined. It contains 120 triangles, one for each of the $\binom{10}{3}$ triples. Is the triangle a motif? It cannot be. Every node already has the largest possible degree, so there is no other network with the same degrees, and every random version is the original. The random count is 120 with no spread at all, and no pattern can stand out from a comparison with itself.</p>
+{{M:count}}
+{{Q:censq}}
+</section>
+
+<section id="why">
+<h2>Why a cell would use them</h2>
+<h3 id="ffl">The feed-forward loop as a filter</h3>
+<p>The feed-forward loop is common in regulatory networks for a reason that can be worked out. In its most frequent form, X switches on Y and both are needed to switch on Z. When X comes on, Z cannot respond until Y has built up. A brief burst of X dies away before that happens, and Z never moves. A sustained signal gets through after a delay. The loop is a persistence detector: it ignores noise and responds to signals that last.</p>
+<div class="demo" id="d-ffl"><h4>A short pulse and a long one</h4><p class="hint">Shorten the pulse of X until Z stops responding. Then compare with X acting on Z directly.</p><div class="body"></div></div>
+<h3 id="family">Other motifs, and networks that differ</h3>
+<p>The bi-fan, two regulators jointly controlling two targets, and the bi-parallel, one regulator reaching a target through two parallel intermediates, are motifs in regulatory and neuronal networks. Feedback loops are common in signalling. Different kinds of network have different motif sets, so the set itself can classify a network.</p>
+<p>Motifs are not independent either. In the E. coli regulatory network bi-fans overlap into large clusters, and the same clustering of motifs appears in other real networks. In an integrated yeast network built from five kinds of evidence, 5,831 genes and 154,759 links, the motifs that stood out mixed kinds: a regulator controlling two genes whose proteins then sit in one complex, for example.</p>
+{{M:why}}
+</section>
+
+<section id="perturb">
+<h2>Breaking a network on purpose</h2>
+<h3 id="damage">Measuring the damage</h3>
+<p>Removing a node, or a single edge, is how network biology asks what a part is for. Random removals barely affect a scale-free network, because most nodes have few links and lie on few paths. Removing a small fraction of hubs destroys most communication, and the characteristic path length shoots up.</p>
+<p>A simple measure of the damage done by removing node $v$ is the pairwise disconnectivity index: of all ordered pairs of nodes that could reach each other before, the share that can no longer reach each other afterwards. A node whose removal splits the network in half scores high; a leaf scores almost nothing.</p>
+<p>More recently, "edgetic" perturbations, mutations that destroy one interaction of a protein while leaving the rest intact, have shown that two mutations in the same gene can cause different diseases by breaking different edges.</p>
+{{M:perturb}}
+{{Q:pdiq}}
+</section>
+
+<section id="cases">
+<h2>Where this shows up</h2>
+<h3 id="real">Three uses</h3>
+<p><b>Reading a regulatory circuit.</b> Finding a feed-forward loop in a new pathway predicts behaviour before any experiment: a delay on switching on, and insensitivity to brief signals.</p>
+<p><b>Building synthetic circuits.</b> Engineers use the same patterns deliberately. A feed-forward loop placed in a bacterium filters out noisy inputs, just as the natural one does.</p>
+<p><b>Checking a claim.</b> A paper that reports a pattern as common without a degree-preserving random comparison has not shown it to be a motif, because hubs alone produce many patterns.</p>
+</section>
+
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>What is a network motif, exactly?</h4>
+<p>A small subgraph that occurs significantly more often in a real network than in random networks with the same number of nodes, edges and degree sequence. The comparison is essential: frequency alone means nothing, because hubs and density create common patterns in any network. Significance is usually reported as a z score against an ensemble of degree-preserving randomisations.</p></div>
+<div class="qa"><h4>Why preserve the degree sequence in the random networks?</h4>
+<p>Because the degree distribution alone produces many patterns. A hub with forty targets is the centre of hundreds of fan-out triples whatever else is true. If the random networks did not keep that hub, the fan-out would look over-represented for reasons that have nothing to do with how the network is wired.</p></div>
+<div class="qa"><h4>Why is the feed-forward loop so common in gene regulation?</h4>
+<p>One explanation is function: in the coherent form with an AND gate it delays the response to a signal and ignores brief pulses, so the cell only commits to expression when a signal persists. That has been shown experimentally in E. coli. Whether selection for this function explains all of its abundance is still argued, since some motifs can also arise from how networks grow.</p></div>
+</section>
+
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

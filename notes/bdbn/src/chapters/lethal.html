@@ -1,0 +1,86 @@
+<!-- Sources: course slides "Applications of network biology: centrality-lethality" and "Differential network analysis" (week 4).
+Jeong, Mason, Barabasi and Oltvai, Nature 2001;411:41: largest cluster about 78% of yeast proteins; proteins with at most 5 links are about 93% of the total and only about 21% of them are essential; 0.7% of proteins have more than 15 links and deleting 62% of these is lethal; highly connected proteins about three times as likely to be essential; networks disassortative.
+Azhagesan, Ravindran and Raman, PLoS ONE 2018;13:e0208722: Database of Essential Genes v15.2 (27 organisms), STRING v9.1; 12 useful centrality measures; class imbalance, 11% essential on average, as low as 2% in P. aeruginosa; 283 network features, 597 sequence plus network; SVM, LASSO, leave-one-species-out; about 12 features suffice. NetGenes: Senthamizhan, Ravindran and Raman, Front Genet 2021;12:722198, 2,700+ bacterial interactomes.
+He and Zhang, PLoS Genetics 2006;2:e88: about 3% of yeast protein interactions essential, accounting for about 43% of essential genes; hubs essential because they take part in more interactions. Zotenko et al, PLoS Comput Biol 2008;4:e1000140: most hubs essential through membership of essential complex biological modules. Opened 2026-12-25.
+dE-MAP: Ideker and Krogan, Mol Syst Biol 2012;8:565; Bandyopadhyay et al, Science 2010;330:1385 (DNA damage in yeast; Slt2, Pph3, Htz1; complexes stable, relations between complexes reorganised).
+Attack figures: NetworkX 3.7, 2,000 nodes, scale-free (m = 2) and random with the same number of edges; removing the top 20% by degree leaves 0.9% and 68% in the largest piece, a random 20% leaves 78% and 76%. -->
+
+<section id="hubs">
+<h2>Proteins a cell cannot lose</h2>
+<h3 id="jeong">The yeast result</h3>
+<p>Yeast is the obvious place to ask which genes matter: every gene can be deleted one at a time and the strain checked for whether it still grows. In 2001 Jeong and colleagues laid that list over the yeast protein interaction network and found a striking pattern.</p>
+<p>Proteins with five or fewer partners make up about 93 per cent of the network, and only about 21 per cent of them are essential. Proteins with more than fifteen partners are rare, 0.7 per cent of the total, but deleting 62 per cent of them is lethal. A highly connected protein is about three times as likely to be essential as a poorly connected one.</p>
+<div class="def"><h4>Centrality–lethality</h4>
+<p>The more central a protein is in the interaction network, the more likely its loss kills the cell. It is a statistical tendency, not a law: plenty of hubs can be deleted, and plenty of essential proteins have few partners.</p></div>
+<p>The same study found yeast's network to be disassortative: hubs tend to connect to poorly connected proteins rather than to other hubs, which spreads the hubs through the network instead of clustering them in a core.</p>
+{{M:hubs}}
+{{Q:ratioq}}
+</section>
+
+<section id="why">
+<h2>Why hubs are essential</h2>
+<h3 id="robust">The structural explanation</h3>
+<p>The first explanation came from the robustness result of the previous chapter. A scale-free network survives random loss and collapses when hubs are removed, so a hub would be essential because the network falls apart without it.</p>
+<div class="demo" id="d-attack"><h4>Fail at random, or be attacked</h4><p class="hint">Remove nodes one way and then the other. Which network collapses, and when?</p><div class="body"></div></div>
+<h3 id="hz">The chance explanation</h3>
+<p>In 2006 He and Zhang proposed something far less flattering to network theory. Suppose a small share of interactions are essential in themselves: break one and the cell dies, and these essential interactions are scattered at random over the network. Deleting a protein destroys all of its interactions, so the protein is essential whenever any one of them is. A protein with many interactions simply has more chances to own an essential one.</p>
+<div class="key">$$P(\text{essential}\mid k)=1-(1-q)^k$$</div>
+<p>With $q$ the share of essential interactions, the chance rises with degree exactly as observed, without the network's shape playing any role at all. They estimated that about 3 per cent of yeast interactions are essential, accounting for about 43 per cent of essential genes.</p>
+<div class="demo" id="d-hz"><h4>Essential by chance</h4><p class="hint">No structure here: essential interactions are sprinkled at random. Does centrality–lethality appear anyway?</p><div class="body"></div></div>
+<h3 id="modules">The module explanation</h3>
+<p>Zotenko and colleagues tested both explanations against several yeast networks in 2008 and found support for neither in its pure form. Most hubs, they argued, are essential because they sit inside essential complexes: densely connected groups of proteins that do one essential job together. A complex of many proteins gives each of its members many interactions, so membership produces both the high degree and the essentiality.</p>
+<p>Part of the pattern may also come from study bias: essential proteins are studied more, so more of their interactions are found.</p>
+{{M:why}}
+{{Q:hzq}}
+</section>
+
+<section id="predict">
+<h2>Predicting essential genes from the network</h2>
+<h3 id="features">Learning from networks</h3>
+<p>Whatever the mechanism, the correlation is useful. Essentiality is expensive to measure, and interaction networks exist for thousands of organisms. Azhagesan, Ravindran and Raman built a classifier that predicts essential genes from network position alone, trained on organisms whose essential genes are known and tested on organisms it had never seen, one species left out at a time.</p>
+<p>They computed 283 network features, and 597 with sequence features added, and used support vector machines with LASSO to select a small set. About twelve features turned out to be enough: closeness, betweenness, degree, eigenvector, subgraph, information, random-walk betweenness, load, harmonic and reaching centrality, edge clustering coefficient centrality and PageRank. Sequence features added only a little on top. The method needs nothing but an interactome, which led to NetGenes, a database of predicted essential genes for more than 2,700 bacteria.</p>
+<h3 id="imb">The trap in the numbers</h3>
+<p>Only about 11 per cent of genes are essential on average across the organisms studied, and in <i>Pseudomonas aeruginosa</i> only about 2 per cent. That makes accuracy useless as a score: a model that calls every gene non-essential is right 98 per cent of the time there and finds nothing.</p>
+<div class="demo" id="d-imb"><h4>Ninety-eight per cent accurate, and useless</h4><p class="hint">Move the threshold and watch accuracy, precision and recall disagree.</p><div class="body"></div></div>
+<p>The scores that mean something here count the rare class directly: recall, the share of essential genes found, and precision, the share of genes called essential that really are. A threshold-free summary is the area under the receiver operating characteristic curve, which compares how the model ranks essential against non-essential genes.</p>
+{{M:predict}}
+{{Q:imbq}}
+</section>
+
+<section id="diff">
+<h2>Comparing two networks</h2>
+<h3 id="dna">Differential network analysis</h3>
+<p>Differential expression asks which genes change between two conditions, say a healthy and a cancerous cell. But genes act together, and two genes can keep the same expression while the relationship between them changes completely. Differential network analysis compares the networks themselves.</p>
+<p>The clearest example is differential epistasis mapping. Genetic interactions are measured in each condition: positive when two deletions together are less harmful than expected, negative when they are worse. The map from condition 1 is subtracted from the map from condition 2, so that interactions that strengthen or weaken stand out. Interactions present in both form a housekeeping map, and they fade from the differential one.</p>
+<div class="demo" id="d-diff"><h4>Subtract one network from another</h4><p class="hint">Two conditions, the same eight genes. Which interactions are the response, and which are housekeeping?</p><div class="body"></div></div>
+<p>Applied to yeast kinases, phosphatases and transcription factors exposed to DNA damage, the method found new damage-dependent roles for a kinase, a phosphatase and a histone variant. Its most general finding was structural: protein complexes stayed stable under the perturbation, while the functional relations between complexes were extensively reorganised. Interactions with the transcriptional machinery were present in both conditions and dropped out of the differential map; those with kinases and DNA-damage genes stood out.</p>
+{{M:diff}}
+</section>
+
+<section id="cases">
+<h2>Where this shows up</h2>
+<h3 id="real">Three uses</h3>
+<p><b>Antibiotic targets.</b> A protein essential to a pathogen and absent from humans is a candidate target. Predicting essentiality from the interactome narrows the search for organisms that have never been knocked out gene by gene.</p>
+<p><b>Cancer dependencies.</b> A gene that is not essential in healthy cells but becomes essential in a tumour, often because a partner is mutated, is the basis of synthetic lethality, the logic behind PARP inhibitors in tumours lacking BRCA function.</p>
+<p><b>Rewired signalling.</b> A drug that does not change expression may still change which proteins work together. A differential network shows that; a list of differentially expressed genes does not.</p>
+</section>
+
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Is centrality–lethality evidence that network structure matters biologically?</h4>
+<p>Not by itself. The correlation is real, but at least three explanations predict it: hubs hold the network together, hubs have more chances to own an essential interaction, and hubs sit in large essential complexes. The second needs no role for structure at all. Distinguishing them takes more than the degree–essentiality curve, for example testing whether essentiality is explained by complex membership once degree is controlled for.</p></div>
+<div class="qa"><h4>Your essential-gene classifier is 95 per cent accurate. Is it good?</h4>
+<p>Impossible to say from accuracy. If 5 per cent of genes are essential, calling everything non-essential also scores 95. Report precision and recall for the essential class, the area under the precision–recall curve, and validate on held-out species, not held-out genes from the same species, because the same network leaks information between training and test genes.</p></div>
+<div class="qa"><h4>Why compare networks instead of just expression?</h4>
+<p>Because regulation can change without expression changing. Two genes can keep their levels while one stops controlling the other, a complex can lose a partner, or a pathway can be routed differently. A differential network captures changes in relationships, and it separates the stable housekeeping core from the parts that respond to the condition.</p></div>
+</section>
+
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

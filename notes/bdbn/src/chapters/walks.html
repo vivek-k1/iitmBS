@@ -1,0 +1,75 @@
+<!-- Sources: course slides "Node embedding: random walks" (week 9); Perozzi, Al-Rfou and Skiena, DeepWalk, KDD 2014; Grover and Leskovec, node2vec, KDD 2016; Mikolov et al, Distributed representations of words and phrases, NeurIPS 2013 (skip-gram, negative sampling); Goyal and Ferrara, Graph embedding techniques, applications, and performance, Knowl-Based Syst 2018.
+Slides: p(u_{t+1} | u_t) = 1/d(u_t) for neighbours; RW(G, u0, T); m walks of length 2 to 10 from every node, m N in all; language models and skip-gram; maximise sum log p(N_R(u) | z_u); softmax decoder costs O(|V|); DeepWalk's hierarchical softmax, a binary tree with path probabilities by sigmoids, O(log N); node2vec's negative sampling and biased walks; human disease network case (516 diseases, 1,188 links), sizes 16 to 256 with logistic regression, smallest worst.
+Measured on the karate club with the page's code: DeepWalk, 10 walks of length 10 per node, window 3, 4 negatives, d = 2: leave-one-out nearest-centroid accuracy 32.3 of 34 (mean of 10 seeds, 3 epochs), 32.6 with 5 epochs. node2vec walks of 10 nodes, 200 per node: p = q = 1, 7.17 distinct nodes and 1.90 steps from the start at the end; p = 4, q = 0.25 (outward), 8.27 and 2.04; p = 0.25, q = 4 (local), 4.54 and 1.38. -->
+
+<section id="idea">
+<h2>Similarity by walking</h2>
+<h3 id="rw">A random walk</h3>
+<p>Factorisation needs a similarity matrix fixed in advance. Random-walk methods let the graph supply it: two nodes are similar if a short random walk from one often reaches the other. A walk starts at a node and, at each step, moves to one of the current node's neighbours chosen at random:</p>
+<div class="key">$$P(u_{t+1}=v\mid u_t)=\begin{cases}1/d(u_t)&v\text{ a neighbour of }u_t\\0&\text{otherwise}\end{cases}$$</div>
+<p>Run $m$ walks of length $T$, often between 2 and 10, from every node: $mN$ walks in all. The nodes that appear near $u$ in these walks form its walk neighbourhood $N_R(u)$.</p>
+<div class="demo" id="d-rw"><h4>Walks as sentences</h4><p class="hint">Make a walk and change the window. Which pairs count as neighbours?</p><div class="body"></div></div>
+{{M:idea}}
+{{Q:pq}}
+</section>
+
+<section id="words">
+<h2>Borrowing from language</h2>
+<h3 id="lm">Words in context</h3>
+<p>A language model gives sentences a probability: "the student made a detailed presentation" is likely, the same words shuffled are not. The simplest model multiplies the chance of each word given the one before. The skip-gram model turns this round: from one word, predict the words within a window of $s$ on either side. Words used in similar contexts end up with similar vectors.</p>
+<h3 id="skip">Nodes as words</h3>
+<p>Treat each walk as a sentence and each node as a word. Learn vectors that make the nodes in each walk neighbourhood likely:</p>
+<div class="key">$$\min\ \mathcal L=\sum_{u\in V}\ \sum_{v\in N_R(u)}-\log P(v\mid\mathbf z_u),\qquad P(v\mid\mathbf z_u)=\frac{e^{\mathbf z_u^\top\mathbf z_v}}{\sum_{k\in V}e^{\mathbf z_u^\top\mathbf z_k}}$$</div>
+<p>The decoder is a softmax over dot products. Its denominator sums over every node, so each term costs time proportional to $|V|$.</p>
+{{M:words}}
+</section>
+
+<section id="cheap">
+<h2>Making it affordable</h2>
+<h3 id="hs">Hierarchical softmax</h3>
+<p>DeepWalk puts the nodes at the leaves of a binary tree. The probability of reaching node $v$ is the product of left-or-right decisions along the path from the root, each a sigmoid of a dot product between $\mathbf z_u$ and a vector for that internal node. A path in a balanced tree has about $\log_2 N$ steps, so the cost falls from $N$ to $\log_2 N$.</p>
+<div class="key">$$P(v\mid\mathbf z_u)=\prod_{g}\sigma\big(\pm\,\mathbf z_{b_g}^\top\mathbf z_u\big)$$</div>
+<h3 id="ns">Negative sampling</h3>
+<p>node2vec instead contrasts each real pair with a few random nodes: make $\mathbf z_u^\top\mathbf z_v$ large for nodes seen together, and small for a handful of nodes drawn at random. Training then costs only a few dot products per pair.</p>
+<div class="demo" id="d-dw"><h4>DeepWalk on the karate club</h4><p class="hint">Train, then train again from another start. Does the split survive?</p><div class="body"></div></div>
+{{M:cheap}}
+{{Q:hsq}}
+</section>
+
+<section id="n2v">
+<h2>Biased walks</h2>
+<h3 id="bias">Two dials</h3>
+<p>node2vec biases each step by where the walk has just been. Returning to the previous node is weighted $1/p$; moving to a node that is also a neighbour of the previous node is weighted 1; moving further away is weighted $1/q$. A large $p$ and small $q$ push the walk outward, like depth-first search, and the vectors reflect communities, nodes that live in the same region. A small $p$ and large $q$ keep it local, like breadth-first search, and the vectors reflect a node's immediate surroundings, which is closer to its structural role. With $p=q=1$ it is DeepWalk's uniform walk.</p>
+<div class="demo" id="d-n2v"><h4>Set p and q</h4><p class="hint">Make the walks local, then outward. How far do they get in ten steps?</p><div class="body"></div></div>
+<h3 id="choose">Choosing a method and a size</h3>
+<p>Which embedding is best depends on the task: the similarity it preserves should be the one the task cares about. Vector length matters less than expected. On a network of 516 diseases linked by shared genes, classifying diseases from vectors of length 16 to 256, the shortest did worst and the others did about equally well, so a modest size keeps most of the information at a fraction of the cost.</p>
+{{M:n2v}}
+</section>
+
+<section id="cases">
+<h2>Where this shows up</h2>
+<h3 id="real">Three uses</h3>
+<p><b>Protein function.</b> node2vec vectors of proteins in an interaction network, fed to a simple classifier, predict functional categories.</p>
+<p><b>Drug repurposing.</b> Walks over networks that join drugs, targets and diseases give vectors in which a drug lands near diseases it might treat.</p>
+<p><b>Anything with sequences of choices.</b> The same trick embeds products from shopping sessions or songs from playlists, treating each session as a walk.</p>
+</section>
+
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>How is DeepWalk related to word2vec?</h4>
+<p>It generates random walks and feeds them to word2vec's skip-gram model as if they were sentences, with nodes as words. Nodes that appear close together in many walks get similar vectors.</p></div>
+<div class="qa"><h4>What do p and q do in node2vec?</h4>
+<p>They bias the next step relative to the previous node. Low $p$ makes returning likely; high $q$ keeps the walk near where it started. The original paper found that outward, depth-first-like walks group nodes by community, while local, breadth-first-like walks group them by structural role, such as being a hub or a bridge.</p></div>
+<div class="qa"><h4>Why are random-walk methods cheaper than factorisation?</h4>
+<p>They never build the full $N\times N$ similarity matrix. They sample walks, whose total length grows with the number of nodes, and train on the pairs inside them.</p></div>
+</section>
+
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

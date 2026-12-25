@@ -1,0 +1,103 @@
+<!-- Sources: course slides "Metabolic networks" and "Unravelling microbial interactions" (week 6), week 6 assignment; Thiele and Palsson, Nat Protoc 2010;5:93; Raman et al, Curr Bioinform 2006;1:147; Durot et al, FEMS Microbiol Rev 2009;33:164; Covert et al, Trends Biochem Sci 2001;26:179; Feist et al, Nat Rev Microbiol 2009;7:129; Orth, Thiele and Palsson, Nat Biotechnol 2010;28:245.
+Slides: toy system R1 A+B -> 2C, R2 B+2C -> D, R3 B+3D -> E with its stoichiometric matrix; ten glycolysis reactions; key aspects of reconstruction; resources ModelSEED, Path2Models, KEGG, MetaCyc, BiGG; E. coli reaction list in EcoCyc numbered to R2037; four graph representations; currency metabolites give "a two-step glycolysis".
+Computed while writing this page from the ten reactions: the substrate graph with reactant-to-product edges has 18 metabolites and 32 edges, and the shortest route from glucose to pyruvate is glucose -> ADP -> pyruvate; with ATP, ADP, NAD, NADH, H+, H2O and phosphate removed it has 11 metabolites, 11 edges and the 9-step route through G6P, F6P, F16BP, GAP, BPG, 3PG, 2PG and PEP. Reaction graph: 17 edges, 10 without currency metabolites. For the toy system with v = (3, 1, 0.5): dx/dt = (-3, -4.5, 4, -0.5, 0.5).
+The flux balance example is made up for this page. -->
+
+<section id="chem">
+<h2>A cell as a set of reactions</h2>
+<h3 id="list">Reactions, written down</h3>
+<p>Metabolism is the set of chemical reactions a cell carries out: breaking food down for energy and building its own parts from the pieces. Each reaction turns some molecules into others in fixed proportions. A toy system makes the idea concrete:</p>
+<div class="ex"><h4>Three reactions</h4>
+<p>R1: $A+B\to2C$. R2: $B+2C\to D$. R3: $B+3D\to E$.</p>
+<p>Glycolysis, which turns one glucose into two pyruvate, takes ten reactions. A whole genome-scale model of <i>E. coli</i> lists about two thousand.</p></div>
+<p>Written as a list, these are hard to reason about. Written as a matrix or a graph, the tools of the earlier chapters apply: paths, components, centrality, and linear algebra.</p>
+{{M:chem}}
+</section>
+
+<section id="recon">
+<h2>Reconstructing a network</h2>
+<h3 id="steps">From a genome to a model</h3>
+<p>A metabolic network is reconstructed, not measured. Start from the genome: find the genes that encode enzymes, look up the reactions those enzymes catalyse in databases, and assemble them. Then check and refine against what is known about the organism. A published protocol for doing this well runs to nearly a hundred steps.</p>
+<ul>
+<li>the list of reactions, and the stoichiometry of each;</li>
+<li>how specific each reaction is, including which cofactor it uses;</li>
+<li>whether each reaction is balanced for atoms and charge;</li>
+<li>its direction, which depends on thermodynamics;</li>
+<li>gene–protein–reaction associations, which say which genes are needed for each reaction;</li>
+<li>pathways that are new or unique to the organism.</li>
+</ul>
+<p>Draft models can be built automatically with resources such as ModelSEED, and curated reactions come from KEGG, MetaCyc and BiGG. The hard cases are organisms with little sequence similarity to anything well studied, and those that are hard to grow in a laboratory, such as parasites and slow-growing bacteria.</p>
+{{M:recon}}
+</section>
+
+<section id="reps">
+<h2>Four ways to draw it</h2>
+<h3 id="kinds">Substrate, reaction, enzyme, bipartite</h3>
+<ul>
+<li>A <b>substrate graph</b> has metabolites as nodes, joined if they take part in the same reaction, often from each reactant to each product.</li>
+<li>A <b>reaction graph</b> has reactions as nodes, joined if they share a metabolite.</li>
+<li>An <b>enzyme graph</b> does the same with enzymes.</li>
+<li>A <b>bipartite graph</b> has both metabolites and reactions as nodes, with edges only between kinds: from each reactant into the reaction and from the reaction out to each product. It loses nothing.</li>
+</ul>
+<h3 id="currency">Currency metabolites</h3>
+<p>Some molecules take part in almost every reaction: ATP, ADP, NAD and its reduced form, water, protons, phosphate. In a substrate graph they become enormous hubs that join everything to everything, and paths through them are chemically meaningless. In the ten reactions of glycolysis, the shortest route from glucose to pyruvate in the substrate graph is glucose, ADP, pyruvate: two steps, because R1 makes ADP and R10 consumes it. Remove the currency metabolites and the real pathway appears, nine steps long.</p>
+<div class="demo" id="d-reps"><h4>Glycolysis, three ways</h4><p class="hint">Find the shortest route from glucose to pyruvate, with and without the currency metabolites.</p><div class="body"></div></div>
+{{M:reps}}
+{{Q:curq}}
+</section>
+
+<section id="stoich">
+<h2>The stoichiometric matrix</h2>
+<h3 id="S">One column per reaction</h3>
+<p>Write a matrix $S$ with one row per metabolite and one column per reaction. Each entry is the number of molecules of that metabolite produced by the reaction, positive if produced and negative if consumed. For the toy system:</p>
+<div class="scroll"><table class="nums"><thead><tr><th></th><th>R1</th><th>R2</th><th>R3</th></tr></thead><tbody>
+<tr><th>A</th><td>−1</td><td>0</td><td>0</td></tr><tr><th>B</th><td>−1</td><td>−1</td><td>−1</td></tr><tr><th>C</th><td>2</td><td>−2</td><td>0</td></tr><tr><th>D</th><td>0</td><td>1</td><td>−3</td></tr><tr><th>E</th><td>0</td><td>0</td><td>1</td></tr></tbody></table></div>
+<p>If $v$ is the vector of reaction rates, the fluxes, then the rate of change of every concentration is</p>
+<div class="key">$$\frac{dx}{dt}=S\,v$$</div>
+<p>Each row says: this metabolite is made by some reactions and used by others, at these rates. With $v=(3,1,0.5)$, C changes at $2\cdot3-2\cdot1=4$ and B at $-3-1-0.5=-4.5$.</p>
+<div class="demo" id="d-S"><h4>Set the fluxes</h4><p class="hint">Find fluxes at which nothing builds up and nothing runs out.</p><div class="body"></div></div>
+<h3 id="steady">Steady state</h3>
+<p>A cell growing steadily does not pile up or run out of its internal metabolites. That is the steady state, $S\,v=0$: a set of linear equations, one per metabolite, which the fluxes must satisfy. A real network has many more reactions than metabolites, so the equations leave a whole space of possible flux vectors, and something more is needed to choose among them.</p>
+{{M:stoich}}
+{{Q:sq}}
+</section>
+
+<section id="fba">
+<h2>Choosing a flux</h2>
+<h3 id="lp">Flux balance analysis</h3>
+<p>Flux balance analysis adds two things to $S\,v=0$: bounds on each flux, from how fast nutrients can be taken up or how fast an enzyme can work, and an objective, usually the rate of making biomass. Finding the flux vector that maximises the objective within the bounds is a linear programme, which can be solved for networks of thousands of reactions in seconds.</p>
+<div class="key">$$\max\ c^\top v\quad\text{subject to}\quad S\,v=0,\ \ v_{\min}\le v\le v_{\max}$$</div>
+<p>It needs no rate constants and no concentrations, which is why it works for whole genomes. In exchange it predicts only fluxes at steady state, and only as well as the objective describes what the cell is doing. It is the basis of metabolic engineering: knock a gene out in the model, solve again, and see whether the product flux rises.</p>
+<div class="demo" id="d-fba"><h4>A small flux balance</h4><p class="hint">Raise the uptake of A. When does it stop helping, and why?</p><div class="body"></div></div>
+<h3 id="graph">Graphs or constraints</h3>
+<p>Constraint-based models need well-curated stoichiometry. Graph-based methods need only which molecules each reaction connects, so they work on draft reconstructions and scale to communities of organisms, at the cost of ignoring stoichiometry. The next chapter uses the graph view to ask what two organisms can make together.</p>
+{{M:fba}}
+</section>
+
+<section id="cases">
+<h2>Where this shows up</h2>
+<h3 id="real">Three uses</h3>
+<p><b>Engineering a strain.</b> A model predicts which gene deletions push carbon towards a product, and experiments test the top candidates instead of all of them.</p>
+<p><b>Finding drug targets.</b> A reaction the pathogen cannot do without, and humans do not have, is a target. The model finds such choke points in the network.</p>
+<p><b>Understanding cancer metabolism.</b> Tumour cells reroute metabolism to grow. Models built from tumour expression data show which fluxes have changed.</p>
+</section>
+
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Why remove currency metabolites from a substrate graph?</h4>
+<p>Because molecules such as ATP and water take part in so many reactions that they join almost everything, creating short paths that do not correspond to any real conversion of carbon. In glycolysis they shorten the route from glucose to pyruvate from nine steps to two. A bipartite representation, or a graph built from atom mappings, avoids the problem more cleanly.</p></div>
+<div class="qa"><h4>What does S v = 0 mean, and why is it not enough?</h4>
+<p>It says that at steady state every internal metabolite is produced exactly as fast as it is consumed. It gives one linear equation per metabolite, but networks have more reactions than metabolites, so infinitely many flux vectors satisfy it. Flux balance analysis picks one by adding bounds and an objective such as maximal growth.</p></div>
+<div class="qa"><h4>What are the limits of flux balance analysis?</h4>
+<p>It predicts steady-state fluxes only, without dynamics or concentrations; it depends on the objective, which may not be what the cell is optimising; it ignores regulation unless added; and the optimum is often not unique. It still predicts growth and gene essentiality in well-studied organisms remarkably well.</p></div>
+</section>
+
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

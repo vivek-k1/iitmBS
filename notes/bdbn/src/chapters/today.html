@@ -1,0 +1,72 @@
+<!-- Beyond the course. Sources: Varadi et al, AlphaFold Protein Structure Database in 2024, Nucleic Acids Res 2024;52:D368 (over 214 million entries); CZ CELLxGENE Discover, Nucleic Acids Res 2025;53:D886 (over 93 million unique cells); STRING website, about page, version 12.5 (59,309,604 proteins from 12,535 organisms), and Szklarczyk et al, STRING in 2023, Nucleic Acids Res 2023;51:D638; Kedzierska, Crawford, Amini and Lu, Zero-shot evaluation reveals limitations of single-cell foundation models, Genome Biol 2025;26:101; Jumper et al, AlphaFold 2, Nature 2021;596:583; Abramson et al, AlphaFold 3, Nature 2024;630:493; Lin et al, ESM-2 and ESMFold, Science 2023;379:1123; Theodoris et al, Geneformer, Nature 2023;618:616; Cui et al, scGPT, Nat Methods 2024;21:1470; Chandak, Huang and Zitnik, PrimeKG, Sci Data 2023;10:67. Checked in December 2026.
+Measured with the page's code on planted networks of 80 nodes (four groups of 20, edge chance 0.3 inside and 0.03 across), mean of 10: hiding 20% of edges at random, DeepWalk AUC 0.691 and common neighbours 0.636; hiding every edge of 8 held-out nodes, 0.508 and 0.500. -->
+
+<section id="scale">
+<h2>The data now</h2>
+<h3 id="sizes">Orders of magnitude</h3>
+<p>The networks in the earlier chapters were small enough to draw: a karate club of 34, a disease network of a few hundred. The resources behind current work are of another size. The AlphaFold database holds predicted structures for over 214 million proteins, covering almost all of the main protein sequence database. CELLxGENE, a curated collection of single-cell data, holds over 93 million unique cells. STRING covers about 59 million proteins from over 12,000 organisms.</p>
+<div class="demo" id="d-scale"><h4>From a club to a proteome</h4><p class="hint">Compare the sizes on a log scale. How many powers of ten separate the small examples from current resources?</p><div class="body"></div></div>
+{{M:scale}}
+</section>
+
+<section id="models">
+<h2>Foundation models</h2>
+<h3 id="pre">Pretrain, then adapt</h3>
+<p>A foundation model is trained once on a huge unlabelled collection, then adapted to many tasks with little labelled data. The idea came from language models, and the same skip-gram intuition of the walks chapter runs through it: predict a hidden part from its context.</p>
+<ul>
+<li><b>Proteins.</b> Language models trained on tens to hundreds of millions of sequences, such as ESM, learn vectors that predict structure, function and the effect of mutations. AlphaFold predicts structure from sequence and related sequences; its third version models complexes with DNA, RNA and small molecules.</li>
+<li><b>Cells.</b> Models such as Geneformer and scGPT treat a cell's expressed genes as a sentence and are pretrained on tens of millions of cells.</li>
+<li><b>Knowledge graphs.</b> Graphs that join genes, drugs, diseases, phenotypes and pathways, such as PrimeKG, are the input to graph models for repurposing and target discovery.</li>
+</ul>
+<h3 id="graphs">Where graphs fit</h3>
+<p>Graphs appear in all of these: residues near each other in space, genes linked in a pathway, drugs linked to targets. AlphaFold itself reasons over pairs of residues, much like edges, and passes information between them with attention, the subject of the next chapter.</p>
+{{M:models}}
+</section>
+
+<section id="limits">
+<h2>What they cannot do yet</h2>
+<h3 id="zero">Not always better than simple</h3>
+<p>Large models are not automatically better. When Geneformer and scGPT were used without any further training to embed cells, both often did worse than simple baselines, such as choosing the most variable genes, or established methods such as scVI and Harmony. Fine-tuning on labelled data hides such gaps, because the labels do much of the work.</p>
+<h3 id="leak">Benchmarks that flatter</h3>
+<p>A model tested on data too like its training data looks better than it is. In link prediction, hiding random edges leaves every node with most of its links, so the model only has to fill gaps. The real question is often about a new protein or a new drug with no known links at all, and there the same model can be no better than chance.</p>
+<div class="demo" id="d-leak"><h4>An easy test and a hard one</h4><p class="hint">Run both splits several times. Which number would you report, and which one matters?</p><div class="body"></div></div>
+<h3 id="cause">Prediction is not explanation</h3>
+<p>A model that predicts which genes are essential, or which drug binds, has learned correlations in its training data. Whether knocking out the gene or giving the drug causes the effect is a further question, answered by experiment.</p>
+{{M:limits}}
+{{Q:leakq}}
+</section>
+
+<section id="skills">
+<h2>What to take away</h2>
+<h3 id="tools">The ideas that last</h3>
+<p>Methods change quickly; a few ideas from these chapters keep turning up. Similarity in a network is a choice: adjacency, walks, paths, diffusion. Every model needs a baseline it must beat, and a split that matches the real question. Degree and hubs explain a surprising amount, and must be ruled out before claiming something deeper. And the data are not the biology: what is in a database is what someone measured and recorded, which is the subject of the last chapter.</p>
+{{M:skills}}
+</section>
+
+<section id="cases">
+<h2>Where this shows up</h2>
+<h3 id="real">Three uses</h3>
+<p><b>Structure for every protein.</b> Researchers now start from a predicted structure for almost any protein of interest instead of waiting years for an experimental one.</p>
+<p><b>Reference atlases.</b> A new single-cell data set can be mapped onto an atlas of millions of cells to name its cell types in minutes.</p>
+<p><b>Target discovery.</b> Companies combine knowledge graphs, interaction networks and genetic evidence to rank drug targets before investing in them.</p>
+</section>
+
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>What is a foundation model, and how would you test one?</h4>
+<p>A model pretrained on a large, broad data set and adapted to many tasks. Test it zero-shot as well as fine-tuned, against simple baselines, on data split the way the real use would split it, such as unseen cell types, proteins or donors.</p></div>
+<div class="qa"><h4>Why might a predicted interaction network mislead?</h4>
+<p>Predictions inherit the biases of what was studied, they mix physical and functional links, and scores are calibrated on known interactions, which are not a random sample.</p></div>
+<div class="qa"><h4>What does a cold-start split test?</h4>
+<p>Whether the model works for nodes it has never seen linked: new drugs, new proteins, new patients. It is usually much harder than a random split, and closer to what is wanted.</p></div>
+</section>
+
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

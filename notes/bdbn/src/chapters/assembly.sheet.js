@@ -1,0 +1,7 @@
+const mem={why:'Easy to read in pieces, hard to put back.',kmers:'n − k + 1 windows, 4^k possible words.',recon:'Suffix of one is the prefix of the next.',overlap:'Overlap graph: every node once, which is hard.',reads:'Coverage c misses about e^−c.'};
+module.exports={mem,
+sheet:[['Counting',[['k-mers in a sequence','sliding window','n-k+1','kmers','def'],['Possible k-mers','four letters','4^k','kmers','def'],['Spelled length','N k-mers on a path','N+k-1','overlap','graph']]],
+ ['Graphs and reads',[['Overlap edge','suffix equals prefix','\\mathrm{suf}(a)=\\mathrm{pre}(b)','recon','hand'],['Hamiltonian path','every node once','\\text{NP-complete}','overlap','hard'],['Uncovered share','random reads, coverage c','e^{-c}','reads','cover']]]],
+mistakes:['Counting n − k k-mers instead of n − k + 1.','Joining k-mers that overlap by fewer than k − 1 letters.','Reading the Hamiltonian path as visiting every edge.','Expecting coverage 1 to read the whole genome.','Forgetting reverse complements.'],
+map:['Genome assembly',[['l','Why','why',[['cost','cost']]],['l','k-mers','kmers',[['definition','def']]],['l','By hand','recon',[['suffix and prefix','hand']]],
+ ['r','Overlap graph','overlap',[['Hamiltonian path','graph'],['why it fails','hard']]],['r','Real reads','reads',[['coverage','cover'],['what goes wrong','trouble']]],['r','Real cases','cases',[['stories','real'],['interview','interview']]]]]};

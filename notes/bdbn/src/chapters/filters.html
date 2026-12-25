@@ -1,0 +1,81 @@
+<!-- Sources: course slides "Graph neural networks" (weeks 11 and 12) and the spectral filtering and GNN notebooks; Ma and Tang, Deep Learning on Graphs, 2021, chapters 5 and 6; Kipf and Welling, Semi-supervised classification with graph convolutional networks, ICLR 2017; Defferrard, Bresson and Vandergheynst, ChebNet, NeurIPS 2016; Scarselli et al, The graph neural network model, IEEE TNN 2009; Hamilton, Ying and Leskovec, GraphSAGE, NeurIPS 2017; Velickovic et al, Graph attention networks, ICLR 2018; Gilmer et al, Neural message passing for quantum chemistry, ICML 2017.
+Slides: graph filter F_out = h(A, F_in); node tasks by stacked filters and activations, graph tasks by blocks with pooling; spectral and spatial filters; graph Fourier transform f_hat = U^T f, filtered gamma(Lambda) f_hat, inverse U f_hat'; low-pass 1/(1 + c lambda); learned theta_i per eigenvalue (as many parameters as nodes); poly-filter sum theta_k L^k (K + 1 parameters, L^k non-zero within k hops; non-orthogonal basis, unstable); Chebyshev T_k with rescaled Lambda; GCN-filter K = 1, lambda_max = 2, theta = theta_0 = -theta_1, renormalised D~^-1/2 A~ D~^-1/2 with A~ = A + I; multichannel F' = D~^-1/2 A~ D~^-1/2 F Theta; first GNN filter; GraphSAGE sampling and mean, LSTM and max-pool aggregators; GAT scores, softmax, multiple heads; edge features; MPNN message and update functions.
+Checked: the propagation matrix matches numpy on the karate club (error 0); GCN gradients match finite differences (error under 1e-11). Measured: a two-layer GCN (16 hidden units, identity features, Adam, 100 epochs) trained with labels on members 1 and 34 only classifies the other 32 with accuracy 0.969 (mean of 20 seeds); the same network without the graph, 0.495. -->
+
+<section id="frame">
+<h2>Learning on a network</h2>
+<h3 id="filter">Filters and blocks</h3>
+<p>A graph neural network refines node features using the graph. Each node starts with a feature vector, such as a protein's expression or an atom's type, stacked into a matrix $F$ with one row per node. A <b>graph filter</b> produces new features from the old ones and the adjacency matrix, without changing the graph:</p>
+<div class="key">$$F^{(i)}=h_i\big(A,\ \alpha(F^{(i-1)})\big)$$</div>
+<p>For node tasks, several filters with activations in between give final features for each node. For graph tasks, filters are followed by a <b>pooling</b> layer that shrinks the graph, and such blocks are repeated until one vector describes the whole graph; the next chapter covers pooling. Filters come in two families: <b>spectral</b> ones, defined through the eigenvectors of the Laplacian, and <b>spatial</b> ones, defined directly on neighbours.</p>
+{{M:frame}}
+</section>
+
+<section id="spectral">
+<h2>Spectral filters</h2>
+<h3 id="gft">A Fourier transform on a graph</h3>
+<p>A graph signal gives one number to each node. The eigenvectors $U$ of the Laplacian act like waves on the graph: those with small eigenvalues change slowly across edges, those with large eigenvalues flip sign between neighbours. Writing a signal in this basis is the graph Fourier transform; scaling each coefficient by a function of its eigenvalue and transforming back is filtering:</p>
+<div class="key">$$\hat{\mathbf f}=U^\top\mathbf f,\qquad \mathbf f'=U\,\gamma(\Lambda)\,U^\top\mathbf f$$</div>
+<p>A low-pass filter such as $\gamma(\lambda)=1/(1+c\lambda)$ keeps the slow waves and damps the fast ones, smoothing noise across edges.</p>
+<div class="demo" id="d-gft"><h4>Filter a noisy signal</h4><p class="hint">Raise c. What happens to the high-frequency coefficients and to the noise?</p><div class="body"></div></div>
+<h3 id="learn">Learning the filter</h3>
+<p>Rather than fix $\gamma$, learn it. One free value per eigenvalue needs as many parameters as nodes and a full eigen-decomposition. A <b>polynomial</b> $\gamma(\lambda)=\sum_{k=0}^K\theta_k\lambda^k$ needs only $K+1$ and becomes $\sum_k\theta_kL^k\mathbf f$, with no eigenvectors, and $L^k$ mixes only nodes within $k$ steps. Its powers are not orthogonal, which makes learning unstable; <b>Chebyshev</b> polynomials, computed by $T_k(y)=2yT_{k-1}(y)-T_{k-2}(y)$ on rescaled eigenvalues, fix that.</p>
+{{M:spectral}}
+{{Q:lpq}}
+</section>
+
+<section id="gcn">
+<h2>The GCN filter</h2>
+<h3 id="derive">From Chebyshev to one hop</h3>
+<p>Keep only $K=1$, take $\lambda_{\max}\approx2$, and tie the two parameters together. With the normalised Laplacian the filter becomes $\theta(I+D^{-1/2}AD^{-1/2})\mathbf f$. Its eigenvalues lie between 0 and 2, so stacking it makes values blow up or vanish. The fix is to add self-loops first:</p>
+<div class="key">$$F'=\tilde D^{-1/2}\tilde A\tilde D^{-1/2}\,F\,\Theta,\qquad \tilde A=A+I,\ \ \tilde D_{ii}=\textstyle\sum_j\tilde A_{ij}$$</div>
+<p>$\Theta$ maps $d_{\text{in}}$ input channels to $d_{\text{out}}$ output channels. Entry $(i,j)$ of the propagation matrix is non-zero only for linked nodes and for $i=j$, so the filter averages each node with its neighbours, weighted by degree. It is spectral in origin but spatial in effect.</p>
+<div class="demo" id="d-gcn"><h4>Two labels, thirty-two guesses</h4><p class="hint">Train with the graph, then without it. Then pick your own two labelled members.</p><div class="body"></div></div>
+{{M:gcn}}
+{{Q:propq}}
+</section>
+
+<section id="spatial">
+<h2>Spatial filters</h2>
+<h3 id="sage">GraphSAGE</h3>
+<p>The first graph neural network updated each node from its neighbours with one shared function. GraphSAGE makes this practical on big graphs: sample a fixed number of neighbours, aggregate their features, join the result to the node's own features and apply a learned layer.</p>
+<div class="key">$$F'_i=\sigma\big([\,F_i\ \Vert\ \text{AGG}(\{F_j:j\in N_s(i)\})\,]\,\Theta\big)$$</div>
+<p>The aggregator can be a mean, a max over a learned transformation, or an LSTM run over the neighbours in some order. Because the same weights are used at every node, GraphSAGE embeds nodes it never saw in training: it is inductive.</p>
+<h3 id="gat">Attention</h3>
+<p>The graph attention network lets each node weigh its neighbours. A score for each neighbour, normalised by a softmax, becomes the weight of that neighbour's features:</p>
+<div class="key">$$e_{ij}=\text{LeakyReLU}\big(\mathbf a^\top[F_i\Theta\,\Vert\,F_j\Theta]\big),\qquad \alpha_{ij}=\frac{e^{e_{ij}}}{\sum_k e^{e_{ik}}},\qquad F'_i=\sum_j\alpha_{ij}F_j\Theta$$</div>
+<p>Several attention heads with their own parameters, averaged or joined, make training steadier.</p>
+<div class="demo" id="d-agg"><h4>Three ways to aggregate</h4><p class="hint">Move the neighbours' features and the attention vector. When does attention differ from the mean?</p><div class="body"></div></div>
+<h3 id="mpnn">Message passing</h3>
+<p>All of these fit one pattern. Each neighbour sends a message built from the two nodes' features and, where they exist, the edge's features, such as bond type in a molecule. The messages are summed and an update function combines them with the node's own features:</p>
+<div class="key">$$\mathbf m_i=\sum_{j\in N(i)}M(F_i,F_j,e_{ij}),\qquad F'_i=U(F_i,\mathbf m_i)$$</div>
+{{M:spatial}}
+</section>
+
+<section id="cases">
+<h2>Where this shows up</h2>
+<h3 id="real">Three uses</h3>
+<p><b>Protein function.</b> GCNs on interaction networks, with sequence features at each node, predict functions for unannotated proteins better than either the network or the sequence alone.</p>
+<p><b>Cell types in tissue.</b> In spatial transcriptomics, a graph joins neighbouring spots or cells, and graph networks use the neighbours' expression to assign cell types and tissue domains.</p>
+<p><b>Recommendation at scale.</b> GraphSAGE-style models run on graphs of billions of items in production recommenders.</p>
+</section>
+
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Why add self-loops in a GCN?</h4>
+<p>So that a node's own features take part in its update, and so that the propagation matrix's eigenvalues stay in a range where stacking layers is stable.</p></div>
+<div class="qa"><h4>Spectral or spatial?</h4>
+<p>Spectral filters are defined by the Laplacian's eigenvectors, which belong to one graph, so a learned filter does not transfer to another graph, and full eigen-decomposition is costly. Spatial filters act on neighbourhoods with shared weights, scale to large graphs and apply to new graphs. The GCN sits on both sides.</p></div>
+<div class="qa"><h4>How many layers does a GCN need?</h4>
+<p>Each layer reaches one step further, so $k$ layers see the $k$-step neighbourhood. In practice two or three are usual; many more make features of all nodes alike, which the chapter on attention returns to.</p></div>
+</section>
+
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

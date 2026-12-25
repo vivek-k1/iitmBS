@@ -1,0 +1,65 @@
+<!-- Beyond the course. Sources: Vaswani et al, Attention is all you need, NeurIPS 2017; Velickovic et al, Graph attention networks, ICLR 2018; Brody, Alon and Yahav, How attentive are graph attention networks? (GATv2), ICLR 2022; Dwivedi and Bresson, A generalization of transformer networks to graphs, 2020; Ying et al, Do transformers really perform bad for graph representation? (Graphormer), NeurIPS 2021; Rampasek et al, Recipe for a general, powerful, scalable graph transformer (GraphGPS), NeurIPS 2022; Li, Han and Wu, Deeper insights into graph convolutional networks, AAAI 2018 (over-smoothing); Alon and Yahav, On the bottleneck of graph neural networks (over-squashing), ICLR 2021; Xu et al, How powerful are graph neural networks? (GIN), ICLR 2019; Weisfeiler and Leman 1968; Jumper et al, AlphaFold 2, Nature 2021 (pair representation, triangle updates). Checked in December 2026.
+Measured with the page's code on the karate club: propagating x = e_1 - e_34 with the GCN matrix k times, the sign of each member's value puts 31, 32, 33, 33, 33, 33, 32, 27 and 17 of 34 on their real side at k = 1, 2, 3, 4, 6, 8, 16, 32 and 64, while the range of values shrinks from 0.31 to 0.002. Colour refinement gives every node the same colour in two triangles and in a hexagon. -->
+
+<section id="attn">
+<h2>Attention in one page</h2>
+<h3 id="qkv">Queries, keys and values</h3>
+<p>Attention lets each item in a set decide how much to listen to every other. Each item makes three vectors from its features: a <b>query</b> (what it is looking for), a <b>key</b> (what it offers) and a <b>value</b> (what it passes on). The weight of item $j$ for item $i$ is a softmax of the dot product of $i$'s query with $j$'s key, scaled by the square root of the vector length; the output is the weighted sum of values.</p>
+<div class="key">$$\alpha_{ij}=\text{softmax}_j\Big(\frac{\mathbf q_i^\top\mathbf k_j}{\sqrt d}\Big),\qquad \mathbf h_i'=\sum_j\alpha_{ij}\mathbf v_j$$</div>
+<div class="demo" id="d-qkv"><h4>Scaled dot-product attention</h4><p class="hint">Turn the query. Which key does it pick out, and how sharply?</p><div class="body"></div></div>
+<p>The transformer, which runs today's language models, stacks such layers with several heads in parallel. Nothing in it knows about order or graphs: the set of items is all it sees, unless that information is added.</p>
+{{M:attn}}
+{{Q:attq}}
+</section>
+
+<section id="gat">
+<h2>Attention on graphs</h2>
+<h3 id="local">Only among neighbours</h3>
+<p>The graph attention network of the earlier chapter is attention restricted to neighbours: each node attends to itself and the nodes it is linked to. Its original scoring function has a quirk: the ranking of neighbours comes out the same for every node, so it is called static attention. A later version applies the non-linearity before the final dot product, which lets each node rank its neighbours differently.</p>
+<div class="key">$$\text{GAT: } e_{ij}=\text{LeakyReLU}\big(\mathbf a^\top[W\mathbf h_i\Vert W\mathbf h_j]\big)\qquad \text{GATv2: } e_{ij}=\mathbf a^\top\text{LeakyReLU}\big(W[\mathbf h_i\Vert\mathbf h_j]\big)$$</div>
+<h3 id="gt">Graph transformers</h3>
+<p>A graph transformer lets every node attend to every other node, whether linked or not, and adds the graph back in as information: <b>positional encodings</b> such as the smallest Laplacian eigenvectors, the same coordinates as in the factorisation chapter, or random-walk statistics; and biases on attention that depend on the shortest-path distance or the edge between two nodes. Hybrid designs run a message passing layer and a global attention layer side by side. The cost of all-pairs attention grows with the square of the number of nodes, which limits graph transformers to graphs of modest size or calls for approximations.</p>
+{{M:gat}}
+</section>
+
+<section id="limits">
+<h2>Why go beyond message passing</h2>
+<h3 id="smooth">Over-smoothing</h3>
+<p>Each message passing layer averages a node with its neighbours. Stack many and every node's features drift towards the same vector: the information that told nodes apart is averaged away.</p>
+<div class="demo" id="d-smooth"><h4>Too many layers</h4><p class="hint">Add layers. When does the split of the club start to vanish?</p><div class="body"></div></div>
+<h3 id="squash">Over-squashing</h3>
+<p>Information from distant nodes must pass through a few nodes in between. The number of nodes within $k$ steps grows fast, but each node's vector has a fixed length, so messages from far away get squeezed into too little space. Long-range attention or adding shortcut edges relieves the bottleneck.</p>
+<h3 id="wl">What message passing cannot tell apart</h3>
+<p>Colour refinement, an old graph-isomorphism test, gives every node a colour, then repeatedly recolours each node by its colour and the multiset of its neighbours' colours. Message passing networks can distinguish at most the graphs that this test distinguishes; with a sum aggregator and an injective update they reach that limit, which is the design of the graph isomorphism network. Some different graphs fool the test, so no ordinary message passing network can tell them apart.</p>
+<div class="demo" id="d-wl"><h4>Colour refinement</h4><p class="hint">Run the test on each pair. Which pair does it fail on, and why?</p><div class="body"></div></div>
+{{M:limits}}
+{{Q:wlq}}
+</section>
+
+<section id="cases">
+<h2>Where this shows up</h2>
+<h3 id="real">Three uses</h3>
+<p><b>Protein structure.</b> AlphaFold keeps a representation for every pair of residues and updates it with attention and with updates over triangles of residues, a form of reasoning over edges.</p>
+<p><b>Molecules.</b> Graph transformers with distance-based attention biases are among the strongest models on molecular property benchmarks.</p>
+<p><b>Single cells.</b> Transformers over a cell's genes learn which genes attend to which, a learned, cell-specific graph.</p>
+</section>
+
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Why divide by the square root of d?</h4>
+<p>Dot products of long vectors are large, which pushes the softmax into a near one-hot regime with tiny gradients. Dividing by $\sqrt d$ keeps their scale steady as $d$ grows.</p></div>
+<div class="qa"><h4>How would you tell over-smoothing is happening?</h4>
+<p>Accuracy falls as layers are added, and the node vectors grow alike: their spread or their differences across edges shrink towards zero. Fewer layers, residual connections, normalisation or attention help.</p></div>
+<div class="qa"><h4>Give two graphs a standard GNN cannot distinguish.</h4>
+<p>Two separate triangles and one hexagon: every node has degree 2 in both, so colour refinement never splits the colours, and neither can message passing. Adding features such as cycle counts or positional encodings breaks the tie.</p></div>
+</section>
+
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

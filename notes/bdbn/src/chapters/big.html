@@ -1,0 +1,101 @@
+<!-- Sources: course slides "Big Data in Biology" (week 1) and the week 1 assignment; Kreitmaier et al., Trends in Genetics 2022.
+Cost curve: NHGRI Genome Sequencing Program cost data (Wetterstrand KA, genome.gov/sequencingcostsdata, data table May 2022). Cost per genome falls from about $100 million (2001) to about $1,000 (2022); Moore's law from the same start would reach only about $100,000. Sanger data to October 2007, second-generation from January 2008; the page calls it a "sudden and profound out-pacing of Moore's law beginning in January 2008". Assumed genome size for the graph: 3,000 Mb. Opened 2026-12-25.
+Genome length 3.055 billion letters, T2T-CHM13: Nurk et al., Science 2022.
+Human Genome Project figures ($6 bn, 1000 scientists, 50 countries, 10+ years, under 5% coding, about 30,000 genes), 1000 Genomes (1,092 individuals, launched 2008), African Genome Variation Project (1,481 individuals, 18 groups, then 3 Million African Genomes), UK Biobank (500,000 participants): course slides, week 2.
+GWAS Catalog size (over 45,000 published GWAS, over 5,000 traits): Sollis et al., Nucleic Acids Research 2023.
+Storage numbers are worked out on the page from the stated coverage and are rounded in words. -->
+
+<section id="why">
+<h2>Why biology turned into a data science</h2>
+<h3 id="curve">The price of a genome</h3>
+<p>In 2001 reading one human genome cost about a hundred million dollars. Twenty years later it cost about a thousand. Nothing else in the laboratory became a hundred thousand times cheaper in twenty years.</p>
+<p>The usual yardstick for falling prices in computing is Moore's law, which doubles what you get for your money about every two years. Measured from the same starting point, Moore's law would have brought the price of a genome down to roughly a hundred thousand dollars. Sequencing went three powers of ten further.</p>
+<div class="def"><h4>What changed in 2008</h4>
+<p>Until late 2007 the machines read one fragment at a time, by the method Sanger invented. From January 2008 they read millions of fragments at once. The price curve bends sharply at exactly that point, and that bend is the reason this subject exists.</p></div>
+<p>A price that falls faster than computing changes which questions are sensible. When a genome costs a hundred million dollars you sequence one and argue about it for ten years. When it costs a thousand you sequence half a million people and the argument becomes a problem of statistics, storage and programming.</p>
+<div class="demo" id="d-cost"><h4>What a million dollars buys</h4><p class="hint">In 2001 a million dollars bought a fraction of one genome. Move the year and see when it starts buying hundreds.</p><div class="body"></div></div>
+{{M:why}}
+{{Q:curve}}
+</section>
+
+<section id="scale">
+<h2>How much data is that</h2>
+<h3 id="text">The text is small</h3>
+<p>The human genome is about 3.055 billion letters long, written in a four-letter alphabet. Four letters need two bits each, so the text itself fits into $3.055\cdot10^9\cdot2/8$ bytes, about 764 megabytes. That is one old compact disc.</p>
+<p>So the genome is not big data. What is big is everything the machine produces on the way to it.</p>
+<h3 id="raw">The measurement is large</h3>
+<p>A sequencer does not hand you the genome. It hands you hundreds of millions of short fragments, called reads, each with a quality value for every letter, and it reads every place in the genome many times over so that mistakes can be outvoted. That multiple is the <b>coverage</b>.</p>
+<div class="key">$$\text{bytes}\approx C\cdot G\cdot b$$</div>
+<p>Here $C$ is the coverage, $G$ the length of the genome and $b$ the bytes stored for each letter read, which is about two in the usual text format: one character for the letter and one for its quality. At a coverage of 30 that is $30\cdot3.055\cdot10^9\cdot2$ bytes, about 183 gigabytes for one person, before anything is compressed.</p>
+<p>Multiply by a cohort of five hundred thousand people and the arithmetic stops being about biology at all.</p>
+<div class="demo" id="d-size"><h4>From coverage to petabytes</h4><p class="hint">Guess first: how many people can you store in one petabyte at a coverage of 30?</p><div class="body"></div></div>
+{{M:scale}}
+{{Q:size}}
+</section>
+
+<section id="kinds">
+<h2>Where it all comes from</h2>
+<h3 id="layers">Many machines, many kinds</h3>
+<p>Sequencing is only the loudest source. A modern study may carry, for the same samples, the genome, which RNA molecules were present, which proteins, which small metabolites, microscope images, and the clinical record of the patient. Each has its own machine, its own units and its own kinds of error.</p>
+<ul>
+<li><b>Sequence</b> data: letters and quality values, from genomes, transcriptomes and whole microbial communities.</li>
+<li><b>Abundance</b> data: a number for each gene, protein or metabolite, measured in arbitrary units that only compare within one experiment.</li>
+<li><b>Images</b>: microscopy and medical scans, where one experiment can outweigh all the sequence data in the same study.</li>
+<li><b>Records</b>: diagnoses, prescriptions, questionnaires, wearables, which arrive as text and codes rather than numbers.</li>
+</ul>
+<h3 id="projects">The projects that set the scale</h3>
+<p>Four of them are worth knowing by name, because questions and interviews keep coming back to them.</p>
+<div class="ex"><h4>From one genome to half a million</h4>
+<p>The <b>Human Genome Project</b> read the 23 human chromosomes: about six billion dollars, a thousand scientists, fifty countries, more than ten years. It found roughly thirty thousand genes and the uncomfortable fact that under five per cent of the genome codes for protein.</p>
+<p>The <b>1000 Genomes Project</b>, launched in 2008, sequenced 1,092 healthy people from several populations to catalogue ordinary human variation rather than one reference sequence.</p>
+<p>The <b>African Genome Variation Project</b> studied 1,481 people from 18 ethno-linguistic groups, because the diversity in sub-Saharan Africa is poorly represented by any reference, and grew into a plan for three million African genomes.</p>
+<p>The <b>UK Biobank</b> holds genetic and health data for about half a million participants, linked to their hospital records, which is why so many of the associations you will read about come from it.</p></div>
+<p>Catalogues grew with them. The public catalogue of genome-wide association studies now holds results from more than forty-five thousand published studies across more than five thousand traits.</p>
+{{M:kinds}}
+{{Q:proj}}
+</section>
+
+<section id="hard">
+<h2>Why more data is not more knowledge</h2>
+<h3 id="wide">More columns than rows</h3>
+<p>A table in biology is usually the wrong shape. Twenty thousand genes are measured in forty patients: twenty thousand columns, forty rows. Any model with enough freedom can fit such a table perfectly and still know nothing, because there are more ways to be accidentally right than there are patients.</p>
+<p>The simplest form of the problem is counting. Test twenty thousand genes at the five per cent level and about a thousand of them come out significant even when nothing at all is going on. Test a million places in the genome and you expect $0.05\cdot1000000=50000$ false alarms.</p>
+<div class="demo" id="d-dim"><h4>Significant by accident</h4><p class="hint">Nothing in this demo is real: every gene is pure noise. Count how many still look exciting.</p><div class="body"></div></div>
+<h3 id="layers2">The layers disagree</h3>
+<p>It is tempting to assume that a gene with more RNA makes more protein. Across a whole cell the two correlate only loosely, because transcription, translation and degradation are regulated separately. A missing correlation between two omics layers is not a failed experiment; it is the regulation you set out to study.</p>
+<h3 id="average">Averaging hides the thing you want</h3>
+<p>Measurements from one person vary in space and in time: two tissues differ, and the same tissue differs between morning and evening. Bulk measurements average over millions of cells, so a signal carried by a rare cell type is divided away. Much of the last decade of method development, single-cell and spatial measurements above all, exists to undo that average.</p>
+<div class="def"><h4>Four ways a large dataset misleads</h4>
+<p>More features than samples, so models overfit. Layers that are not correlated, so one stands in badly for another. Variation in space and time, so one sample is not the person. Averages over mixed cells, so the interesting minority disappears.</p></div>
+{{M:hard}}
+{{Q:dim}}
+</section>
+
+<section id="cases">
+<h2>Where this shows up</h2>
+<h3 id="real">Three situations you will meet</h3>
+<p><b>A hospital offers whole-genome sequencing.</b> The sequencing itself is cheap; the cost sits in storage, in reanalysis when knowledge changes, and in the clinician's time. Plans that budget only for the machine run out of money in year two.</p>
+<p><b>A study reports 400 genes associated with a disease.</b> The first question is how many genes were tested and what correction was applied. Four hundred out of twenty thousand at the five per cent level is what pure noise produces twice over.</p>
+<p><b>A model predicts a patient's outcome with 97 per cent accuracy.</b> With thirty patients and two thousand features, that number says more about the number of features than about the patient.</p>
+{{M:cases}}
+</section>
+
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Why is biological data called big when a genome fits on a disc?</h4>
+<p>Because the genome is the answer, not the measurement. The raw reads behind it are a hundred times larger, images larger still, and studies multiply everything by thousands of samples. Volume comes from repetition and from many kinds of measurement, not from the length of the text.</p></div>
+<div class="qa"><h4>What is the curse of dimensionality here?</h4>
+<p>Features outnumber samples, so a model has more ways to fit noise than there are samples to contradict it. In biology it is the normal case, not the exception: twenty thousand genes, a few dozen patients. The answers are correction for multiple testing, dimension reduction, strong priors, and more samples.</p></div>
+<div class="qa"><h4>Two omics layers in your study do not agree. What do you do?</h4>
+<p>Check the obvious first: are they from the same samples, the same time point, the same cells, and are the units comparable at all. If the measurement is sound, the disagreement is a result. Regulation between the layers is exactly what a multi-omics study is for, and the places where they part company are where to look.</p></div>
+</section>
+
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

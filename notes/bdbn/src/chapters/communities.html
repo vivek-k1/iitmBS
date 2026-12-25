@@ -1,0 +1,94 @@
+<!-- Sources: course slides "Community detection, motifs and network perturbation" (week 5) and week 5 assignment; Newman, Networks: An Introduction 2010; Girvan and Newman, PNAS 2002;99:7821; Zachary, J Anthropol Res 1977;33:452; Blondel et al, J Stat Mech 2008 P10008; Fortunato and Barthelemy, PNAS 2007;104:36.
+Checked while writing this page (NetworkX 3.7, unweighted). Two triangles joined by one edge: Q = 0.3571. Ten-node example (own), searched exhaustively over every split into up to four groups: best Q = 0.44, for the groups {A,B,C,D}, {E,F,G}, {H,I,J}; all in one group 0; every node alone -0.1044.
+Karate club, unweighted: the two factions Q = 0.3582; the first Girvan-Newman split Q = 0.3600 and agrees with the factions for 32 of 34 members (members 3 and 9 differ, faction labels as stored in NetworkX); best Girvan-Newman level Q = 0.4013 at 5 groups; Louvain over 20 seeds 0.3952 to 0.4198; the site's single-level greedy, best of 50 seeds, 0.3991, and with the group-merging step added 0.4198. With edge weights NetworkX gives other values (factions 0.3914), which is why weight=None was used.
+Distance example (own) A-E: complete linkage merges A,B at 2, D,E at 3, C with D,E at 5, all at 10; single linkage A,B at 2, D,E at 3, C with D,E at 4, all at 5 (scipy). -->
+
+<section id="modules">
+<h2>Groups that do one job</h2>
+<h3 id="why">Modules in the cell</h3>
+<p>A cell does not run as one tangle. Proteins that build a ribosome interact mostly with each other; enzymes of one pathway pass metabolites mainly among themselves. Such groups, more densely joined inside than to the rest, are modules or communities, and finding them is one of the most common things done with a biological network.</p>
+<p>Crudely, a community is a set of nodes with many more edges inside it than between it and everything else. Finding them turns a network of thousands of nodes into a few dozen pieces that can be named, compared and studied one at a time.</p>
+{{M:modules}}
+</section>
+
+<section id="quality">
+<h2>Scoring a split</h2>
+<h3 id="q">Modularity</h3>
+<p>Before searching for communities you need a way to say how good a proposed split is. Counting edges inside the groups is not enough, because putting everything into one group puts every edge inside. The fix is to compare with what chance would give. Newman's modularity is</p>
+<div class="key">$$Q=\frac{1}{2m}\sum_{ij}\left[A_{ij}-\frac{k_ik_j}{2m}\right]\delta(g_i,g_j)=\sum_c\left[\frac{L_c}{m}-\left(\frac{d_c}{2m}\right)^2\right]$$</div>
+<p>$A_{ij}$ is the adjacency matrix, $k_i$ a degree and $m$ the number of edges; $\delta(g_i,g_j)$ is 1 when $i$ and $j$ are in the same group. $k_ik_j/2m$ is how many edges you would expect between $i$ and $j$ if the edges were rewired at random with every degree kept. In the second form, $L_c$ is the number of edges inside group $c$ and $d_c$ the sum of its degrees: the share of edges inside, minus the share expected by chance.</p>
+<div class="ex"><h4>Example: two triangles and a bridge</h4>
+<p>Two triangles joined by one edge have $m=7$. Split them into the two triangles: each holds 3 edges and has a degree sum of 7. $Q=2\cdot\big(3/7-(7/14)^2\big)=0.357$.</p>
+<p>Everything in one group gives $Q=0$, always. Every node alone gives a negative $Q$.</p></div>
+<div class="demo" id="d-q"><h4>Split it yourself</h4><p class="hint">Click nodes to move them between groups. Can you beat the best value, 0.44?</p><div class="body"></div></div>
+<p>Finding the split that maximises $Q$ is a discrete optimisation problem, and an exact search is hopeless for real networks. Every practical method is a heuristic.</p>
+{{M:quality}}
+{{Q:qq}}
+</section>
+
+<section id="agg">
+<h2>Building groups from the bottom</h2>
+<h3 id="hier">Agglomerative clustering</h3>
+<p>The oldest approach does not use modularity at all. Give every pair of nodes a distance, start with each node in its own cluster, and repeatedly merge the two closest clusters until one is left. The record of merges is a tree, the dendrogram, and cutting it at a chosen height gives the groups.</p>
+<p>Once clusters hold several points, the distance between two clusters has to be defined. Single linkage takes the closest pair of members; complete linkage takes the most distant pair; average linkage takes the mean. Single linkage tends to string long chains together, complete linkage to make compact groups.</p>
+<div class="demo" id="d-agg"><h4>Merge the closest pair</h4><p class="hint">Step through the merges, then switch the linkage and watch the heights change.</p><div class="body"></div></div>
+<p>For networks the distance can be the length of the shortest path, or a similarity such as the number of neighbours two nodes share, the number of independent paths between them, or how similar their rows of the adjacency matrix are.</p>
+{{M:agg}}
+{{Q:linkq}}
+</section>
+
+<section id="gn">
+<h2>Cutting from the top</h2>
+<h3 id="steps">Girvan and Newman</h3>
+<p>Girvan and Newman turned the idea round. Edges between communities are the ones that many shortest paths have to use, since there are few of them. So:</p>
+<ol>
+<li>compute the betweenness of every edge;</li>
+<li>remove the edge with the highest betweenness;</li>
+<li>recompute the betweenness of the edges that remain;</li>
+<li>repeat until no edges are left.</li>
+</ol>
+<p>The network falls into more and more pieces as bridges go. Played backwards, the process is again a dendrogram, and the level with the highest modularity is the usual answer. When several edges tie for the highest betweenness the method has to pick one, and different picks can give different splits, so an implementation must break ties in a fixed way to be reproducible.</p>
+<h3 id="karate">The karate club</h3>
+<p>Zachary recorded the friendships among 34 members of a university karate club in the 1970s. A dispute between the instructor and an officer split the club in two. Run Girvan–Newman on the friendships alone, with no knowledge of the dispute, and the first split it makes agrees with the actual factions for 32 of the 34 members.</p>
+<div class="demo" id="d-gn"><h4>Splitting the club</h4><p class="hint">Remove bridges one at a time. Where does the first split come, and who ends up on the wrong side?</p><div class="body"></div></div>
+<p>The real factions score $Q=0.358$, the first split 0.360, and the best level of the tree 0.401, at five groups. The highest value known for this network is about 0.420. Higher modularity is not the same as more truth: the split the club actually made is not the one with the highest score.</p>
+{{M:gn}}
+{{Q:gnq}}
+</section>
+
+<section id="greedy">
+<h2>Faster methods, and their limits</h2>
+<h3 id="louvain">Moving one node at a time</h3>
+<p>Girvan–Newman recomputes betweenness after every removal, which is too slow beyond a few thousand nodes. The Louvain method is the common alternative: start with every node alone, move each node into the neighbouring group that raises $Q$ the most, repeat until nothing moves, then collapse each group into a single node and start again on the smaller network. It handles millions of nodes, and it gives slightly different answers from run to run because the order of the moves matters.</p>
+<h3 id="limit">What modularity cannot see</h3>
+<p>Modularity has a resolution limit: in a large network it can prefer to merge two genuine small communities, because the expected number of edges between small groups is tiny and joining them raises $Q$. Many different splits also score almost the same, so the maximum is often one of many near-equivalent answers. Results are a hypothesis to test against biology, by asking whether the members of a community share a function.</p>
+{{M:greedy}}
+</section>
+
+<section id="cases">
+<h2>Where this shows up</h2>
+<h3 id="real">Three uses</h3>
+<p><b>Assigning function.</b> An uncharacterised protein that falls into a community of DNA-repair proteins is a candidate for DNA repair. Guilt by association is cheap and often right, and it is how much of the genome was first annotated.</p>
+<p><b>Disease modules.</b> Genes linked to one disease tend to cluster in the interaction network. Finding that module, the subject of a later chapter, points to further genes and to the pathway behind the disease.</p>
+<p><b>Simplifying a network.</b> Collapsing each community to one node turns a hairball of thousands of proteins into a map of a few dozen processes and the links between them.</p>
+</section>
+
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>What does modularity measure?</h4>
+<p>The fraction of edges that fall inside the groups minus the fraction you would expect if edges were placed at random with every node keeping its degree. It is zero for one group containing everything, positive when groups are denser inside than chance, and usually between about 0.3 and 0.7 for networks with clear communities.</p></div>
+<div class="qa"><h4>Why remove the edge with the highest betweenness in Girvan–Newman?</h4>
+<p>Because edges between communities are few, so the shortest paths between nodes in different communities are forced through them, and they accumulate high betweenness. Edges inside a community have many alternatives. Betweenness must be recomputed after each removal, since removing one bridge shifts traffic onto the others.</p></div>
+<div class="qa"><h4>Your community detection gives a different answer every run. Is something wrong?</h4>
+<p>Not necessarily. Greedy methods like Louvain depend on the order in which nodes are visited, and modularity often has many nearly equal maxima. Run it many times, keep the nodes that are grouped together consistently, and judge the result by whether the communities make biological sense rather than by the third decimal of $Q$.</p></div>
+</section>
+
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

@@ -1,0 +1,94 @@
+<!-- Sources: course slides "Genomics: sequencing, GWAS and genome projects" (week 2) and the week 2 assignment; Uffelmann et al, Nature Reviews Methods Primers 2021;1:59.
+Scale of the field: over 5,700 GWAS for over 3,300 traits with sample sizes beyond a million (slides); the NHGRI-EBI catalogue holds over 45,000 published GWAS across over 5,000 traits (Sollis et al, Nucleic Acids Research 2023).
+Success stories as given in the slides: inflammatory bowel disease, no genetic risk factors known before GWAS, now over 200 regions; analysis of 67,000 people identified the causal mutations under 18 of the associated regions. Schizophrenia: pooled data from nearly 37,000 patients and 113,000 controls from 20 countries, complement component 4, C4A expression and synaptic pruning (Sekar et al, Nature 2016;530:177). Type 2 diabetes: DIAGRAM studied over 10,000 subjects and found 16 regions, the second study 45,000 samples and 12 more, now nearly 100; the risk allele lowers SLC16A11 expression in liver (Rusu et al, Cell 2017;170:199). Coronary artery disease: nearly 100 variants, a UK Biobank analysis added 15 new loci for a total of 95 and implicated insulin resistance (Klarin et al, Nature Genetics 2017;49:1392).
+Threshold 5e-8 is 0.05 divided by about a million independent common variants.
+The worked 2x2 example (1200/800 against 1000/1000) was computed while writing this page: odds ratio 1.5, chi-squared 40.404, p 2.07e-10. The p values on the page come from the same chi-squared routine, checked against scipy. -->
+
+<section id="idea">
+<h2>Which letter changes a trait</h2>
+<h3 id="ask">The question, stated plainly</h3>
+<p>Take a few thousand people with a disease and a few thousand without. Read a million places in each genome where people are known to differ. At each place, ask whether one version is more common among the patients than among the others. That is a genome-wide association study, and it is almost the whole of it.</p>
+<p>What makes it work is that the places are chosen in advance and tested the same way everywhere, so no gene is favoured by the investigator's hunch. What makes it hard is the million tests and the possibility that the two groups differ for reasons that have nothing to do with the disease.</p>
+<div class="def"><h4>Three words</h4>
+<p>A <b>variant</b> is a place where people differ, most often a single letter, a SNP. An <b>allele</b> is one of the versions found there. A <b>trait</b> is whatever is being compared: a disease, a measurement, a response to a drug.</p></div>
+{{M:idea}}
+</section>
+
+<section id="test">
+<h2>One place, one test</h2>
+<h3 id="table">Counting alleles</h3>
+<p>At one variant, count how often each allele appears in the cases and in the controls. That gives a table with two rows and two columns, and the question becomes whether the two rows differ by more than sampling noise would give.</p>
+<div class="key">$$\mathrm{OR}=\frac{a\,d}{b\,c}\qquad \chi^2=\frac{n\,(ad-bc)^2}{(a+b)(c+d)(a+c)(b+d)}$$</div>
+<p>The odds ratio says how much more common the allele is among cases; one means no difference. The second quantity turns the same table into a p value, by asking how often pure chance would produce a table this lopsided.</p>
+<div class="ex"><h4>Example: a clear but modest effect</h4>
+<p>Among 1,000 cases the risk allele appears 1,200 times and the other 800. Among 1,000 controls the split is 1,000 and 1,000. The odds ratio is $1200\cdot1000/(800\cdot1000)=1.5$, the test statistic is 40.4, and the p value is about $2\cdot10^{-10}$.</p>
+<p>So an allele only half again as common passes the strictest threshold in the field, because four thousand observations is a great many.</p></div>
+<div class="demo" id="d-table"><h4>Build the table yourself</h4><p class="hint">Guess first: how large must the difference be before the p value clears the line?</p><div class="body"></div></div>
+{{M:test}}
+{{Q:or}}
+</section>
+
+<section id="thresh">
+<h2>A million tests at once</h2>
+<h3 id="line">Where the line comes from</h3>
+<p>The threshold used across the whole field is $5\times10^{-8}$. It is not a convention plucked from the air. A genome holds roughly a million common variants that vary independently of one another, and keeping the overall false-alarm rate at 0.05 across a million tests means dividing: $0.05/1000000=5\times10^{-8}$.</p>
+<p>Results are drawn as a Manhattan plot: position along the genome on one axis, $-\log_{10}p$ on the other, so that small p values rise. Points above the line are the hits, and a real signal looks like a tower rather than a single point, because neighbouring variants are inherited together and carry the same signal.</p>
+<div class="demo" id="d-man"><h4>A Manhattan plot you control</h4><p class="hint">Three variants here are real. Raise the sample size and watch them appear.</p><div class="body"></div></div>
+<h3 id="power">Why sample size dominates</h3>
+<p>Nothing else in a GWAS is as decisive as how many people are in it. A small effect becomes visible only when the number of participants is large enough, and an underpowered study does not produce weak evidence; it produces nothing at all. That is why the field moved from hundreds to hundreds of thousands, and why a study with 16 hits grew into one with nearly a hundred as the cohort grew.</p>
+{{M:thresh}}
+{{Q:line}}
+</section>
+
+<section id="traps">
+<h2>Three ways to be wrong</h2>
+<h3 id="strat">The groups differ for another reason</h3>
+<p>Suppose cases are recruited in one city and controls in another, and the two populations have different ancestry. Allele frequencies differ between populations for reasons of history. Every such variant now looks associated with the disease, and none of them has anything to do with it.</p>
+<p>This is population stratification, and it is the classic way a GWAS goes wrong. The remedies are to match the groups by ancestry, to compute the main axes of genetic variation and include them in the model, or to use a mixed model that absorbs relatedness.</p>
+<div class="demo" id="d-strat"><h4>A hit that is not there</h4><p class="hint">Two populations, one disease, one harmless variant. Watch the fake signal appear and vanish.</p><div class="body"></div></div>
+<h3 id="ld">The hit is not the cause</h3>
+<p>Variants near each other are inherited in blocks, so a hit marks a neighbourhood rather than a culprit. The strongest signal in a region is usually not the causal variant, only the one best correlated with it on the chips used.</p>
+<h3 id="noncoding">The hit is not in a gene</h3>
+<p>Most associated variants lie outside protein-coding sequence, in regions that regulate when and where a gene is read. That is why a hit is the beginning of the work: fine-mapping to narrow the region, then evidence about which gene in it actually changes, and in which tissue.</p>
+{{M:traps}}
+{{Q:strat}}
+</section>
+
+<section id="wins">
+<h2>What it has actually delivered</h2>
+<h3 id="stories">Four that are worth remembering</h3>
+<p><b>Inflammatory bowel disease.</b> Before these studies no genetic risk factor was known. More than 200 regions are now associated with it, and an analysis of 67,000 people pinned down the causal mutations under 18 of them.</p>
+<p><b>Schizophrenia.</b> Pooled data from nearly 37,000 patients and 113,000 controls across 20 countries pointed most strongly at the MHC region of chromosome 6; a follow-up study traced much of that signal to the genes for complement component 4. The more a version of the gene raised C4A activity in brain tissue, the more often it appeared in patients, which pointed at excessive pruning of synapses as a mechanism.</p>
+<p><b>Type 2 diabetes.</b> The first consortium study of over 10,000 subjects found 16 regions, a second of 45,000 added 12 more, and the count is now near a hundred. One risk allele was traced to lower expression of a transporter in the liver.</p>
+<p><b>Coronary artery disease.</b> Around 95 variants, some near genes of known relevance to lipids and blood pressure, others pointing at insulin resistance pathways that were not on anyone's list.</p>
+<div class="def"><h4>What the pattern says</h4>
+<p>Common diseases are not one broken gene. They are hundreds of small contributions, most of them regulatory, and the value of a GWAS lies as much in the pathways it points to as in prediction. Scores that add many small effects together can sort people by risk, but they are built from, and work best in, the populations that were studied.</p></div>
+</section>
+
+<section id="cases">
+<h2>Where this shows up</h2>
+<h3 id="real">Reading a result</h3>
+<p><b>A paper reports a hit at p = 0.003.</b> Against a threshold of $5\times10^{-8}$ that is not a hit at all. Across a million tests, thousands of variants reach 0.003 by chance alone.</p>
+<p><b>A hit sits 40,000 letters from the nearest gene.</b> Normal, not suspicious. The variant most likely sits in a regulatory element, and the gene it acts on need not be the closest one.</p>
+<p><b>A risk score built in one population performs poorly in another.</b> Also expected. The score was fitted where the data was, and both allele frequencies and the correlation structure differ elsewhere.</p>
+</section>
+
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Where does the threshold of 5 times 10 to the minus 8 come from?</h4>
+<p>From correcting for a million tests. There are roughly a million independent common variants in a human genome, so keeping the overall false-positive rate at 0.05 means dividing 0.05 by a million. It is a Bonferroni correction with the number of independent variants in place of the number of markers on the chip, which is why a chip with five million markers uses the same line.</p></div>
+<div class="qa"><h4>Your study shows a strong hit. How do you decide whether to believe it?</h4>
+<p>Check the obvious failure modes before the biology. Are cases and controls matched for ancestry, and was the analysis corrected for it. Does the genomic inflation across all tests look normal, or is everything slightly shifted up. Does the signal replicate in an independent cohort. Do neighbouring variants in the same block support it, or is it a lone point, which usually means a genotyping artefact.</p></div>
+<div class="qa"><h4>A GWAS finds a variant associated with a disease. Does it cause it?</h4>
+<p>Not on this evidence. The variant marks a region, and the causal one is usually a neighbour inherited with it. Most hits are regulatory rather than coding, so the next steps are fine-mapping, expression data to find which gene changes and in which tissue, and experiments. Association is a signpost, not a mechanism.</p></div>
+</section>
+
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

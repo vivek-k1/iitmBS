@@ -1,0 +1,6 @@
+const mem={scale:'From tens of nodes to hundreds of millions.',models:'Pretrain on everything, adapt to each task.',limits:'Beat a baseline, on the split that matters.',skills:'Similarity is a choice; data are not biology.'};
+module.exports={mem,
+sheet:[['Resources',[['AlphaFold DB','predicted structures','>214\\times10^6','scale','sizes'],['CELLxGENE','unique cells','>93\\times10^6','scale','sizes'],['STRING','proteins','\\approx59\\times10^6','scale','sizes']]],
+ ['Evaluation',[['Zero-shot','no further training','\\text{embed, then compare}','limits','zero'],['Random split','gaps in known nodes','\\text{easy}','limits','leak'],['Cold start','new nodes','\\text{hard, realistic}','limits','leak']]]],
+mistakes:['Reporting a random-split score for a new-drug question.','Comparing a foundation model only after fine-tuning.','Reading a predicted link as a causal one.','Skipping the simple baseline.','Treating database coverage as biology.'],
+map:['Where this is going',[['l','Scale','scale',[['sizes','sizes']]],['l','Models','models',[['pretraining','pre'],['graphs','graphs']]],['r','Limits','limits',[['zero-shot','zero'],['leakage','leak'],['causality','cause']]],['r','Take away','skills',[['ideas','tools']]],['r','Real cases','cases',[['uses','real'],['interview','interview']]]]]};

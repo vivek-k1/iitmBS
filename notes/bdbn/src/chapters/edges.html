@@ -1,0 +1,88 @@
+<!-- Sources: course slides "Edge embedding" (week 10) and the end of "Node embedding: random walks" (week 9); Grover and Leskovec, node2vec, KDD 2016 (binary operators: average, Hadamard, weighted L1, weighted L2); Liben-Nowell and Kleinberg, The link-prediction problem for social networks, J Am Soc Inf Sci Technol 2007; Adamic and Adar, Friends and neighbors on the web, Soc Networks 2003; Kovacs et al, Network-based prediction of protein interactions, Nat Commun 2019;10:1240.
+Slides: edge-level tasks over diseases, proteins and drugs as a heterogeneous network; drug discovery as link prediction; g(u, v) defined for every pair; operators average, Hadamard, weighted L1 and L2; yeast interactome case, 6,526 proteins and 399,550 edges, removed edges labelled 1 and sampled non-edges 0 in equal numbers, logistic regression, best size 32; limits of shallow embeddings: no parameter sharing, parameters grow with the graph, no node features, transductive.
+Measured with the page's code on planted networks of 4 groups of 20 (edge chance 0.3 inside, 0.03 across), 20% of edges hidden, DeepWalk vectors of length 16, logistic regression on train edges against as many sampled non-edges, mean of 10 networks: AUC average 0.516, Hadamard 0.694, L1 0.695, L2 0.695; raw dot product 0.693; common neighbours 0.660. -->
+
+<section id="tasks">
+<h2>Predicting links</h2>
+<h3 id="why">Edges are the question</h3>
+<p>Many of biology's big questions are about edges. Which proteins interact? Which drug binds which target? Which drug might treat which disease? Put diseases, proteins and drugs in one network with several kinds of edge, and finding a new use for an old drug becomes a question about a missing link.</p>
+<p>Experiments that test interactions are slow and costly. Ranking all untested pairs by how likely they are to interact, and testing the top ones first, saves most of the work.</p>
+{{M:tasks}}
+</section>
+
+<section id="ops">
+<h2>From two nodes to one pair</h2>
+<h3 id="g">Combining two vectors</h3>
+<p>A classifier needs one vector per pair. Given node vectors $\mathbf z_u$ and $\mathbf z_v$, an operator $g$ combines them element by element into an edge vector, defined for every pair whether linked or not:</p>
+<div class="scroll"><table><thead><tr><th>Operator</th><th>Element $i$ of $g(u,v)$</th></tr></thead><tbody>
+<tr><td>Average</td><td>$\big(z_u(i)+z_v(i)\big)/2$</td></tr>
+<tr><td>Hadamard</td><td>$z_u(i)\,z_v(i)$</td></tr>
+<tr><td>Weighted $L_1$</td><td>$|z_u(i)-z_v(i)|$</td></tr>
+<tr><td>Weighted $L_2$</td><td>$\big(z_u(i)-z_v(i)\big)^2$</td></tr></tbody></table></div>
+<div class="demo" id="d-ops"><h4>Four operators</h4><p class="hint">Move the two vectors. Which operators give the same answer when the nodes swap places?</p><div class="body"></div></div>
+{{M:ops}}
+{{Q:opq}}
+</section>
+
+<section id="pred">
+<h2>Testing a predictor</h2>
+<h3 id="setup">Hide edges and look for them</h3>
+<ol>
+<li>Remove a random share of edges and keep them aside as positives for testing.</li>
+<li>Learn node vectors from the rest of the graph only.</li>
+<li>Sample as many pairs that are not edges, as negatives.</li>
+<li>Train a classifier, often logistic regression, on edge vectors of training edges against sampled non-edges.</li>
+<li>Score the hidden edges and fresh non-edges, and measure how well the scores separate them.</li>
+</ol>
+<p>Learning the vectors from the full graph would leak the answer: the hidden edges would have shaped the very vectors used to find them.</p>
+<h3 id="auc">The area under the curve</h3>
+<p>The usual measure is the area under the ROC curve. It has a plain meaning: the chance that a randomly chosen true edge gets a higher score than a randomly chosen non-edge. One half is guessing; one is perfect.</p>
+<div class="key">$$\text{AUC}=P\big(\text{score}(\text{edge})>\text{score}(\text{non-edge})\big)$$</div>
+<div class="demo" id="d-auc"><h4>What the AUC measures</h4><p class="hint">Slide the two groups of scores apart. When does the AUC reach one?</p><div class="body"></div></div>
+<h3 id="base">Simple baselines</h3>
+<p>Before trusting an embedding, compare it with counting. <b>Common neighbours</b> scores a pair by how many neighbours they share. <b>Adamic–Adar</b> does the same but counts rare shared neighbours more, weighting each by $1/\log d$. On small or very clustered networks these are hard to beat. For protein interactions, pairs that share many neighbours are often not linked themselves; counting paths of length three works better there.</p>
+<div class="demo" id="d-link"><h4>Link prediction on a planted network</h4><p class="hint">Run several networks. Which operator fails with a linear classifier, and why?</p><div class="body"></div></div>
+{{M:pred}}
+{{Q:aucq}}
+</section>
+
+<section id="limits">
+<h2>Where shallow embeddings stop</h2>
+<h3 id="four">Four limits</h3>
+<ul>
+<li><b>No sharing</b>: every node has its own free vector, so nothing learnt about one node helps another.</li>
+<li><b>Size</b>: parameters grow as $N\times d$, which is costly and makes overfitting easy.</li>
+<li><b>No features</b>: a protein's sequence or an atom's charge is ignored, though it says a great deal.</li>
+<li><b>Transductive</b>: a node added after training has no vector.</li>
+</ul>
+<p>The way out is to compute a node's vector with a function of its features and its neighbours' vectors, with the same weights everywhere. That is a graph neural network, and the next chapter lays the groundwork with ordinary neural networks.</p>
+{{M:limits}}
+</section>
+
+<section id="cases">
+<h2>Where this shows up</h2>
+<h3 id="real">Three uses</h3>
+<p><b>Filling in the interactome.</b> Most human protein pairs have never been tested. Prediction ranks them so that experiments can target the most likely ones.</p>
+<p><b>Drug repurposing.</b> In networks joining drugs, targets and diseases, a predicted link between a drug and a disease is a candidate for a new use, to be checked against trial data.</p>
+<p><b>Side effects of combinations.</b> Predicting edges between pairs of drugs flags combinations likely to interact badly.</p>
+</section>
+
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Why does the average operator do badly with logistic regression?</h4>
+<p>A linear classifier on the average sees $w^\top(\mathbf z_u+\mathbf z_v)/2$, which splits into a score for $u$ plus a score for $v$. It can learn which nodes have many links, but not whether two nodes match. The Hadamard product contains $z_u(i)z_v(i)$, whose sum is the dot product, so a linear classifier can read similarity directly.</p></div>
+<div class="qa"><h4>How do you choose negative examples?</h4>
+<p>Sample pairs that are not edges, as many as the positives, and never from the test edges. Bear in mind that some "negatives" are real interactions not yet found, which makes measured performance a lower bound.</p></div>
+<div class="qa"><h4>What would leak information in link prediction?</h4>
+<p>Learning node vectors, or computing neighbour counts, on the full graph including the edges to be predicted. Everything used to score a test pair must come from the training graph alone.</p></div>
+</section>
+
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

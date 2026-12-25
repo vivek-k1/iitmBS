@@ -1,0 +1,78 @@
+<!-- Sources: course slides "Sequence alignment" (weeks 7 and 8), week 8 assignment; Needleman and Wunsch, J Mol Biol 1970;48:443; Smith and Waterman, J Mol Biol 1981;147:195; Gotoh, J Mol Biol 1982;162:705 (affine gaps in quadratic time); EMBOSS needle and water at EBI.
+Slides: uses of alignment; global (SATURDAY and SUNDAY) and local (SWEATING and EAT); simple scoring +1, -1, 0; the purine and pyrimidine matrix (C,T: 2 with themselves, 1 with each other; A,G likewise; -1 across); constant and affine gaps (open o, extension e); Needleman-Wunsch recurrence and traceback; Smith-Waterman with a floor of 0 and traceback from the highest cell to the first 0.
+Checked with the page's code on the slides' worked examples: TAGT against GTACTG with that matrix and gap -10 gives global score -15 (-TAGT- over GTACTG) and local score 5 (TAGT over TACT), the same tables as the slides; AT against GAT with +1, -1, -2 gives 0; AGTGTATAGTACA against A--G--TA---CA scores -8 with gap -2.
+Own examples: CTAG against TCAGTG with the same matrix and gap -3: global 0 with two best alignments, local 6 (CTAG over TCAG). TTGACGTACT against TTGCT, match +1, mismatch -1: constant gap -2 gives -5 with four best alignments; affine (open -2, extension -0.5) gives 1 with one block, TTG-----CT. -->
+
+<section id="why">
+<h2>Why align</h2>
+<h3 id="uses">Comparing sequences</h3>
+<p>Lining up two sequences letter by letter shows where they agree and where they differ. That reveals mutations behind a disease, regions kept unchanged by evolution because they matter, whether two genes share an ancestor, and which sequences in a database resemble a new one. An alignment needs two things: a way to <b>score</b> any lining-up, and a way to <b>find the best</b> one.</p>
+<h3 id="kinds">Global and local</h3>
+<p>A <b>global</b> alignment covers both sequences from end to end: right for sequences of similar length that are alike throughout, such as one gene in two related species. A <b>local</b> alignment finds the best matching stretch inside each: right when one sequence is much shorter, or when only a region, such as one protein domain, is shared.</p>
+{{M:why}}
+</section>
+
+<section id="score">
+<h2>Scoring an alignment</h2>
+<h3 id="matrix">Substitution scores</h3>
+<p>The score of an alignment is the sum of a score for each column: a substitution score when two letters face each other, a penalty when a letter faces a gap. The simplest scheme gives +1 for a match and −1 for a mismatch. Real mutations are not equally likely: a pyrimidine (C, T) is more often replaced by the other pyrimidine than by a purine (A, G). A matrix can say so.</p>
+<div class="scroll"><table class="nums"><thead><tr><th></th><th>C</th><th>T</th><th>A</th><th>G</th></tr></thead><tbody>
+<tr><th>C</th><td>2</td><td>1</td><td>−1</td><td>−1</td></tr><tr><th>T</th><td>1</td><td>2</td><td>−1</td><td>−1</td></tr><tr><th>A</th><td>−1</td><td>−1</td><td>2</td><td>1</td></tr><tr><th>G</th><td>−1</td><td>−1</td><td>1</td><td>2</td></tr></tbody></table></div>
+<p>For proteins, matrices such as BLOSUM62 are estimated from observed substitutions in aligned families.</p>
+<h3 id="gaps">Gaps</h3>
+<p>A gap stands for an insertion or a deletion. These disrupt a gene more than a substitution, so gaps usually cost more than a mismatch. A <b>constant</b> penalty charges every gap position the same. An <b>affine</b> penalty charges more to open a gap than to extend it, because one event that removes a stretch of DNA is more likely than several separate ones:</p>
+<div class="key">$$\text{gap of length } n:\quad o+(n-1)\,e,\qquad |o|>|e|$$</div>
+<div class="demo" id="d-gap"><h4>Constant or affine</h4><p class="hint">Switch between the two penalties. What happens to the scattered gaps?</p><div class="body"></div></div>
+{{M:score}}
+{{Q:affq}}
+</section>
+
+<section id="nw">
+<h2>Global alignment</h2>
+<h3 id="fill">Needleman and Wunsch</h3>
+<p>Fill a table with one row for each prefix of one sequence and one column for each prefix of the other, the empty prefix included. Cell $(i,j)$ holds the best score for aligning the first $i$ letters of one with the first $j$ of the other. The first row and column are gaps against nothing. With the gap penalty $g$ written as a negative number, they read $0, g, 2g, \dots$. Every other cell takes the best of three:</p>
+<div class="key">$$D(i,j)=\max\begin{cases}D(i-1,j-1)+s(x_i,y_j)\\ D(i-1,j)+g\\ D(i,j-1)+g\end{cases}$$</div>
+<p>The bottom-right cell is the score of the best global alignment. To find the alignment, keep an arrow in each cell to the neighbour that gave its value, and trace back from the bottom-right corner to the top-left: a diagonal arrow lines up two letters, an arrow up or left puts a gap in one sequence. Where two arrows tie, both lead to best alignments.</p>
+<div class="demo" id="d-nw"><h4>Fill the table</h4><p class="hint">Fill the table, then switch to local. What changes in the numbers and the traceback?</p><div class="body"></div></div>
+{{M:nw}}
+{{Q:nwq}}
+</section>
+
+<section id="sw">
+<h2>Local alignment</h2>
+<h3 id="floor">Smith and Waterman</h3>
+<p>Two changes make the method local. A cell may never fall below zero, because a bad stretch should not drag down a good one that follows: start again instead. And the traceback starts at the <b>highest</b> cell anywhere in the table, and stops at the first zero.</p>
+<div class="key">$$D(i,j)=\max\{\,0,\ D(i-1,j-1)+s(x_i,y_j),\ D(i-1,j)+g,\ D(i,j-1)+g\,\}$$</div>
+<p>The first row and column are all zeros. Several stretches may tie for the best local score.</p>
+<div class="demo" id="d-gl"><h4>Global against local</h4><p class="hint">Align a short piece against a longer sequence both ways. Which answer makes sense?</p><div class="body"></div></div>
+{{M:sw}}
+{{Q:swq}}
+</section>
+
+<section id="cases">
+<h2>Where this shows up</h2>
+<h3 id="real">Three uses</h3>
+<p><b>Database search.</b> Programs such as BLAST find local alignments of a query against millions of sequences, using short exact matches as seeds so as not to fill a full table for each.</p>
+<p><b>Read mapping.</b> Sequencing reads are placed on a reference genome by alignment that allows a few mismatches and small gaps, the first step of finding variants in a patient.</p>
+<p><b>Tools on the web.</b> EMBOSS needle and water at EBI run exactly these two algorithms on any pair of sequences.</p>
+</section>
+
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>What is the difference between Needleman–Wunsch and Smith–Waterman?</h4>
+<p>Global against local. Smith–Waterman puts a floor of zero on every cell, initialises the borders with zeros, and traces back from the highest cell to the first zero instead of from corner to corner.</p></div>
+<div class="qa"><h4>Why affine gaps, and what do they cost to compute?</h4>
+<p>One insertion or deletion of several letters is more likely than several of one letter, so the first gap position should cost more than the rest. Done naively that needs to look back along a whole row; with three tables, one for each kind of last column, it stays at time proportional to $nm$.</p></div>
+<div class="qa"><h4>Why can two best alignments exist?</h4>
+<p>When two of the three choices tie in some cell, both lead to the same score. Placing a gap one position earlier or later in a run of identical letters is a common case.</p></div>
+</section>
+
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

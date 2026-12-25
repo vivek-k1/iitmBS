@@ -1,0 +1,85 @@
+<!-- Sources: course slides "Disease networks/modules" and "Identifying disease modules in biological networks" (week 5), week 5 assignment; Goh et al, PNAS 2007;104:8685 (read from the course's reference PDF); Choobdar et al, Nat Methods 2019;16:843.
+Goh 2007: 1,284 disorders and 1,777 disease genes from OMIM; in the human disease network 867 disorders have at least one link and 516 form a giant component, against 643 +/- 16 in randomised networks; in the disease gene network 1,377 of 1,777 genes are connected and 903 form a giant component; essential genes tend to encode hubs, most disease genes are non-essential, show no tendency to encode hubs and sit at the functional periphery; 398 disease genes are also essential; tumour suppressors such as TP53 and PTEN are hubs.
+DREAM disease module identification (slides): six anonymised networks, two sub-challenges (single network, across networks), modules scored against 180 GWAS datasets with PASCAL, module sizes 3 to 100, non-overlapping, no ground truth; 42 single-network and 33 multi-network methods from 40+ teams and 400 participants; winner DSD. Quality measures: modularity, conductance, CEIL; Markov clustering. Core modules: ensemble clustering with Jaccard > 0.5, perturbation by dropping 1% of edges 100 times, CoreScore = outgoing over internal edges, pruning to the top 60 nodes (average disease module about 60).
+The diseasome and the planted-module network in the demos are made up for this page. -->
+
+<section id="idea">
+<h2>Diseases are connected</h2>
+<h3 id="few">Few diseases have one cause</h3>
+<p>Very few diseases come from a mutation in a single gene. Most arise from the failure of several parts of the networks inside and between cells, and the same parts can fail in several diseases. That is why diseases are hard to study one at a time: they overlap. Diabetes and obesity are comorbid, diagnosed together far more often than chance would predict, and part of the reason is that they share genes and pathways.</p>
+<p>If diseases share causes, they can be put in a network, and the network then says something no list of diseases can: which disorders are relatives, which genes sit behind many of them, and where in the cell's wiring disease tends to strike.</p>
+{{M:idea}}
+</section>
+
+<section id="some">
+<h2>The diseasome</h2>
+<h3 id="bip">A graph with two kinds of node</h3>
+<p>Goh, Barabási, Vidal and colleagues built the first disease network from the catalogue of human genetic disorders. It has two kinds of node: 1,284 disorders and 1,777 genes known to cause them. An edge joins a disorder to a gene when mutations in that gene lead to that disorder. It is a bipartite graph: there are no edges between two disorders or between two genes.</p>
+<h3 id="proj">Two projections</h3>
+<p>A bipartite graph can be folded onto either kind of node. In the <b>human disease network</b> the nodes are disorders, and two disorders are joined if they share a gene. In the <b>disease gene network</b> the nodes are genes, and two genes are joined if they are linked to the same disorder. The number of shared partners can be kept as the weight of the edge.</p>
+<div class="demo" id="d-bip"><h4>Fold the diseasome</h4><p class="hint">Switch between the bipartite graph and its two projections. Which disorders become neighbours, and through which gene?</p><div class="body"></div></div>
+<h3 id="found">What the projections showed</h3>
+<p>In the disease network, 867 of the 1,284 disorders are linked to at least one other, and 516 of them form one giant component. Randomised networks with the same degrees give a giant component of $643\pm16$, so real diseases cluster more tightly into groups than chance would make them. Disorders of the same class, cancers or neurological disorders, tend to sit together.</p>
+<p>In the gene network, 1,377 of the 1,777 genes are linked to another and 903 form a giant component. Tumour suppressors such as TP53 and PTEN are hubs here, because they are linked to many different cancers.</p>
+{{M:some}}
+{{Q:projq}}
+</section>
+
+<section id="where">
+<h2>Where disease genes sit</h2>
+<h3 id="periphery">Not the hubs</h3>
+<p>The previous chapter showed that hubs tend to be essential. You might expect disease genes to be hubs too. Laid over the human interaction network, they are not. Essential genes do tend to encode hubs; the great majority of disease genes are not essential and show no tendency to be hubs. They sit at the functional periphery of the network.</p>
+<div class="def"><h4>Why that makes sense</h4>
+<p>A mutation that disables a hub is often lethal before birth, so it rarely shows up as a disease in an adult. The mutations that persist in a population and cause disease are those that damage something important enough to matter and not so central that the embryo dies. Only 398 of the 1,777 disease genes are also essential.</p></div>
+<h3 id="modules">Disease modules</h3>
+<p>Genes linked to one disease also tend to interact with each other: their proteins are more often joined in the interaction network than random genes are. Such a connected neighbourhood is a disease module. If you know some genes in a module, its other members are candidates for the same disease, which makes finding modules a way of finding disease genes.</p>
+{{M:where}}
+{{Q:perq}}
+</section>
+
+<section id="dream">
+<h2>Finding modules without an answer key</h2>
+<h3 id="challenge">The DREAM challenge</h3>
+<p>Which community detection method finds disease modules best? A community-wide competition, the DREAM disease module identification challenge, put that to the test. Teams received six anonymised molecular networks and had to split them into non-overlapping modules of between 3 and 100 genes, either in each network separately or across all of them. No answer key existed; instead each team's modules were scored afterwards against 180 genome-wide association studies, counting how many modules were enriched for genes associated with some trait.</p>
+<p>More than 40 teams and 400 participants submitted 42 single-network and 33 multi-network methods. With no ground truth, everything had to be unsupervised, and every submission was expensive to evaluate.</p>
+<h3 id="measures">Scoring a module without labels</h3>
+<p>Modularity rewards more edges inside a group than chance. <b>Conductance</b> rewards isolation: the share of a group's edge ends that leave the group,</p>
+<div class="key">$$\phi(S)=\frac{\text{edges leaving }S}{\min\big(\mathrm{vol}(S),\mathrm{vol}(\bar S)\big)}$$</div>
+<p>where the volume is the sum of degrees. Low conductance means few edges escape. Other measures sit between the two, and Markov clustering takes a different route altogether, following random walks that tend to stay inside dense regions.</p>
+<h3 id="core">Small cores</h3>
+<p>One approach from the challenge looked for compact cores rather than large modules, on the idea that a small, well-defined core is more likely to be disease-relevant. Three ideas went into it. <b>Ensemble clustering</b> ran several algorithms and kept groupings they agreed on. <b>Perturbation</b> dropped 1 per cent of the edges at random, 100 times, and kept communities that persisted. <b>Pruning</b> scored each node of a large module by</p>
+<div class="key">$$\text{CoreScore}(v)=\frac{\text{outgoing edges}(v)}{\text{internal edges}(v)}$$</div>
+<p>and kept only the nodes with the lowest scores, down to about 60, the typical size of a disease module. Pruning makes what is left denser and more relevant, at a price: a smaller set has more boundary for its size, so its conductance usually rises.</p>
+<div class="demo" id="d-core"><h4>Prune a module to its core</h4><p class="hint">Remove the nodes that look outwards more than inwards. Watch the density of what is left, and its conductance.</p><div class="body"></div></div>
+<div class="demo" id="d-persist"><h4>Which communities survive a shake?</h4><p class="hint">Drop a few edges at random, find communities again, and repeat. Which nodes always land in the same group?</p><div class="body"></div></div>
+{{M:dream}}
+{{Q:coreq}}
+</section>
+
+<section id="cases">
+<h2>Where this shows up</h2>
+<h3 id="real">Three uses</h3>
+<p><b>New candidate genes.</b> A gene that sits in the module of a disease and interacts with several of its known genes is worth sequencing in patients whose cause is unknown.</p>
+<p><b>Drug repurposing.</b> Two diseases whose modules overlap, or sit close together in the interaction network, are candidates for sharing a treatment.</p>
+<p><b>Explaining comorbidity.</b> Diseases that share genes, or whose modules overlap, are diagnosed together more often. The network turns an observation from clinics into a hypothesis about mechanism.</p>
+</section>
+
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>What is the diseasome?</h4>
+<p>A bipartite network of disorders and the genes whose mutations cause them, built by Goh and colleagues from the catalogue of human genetic disorders. Folding it onto disorders gives the human disease network, where two disorders are joined if they share a gene; folding it onto genes gives the disease gene network. It is a bipartite graph, not a hypergraph.</p></div>
+<div class="qa"><h4>Why are most disease genes not hubs?</h4>
+<p>Because damage to a hub is usually lethal early, so such mutations are removed from the population instead of causing disease. Disease genes are mostly non-essential and sit at the periphery of the interaction network, where a mutation does harm without killing. Essentiality and disease are related but different properties.</p></div>
+<div class="qa"><h4>How would you evaluate a disease module method with no ground truth?</h4>
+<p>Use independent evidence the method never saw. The DREAM challenge did this with association studies: a good module should be enriched for genes linked to some trait. Other options are enrichment for known pathways, conservation across species, or robustness to small perturbations of the network. Comparing methods by modularity alone rewards the measure, not the biology.</p></div>
+</section>
+
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

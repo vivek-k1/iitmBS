@@ -1,0 +1,90 @@
+<!-- Sources: course slides "Transcriptomics: microarrays and RNA-seq" (week 2), "Introduction to different types of omics data" (week 1) and the week 2 assignment.
+From the slides: transcriptomics is the complete set of RNA in the cell; methods RNA-seq, microarray, RT-qPCR; used for context-specific expression, splicing, RNA editing, reading frames and non-coding RNA. Bulk RNA-seq cannot separate cell types within a tissue; single-cell RNA-seq can (week 2 assignment). Mature mRNA exported to the cytoplasm carries a 5' cap, a 3' poly-A tail and exons, not introns; splicing happens in the nucleus.
+TPM and RPKM worked out on this page: counts 400, 1200, 50, 3000 over lengths 2.0, 0.5, 5.0, 1.0 kb give CPM summing to exactly 1,000,000, RPKM summing to 1,206,452, and TPM summing to 1,000,000. Computed while writing the page.
+The mixture demo is arithmetic on invented cell counts. -->
+
+<section id="what">
+<h2>Counting what the cell is reading</h2>
+<h3 id="why">Why expression and not the genome</h3>
+<p>Two cells of the same person hold the same genome and do entirely different work, because different genes are being read. The transcriptome is that set of messages: which genes are being transcribed, in this tissue, at this moment, under this treatment.</p>
+<p>It answers things the genome cannot. Which genes respond to a drug. Which exons were kept and which were spliced out. What the non-coding RNA is doing. And, as a result, every transcriptome must be labelled with where and when it was taken, because without that it means nothing.</p>
+<h3 id="how">Three ways to measure it</h3>
+<ul>
+<li><b>Quantitative PCR</b> measures a handful of genes you name in advance, very accurately. The standard when you already know what to look for.</li>
+<li><b>Microarrays</b> carry probes for known sequences and report how much stuck to each. Cheap, limited to what the array was designed for, and the signal saturates when a gene is very abundant.</li>
+<li><b>RNA-seq</b> sequences the RNA and counts how many reads fall on each gene. It needs no prior list, finds new transcripts and splice forms, and has a wide dynamic range.</li>
+</ul>
+<div class="def"><h4>A count is not an amount</h4>
+<p>RNA-seq gives you reads, and the number of reads on a gene depends on three things: how much of that message was present, how long the gene is, and how deeply the sample was sequenced. Two of those have nothing to do with biology, and both must be divided out before any sample is compared with any other.</p></div>
+{{M:what}}
+</section>
+
+<section id="norm">
+<h2>Making counts comparable</h2>
+<h3 id="depth">Divide out the depth</h3>
+<p>Sequence one sample twice as deeply and every gene gets about twice as many reads. The first correction is therefore to express counts as a share of the whole library, usually counts per million.</p>
+<h3 id="length">Divide out the length</h3>
+<p>A gene twice as long offers twice as much to read, so it collects twice as many reads at the same abundance. Dividing by the length turns a count into a rate, and only rates can be compared between different genes.</p>
+<p>The order of the two divisions is what separates the two measures you will meet. RPKM divides by depth first and then by length. TPM divides by length first and then by the total of those length-corrected rates.</p>
+<div class="key">$$\mathrm{TPM}_i=10^6\cdot\frac{c_i/\ell_i}{\sum_j c_j/\ell_j}$$</div>
+<p>The difference sounds pedantic and is not. Because TPM normalises last, the TPM values of a sample always add up to exactly a million, so a value means the same share in every sample. RPKM values do not add up to a fixed total, so the same number in two samples can mean different shares.</p>
+<div class="ex"><h4>Example: four genes</h4>
+<p>Counts of 400, 1,200, 50 and 3,000 on genes of length 2.0, 0.5, 5.0 and 1.0 kilobases. Counts per million add up to exactly 1,000,000. The RPKM values add up to 1,206,452. The TPM values add up to 1,000,000 again.</p>
+<p>The gene with 1,200 reads looks middling by raw count and is the second most abundant by TPM, because it is the shortest of the four.</p></div>
+<div class="demo" id="d-tpm"><h4>Counts, CPM, RPKM, TPM</h4><p class="hint">Change a length and watch which rankings move.</p><div class="body"></div></div>
+{{M:norm}}
+{{Q:tpm}}
+</section>
+
+<section id="diff">
+<h2>Which genes actually changed</h2>
+<h3 id="fold">Fold change and significance are different questions</h3>
+<p>Comparing two conditions gives each gene two numbers: how large the change is, usually as a logarithm of the ratio, and how sure you are that it is not noise. Neither alone is enough. A gene can double and mean nothing, if it is measured from six reads. A gene can change by three per cent with overwhelming significance, and still not matter.</p>
+<p>Drawing one against the other gives a volcano plot: fold change across, significance upwards, and the genes worth attention in the two upper corners.</p>
+<div class="demo" id="d-vol"><h4>A volcano plot</h4><p class="hint">Move both thresholds and see how many genes survive, and how many of them are noise.</p><div class="body"></div></div>
+<h3 id="many">Twenty thousand tests again</h3>
+<p>Every gene is a test, so the problem from the first chapter returns. Dividing the threshold by twenty thousand is usually too strict here, because unlike a genome scan you expect many genes to have really changed. The standard instead controls the share of false discoveries among the genes you report, which is a weaker and more useful promise: of the 300 genes on your list, about 15 are wrong, rather than none of them is.</p>
+{{M:diff}}
+{{Q:vol}}
+</section>
+
+<section id="cells">
+<h2>Bulk and single cell</h2>
+<h3 id="mix">What an average over a tissue hides</h3>
+<p>A piece of tissue is a mixture. Bulk RNA-seq grinds it up and measures the average, so what you get is the mean expression weighted by how common each cell type is. A gene switched on fiercely in five per cent of the cells and off everywhere else looks mildly expressed.</p>
+<p>Worse, a difference between two patients can come entirely from the proportions of cell types rather than from any cell behaving differently, and the bulk measurement cannot tell the two apart.</p>
+<div class="demo" id="d-mix"><h4>The average and the mixture</h4><p class="hint">Two tissues with identical cells in different proportions. What does the bulk measurement say?</p><div class="body"></div></div>
+<h3 id="single">What single cells buy, and what they cost</h3>
+<p>Single-cell RNA-seq keeps the cells apart and measures each one, so cell types can be separated and rare populations found. The price is depth: each cell yields few reads, so many genes are counted as zero even when they are present. The data is sparse and noisy per cell, and it answers a different question rather than a better version of the same one.</p>
+<p>If you want to know whether a gene responds to a drug in a tissue, bulk is accurate and cheap. If you want to know which cells respond, bulk cannot answer at any depth.</p>
+{{M:cells}}
+{{Q:mixq}}
+</section>
+
+<section id="cases">
+<h2>Where this shows up</h2>
+<h3 id="real">Three results to read carefully</h3>
+<p><b>A gene has 10,000 reads in one sample and 5,000 in another.</b> Before anything else, check the library sizes. If the first sample was sequenced twice as deeply, the gene did not change at all.</p>
+<p><b>A long gene tops the list of most expressed genes by raw count.</b> That is what length does. Rank by TPM, and the list usually changes completely.</p>
+<p><b>Two tumours differ in hundreds of immune genes.</b> Possibly the immune cells behave differently, and quite possibly one tumour simply contains more of them. Deconvolution or single-cell data can separate those; bulk alone cannot.</p>
+</section>
+
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Why is TPM preferred over RPKM?</h4>
+<p>Because TPM values add up to the same total in every sample, so a value is a share of the transcript pool and means the same thing everywhere. RPKM divides by library size before correcting for length, so the totals differ between samples and the same figure can represent different shares. For comparing one gene across samples both behave similarly; for comparing genes within a sample, or for anything that treats the values as proportions, TPM is the one that is consistent.</p></div>
+<div class="qa"><h4>When is bulk RNA-seq the right choice?</h4>
+<p>When the question is about the tissue as a whole and you need accuracy and depth per gene: dose response, a treatment effect across many samples, lowly expressed genes, or any design where the cost per sample decides how many samples you can have. Single cell is for questions about which cells, and it trades depth per cell for that.</p></div>
+<div class="qa"><h4>You see 4,000 differentially expressed genes. Is that plausible?</h4>
+<p>It can be, after a strong perturbation, but it is also the classic look of a batch effect or of a shift in cell composition. Check whether the samples separate by processing day as cleanly as by condition, whether the change is driven by a few cell types, and whether the normalisation assumption holds, because a global shift in a few very abundant transcripts drags everything else the other way.</p></div>
+</section>
+
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

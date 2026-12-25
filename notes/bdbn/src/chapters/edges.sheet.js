@@ -1,0 +1,6 @@
+const mem={tasks:'Many questions in biology are missing edges.',ops:'Average, Hadamard, L1, L2: one vector per pair.',pred:'Hide edges, learn without them, look for them.',limits:'No sharing, too many parameters, no features, no new nodes.'};
+module.exports={mem,
+sheet:[['Operators',[['Average','mean of the two','(z_u+z_v)/2','ops','g'],['Hadamard','elementwise product','z_u\\odot z_v','ops','g'],['Weighted L1','absolute difference','|z_u-z_v|','ops','g'],['Weighted L2','squared difference','(z_u-z_v)^2','ops','g']]],
+ ['Evaluation',[['AUC','edge outscores non-edge','P(s_+>s_-)','pred','auc'],['Common neighbours','shared friends','|N(u)\\cap N(v)|','pred','base'],['Adamic–Adar','rare friends count more','\\sum_{w}1/\\log d_w','pred','base']]]],
+mistakes:['Learning node vectors on the full graph before hiding edges.','Using the average operator with a linear classifier.','Reading an AUC of 0.5 as half right.','Forgetting that some sampled negatives are undiscovered edges.','Expecting shallow embeddings for new nodes.'],
+map:['Embedding an edge',[['l','Tasks','tasks',[['why edges','why']]],['l','Operators','ops',[['combining vectors','g']]],['r','Testing','pred',[['the set-up','setup'],['AUC','auc'],['baselines','base']]],['r','Limits','limits',[['four limits','four']]],['r','Real cases','cases',[['uses','real'],['interview','interview']]]]]};

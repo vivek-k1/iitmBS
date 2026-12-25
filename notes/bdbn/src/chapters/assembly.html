@@ -1,0 +1,85 @@
+<!-- Sources: course slides "Genome assembly" (week 7), week 7 assignment; reference papers in the course folder: Miller, Koren and Sutton, Assembly algorithms for next-generation sequencing data, Genomics 2010;95:315; Nagarajan and Pop, Sequence assembly demystified, Nat Rev Genet 2013;14:157; Lander and Waterman, Genomic mapping by fingerprinting random clones, Genomics 1988;2:231; Nurk et al, The complete sequence of a human genome, Science 2022;376:44.
+Slides: first human genome about $3 billion (2003), next-generation sequencing about $1,000 (2018), aim of $100; a string of length n has n - k + 1 k-mers and there are 4^k possible k-mers; overlap graph and Hamiltonian path; a million reads need about 10^12 pairwise comparisons; Hamiltonian path is NP-complete.
+Own example GCATTACGGATTC: 11 3-mers, ATT twice; the page's search finds exactly one Hamiltonian spelling (two paths, the two copies of ATT swapped). Coverage measured on a circular genome of 10,000 bases with reads of 100: uncovered share 0.367, 0.133, 0.049, 0.006 at coverage 1, 2, 3, 5 against e^-c 0.368, 0.135, 0.050, 0.007. -->
+
+<section id="why">
+<h2>Why assemble</h2>
+<h3 id="cost">Cheap to read, hard to put together</h3>
+<p>The first human genome cost about three billion dollars and took over a decade. Fifteen years later a genome cost about a thousand dollars. What changed is the machines: they read millions of short fragments in parallel. No machine reads a chromosome from one end to the other. DNA is broken into pieces, each piece is read, and the genome has to be rebuilt from the pieces. That rebuilding is <b>assembly</b>.</p>
+<p>Think of shredding many copies of a book and trying to rebuild it from the strips. Breaking a sentence into words is easy; putting the words back in the right order, without the original, is not. Assembly is easy to state and hard to do: find the shortest sequence that contains every read.</p>
+{{M:why}}
+</section>
+
+<section id="kmers">
+<h2>Reads as words</h2>
+<h3 id="def">k-mers</h3>
+<p>A <b>k-mer</b> is a string of $k$ letters. The k-mers of a sequence are all its substrings of length $k$, read with a window that slides one letter at a time. A sequence of length $n$ has</p>
+<div class="key">$$n-k+1\ \text{k-mers},\qquad 4^k\ \text{possible k-mers over A, C, G, T}$$</div>
+<p>With $k=3$ the sequence GCATTACG has six 3-mers: GCA, CAT, ATT, TTA, TAC, ACG. For the rest of the chapter, reads are k-mers of one fixed length, which is roughly what short-read machines give.</p>
+<div class="demo" id="d-kmers"><h4>Slide the window</h4><p class="hint">Change k. When does every k-mer in the sequence become unique?</p><div class="body"></div></div>
+{{M:kmers}}
+{{Q:kq}}
+</section>
+
+<section id="recon">
+<h2>Rebuilding the string</h2>
+<h3 id="hand">By hand</h3>
+<p>Given a set of k-mers, find a string whose k-mers are exactly that set. Two k-mers can sit next to each other if the last $k-1$ letters of one equal the first $k-1$ of the other: the <b>suffix</b> of one is the <b>prefix</b> of the next. Start from a k-mer whose prefix is no other k-mer's suffix, and keep adding an overlapping k-mer. When there are two choices, pick one, and if you reach a dead end with k-mers left over, go back and take the other.</p>
+<div class="demo" id="d-recon"><h4>Assemble by hand</h4><p class="hint">Pick the next k-mer. What happens if you take the wrong branch after ATT?</p><div class="body"></div></div>
+{{M:recon}}
+</section>
+
+<section id="overlap">
+<h2>The overlap graph</h2>
+<h3 id="graph">k-mers as nodes</h3>
+<p>Make each k-mer a node, and draw an arrow from one to another when the suffix of the first is the prefix of the second. Rebuilding the string is now finding a path that visits <b>every node exactly once</b>, a <b>Hamiltonian path</b>. The string is the first k-mer followed by the last letter of each node after it, so its length is the number of k-mers plus $k-1$.</p>
+<h3 id="hard">Why this does not scale</h3>
+<ul>
+<li>Building the graph compares every read with every other: a million reads need about $10^{12}$ comparisons.</li>
+<li>No efficient algorithm is known for Hamiltonian paths. The problem is NP-complete, and search by trial and backtracking blows up on real data.</li>
+<li>Repeats give many nodes with several possible successors, and each multiplies the choices.</li>
+</ul>
+<p>The next chapter turns the problem around so that it becomes easy.</p>
+{{M:overlap}}
+{{Q:hamq}}
+</section>
+
+<section id="reads">
+<h2>Real reads</h2>
+<h3 id="cover">Coverage</h3>
+<p>Reads land at random, so some stretches are read many times and some not at all. If the total length of all reads is $c$ times the genome, $c$ is the <b>coverage</b>. With random placement, the share of the genome no read touches is about</p>
+<div class="key">$$P(\text{base not covered})\approx e^{-c}$$</div>
+<p>At coverage 1 more than a third of the genome is missed; at coverage 5 less than one per cent. Real projects aim for 30 or more, also to outvote reading errors.</p>
+<div class="demo" id="d-cover"><h4>Shotgun a genome</h4><p class="hint">Raise the coverage. How fast do the gaps close?</p><div class="body"></div></div>
+<h3 id="trouble">What else goes wrong</h3>
+<p>Reads are short, there are very many of them, and some contain errors. Genomes are full of repeats longer than a read, which can be placed in several ways. And reads come from both strands, so each must be considered alongside its reverse complement. What an assembler gives back is usually not one chromosome but a set of <b>contigs</b>, stretches it could join without doubt.</p>
+{{M:reads}}
+</section>
+
+<section id="cases">
+<h2>Where this shows up</h2>
+<h3 id="real">Three stories</h3>
+<p><b>Two human genome projects.</b> The public project mapped large clones first and sequenced each; a private company shot the whole genome to pieces at once and relied on the computer to assemble it. Whole-genome shotgun won on speed and became the standard.</p>
+<p><b>The last gaps.</b> The first human reference left out its hardest repeats, such as centromeres. Only in 2022, with reads tens of thousands of bases long, was a human genome assembled from end to end.</p>
+<p><b>Outbreaks.</b> During an outbreak, laboratories sequence a pathogen from many patients within days and assemble each genome to trace who infected whom.</p>
+</section>
+
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Why can repeats break an assembly?</h4>
+<p>A repeat longer than the reads looks the same wherever it occurs, so the reads cannot say which copy leads where. The assembler either stops at the repeat, leaving separate contigs, or guesses and may join pieces that are far apart in the genome. Longer reads, or pairs of reads a known distance apart, span the repeat and resolve it.</p></div>
+<div class="qa"><h4>Why is more coverage needed than one?</h4>
+<p>Placement is random, so at coverage $c$ a share of about $e^{-c}$ is never read. Errors also need outvoting: with several reads over each base, a single wrong letter is recognised as the odd one out.</p></div>
+<div class="qa"><h4>What is a contig, and what is N50?</h4>
+<p>A contig is a stretch the assembler joined without ambiguity. N50 is the length such that contigs of at least that length cover half the assembly; a higher N50 means a more continuous assembly.</p></div>
+</section>
+
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

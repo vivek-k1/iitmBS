@@ -1,0 +1,68 @@
+<!-- Sources: course slides "Graph neural networks", pooling part (weeks 11 and 12); Ma and Tang, Deep Learning on Graphs, 2021, chapter 5; Li et al, Gated graph sequence neural networks, ICLR 2016 (gated global pooling); Gao and Ji, Graph U-Nets (gPool), ICML 2019; Lee, Lee and Kang, Self-attention graph pooling, ICML 2019; Ying et al, Hierarchical graph representation learning with differentiable pooling, NeurIPS 2018; Ma et al, Graph convolutional networks with EigenPooling, KDD 2019; Xu et al, How powerful are graph neural networks?, ICLR 2019 (sum against mean and max).
+Slides: graph tasks need a graph-level vector; pooling (A_out, F_out) = pool(A_in, F_in) with fewer nodes; flat pooling by channel-wise max or average; attention (gated global) pooling s_i = softmax(h(F_i)), f_G = sum s_i tanh(F_i Theta); hierarchical pooling by down-sampling (gPool: y = F p / |p|, idx = rank(y, N_out), A_out = A(idx, idx), F = F(idx, :) * sigmoid(y(idx)); scores from a GCN filter with tanh) or by super nodes (diffpool: S = softmax(GCN(A, F)) row-wise, A_out = S^T A S, F_out = S^T F_inter; EigenPooling by spectral clustering).
+Computed for this page: the karate club with members assigned to their two factions gives S^T A S = [[70, 11], [11, 64]]: 35 and 32 edges inside the factions (each counted twice) and 11 across. -->
+
+<section id="why">
+<h2>One answer for a whole graph</h2>
+<h3 id="need">From nodes to a graph</h3>
+<p>Filters give every node a better vector. That is enough to classify nodes, but many questions are about a whole graph: is this molecule toxic, does this protein bind, is this patient's network healthy? Graphs come in different sizes and have no natural node order, so the vectors cannot simply be laid end to end. <b>Pooling</b> turns a graph into a smaller graph, or into one vector, in a way that does not depend on how the nodes are numbered.</p>
+<div class="key">$$(A^{(\text{out})},F^{(\text{out})})=\text{pool}\big(A^{(\text{in})},F^{(\text{in})}\big),\qquad |V_{\text{out}}|<|V_{\text{in}}|$$</div>
+{{M:why}}
+</section>
+
+<section id="flat">
+<h2>Flat pooling</h2>
+<h3 id="readout">Mean, max and sum</h3>
+<p>The simplest pooling reads one vector straight from all node vectors, channel by channel: the mean, the maximum, or the sum of each column of $F$. Each is permutation invariant. They differ in what they can tell apart. The mean cannot distinguish a graph from a doubled copy of itself; the maximum cannot see how many nodes share a value; the sum can, which is one reason the most expressive simple architectures use it.</p>
+<div class="key">$$\mathbf f_G(i)=\max_v F_{v,i},\qquad \frac1{|V|}\sum_vF_{v,i},\qquad \sum_vF_{v,i}$$</div>
+<div class="demo" id="d-read"><h4>Three readouts</h4><p class="hint">Compare the pairs. Which readout tells each pair apart?</p><div class="body"></div></div>
+<h3 id="gated">Attention pooling</h3>
+<p>Some nodes matter more, such as the reactive group of a molecule. Attention pooling scores each node with a small network, normalises the scores with a softmax, and takes the weighted sum:</p>
+<div class="key">$$s_v=\frac{e^{h(F_v)}}{\sum_ue^{h(F_u)}},\qquad \mathbf f_G=\sum_vs_v\tanh(F_v\Theta)$$</div>
+{{M:flat}}
+{{Q:readq}}
+</section>
+
+<section id="hier">
+<h2>Hierarchical pooling</h2>
+<h3 id="coarse">Coarsen step by step</h3>
+<p>Flat pooling throws the graph's structure away in one go. Hierarchical pooling shrinks the graph gradually, with filters between the steps, so that groups of nodes are summarised before groups of groups. There are two ways to shrink: keep the most important nodes, or merge nodes into super nodes.</p>
+<h3 id="topk">Keep the top nodes</h3>
+<p>gPool scores every node by projecting its features onto a learned vector $\mathbf p$, keeps the $k$ highest, and keeps the rows and columns of $A$ for those nodes. The kept features are scaled by a sigmoid of their scores so that $\mathbf p$ receives a gradient. Computing the scores with a GCN filter instead brings the graph structure into the choice.</p>
+<div class="key">$$\mathbf y=\frac{F\mathbf p}{\lVert\mathbf p\rVert},\qquad \text{idx}=\text{top-}k(\mathbf y),\qquad A^{(\text{out})}=A(\text{idx},\text{idx})$$</div>
+<div class="demo" id="d-topk"><h4>Top-k pooling</h4><p class="hint">Turn the projection vector and change k. When does the pooled graph fall apart?</p><div class="body"></div></div>
+<h3 id="super">Super nodes</h3>
+<p>diffpool learns a soft assignment of nodes to clusters with a GCN: $S=\text{softmax}(\text{GCN}(A,F))$, applied row by row, so that each row says how much a node belongs to each super node. The coarse graph and its features follow by matrix products. EigenPooling builds the clusters by spectral clustering instead.</p>
+<div class="key">$$A^{(\text{out})}=S^\top AS,\qquad F^{(\text{out})}=S^\top F$$</div>
+<div class="demo" id="d-diff"><h4>Two super nodes</h4><p class="hint">Make the assignment softer. What happens to the edges between the super nodes?</p><div class="body"></div></div>
+{{M:hier}}
+{{Q:stasq}}
+</section>
+
+<section id="cases">
+<h2>Where this shows up</h2>
+<h3 id="real">Three uses</h3>
+<p><b>Molecular properties.</b> Toxicity, solubility and activity are properties of whole molecules, read out from atom vectors by pooling.</p>
+<p><b>Protein classification.</b> A protein's residue graph is pooled to say whether it is an enzyme, or which family it belongs to.</p>
+<p><b>Patients as graphs.</b> A tumour's cells, or a patient's gene network, can be pooled into one vector to predict outcome.</p>
+</section>
+
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Why sum rather than mean as a readout?</h4>
+<p>The mean only sees proportions, so a graph and two copies of it look the same; the maximum only sees which values occur. The sum keeps how many nodes of each kind there are, which matters for, say, the number of a given group in a molecule.</p></div>
+<div class="qa"><h4>What can go wrong with top-k pooling?</h4>
+<p>Keeping only some nodes can cut the graph into pieces, so later filters cannot pass information across. Scoring nodes with a GCN, or adding back two-hop connections, reduces the problem.</p></div>
+<div class="qa"><h4>Why is diffpool expensive?</h4>
+<p>The assignment matrix is dense, $N\times N_{\text{out}}$, and $S^\top AS$ is dense too, so memory grows with the square of the graph's size.</p></div>
+</section>
+
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>
