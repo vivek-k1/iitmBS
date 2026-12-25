@@ -5,7 +5,7 @@ import { currentTermIndex, termId, termIndex, termLabel, type DegreePlan, type P
 import type { DegreeFile } from "@/lib/types";
 
 type Model = ReturnType<typeof computePlan>;
-type Check = { label: string; met: boolean | null; action?: string };
+type Check = { label: string; met: boolean | null; action?: string; unneeded?: boolean };
 type Milestone = { id: string; label: string; checks: Check[] };
 
 export function milestoneChecks(plan: DegreePlan, model: Model, rules: DegreeFile, catalog: PlanCatalogItem[], pass: ReturnType<typeof gradeScale>["pass"]) {
@@ -41,7 +41,7 @@ export function milestoneChecks(plan: DegreePlan, model: Model, rules: DegreeFil
         met: passed >= courses ? true : end < current ? false : null,
       };
     })
-    : [{ label: start < 0 ? "Set your joining term to check the Foundation checkpoints." : "The May 2024 Foundation checkpoints do not apply to your joining term.", met: null }];
+    : [{ label: start < 0 ? "Set your joining term to check the Foundation checkpoints." : "The May 2024 Foundation checkpoints do not apply to your joining term.", met: null, unneeded: start >= 0 }];
   const firstDiploma = Math.min(...model.diplomaCodes.map((code) => model.firstAttempt[code] ?? Infinity));
   const undatedDiploma = model.diplomaCodes.find((code) => pass[plan.grades[code]] && model.firstPass[code] == null);
   const undatedDegreeRequirement = [...rules.foundation, ...model.diplomaCodes]
@@ -62,7 +62,7 @@ export function milestoneChecks(plan: DegreePlan, model: Model, rules: DegreeFil
         met: courses >= needCourses && doneProjects >= needProjects ? true : end < current ? false : null,
       };
     })
-    : [{ label: Number.isFinite(firstDiploma) ? "The May 2024 Diploma checkpoints do not apply to your first Diploma term." : "Add a dated Diploma attempt to check progress every three terms.", met: null,
+    : [{ label: Number.isFinite(firstDiploma) ? "The May 2024 Diploma checkpoints do not apply to your first Diploma term." : "Add a dated Diploma attempt to check progress every three terms.", met: null, unneeded: Number.isFinite(firstDiploma),
       action: !Number.isFinite(firstDiploma) && undatedDiploma ? `Assign ${undatedDiploma} to its term.` : undefined }];
 
   function deadline(name: string, codes: string[], beginning: number, limit: number): Check {
@@ -191,7 +191,7 @@ export function PlannerEligibility({ model, rules, scale, milestones, selected, 
         {active.checks.map((check) => (
           <li key={check.label} className="flex items-start gap-2 py-2">
             <span className={`shrink-0 rounded px-1.5 py-0.5 text-xs ${check.met ? "bg-good/10 text-good" : "bg-canvas text-muted"}`}>
-              {check.met === true ? "Met" : check.met === false ? "Open" : "Pending"}
+              {check.met === true ? "Met" : check.met === false ? "Open" : check.unneeded ? "Not needed" : "Pending"}
             </span>
             <span>{check.label}</span>
           </li>

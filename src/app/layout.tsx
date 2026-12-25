@@ -52,7 +52,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "IITMBS", statusBarStyle: "black-translucent" },
 };
 
-export const viewport: Viewport = { themeColor: "#0c0c0c" };
+export const viewport: Viewport = { themeColor: "#ffffff" };
 
 const themeBoot = `(function(){try{var t=localStorage.getItem('companion-theme');if(t!=='paper'&&t!=='light'&&t!=='pink')t='dark';document.documentElement.dataset.theme=t;document.documentElement.classList.toggle('dark',t==='dark');}catch(e){}})();`;
 

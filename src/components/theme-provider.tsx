@@ -29,6 +29,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const root = document.documentElement;
     root.dataset.theme = theme;
     root.classList.toggle("dark", theme === "dark");
+    // The bar of the phone browser takes the colour of the site's own bar.
+    const bar = getComputedStyle(root).getPropertyValue("--bar").trim();
+    if (bar) document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => meta.setAttribute("content", bar));
   }, [theme]);
   function setTheme(next: Theme) {
     setThemeState(next);
