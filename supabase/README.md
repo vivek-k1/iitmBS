@@ -69,6 +69,8 @@ migrations/0009_lock_role_lookup.sql  nobody can look up another user's role
 migrations/0010_profile_name_guard.sql  display name length cap and lock
 migrations/0011_size_limits.sql     size limits on user-written fields
 migrations/0017_ai_usage.sql        Ask AI daily quota per signed-in student
+migrations/0018_admin_directory.sql  admin page: user directory and Ask AI usage
+migrations/0019_profile_email_private.sql  email addresses only for the admin page; long names can sign in
 functions/approve-suggestion/       moderator "approve" → GitHub pull request
 functions/contact-email/           direct contact address for signed-in users
 functions/ai-explain/              signed-in "Ask AI" on course pages (Anthropic Haiku)

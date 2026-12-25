@@ -146,7 +146,7 @@ export function ModeratePanel({ courseNames }: { courseNames: Record<string, str
         if (!session) throw new Error("Sign in again to approve this report.");
         const response = await fetch(config.supabaseUrl + "/functions/v1/approve-suggestion", {
           method: "POST",
-          headers: { apikey: config.supabaseAnonKey, Authorization: "Bearer " + session.access_token, "Content-Type": "application/json" },
+          headers: { Authorization: "Bearer " + session.access_token, "Content-Type": "application/json" },
           body: JSON.stringify({ id: item.row.id }),
         });
         const body = await response.json();
