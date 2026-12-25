@@ -67,7 +67,7 @@ export function PyqProgressCard() {
         <Link href="/practice" className="text-sm text-accent hover:underline">All papers</Link>
       </div>
       {rows.length === 0 && review.length === 0 ? (
-        <div className="panel mt-3 p-5 text-sm text-muted">No papers in progress. <Link href="/practice" className="text-accent hover:underline">Practise a past paper</Link>; your unfinished papers and mistakes show here on every device you sign in on.</div>
+        <div className="panel mt-3 p-5 text-sm text-muted">No papers in progress. <Link href="/practice" className="text-accent hover:underline">Practise a past paper</Link>; your unfinished papers and mistakes show here{user ? " on every device you sign in on" : ""}.</div>
       ) : (
         <div className="mt-3 grid gap-3 md:grid-cols-2">
           {rows.length > 0 && (

@@ -1,5 +1,11 @@
 # IITMBS upgrade plan
 
+Status, 25 Dec 2026: problems 1, 3 to 9, 11 and 13 are done. The landing page then changed further: a heading for the whole
+site, one feature shown at a time, scroll transitions, site numbers and a Christmas touch. The "unofficial" line was
+removed from the landing page at Vivek's request. Problem 2 (week wise data) waits for a yes on the cost: 18,186 questions,
+about 7,000 of them mostly pictures. Problems 10 and 12 turned out to be fine already: the keyboard hint is hidden on real
+phones, and the whole card is the link on Important links.
+
 Reviewed on 25 Dec 2026 on the live site, signed out, in the Paper theme: 10 pages plus one paper (CS3002 End term),
 at phone (390px) and laptop (1366px) size. Not checked: signed-in pages, a real phone, a slow network,
 and the dark theme beyond the footer.

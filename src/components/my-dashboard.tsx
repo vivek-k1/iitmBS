@@ -90,6 +90,8 @@ export function MyDashboard({
           </p>
           {enabled && <button type="button" onClick={signIn} className="mt-4 rounded-full bg-accent px-5 py-2 text-sm text-on-accent">Sign in with Google</button>}
         </div>
+        {/* Papers started on this device show without an account too. */}
+        <div className="mt-8"><PyqProgressCard /></div>
       </div>
     );
   }

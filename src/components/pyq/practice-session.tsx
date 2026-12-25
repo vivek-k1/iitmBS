@@ -9,6 +9,7 @@ import { loadPractice, sourcePaperId, touchLists, updateMistakes } from "@/lib/p
 import { deleteDrawings, questionKey, redoDrawing, setActiveDrawing, undoDrawing, type Brush } from "@/lib/pyq/drawings";
 import { syncPyq } from "@/lib/pyq/sync";
 import { gradeQuestion, hasResponse, nextStatus, parseRational } from "@/lib/pyq/grade";
+import { loadWeeks, weekLabel } from "@/lib/pyq/weeks";
 import { useCompanion } from "../companion-provider";
 import { DialogActions, MoreMenu, PracticeDialog, type MenuItem } from "./practice-dialogs";
 import {
@@ -1023,6 +1024,7 @@ function Review({ paper, rows, earned, max, total, filter, setFilter, onClose }:
             {counts.wrong > 0 && !paper.id.startsWith("review-") && <Link href={`/practice/session/?paper=review-${paper.code.toLowerCase()}&fresh=1`} className="inline-flex min-h-11 items-center rounded-full bg-accent px-4 text-sm text-on-accent">Practise your mistakes</Link>}
           </div>
         </section>
+        {!paper.id.startsWith("week-") && attempted > 0 && <WeakWeeks code={paper.code} missed={rows.filter((row) => ["wrong", "skipped"].includes(outcome(row))).map((row) => row.question.questionId)} />}
         <div role="group" aria-label="Filter questions" className="mt-5 flex flex-wrap gap-2">
           {Object.keys(LABELS).filter((item) => item === "all" || counts[item] > 0).map((item) => (
             <button key={item} type="button" aria-pressed={filter === item} onClick={() => setFilter(item)} className={`min-h-9 rounded-full border px-3 text-sm ${filter === item ? "border-accent bg-accent text-on-accent" : "border-line hover:bg-hover"}`}>{LABELS[item]} {counts[item]}</button>
@@ -1033,6 +1035,37 @@ function Review({ paper, rows, earned, max, total, filter, setFilter, onClose }:
         </ul>
       </div>
     </div>
+  );
+}
+
+/** The weeks most of the wrong and skipped answers came from. Shows nothing for a course that is not sorted into weeks. */
+function WeakWeeks({ code, missed }: { code: string; missed: string[] }) {
+  const [weeks, setWeeks] = useState<{ week: string; label: string; count: number }[]>([]);
+  const list = missed.join(" ");
+  useEffect(() => {
+    let live = true;
+    if (!list) { setWeeks([]); return; }
+    void loadWeeks(code).then((data) => {
+      if (!live || !data) return;
+      const wanted = new Set(list.split(" "));
+      setWeeks(Object.entries(data.weeks).map(([week, ids]) => ({ week, label: weekLabel(data, week), count: ids.filter((id) => wanted.has(id)).length }))
+        .filter((item) => item.count > 0).sort((a, b) => b.count - a.count || Number(a.week) - Number(b.week)).slice(0, 3));
+    });
+    return () => { live = false; };
+  }, [code, list]);
+  if (!weeks.length) return null;
+  return (
+    <section aria-labelledby="pyq-weak" className="mt-4 rounded-2xl border border-line bg-surface p-5">
+      <h2 id="pyq-weak" className="font-sans text-base font-semibold text-ink">Revise these weeks next</h2>
+      <ul className="mt-1 divide-y divide-line">
+        {weeks.map((item) => (
+          <li key={item.week} className="relative flex items-center gap-3 py-3 text-sm hover:bg-hover">
+            <Link href={`/practice/session/?paper=week-${code.toLowerCase()}-${item.week}`} className="min-w-0 flex-1 font-medium text-ink after:absolute after:inset-0 after:content-['']">{item.label}</Link>
+            <span className="shrink-0 text-xs text-muted">{item.count} missed</span><span aria-hidden="true" className="text-accent">Practise</span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
