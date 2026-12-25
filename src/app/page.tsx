@@ -40,7 +40,7 @@ export default function Page() {
       assessments={termAssessments(dates, term.term, term.courses, loadGrading())}
       resources={resources}
       catalog={loadCatalog().sections}
-      pyq={pyqFacts(Object.fromEntries(loadCourses().map((course) => [course.code, decodeText(course.title)])))}
+      pyq={pyqFacts(Object.fromEntries(loadCourses().map((course) => [course.code, decodeText(course.title)])), lectures.reduce((sum, course) => sum + course.keys.length, 0))}
     />
   </>);
 }

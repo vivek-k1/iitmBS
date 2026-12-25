@@ -1,4 +1,4 @@
-import { Check, Sparkles } from "lucide-react";
+import { Check, Play, Sparkles } from "lucide-react";
 
 /** Small moving pictures of the PYQ features, drawn with CSS only. The landing page and "What's new" share them. */
 
@@ -67,5 +67,30 @@ export function DrawDemo() {
       <ellipse className="demo-draw" pathLength={1} style={{ animationDelay: "1300ms" }} cx="140" cy="38" rx="24" ry="24" stroke="var(--accent)" strokeWidth="2.5" />
       <path className="demo-draw" pathLength={1} style={{ animationDelay: "1700ms" }} d="M206 60q-16-4-34-14M181 42l-10 3 5 9" stroke="var(--good)" strokeWidth="2.5" />
     </svg>
+  );
+}
+
+export function LectureDemo() {
+  return (
+    <div aria-hidden="true" className="space-y-2 text-xs">
+      {[["1.1", "Introduction", 100], ["1.2", "First examples", 100], ["1.3", "A worked problem", 55], ["1.4", "Practice", 0]].map(([n, title, done], i) => (
+        <div key={n} className="demo-stagger flex items-center gap-3 rounded-xl border border-line bg-surface px-3 py-2" style={{ animationDelay: `${i * 110}ms` }}>
+          <span className={`grid size-6 shrink-0 place-items-center rounded-full ${done === 100 ? "bg-good text-canvas" : "bg-accent/15 text-accent"}`}>{done === 100 ? <Check className="size-3.5" /> : <Play className="size-3" fill="currentColor" />}</span>
+          <span className="min-w-0 flex-1"><span className="block truncate text-ink">{title}</span><span className="mt-1 block h-1 overflow-hidden rounded-full bg-hover"><span className="demo-grow block h-full rounded-full bg-accent" style={{ width: `${done}%`, animationDelay: `${300 + i * 110}ms` }} /></span></span>
+          <span className="mono text-muted">{n}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function GradeDemo() {
+  return (
+    <div aria-hidden="true" className="flex items-center justify-center gap-6 text-xs">
+      <svg viewBox="0 0 100 100" className="size-28 shrink-0 -rotate-90" fill="none" strokeWidth="9" strokeLinecap="round">
+        <circle cx="50" cy="50" r="42" stroke="var(--line)" /><circle className="demo-draw" pathLength={1} cx="50" cy="50" r="42" stroke="var(--accent)" style={{ ["--to" as string]: 0.2 }} />
+      </svg>
+      <div className="demo-late"><p className="font-serif text-4xl leading-none text-heading">A</p><p className="mt-2 text-muted">Needs 74 in the</p><p className="text-muted">end term exam</p></div>
+    </div>
   );
 }

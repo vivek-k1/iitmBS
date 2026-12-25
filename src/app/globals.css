@@ -286,19 +286,51 @@ html[data-theme="light"] .bg-accent\/15 { background-color: #e2e9ee; }
 @keyframes demo-grow { from { width: 0; } }
 @keyframes demo-late { 0%, 55% { opacity: 0; transform: translateY(4px); } }
 @keyframes demo-right { 0%, 40% { border-color: var(--line); } }
-@keyframes demo-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes demo-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: var(--to, 0); } }
+@keyframes demo-stagger { from { opacity: 0; transform: translateY(10px); } }
 @keyframes demo-slide { 0%, 40% { transform: none; } 50%, 90% { transform: translateX(100%); } }
 @keyframes demo-first { 0%, 40%, 100% { color: var(--on-accent); } 50%, 90% { color: var(--muted); } }
 @keyframes demo-second { 0%, 40%, 100% { color: var(--muted); } 50%, 90% { color: var(--on-accent); } }
 .demo-first { color: var(--on-accent); }
 .demo-second { color: var(--muted); }
-.demo-draw { stroke-dasharray: 1; }
+.demo-draw { stroke-dasharray: 1; stroke-dashoffset: var(--to, 0); }
 @media (prefers-reduced-motion: no-preference) {
   .demo-grow { animation: demo-grow 700ms ease-out backwards; }
+  .demo-stagger { animation: demo-stagger 600ms cubic-bezier(.2,.8,.2,1) backwards; }
   .demo-late { animation: demo-late 1.8s ease-out; }
   .demo-right { animation: demo-right 1.6s ease-out; }
   .demo-draw { animation: demo-draw 900ms ease-in-out backwards; }
   .demo-slide { animation: demo-slide 6s ease-in-out infinite; }
   .demo-first { animation: demo-first 6s ease-in-out infinite; }
   .demo-second { animation: demo-second 6s ease-in-out infinite; }
+}
+
+/* Landing page: sections rise in when scrolled to, one feature is shown at a time. */
+.reveal { transition: opacity 900ms cubic-bezier(.2,.7,.2,1), transform 900ms cubic-bezier(.2,.7,.2,1); }
+.reveal[data-reveal="wait"] { opacity: 0; transform: translateY(28px); transition: none; }
+.feature-stage {
+  background:
+    radial-gradient(120% 90% at 15% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%),
+    radial-gradient(90% 80% at 100% 100%, color-mix(in srgb, var(--amber) 16%, transparent), transparent 65%),
+    var(--surface);
+  border: 1px solid var(--line);
+}
+@keyframes feature-in { from { opacity: 0; transform: translateY(18px) scale(.985); filter: blur(5px); } }
+@keyframes feature-timer { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes promise-in { from { opacity: 0; transform: translateY(.7em); filter: blur(4px); } }
+.feature-timer { animation: feature-timer linear both; }
+@media (prefers-reduced-motion: no-preference) {
+  .feature-in { animation: feature-in 700ms cubic-bezier(.2,.8,.2,1) both; }
+  .promise-in { animation: promise-in 600ms cubic-bezier(.2,.8,.2,1) both; }
+}
+
+/* Christmas on the first screen. */
+.festive-bulb { box-shadow: 0 0 7px 1px color-mix(in srgb, currentColor 60%, transparent); }
+.festive-flake { background: color-mix(in srgb, #8fb2e6 70%, transparent); opacity: 0; }
+.dark .festive-flake { background: rgb(255 255 255 / .75); }
+@keyframes festive-glow { 50% { opacity: .35; box-shadow: none; } }
+@keyframes festive-fall { 0% { opacity: 0; transform: translate(0, -10px); } 12% { opacity: .9; } 80% { opacity: .7; } 100% { opacity: 0; transform: translate(var(--sway), 620px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .festive-bulb { animation: festive-glow 2.4s ease-in-out infinite; }
+  .festive-flake { animation: festive-fall linear infinite; }
 }

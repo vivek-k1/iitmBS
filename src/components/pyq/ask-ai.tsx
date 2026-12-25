@@ -99,7 +99,7 @@ export default function AskAi({ paper, question, response, revealed, correct, as
     <section ref={box} aria-label="Ask AI about this question" className="mt-4 scroll-mb-40 scroll-mt-4 rounded-xl border border-line bg-surface p-4 text-sm">
       <div className="flex items-center gap-2">
         <Sparkles aria-hidden="true" className="size-4 text-accent" />
-        <h3 className="text-base">Ask AI</h3>
+        <h3 className="whitespace-nowrap text-base">Ask AI</h3>
         <span className="text-xs text-muted">{revealed ? "about this question" : "hints only, until you check the answer"}</span>
         <button type="button" className="-my-2 -mr-2 ml-auto min-h-10 rounded-full px-3 text-xs text-muted hover:bg-hover hover:text-ink" onClick={() => setOpen(false)}>Close</button>
       </div>

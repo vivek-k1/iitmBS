@@ -8,7 +8,9 @@ import { browserClient } from "@/lib/supabase";
 import { decodeText } from "@/lib/utils";
 import { indexText, lectureMatches, matchesQuery, norm } from "@/lib/search";
 import { useCompanion } from "./companion-provider";
-import { ContinuePaper, LandingFeatures, type PyqFacts } from "./landing-features";
+import { FestiveHero } from "./festive-hero";
+import { ContinuePaper, LandingFeatures, LandingStats, type PyqFacts } from "./landing-features";
+import { Reveal } from "./reveal";
 import { ResourceStatus, ResourceStatusProvider } from "./resource-status";
 import { TermSource } from "./page-heading";
 import type { CatalogSection, CourseSummary, SearchCourse } from "@/lib/types";
@@ -284,37 +286,21 @@ function DateStage({ dates }: { dates: TermDates }) {
   );
 }
 
-function CourseRibbons({ courses }: { courses: CourseSummary[] }) {
-  const unique = [...new Map(courses.map((course) => [course.code, course])).values()];
-  const count = Math.min(26, unique.length);
-  if (count === 0) return null;
+const PROMISES = ["Past papers with solutions", "Week wise questions", "Lectures and notes", "AI help on any question", "Grades and degree plan"];
 
-  const sampled = Array.from({ length: count }, (_, index) => unique[Math.floor(index * unique.length / count)]);
-  const rows = [
-    sampled.filter((_, index) => index % 2 === 0),
-    sampled.filter((_, index) => index % 2 === 1).reverse(),
-  ];
-
+/** What the site has, one line at a time under the heading. Screen readers get the whole list at once. */
+function Promises() {
+  const [at, setAt] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setInterval(() => { if (!document.hidden) setAt((n) => (n + 1) % PROMISES.length); }, 2600);
+    return () => window.clearInterval(id);
+  }, []);
   return (
-    <nav aria-label="Featured courses" className="divide-y divide-line border-b border-line bg-surface/80">
-      {rows.filter((row) => row.length).map((row, index) => (
-        <div key={index} className="marquee">
-          <div className={`marquee-track${index === 1 ? " reverse" : ""}`}>
-            {[false, true].map((repeat) => (
-              <div key={String(repeat)} className={repeat ? "marquee-copy" : "flex"} aria-hidden={repeat || undefined}>
-                {row.map((course) => (
-                  <Link key={course.code} href={`/courses/${course.stem}`} tabIndex={repeat ? -1 : undefined}
-                    className="group flex items-baseline gap-2.5 whitespace-nowrap rounded-full px-5 py-2.5 hover:bg-hover">
-                    <span className="mono text-xs text-accent">{course.code}</span>
-                    <span className="text-sm text-ink group-hover:text-accent">{decodeText(course.title)}</span>
-                  </Link>
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
-      ))}
-    </nav>
+    <p className="mt-3 text-lg leading-snug text-muted sm:text-xl lg:mt-5">
+      <span className="sr-only">{PROMISES.join(", ")}</span>
+      <span aria-hidden="true" key={at} className="promise-in inline-block text-accent">{PROMISES[at]}</span>
+    </p>
   );
 }
 
@@ -384,6 +370,7 @@ export function LandingHome({
   const active = enrollments.filter((code) => byCode[code]);
   const today = assessmentToday();
   const nextExam = nextAssessment(assessments, active, today);
+  const endTerm = dates.items.find((item) => /^end term exam/i.test(item.title) && item.date >= today);
   const examCourses = nextExam ? active.filter((code) => nextExam.codes.includes(code)) : [];
   const activeLevel = LEVELS.find((item) => item.id === level) || LEVELS[0];
   const sections = catalog.filter((section) => activeLevel.ids.includes(section.id));
@@ -394,17 +381,16 @@ export function LandingHome({
         <HeroAtmosphere />
         <div className="landing-pad relative z-10 grid gap-6 pb-8 pt-7 lg:grid-cols-[minmax(0,1.4fr)_minmax(18rem,0.7fr)] lg:items-center lg:gap-16 lg:py-16">
           <div className="flex min-w-0 flex-col items-start">
+            <FestiveHero exam={endTerm ? `End term on ${shortDate(endTerm.date)}, all the best` : undefined} />
             <p className="landing-rise mono text-[11px] uppercase tracking-[0.24em] text-accent">IITMBS · IIT Madras BS</p>
             <h1 className="landing-rise mt-2.5 max-w-[23ch] text-balance text-[clamp(2rem,7.5vw,2.875rem)] font-medium leading-[1.05] tracking-[-0.03em] lg:mt-4 lg:text-[clamp(3rem,4.7vw,4.5rem)]" style={{ animationDelay: "70ms" }}>
-              Practise IIT Madras BS past papers, week by week.
+              Everything for your IIT Madras BS, in one place.
             </h1>
-            <p className="landing-rise order-1 mt-3 max-w-xl text-base leading-relaxed text-muted lg:order-none lg:mt-5" style={{ animationDelay: "130ms" }}>
-              {pyq.papers} past papers from {pyq.courses} courses with answer keys, hints and solutions. Lectures, notes, grades and your term are here too.
-            </p>
+            <div className="landing-rise" style={{ animationDelay: "120ms" }}><Promises /></div>
             <LandingSearch summaries={summaries} pyqCodes={pyq.codes} />
             <div className="landing-rise order-2 mt-4 flex flex-wrap gap-2 lg:order-none lg:mt-6" style={{ animationDelay: "240ms" }}>
               <Link href="/practice" className="inline-flex min-h-11 items-center rounded-full bg-accent px-5 py-2 text-sm font-medium shadow-sm transition hover:-translate-y-0.5" style={{ color: "var(--on-accent)" }}>
-                Practise PYQs
+                Practise past papers
               </Link>
               <Link href="/courses" className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface/90 px-4 py-2 text-sm shadow-sm transition hover:-translate-y-0.5 hover:bg-hover sm:px-5">
                 Browse courses
@@ -414,7 +400,7 @@ export function LandingHome({
                   My dashboard
                 </Link>
               ) : (
-                <Link href="/tools/my-term" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface/90 px-4 py-2 text-sm shadow-sm transition hover:-translate-y-0.5 hover:bg-hover sm:px-5">
+                <Link href="/tools/my-term" className="hidden min-h-11 items-center gap-2 rounded-full border sm:inline-flex border-line bg-surface/90 px-4 py-2 text-sm shadow-sm transition hover:-translate-y-0.5 hover:bg-hover sm:px-5">
                   Set up my term
                 </Link>
               )}
@@ -424,13 +410,11 @@ export function LandingHome({
         </div>
       </section>
 
-      <CourseRibbons courses={summaries} />
-
-      <div className="landing-pad space-y-12 pb-2 pt-10 sm:space-y-14 sm:pt-12 lg:space-y-16 lg:pt-16">
+      <div className="landing-pad space-y-14 pb-2 pt-12 sm:space-y-20 sm:pt-16 lg:space-y-28 lg:pt-24">
         <ContinuePaper />
         {/* Someone who has picked courses sees them first; a new visitor sees what the site can do. */}
-        {active.length === 0 && <LandingFeatures pyq={pyq} />}
-        <section>
+        {active.length === 0 && <><Reveal><LandingFeatures pyq={pyq} /></Reveal><Reveal><LandingStats pyq={pyq} /></Reveal></>}
+        <Reveal><section>
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h2 className="landing-section-title">Your term on IITMBS</h2>
             {active.length > 0 && <Link href="/tools/my-term" className="text-sm text-accent">Edit my courses</Link>}
@@ -490,11 +474,11 @@ export function LandingHome({
               })}
             </div>
           )}
-        </section>
+        </section></Reveal>
 
-        {active.length > 0 && <LandingFeatures pyq={pyq} />}
+        {active.length > 0 && <><Reveal><LandingFeatures pyq={pyq} /></Reveal><Reveal><LandingStats pyq={pyq} /></Reveal></>}
 
-        <section>
+        <Reveal><section>
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h2 className="landing-section-title">Course catalogue</h2>
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-accent">
@@ -561,9 +545,9 @@ export function LandingHome({
               ))}
             </div>
           </div>
-        </section>
+        </section></Reveal>
 
-        <section aria-labelledby="home-study-tools">
+        <Reveal><section aria-labelledby="home-study-tools">
           <h2 id="home-study-tools" className="landing-section-title">Study tools</h2>
           <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
             {TOOLS.map((tool) => (
@@ -573,9 +557,9 @@ export function LandingHome({
               </Link>
             ))}
           </div>
-        </section>
+        </section></Reveal>
 
-        <section className="panel p-5">
+        <Reveal><section className="panel p-5">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <h2 className="text-2xl">Useful resources</h2>
             <Link href="/about/links" className="text-sm text-accent">All important links</Link>
@@ -591,9 +575,9 @@ export function LandingHome({
               ))}
             </ResourceStatusProvider>
           </div>
-        </section>
+        </section></Reveal>
 
-        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <Reveal className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
           <section id="calendar" aria-labelledby="home-calendar-title" className="panel scroll-mt-24 overflow-hidden">
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-line bg-hover/50 px-4 py-3 sm:px-5">
               <h2 id="home-calendar-title" className="text-2xl">Calendar</h2>
@@ -624,9 +608,9 @@ export function LandingHome({
             </ul>
             <Link href="/scam-alert" className="mt-4 inline-flex min-h-10 items-center rounded-full border border-line px-3.5 text-sm font-medium text-accent hover:border-accent/40 hover:bg-hover">Read the scam alert</Link>
           </section>
-        </div>
+        </Reveal>
 
-        <ShareBand />
+        <Reveal><ShareBand /></Reveal>
       </div>
     </div>
   );

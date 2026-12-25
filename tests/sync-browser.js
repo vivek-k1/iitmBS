@@ -434,12 +434,12 @@ async (page) => {
     results.legacyGuest = "Pre-update guest course and mark migrated on a browser with no sign-in history"
 
     await guest.p.clock.setFixedTime(new Date("2026-12-17T12:00:00Z"))
-    await visit(guest.p, "/", "Practise IIT Madras BS past papers, week by week.")
+    await visit(guest.p, "/", "Everything for your IIT Madras BS, in one place.")
     await guest.p.getByText("Next assessment", { exact: true }).waitFor()
     if (term === "Sep 2026") {
       await guest.p.getByText("Programming exam window · 19–20 Dec · Check your slot · CS1002").waitFor()
     }
-    const pastPapers = guest.p.getByRole("link", { name: "Past papers", exact: true })
+    const pastPapers = guest.p.getByRole("link", { name: "Practise past papers", exact: true })
     if (!(await pastPapers.getAttribute("href"))?.startsWith("/practice")) fail("Home past papers shortcut did not open Practice")
     results.home = "Home showed the selected course’s next assessment and linked directly to Practice"
 

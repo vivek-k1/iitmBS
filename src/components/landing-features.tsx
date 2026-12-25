@@ -1,45 +1,126 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
-import { ArrowRight } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowRight, BookOpenCheck, CalendarRange, Clapperboard, GraduationCap, PencilLine, Sparkles, Timer } from "lucide-react";
 import { loadCatalog } from "@/lib/pyq/collect";
 import { PYQ_SYNC_EVENT, readLocal } from "@/lib/pyq/sync";
-import { AskDemo, DrawDemo, ModeDemo, SolutionDemo, WeekDemo, type WeekCount } from "./pyq/feature-demos";
+import { AskDemo, DrawDemo, GradeDemo, LectureDemo, ModeDemo, SolutionDemo, WeekDemo, type WeekCount } from "./pyq/feature-demos";
 import { describeAttempt } from "./pyq/pyq-progress-card";
+import { useSeen } from "./reveal";
 
-/** Counted from the paper catalogue when the site is built. */
-export type PyqFacts = { papers: string; courses: number; solutions: string; codes: string[]; sample: { code: string; name: string; weeks: WeekCount[] } };
+/** Counted from the site's own data when it is built. */
+export type PyqFacts = { papers: number; courses: number; solutions: number; lectures: number; codes: string[]; sample: { code: string; name: string; weeks: WeekCount[] } };
+/** 1742 becomes "1,700+". */
+export const rounded = (count: number) => `${(Math.floor(count / 100) * 100).toLocaleString("en-IN")}+`;
 
-function Card({ href, title, text, label, big = false, children }: { href: string; title: string; text: string; label?: string; big?: boolean; children: ReactNode }) {
+const STAY = 6500;
+
+/** One feature at a time: the open one tells its story and shows a small live picture, then hands over to the next. */
+export function LandingFeatures({ pyq }: { pyq: PyqFacts }) {
+  const { code, name, weeks } = pyq.sample;
+  const items: { title: string; text: string; href: string; go: string; icon: typeof Timer; demo: ReactNode }[] = [
+    { title: "Past papers, solved", text: `${rounded(pyq.papers)} papers from ${pyq.courses} courses with answer keys, and step by step solutions for ${rounded(pyq.solutions)} questions.`, href: "/practice", go: "Open past papers", icon: BookOpenCheck, demo: <SolutionDemo /> },
+    { title: "Week wise PYQs", text: `Past questions sorted by week and topic. Revise week 3 with only week 3 questions. Shown: ${name}.`, href: `/practice/?code=${code}&exam=weekwise`, go: "See a course by week", icon: CalendarRange, demo: <WeekDemo weeks={weeks} /> },
+    { title: "Learn, or sit the exam", text: "Learning mode checks each answer at once. Exam mode runs the clock and gives a score at the end.", href: "/practice", go: "Pick a paper", icon: Timer, demo: <ModeDemo /> },
+    { title: "Ask AI", text: "Stuck on a question? Ask about it in English or Hinglish. Free with Google sign-in, 20 questions a day.", href: "/practice", go: "Try it on a question", icon: Sparkles, demo: <AskDemo /> },
+    { title: "Draw and rough sheet", text: "Write on the question itself or on a rough sheet. It is still there when you come back.", href: "/practice", go: "Start writing", icon: PencilLine, demo: <DrawDemo /> },
+    { title: "Lectures and notes", text: `${rounded(pyq.lectures)} lectures by week, with your progress, syllabus and the best resources for each course.`, href: "/courses", go: "Browse courses", icon: Clapperboard, demo: <LectureDemo /> },
+    { title: "Grades and degree plan", text: "See the marks you still need for the grade you want, and what is left of your degree.", href: "/tools/calculator", go: "Open the calculator", icon: GraduationCap, demo: <GradeDemo /> },
+  ];
+  const [box, seen] = useSeen<HTMLElement>("0px 0px -25% 0px");
+  const [at, setAt] = useState(0);
+  const [visible, setVisible] = useState(false);
+  const [rest, setRest] = useState(false);
+  const [auto, setAuto] = useState(false);
+  useEffect(() => { setAuto(!window.matchMedia("(prefers-reduced-motion: reduce)").matches); }, []);
+  useEffect(() => {
+    if (!box.current) return;
+    const watch = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.35 });
+    watch.observe(box.current);
+    return () => watch.disconnect();
+  }, [box]);
+  const moving = auto && visible && !rest;
   return (
-    <li className={big ? "lg:col-span-3" : "lg:col-span-2"}>
-      <Link href={href} aria-label={label || title} className="panel group flex h-full flex-col gap-4 p-4 transition-colors hover:border-accent/40 hover:bg-hover focus-visible:border-accent/40 sm:p-5">
-        <span>
-          <span className={`flex items-center gap-2 font-serif leading-snug text-heading group-hover:text-accent ${big ? "text-xl sm:text-2xl" : "text-lg sm:text-xl"}`}>{title}<ArrowRight aria-hidden="true" className="size-4 shrink-0 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" /></span>
-          <span className="mt-1 block text-sm leading-relaxed text-muted">{text}</span>
-        </span>
-        <span className="mt-auto block">{children}</span>
-      </Link>
-    </li>
+    <section ref={box} aria-labelledby="home-features" onPointerEnter={(event) => { if (event.pointerType === "mouse") setRest(true); }} onPointerLeave={() => setRest(false)}
+      onFocus={() => setRest(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setRest(false); }}>
+      <h2 id="home-features" className="landing-section-title">What you can do here</h2>
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-14">
+        <ul>
+          {items.map((item, i) => {
+            const open = i === at, Icon = item.icon;
+            return (
+              <li key={item.title} className={`feature-row relative border-line ${i ? "border-t" : ""}`}>
+                <h3 className="font-sans">
+                  <button type="button" id={`feature-${i}`} aria-expanded={open} aria-controls={`feature-panel-${i}`} onClick={() => { setAt(i); setAuto(false); }}
+                    className={`flex min-h-14 w-full items-center gap-3 py-2 text-left text-base transition-colors duration-300 lg:text-lg ${open ? "font-medium text-ink" : "text-muted hover:text-ink"}`}>
+                    <Icon aria-hidden="true" strokeWidth={1.6} className={`size-5 shrink-0 transition-colors duration-300 ${open ? "text-accent" : ""}`} />{item.title}
+                  </button>
+                </h3>
+                <div id={`feature-panel-${i}`} role="region" aria-labelledby={`feature-${i}`} inert={!open} className={`grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
+                  <div className="overflow-hidden">
+                    <p className="max-w-md pl-8 text-sm leading-relaxed text-muted">{item.text}</p>
+                    <div className="feature-stage ml-8 mt-4 grid min-h-52 place-items-center rounded-2xl p-4 lg:hidden">{open && seen && <div className="feature-in w-full max-w-sm">{item.demo}</div>}</div>
+                    <Link href={item.href} className="group ml-8 inline-flex min-h-12 items-center gap-1.5 text-sm font-medium text-accent">{item.go}<ArrowRight aria-hidden="true" className="size-4 transition-transform duration-300 group-hover:translate-x-1" /></Link>
+                  </div>
+                </div>
+                {/* How long the open one still stays. It moves on when full. */}
+                {open && auto && <span aria-hidden="true" key={at} className="feature-timer absolute inset-x-0 -top-px h-px origin-left bg-accent" style={{ animationDuration: `${STAY}ms`, animationPlayState: moving ? "running" : "paused" }} onAnimationEnd={() => setAt((at + 1) % items.length)} />}
+              </li>
+            );
+          })}
+        </ul>
+        <div aria-hidden="true" className="feature-stage sticky top-24 hidden h-[26rem] place-items-center overflow-hidden rounded-[28px] p-10 lg:grid">
+          {seen && <div key={at} className="feature-in w-full max-w-md [&_.text-xs]:text-sm">{items[at].demo}</div>}
+        </div>
+      </div>
+    </section>
   );
 }
 
-export function LandingFeatures({ pyq }: { pyq: PyqFacts }) {
-  const { code, name, weeks } = pyq.sample, paper = `/practice/?code=${code}`;
+/** Counts up once, the first time it is seen. */
+function Count({ to, run }: { to: number; run: boolean }) {
+  const [now, setNow] = useState(to);
+  const from = useRef<number | null>(null);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setNow(to); return; }
+    if (!run) { setNow(0); return; }
+    const begin = from.current ?? 0, start = performance.now();
+    let frame = 0;
+    const tick = (time: number) => {
+      const t = Math.min(1, (time - start) / 1600), value = Math.round(begin + (to - begin) * (1 - (1 - t) ** 4));
+      from.current = value;
+      setNow(value);
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [run, to]);
+  return <span className="tabular-nums">{now.toLocaleString("en-IN")}+</span>;
+}
+
+/** Site numbers. Visits come from the visit counter, rounded down to full thousands. */
+export function LandingStats({ pyq }: { pyq: PyqFacts }) {
+  const [box, seen] = useSeen<HTMLElement>("0px 0px -15% 0px");
+  const [visits, setVisits] = useState(10000);
+  useEffect(() => {
+    const on = (event: Event) => { const live = Number((event as CustomEvent<{ visits?: number }>).detail?.visits); if (live > 10000) setVisits(Math.floor(live / 1000) * 1000); };
+    window.addEventListener("companion-traffic", on);
+    return () => window.removeEventListener("companion-traffic", on);
+  }, []);
+  const floor = (count: number) => Math.floor(count / 100) * 100;
   return (
-    <section aria-labelledby="home-pyq">
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 id="home-pyq" className="landing-section-title">Practise for your next exam</h2>
-        <Link href="/practice" className="text-sm text-accent">All courses with past papers</Link>
+    <section ref={box} aria-label="IITMBS in numbers" className="grid grid-cols-2 gap-x-6 gap-y-8 border-y border-line py-8 sm:py-10 lg:grid-cols-[1.5fr_1fr_1fr_1fr] lg:items-end">
+      <div className="col-span-2 lg:col-span-1">
+        <p className="font-serif text-5xl leading-none tracking-tight text-accent sm:text-6xl"><Count to={visits} run={seen} /></p>
+        <p className="mt-2 text-sm text-ink">visits and counting. Thank you!</p>
       </div>
-      <ul className="mt-5 grid gap-3 lg:grid-cols-6">
-        <Card big href={`${paper}&exam=weekwise`} title="Week wise PYQs" text={`Past questions of a course, sorted by week and topic. Revise week 3 with only week 3 questions. Shown here: ${name}.`}><WeekDemo weeks={weeks} /></Card>
-        <Card big href="/practice" label="Past papers" title="Past papers with solutions" text={`${pyq.papers} papers from ${pyq.courses} courses with answer keys, and hints and step by step solutions for ${pyq.solutions} questions.`}><SolutionDemo /></Card>
-        <Card href="/practice" title="Learn, or sit the exam" text="Learning mode checks each answer at once. Exam mode runs the clock and gives a score at the end."><ModeDemo /></Card>
-        <Card href="/practice" title="Ask AI" text="Stuck on a question? Ask about it in English or Hinglish. Free with Google sign-in, 20 questions a day."><AskDemo /></Card>
-        <Card href="/practice" title="Draw and rough sheet" text="Write on the question itself, or keep a rough sheet for it. It is still there when you come back."><DrawDemo /></Card>
-      </ul>
+      {([[pyq.papers, "past papers"], [pyq.solutions, "solved questions"], [pyq.lectures, "lectures"]] as const).map(([value, label], i) => (
+        <div key={label} className={i === 2 ? "max-lg:col-span-2" : ""}>
+          <p className="font-serif text-3xl leading-none text-heading sm:text-4xl"><Count to={floor(value)} run={seen} /></p>
+          <p className="mt-2 text-sm text-muted">{label}</p>
+        </div>
+      ))}
     </section>
   );
 }

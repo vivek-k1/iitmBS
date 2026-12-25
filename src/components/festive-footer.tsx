@@ -11,6 +11,10 @@ function inSeason(now = new Date()) {
   const month = now.getMonth(), day = now.getDate();
   return (month === 11 && day >= 24) || (month === 0 && day === 1);
 }
+/** "Merry Christmas" or "Happy New Year" on the festive days, otherwise empty. */
+export function festiveGreeting(now = new Date()) {
+  return !inSeason(now) ? "" : now.getMonth() === 0 || now.getDate() > 26 ? "Happy New Year" : "Merry Christmas";
+}
 const stored = () => { try { return localStorage.getItem(PAUSED); } catch { return null; } };
 
 /** Christmas on top of the footer: Santa plays with a snowman and throws snow up over the page. */

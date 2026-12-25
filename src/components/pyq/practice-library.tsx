@@ -82,7 +82,8 @@ export function PracticeLibrary({ courses, levels }: { courses: Record<string, P
   useEffect(() => { if (ready) writeUrl(code, tab, chosen); }, [ready, code, tab, chosen]);
 
   const newsCourse = [code, ...(news ? readRecent() : []), EXAMPLE].find((item) => courses[item]?.weeks) || EXAMPLE;
-  const newsPaper = (papers || []).filter((paper) => paper.code === newsCourse && paper.parseStatus === "ok").sort(byNewest)[0]?.id || "";
+  const newsPapers = (papers || []).filter((paper) => paper.code === newsCourse && paper.parseStatus === "ok").sort(byNewest);
+  const newsPaper = (newsPapers.find((paper) => (paper.solutionCount || 0) >= (paper.questionCount || 1)) || newsPapers[0])?.id || "";
   const heading = (
     <div className="flex items-start justify-between gap-3">
       <PageHeading title="PYQ practice" description={DESCRIPTION} />
