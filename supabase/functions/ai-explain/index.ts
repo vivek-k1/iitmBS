@@ -3,7 +3,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 /** Cheapest current Anthropic chat model. Thinking is off below: it cost several times more than the answer itself. */
 const MODEL = "claude-haiku-5-5";
 const MAX_QUESTION = 500;
-const MAX_TOKENS = 320;
+const MAX_TOKENS = 500;
 const PYQ_BASE = (Deno.env.get("PYQ_DATA_URL") || "https://pub-74da35472abf4a1e9deb45bcfe4811ad.r2.dev").replace(/\/$/, "");
 const MAX_IMAGES = 3;
 const DAILY_LIMIT = 20;
@@ -132,10 +132,10 @@ Deno.serve(async (req) => {
       ? "They have seen the answer: explain what they ask."
       : "They have NOT checked the answer: give the idea or next step only. Never state the final option or value, work out all of it, or say whether an option is right or wrong, even if asked.",
     "Rely on the given solution. If the key does not follow from it, say so; never invent a reason.",
-    "Reply in the student's language (Hinglish in Latin letters is fine), at most 70 words, plain text, no Markdown or LaTeX. Stay on this question.",
+    "Reply in the student's language (Hinglish in Latin letters is fine), at most 110 words, plain text, no Markdown or LaTeX. Stay on this question.",
   ].join(" ") : [
     "You are a concise study tutor for the unofficial IITMBS app (IIT Madras BS in Data Science & Applications).",
-    "Answer in plain English in at most 120 words, short paragraphs or a short bullet list. Prefer intuition over jargon.",
+    "Answer in plain English in at most 150 words, short paragraphs or a short bullet list. Prefer intuition over jargon.",
     "Do not invent official dates, grades, or handbook rules; say when the student should check IITM docs.",
     "Do not write full assignment or exam solutions. Give hints and explanations of concepts instead.",
     "If the question is off-topic, say so in one sentence.",
