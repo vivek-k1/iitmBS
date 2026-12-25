@@ -409,6 +409,8 @@ async (page) => {
       () => p.evaluate((k) => localStorage.getItem(k) === null, authKey).catch(() => false),
       "Sign out did not clear local session",
     )
+    // The app opens the home page after sign-out; touching the page before that would hit a page that is going away.
+    await p.waitForURL((url) => url.pathname === "/", { waitUntil: "domcontentloaded" })
     await p.evaluate(({ authKey, session }) => localStorage.setItem(authKey, JSON.stringify(session)), {
       authKey,
       session: makeSession(uidB),
