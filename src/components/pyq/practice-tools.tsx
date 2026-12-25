@@ -15,45 +15,49 @@ function plain(html: string) {
   return (node.textContent || "").replace(/\s+/g, " ").trim();
 }
 
-/** Mixed practice, mistakes review and question search for one course. */
-export function PracticeTools({ code, exam, papers, keyedCount }: { code: string; exam: string; papers: CatalogPaper[]; keyedCount: number }) {
-  const [review, setReview] = useState(0);
+/** How many wrong answers and bookmarks this course has on this device. */
+export function useMistakeCount(code: string) {
+  const [count, setCount] = useState(0);
   useEffect(() => {
+    if (!code) { setCount(0); return; }
     const prefix = `${code.toLowerCase()}-`;
-    const read = () => setReview(new Set([...readMistakes(), ...readBookmarks()].filter((id) => id.startsWith(prefix))).size);
+    const read = () => setCount(new Set([...readMistakes(), ...readBookmarks()].filter((id) => id.startsWith(prefix))).size);
     read();
     window.addEventListener(PYQ_SYNC_EVENT, read);
     return () => window.removeEventListener(PYQ_SYNC_EVENT, read);
   }, [code]);
-  const lower = code.toLowerCase();
-  const mixSize = Math.min(MIX_SIZE, keyedCount);
+  return count;
+}
+
+/** A set of questions from all past papers of one exam. */
+export function MixCard({ code, exam, keyedCount }: { code: string; exam: string; keyedCount: number }) {
+  const size = Math.min(MIX_SIZE, keyedCount);
+  if (!exam || !size) return null;
   return (
-    <section aria-labelledby="pyq-more" className="mt-6">
-      <h2 id="pyq-more" className="font-sans text-base font-semibold text-heading">More ways to practise · {code}</h2>
-      <ul className="mt-2 grid gap-2 sm:grid-cols-2">
-        {exam && mixSize > 0 && (
-          <li className={CARD}>
-            <Link href={`/practice/session/?paper=mix-${lower}-${exam}`} className="text-sm font-medium text-ink after:absolute after:inset-0 after:content-['']">Mixed {examLabel(exam)} practice</Link>
-            <span className="mt-0.5 text-xs text-muted">{mixSize} {mixSize === 1 ? "question" : "questions"} with answer keys from past {examLabel(exam)} papers. {keyedCount > MIX_SIZE && "Start again for a new set."}</span>
-          </li>
-        )}
-        <li className={CARD}>
-          {review > 0 ? (
-            <Link href={`/practice/session/?paper=review-${lower}`} className="text-sm font-medium text-ink after:absolute after:inset-0 after:content-['']">Review your mistakes</Link>
-          ) : <span className="text-sm font-medium text-muted">Review your mistakes</span>}
-          <span className="mt-0.5 text-xs text-muted">{review > 0
-            ? "Questions you got wrong in submitted papers, plus your bookmarks. A question leaves the list once you answer it correctly."
-            : "Nothing here yet. Wrong answers from submitted papers and your bookmarks collect here."}</span>
-        </li>
-      </ul>
-      <QuestionSearch code={code} papers={papers} />
-    </section>
+    <div className={`${CARD} mt-3`}>
+      <Link href={`/practice/session/?paper=mix-${code.toLowerCase()}-${exam}`} className="text-sm font-medium text-ink after:absolute after:inset-0 after:content-['']">Mixed {examLabel(exam)} practice</Link>
+      <span className="mt-0.5 text-xs text-muted">{size} {size === 1 ? "question" : "questions"} with answer keys from past {examLabel(exam)} papers. {keyedCount > MIX_SIZE && "Start again for a new set."}</span>
+    </div>
+  );
+}
+
+export function MistakesCard({ code, count }: { code: string; count: number }) {
+  if (!count) return <p className="panel px-4 py-3 text-sm text-muted">Nothing here yet. Wrong answers from submitted papers and your bookmarks collect here.</p>;
+  return (
+    <div className="panel flex flex-wrap items-center gap-3 px-4 py-3.5">
+      <div className="min-w-0 flex-1 basis-60">
+        <p className="font-medium">{count} {count === 1 ? "question" : "questions"} to practise again</p>
+        <p className="mt-0.5 text-sm text-muted">Questions you got wrong in submitted papers, plus your bookmarks. A question leaves the list once you answer it correctly.</p>
+      </div>
+      <Link href={`/practice/session/?paper=review-${code.toLowerCase()}`} className="inline-flex min-h-11 items-center rounded-full bg-accent px-5 text-sm text-on-accent">Review your mistakes</Link>
+    </div>
   );
 }
 
 type Hit = { id: string; paper: PyqPaper; n: string; text: string };
 
-function QuestionSearch({ code, papers }: { code: string; papers: CatalogPaper[] }) {
+/** Searches the text of every past question of one course. */
+export function QuestionSearch({ code, papers }: { code: string; papers: CatalogPaper[] }) {
   const [query, setQuery] = useState("");
   const [requested, setRequested] = useState(false);
   const [retry, setRetry] = useState(0);
@@ -90,7 +94,7 @@ function QuestionSearch({ code, papers }: { code: string; papers: CatalogPaper[]
   }
 
   return (
-    <div className="mt-4">
+    <div>
       <label htmlFor="pyq-search" className="text-sm font-medium">Search past questions</label>
       <input id="pyq-search" type="search" value={query} onChange={(event) => {
         const value = event.target.value;

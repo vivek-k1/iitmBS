@@ -1,3 +1,5 @@
+import fs from "fs";
+import path from "path";
 import { paperTotal } from "@/lib/seo";
 import { PracticeLibrary, type PracticeCourse, type PracticeLevel } from "@/components/pyq/practice-library";
 import { isPyq } from "@/lib/badges";
@@ -21,12 +23,14 @@ const LEVEL_OF: Record<string, [string, string]> = {
 
 export default function PracticePage() {
   const courses: Record<string, PracticeCourse> = {};
+  const sorted = new Set(fs.readdirSync(path.join(process.cwd(), "data", "pyq", "weeks")).map((file) => file.replace(/\.json$/, "")));
   for (const course of loadCourses()) {
     if (course.kind === "project") continue;
     courses[course.code] = {
       code: course.code,
       stem: course.stem,
       name: decodeText(course.title),
+      weeks: sorted.has(course.code),
       links: course.resources.filter(isPyq).map(({ label, url, desc, auth }) => ({ label, url, desc, auth })),
     };
   }

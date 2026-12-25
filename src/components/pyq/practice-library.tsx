@@ -1,28 +1,38 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useMemo, useState } from "react";
-import { PracticeTools } from "./practice-tools";
+import { useEffect, useMemo, useState } from "react";
+import { ChevronLeft, Search } from "lucide-react";
+import { MistakesCard, MixCard, QuestionSearch, useMistakeCount } from "./practice-tools";
 import { useCompanion } from "@/components/companion-provider";
 import { syncPyq } from "@/lib/pyq/sync";
 import { PageHeading } from "@/components/page-heading";
-import { examLabel } from "@/lib/pyq/types";
-import { byNewest, examsOf, PaperList, usePyqCatalog } from "./paper-list";
+import { indexText, matchesQuery } from "@/lib/search";
+import { byNewest, ExamChoices, examsOf, PaperList, usePyqCatalog } from "./paper-list";
 import { WeekList } from "./week-list";
 import { loadWeeks, type CourseWeeks } from "@/lib/pyq/weeks";
 
 export type PracticeLink = { label: string; url: string; desc?: string; auth?: string };
-export type PracticeCourse = { code: string; stem: string; name: string; links: PracticeLink[] };
+/** `weeks`: the past questions of this course are sorted into weeks. */
+export type PracticeCourse = { code: string; stem: string; name: string; weeks: boolean; links: PracticeLink[] };
 export type PracticeLevel = { id: string; label: string; codes: string[] };
 
-const WEEKWISE = "weekwise";
+const TABS = [["papers", "Papers"], ["weekwise", "Week wise"], ["mistakes", "My mistakes"], ["search", "Search"]] as const;
+type Tab = (typeof TABS)[number][0];
+const RECENT = "iitmbs-pyq-courses";
 
-const DESCRIPTION = "Timed past papers and question-by-question practice, with answer keys where available.";
+const DESCRIPTION = "Past papers and week wise questions, with answer keys, hints and solutions.";
 
-function writeUrl(code: string, exam: string) {
+function readRecent(): string[] {
+  try { const list = JSON.parse(localStorage.getItem(RECENT) || "[]"); return Array.isArray(list) ? list.filter((item) => typeof item === "string") : []; } catch { return []; }
+}
+
+/** The address keeps the course and what is open, so Back, Reload and shared links return to the same place. */
+function writeUrl(code: string, tab: Tab, exam: string) {
   const params = new URLSearchParams(window.location.search);
+  const view = !code ? "" : tab === "papers" ? exam : tab;
   if (code) params.set("code", code); else params.delete("code");
-  if (exam) params.set("exam", exam); else params.delete("exam");
+  if (view) params.set("exam", view); else params.delete("exam");
   const query = params.toString();
   window.history.replaceState(window.history.state, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
 }
@@ -33,8 +43,8 @@ export function PracticeLibrary({ courses, levels }: { courses: Record<string, P
   const papers = catalog || null;
   const { client, user } = useCompanion();
   useEffect(() => { void syncPyq(client, user?.id); }, [client, user?.id]);
-  const [level, setLevel] = useState("");
   const [code, setCode] = useState("");
+  const [tab, setTab] = useState<Tab>("papers");
   const [exam, setExam] = useState("");
   const [ready, setReady] = useState(false);
 
@@ -42,113 +52,184 @@ export function PracticeLibrary({ courses, levels }: { courses: Record<string, P
     if (!papers || ready) return;
     const params = new URLSearchParams(window.location.search);
     const requested = (params.get("code") || "").toUpperCase();
-    const home = levels.find((item) => item.codes.includes(requested));
-    if (home) {
-      setLevel(home.id);
-      setCode(requested);
+    if (courses[requested]) {
       const wanted = params.get("exam") || "";
-      if (wanted === WEEKWISE || papers.some((paper) => paper.code === requested && paper.examType === wanted)) setExam(wanted);
+      setCode(requested);
+      if (TABS.some(([id]) => id === wanted)) setTab(wanted as Tab);
+      else if (papers.some((paper) => paper.code === requested && paper.examType === wanted)) setExam(wanted);
     }
     setReady(true);
-  }, [papers, levels, ready]);
+  }, [papers, courses, ready]);
 
-  const withPapers = useMemo(() => new Set((papers || []).map((paper) => paper.code)), [papers]);
-  const levelInfo = levels.find((item) => item.id === level);
-  const subjectsForLevel = (levelInfo?.codes || []).map((id) => courses[id]).filter(Boolean);
+  const counts = useMemo(() => {
+    const map: Record<string, number> = {};
+    (papers || []).forEach((paper) => { map[paper.code] = (map[paper.code] || 0) + 1; });
+    return map;
+  }, [papers]);
   const subject = code ? courses[code] : undefined;
   const coursePapers = useMemo(() => (papers || []).filter((paper) => paper.code === code), [papers, code]);
   const exams = useMemo(() => examsOf(coursePapers), [coursePapers]);
-  const visible = useMemo(() => coursePapers.filter((paper) => paper.examType === exam).sort(byNewest), [coursePapers, exam]);
+  // One exam is always open, so a course shows its papers at once.
+  const chosen = exams.includes(exam) ? exam : exams[0] || "";
+  const visible = useMemo(() => coursePapers.filter((paper) => paper.examType === chosen).sort(byNewest), [coursePapers, chosen]);
   const keyedCount = visible.reduce((count, paper) => count + (paper.parseStatus === "ok" ? (paper.keyedCount ?? 0) : 0), 0);
+  const mistakes = useMistakeCount(code);
 
-  const [weeks, setWeeks] = useState<{ code: string; data: CourseWeeks | null } | null>(null);
-  useEffect(() => {
-    if (!code) return;
-    let live = true;
-    void loadWeeks(code).then((data) => { if (live) setWeeks({ code, data }); });
-    return () => { live = false; };
-  }, [code]);
-  const weekData = weeks?.code === code ? weeks.data : null;
-  const weekwise = exam === WEEKWISE;
+  useEffect(() => { if (ready) writeUrl(code, tab, chosen); }, [ready, code, tab, chosen]);
 
-  useEffect(() => {
-    if (code && exams.length === 1 && !exam) setExam(exams[0]);
-  }, [code, exams, exam]);
-
-  useEffect(() => {
-    if (ready) writeUrl(code, exam);
-  }, [ready, code, exam]);
-
-  function pickLevel(next: string) {
-    setLevel(next);
-    setCode("");
-    setExam("");
-  }
-
-  function pickCourse(next: string) {
+  function openCourse(next: string) {
+    try { localStorage.setItem(RECENT, JSON.stringify([next, ...readRecent().filter((item) => item !== next)].slice(0, 6))); } catch { /* Recent courses are only a shortcut. */ }
     setCode(next);
+    setTab("papers");
     setExam("");
-  }
-
-  if (catalog === false) {
-    return (
-      <div>
-        <PageHeading title="PYQ practice" description={DESCRIPTION} />
-        <div className="panel mt-3 flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
-          <p role="status" className="text-muted">Couldn’t load the paper catalogue.</p>
-          <button type="button" className="min-h-11 rounded-full border border-line px-3 text-accent hover:bg-hover" onClick={() => setCatalogRetry((current) => current + 1)}>Retry catalogue</button>
-        </div>
-      </div>
-    );
+    window.scrollTo({ top: 0 });
   }
 
   if (!papers) {
     return (
       <div>
         <PageHeading title="PYQ practice" description={DESCRIPTION} />
-        <p className="mt-3 text-sm text-muted">Loading papers…</p>
+        {catalog === false ? (
+          <div className="panel mt-3 flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
+            <p role="status" className="text-muted">Couldn’t load the paper catalogue.</p>
+            <button type="button" className="min-h-11 rounded-full border border-line px-3 text-accent hover:bg-hover" onClick={() => setCatalogRetry((current) => current + 1)}>Retry catalogue</button>
+          </div>
+        ) : <p className="mt-3 text-sm text-muted">Loading papers…</p>}
       </div>
     );
   }
 
-  const practice = subject ? withPapers.has(subject.code) : false;
+  if (!subject) {
+    return (
+      <div>
+        <PageHeading title="PYQ practice" description={DESCRIPTION} />
+        <CoursePicker courses={courses} levels={levels} counts={counts} onOpen={openCourse} />
+      </div>
+    );
+  }
 
   return (
     <div>
       <PageHeading title="PYQ practice" description={DESCRIPTION} />
-      <div role="group" aria-label="Choose papers" className="grid grid-cols-1 items-end gap-x-3 gap-y-2.5 rounded-2xl border border-line bg-hover p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] sm:p-4">
-        <Select label="Level" value={level} onChange={pickLevel} placeholder="Choose level" options={levels.map(({ id, label }) => [id, label])} />
-        <Select label="Course" value={code} onChange={pickCourse} disabled={!level} placeholder={level ? "Choose course" : "Choose a level first"} options={subjectsForLevel.map((item) => [item.code, `${item.code} · ${item.name}`])} />
-        <Select label="Exam" value={exam} onChange={setExam} disabled={!subject || !practice} placeholder={subject && !practice ? "No practice papers" : "Choose exam"} options={[...exams, ...(weekData ? [WEEKWISE] : [])].map((id) => [id, examLabel(id)])} />
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <button type="button" className="-ml-1 inline-flex min-h-10 items-center gap-0.5 pr-1 text-sm text-accent hover:underline" onClick={() => { setCode(""); setTab("papers"); setExam(""); }}><ChevronLeft aria-hidden="true" className="size-4" />All courses</button>
+        <h2 className="min-w-0 font-sans text-lg font-semibold leading-snug text-ink"><span className="mono mr-2 text-sm font-normal text-accent">{subject.code}</span>{subject.name}</h2>
       </div>
-      {!subject && <p className="mt-4 text-sm text-muted">{level ? "Choose a course to see its papers." : "Choose a level and course to see their papers."}</p>}
-      {subject && practice && !exam && <p className="mt-4 text-sm text-muted">Choose an exam to see every paper for it.</p>}
-      {subject && !practice && (
-        <section aria-labelledby="pyq-none" className="mt-5">
-          <h2 id="pyq-none" className="font-sans text-base font-semibold text-heading">No practice papers for {subject.code} yet</h2>
-          <p className="mt-1 text-sm text-muted">
-            {subject.links.length ? "Use the past paper sources below until papers are added here." : "No past papers have been added for this course yet."}
-          </p>
-        </section>
-      )}
-      {subject && weekwise && practice && weekData && (
-        <section aria-labelledby="pyq-weeks" className="mt-5">
-          <h2 id="pyq-weeks" className="font-sans text-base font-semibold text-heading">Week wise questions · {subject.code}</h2>
-          <p className="mt-1 text-sm text-muted">Questions from all past papers, sorted into weeks by topic.</p>
-          <div className="mt-2"><WeekList code={subject.code} data={weekData} /></div>
-        </section>
-      )}
-      {subject && exam && !weekwise && practice && (
-        <section aria-labelledby="pyq-papers" className="mt-5">
-          <h2 id="pyq-papers" className="font-sans text-base font-semibold text-heading">{examLabel(exam)} papers · {subject.code}</h2>
-          <div className="mt-2">
-            {visible.length > 0 ? <PaperList papers={visible} /> : <p className="panel px-5 py-4 text-sm text-muted">No papers for this exam yet.</p>}
+      <div role="tablist" aria-label="Ways to practise" className="mt-2 flex overflow-x-auto border-b border-line" onKeyDown={(event) => {
+        const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+        if (!step) return;
+        event.preventDefault();
+        const next = TABS[(TABS.findIndex(([id]) => id === tab) + step + TABS.length) % TABS.length][0];
+        setTab(next);
+        document.getElementById(`pyq-tab-${next}`)?.focus();
+      }}>
+        {TABS.map(([id, label]) => (
+          <button key={id} id={`pyq-tab-${id}`} type="button" role="tab" aria-selected={tab === id} aria-controls="pyq-panel" tabIndex={tab === id ? 0 : -1} onClick={() => setTab(id)}
+            className={`-mb-px min-h-11 flex-1 whitespace-nowrap border-b-2 px-2 text-sm sm:flex-none sm:px-4 ${tab === id ? "border-accent font-medium text-ink" : "border-transparent text-muted hover:text-ink"}`}>
+            {label}{id === "mistakes" && mistakes > 0 && <span className="ml-1.5 rounded-full bg-accent/15 px-1.5 text-xs tabular-nums text-accent">{mistakes}</span>}
+          </button>
+        ))}
+      </div>
+      <div id="pyq-panel" role="tabpanel" aria-labelledby={`pyq-tab-${tab}`} className="mt-4">
+        {!coursePapers.length ? (
+          <div className="panel px-4 py-3">
+            <p className="font-medium">No practice papers for {subject.code} yet</p>
+            <p className="mt-1 text-sm text-muted">{subject.links.length ? "Use the past paper sources below until papers are added here." : "No past papers have been added for this course yet."}</p>
           </div>
+        ) : tab === "papers" ? (
+          <>
+            {exams.length > 1 && <ExamChoices exams={exams} value={chosen} onChange={setExam} />}
+            <div className="mt-3"><PaperList papers={visible} /></div>
+            <MixCard code={subject.code} exam={chosen} keyedCount={keyedCount} />
+          </>
+        ) : tab === "weekwise" ? <WeekPanel course={subject} onPapers={() => setTab("papers")} />
+          : tab === "mistakes" ? <MistakesCard code={subject.code} count={mistakes} />
+          : <QuestionSearch code={subject.code} papers={coursePapers} />}
+      </div>
+      {(tab === "papers" || !coursePapers.length) && <CourseLinks course={subject} />}
+    </div>
+  );
+}
+
+function WeekPanel({ course, onPapers }: { course: PracticeCourse; onPapers: () => void }) {
+  const [data, setData] = useState<CourseWeeks | null | undefined>(course.weeks ? undefined : null);
+  useEffect(() => {
+    if (!course.weeks) { setData(null); return; }
+    let live = true;
+    setData(undefined);
+    void loadWeeks(course.code).then((weeks) => { if (live) setData(weeks); });
+    return () => { live = false; };
+  }, [course.code, course.weeks]);
+  if (data === undefined) return <p className="text-sm text-muted">Loading weeks…</p>;
+  if (!data) {
+    return (
+      <div className="panel flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
+        <p className="min-w-0 flex-1 text-muted">Questions of {course.code} are not sorted into weeks yet. Its full papers are ready.</p>
+        <button type="button" className="min-h-11 rounded-full border border-line px-4 text-accent hover:bg-hover" onClick={onPapers}>Open papers</button>
+      </div>
+    );
+  }
+  return (
+    <>
+      <p className="mb-3 text-sm text-muted">Questions from past papers, sorted into weeks by topic.</p>
+      <WeekList code={course.code} data={data} />
+    </>
+  );
+}
+
+/** Finds a course by name, code or level. Courses of this term and the last ones opened come first. */
+function CoursePicker({ courses, levels, counts, onOpen }: { courses: Record<string, PracticeCourse>; levels: PracticeLevel[]; counts: Record<string, number>; onOpen: (code: string) => void }) {
+  const { enrollments } = useCompanion();
+  const [query, setQuery] = useState("");
+  const [level, setLevel] = useState(levels[0]?.id || "");
+  const [recent, setRecent] = useState<string[]>([]);
+  useEffect(() => { setRecent(readRecent()); }, []);
+  const asked = query.trim();
+  const mine = [...new Set([...recent, ...enrollments])].filter((code) => courses[code]).slice(0, 8);
+  const found = asked
+    ? Object.values(courses).filter((course) => matchesQuery(asked, indexText(`${course.code} ${course.name}`)) || course.code.toLowerCase().includes(asked.toLowerCase().replace(/\s+/g, "")))
+      .sort((a, b) => Number(!!counts[b.code]) - Number(!!counts[a.code]) || a.code.localeCompare(b.code))
+    : (levels.find((item) => item.id === level)?.codes || []).map((code) => courses[code]).filter(Boolean);
+  return (
+    <>
+      <form role="search" className="relative" onSubmit={(event) => { event.preventDefault(); if (asked && found[0]) onOpen(found[0].code); }}>
+        <Search aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted" />
+        <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Find a course" placeholder="Find your course: DBMS, statistics, CS2001"
+          className="h-12 w-full rounded-full border border-line bg-surface pl-11 pr-4 text-base outline-none focus:border-accent" />
+      </form>
+      {!asked && mine.length > 0 && (
+        <section aria-labelledby="pyq-mine" className="mt-5">
+          <h2 id="pyq-mine" className="font-sans text-base font-semibold text-heading">Your courses</h2>
+          <CourseGrid list={mine.map((code) => courses[code])} counts={counts} onOpen={onOpen} />
         </section>
       )}
-      {subject && practice && <PracticeTools key={subject.code} code={subject.code} exam={weekwise ? "" : exam} papers={coursePapers} keyedCount={keyedCount} />}
-      {subject && (!practice || exam) && <CourseLinks course={subject} />}
-    </div>
+      <section aria-label={asked ? "Matching courses" : "All courses"} className="mt-5">
+        {asked ? <h2 role="status" className="font-sans text-base font-semibold text-heading">{found.length ? `${found.length} ${found.length === 1 ? "course" : "courses"}` : `No course matches “${asked}”`}</h2> : (
+          <div role="group" aria-label="Level" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+            {levels.map((item) => (
+              <button key={item.id} type="button" aria-pressed={level === item.id} onClick={() => setLevel(item.id)}
+                className={`min-h-10 shrink-0 whitespace-nowrap rounded-full border px-4 text-sm ${level === item.id ? "border-accent bg-accent text-on-accent" : "border-line bg-surface text-ink hover:bg-hover"}`}>{item.label}</button>
+            ))}
+          </div>
+        )}
+        <CourseGrid list={found} counts={counts} onOpen={onOpen} />
+      </section>
+    </>
+  );
+}
+
+function CourseGrid({ list, counts, onOpen }: { list: PracticeCourse[]; counts: Record<string, number>; onOpen: (code: string) => void }) {
+  return (
+    <ul className="mt-2.5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      {list.map((course) => (
+        <li key={course.code}>
+          <button type="button" onClick={() => onOpen(course.code)} className="flex h-full min-h-14 w-full flex-col rounded-2xl border border-line bg-surface px-3.5 py-2.5 text-left hover:border-accent hover:bg-hover">
+            <span className="text-sm font-medium leading-snug text-ink">{course.name}</span>
+            <span className="mt-0.5 text-xs text-muted"><span className="mono text-accent">{course.code}</span> · {counts[course.code] ? `${counts[course.code]} ${counts[course.code] === 1 ? "paper" : "papers"}${course.weeks ? " · Week wise" : ""}` : "no papers yet"}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -173,18 +254,5 @@ function CourseLinks({ course }: { course: PracticeCourse }) {
         </ul>
       )}
     </section>
-  );
-}
-
-function Select({ label, value, onChange, options, placeholder, disabled, className = "" }: { label: string; value: string; onChange: (value: string) => void; options: [string, string][]; placeholder: string; disabled?: boolean; className?: string }) {
-  const id = useId();
-  return (
-    <div className={`min-w-0 text-xs font-medium text-muted ${className}`}>
-      <label htmlFor={id}>{label}</label>
-      <select id={id} value={value} disabled={disabled} onChange={(event) => onChange(event.target.value)} className="mt-1 block h-11 w-full min-w-0 rounded-lg border border-line bg-surface px-2.5 text-base font-normal text-ink focus:border-accent disabled:opacity-60 sm:text-sm">
-        <option value="" disabled={!disabled}>{placeholder}</option>
-        {options.map(([id, text]) => <option key={id} value={id}>{text}</option>)}
-      </select>
-    </div>
   );
 }
