@@ -1,6 +1,8 @@
 /**
- * Turns answer options that are pictures of text into real text. Two separate readings have to agree
- * (a third settles a difference); otherwise, and for diagrams, plots and matrices, the picture stays.
+ * Turns answer options that are pictures of text into real text. Two separate readings have to agree;
+ * otherwise, and for diagrams, plots and matrices, the picture stays. Plain words are read twice by the
+ * small model. Formulas and code also need the stronger model, because the small one repeats its own slips
+ * there ("X::c()" as "X := c()", a lost "+1" in an exponent); so does anything the first two disagree on.
  * Results are kept in data/pyq/options/{paperId}.json and written into public/pyq/papers.
  *
  *   node scripts/pyq/transcribe-options.mjs --ids a,b,c [--max-usd 1]
@@ -65,18 +67,29 @@ function toHtml(option) {
 }
 /** Same reading apart from styling: italics, dash and quote shapes, and spacing outside code indentation. */
 function same(a, b) {
+  // Line breaks and indentation only count when both readings call it code.
+  const bothCode = [a, b].every((html) => html?.startsWith("<pre"));
   const flat = (html) => {
     if (html === null) return null;
-    const code = html.startsWith("<pre");
     const text = html.replace(/<pre[^>]*>/, "").replace(/<\/?(pre|p|b|i)>/g, "").replace(/[−–—]/g, "-").replace(/[‘’ʼ]/g, "'").replace(/[“”]/g, '"').replace(/[·⋅∙]/g, "·").replace(/∗/g, "*").replace(/[₀-₉]/g, (d) => `<sub>${d.charCodeAt(0) - 0x2080}</sub>`).replace(/ϵ/g, "ε").replace(/∣/g, "|");
-    return code ? text.split("\n").map((line) => line.match(/^\s*/)[0] + line.trim().replace(/\s+/g, " ")).join("\n") : text.replace(/<br>/g, "").replace(/\s+/g, "");
+    if (bothCode) {
+      const lines = text.split("\n").filter((line) => line.trim());
+      const depths = [...new Set(lines.map((line) => line.match(/^\s*/)[0].length))].sort((x, y) => x - y);
+      return lines.map((line) => depths.indexOf(line.match(/^\s*/)[0].length) + line.replace(/\s+/g, "")).join("\n");
+    }
+    return text.replace(/<br>/g, "").replace(/\s+/g, "");
   };
   return flat(a) === flat(b);
 }
 
 const pictured = (option) => Boolean(option.figure || option.content?.some((block) => block.kind === "figure" || block.runs?.some((run) => run.src)));
 
-async function read(question, reverse) {
+const CHECKER = "claude-sonnet-5-6";
+/** Words, simple punctuation and plain numbers only: nothing where one missed sign changes the meaning. */
+const wordy = (html) => Boolean(html) && !html.startsWith("<pre") && !/<su[bp]>/.test(html)
+  && /^[\sA-Za-z0-9.,;:'"“”‘’()?!%/-]*$/.test(html.replace(/<[^>]+>/g, " ")) && /[A-Za-z]{3,}/.test(html) && !/::|:=|\w\(|--|\b[a-zA-Z]\b.*\b[a-zA-Z]\b/.test(html.replace(/<[^>]+>/g, " ").replace(/\b[aAI]\b/g, ""));
+
+async function read(question, reverse, model = MODEL) {
   const list = reverse ? [...question.options].reverse() : question.options;
   const content = [];
   const text = (value) => (content.at(-1)?.type === "text" ? content.at(-1).text += value : content.push({ type: "text", text: value }));
@@ -93,7 +106,7 @@ async function read(question, reverse) {
     }
   }
   text("\nCopy every option now.");
-  const result = await askTool({ system: SYSTEM, tool: TOOL, content, maxTokens: 8000 });
+  const result = await askTool({ system: SYSTEM, tool: TOOL, content, maxTokens: 8000, model });
   return new Map((result.options || []).map((option) => [String(option.id).trim().toLowerCase(), toHtml(option)]));
 }
 
@@ -164,12 +177,16 @@ async function verify({ question, overlay }) {
 const { done, failed, stop } = await runJobs(jobs, Number(arg("concurrency", 24)), VERIFY ? verify : async ({ question, overlay }) => {
   const [first, second] = await Promise.all([read(question, false), read(question, true)]);
   const wanted = question.options.filter(pictured);
-  const differs = wanted.some((option) => !first.has(option.id) || !second.has(option.id) || !same(first.get(option.id), second.get(option.id)));
-  const third = differs ? await read(question, false) : null;
+  const easy = wanted.every((option) => wordy(first.get(option.id)) && same(first.get(option.id), second.get(option.id)));
+  const pictureOnly = wanted.every((option) => first.get(option.id) === null && second.get(option.id) === null);
+  const strong = easy || pictureOnly || MODEL === CHECKER ? null : await read(question, false, CHECKER);
+  const settled = (option) => strong.has(option.id) && [first, second].some((reading) => reading.has(option.id) && same(strong.get(option.id), reading.get(option.id)));
+  const again = strong && !wanted.every(settled) ? await read(question, true, CHECKER) : null;
   const texts = { ...overlay.questions[question.questionId] };
   for (const option of wanted) {
-    const [a, b, c] = [first, second, third].map((reading) => reading?.get(option.id) ?? null);
-    texts[option.id] = a && same(a, b) ? a : a && same(a, c) ? a : b && same(b, c) ? b : null;
+    const [a, b, c, d] = [first, second, strong, again].map((reading) => reading?.get(option.id) ?? null);
+    if (strong) texts[option.id] = c && (settled(option) || same(c, d)) ? c : null;
+    else texts[option.id] = a && same(a, b) ? a : null;
   }
   // Two options that read the same mean a difference was missed: keep the pictures for the whole question.
   const all = question.options.map((option) => texts[option.id] || (pictured(option) ? null : option.html)).filter(Boolean);

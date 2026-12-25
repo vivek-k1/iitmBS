@@ -36,8 +36,8 @@ const before = total;
 /** --max-usd limits this run; --total-usd limits everything recorded in the ledger. */
 export const overBudget = () => total - before >= Number(arg("max-usd", 5)) || total >= Number(arg("total-usd", Infinity));
 export const spentNow = () => total - before;
-function charge(usage) {
-  total += (usage.input_tokens * PRICES[MODEL][0] + usage.output_tokens * PRICES[MODEL][1]) / 1e6;
+function charge(usage, model) {
+  total += (usage.input_tokens * PRICES[model][0] + usage.output_tokens * PRICES[model][1]) / 1e6;
   fs.mkdirSync(path.dirname(LEDGER), { recursive: true });
   fs.writeFileSync(LEDGER, JSON.stringify({ usd: total }));
 }
@@ -77,19 +77,19 @@ export async function imageBlock(src) {
 }
 
 /** One request that has to end in a call of `tool`; returns the tool input. */
-export async function askTool({ system, tool, content, maxTokens = 16000 }) {
+export async function askTool({ system, tool, content, maxTokens = 16000, model = MODEL }) {
   return retry(async () => {
     const res = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": API_KEY, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({ model: MODEL, max_tokens: maxTokens, system, tools: [tool], tool_choice: { type: "auto" }, messages: [{ role: "user", content }] }),
+      body: JSON.stringify({ model, max_tokens: maxTokens, system, tools: [tool], tool_choice: { type: "auto" }, messages: [{ role: "user", content }] }),
     });
     if (!res.ok) {
       const message = `API ${res.status}: ${(await res.text()).slice(0, 200)}`;
       throw Object.assign(new Error(message), { fatal: res.status < 500 && res.status !== 429 });
     }
     const data = await res.json();
-    charge(data.usage);
+    charge(data.usage, model);
     const call = data.content.find((part) => part.type === "tool_use");
     if (!call) throw new Error(`no result returned (${data.stop_reason})`);
     return call.input;

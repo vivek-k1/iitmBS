@@ -2,7 +2,7 @@
  * Works through every practice-ready paper in batches: option pictures to text, then hints and solutions,
  * then upload, so each batch is live as soon as it is done. Safe to stop and start again.
  *
- *   node scripts/pyq/run-batches.mjs --total-usd 30 [--size 60]
+ *   node scripts/pyq/run-batches.mjs --total-usd 30 [--size 60] [--level degree]
  *
  * Order: Foundation, Diploma, Degree, newest term first. After that, a second try for what is left, and
  * last the stronger model with the official key shown. Progress is in .cache/pyq/batches.json.
@@ -25,7 +25,7 @@ function run(script, ...args) {
 }
 
 const LEVELS = ["foundation", "diploma", "degree"];
-const papers = readJson("data/pyq/catalog.json", { papers: [] }).papers.filter((paper) => paper.parseStatus === "ok")
+const papers = readJson("data/pyq/catalog.json", { papers: [] }).papers.filter((paper) => paper.parseStatus === "ok" && (!arg("level") || paper.level === arg("level")))
   .sort((a, b) => LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level) || b.term.localeCompare(a.term) || a.id.localeCompare(b.id));
 const PASSES = [
   { name: "first", steps: [["transcribe-options.mjs"], ["generate-solutions.mjs"]] },

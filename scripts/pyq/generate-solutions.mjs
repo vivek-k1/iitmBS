@@ -35,6 +35,7 @@ const TOOL = {
       optionIds: { type: "array", items: { type: "string" }, description: "Your answer for a choice question, as option letters." },
       value: { type: "string", description: "Your answer for a numerical question, digits only." },
       ...(SHOW_KEY && { doubt: { type: "string", description: "Only if the official key does not follow from the question: one or two sentences for students saying exactly where your result and the key differ." } }),
+      noneFit: { type: "boolean", description: "True if your own result is not among the options." },
       unreadable: { type: "boolean", description: "True if the question cannot be understood from what is shown." },
     },
     required: ["steps"],
@@ -47,7 +48,7 @@ Rules:
 - For theory and true/false questions, say why the right statement is right and why the tempting wrong ones are wrong.
 - Refer to options by their content, not only by letter.
 - Solve the question fully yourself first and check it, then call save_solution exactly once with your answer. The steps must be clean: no false starts, no "wait", no "let me check".
-- If your answer fits none of the options, still give the option you find best.
+- If your answer fits none of the options, still give the option you find best and set "noneFit".
 - Never make up facts, figures or values you cannot see. If the question cannot be understood, set "unreadable".${SHOW_KEY ? `
 - The official key is given. First solve the question yourself. If you reach the key, explain it. If the key follows from a course definition or convention, state that definition and use it. If you still cannot reach it, do not invent a justification: write the steps you can defend, let the last step say what the official key is, and fill in "doubt".` : ""}`;
 
@@ -117,7 +118,8 @@ const save = (overlay) => fs.writeFileSync(path.join(KEYS, `${overlay.paperId}.j
 const { done, failed, stop } = await runJobs(jobs, Number(arg("concurrency", 24)), async ({ paper, question, overlay }) => {
       const result = await ask(paper, question);
       const steps = (Array.isArray(result?.steps) ? result.steps : []).map((step) => String(step).trim()).filter(Boolean).slice(0, 6);
-      if (result?.unreadable || !steps.length) tally.unreadable += 1;
+      // Without an official key, a "closest option" would be shown as the answer, so it is not kept.
+      if (result?.unreadable || !steps.length || (result.noneFit && question.answer?.source !== "official")) tally.unreadable += 1;
       else if (!SHOW_KEY && question.answer?.source === "official" && !sameAnswer({ optionIds: (result.optionIds || []).map((id) => String(id).toLowerCase()), value: result.value ?? "" }, question.answer)) {
         tally.mismatch += 1;
         missed[question.questionId] = { ...missed[question.questionId], [MODEL]: result.optionIds?.join(",") || result.value || "" };
