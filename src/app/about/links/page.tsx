@@ -2,7 +2,10 @@ import { loadLinks } from "@/lib/content";
 import { PageHeading, SectionLinks } from "@/components/page-heading";
 import { ResourceStatus, ResourceStatusProvider } from "@/components/resource-status";
 
-export const metadata = { title: "Important links" };
+export const metadata = {
+  title: "Important links for IIT Madras BS students",
+  description: "Official portals, documents, forums and communities for IIT Madras BS students, collected on one page.",
+};
 
 export default function LinksPage() {
   const data = loadLinks();

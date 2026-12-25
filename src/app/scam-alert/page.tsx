@@ -3,7 +3,10 @@ import { ScamProviderList } from "@/components/scam-provider-list";
 import { PageHeading, SectionLinks } from "@/components/page-heading";
 import { loadScam } from "@/lib/content";
 
-export const metadata = { title: "Scam alert" };
+export const metadata = {
+  title: "Scam alert for IIT Madras BS students",
+  description: "How fake internship and training offers reach IIT Madras BS students, how to spot them, and what to do if you have already paid.",
+};
 
 function html(value: string) {
   return value.replace(/<script[\s\S]*?<\/script>/gi, "");

@@ -1,7 +1,10 @@
 import { loadContributors } from "@/lib/content";
 import { PageHeading, SectionLinks } from "@/components/page-heading";
 
-export const metadata = { title: "Contributors" };
+export const metadata = {
+  title: "Contributors",
+  description: "The people who made IITMBS possible, and how to share notes and past papers or report a problem.",
+};
 
 const CONTACT_FORM = "https://docs.google.com/forms/d/e/1FAIpQLSdX2H4IgPnHLTVCncz1sYagxH-wsTl_axfAa_Iz6HI0giW_1g/viewform";
 

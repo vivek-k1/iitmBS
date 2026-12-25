@@ -2,7 +2,7 @@ import { AccountPanel } from "@/components/account-panel";
 import { loadCourses, loadDegree, loadGrading } from "@/lib/content";
 import { gradeScale } from "@/lib/planner";
 
-export const metadata = { title: "Account" };
+export const metadata = { title: "Account", robots: { index: false } };
 
 export default function AccountPage() {
   const degree = loadDegree();

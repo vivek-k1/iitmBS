@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { PracticeSessionGate } from "@/components/pyq/practice-session-gate";
 
-export const metadata = { title: "PYQ session" };
+export const metadata = { title: "PYQ session", robots: { index: false } };
 
 export default function PracticeSessionPage() {
   return (

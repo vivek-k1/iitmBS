@@ -4,7 +4,7 @@ import { termAssessments } from "@/lib/assessments";
 import { lectureRecords } from "@/lib/lectures";
 import { loadNotes } from "@/lib/notes";
 
-export const metadata = { title: "My dashboard" };
+export const metadata = { title: "My dashboard", robots: { index: false } };
 
 export default function DashboardPage() {
   const courses = summaries().map((course) => ({

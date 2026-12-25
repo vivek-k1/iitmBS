@@ -3,7 +3,10 @@ import { loadUpdates, summaryMap } from "@/lib/content";
 import { UpdatesList } from "@/components/updates-list";
 import { PageHeading } from "@/components/page-heading";
 
-export const metadata = { title: "Updates" };
+export const metadata = {
+  title: "What is new",
+  description: "Site changes and new study resources on IITMBS, the free study companion for the IIT Madras BS degree.",
+};
 
 export default function UpdatesPage() {
   const data = loadUpdates();

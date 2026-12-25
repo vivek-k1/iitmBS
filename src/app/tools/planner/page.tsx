@@ -1,7 +1,10 @@
 import { PlannerBoard } from "@/components/planner-board";
 import { loadDegree, loadGrading, summaries } from "@/lib/content";
 
-export const metadata = { title: "Degree planner" };
+export const metadata = {
+  title: "IITM BS degree planner",
+  description: "Plan your IIT Madras BS degree term by term: courses, credits and what is left at each level.",
+};
 
 export default function PlannerPage() {
   const courses = summaries().map((course) => ({

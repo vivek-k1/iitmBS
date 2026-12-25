@@ -3,7 +3,7 @@ import { loadCatalog, loadCourses, loadDates, loadGrading, loadTerm, summaries }
 import { lectureRecords } from "@/lib/lectures";
 import { termAssessments } from "@/lib/assessments";
 
-export const metadata = { title: "My courses" };
+export const metadata = { title: "My courses", robots: { index: false } };
 
 export default function MyTermPage() {
   const dates = loadDates();

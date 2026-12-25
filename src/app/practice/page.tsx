@@ -1,9 +1,13 @@
+import { paperTotal } from "@/lib/seo";
 import { PracticeLibrary, type PracticeCourse, type PracticeLevel } from "@/components/pyq/practice-library";
 import { isPyq } from "@/lib/badges";
 import { loadCatalog, loadCourses } from "@/lib/content";
 import { decodeText } from "@/lib/utils";
 
-export const metadata = { title: "PYQ practice" };
+export const metadata = {
+  title: "IITM BS PYQ practice: past papers with answers",
+  description: `Practise ${paperTotal()} past papers of the IIT Madras BS degree: Quiz 1, Quiz 2 and End Term, question by question or as a timed exam, with answer keys, hints and solutions.`,
+};
 
 const LEVEL_OF: Record<string, [string, string]> = {
   foundation: ["foundation", "Foundation"],

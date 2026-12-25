@@ -3,7 +3,7 @@ import { CourseHub } from "@/components/course-hub";
 import { ResourceStatusProvider } from "@/components/resource-status";
 import { courseByStem, loadCourses, loadDates, loadGrading, loadTerm } from "@/lib/content";
 import { notesByCode } from "@/lib/notes";
-import { decodeText } from "@/lib/utils";
+import { StructuredData, courseData, courseSeo } from "@/lib/seo";
 
 export function generateStaticParams() {
   return loadCourses().map((course) => ({ stem: course.stem }));
@@ -12,7 +12,7 @@ export function generateStaticParams() {
 export function generateMetadata({ params }: { params: Promise<{ stem: string }> }) {
   return params.then(({ stem }) => {
     const course = courseByStem(stem);
-    return { title: course ? `${course.code} ${decodeText(course.title)}` : "Course" };
+    return course ? courseSeo(course) : { title: "Course" };
   });
 }
 
@@ -34,6 +34,7 @@ export default async function CoursePage({ params }: { params: Promise<{ stem: s
   const resourceUrls = [...course.resources, ...(course.extra_tabs || []).flatMap((tab) => tab.links || [])].map((resource) => resource.url);
   return (
     <ResourceStatusProvider urls={resourceUrls}>
+      <StructuredData data={courseData(course)} />
       <CourseHub course={course} notes={notesByCode(course.code)} calendar={term.courses[course.code] || null} termName={term.term} examDates={exams} examSource={dates.source} hasGrading={hasGrading} gradingDoc={gradingDoc} />
     </ResourceStatusProvider>
   );
