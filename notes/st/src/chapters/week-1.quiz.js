@@ -5,9 +5,6 @@ mc('rip','[[A faulty line runs and sets x to 7 instead of 5. The program then pr
  ['[[No fault ~~ Fault hai hi nahi]]',0,'[[The line is wrong, so the fault exists. ~~ Line galat hai, to fault to hai.]]'],
  ['[[The fault was not reached ~~ Fault tak pahuncha hi nahi]]',0,'[[The line did run. ~~ Line chali thi.]]']],
  '[[Is the state wrong? Is the output wrong? ~~ State galat hai? Output galat hai?]]','[[Reached and infected, but not propagated. The fault stays hidden from this test. ~~ Pahuncha aur state galat hui, par output tak nahi gaya. Is test se fault chhupa raha.]]');
-mc('junit','[[A JUnit class has setUp with @BeforeEach and three test methods. How often does setUp run? ~~ JUnit class mein @BeforeEach wala setUp aur teen test methods hain. setUp kitni baar chalega?]]',[
- ['3',1,'[[Right, once before each test. ~~ Sahi, har test se pehle ek baar.]]'],['1',0,'[[That would be @BeforeAll. ~~ Wo @BeforeAll hota.]]'],['6',0,'[[It does not run after a test. ~~ Test ke baad nahi chalta.]]'],['0',0,'[[JUnit calls it by itself. ~~ JUnit ise khud chalata hai.]]']],
- '[[Read the annotation word by word. ~~ Annotation ka naam dhyan se padho.]]','[[Before each of the three tests, so 3 times. Every test starts with a fresh object. ~~ Teeno tests se pehle ek-ek baar, yaani 3. Har test naye object se shuru hota hai.]]');
 group('[[Words ~~ Shabd]]');
 mcq('Fault, error, failure','words','[[A developer wrote > instead of >=. What is this? ~~ Developer ne >= ki jagah > likh diya. Ye kya hai?]]',[
  ['Fault',1,'[[Right, a mistake in the code. ~~ Sahi, code mein galti.]]'],['Error',0,'[[An error is a wrong state while the program runs. ~~ Error chalte program ki galat state hai.]]'],['Failure',0,'[[A failure is seen from outside. ~~ Failure bahar se dikhta hai.]]'],['Test case',0,'[[That is what might reveal it. ~~ Wo to ise pakadne ka tareeka hai.]]']],

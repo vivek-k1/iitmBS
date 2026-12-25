@@ -3,12 +3,6 @@ const G=require('../graph.js'),W=G.parse('1-2, 2-3, 3-2, 2-4');
 if(G.prime(W).map(p=>p.join('')).sort().join()!=='123,124,232,323,324'||G.simple(W).length!==13||G.prime(W).some(p=>!G.inside(p,['1','2','4'])&&!G.inside(p,[...'1232324'])))throw Error('week 2: the worked example is wrong');
 const show=p=>p.map(x=>`[${x.join(',')}]`).join(', ');
 module.exports=({group,num,mcq,multiq,mc,nm})=>{
-mc('simple','[[Edges: 1-2, 2-3, 3-1, 3-4. Which path is simple? ~~ Edges: 1-2, 2-3, 3-1, 3-4. Kaunsa path simple hai?]]',[
- ['[1,2,3,1]',1,'[[Right. Only the first node comes back, and it is the last. ~~ Sahi. Sirf pehla node wapas aaya, aur wahi aakhri hai.]]'],
- ['[1,2,3,1,2]',0,'[[1 and 2 both appear twice. ~~ 1 aur 2 dono do baar aaye.]]'],
- ['[2,3,1,2,3]',0,'[[2 comes back in the middle. ~~ 2 beech mein wapas aa gaya.]]'],
- ['[1,3,4]',0,'[[There is no edge from 1 to 3. ~~ 1 se 3 tak edge nahi hai.]]']],
- '[[Which node may repeat, and where? ~~ Kaunsa node dohra sakta hai, aur kahan?]]','[[In a simple path only the first and the last node may be equal. ~~ Simple path mein sirf pehla aur aakhri node same ho sakta hai.]]');
 const graphs=[['1-2, 2-3, 3-2, 2-4, 4-5'],['1-2, 1-3, 2-4, 3-4, 4-5, 4-6'],['1-2, 2-3, 2-4, 3-5, 4-5, 5-2, 5-6']];
 nm('epc',graphs,t=>{const g=G.parse(t),a=G.pairs(g).length,mid=g.N.map(n=>[n,g.E.filter(e=>e[1]===n).length,g.next[n].length]).filter(x=>x[1]*x[2]);return{
  q:`<p>[[Edges: ${t}. How many edge pairs does edge-pair coverage require? ~~ Edges: ${t}. Edge-pair coverage ko kitne edge pairs chahiye?]]</p>`,a,
