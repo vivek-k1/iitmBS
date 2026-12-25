@@ -1,10 +1,12 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Bookmark, Check, ChevronLeft, X } from "lucide-react";
+import { Bookmark, Check, ChevronLeft, NotebookPen, Pencil, X } from "lucide-react";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { pyqAsset } from "@/lib/pyq/assets";
 import { loadPractice, sourcePaperId, touchLists, updateMistakes } from "@/lib/pyq/collect";
+import { deleteDrawings, questionKey, redoDrawing, setActiveDrawing, undoDrawing, type Brush } from "@/lib/pyq/drawings";
 import { syncPyq } from "@/lib/pyq/sync";
 import { gradeQuestion, hasResponse, nextStatus, parseRational } from "@/lib/pyq/grade";
 import { useCompanion } from "../companion-provider";
@@ -23,6 +25,11 @@ import {
   type PyqQuestion,
   type ResponseValue,
 } from "@/lib/pyq/types";
+
+// Drawing is only for learning mode, so exam mode never downloads it.
+const QuestionDrawing = dynamic(() => import("./draw-canvas"), { ssr: false });
+const DrawToolbar = dynamic(() => import("./draw-toolbar").then((file) => file.DrawToolbar), { ssr: false });
+const RoughSheet = dynamic(() => import("./rough-sheet"), { ssr: false });
 
 type Mode = "cbt" | "learn";
 type Phase = "exam" | "review";
@@ -94,6 +101,10 @@ export function PracticeSession({ paperId, card, fresh = false, startAt = "" }: 
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
   const [hints, setHints] = useState<Record<string, number>>({});
   const [filter, setFilter] = useState("all");
+  const [draw, setDraw] = useState(false);
+  /** Question whose rough sheet is open. With one question on screen the sheet follows it. */
+  const [sheet, setSheet] = useState<string | null>(null);
+  const [brush, setBrush] = useState<Brush>({ tool: "pen", color: "#3b82f6", size: 2.5 });
   const [dialog, setDialog] = useState<"submit" | "restart" | "clock" | "keys" | null>(null);
   const page = useRef<HTMLDivElement>(null);
   const { client: cloud, user: student } = useCompanion();
@@ -317,6 +328,8 @@ export function PracticeSession({ paperId, card, fresh = false, startAt = "" }: 
     remain.current = timeLeft(remain.current, deadline.current);
     deadline.current = next === "cbt" && !paused ? Date.now() + remain.current : null;
     setMode(next);
+    setDraw(false);
+    setSheet(null);
     setScroll(false);
     persist(false, next);
   }
@@ -340,6 +353,7 @@ export function PracticeSession({ paperId, card, fresh = false, startAt = "" }: 
       window.location.replace(`${window.location.pathname}?${params.toString()}`);
       return;
     }
+    void deleteDrawings(scored.map((item) => item.questionId));
     const fresh: Record<string, ResponseValue> = {};
     scored.forEach((item, i) => { fresh[item.questionId] = i === 0 ? { ...EMPTY, status: "not_answered" } : { ...EMPTY }; });
     remain.current = durationFor(paper.examType);
@@ -385,7 +399,24 @@ export function PracticeSession({ paperId, card, fresh = false, startAt = "" }: 
     function onKey(event: KeyboardEvent) {
       const target = event.target as HTMLElement;
       const nat = target.id?.startsWith("nat-") ? target as HTMLInputElement : null;
-      if (phase !== "exam" || dialog || !question || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (phase !== "exam" || dialog || !question) return;
+      const typing = target.matches("input, textarea, [contenteditable=true]") || target.closest("[role=menu]");
+      if (mode === "learn" && !typing && !event.altKey) {
+        const letter = event.key.toLowerCase();
+        if (event.ctrlKey || event.metaKey) {
+          if ((draw || sheet) && (letter === "z" || letter === "y")) {
+            event.preventDefault();
+            if (letter === "y" || event.shiftKey) redoDrawing(); else undoDrawing();
+          }
+          return;
+        }
+        if (!event.repeat && letter === "d") { setDraw((on) => !on); return; }
+        if (!event.repeat && letter === "r") { setSheet((open) => open ? null : question.questionId); return; }
+        if (event.key === "Escape" && (sheet || draw)) { if (sheet) setSheet(null); else setDraw(false); return; }
+        // While drawing, a stray key must not change the answer or the question.
+        if (draw || sheet) return;
+      }
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === "Enter" && !event.repeat && !event.isComposing) {
         if (scroll) {
           if (nat && mode === "learn") setRevealed((current) => ({ ...current, [nat.id.slice(4)]: true }));
@@ -410,6 +441,10 @@ export function PracticeSession({ paperId, card, fresh = false, startAt = "" }: 
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   });
+
+  // Undo starts with the question on screen until something else is drawn.
+  const drawingOn = question?.questionId;
+  useEffect(() => { if (draw && !sheet && drawingOn) setActiveDrawing(questionKey(drawingOn)); }, [draw, sheet, drawingOn]);
 
   const listPaper = paper ?? card;
   const papersHref = listPaper ? `/practice/?${new URLSearchParams({ code: listPaper.code, exam: listPaper.examType })}` : "/practice/";
@@ -446,10 +481,12 @@ export function PracticeSession({ paperId, card, fresh = false, startAt = "" }: 
     ...(phase === "exam" ? [{ label: "Keyboard shortcuts", onSelect: () => setDialog("keys") }] : []),
     ...(paper.driveFileId && !/^(mix|review|week)-/.test(paperId) ? [{ label: "Open original PDF", href: pdfHref(paper.driveFileId) }] : []),
   ];
+  const sheetQuestion = phase === "exam" && mode === "learn" && sheet ? (scroll && scored.find((item) => item.questionId === sheet)) || question : null;
   const block = (item: PyqQuestion) => (
     <QuestionBlock key={item.questionId} paper={paper} question={item} response={responses[item.questionId] || EMPTY} mode={mode}
       revealed={!!revealed[item.questionId]} hints={hints[item.questionId] || 0} bookmarked={bookmarks.includes(item.questionId)}
-      inList={scroll} onChoose={choose} onNat={setNat}
+      inList={scroll} onChoose={choose} onNat={setNat} brush={brush} drawing={draw}
+      sheetOpen={sheetQuestion?.questionId === item.questionId} onSheet={() => setSheet((open) => open && sheetQuestion?.questionId === item.questionId ? null : item.questionId)}
       onCheck={() => setRevealed((current) => ({ ...current, [item.questionId]: true }))}
       onHint={() => setHints((current) => ({ ...current, [item.questionId]: (current[item.questionId] || 0) + 1 }))}
       onBookmark={() => toggleBookmark(item.questionId)} />
@@ -475,6 +512,7 @@ export function PracticeSession({ paperId, card, fresh = false, startAt = "" }: 
               ))}
             </div>
             {mode === "learn" && <button type="button" className={`min-h-9 rounded-full border px-3 text-xs ${scroll ? "border-accent bg-accent/10" : "border-line hover:bg-hover"}`} onClick={() => setScroll((value) => !value)}>{scroll ? "One question" : "Reading view"}</button>}
+            {mode === "learn" && <button type="button" aria-pressed={draw} aria-label="Draw on the question" title="Draw on the question (D)" className={`inline-flex min-h-9 min-w-9 items-center justify-center gap-1.5 rounded-full border text-xs sm:px-3 ${draw ? "border-accent bg-accent text-on-accent" : "border-line hover:bg-hover"}`} onClick={() => setDraw((on) => !on)}><Pencil aria-hidden="true" className="size-3.5" /><span className="max-sm:hidden">Draw</span></button>}
             {mode === "cbt" && <Clock remain={remain} deadline={deadline} paused={paused} onPause={togglePause} onExpire={submit} />}
             {mode === "cbt" && <button type="button" className="hidden min-h-9 rounded-full border border-line px-3 text-xs text-muted hover:bg-hover sm:block" onClick={() => setDialog("clock")}>Reset</button>}
           </div>
@@ -482,6 +520,9 @@ export function PracticeSession({ paperId, card, fresh = false, startAt = "" }: 
         {phase === "exam" && <button type="button" aria-expanded={palette} aria-controls="pyq-palette" aria-label={palette ? "Close palette" : "Palette"} className="min-h-9 rounded-full border border-line px-3 text-xs tabular-nums hover:bg-hover lg:hidden" onClick={() => setPalette((value) => !value)}>{palette ? "Close" : `${answered}/${scored.length} done`}</button>}
         <MoreMenu items={menu} />
       </header>
+      {phase === "exam" && mode === "learn" && draw && (
+        <div className={sheetQuestion ? "max-lg:hidden" : ""}><DrawToolbar label="Drawing tools" brush={brush} setBrush={setBrush} onClose={() => setDraw(false)} /></div>
+      )}
       {phase === "review" ? (
         <Review paper={paper} rows={grades} earned={earned} max={max} total={scored.length} filter={filter} setFilter={setFilter} onClose={() => { setPaused(true); setPhase("exam"); persist(false, mode, true); }} />
       ) : (
@@ -506,8 +547,10 @@ export function PracticeSession({ paperId, card, fresh = false, startAt = "" }: 
               <div className="mx-auto max-w-3xl pb-4"><ProblemReport key={question.questionId} paper={paper} question={question} /></div>
             )}
           </div>
+          {sheetQuestion && <RoughSheet key={sheetQuestion.questionId} questionId={sheetQuestion.questionId} number={sheetQuestion.paperQNumber} brush={brush} setBrush={setBrush} onClose={() => setSheet(null)} />}
           {palette && <button type="button" tabIndex={-1} aria-hidden="true" className="absolute inset-0 z-[5] bg-black/40 lg:hidden" onClick={() => setPalette(false)} />}
-          <Palette open={palette} questions={scored} responses={responses} current={question?.questionId || ""} onPick={pick} onSubmit={() => setDialog("submit")} />
+          {/* On a computer the sheet takes the place of the question list. */}
+          <Palette beside={!sheetQuestion} open={palette} questions={scored} responses={responses} current={question?.questionId || ""} onPick={pick} onSubmit={() => setDialog("submit")} />
         </div>
       )}
       <PracticeDialog open={dialog === "submit"} title={"Submit this exam?"} onClose={() => setDialog(null)}>
@@ -520,7 +563,7 @@ export function PracticeSession({ paperId, card, fresh = false, startAt = "" }: 
         <DialogActions confirm="Submit now" cancel="Keep working" onConfirm={submit} onCancel={() => setDialog(null)} />
       </PracticeDialog>
       <PracticeDialog open={dialog === "restart"} title="Start again?" onClose={() => setDialog(null)}>
-        <p className="mt-2 text-sm text-muted">This clears all your answers in this paper and restarts the timer. Your best score and bookmarks stay.</p>
+        <p className="mt-2 text-sm text-muted">This clears all your answers{/^(mix|review|week)-/.test(paperId) ? "" : ", drawings and rough sheets"} in this paper and restarts the timer. Your best score and bookmarks stay.</p>
         <DialogActions confirm="Clear and start again" cancel="Cancel" onConfirm={startAgain} onCancel={() => setDialog(null)} />
       </PracticeDialog>
       <PracticeDialog open={dialog === "clock"} title="Reset the timer?" onClose={() => setDialog(null)}>
@@ -529,8 +572,9 @@ export function PracticeSession({ paperId, card, fresh = false, startAt = "" }: 
       </PracticeDialog>
       <PracticeDialog open={dialog === "keys"} title="Keyboard shortcuts" onClose={() => setDialog(null)}>
         <dl className="mt-3 space-y-2 text-sm">
-          {[["← →", "Previous or next question"], ["Enter", mode === "learn" ? "Check the answer, then go to the next question" : "Save and go to the next question"], ["1 to 9", "Choose option A, B, C and so on"], ["M", "Mark for review"], ["B", "Bookmark"]].map(([key, label]) => (
-            <div key={key} className="flex items-center gap-3"><dt className="mono w-16 shrink-0 rounded-md border border-line bg-canvas px-2 py-0.5 text-center text-xs">{key}</dt><dd>{label}</dd></div>
+          {[["← →", "Previous or next question"], ["Enter", mode === "learn" ? "Check the answer, then go to the next question" : "Save and go to the next question"], ["1 to 9", "Choose option A, B, C and so on"], ["M", "Mark for review"], ["B", "Bookmark"],
+            ...(mode === "learn" ? [["D", "Draw on the question, on or off"], ["R", "Rough sheet"], ["Ctrl Z", "Undo a drawing"], ["Ctrl ⇧ Z", "Redo a drawing"], ["Esc", "Close the sheet or stop drawing"]] : [])].map(([key, label]) => (
+            <div key={key} className="flex items-center gap-3"><dt className="mono w-20 shrink-0 rounded-md border border-line bg-canvas px-2 py-0.5 text-center text-xs">{key}</dt><dd>{label}</dd></div>
           ))}
         </dl>
         <div className="mt-5 text-right"><button type="button" className="min-h-11 rounded-full border border-line px-4 text-sm hover:bg-hover" onClick={() => setDialog(null)}>Close</button></div>
@@ -712,7 +756,7 @@ function Solution({ question }: { question: PyqQuestion }) {
 
 const optionNames = (ids: string[] = []) => ids.map((id) => id.toUpperCase()).join(", ");
 
-function QuestionBlock({ paper, question, response, mode, revealed, hints = 0, bookmarked = false, readOnly = false, inList = false, onChoose, onNat, onCheck, onHint, onBookmark }: {
+function QuestionBlock({ paper, question, response, mode, revealed, hints = 0, bookmarked = false, readOnly = false, inList = false, brush, drawing = false, sheetOpen = false, onChoose, onNat, onCheck, onHint, onBookmark, onSheet }: {
   paper: PyqPaper;
   question: PyqQuestion;
   response: ResponseValue;
@@ -724,6 +768,10 @@ function QuestionBlock({ paper, question, response, mode, revealed, hints = 0, b
   readOnly?: boolean;
   /** Reading view shows every question, so Enter does not move between them. */
   inList?: boolean;
+  brush?: Brush;
+  drawing?: boolean;
+  sheetOpen?: boolean;
+  onSheet?: () => void;
   onChoose?: (question: PyqQuestion, optionId: string) => void;
   onNat?: (question: PyqQuestion, value: string) => void;
   onCheck?: () => void;
@@ -749,52 +797,56 @@ function QuestionBlock({ paper, question, response, mode, revealed, hints = 0, b
         <div className="mb-3 flex items-center gap-x-3">
           <h2 className="shrink-0 text-xl">Question {question.paperQNumber}</h2>
           <p className="text-xs text-muted">{question.marks} {question.marks === 1 ? "mark" : "marks"} · {question.type === "nat" ? "Numerical answer" : question.type === "msq" ? "Select all that apply" : "One correct option"}</p>
-          <button type="button" aria-pressed={bookmarked} aria-label={bookmarked ? "Bookmarked" : "Bookmark"} title={bookmarked ? "Remove bookmark" : "Bookmark this question"} className={`ml-auto inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-full border text-sm sm:px-3 ${bookmarked ? "border-accent text-accent" : "border-line hover:bg-hover"}`} onClick={onBookmark}><Bookmark aria-hidden="true" className="size-4" fill={bookmarked ? "currentColor" : "none"} /><span className="max-sm:hidden">{bookmarked ? "Bookmarked" : "Bookmark"}</span></button>
+          {mode === "learn" && <button type="button" aria-pressed={sheetOpen} aria-label="Rough sheet" title="Rough sheet for this question (R)" className={`ml-auto inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-full border text-sm sm:px-3 ${sheetOpen ? "border-accent text-accent" : "border-line hover:bg-hover"}`} onClick={onSheet}><NotebookPen aria-hidden="true" className="size-4" /><span className="max-sm:hidden">Rough sheet</span></button>}
+          <button type="button" aria-pressed={bookmarked} aria-label={bookmarked ? "Bookmarked" : "Bookmark"} title={bookmarked ? "Remove bookmark" : "Bookmark this question"} className={`${mode === "learn" ? "-ml-1" : "ml-auto"} inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-full border text-sm sm:px-3 ${bookmarked ? "border-accent text-accent" : "border-line hover:bg-hover"}`} onClick={onBookmark}><Bookmark aria-hidden="true" className="size-4" fill={bookmarked ? "currentColor" : "none"} /><span className="max-sm:hidden">{bookmarked ? "Bookmarked" : "Bookmark"}</span></button>
         </div>
       )}
       {question.origin && !readOnly && <p className="-mt-2 mb-3 text-xs text-muted">from {question.origin.label}</p>}
-      {passage && <div className="mb-4 rounded-xl border border-line bg-surface p-4 text-sm leading-6" dangerouslySetInnerHTML={{ __html: passage.html || passage.stemHtml || "" }} />}
-      {question.stemContent ? (
-        <div><PositionedContent zoom blocks={question.stemContent} /></div>
-      ) : (
-        <>
-          {question.stemHtml && <div className="leading-7" dangerouslySetInnerHTML={{ __html: question.stemHtml }} />}
-          {question.stemFigures.map((src) => <Figure key={src} src={src} className="mt-3 max-w-full rounded-md bg-white p-3" />)}
-        </>
-      )}
-      {question.type === "nat" ? !readOnly && (
-        <div className="mt-5">
-          <label htmlFor={`nat-${question.questionId}`} className="block text-sm font-medium">Your numerical answer</label>
-          <input id={`nat-${question.questionId}`} value={response.nat} autoComplete="off" aria-invalid={natInvalid} aria-describedby={natInvalid ? `nat-help-${question.questionId}` : undefined}
-            onChange={(event) => onNat?.(question, event.target.value)}
-            placeholder="e.g. 3/4 or -1.5" className="mt-1.5 block h-12 w-full max-w-xs border border-line bg-surface px-3 text-base" />
-          {natInvalid && <p id={`nat-help-${question.questionId}`} role="status" className="mt-1.5 text-xs text-[color:var(--amber)]">Enter a number such as 12, -1.5 or 3/4. This answer won’t count yet.</p>}
-        </div>
-      ) : (
-        <ul className="mt-5 space-y-2">
-          {question.options.map((option) => {
-            const on = response.optionIds.includes(option.id);
-            const correct = Boolean(grade?.keyed && question.answer?.optionIds?.includes(option.id));
-            const wrong = Boolean(grade?.keyed && on && !correct);
-            return (
-              <li key={option.id}>
-                <button type="button" data-option="" aria-pressed={on} disabled={readOnly} onClick={() => onChoose?.(question, option.id)} className={`flex min-h-12 w-full items-start gap-3 rounded-xl border px-3 py-2.5 text-left ${correct ? "border-[color:var(--good)] bg-[color:color-mix(in_srgb,var(--good)_12%,transparent)]" : on ? "border-accent bg-accent/10" : `border-line bg-surface ${readOnly ? "" : "hover:bg-hover"}`}`}>
-                  <span className={`mono grid size-6 shrink-0 place-items-center border text-xs ${question.type === "msq" ? "rounded-md" : "rounded-full"} ${on ? "border-accent bg-accent text-on-accent" : "border-line text-muted"}`}>{option.id.toUpperCase()}</span>
-                  <span className="min-w-0 flex-1">
-                    {option.content ? <PositionedContent blocks={option.content} /> : (
-                      <>
-                        {option.html && <span dangerouslySetInnerHTML={{ __html: option.html }} />}
-                        {option.figure && <img src={pyqAsset(option.figure)} alt={`Option ${option.id.toUpperCase()}`} className="max-w-full rounded-md bg-white p-2" />}
-                      </>
-                    )}
-                  </span>
-                  {(correct || wrong) && <span className={`flex shrink-0 items-center gap-1 text-xs font-medium leading-6 ${correct ? "text-good" : "text-accent"}`}>{correct ? <Check aria-hidden="true" className="size-4" /> : <X aria-hidden="true" className="size-4" />}{correct ? on ? "Correct" : "Correct answer" : "Your answer"}</span>}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      <div className="relative">
+        {passage && <div data-draw-part="passage" className="mb-4 rounded-xl border border-line bg-surface p-4 text-sm leading-6" dangerouslySetInnerHTML={{ __html: passage.html || passage.stemHtml || "" }} />}
+        {question.stemContent ? (
+          <div data-draw-part="question"><PositionedContent zoom blocks={question.stemContent} /></div>
+        ) : (
+          <div data-draw-part="question">
+            {question.stemHtml && <div className="leading-7" dangerouslySetInnerHTML={{ __html: question.stemHtml }} />}
+            {question.stemFigures.map((src) => <Figure key={src} src={src} className="mt-3 max-w-full rounded-md bg-white p-3" />)}
+          </div>
+        )}
+        {question.type === "nat" ? !readOnly && (
+          <div data-draw-part="answer" className="mt-5">
+            <label htmlFor={`nat-${question.questionId}`} className="block text-sm font-medium">Your numerical answer</label>
+            <input id={`nat-${question.questionId}`} value={response.nat} autoComplete="off" aria-invalid={natInvalid} aria-describedby={natInvalid ? `nat-help-${question.questionId}` : undefined}
+              onChange={(event) => onNat?.(question, event.target.value)}
+              placeholder="e.g. 3/4 or -1.5" className="mt-1.5 block h-12 w-full max-w-xs border border-line bg-surface px-3 text-base" />
+            {natInvalid && <p id={`nat-help-${question.questionId}`} role="status" className="mt-1.5 text-xs text-[color:var(--amber)]">Enter a number such as 12, -1.5 or 3/4. This answer won’t count yet.</p>}
+          </div>
+        ) : (
+          <ul className="mt-5 space-y-2">
+            {question.options.map((option) => {
+              const on = response.optionIds.includes(option.id);
+              const correct = Boolean(grade?.keyed && question.answer?.optionIds?.includes(option.id));
+              const wrong = Boolean(grade?.keyed && on && !correct);
+              return (
+                <li key={option.id} data-draw-part={`option-${option.id}`}>
+                  <button type="button" data-option="" aria-pressed={on} disabled={readOnly} onClick={() => onChoose?.(question, option.id)} className={`flex min-h-12 w-full items-start gap-3 rounded-xl border px-3 py-2.5 text-left ${correct ? "border-[color:var(--good)] bg-[color:color-mix(in_srgb,var(--good)_12%,transparent)]" : on ? "border-accent bg-accent/10" : `border-line bg-surface ${readOnly ? "" : "hover:bg-hover"}`}`}>
+                    <span className={`mono grid size-6 shrink-0 place-items-center border text-xs ${question.type === "msq" ? "rounded-md" : "rounded-full"} ${on ? "border-accent bg-accent text-on-accent" : "border-line text-muted"}`}>{option.id.toUpperCase()}</span>
+                    <span className="min-w-0 flex-1">
+                      {option.content ? <PositionedContent blocks={option.content} /> : (
+                        <>
+                          {option.html && <span dangerouslySetInnerHTML={{ __html: option.html }} />}
+                          {option.figure && <img src={pyqAsset(option.figure)} alt={`Option ${option.id.toUpperCase()}`} className="max-w-full rounded-md bg-white p-2" />}
+                        </>
+                      )}
+                    </span>
+                    {(correct || wrong) && <span className={`flex shrink-0 items-center gap-1 text-xs font-medium leading-6 ${correct ? "text-good" : "text-accent"}`}>{correct ? <Check aria-hidden="true" className="size-4" /> : <X aria-hidden="true" className="size-4" />}{correct ? on ? "Correct" : "Correct answer" : "Your answer"}</span>}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {mode === "learn" && !readOnly && brush && <QuestionDrawing questionId={question.questionId} brush={brush} enabled={drawing} />}
+      </div>
       {mode === "learn" && !readOnly && !revealed && (
         <div className="mt-5 flex flex-wrap gap-2">
           <button type="button" className={`min-h-11 rounded-full px-5 text-sm ${answered ? "bg-accent text-on-accent" : "border border-line hover:bg-hover"}`} aria-label={answered ? "Check answer" : "Show answer"} onClick={onCheck}>{answered ? "Check answer" : "Show answer"}{!inList && <EnterKey />}</button>
@@ -827,8 +879,10 @@ function QuestionBlock({ paper, question, response, mode, revealed, hints = 0, b
   );
 }
 
-const Palette = memo(function Palette({ open, questions, responses, current, onPick, onSubmit }: {
+const Palette = memo(function Palette({ open, beside, questions, responses, current, onPick, onSubmit }: {
   open: boolean;
+  /** Always visible next to the question on a computer. */
+  beside: boolean;
   questions: PyqQuestion[];
   responses: Record<string, ResponseValue>;
   current: string;
@@ -838,7 +892,7 @@ const Palette = memo(function Palette({ open, questions, responses, current, onP
   const answered = questions.filter((question) => hasResponse(question, responses[question.questionId])).length;
   const count = (...wanted: AttemptStatus[]) => questions.filter((question) => wanted.includes((responses[question.questionId] || EMPTY).status)).length;
   return (
-    <aside id="pyq-palette" className={`${open ? "flex" : "hidden"} absolute inset-y-0 right-0 z-10 w-72 max-w-full shrink-0 flex-col overflow-y-auto border-l border-line bg-surface p-4 shadow-lg lg:static lg:flex lg:shadow-none`}>
+    <aside id="pyq-palette" className={`${open ? "flex" : "hidden"} absolute inset-y-0 right-0 z-10 w-72 max-w-full shrink-0 flex-col overflow-y-auto border-l border-line bg-surface p-4 shadow-lg ${beside ? "lg:static lg:flex lg:shadow-none" : ""}`}>
       <p className="text-sm">{answered} of {questions.length} answered</p>
       <div aria-hidden="true" className="bar-track mt-2 shrink-0"><div className="bar-fill" style={{ width: `${questions.length ? answered / questions.length * 100 : 0}%` }} /></div>
       <div className="mt-4 grid grid-cols-5 gap-1.5">
