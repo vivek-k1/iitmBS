@@ -12,11 +12,12 @@ function inSeason(now = new Date()) {
 }
 const stored = () => { try { return localStorage.getItem(PAUSED); } catch { return null; } };
 
-/** Christmas above the footer: Santa runs, slides and throws snowballs in falling snow. */
+/** Christmas on top of the footer: Santa plays with a snowman and throws snow up over the page. */
 export function FestiveFooter() {
   const [show, setShow] = useState(false);
   const [paused, setPaused] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   const scene = useRef<FestiveScene | null>(null);
   const pausedNow = useRef(false), seen = useRef(false);
 
@@ -29,8 +30,8 @@ export function FestiveFooter() {
   }, []);
 
   useEffect(() => {
-    const node = canvas.current;
-    if (!show || !node) return;
+    const node = canvas.current, strip = stage.current;
+    if (!show || !node || !strip) return;
     let gone = false, loading = false;
     const update = () => { if (seen.current && !document.hidden && !pausedNow.current) scene.current?.play(); else scene.current?.pause(); };
     // The 3D code loads only when someone scrolls near the footer, and it rests while out of view.
@@ -40,16 +41,16 @@ export function FestiveFooter() {
         loading = true;
         import("@/lib/festive-scene").then(({ createScene }) => {
           if (gone) return;
-          scene.current = createScene(node);
+          scene.current = createScene(node, strip);
           if (!scene.current) setShow(false);
           update();
         }).catch(() => setShow(false));
       }
       update();
-    }, { rootMargin: "120px" });
+    }, { rootMargin: "60px" });
     const size = new ResizeObserver(() => scene.current?.resize());
     const lost = () => setShow(false);
-    watch.observe(node); size.observe(node);
+    watch.observe(strip); size.observe(node);
     document.addEventListener("visibilitychange", update);
     node.addEventListener("webglcontextlost", lost);
     return () => {
@@ -69,11 +70,11 @@ export function FestiveFooter() {
     if (next) scene.current?.pause(); else if (seen.current) scene.current?.play();
   };
   return (
-    <div className="relative mb-3 h-52 overflow-hidden rounded-2xl border border-accent/25 sm:h-60" style={{ background: "radial-gradient(circle at 16% 24%, #f6f1d8 0 15px, rgba(246,241,216,.22) 16px, transparent 74px), linear-gradient(#0b1733, #1d2f5c 58%, #3a4f86)" }}>
-      <canvas ref={canvas} onClick={() => scene.current?.jump()} role="img" aria-label="Santa runs and throws snowballs at a snowman while snow falls" title="Tap to make Santa jump" className="absolute inset-0 h-full w-full cursor-pointer" />
-      <p className="pointer-events-none absolute inset-x-0 top-3 text-center font-serif text-lg text-white sm:text-xl" style={{ textShadow: "0 1px 6px rgba(0,0,0,.5)" }}>{new Date().getMonth() === 0 || new Date().getDate() > 26 ? "Happy New Year" : "Merry Christmas"}</p>
-      <button type="button" onClick={toggle} aria-label={paused ? "Play the animation" : "Pause the animation"} className="absolute right-2 top-2 grid h-9 w-9 place-items-center rounded-full bg-black/35 text-white hover:bg-black/55">
-        {paused ? <Play className="h-4 w-4" aria-hidden /> : <Pause className="h-4 w-4" aria-hidden />}
+    <div ref={stage} onClick={() => scene.current?.jump()} title="Tap to make Santa jump" className="relative h-40 cursor-pointer sm:h-52 print:hidden">
+      {/* Clear, and taller than the strip, so the thrown snow can fly up over the page. It never takes a tap. */}
+      <canvas ref={canvas} role="img" aria-label="Santa plays with a snowman between snowy trees and throws snow into the air" className="pointer-events-none absolute bottom-0 left-0 z-10 h-[92vh] w-full" />
+      <button type="button" onClick={(event) => { event.stopPropagation(); toggle(); }} aria-label={paused ? "Play the animation" : "Pause the animation"} className="absolute -top-2 right-0 z-20 grid h-8 w-8 place-items-center rounded-full border border-line bg-surface text-muted hover:text-ink">
+        {paused ? <Play className="h-3.5 w-3.5" aria-hidden /> : <Pause className="h-3.5 w-3.5" aria-hidden />}
       </button>
     </div>
   );
