@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { ImagePlus, Minus, Plus } from "lucide-react";
+import { CaseSensitive, ImagePlus, Minus, Plus } from "lucide-react";
 import { changeDrawing, getStrokes, newId, setActiveDrawing, sheetKey, type Brush, type Point, type Stroke } from "@/lib/pyq/drawings";
 import { DrawSurface, LINE_HEIGHT, TEXT_FONT } from "./draw-canvas";
 import { DrawToolbar } from "./draw-toolbar";
@@ -45,9 +45,11 @@ async function shrink(file: Blob) {
   return { src: canvas.toDataURL("image/webp", 0.88), width: canvas.width, height: canvas.height };
 }
 
-export default function RoughSheet({ questionId, number, brush, setBrush, onClose }: {
+export default function RoughSheet({ questionId, number, words, brush, setBrush, onClose }: {
   questionId: string;
   number: string;
+  /** Text of the question: its words are the likeliest ones on the sheet. */
+  words: string;
   brush: Brush;
   setBrush: (brush: Brush) => void;
   onClose: () => void;
@@ -71,6 +73,21 @@ export default function RoughSheet({ questionId, number, brush, setBrush, onClos
     changeDrawing(key, [...getStrokes(key), { ...stroke, id }]);
     setBrush({ ...latest.current.brush, tool: "move" });
     setPicked(id);
+  }
+  /** Handwriting becomes typed text, on this device. One undo brings the handwriting back. */
+  async function makeNeat() {
+    finish();
+    setProblem("");
+    try {
+      const [{ typeset, COMMON_WORDS }, model] = await Promise.all([import("@/lib/pyq/handwriting"), import("@/lib/pyq/handwriting-model.json")]);
+      const all = getStrokes(key);
+      const { used, texts } = typeset(model.default, all, new Set([...COMMON_WORDS, ...(words.replace(/<[^>]+>/g, " ").toLowerCase().match(/[a-z]{3,}/g) || [])]));
+      if (!texts.length) { setProblem("No handwriting found to make neat."); return; }
+      const gone = new Set(used);
+      changeDrawing(key, [...all.filter((stroke) => !gone.has(stroke.id)), ...texts.map((text) => ({ ...text, id: newId() }))]);
+      setPicked(null);
+      setProblem("Done. Something wrong? Use the T tool to correct it, or undo.");
+    } catch { setProblem("This did not work. Check your connection and try again."); }
   }
   /** Where the mouse is, or the middle of the sheet. */
   function target(): Point {
@@ -185,6 +202,7 @@ export default function RoughSheet({ questionId, number, brush, setBrush, onClos
   return (
     <section aria-label={`Rough sheet for question ${number}`} className="z-[3] flex min-w-0 flex-col border-line max-lg:absolute max-lg:inset-0 lg:w-1/2 lg:shrink-0 lg:border-l">
       <DrawToolbar label="Rough sheet" shapes docKey={key} brush={brush} setBrush={setBrush} onClose={onClose}>
+        <button type="button" title="Make handwriting neat: turns what you wrote into typed text" className="inline-flex h-10 shrink-0 items-center gap-1 rounded-full px-2.5 text-xs hover:bg-hover" onClick={() => void makeNeat()}><CaseSensitive aria-hidden="true" className="size-5" />Make neat</button>
         <label title="Add a picture (or paste one with Ctrl+V)" className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full focus-within:outline focus-within:outline-2 focus-within:outline-accent hover:bg-hover">
           <ImagePlus aria-hidden="true" className="size-4" />
           <input type="file" accept="image/*" aria-label="Add a picture" className="sr-only" onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void addPicture(file); }} />

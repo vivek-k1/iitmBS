@@ -556,7 +556,7 @@ export function PracticeSession({ paperId, card, fresh = false, startAt = "" }: 
               <div className="mx-auto max-w-3xl pb-4"><ProblemReport key={question.questionId} paper={paper} question={question} /></div>
             )}
           </div>
-          {sheetQuestion && <RoughSheet key={sheetQuestion.questionId} questionId={sheetQuestion.questionId} number={sheetQuestion.paperQNumber} brush={brush} setBrush={setBrush} onClose={() => setSheet(null)} />}
+          {sheetQuestion && <RoughSheet key={sheetQuestion.questionId} questionId={sheetQuestion.questionId} number={sheetQuestion.paperQNumber} words={`${sheetQuestion.stemHtml} ${sheetQuestion.options.map((option) => option.html).join(" ")}`} brush={brush} setBrush={setBrush} onClose={() => setSheet(null)} />}
           {palette && <button type="button" tabIndex={-1} aria-hidden="true" className="absolute inset-0 z-[5] bg-black/40 lg:hidden" onClick={() => setPalette(false)} />}
           {/* On a computer the sheet takes the place of the question list. */}
           <Palette beside={!sheetQuestion} open={palette} questions={scored} responses={responses} current={question?.questionId || ""} onPick={pick} onSubmit={() => setDialog("submit")} />

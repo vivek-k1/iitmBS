@@ -87,7 +87,7 @@ export default function AskAi({ paper, question, response, revealed, correct }: 
   }
 
   if (!open) return (
-    <button type="button" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 text-sm hover:bg-hover" onClick={() => setOpen(true)}><Sparkles aria-hidden="true" className="size-4 text-accent" />Ask AI</button>
+    <button type="button" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 text-sm hover:bg-hover" onClick={() => setOpen(true)}><Sparkles aria-hidden="true" className="size-4 text-accent" />{user ? "Ask AI" : "Sign in to ask AI"}</button>
   );
   return (
     <section aria-label="Ask AI about this question" className="mt-4 rounded-xl border border-line bg-surface p-4 text-sm">
