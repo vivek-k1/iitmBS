@@ -1,14 +1,33 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { changeDrawing, getStrokes, previewDrawing, questionKey, setActiveDrawing, useStrokes, type Brush, type Point, type Stroke } from "@/lib/pyq/drawings";
+import { changeDrawing, getStrokes, newId, previewDrawing, questionKey, setActiveDrawing, useStrokes, type Brush, type Point, type Stroke } from "@/lib/pyq/drawings";
 
 /** Where a drawing's own coordinates sit inside the svg. */
 type Frame = { x: number; y: number; scale: number; part?: string; width?: number };
 type Ink = Pick<Stroke, "points" | "size"> & { tool: Stroke["tool"] };
 
 const round = (value: number) => Math.round(value * 10) / 10;
-const isShape = (tool: string) => tool !== "pen" && tool !== "fade" && tool !== "eraser";
+const isShape = (tool: string) => ["line", "arrow", "rect", "ellipse"].includes(tool);
+
+export const TEXT_FONT = "ui-sans-serif, system-ui, sans-serif";
+export const LINE_HEIGHT = 1.35;
+let ruler: CanvasRenderingContext2D | null = null;
+type Box = { x: number; y: number; width: number; height: number };
+/** Room one thing takes on the sheet, in its own coordinates. */
+function boxOf(stroke: Stroke): Box {
+  if (stroke.tool === "text") {
+    ruler ??= document.createElement("canvas").getContext("2d");
+    if (ruler) ruler.font = `${stroke.size}px ${TEXT_FONT}`;
+    const lines = (stroke.text || "").split("\n");
+    return { x: stroke.points[0][0], y: stroke.points[0][1], width: Math.max(stroke.size / 2, ...lines.map((line) => ruler?.measureText(line).width || 0)), height: lines.length * stroke.size * LINE_HEIGHT };
+  }
+  const xs = stroke.points.map(([x]) => x), ys = stroke.points.map(([, y]) => y);
+  const x = Math.min(...xs), y = Math.min(...ys);
+  return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
+}
+const inside = ({ x, y, width, height }: Box, [px, py]: Point, by = 0) => px >= x - by && px <= x + width + by && py >= y - by && py <= y + height + by;
+const solid = (stroke: Stroke) => stroke.tool === "text" || stroke.tool === "image";
 
 export function inkPath({ tool, points, size }: Ink) {
   if (!points.length) return "";
@@ -65,6 +84,20 @@ function straighten(tool: string, [x, y]: Point, [ex, ey]: Point): Point {
   return [round(x + Math.cos(angle) * length), round(y + Math.sin(angle) * length)];
 }
 
+function Item({ stroke }: { stroke: Stroke }) {
+  const [x, y] = stroke.points[0];
+  if (stroke.tool === "image") {
+    const box = boxOf(stroke);
+    return <image href={stroke.src} {...box} preserveAspectRatio="none" />;
+  }
+  if (stroke.tool === "text") return (
+    <text fill={stroke.color} fontSize={stroke.size} style={{ fontFamily: TEXT_FONT, whiteSpace: "pre" }}>
+      {(stroke.text || "").split("\n").map((line, i) => <tspan key={i} x={x} y={y + stroke.size * (1.05 + i * LINE_HEIGHT)}>{line || " "}</tspan>)}
+    </text>
+  );
+  return <InkPath ink={stroke as Ink} color={stroke.color} />;
+}
+
 function InkPath({ ink, color }: { ink: Ink; color: string }) {
   return <path d={inkPath(ink)} stroke={color} strokeWidth={ink.size} fill="none" strokeLinecap="round" strokeLinejoin="round" />;
 }
@@ -87,7 +120,7 @@ function FadingInk({ ink, color, onGone }: { ink: Ink; color: string; onGone: ()
  * Draws one set of strokes and handles pen, mouse and touch. The question overlay and the rough sheet
  * differ only in `frameAt` / `frameOf` (where strokes sit) and in what moving with two fingers does.
  */
-export function DrawSurface({ docKey, brush, enabled, frameAt, frameOf, onMove, panning = false, className }: {
+export function DrawSurface({ docKey, brush, enabled, frameAt, frameOf, onMove, panning = false, picked = null, onPick, onText, hiddenId, className }: {
   docKey: string;
   brush: Brush;
   enabled: boolean;
@@ -96,6 +129,13 @@ export function DrawSurface({ docKey, brush, enabled, frameAt, frameOf, onMove, 
   /** Two fingers, or a drag while `panning`: distance moved, zoom factor and the point between the fingers. */
   onMove: (dx: number, dy: number, zoom: number, x: number, y: number) => void;
   panning?: boolean;
+  /** Rough sheet only: the thing chosen with the move tool. */
+  picked?: string | null;
+  onPick?: (id: string | null) => void;
+  /** Rough sheet only: a click with the text tool, on empty paper or on text that is already there. */
+  onText?: (at: Point, existing: Stroke | null) => void;
+  /** Text being edited right now; the input shows it instead. */
+  hiddenId?: string;
   className: string;
 }) {
   const strokes = useStrokes(docKey);
@@ -103,7 +143,7 @@ export function DrawSurface({ docKey, brush, enabled, frameAt, frameOf, onMove, 
   const svg = useRef<SVGSVGElement>(null);
   const live = useRef<SVGGElement>(null);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
-  const job = useRef<{ id: number; frame: Frame; brush: Brush; points: Point[]; before: Stroke[] } | null>(null);
+  const job = useRef<{ id: number; frame: Frame; brush: Brush; points: Point[]; before: Stroke[]; grab?: { stroke: Stroke; resize: boolean } } | null>(null);
   const penSeen = useRef(false);
 
   // Taken away while drawing (another question, Draw switched off): drop the unfinished stroke.
@@ -120,7 +160,7 @@ export function DrawSurface({ docKey, brush, enabled, frameAt, frameOf, onMove, 
     const now = job.current;
     const path = live.current?.firstElementChild;
     if (!live.current || !path) return;
-    if (!now || now.brush.tool === "eraser") { path.setAttribute("d", ""); return; }
+    if (!now || ["eraser", "move", "text"].includes(now.brush.tool)) { path.setAttribute("d", ""); return; }
     const { frame, brush: used, points } = now;
     live.current.setAttribute("transform", `translate(${frame.x} ${frame.y}) scale(${frame.scale})`);
     path.setAttribute("stroke", used.color);
@@ -131,12 +171,15 @@ export function DrawSurface({ docKey, brush, enabled, frameAt, frameOf, onMove, 
     const all = getStrokes(docKey);
     const kept = all.filter((stroke) => {
       const frame = frameOf(stroke);
-      return !frame || !touches(stroke, [(at.x - frame.x) / frame.scale, (at.y - frame.y) / frame.scale], 8 / frame.scale);
+      if (!frame) return true;
+      const spot: Point = [(at.x - frame.x) / frame.scale, (at.y - frame.y) / frame.scale];
+      // Marks are often drawn on top of a pasted picture, so the eraser leaves the picture alone.
+      return stroke.tool === "image" || !(stroke.tool === "text" ? inside(boxOf(stroke), spot) : touches(stroke, spot, 8 / frame.scale));
     });
     if (kept.length !== all.length) previewDrawing(docKey, kept);
   }
   function cancel() {
-    if (job.current?.brush.tool === "eraser") previewDrawing(docKey, job.current.before);
+    if (job.current && (job.current.brush.tool === "eraser" || job.current.grab)) previewDrawing(docKey, job.current.before);
     job.current = null;
     paint();
   }
@@ -155,6 +198,17 @@ export function DrawSurface({ docKey, brush, enabled, frameAt, frameOf, onMove, 
     if (moves) { if (event.pointerType !== "touch" || job.current?.id !== event.pointerId) cancel(); return; }
     setActiveDrawing(docKey);
     const frame = frameAt(at.x, at.y);
+    if (brush.tool === "move") {
+      const spot: Point = [(at.x - frame.x) / frame.scale, (at.y - frame.y) / frame.scale], all = getStrokes(docKey);
+      const chosen = all.find((stroke) => stroke.id === picked);
+      const box = chosen && boxOf(chosen);
+      const resize = !!chosen && !!box && solid(chosen) && Math.hypot(spot[0] - box.x - box.width, spot[1] - box.y - box.height) * frame.scale <= 16;
+      const stroke = resize ? chosen : [...all].reverse().find((item) => (solid(item) ? inside(boxOf(item), spot, 4 / frame.scale) : touches(item, spot, 8 / frame.scale)));
+      onPick?.(stroke?.id ?? null);
+      // Dragging empty paper moves the sheet, like Space + drag.
+      if (stroke) job.current = { id: event.pointerId, frame, brush, before: all, points: [spot], grab: { stroke, resize } };
+      return;
+    }
     job.current = { id: event.pointerId, frame, brush, before: getStrokes(docKey), points: [[round((at.x - frame.x) / frame.scale), round((at.y - frame.y) / frame.scale)]] };
     if (brush.tool === "eraser") erase(at); else paint();
   }
@@ -173,6 +227,19 @@ export function DrawSurface({ docKey, brush, enabled, frameAt, frameOf, onMove, 
     }
     if (now.id !== event.pointerId) return;
     pointers.current.set(event.pointerId, at);
+    if (now.brush.tool === "text") return;
+    if (now.grab) {
+      const { stroke, resize } = now.grab, [sx, sy] = now.points[0];
+      const x = (at.x - now.frame.x) / now.frame.scale, y = (at.y - now.frame.y) / now.frame.scale;
+      let next: Stroke;
+      if (resize) {
+        const box = boxOf(stroke), grow = Math.max(20 / box.width, (x - box.x) / box.width);
+        next = stroke.tool === "text" ? { ...stroke, size: round(Math.max(8, Math.min(200, stroke.size * grow))) }
+          : { ...stroke, points: [[box.x, box.y], [round(box.x + box.width * grow), round(box.y + box.height * grow)]] };
+      } else next = { ...stroke, points: stroke.points.map(([px, py]): Point => [round(px + x - sx), round(py + y - sy)]) };
+      previewDrawing(docKey, now.before.map((item) => (item.id === stroke.id ? next : item)));
+      return;
+    }
     const native = event.nativeEvent;
     const steps = native.getCoalescedEvents?.() || [];
     for (const step of steps.length ? steps : [native]) {
@@ -197,30 +264,48 @@ export function DrawSurface({ docKey, brush, enabled, frameAt, frameOf, onMove, 
     job.current = null;
     paint();
     const { tool, color, size } = now.brush, { part, width } = now.frame;
-    if (tool === "eraser") {
+    if (tool === "text") {
+      const spot = now.points[0];
+      onText?.(spot, [...getStrokes(docKey)].reverse().find((item) => item.tool === "text" && inside(boxOf(item), spot, 4)) || null);
+      return;
+    }
+    if (tool === "eraser" || now.grab) {
       const kept = getStrokes(docKey);
       if (kept !== now.before) changeDrawing(docKey, kept, now.before);
       return;
     }
-    const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+    const id = newId();
     if (tool === "fade") { setFading((list) => [...list, { id, ink: { tool: "pen", points: now.points, size }, color, part, width }]); return; }
     // A click with a shape tool draws nothing.
     if (isShape(tool) && now.points.length < 2) return;
-    changeDrawing(docKey, [...getStrokes(docKey), { id, tool, color, size, points: now.points, ...(part && { part, width }) }]);
+    changeDrawing(docKey, [...getStrokes(docKey), { id, tool: tool as Stroke["tool"], color, size, points: now.points, ...(part && { part, width }) }]);
   }
 
+  const chosen = brush.tool === "move" ? strokes.find((stroke) => stroke.id === picked) : undefined;
   const group = (item: { id: string; part?: string; width?: number }, child: React.ReactNode) => {
     const frame = frameOf(item);
     return frame && <g key={item.id} transform={`translate(${frame.x} ${frame.y}) scale(${frame.scale})`}>{child}</g>;
   };
   return (
     <svg ref={svg} aria-hidden="true" data-draw-surface="" className={className}
-      style={{ touchAction: enabled ? "none" : undefined, pointerEvents: enabled ? "auto" : "none", cursor: panning ? "grab" : "crosshair" }}
+      style={{ touchAction: enabled ? "none" : undefined, pointerEvents: enabled ? "auto" : "none", cursor: panning ? "grab" : brush.tool === "move" ? "default" : brush.tool === "text" ? "text" : "crosshair" }}
       onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-      {strokes.map((stroke) => group(stroke, <InkPath ink={stroke} color={stroke.color} />))}
+      {strokes.map((stroke) => stroke.id !== hiddenId && group(stroke, <Item stroke={stroke} />))}
+      {chosen && group(chosen, <Outline stroke={chosen} scale={frameOf(chosen)?.scale || 1} />)}
       {fading.map((item) => group(item, <FadingInk ink={item.ink} color={item.color} onGone={() => setFading((list) => list.filter((other) => other.id !== item.id))} />))}
       <g ref={live}><path fill="none" strokeLinecap="round" strokeLinejoin="round" /></g>
     </svg>
+  );
+}
+
+/** Frame around the chosen thing; text and pictures also get a corner to pull. */
+function Outline({ stroke, scale }: { stroke: Stroke; scale: number }) {
+  const { x, y, width, height } = boxOf(stroke), gap = 4 / scale;
+  return (
+    <g data-picked="" stroke="#3b82f6" strokeWidth={1.5 / scale} fill="none">
+      <rect x={x - gap} y={y - gap} width={width + gap * 2} height={height + gap * 2} strokeDasharray={`${5 / scale} ${4 / scale}`} />
+      {solid(stroke) && <circle cx={x + width} cy={y + height} r={7 / scale} fill="#fff" style={{ cursor: "nwse-resize" }} />}
+    </g>
   );
 }
 

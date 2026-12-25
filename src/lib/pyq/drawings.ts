@@ -2,16 +2,19 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 
-export type DrawTool = "pen" | "fade" | "eraser" | "line" | "arrow" | "rect" | "ellipse";
+export type DrawTool = "pen" | "fade" | "eraser" | "line" | "arrow" | "rect" | "ellipse" | "text" | "move";
 export type Brush = { tool: DrawTool; color: string; size: number };
 export type Point = [number, number];
-/** Shapes keep two points: where the drag started and where it ended. */
+/** Shapes and pictures keep two points, opposite corners; text keeps its top left corner and `size` is the letter size. */
 export type Stroke = {
   id: string;
-  tool: Exclude<DrawTool, "eraser" | "fade">;
+  tool: Exclude<DrawTool, "eraser" | "fade" | "move"> | "image";
   color: string;
   size: number;
   points: Point[];
+  text?: string;
+  /** A pasted picture, made smaller and kept as a data link. */
+  src?: string;
   /** On a question: the part it was drawn on (question text or one option) and how wide that part was. */
   part?: string;
   width?: number;
@@ -80,6 +83,7 @@ function load(key: string) {
   }).catch(fail);
 }
 
+export const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 export function getStrokes(key: string) { return docs.get(key)?.strokes || EMPTY.strokes; }
 export function setActiveDrawing(key: string) { active = key; emit(); }
 

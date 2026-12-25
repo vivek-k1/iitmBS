@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Circle, Eraser, Minus, Pencil, Redo2, Square, Trash2, Undo2, X } from "lucide-react";
+import { ArrowUpRight, Circle, Eraser, Minus, MousePointer2, Pencil, Redo2, Square, Trash2, Type, Undo2, X } from "lucide-react";
 import { clearDrawing, redoDrawing, undoDrawing, useDrawingState, type Brush, type DrawTool } from "@/lib/pyq/drawings";
 
 /** A pen line that fades out towards its end. */
@@ -19,7 +19,7 @@ function FadingLine({ className }: { className?: string }) {
 const COLORS = [["currentColor", "Black"], ["#e5484d", "Red"], ["#3b82f6", "Blue"], ["#2f9e44", "Green"], ["#f08c00", "Orange"]] as const;
 type Icon = typeof Pencil | typeof FadingLine;
 const TOOLS: [DrawTool, string, Icon][] = [["pen", "Pen", Pencil], ["fade", "Disappearing ink", FadingLine], ["eraser", "Eraser", Eraser]];
-const SHAPES: [DrawTool, string, Icon][] = [["line", "Line", Minus], ["arrow", "Arrow", ArrowUpRight], ["rect", "Rectangle", Square], ["ellipse", "Circle", Circle]];
+const SHAPES: [DrawTool, string, Icon][] = [["move", "Select and move", MousePointer2], ["text", "Type text", Type], ["line", "Line", Minus], ["arrow", "Arrow", ArrowUpRight], ["rect", "Rectangle", Square], ["ellipse", "Circle", Circle]];
 const SIZES = [[2.5, "Thin"], [6, "Thick"]] as const;
 
 /** Without `docKey` undo, redo and clear act on the drawing used last. */
@@ -44,7 +44,7 @@ export function DrawToolbar({ brush, setBrush, shapes = false, docKey, label, on
       {COLORS.map(([color, name]) => (
         <button key={color} type="button" aria-label={`${name} colour`} title={name} aria-pressed={brush.color === color} className={`grid size-10 shrink-0 place-items-center rounded-full border sm:size-9 ${brush.color === color ? "border-ink" : "border-transparent hover:bg-hover"}`}
           // Picking a colour while the eraser is on means the student wants to draw again.
-          onClick={() => setBrush({ ...brush, color, tool: brush.tool === "eraser" ? "pen" : brush.tool })}><span className="size-5 rounded-full border border-black/10" style={{ background: shapes && color === "currentColor" ? "#1e1e1e" : color }} /></button>
+          onClick={() => setBrush({ ...brush, color, tool: brush.tool === "eraser" || brush.tool === "move" ? "pen" : brush.tool })}><span className="size-5 rounded-full border border-black/10" style={{ background: shapes && color === "currentColor" ? "#1e1e1e" : color }} /></button>
       ))}
       {rule}
       {SIZES.map(([size, name]) => (

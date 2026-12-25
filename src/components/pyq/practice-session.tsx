@@ -489,10 +489,12 @@ export function PracticeSession({ paperId, card, fresh = false, startAt = "" }: 
     ...(paper.driveFileId && !/^(mix|review|week)-/.test(paperId) ? [{ label: "Open original PDF", href: pdfHref(paper.driveFileId) }] : []),
   ];
   const sheetQuestion = phase === "exam" && mode === "learn" && sheet ? (scroll && scored.find((item) => item.questionId === sheet)) || question : null;
+  // Text, shapes and moving belong to the rough sheet; on the question those fall back to the pen.
+  const questionBrush: Brush = ["pen", "fade", "eraser"].includes(brush.tool) ? brush : { ...brush, tool: "pen" };
   const block = (item: PyqQuestion) => (
     <QuestionBlock key={item.questionId} paper={paper} question={item} response={responses[item.questionId] || EMPTY} mode={mode}
       revealed={!!revealed[item.questionId]} hints={hints[item.questionId] || 0} bookmarked={bookmarks.includes(item.questionId)}
-      inList={scroll} onChoose={choose} onNat={setNat} brush={brush} drawing={draw}
+      inList={scroll} onChoose={choose} onNat={setNat} brush={questionBrush} drawing={draw}
       sheetOpen={sheetQuestion?.questionId === item.questionId} onSheet={() => setSheet((open) => open && sheetQuestion?.questionId === item.questionId ? null : item.questionId)}
       onCheck={() => setRevealed((current) => ({ ...current, [item.questionId]: true }))}
       onHint={() => setHints((current) => ({ ...current, [item.questionId]: (current[item.questionId] || 0) + 1 }))}
@@ -528,7 +530,7 @@ export function PracticeSession({ paperId, card, fresh = false, startAt = "" }: 
         <MoreMenu items={menu} />
       </header>
       {phase === "exam" && mode === "learn" && draw && (
-        <div className={sheetQuestion ? "max-lg:hidden" : ""}><DrawToolbar label="Drawing tools" brush={brush} setBrush={setBrush} onClose={() => setDraw(false)} /></div>
+        <div className={sheetQuestion ? "max-lg:hidden" : ""}><DrawToolbar label="Drawing tools" brush={questionBrush} setBrush={setBrush} onClose={() => setDraw(false)} /></div>
       )}
       {phase === "review" ? (
         <Review paper={paper} rows={grades} earned={earned} max={max} total={scored.length} filter={filter} setFilter={setFilter} onClose={() => { setPaused(true); setPhase("exam"); persist(false, mode, true); }} />
@@ -580,7 +582,7 @@ export function PracticeSession({ paperId, card, fresh = false, startAt = "" }: 
       <PracticeDialog open={dialog === "keys"} title="Keyboard shortcuts" onClose={() => setDialog(null)}>
         <dl className="mt-3 space-y-2 text-sm">
           {[["← →", "Previous or next question"], ["Enter", mode === "learn" ? "Check the answer, then go to the next question" : "Save and go to the next question"], ["1 to 9", "Choose option A, B, C and so on"], ["M", "Mark for review"], ["B", "Bookmark"],
-            ...(mode === "learn" ? [["D", "Draw on the question, on or off"], ["R", "Rough sheet"], ["Ctrl Z", "Undo a drawing"], ["Ctrl ⇧ Z", "Redo a drawing"], ["Esc", "Close the sheet or stop drawing"]] : [])].map(([key, label]) => (
+            ...(mode === "learn" ? [["D", "Draw on the question, on or off"], ["R", "Rough sheet"], ["Ctrl V", "Paste a picture or text on the rough sheet"], ["Ctrl Z", "Undo a drawing"], ["Ctrl ⇧ Z", "Redo a drawing"], ["Esc", "Close the sheet or stop drawing"]] : [])].map(([key, label]) => (
             <div key={key} className="flex items-center gap-3"><dt className="mono w-20 shrink-0 rounded-md border border-line bg-canvas px-2 py-0.5 text-center text-xs">{key}</dt><dd>{label}</dd></div>
           ))}
         </dl>
