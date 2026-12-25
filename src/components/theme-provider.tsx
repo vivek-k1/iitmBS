@@ -14,16 +14,16 @@ const KEY = "companion-theme";
 function readTheme(): Theme {
   try {
     const t = localStorage.getItem(KEY);
-    return t === "paper" || t === "light" || t === "pink" ? t : "dark";
+    return t === "dark" || t === "light" || t === "pink" ? t : "paper";
   } catch {
-    return "dark";
+    return "paper";
   }
 }
 
-const ThemeContext = createContext<{ theme: Theme; setTheme: (t: Theme) => void }>({ theme: "dark", setTheme: () => {} });
+const ThemeContext = createContext<{ theme: Theme; setTheme: (t: Theme) => void }>({ theme: "paper", setTheme: () => {} });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>("dark");
+  const [theme, setThemeState] = useState<Theme>("paper");
   useEffect(() => setThemeState(readTheme()), []);
   useEffect(() => {
     const root = document.documentElement;

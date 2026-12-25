@@ -42,7 +42,9 @@ export function usePyqCatalog(retry = 0) {
   useEffect(() => {
     let live = true;
     setPapers(null);
-    fetch(pyqAsset("catalog.json"))
+    // Bust the browser/CDN cache: catalog.json is small and changes whenever papers are added,
+    // so a cached copy of it (from R2's Cache-Control) can hide new papers for up to a day.
+    fetch(`${pyqAsset("catalog.json")}?v=${Date.now()}`)
       .then((res) => {
         if (!res.ok) throw new Error("catalog missing");
         return res.json() as Promise<{ papers?: CatalogPaper[] }>;
