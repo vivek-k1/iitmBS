@@ -3,6 +3,16 @@ import path from "path";
 
 export const DRIVE_ROOT = process.env.GOOGLE_DRIVE_FOLDER_ID || "1RWZU0ulz3MyBaSB9rkweG2Lea6YZhmSF";
 
+// Foundation-level papers live in a separate source folder (not yet mirrored under DRIVE_ROOT),
+// shared flat like the Diploma tree: course folders directly inside, no "Papers by Course" nesting.
+const FOUNDATION_ROOT = "1G4DiGtFN65GyHNaTpqSVb2bVMdowrpBI";
+
+// Courses whose Drive folder lives outside the normal tree for their level (e.g. a brand-new
+// course added to the source folder before it was mirrored into DRIVE_ROOT's course tree).
+const ALT_COURSE_FOLDERS = {
+  DA6004: "1Y8fsXIeVKvMeYEs6tMPc3bmDu9pQalW0",
+};
+
 function decode(value) {
   return value
     .replace(/&amp;/g, "&")
@@ -63,6 +73,18 @@ export async function listFolder(id) {
 }
 
 export async function findCoursePdfs(code, level) {
+  const upperCode = code.toUpperCase();
+  if (ALT_COURSE_FOLDERS[upperCode]) {
+    const files = await listFolder(ALT_COURSE_FOLDERS[upperCode]);
+    return files.filter((entry) => entry.kind === "file" && entry.name.toLowerCase().endsWith(".pdf"));
+  }
+  if (level === "foundation") {
+    const courses = await listFolder(FOUNDATION_ROOT);
+    const folder = courses.find((entry) => entry.kind === "folder" && entry.name.toUpperCase().startsWith(`${upperCode}_`));
+    if (!folder) throw new Error(`No foundation Drive folder for ${code}`);
+    const files = await listFolder(folder.id);
+    return files.filter((entry) => entry.kind === "file" && entry.name.toLowerCase().endsWith(".pdf"));
+  }
   const root = await listFolder(DRIVE_ROOT);
   const treeName = level === "diploma" ? "Diploma Level - Question Papers" : "Degree Level - Question Papers";
   const tree = root.find((entry) => entry.kind === "folder" && entry.name === treeName);
@@ -75,7 +97,7 @@ export async function findCoursePdfs(code, level) {
     parent = byCourse.id;
   }
   const courses = await listFolder(parent);
-  const folder = courses.find((entry) => entry.kind === "folder" && entry.name.toUpperCase().startsWith(`${code.toUpperCase()}_`));
+  const folder = courses.find((entry) => entry.kind === "folder" && entry.name.toUpperCase().startsWith(`${upperCode}_`));
   if (!folder) throw new Error(`No ${level} Drive folder for ${code}`);
   const files = await listFolder(folder.id);
   return files.filter((entry) => entry.kind === "file" && entry.name.toLowerCase().endsWith(".pdf"));
@@ -88,6 +110,7 @@ export async function listCourseFolders() {
     { level: "degree", name: "Degree Level - Question Papers", nested: "Papers by Course" },
   ];
   const courses = [];
+  const seenCodes = new Set();
   for (const tree of trees) {
     const top = root.find((entry) => entry.kind === "folder" && entry.name === tree.name);
     if (!top) continue;
@@ -104,7 +127,23 @@ export async function listCourseFolders() {
       if (!/^[A-Z]{2,3}\d{4}P?$/.test(code)) continue;
       const files = (await listFolder(folder.id)).filter((entry) => entry.kind === "file" && entry.name.toLowerCase().endsWith(".pdf"));
       courses.push({ level: tree.level, code, folderName: folder.name, files });
+      seenCodes.add(code);
     }
+  }
+  // Foundation tree lives in a separate source folder, flat like Diploma.
+  const foundationFolders = (await listFolder(FOUNDATION_ROOT)).filter((entry) => entry.kind === "folder");
+  for (const folder of foundationFolders) {
+    const code = folder.name.split("_")[0].toUpperCase();
+    if (!/^[A-Z]{2,3}\d{4}P?$/.test(code)) continue;
+    const files = (await listFolder(folder.id)).filter((entry) => entry.kind === "file" && entry.name.toLowerCase().endsWith(".pdf"));
+    courses.push({ level: "foundation", code, folderName: folder.name, files });
+    seenCodes.add(code);
+  }
+  // Courses whose folder lives outside the normal trees entirely (new courses not yet mirrored).
+  for (const [code, folderId] of Object.entries(ALT_COURSE_FOLDERS)) {
+    if (seenCodes.has(code)) continue;
+    const files = (await listFolder(folderId)).filter((entry) => entry.kind === "file" && entry.name.toLowerCase().endsWith(".pdf"));
+    courses.push({ level: "degree", code, folderName: code, files });
   }
   return courses;
 }

@@ -15,15 +15,15 @@ function examType(token) {
 /** Both Drive filename grammars. Returns null when the name is not a paper. */
 export function parsePaperName(filename) {
   const base = filename.split(/[/\\]/).pop();
-  const canon = base.match(/^([a-z]{2,3}\d{4}p?)_(\d{4})t(\d)_(q\d+|et)_(an|fn|na)\.pdf$/i);
+  const canon = base.match(/^([a-z]{2,3}\d{4}p?)_(\d{4})t(\d)_(q\d+|et)_(an|fn|na)(?:_set(\d+))?\.pdf$/i);
   if (canon) {
-    const [, code, year, term, exam, slot] = canon;
+    const [, code, year, term, exam, slot, setNum] = canon;
     return {
       code: code.toUpperCase(),
       year,
       term: `${year}T${term}`,
       examType: examType(exam),
-      slot: slot.toUpperCase(),
+      slot: `${slot.toUpperCase()}${setNum || ""}`,
       date: null,
       subjectHint: null,
       pdfName: base,
