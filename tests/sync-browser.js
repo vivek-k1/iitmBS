@@ -115,7 +115,8 @@ async (page) => {
     await context.route("https://companion-pyq.test/papers/" + practiceId + ".json", (route) =>
       route.fulfill({ json: practicePaper, headers: { "Access-Control-Allow-Origin": "*" } }),
     )
-    await context.route("https://companion-pyq.test/catalog.json", (route) =>
+    // Matches with or without a query string: the app cache-busts this fetch with "?v=<timestamp>".
+    await context.route(/^https:\/\/companion-pyq\.test\/catalog\.json(\?.*)?$/, (route) =>
       route.fulfill({ json: practiceCatalog, headers: { "Access-Control-Allow-Origin": "*" } }),
     )
     await context.route(new RegExp("^https://" + host.replace(/\./g, "\\.") + "/"), async (route) => {
