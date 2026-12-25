@@ -194,7 +194,7 @@ function CoursePicker({ courses, levels, counts, onOpen }: { courses: Record<str
     <>
       <form role="search" className="relative" onSubmit={(event) => { event.preventDefault(); if (asked && found[0]) onOpen(found[0].code); }}>
         <Search aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted" />
-        <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Find a course" placeholder="Find your course: DBMS, statistics, CS2001"
+        <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Find a course" placeholder="Find your course: DBMS, CS2001"
           className="h-12 w-full rounded-full border border-line bg-surface pl-11 pr-4 text-base outline-none focus:border-accent" />
       </form>
       {!asked && mine.length > 0 && (

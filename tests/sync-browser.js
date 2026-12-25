@@ -434,7 +434,7 @@ async (page) => {
     results.legacyGuest = "Pre-update guest course and mark migrated on a browser with no sign-in history"
 
     await guest.p.clock.setFixedTime(new Date("2026-12-17T12:00:00Z"))
-    await visit(guest.p, "/", "Your courses, lectures, and term, in one place.")
+    await visit(guest.p, "/", "Practise IIT Madras BS past papers, week by week.")
     await guest.p.getByText("Next assessment", { exact: true }).waitFor()
     if (term === "Sep 2026") {
       await guest.p.getByText("Programming exam window · 19–20 Dec · Check your slot · CS1002").waitFor()

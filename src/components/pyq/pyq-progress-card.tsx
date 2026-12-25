@@ -9,7 +9,8 @@ import { examLabel, slotLabel, type CatalogPaper } from "@/lib/pyq/types";
 
 type Row = { id: string; label: string; detail: string; at: number };
 
-function describe(id: string, papers: Map<string, CatalogPaper>) {
+/** The name and course of a saved attempt, or null if its paper is gone. */
+export function describeAttempt(id: string, papers: Map<string, CatalogPaper>) {
   const mix = /^mix-([a-z0-9]+)-([a-z0-9]+)$/.exec(id);
   if (mix) return { label: `${mix[1].toUpperCase()} · Mixed ${examLabel(mix[2])} practice`, code: mix[1].toUpperCase() };
   const review = /^review-([a-z0-9]+)$/.exec(id);
@@ -37,7 +38,7 @@ export function PyqProgressCard() {
       const open = Object.entries(data.attempts)
         .filter(([, a]) => !a.submitted && Object.values(a.responses || {}).some((r) => r.optionIds?.length || r.nat))
         .map(([id, a]) => {
-          const info = describe(id, papers);
+          const info = describeAttempt(id, papers);
           if (!info) return null;
           const answered = Object.values(a.responses || {}).filter((r) => r.optionIds?.length || r.nat).length;
           const total = Object.keys(a.responses || {}).length;

@@ -8,6 +8,7 @@ import { browserClient } from "@/lib/supabase";
 import { decodeText } from "@/lib/utils";
 import { indexText, lectureMatches, matchesQuery, norm } from "@/lib/search";
 import { useCompanion } from "./companion-provider";
+import { ContinuePaper, LandingFeatures, type PyqFacts } from "./landing-features";
 import { ResourceStatus, ResourceStatusProvider } from "./resource-status";
 import { TermSource } from "./page-heading";
 import type { CatalogSection, CourseSummary, SearchCourse } from "@/lib/types";
@@ -32,7 +33,6 @@ const TOOLS = [
   { href: "/tools/calculator", title: "Grade calculator", text: "Check a score against the level rules before the quiz window closes." },
   { href: "/tools/planner", title: "Degree planner", text: "Lay credits across terms and see what the degree still asks for." },
   { href: "/tools/nptel", title: "NPTEL guide", text: "Match an NPTEL course to the degree and read how the credit works." },
-  { href: "/practice", title: "Past papers", text: "Try a timed paper or practise one question at a time." },
 ];
 
 function HeroAtmosphere() {
@@ -68,7 +68,7 @@ function useGlow(ref: { current: HTMLElement | null }) {
   }, [ref]);
 }
 
-function LandingSearch({ summaries }: { summaries: CourseSummary[] }) {
+function LandingSearch({ summaries, pyqCodes }: { summaries: CourseSummary[]; pyqCodes: string[] }) {
   const router = useRouter();
   const box = useRef<HTMLInputElement>(null);
   const [q, setQ] = useState("");
@@ -144,7 +144,10 @@ function LandingSearch({ summaries }: { summaries: CourseSummary[] }) {
   const matches = useMemo(() => {
     if (norm(q).length < 2) return [] as SearchMatch[];
     const courses = summaries.filter((course) => matchesQuery(q, indexText(`${course.code} ${course.title}`))).slice(0, 3)
-      .map((course) => ({ href: `/courses/${course.stem}`, title: course.title, label: course.code }));
+      .flatMap((course) => [
+        { href: `/courses/${course.stem}`, title: course.title, label: course.code },
+        ...(pyqCodes.includes(course.code) ? [{ href: `/practice/?code=${course.code}`, title: `${course.title}: past papers`, label: `${course.code} PYQ` }] : []),
+      ]);
     const lectures = lectureMatches(q, index || []);
     const external = (nptel || []).filter((course) => matchesQuery(q, indexText(`${course.id} ${course.name}`))).slice(0, 3)
       .map((course) => ({
@@ -153,7 +156,7 @@ function LandingSearch({ summaries }: { summaries: CourseSummary[] }) {
         label: "NPTEL",
       }));
     return [...courses, ...lectures, ...external].slice(0, 8);
-  }, [index, nptel, q, summaries]);
+  }, [index, nptel, q, summaries, pyqCodes]);
 
   const pick = matches.length ? Math.min(active, matches.length - 1) : 0;
 
@@ -350,6 +353,7 @@ export function LandingHome({
   assessments,
   resources,
   catalog,
+  pyq,
 }: {
   summaries: CourseSummary[];
   lectures: { code: string; keys: string[]; watchable: number[]; hasPyqs: boolean }[];
@@ -357,6 +361,7 @@ export function LandingHome({
   assessments: Assessment[];
   resources: { href: string; title: string; tag: string; auth?: string }[];
   catalog: CatalogSection[];
+  pyq: PyqFacts;
 }) {
   const { enrollments, watchedCount, isDone, ready, user, signIn, enabled } = useCompanion();
   const [level, setLevel] = useState(LEVELS[0].id);
@@ -389,16 +394,19 @@ export function LandingHome({
         <HeroAtmosphere />
         <div className="landing-pad relative z-10 grid gap-6 pb-8 pt-7 lg:grid-cols-[minmax(0,1.4fr)_minmax(18rem,0.7fr)] lg:items-center lg:gap-16 lg:py-16">
           <div className="flex min-w-0 flex-col items-start">
-            <p className="landing-rise mono text-[11px] uppercase tracking-[0.24em] text-accent">IITMBS · IIT Madras BS DSA</p>
+            <p className="landing-rise mono text-[11px] uppercase tracking-[0.24em] text-accent">IITMBS · IIT Madras BS</p>
             <h1 className="landing-rise mt-2.5 max-w-[23ch] text-balance text-[clamp(2rem,7.5vw,2.875rem)] font-medium leading-[1.05] tracking-[-0.03em] lg:mt-4 lg:text-[clamp(3rem,4.7vw,4.5rem)]" style={{ animationDelay: "70ms" }}>
-              Your courses, lectures, and term, in one place.
+              Practise IIT Madras BS past papers, week by week.
             </h1>
             <p className="landing-rise order-1 mt-3 max-w-xl text-base leading-relaxed text-muted lg:order-none lg:mt-5" style={{ animationDelay: "130ms" }}>
-              IITMBS is an unofficial study app for the IIT Madras BS in Data Science & Applications. Open lectures, check syllabi and past papers, keep this term on your desk, and reach the tools you already use.
+              {pyq.papers} past papers from {pyq.courses} courses with answer keys, hints and solutions. Lectures, notes, grades and your term are here too.
             </p>
-            <LandingSearch summaries={summaries} />
+            <LandingSearch summaries={summaries} pyqCodes={pyq.codes} />
             <div className="landing-rise order-2 mt-4 flex flex-wrap gap-2 lg:order-none lg:mt-6" style={{ animationDelay: "240ms" }}>
-              <Link href="/courses" className="inline-flex min-h-11 items-center rounded-full bg-accent px-4 py-2 text-sm shadow-sm transition hover:-translate-y-0.5 sm:px-5" style={{ color: "var(--on-accent)" }}>
+              <Link href="/practice" className="inline-flex min-h-11 items-center rounded-full bg-accent px-5 py-2 text-sm font-medium shadow-sm transition hover:-translate-y-0.5" style={{ color: "var(--on-accent)" }}>
+                Practise PYQs
+              </Link>
+              <Link href="/courses" className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface/90 px-4 py-2 text-sm shadow-sm transition hover:-translate-y-0.5 hover:bg-hover sm:px-5">
                 Browse courses
               </Link>
               {user ? (
@@ -419,6 +427,9 @@ export function LandingHome({
       <CourseRibbons courses={summaries} />
 
       <div className="landing-pad space-y-12 pb-2 pt-10 sm:space-y-14 sm:pt-12 lg:space-y-16 lg:pt-16">
+        <ContinuePaper />
+        {/* Someone who has picked courses sees them first; a new visitor sees what the site can do. */}
+        {active.length === 0 && <LandingFeatures pyq={pyq} />}
         <section>
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h2 className="landing-section-title">Your term on IITMBS</h2>
@@ -480,6 +491,8 @@ export function LandingHome({
             </div>
           )}
         </section>
+
+        {active.length > 0 && <LandingFeatures pyq={pyq} />}
 
         <section>
           <div className="flex flex-wrap items-baseline justify-between gap-3">
@@ -552,9 +565,9 @@ export function LandingHome({
 
         <section aria-labelledby="home-study-tools">
           <h2 id="home-study-tools" className="landing-section-title">Study tools</h2>
-          <div className="mt-4 grid grid-cols-2 gap-2 sm:gap-3">
+          <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
             {TOOLS.map((tool) => (
-              <Link key={tool.href} href={tool.href} aria-label={tool.title} className="panel group min-w-0 last:odd:col-span-2 px-3 py-3 transition-colors hover:border-accent/40 hover:bg-hover focus-visible:border-accent/40 sm:px-5 sm:py-4">
+              <Link key={tool.href} href={tool.href} aria-label={tool.title} className="panel group min-w-0 last:odd:max-sm:col-span-2 px-3 py-3 transition-colors hover:border-accent/40 hover:bg-hover focus-visible:border-accent/40 sm:px-5 sm:py-4">
                 <span className="block font-serif text-lg leading-snug text-heading group-hover:text-accent group-focus-visible:text-accent sm:text-2xl">{tool.title}</span>
                 <span className="mt-1 block max-w-xl text-xs leading-relaxed text-muted sm:text-sm">{tool.text}</span>
               </Link>

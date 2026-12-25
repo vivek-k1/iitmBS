@@ -10,7 +10,7 @@ import { decodeText } from "@/lib/utils";
  */
 
 const BASE = SITE_URL.endsWith("/") ? SITE_URL : `${SITE_URL}/`;
-type PaperCard = { code: string; parseStatus: string; examType: string };
+type PaperCard = { code: string; parseStatus: string; examType: string; solutionCount?: number | null };
 let papers: PaperCard[] | null = null;
 function readyPapers(code?: string) {
   papers ??= (JSON.parse(fs.readFileSync(path.join(process.cwd(), "data", "pyq", "catalog.json"), "utf8")) as { papers: PaperCard[] }).papers.filter((paper) => paper.parseStatus === "ok");
@@ -19,6 +19,16 @@ function readyPapers(code?: string) {
 /** 1742 becomes "1,700+", so the text does not change with every new paper. */
 const roughly = (count: number) => (count < 100 ? String(count) : `${(Math.floor(count / 100) * 100).toLocaleString("en-IN")}+`);
 export const paperTotal = () => roughly(readyPapers().length);
+
+/** What the landing page says about past papers, all counted from the data. The sample course shows real week counts. */
+export function pyqFacts(names: Record<string, string>) {
+  const ready = readyPapers(), codes = [...new Set(ready.map((paper) => paper.code))], code = "CS3002";
+  const { titles, weeks } = JSON.parse(fs.readFileSync(path.join(process.cwd(), "data", "pyq", "weeks", `${code}.json`), "utf8")) as { titles: Record<string, string>; weeks: Record<string, string[]> };
+  return {
+    papers: roughly(ready.length), courses: codes.length, solutions: roughly(ready.reduce((sum, paper) => sum + (paper.solutionCount || 0), 0)), codes,
+    sample: { code, name: names[code] || code, weeks: Object.keys(weeks).sort((a, b) => Number(a) - Number(b)).map((week) => ({ week, title: titles[week] || `Week ${week}`, count: weeks[week].length })) },
+  };
+}
 
 type CourseLike = { code: string; title: string; credits?: number | string | null; weeks_data: Parameters<typeof lectureRecords>[0]; hide_lectures?: boolean; stem: string };
 

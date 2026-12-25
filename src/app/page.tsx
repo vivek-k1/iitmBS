@@ -4,7 +4,8 @@ import { loadCatalog, loadCourses, loadDates, loadGrading, loadLinks, loadTerm, 
 import { isPyq } from "@/lib/badges";
 import { lectureRecords } from "@/lib/lectures";
 import { termAssessments } from "@/lib/assessments";
-import { StructuredData, homeData, paperTotal } from "@/lib/seo";
+import { decodeText } from "@/lib/utils";
+import { StructuredData, homeData, paperTotal, pyqFacts } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: { absolute: "IITMBS: PYQs, courses and tools for the IIT Madras BS degree" },
@@ -39,6 +40,7 @@ export default function Page() {
       assessments={termAssessments(dates, term.term, term.courses, loadGrading())}
       resources={resources}
       catalog={loadCatalog().sections}
+      pyq={pyqFacts(Object.fromEntries(loadCourses().map((course) => [course.code, decodeText(course.title)])))}
     />
   </>);
 }
