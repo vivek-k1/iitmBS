@@ -119,7 +119,8 @@ if (only && !only.size) {
   process.exit(1);
 }
 const files = walk(LOCAL).filter((file) => file.key !== "catalog.json"
-  && (!only || only.has(file.key.match(/^(?:papers|assets)\/([^/.]+)/)?.[1])));
+  && (!only || only.has(file.key.match(/^(?:papers|assets)\/([^/.]+)/)?.[1]))
+  && (!process.argv.includes("--papers-only") || file.key.startsWith("papers/")));
 console.log(`Uploading ${files.length} files to R2 bucket "${bucket}"…`);
 
 const concurrency = Number(process.env.R2_UPLOAD_CONCURRENCY || 48);

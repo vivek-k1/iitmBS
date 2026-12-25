@@ -59,9 +59,10 @@ function applyOverlay(overlay) {
   console.log(`${overlay.paperId}: ${applied} answers applied`);
 }
 
-const only = process.argv[2];
+// Optional argument: paper ids to apply, separated by commas.
+const only = process.argv[2] && new Set(process.argv[2].split(",").map((name) => name.replace(/\.json$/, "")));
 const files = fs.existsSync(KEYS) ? fs.readdirSync(KEYS).filter((name) => name.endsWith(".json")) : [];
 for (const name of files) {
-  if (only && name !== `${only}.json` && name !== only) continue;
+  if (only && !only.has(name.replace(/\.json$/, ""))) continue;
   applyOverlay(JSON.parse(fs.readFileSync(path.join(KEYS, name), "utf8")));
 }
