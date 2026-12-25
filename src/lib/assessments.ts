@@ -7,8 +7,9 @@ const ASSESSMENT_PARTS = {
   "End term exam": "endterm",
 } as const;
 type ExamPart = typeof ASSESSMENT_PARTS[keyof typeof ASSESSMENT_PARTS];
-type DateItem = { date: string; end?: string; title: string; programmingQuiz?: 1 | 2 };
-export type TermDates = { term: string; source: string; items: DateItem[] };
+type DateItem = { date: string; end?: string; title: string; programmingQuiz?: 1 | 2 | true };
+/** oppe: programming exam days per course, from the grading document of the term. The calendar only lists the shared weekends. */
+export type TermDates = { term: string; source: string; items: DateItem[]; oppe?: { date: string; title: string; codes: string[] }[] };
 type TermCourses = Record<string, Partial<Record<ExamPart, { held: boolean }>>>;
 export type Assessment = DateItem & { part?: ExamPart; codes: string[] };
 
@@ -16,16 +17,17 @@ export function termAssessments(dates: TermDates, term: string, courses: TermCou
   if (dates.term !== term) return [];
   const formulas = grading.term === term ? coursesByCode(grading) : {};
   const entries = Object.entries(courses);
-  return dates.items.flatMap<Assessment>((item) => {
+  const oppes: Assessment[] = (dates.oppe || []).map((item) => ({ ...item, programmingQuiz: true, codes: item.codes.filter((code) => courses[code]) }));
+  return [...oppes, ...dates.items.flatMap<Assessment>((item) => {
     const part = ASSESSMENT_PARTS[item.title as keyof typeof ASSESSMENT_PARTS];
     if (part) return [{ ...item, part, codes: entries.filter(([, course]) => course[part]?.held).map(([code]) => code) }];
-    if (!item.programmingQuiz) return [];
-    // The calendar lists shared windows. The course formula identifies OPPE courses, but does not give a student's slot.
+    if (!item.programmingQuiz || dates.oppe) return [];
+    // Without days per course: the calendar's shared weekends, for the courses whose formula has an OPPE.
     const codes = Object.keys(courses).filter((code) =>
       formulas[code]?.inputs.some(({ label }) => /^(OPPE|online proctored exam\b.*)$/i.test(label) || label.toUpperCase() === `OPPE ${item.programmingQuiz}`),
     );
     return [{ ...item, codes }];
-  }).sort((a, b) => a.date.localeCompare(b.date));
+  })].sort((a, b) => a.date.localeCompare(b.date));
 }
 
 export function assessmentToday() {
@@ -53,5 +55,5 @@ export function shortRange(item: { date: string; end?: string }) {
 
 export function assessmentLabel(item: Assessment) {
   if (!item.programmingQuiz) return `${item.title} · ${shortDate(item.date)}`;
-  return `OPPE window · ${shortRange(item)} · Check your slot`;
+  return `${item.title} · ${shortRange(item)} · Check your slot`;
 }

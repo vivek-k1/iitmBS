@@ -31,11 +31,9 @@ export default async function CoursePage({ params }: { params: Promise<{ stem: s
   });
   const grading = loadGrading();
   const hasGrading = grading.levels.some((level) => level.courses.some((item) => item.code === course.code));
-  // A course with a single OPPE gets a slot in one of the windows, so its rows have no number.
-  const twoOppes = grading.levels.some((level) => level.courses.some((item) => item.code === course.code && item.inputs.some((input) => input.label === "OPPE 2")));
   const oppes = termAssessments(dates, term.term, term.courses, grading)
     .filter((item) => item.programmingQuiz && item.codes.includes(course.code))
-    .map((item) => ({ date: item.date, end: item.end, label: twoOppes ? item.title : "OPPE window" }));
+    .map((item) => ({ date: item.date, end: item.end, label: item.title }));
   const gradingDoc = grading.term === term.term ? grading.source.url : "";
   const resourceUrls = [...course.resources, ...(course.extra_tabs || []).flatMap((tab) => tab.links || [])].map((resource) => resource.url);
   return (

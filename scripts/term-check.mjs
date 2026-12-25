@@ -53,6 +53,10 @@ const termKey = (() => {
 if (termKey && !examDatesSrc.includes(`"${termKey}"`)) problems.push(`src/lib/pyq/exam-dates.ts has no "${termKey}" entry`);
 if (gradingDocs && !gradingDocs.terms.some((t) => t.term === term)) problems.push(`data/grading-docs.json has no ${term} document`);
 
+for (const item of dates.oppe || []) {
+  if (!own.some((day) => day.programmingQuiz && item.date >= day.date && item.date <= (day.end || day.date))) problems.push(`dates.json: "${item.title}" on ${item.date} is not a programming exam day of ${term}`);
+}
+
 console.log(`Term: ${term} (today ${today})`);
 for (const line of notes) console.log(`  note: ${line}`);
 for (const line of problems) console.log(`  FIX:  ${line}`);
@@ -60,7 +64,7 @@ if (!problems.length) console.log("  Term data is consistent.");
 console.log(`
 New term checklist:
   1. data/term-syllabus.json   new circular: term, courses, weeks, mode
-  2. data/dates.json           term = new term; drop the "<term> term: " prefix from its items; add results and OPPE dates
+  2. data/dates.json           term = new term; drop the "<term> term: " prefix from its items; add results and OPPE dates; "oppe" = programming exam days per course from the new grading document
   3. data/grading.json         term, source (new grading document), formulas that changed
   4. data/grading-docs.json    add the new grading document link
   5. src/lib/pyq/exam-dates.ts add the new term's quiz and end term dates

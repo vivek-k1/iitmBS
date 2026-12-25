@@ -105,7 +105,7 @@ export function MyDashboard({
   const daysTo = nextExam ? Math.round((Date.parse(nextExam.date) - Date.parse(today)) / 86400000) : null;
   const examWhen = daysTo == null ? "" : daysTo < 0 ? `on now, until ${shortDate(nextExam!.end || nextExam!.date)}` : daysTo === 0 ? "today" : daysTo === 1 ? "tomorrow" : `in ${daysTo} days`;
   const examSub = nextExam
-    ? `${nextExam.programmingQuiz ? "OPPE window · check your slot" : nextExam.title} · ${examWhen}${examCodes.length ? ` · ${examCodes.join(", ")}` : ""}`
+    ? `${nextExam.programmingQuiz ? `${nextExam.title} · check your slot` : nextExam.title} · ${examWhen}${examCodes.length ? ` · ${examCodes.join(", ")}` : ""}`
     : enrollments.length ? "No exams left for your courses" : "Pick your courses to see their exams";
   const nextMilestone = rules.milestones.find((m) => !model.flags[m.id as keyof typeof model.flags]);
   const exitPct = nextMilestone?.credits ? Math.min(100, Math.round((model.total / nextMilestone.credits) * 100)) : 100;
