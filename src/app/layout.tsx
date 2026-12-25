@@ -38,14 +38,14 @@ const basePath = process.env.BASE_PATH || "";
 export const metadata: Metadata = {
   title: { default: "IITMBS", template: "%s | IITMBS" },
   description: "A study companion for the IIT Madras BS in Data Science and Applications.",
-  icons: { icon: `${basePath}/favicon.svg`, apple: `${basePath}/apple-touch-icon.png` },
+  icons: { icon: `${basePath}/favicon.svg?v=2`, apple: `${basePath}/apple-touch-icon.png?v=2` },
   metadataBase: new URL(SITE_URL),
   openGraph: {
     type: "website",
     siteName: "IITMBS",
     title: "IITMBS",
     description: "A study companion for the IIT Madras BS in Data Science and Applications.",
-    images: [{ url: "og.png" }],
+    images: [{ url: "og-light.png", width: 1200, height: 630, alt: "IITMBS" }],
   },
   twitter: { card: "summary_large_image" },
   appleWebApp: { capable: true, title: "IITMBS", statusBarStyle: "black-translucent" },
