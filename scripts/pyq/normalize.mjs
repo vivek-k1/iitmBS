@@ -364,7 +364,8 @@ async function collectImages(page, pageNumber) {
       if (w <= 0 || h <= 0) continue;
       const source = page.commonObjs.has(args[0]) ? page.commonObjs : page.objs;
       const obj = await new Promise((resolve) => {
-        const timer = setTimeout(() => resolve(null), 2000);
+        // Large pictures take a while to decode on a busy computer; giving up early lost them without a word.
+        const timer = setTimeout(() => resolve(null), 120000);
         source.get(args[0], (value) => {
           clearTimeout(timer);
           resolve(value);
