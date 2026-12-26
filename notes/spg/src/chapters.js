@@ -1,0 +1,22 @@
+// The weeks in reading order. A week with `ready` needs chapters/<slug>.html, .js, .quiz.js and .sheet.js.
+const review=['Review',['cheat','check']];
+module.exports=[
+{part:'People and teams'},
+{slug:'week-1',title:'Week 1: Teamwork and getting along',line:'Why teamwork matters, its common challenges, the 10 Cs and team roles.',tex:'\\text{10 Cs}',ready:{
+ desc:'Strategies for Professional Growth week 1 in English and Hinglish: what teamwork is and why it matters, common challenges, the 10 Cs of teamwork, team roles and continuous improvement.',
+ intro:'[[No one builds anything big alone. This week is about what actually holds a team together: the 10 Cs, the roles people tend to fall into, and the habit of getting a little better each time. ~~ Akela koi bhi badi cheez nahi banata. Ye week isi baare mein hai ki team ko asal mein kya jode rakhta hai: 10 C, log jo roles nibhate hain, aur har baar thoda behtar hone ki aadat.]]',
+ groups:[['Teamwork basics',['teamwork']],['The 10 Cs',['tenc']],['Roles and improvement',['roles']],['Applying it',['cases']],review],demos:{}}},
+{slug:'week-2',title:'Week 2: Communication and listening skills',line:'Types and barriers of communication, the 10 Cs of communication and active listening.',tex:'\\text{10 Cs}'},
+{slug:'week-3',title:'Week 3: Presentation skills',line:'Professional communication, presentations and report writing.',tex:'\\text{Present}'},
+{slug:'week-4',title:'Week 4: Leadership lessons',line:'Leading yourself first, then leading others.',tex:'\\text{Lead self}'},
+{part:'Mind and money'},
+{slug:'week-5',title:'Week 5: Emotional intelligence and conflict management',line:'The 6R framework and resolving conflict at work.',tex:'\\text{6R}'},
+{slug:'week-6',title:'Week 6: Cross-cultural understanding and personal grooming',line:'Elements and dimensions of culture, and grooming for the workplace.',tex:'\\text{Culture}'},
+{slug:'week-7',title:'Week 7: Fiscal and economic sense',line:'Personal finance, cash flow, compounding, tax and asset allocation.',tex:'A=P(1+r)^n'},
+{slug:'week-8',title:'Week 8: Creativity and thinking skills',line:'The creative process, tools and attitude for creativity.',tex:'\\text{Creativity}'},
+{part:'Growth and systems'},
+{slug:'week-9',title:'Week 9: Cultivating a growth mindset',line:'Fixed vs growth mindset, handling rejection and the 4R framework.',tex:'\\text{4R}'},
+{slug:'week-10',title:'Week 10: Systems thinking',line:'The systems view and becoming a systems thinker.',tex:'\\text{Systems}'},
+{slug:'week-11',title:'Week 11: Engineering sense',line:'Planning, abstraction and the engineer\u2019s way of solving problems.',tex:'\\text{Abstract}'},
+{slug:'week-12',title:'Week 12: Personal and professional development',line:'Putting it all together for life after the degree.',tex:'\\text{PPD}'}
+];
