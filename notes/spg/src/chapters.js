@@ -36,7 +36,10 @@ module.exports=[
  intro:'[[Creativity almost always means recombining what already exists, not inventing from nothing. ~~ Creativity almost hamesha woh recombine karna hai jo already exist karta hai, nothing se invent karna nahi.]]',
  groups:[['What creativity is',['what']],['The creative process',['process']],['Tools and attitude',['tools']],review],demos:{}}},
 {part:'Growth and systems'},
-{slug:'week-9',title:'Week 9: Cultivating a growth mindset',line:'Fixed vs growth mindset, handling rejection and the 4R framework.',tex:'\\text{4R}'},
+{slug:'week-9',title:'Week 9: Cultivating a growth mindset',line:'Fixed vs growth mindset, handling rejection and the 4R framework.',tex:'\\text{4R}',ready:{
+ desc:'Strategies for Professional Growth week 9 in English and Hinglish: fixed vs growth mindset, handling rejection and negative self-talk, and the 4R framework.',
+ intro:'[[One word \u2014 "yet" \u2014 changes a limit into a point on a path. ~~ Ek word \u2014 "abhi tak" \u2014 ek limit ko path ke ek point mein badal deta hai.]]',
+ groups:[['Fixed vs growth',['fixed']],['Rejection and self-talk',['rejection']],['The 4R framework',['fourr']],review],demos:{}}},
 {slug:'week-10',title:'Week 10: Systems thinking',line:'The systems view and becoming a systems thinker.',tex:'\\text{Systems}'},
 {slug:'week-11',title:'Week 11: Engineering sense',line:'Planning, abstraction and the engineer\u2019s way of solving problems.',tex:'\\text{Abstract}'},
 {slug:'week-12',title:'Week 12: Personal and professional development',line:'Putting it all together for life after the degree.',tex:'\\text{PPD}'}
