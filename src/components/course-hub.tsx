@@ -491,7 +491,37 @@ export function CourseHub({ course, calendar, termName, examDates, oppes = [], e
 
               {notes && <CourseNotesCard set={notes} />}
 
-              <AiExplain course={{ code: course.code, title: course.title, program: course.program }} />
+              {course.weeks_data.length > 1 && (
+                <div>
+                  <h2 className="text-2xl">Weeks</h2>
+                  <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+                    {course.weeks_data.map((week, wi) => {
+                      const rows = flat.filter((row) => row.wi === wi);
+                      if (!rows.length) return null;
+                      const n = watchedCount(course.code, rows.map((row) => row.key));
+                      const full = n === rows.length;
+                      const target = rows.find((row) => !isDone(course.code, row.key)) || rows[0];
+                      const num = /\d+/.exec(week.w)?.[0];
+                      const chapter = notes && num ? notes.chapters.find((c) => c.slug === `week-${num}`) : undefined;
+                      return (
+                        <div key={week.w + wi} className={`rounded-xl border bg-surface ${full ? "border-good/50" : "border-line"}`}>
+                          <button type="button" onClick={() => select(flat.indexOf(target))} className={`block w-full px-3 py-2.5 text-left hover:bg-hover ${chapter ? "rounded-t-xl" : "rounded-xl"}`}>
+                            <span className="block text-sm">{week.w}</span>
+                            <span className={`mono block text-[11px] ${full ? "text-good" : "text-muted"}`}>{n}/{rows.length} lectures{full ? " ✓" : ""}</span>
+                            <span className="mt-1.5 block h-1 overflow-hidden rounded-full bg-line"><span className="block h-full rounded-full bg-accent" style={{ width: `${Math.round((n / rows.length) * 100)}%` }} /></span>
+                          </button>
+                          {notes && chapter && (
+                            <div className="flex flex-wrap gap-x-1 border-t border-line px-1.5 py-1 text-xs">
+                              <a href={noteUrl(notes.slug, chapter.slug)} className="inline-flex min-h-9 items-center rounded-full px-2.5 text-accent hover:bg-hover">Notes</a>
+                              {chapter.cheat && <a href={noteUrl(notes.slug, `${chapter.slug}-cheat`)} className="inline-flex min-h-9 items-center rounded-full px-2.5 text-accent hover:bg-hover">Cheat sheet</a>}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="panel p-5">
@@ -528,27 +558,7 @@ export function CourseHub({ course, calendar, termName, examDates, oppes = [], e
                 </div>
               </div>
 
-              {course.weeks_data.length > 1 && (
-                <div>
-                  <h2 className="text-2xl">Weeks</h2>
-                  <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
-                    {course.weeks_data.map((week, wi) => {
-                      const rows = flat.filter((row) => row.wi === wi);
-                      if (!rows.length) return null;
-                      const n = watchedCount(course.code, rows.map((row) => row.key));
-                      const full = n === rows.length;
-                      const target = rows.find((row) => !isDone(course.code, row.key)) || rows[0];
-                      return (
-                        <button key={week.w + wi} type="button" onClick={() => select(flat.indexOf(target))} className={`rounded-xl border px-3 py-2 text-left hover:bg-hover ${full ? "border-good/50" : "border-line"} bg-surface`}>
-                          <span className="block text-sm">{week.w}</span>
-                          <span className={`mono block text-[11px] ${full ? "text-good" : "text-muted"}`}>{n}/{rows.length}{full ? " ✓" : ""}</span>
-                          <span className="mt-1.5 block h-1 overflow-hidden rounded-full bg-line"><span className="block h-full rounded-full bg-accent" style={{ width: `${Math.round((n / rows.length) * 100)}%` }} /></span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
+              <AiExplain course={{ code: course.code, title: course.title, program: course.program }} />
 
             </div>
             );
