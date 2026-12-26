@@ -59,7 +59,7 @@ function ResourceCard({ resource, signedIn, mine, avg, count, onRate }: {
       <div className="flex items-start gap-2.5">
         <Icon url={resource.url} />
         <div className="min-w-0 flex-1">
-          <a href={resource.url} target="_blank" rel="noreferrer" className="text-sm font-medium text-ink after:absolute after:inset-0 after:rounded-[18px] after:content-['']">{resource.label}</a>
+          <a href={resource.url} data-iitm={resource.auth === "iitm" ? resource.label : undefined} target="_blank" rel="noreferrer" className="text-sm font-medium text-ink after:absolute after:inset-0 after:rounded-[18px] after:content-['']">{resource.label}</a>
           {resource.desc && <p className="mt-1 text-xs leading-5 text-muted">{resource.desc}</p>}
         </div>
       </div>

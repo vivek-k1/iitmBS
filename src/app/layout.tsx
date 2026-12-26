@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { CompanionProvider } from "@/components/companion-provider";
+import { DocViewer } from "@/components/doc-viewer";
 import { CommandPalette, Footer, Navbar } from "@/components/site-chrome";
 import { loadCatalog, loadDegree, loadGrading, loadLinks, loadTerm } from "@/lib/content";
 import { gradeScale } from "@/lib/planner";
@@ -77,6 +78,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <CompanionProvider term={term} plannerScale={gradeScale(loadGrading())} nptelMax={loadDegree().nptel_max}>
             <Navbar courseSections={courseSections} linkSections={linkSections} />
             <CommandPalette />
+            <DocViewer />
             <main className="mx-auto min-h-[70vh] max-w-6xl px-4 py-8 sm:px-6">{children}</main>
             <Footer />
             <ServiceWorkerRegister />

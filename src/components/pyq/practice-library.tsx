@@ -263,7 +263,7 @@ function CourseLinks({ course }: { course: PracticeCourse }) {
         <ul className="mt-2 grid gap-2 sm:grid-cols-2">
           {course.links.map((link) => (
             <li key={link.url + link.label}>
-              <a href={link.url} target="_blank" rel="noreferrer" className="flex h-full flex-col rounded-xl border border-line bg-surface px-3 py-2.5 hover:border-accent hover:bg-hover">
+              <a href={link.url} data-iitm={link.auth === "iitm" ? link.label : undefined} target="_blank" rel="noreferrer" className="flex h-full flex-col rounded-xl border border-line bg-surface px-3 py-2.5 hover:border-accent hover:bg-hover">
                 <span className="text-sm font-medium text-ink [overflow-wrap:anywhere]">{link.label}</span>
                 {link.desc && <span className="mt-0.5 text-xs leading-relaxed text-muted">{link.desc}</span>}
                 {link.auth === "iitm" && <span className="mt-1 text-xs text-muted">IITM login required</span>}
