@@ -1,0 +1,74 @@
+
+<!-- Own text and examples. -->
+<section id="warm">
+<h2>Why not one-hot words?</h2>
+<p>[[A network needs numbers, so the simplest way to feed it a word is a one-hot vector: a list as long as the vocabulary, with a 1 at the word's position and 0 everywhere else. It has two problems. It is huge, since a vocabulary of 50,000 words gives vectors of length 50,000. And it carries no meaning: the dot product of any two different one-hot vectors is 0, so "cat" is as far from "dog" as it is from "carburettor". ~~ Network ko numbers chahiye, isliye kisi shabd ko dene ka sabse saral tareeka one-hot vector hai: vocabulary jitni lambi list, shabd ki jagah par 1 aur baaki sab jagah 0. Isme do dikkatein hain. Ye bahut bada hai, kyunki 50,000 shabdon ki vocabulary ke vector 50,000 lambe hote hain. Aur isme koi matlab nahi hota: do alag one-hot vectors ka dot product 0 hota hai, isliye "cat" "dog" se utna hi door hai jitna "carburettor" se.]]</p>
+<p>[[We want a short dense vector for each word, say 100 numbers, where words with similar meaning are close together. The idea that makes this possible is the distributional hypothesis: a word is known by the company it keeps. Words that appear in similar contexts have similar meanings. ~~ Hum har shabd ke liye chhota dense vector chahte hain, jaise 100 numbers, jahan milte-julte matlab ke shabd paas-paas hon. Isko sambhav banane wala vichar distributional hypothesis hai: shabd ko uski sangat se pehchano. Jo shabd milte-julte context mein aate hain unka matlab bhi milta-julta hota hai.]]</p>
+<div class="ex ana"><h4>[[Comparison: a new word in a sentence ~~ Misaal: vaakya mein ek naya shabd]]</h4><p>[[You have never seen the word "tiffin" but you read "she packed the tiffin with roti and sabzi for lunch". From the neighbours you guess it is a lunch box. Nobody gave you a definition. The context did the work. ~~ Aapne "tiffin" shabd kabhi nahi dekha par padha "she packed the tiffin with roti and sabzi for lunch". Padosi shabdon se andaza lagta hai ki ye khaane ka dabba hai. Kisi ne paribhasha nahi di. Context ne kaam kar diya.]]</p></div>
+{{M:warm}}
+</section>
+
+<section id="cooc">
+<h2>Co-occurrence counts and SVD</h2>
+<p>[[One way to build such vectors: count how often every word appears near every other word in a large text. This gives a big matrix $X$ with $X_{ij}$ the number of times word $j$ occurs within a window of word $i$. Row $i$ is already a vector for word $i$, and similar words have similar rows. ~~ Aise vector banane ka ek tareeka: ek bade text mein ginte jao ki har shabd har doosre shabd ke paas kitni baar aata hai. Isse ek bada matrix $X$ banta hai jisme $X_{ij}$ batata hai ki shabd $j$ shabd $i$ ki window mein kitni baar aaya. Row $i$ pehle se hi shabd $i$ ka vector hai, aur milte-julte shabdon ki rows milti-julti hoti hain.]]</p>
+<ul>
+<li>[[The rows are as long as the vocabulary and mostly zeros. Singular value decomposition $X\approx U_k\Sigma_kV_k^T$ keeps only the $k$ strongest directions, and the rows of $U_k\Sigma_k$ are short dense vectors. ~~ Rows vocabulary jitni lambi aur zyadatar zero hoti hain. Singular value decomposition $X\approx U_k\Sigma_kV_k^T$ sirf $k$ sabse mazboot dishayein rakhta hai, aur $U_k\Sigma_k$ ki rows chhote dense vectors hain.]]</li>
+<li>[[Raw counts are dominated by words like "the". Fixes: drop very common words, or replace counts by pointwise mutual information (PMI), which asks whether two words occur together more than chance would give. ~~ Kachchi ginti par "the" jaise shabd haavi ho jaate hain. Ilaaj: bahut aam shabd hata do, ya ginti ki jagah pointwise mutual information (PMI) lo, jo poochta hai ki do shabd ittefaq se zyada saath aate hain ya nahi.]]</li>
+<li>[[The cost of SVD grows quickly with the vocabulary, and adding a new word means starting again. ~~ SVD ka kharcha vocabulary ke saath tezi se badhta hai, aur naya shabd judne par phir se shuru karna padta hai.]]</li>
+</ul>
+{{M:cooc}}
+</section>
+
+<section id="w2v">
+<h2>word2vec: skip-gram, CBOW and negative sampling</h2>
+<p>[[Instead of counting, word2vec learns the vectors with a tiny network. Every word has two vectors, $v_w$ when it is the centre and $u_w$ when it is context. ~~ Ginti ki jagah word2vec chhote network se vectors seekhta hai. Har shabd ke do vector hote hain: centre hone par $v_w$ aur context hone par $u_w$.]]</p>
+<ul>
+<li>[[Skip-gram: given the centre word, predict each word in the window around it. Every (centre, context) pair is one training example. ~~ Skip-gram: centre shabd diya ho to uske aas-paas ki window ka har shabd predict karo. Har (centre, context) jodi ek training example hai.]]</li>
+<li>[[CBOW (continuous bag of words): given the context words, predict the centre word. It is faster, skip-gram is better for rare words. ~~ CBOW (continuous bag of words): context ke shabd diye hon to centre shabd predict karo. Ye tez hai, skip-gram rare shabdon ke liye behtar hai.]]</li>
+</ul>
+<div class="key">$$P(o\mid c)=\frac{\exp(u_o^{\top}v_c)}{\sum_{w\in V}\exp(u_w^{\top}v_c)}$$</div>
+<p>[[Training maximises the probability of the real context words. The denominator sums over the whole vocabulary, which is slow when $|V|$ is 50,000. Negative sampling avoids it. For each real pair, also draw $k$ random words as fake pairs, and train a yes-or-no classifier: ~~ Training asli context shabdon ki probability badhata hai. Denominator poori vocabulary par jodta hai, jo $|V|$ 50,000 hone par dheema hai. Negative sampling isse bachata hai. Har asli jodi ke saath $k$ random shabd nakli jodi ke taur par lo, aur haan-ya-na ka classifier train karo:]]</p>
+<div class="key">$$\ell=-\log\sigma(u_o^{\top}v_c)-\sum_{i=1}^{k}\log\sigma(-u_{n_i}^{\top}v_c)$$</div>
+<p>[[Now each pair updates only $k+1$ output vectors instead of $|V|$. ~~ Ab har jodi sirf $k+1$ output vectors update karti hai, $|V|$ nahi.]]</p>
+{{Q:first}}
+<div class="demo" id="d-skip"><h4>[[Which pairs does skip-gram make? ~~ Skip-gram kaunsi jodiyan banata hai?]]</h4><p class="hint">[[Pick the centre word and the window size. The shaded words are the context. Each context word gives one training pair. ~~ Centre shabd aur window size chuno. Shade kiye shabd context hain. Har context shabd se ek training jodi banti hai.]]</p><div class="body"></div></div>
+{{M:w2v}}
+</section>
+
+<section id="glove">
+<h2>GloVe and checking the vectors</h2>
+<p>[[GloVe combines both ideas. It fits vectors so that the dot product of two words matches the log of how often they co-occur: ~~ GloVe dono vichar milata hai. Wo vectors aise fit karta hai ki do shabdon ka dot product unke saath aane ki ginti ke log se mile:]]</p>
+<div class="key">$$\min\sum_{i,j}f(X_{ij})\big(w_i^{\top}\tilde w_j+b_i+\tilde b_j-\log X_{ij}\big)^2$$</div>
+<p>[[The weight $f(X_{ij})$ is small for rare pairs and capped for very frequent ones. ~~ Weight $f(X_{ij})$ rare jodiyon ke liye chhota aur bahut aam jodiyon ke liye capped hota hai.]]</p>
+<ul>
+<li>[[Cosine similarity compares directions, not lengths: $\cos\theta=\dfrac{a\cdot b}{\lVert a\rVert\,\lVert b\rVert}$. It is 1 for the same direction, 0 for unrelated and $-1$ for opposite. ~~ Cosine similarity dishaon ki tulna karti hai, lambaai ki nahi: $\cos\theta=\dfrac{a\cdot b}{\lVert a\rVert\,\lVert b\rVert}$. Ek hi disha ke liye 1, be-mel ke liye 0 aur ulte ke liye $-1$.]]</li>
+<li>[[Analogies: a relation becomes a direction. $v_{king}-v_{man}+v_{woman}$ lands near $v_{queen}$. ~~ Analogies: rishta ek disha ban jaata hai. $v_{king}-v_{man}+v_{woman}$ lagbhag $v_{queen}$ ke paas pahunchta hai.]]</li>
+<li>[[Vectors learned on biased text copy the bias of that text, so they must be checked before use. ~~ Jo vectors pakshpaati text par seekhe gaye hon wo us text ka pakshpaat copy karte hain, isliye use se pehle jaanch zaroori hai.]]</li>
+</ul>
+<div class="demo" id="d-ana"><h4>[[A relation is a direction ~~ Rishta ek disha hai]]</h4><p class="hint">[[A flat map of eight words. Pick an analogy. The arrow from the first to the second word is moved to the third word, and the nearest word to where it lands is the answer. ~~ Aath shabdon ka sapaat naksha. Ek analogy chuno. Pehle se doosre shabd tak ka teer teesre shabd par rakha jaata hai, aur jahan wo pahunchta hai uske sabse paas ka shabd jawab hai.]]</p><div class="body"></div></div>
+{{M:glove}}
+</section>
+
+<section id="numericals">
+<h2>Exam-style numbers</h2>
+<ul>
+<li>[[Cosine similarity of $(3,4)$ and $(4,3)$: $\dfrac{12+12}{5\cdot5}=0.96$. ~~ $(3,4)$ aur $(4,3)$ ki cosine similarity: $\dfrac{12+12}{5\cdot5}=0.96$.]]</li>
+<li>[[Skip-gram pairs: every word has up to $2w$ neighbours, fewer at the ends of a sentence. ~~ Skip-gram jodiyan: har shabd ke zyada se zyada $2w$ padosi hote hain, vaakya ke kinaaron par kam.]]</li>
+<li>[[Negative sampling with $k$ negatives updates $k+1$ output vectors per pair. ~~ $k$ negatives wala negative sampling har jodi par $k+1$ output vectors update karta hai.]]</li>
+<li>[[Analogy vector: $v_b-v_a+v_c$, then take the nearest word. ~~ Analogy vector: $v_b-v_a+v_c$, phir sabse paas ka shabd lo.]]</li>
+</ul>
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

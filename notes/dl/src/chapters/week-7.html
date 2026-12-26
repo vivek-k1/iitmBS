@@ -1,0 +1,74 @@
+
+<!-- Own text and examples. -->
+<section id="warm">
+<h2>Why deep networks were hard to train</h2>
+<p>[[Backpropagation multiplies one local derivative per layer on the way back. If those factors are mostly below 1, the product shrinks towards 0 as the network gets deeper, and the early layers get almost no gradient. This is the vanishing gradient problem. If the factors are mostly above 1, the product blows up instead. ~~ Backpropagation wapas aate hue har layer ka ek local derivative guna karta hai. Agar ye factors zyadatar 1 se chhote hon, to network jitna gehra, product utna 0 ki taraf sikudta hai aur shuruaati layers ko lagbhag koi gradient nahi milta. Ise vanishing gradient problem kehte hain. Agar factors 1 se bade hon to product ulta phat jaata hai.]]</p>
+<div class="key">$$\frac{\partial L}{\partial w_1}\;\propto\;\prod_{l=1}^{n} f'(a_l)\cdot w_l$$</div>
+<div class="ex ana"><h4>[[Comparison: a message passed down a line ~~ Misaal: line mein phusphusaya sandesh]]</h4><p>[[Twenty people stand in a line and each repeats what they heard, only a little more quietly. By the last person nothing is left. A layer that scales the signal by 0.25 does exactly that to the gradient. ~~ Bees log line mein khade hain aur har koi suna hua thoda dheere se dohraata hai. Aakhri aadmi tak kuch nahi bachta. Jo layer signal ko 0.25 se guna karti hai wo gradient ke saath yahi karti hai.]]</p></div>
+<p>[[Before 2010 the cure was greedy layer-wise pre-training. Train the first layer alone as an autoencoder that rebuilds the input. Freeze it, and train the second layer to rebuild the first layer's output. Repeat for every layer, then fine-tune the whole network with the labels. Each layer starts from a sensible place instead of random noise. Today better activations, better initialization and batch normalization make this step unnecessary for most networks. ~~ 2010 se pehle ilaaj tha greedy layer-wise pre-training. Pehli layer ko akele autoencoder ki tarah train karo jo input dobara banaye. Use freeze karo, aur doosri layer ko pehli layer ke output ko dobara banana sikhao. Har layer ke liye dohrao, phir labels ke saath poore network ko fine-tune karo. Har layer random shor ki jagah samajhdaar jagah se shuru hoti hai. Aaj behtar activations, behtar initialization aur batch normalization ki wajah se zyadatar networks ko is step ki zaroorat nahi.]]</p>
+{{M:vg}}
+</section>
+
+<section id="act">
+<h2>Activation functions</h2>
+<p>[[Without a non-linear activation, a stack of layers is just one linear map, so depth adds nothing. The choice of activation also decides how the gradient flows. ~~ Non-linear activation ke bina layers ka dher ek hi linear map hai, to gehraai se kuch nahi milta. Activation ka chunav ye bhi tay karta hai ki gradient kaise behta hai.]]</p>
+<ul>
+<li>[[Sigmoid $\sigma(x)=\dfrac{1}{1+e^{-x}}$, with slope $\sigma(1-\sigma)$. The slope is at most $0.25$ and goes to 0 for large $|x|$ (saturation). The output is never negative, so it is not zero-centred. ~~ Sigmoid $\sigma(x)=\dfrac{1}{1+e^{-x}}$, dhalaan $\sigma(1-\sigma)$. Dhalaan zyada se zyada $0.25$ hai aur bade $|x|$ par 0 ho jaati hai (saturation). Output kabhi negative nahi, isliye zero-centred nahi.]]</li>
+<li>[[Tanh $\tanh(x)$, with slope $1-\tanh^2(x)$. Zero-centred and the slope reaches 1 at the origin, but it still saturates. ~~ Tanh $\tanh(x)$, dhalaan $1-\tanh^2(x)$. Zero-centred hai aur origin par dhalaan 1 tak jaati hai, par ye bhi saturate hota hai.]]</li>
+<li>[[ReLU $\max(0,x)$. The slope is exactly 1 for $x>0$, so the gradient passes through without shrinking, and it is cheap to compute. For $x<0$ the slope is 0. A unit that is stuck at negative inputs for every example never learns again, a dead ReLU. ~~ ReLU $\max(0,x)$. $x>0$ par dhalaan theek 1 hai, isliye gradient bina sikude nikal jaata hai, aur ye sasta bhi hai. $x<0$ par dhalaan 0. Jo unit har example par negative input mein atka rahe wo kabhi dobara nahi seekhta, dead ReLU.]]</li>
+<li>[[Leaky ReLU $\max(\alpha x,x)$ with a small $\alpha$ like $0.01$. It keeps a small slope for negative inputs, so a unit cannot fully die. Parametric ReLU learns $\alpha$. ELU uses $e^{x}-1$ on the negative side, which is smooth and pushes the mean output towards 0. ~~ Leaky ReLU $\max(\alpha x,x)$, $\alpha$ chhota jaise $0.01$. Negative input par chhoti dhalaan rehti hai, isliye unit poora mar nahi sakta. Parametric ReLU $\alpha$ ko seekhta hai. ELU negative taraf $e^{x}-1$ use karta hai, jo smooth hai aur mean output ko 0 ki taraf dhakelta hai.]]</li>
+</ul>
+{{Q:first}}
+<div class="demo" id="d-act"><h4>[[An activation and its slope ~~ Activation aur uski dhalaan]]</h4><p class="hint">[[The solid line is the activation, the dashed line is its slope. Move the point and read the slope. The last line shows what that slope does to a gradient after ten layers. ~~ Mooti rekha activation hai, dashed rekha uski dhalaan. Point hilao aur dhalaan padho. Aakhri line batati hai ki wo dhalaan das layers ke baad gradient ka kya karti hai.]]</p><div class="body"></div></div>
+{{M:act}}
+</section>
+
+<section id="init">
+<h2>Weight initialization</h2>
+<ul>
+<li>[[All zeros (or any one constant): every unit in a layer computes the same thing and gets the same gradient, so they stay identical forever. This is the symmetry problem. Random values break the symmetry. ~~ Sab zero (ya koi ek hi constant): ek layer ka har unit wahi nikalta hai aur wahi gradient paata hai, isliye hamesha ek jaise rehte hain. Ye symmetry ki samasya hai. Random values symmetry todti hain.]]</li>
+<li>[[Too small: the signal shrinks layer by layer until it vanishes. Too large: units saturate or the signal explodes. ~~ Bahut chhote: signal layer dar layer sikudta hai aur khatam ho jaata hai. Bahut bade: units saturate ho jaate hain ya signal phat jaata hai.]]</li>
+<li>[[Xavier (Glorot) initialization, for tanh and sigmoid: weights with variance $\dfrac{1}{n_{in}}$ (or $\dfrac{2}{n_{in}+n_{out}}$). It keeps the variance of the signal the same from layer to layer. ~~ Xavier (Glorot) initialization, tanh aur sigmoid ke liye: weights ka variance $\dfrac{1}{n_{in}}$ (ya $\dfrac{2}{n_{in}+n_{out}}$). Ye signal ka variance har layer mein ek jaisa rakhta hai.]]</li>
+<li>[[He initialization, for ReLU: variance $\dfrac{2}{n_{in}}$. ReLU zeroes about half of the units, so the weights need twice the variance to keep the signal at the same size. ~~ He initialization, ReLU ke liye: variance $\dfrac{2}{n_{in}}$. ReLU lagbhag aadhe units ko zero kar deta hai, isliye signal ko usi size par rakhne ke liye weights ko doguna variance chahiye.]]</li>
+</ul>
+<div class="key">$$\mathrm{Var}(w)=\frac{1}{n_{in}}\ \text{(Xavier)}\qquad \mathrm{Var}(w)=\frac{2}{n_{in}}\ \text{(He)}$$</div>
+<div class="demo" id="d-init"><h4>[[A signal through eight layers ~~ Aath layers se guzarta signal]]</h4><p class="hint">[[A random input goes through eight layers of 64 units. The line shows the size of the signal after every layer on a log scale. Try each initialization with each activation. ~~ Ek random input 64 units ki aath layers se guzarta hai. Rekha har layer ke baad signal ka size log scale par dikhati hai. Har initialization ko har activation ke saath aazmao.]]</p><div class="body"></div></div>
+{{M:init}}
+</section>
+
+<section id="bn">
+<h2>Batch normalization</h2>
+<p>[[Even with a good start, the inputs to a layer keep shifting as the earlier layers change. Batch normalization fixes this by standardizing the pre-activation of every unit over the mini-batch, then letting the network rescale it: ~~ Achhi shuruaat ke baad bhi, pehle ki layers badalte hi ek layer ke inputs khisakte rehte hain. Batch normalization har unit ke pre-activation ko mini-batch par standard bana deta hai, phir network ko use dobara scale karne deta hai:]]</p>
+<div class="key">$$\mu_B=\frac1m\sum x_i,\quad \sigma_B^2=\frac1m\sum (x_i-\mu_B)^2,\quad \hat x_i=\frac{x_i-\mu_B}{\sqrt{\sigma_B^2+\varepsilon}},\quad y_i=\gamma\hat x_i+\beta$$</div>
+<ul>
+<li>[[$\gamma$ and $\beta$ are learned. They let the network undo the normalization if that is best, so nothing is lost. ~~ $\gamma$ aur $\beta$ seekhe jaate hain. Agar normalization hatana behtar ho to network use hata sakta hai, isliye kuch khota nahi.]]</li>
+<li>[[It is applied before the activation, for example before ReLU. It allows larger learning rates, makes training less sensitive to initialization, and adds a little noise that regularizes. ~~ Ye activation se pehle lagta hai, jaise ReLU se pehle. Isse badi learning rates chal jaati hain, training initialization par kam nirbhar rehti hai, aur thoda noise judta hai jo regularize karta hai.]]</li>
+<li>[[At test time there may be a single example, so there is no batch. The network uses running averages of $\mu$ and $\sigma^2$ collected during training. ~~ Test ke waqt ek hi example ho sakta hai, to batch hota hi nahi. Network training mein jama kiye gaye $\mu$ aur $\sigma^2$ ke running averages use karta hai.]]</li>
+</ul>
+<div class="ex ana"><h4>[[Comparison: marks scaled to one scale ~~ Misaal: number ek hi paimaane par]]</h4><p>[[One teacher marks out of 100 and another out of 20. To compare two students, first convert each class's marks to its own mean and spread. Batch normalization does that for every unit, every step, and then lets the network pick a scale it likes. ~~ Ek shikshak 100 mein se number deta hai aur doosra 20 mein se. Do vidyarthiyon ki tulna ke liye pehle har class ke number uske apne mean aur failaav par laate hain. Batch normalization har unit ke saath har step yahi karta hai, phir network ko apni pasand ka paimaana chunne deta hai.]]</p></div>
+{{M:bn}}
+</section>
+
+<section id="numericals">
+<h2>Exam-style numbers</h2>
+<ul>
+<li>[[Sigmoid slope: $\sigma(1-\sigma)$, at most $0.25$. Tanh slope: $1-\tanh^2$. ~~ Sigmoid ki dhalaan: $\sigma(1-\sigma)$, zyada se zyada $0.25$. Tanh ki dhalaan: $1-\tanh^2$.]]</li>
+<li>[[A chain of $n$ sigmoid layers can shrink the gradient by up to $0.25^n$. ~~ $n$ sigmoid layers ki chain gradient ko $0.25^n$ tak ghata sakti hai.]]</li>
+<li>[[He initialization standard deviation: $\sqrt{2/n_{in}}$. With $n_{in}=50$ it is $0.2$. ~~ He initialization ka standard deviation: $\sqrt{2/n_{in}}$. $n_{in}=50$ par ye $0.2$ hai.]]</li>
+<li>[[Batch norm: $\hat x=(x-\mu)/\sqrt{\sigma^2+\varepsilon}$, then $y=\gamma\hat x+\beta$. ~~ Batch norm: $\hat x=(x-\mu)/\sqrt{\sigma^2+\varepsilon}$, phir $y=\gamma\hat x+\beta$.]]</li>
+</ul>
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

@@ -1,0 +1,29 @@
+const r2=v=>Math.round(v*100)/100;
+module.exports=({group,num,mcq,multiq,mc})=>{
+mc('first','[[What is the dot product of the one-hot vectors of two different words? ~~ Do alag shabdon ke one-hot vectors ka dot product kitna hota hai?]]',[
+ ['[[0, so one-hot vectors say nothing about similarity ~~ 0, isliye one-hot vectors similarity ke baare mein kuch nahi batate]]',1,'Right, every pair of different words looks equally unrelated.'],
+ ['[[1 ~~ 1]]',0,'The 1s sit at different positions, so they never meet.'],
+ ['[[The vocabulary size ~~ Vocabulary ka size]]',0,'That is the length of the vector, not a dot product.'],
+ ['[[It depends on how similar the words are ~~ Ye is par nirbhar hai ki shabd kitne milte hain]]',0,'One-hot vectors carry no such information.']],
+ '[[Each vector has a single 1, at a different place. ~~ Har vector mein ek hi 1 hai, alag jagah par.]]','[[The only nonzero entries are in different positions, so every product is 0. ~~ Sirf nonzero entries alag jagah hain, isliye har guna 0 hai.]]');
+group('[[Ideas behind word vectors ~~ Word vectors ke peeche ke vichar]]');
+mcq('Distributional hypothesis','warm','[[What does the distributional hypothesis say? ~~ Distributional hypothesis kya kehti hai?]]',[
+ ['[[Words that appear in similar contexts have similar meanings ~~ Jo shabd milte-julte context mein aate hain unka matlab bhi milta-julta hota hai]]',1,'Right, this is why counting neighbours gives useful vectors.'],['[[Every word has exactly one meaning ~~ Har shabd ka theek ek matlab hota hai]]',0,'The hypothesis is about context, not about the number of meanings.'],['[[Frequent words are more important ~~ Aam shabd zyada zaroori hote hain]]',0,'Frequency is a separate matter, and very common words are often dropped.'],['[[Vectors must be one-hot ~~ Vectors one-hot hone chahiye]]',0,'The aim is to move away from one-hot vectors.']],
+ '[[A word is known by the company it keeps. ~~ Shabd ko uski sangat se pehchano.]]','[[Similar contexts mean similar meanings, so context counts can stand in for meaning. ~~ Milta-julta context matlab milta-julta arth, isliye context ki ginti arth ki jagah le sakti hai.]]');
+num('Skip-gram pairs','w2v',[[5,1],[6,1],[5,2]],(n,w)=>{let a=0;for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(i!==j&&Math.abs(i-j)<=w)a++;return{
+ q:`<p>[[A sentence has ${n} words and the window size is ${w}. How many (centre, context) pairs does skip-gram make from it? ~~ Ek vaakya mein ${n} shabd hain aur window size ${w} hai. Skip-gram isse kitni (centre, context) jodiyan banata hai?]]</p>`,a,
+ w:[[n*2*w,'[[Words near the two ends of the sentence have fewer neighbours, so this is too many. ~~ Vaakya ke dono kinaaron ke paas ke shabdon ke padosi kam hote hain, isliye ye bahut zyada hai.]]'],[(n-1)*w,'[[Each word is a centre once, and pairs go both left and right. Count both directions. ~~ Har shabd ek baar centre banta hai, aur jodiyan dono taraf jaati hain. Dono dishayein gino.]]']],
+ h:'[[Count, for each centre word, how many words lie within the window on either side. ~~ Har centre shabd ke liye gino ki dono taraf window mein kitne shabd hain.]]',s:`<p>[[Add the neighbours of every position, counting both sides. The total is ${a}. ~~ Har position ke padosi jodo, dono taraf. Kul ${a} hai.]]</p>`}});
+num('Negative sampling','w2v',[[5],[10],[15]],(k)=>{const a=k+1;return{
+ q:`<p>[[With negative sampling and k = ${k} negative words, how many output vectors are updated for one training pair? ~~ Negative sampling mein k = ${k} negative shabdon ke saath, ek training jodi par kitne output vectors update hote hain?]]</p>`,a,
+ w:[[k,'[[The real context word is updated too, so add it. ~~ Asli context shabd bhi update hota hai, use bhi jodo.]]'],[2*k,'[[Each negative is one output vector, plus one for the real word. ~~ Har negative ek output vector hai, aur ek asli shabd ka.]]']],
+ h:'[[The real context word plus the k negatives. ~~ Asli context shabd aur k negatives.]]',s:`<p>$${k}+1=${a}$.</p>`}});
+group('[[Measuring similarity ~~ Similarity naapna]]');
+num('Cosine similarity','glove',[[3,4,4,3],[1,0,1,1],[1,2,2,4]],(a1,a2,b1,b2)=>{const a=r2((a1*b1+a2*b2)/(Math.hypot(a1,a2)*Math.hypot(b1,b2)));return{
+ q:`<p>[[Two word vectors are (${a1}, ${a2}) and (${b1}, ${b2}). What is their cosine similarity? Two decimals. ~~ Do shabd vectors (${a1}, ${a2}) aur (${b1}, ${b2}) hain. Unki cosine similarity kitni hai? Do decimal.]]</p>`,a,
+ w:[[a1*b1+a2*b2,'[[That is the dot product alone. Divide by both lengths. ~~ Ye sirf dot product hai. Dono lambaiyon se bhaago.]]'],[r2((a1*b1+a2*b2)/(Math.hypot(a1,a2)+Math.hypot(b1,b2))),'[[Divide by the product of the lengths, not their sum. ~~ Lambaiyon ke guna se bhaago, jod se nahi.]]']],
+ h:'[[Dot product over the product of the two lengths. ~~ Dot product ko dono lambaiyon ke guna se bhaago.]]',s:`<p>$\\dfrac{${a1}\\cdot${b1}+${a2}\\cdot${b2}}{\\sqrt{${a1*a1+a2*a2}}\\sqrt{${b1*b1+b2*b2}}}=${a}$.</p>`}});
+multiq('word2vec and GloVe','glove','[[Which statements are true? ~~ Kaunse kathan sahi hain?]]',[
+ ['[[Skip-gram predicts the context words from the centre word ~~ Skip-gram centre shabd se context shabd predict karta hai]]',1],['[[Negative sampling avoids a sum over the whole vocabulary ~~ Negative sampling poori vocabulary par jod se bachata hai]]',1],['[[Cosine similarity depends on the length of the vectors ~~ Cosine similarity vectors ki lambaai par nirbhar hai]]',0],['[[CBOW predicts the context from the centre word ~~ CBOW centre shabd se context predict karta hai]]',0]],
+ '[[Recall which side each method predicts, and what cosine compares. ~~ Yaad karo har tareeka kis taraf ko predict karta hai, aur cosine kya tulna karta hai.]]','[[CBOW does the reverse of skip-gram, and cosine compares only the direction. ~~ CBOW skip-gram ka ulta karta hai, aur cosine sirf disha ki tulna karta hai.]]');
+};

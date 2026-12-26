@@ -1,0 +1,32 @@
+const r2=v=>Math.round(v*100)/100;
+module.exports=({group,num,mcq,multiq,mc})=>{
+mc('first','[[A 32 wide input goes through a 5 by 5 filter, no padding, stride 1. How wide is the output? ~~ 32 chaudai ka input 5 by 5 filter se guzarta hai, padding nahi, stride 1. Output kitna chauda hai?]]',[
+ ['[[28 ~~ 28]]',1,'Right: 32 minus 5 plus 1.'],
+ ['[[27 ~~ 27]]',0,'Count the positions: the filter can start in 32 minus 5 plus 1 places.'],
+ ['[[32 ~~ 32]]',0,'The size stays 32 only with same padding.'],
+ ['[[37 ~~ 37]]',0,'A filter without padding shrinks the output, it does not grow it.']],
+ '[[Use the output size formula with P = 0 and S = 1. ~~ P = 0 aur S = 1 ke saath output size ka formula lagao.]]','[[(32 - 5 + 0)/1 + 1 = 28. ~~ (32 - 5 + 0)/1 + 1 = 28.]]');
+group('[[Convolution and counting ~~ Convolution aur ginti]]');
+mcq('Weight sharing','conv','[[What does weight sharing mean in a convolutional layer? ~~ Convolutional layer mein weight sharing ka kya matlab hai?]]',[
+ ['[[The same filter weights are used at every position of the image ~~ Image ke har position par wahi filter weights use hote hain]]',1,'Right, so the layer has far fewer parameters.'],['[[Every position has its own filter ~~ Har position ka apna filter hota hai]]',0,'That would be a locally connected layer without sharing.'],['[[All the layers of the network share one filter ~~ Network ki saari layers ek hi filter share karti hain]]',0,'Sharing is across positions, not across layers.'],['[[Two networks share their data ~~ Do networks apna data share karte hain]]',0,'Weight sharing is about parameters, not data.']],
+ '[[Think about what slides over the image. ~~ Socho image par kya sarakta hai.]]','[[One small filter slides over the image, so its weights are reused at every position. ~~ Ek chhota filter image par sarakta hai, isliye uske weights har position par dobara use hote hain.]]');
+num('Output size','size',[[32,5,0,1],[28,3,1,1],[224,7,3,2]],(w,f,p,s)=>{const a=Math.floor((w-f+2*p)/s)+1;return{
+ q:`<p>[[The input is ${w} wide, the filter ${f} wide, padding ${p} on each side and stride ${s}. How wide is the output? ~~ Input ${w} chauda hai, filter ${f} chauda, har taraf padding ${p} aur stride ${s}. Output kitna chauda hai?]]</p>`,a,
+ w:[[Math.floor((w-f)/s)+1,'[[That leaves out the padding. Add 2P to the width before subtracting the filter. ~~ Isme padding chhoot gayi. Filter ghatane se pehle chaudai mein 2P jodo.]]'],[Math.floor((w-f+2*p)/s),'[[Do not forget the plus 1 at the end. ~~ Aakhir ka plus 1 mat bhoolo.]]']],
+ h:'[[Floor of (W minus F plus 2P) over S, plus 1. ~~ (W minus F plus 2P) bata S ka floor, plus 1.]]',s:`<p>$\\lfloor(${w}-${f}+${2*p})/${s}\\rfloor+1=${a}$.</p>`}});
+num('Parameters','size',[[3,3,16],[5,2,6],[3,16,32]],(f,c,o)=>{const a=(f*f*c+1)*o;return{
+ q:`<p>[[A conv layer has ${o} filters of size ${f} by ${f}, and its input has ${c} channels. Counting one bias per filter, how many parameters does it have? ~~ Ek conv layer mein ${f} by ${f} size ke ${o} filters hain aur uske input mein ${c} channels hain. Har filter ka ek bias gino to isme kitne parameters hain?]]</p>`,a,
+ w:[[f*f*c*o,'[[That leaves out the biases, one per filter. ~~ Isme bias chhoot gaye, har filter ka ek.]]'],[(f*f+1)*o,'[[A filter spans every input channel, so the count must include the channels. ~~ Filter saare input channels par failta hai, isliye ginti mein channels aane chahiye.]]']],
+ h:'[[Each filter has F times F times channels weights, plus one bias. ~~ Har filter ke F guna F guna channels weights hote hain, aur ek bias.]]',s:`<p>$(${f}\\cdot${f}\\cdot${c}+1)\\times${o}=${a}$.</p>`}});
+group('[[Architectures and receptive field ~~ Architectures aur receptive field]]');
+num('Receptive field','arch',[[2],[3],[5]],(n)=>{const a=2*n+1;return{
+ q:`<p>[[${n} convolution layers with 3 by 3 filters and stride 1 are stacked. How wide a patch of the input does one output of the last layer see? ~~ ${n} convolution layers, 3 by 3 filters aur stride 1 ke saath, jude hain. Aakhri layer ka ek output input ka kitna chauda patch dekhta hai?]]</p>`,a,
+ w:[[3*n,'[[Each extra layer adds only 2 to the width, not 3. ~~ Har extra layer chaudai mein sirf 2 jodti hai, 3 nahi.]]'],[n+2,'[[Each extra layer adds 2, so the growth is 2 per layer. ~~ Har extra layer 2 jodti hai, yaani har layer par 2 ka izaafa.]]']],
+ h:'[[One layer sees 3, and every further layer adds 2. ~~ Ek layer 3 dekhti hai, aur har aage ki layer 2 jodti hai.]]',s:`<p>$2\\times${n}+1=${a}$.</p>`}});
+mcq('Skip connection','arch','[[In a residual block y = F(x) + x, what is the point of adding x? ~~ Residual block y = F(x) + x mein x jodne ka kya fayda hai?]]',[
+ ['[[The gradient gets a direct path with slope 1, so deep networks can train ~~ Gradient ko dhalaan 1 ka seedha raasta milta hai, isliye gehre networks train ho paate hain]]',1,'Right, and the layers only need to learn the change.'],['[[It removes the need for activation functions ~~ Isse activation functions ki zaroorat khatam ho jaati hai]]',0,'The block still uses non-linear layers inside F.'],['[[It halves the number of parameters ~~ Isse parameters aadhe ho jaate hain]]',0,'The skip adds no parameters, but it does not halve them either.'],['[[It makes pooling unnecessary ~~ Isse pooling ki zaroorat nahi rehti]]',0,'Pooling and skips solve different problems.']],
+ '[[Think about the slope of x with respect to x. ~~ x ka x ke hisaab se slope socho.]]','[[d/dx of x is 1, so one route of the gradient is never shrunk. ~~ x ka x ke hisaab se avkalan 1 hai, isliye gradient ka ek raasta kabhi sikudta nahi.]]');
+multiq('CNN building blocks','pool','[[Which statements are true? ~~ Kaunse kathan sahi hain?]]',[
+ ['[[Max pooling has no learnable parameters ~~ Max pooling mein seekhne layak parameters nahi hote]]',1],['[[A 1 by 1 convolution mixes information across channels ~~ 1 by 1 convolution channels ke beech jaankari milata hai]]',1],['[[A conv layer needs separate weights for every position of the image ~~ Conv layer ko image ke har position ke liye alag weights chahiye]]',0],['[[Pooling makes the feature map larger ~~ Pooling feature map ko bada karta hai]]',0]],
+ '[[Recall what sliding and pooling do to the weights and to the size. ~~ Yaad karo sarakne aur pooling ka weights aur size par kya asar hota hai.]]','[[Pooling has no weights and shrinks the map, filters are shared, and 1 by 1 convolutions mix channels. ~~ Pooling mein weights nahi hote aur wo map chhota karta hai, filters share hote hain, aur 1 by 1 convolutions channels milate hain.]]');
+};

@@ -1,0 +1,86 @@
+
+<!-- Own text and examples. -->
+<section id="conv">
+<h2>The convolution operation</h2>
+<p>[[A fully connected layer looks at every pixel at once, so an image of 100 by 100 pixels already needs 10,000 weights for a single unit. A convolutional layer uses two ideas instead. Sparse connectivity: each output looks only at a small patch. Weight sharing: the same small filter slides over the whole image, so one set of weights is reused at every position. ~~ Fully connected layer ek saath har pixel dekhti hai, isliye 100 by 100 pixel ki image mein ek unit ke liye hi 10,000 weights lagte hain. Convolutional layer do vichar use karti hai. Sparse connectivity: har output sirf ek chhota patch dekhta hai. Weight sharing: wahi chhota filter poori image par sarakta hai, isliye weights ka ek hi set har jagah dobara use hota hai.]]</p>
+<p>[[To compute one output value, lay the $3\times3$ filter on a patch, multiply the matching entries and add them up. Slide the filter one step and repeat. The grid of results is a feature map. ~~ Ek output value nikaalne ke liye $3\times3$ filter ko ek patch par rakho, milte-julte entries ko guna karo aur jod do. Filter ko ek kadam sarkao aur dohrao. Nateejon ka grid feature map hai.]]</p>
+<div class="key">$$S(i,j)=\sum_{a}\sum_{b} I(i+a,\,j+b)\,K(a,b)$$</div>
+<div class="ex ana"><h4>[[Comparison: a magnifying glass on a newspaper ~~ Misaal: akhbaar par kaanch]]</h4><p>[[Move a small magnifying glass over a page, looking for one thing, say the letter A. The glass is the filter. Because the same glass is used on every line, it finds an A anywhere on the page. The map of "how much A is here" is the feature map. ~~ Ek chhota kaanch (magnifier) page par ghumao aur ek cheez dhundho, jaise akshar A. Kaanch filter hai. Har line par wahi kaanch lagta hai, isliye wo page par kahin bhi A pakad leta hai. "Yahan kitna A hai" ka naksha feature map hai.]]</p></div>
+<div class="demo" id="d-conv"><h4>[[Slide a filter over an image ~~ Image par filter sarkao]]</h4><p class="hint">[[The image is a plus sign. Pick a filter and move the window. The red frame on the image is the patch, the red frame on the right is the output it produces. ~~ Image ek plus chinh hai. Filter chuno aur window sarkao. Image par laal frame patch hai, daayein laal frame us se bana output.]]</p><div class="body"></div></div>
+{{M:conv}}
+</section>
+
+<section id="size">
+<h2>Output size and counting weights</h2>
+<p>[[For an input of width $W$, a filter of width $F$, padding $P$ on each side and stride $S$: ~~ Input ki chaudai $W$, filter ki chaudai $F$, har taraf padding $P$ aur stride $S$ ho to:]]</p>
+<div class="key">$$\text{output}=\Big\lfloor\frac{W-F+2P}{S}\Big\rfloor+1$$</div>
+<ul>
+<li>[[Padding with zeros (usually $P=\frac{F-1}{2}$ with stride 1, called "same" padding) keeps the size. No padding ("valid") shrinks it by $F-1$. ~~ Zero se padding (aam taur par stride 1 ke saath $P=\frac{F-1}{2}$, jise "same" padding kehte hain) size ko wahi rakhti hai. Bina padding ("valid") size $F-1$ se ghat jaata hai.]]</li>
+<li>[[Stride more than 1 skips positions and shrinks the output. ~~ 1 se zyada stride kuch jagah chhod deta hai aur output chhota karta hai.]]</li>
+<li>[[A filter spans all input channels. A layer with $C_{in}$ input channels, $C_{out}$ filters of size $F\times F$ has $(F\cdot F\cdot C_{in}+1)\,C_{out}$ parameters, where the $+1$ is the bias of each filter. ~~ Ek filter saare input channels par failta hai. $C_{in}$ input channels aur $F\times F$ ke $C_{out}$ filters wali layer mein $(F\cdot F\cdot C_{in}+1)\,C_{out}$ parameters hote hain, jahan $+1$ har filter ka bias hai.]]</li>
+<li>[[A $1\times1$ convolution mixes channels at each position. It is used to cut the number of channels cheaply. ~~ $1\times1$ convolution har position par channels ko mila deta hai. Isse channels ki sankhya sasti mein kam ki jaati hai.]]</li>
+<li>[[Stacking layers grows the receptive field, the patch of the original image that one output depends on. Two $3\times3$ layers (stride 1) see $5\times5$, three see $7\times7$: $2n+1$ for $n$ layers. ~~ Layers jodne se receptive field badhta hai, yaani original image ka wo patch jis par ek output nirbhar hai. Do $3\times3$ layers (stride 1) $5\times5$ dekhti hain, teen $7\times7$: $n$ layers ke liye $2n+1$.]]</li>
+</ul>
+{{Q:first}}
+{{M:size}}
+</section>
+
+<section id="pool">
+<h2>Pooling</h2>
+<p>[[Pooling summarises each small window of a feature map by one number, usually the maximum (max pooling) or the average. A $2\times2$ window with stride 2 halves both sides. ~~ Pooling feature map ki har chhoti window ko ek number mein samet deta hai, aam taur par maximum (max pooling) ya average. Stride 2 ke saath $2\times2$ window dono taraf se size aadha kar deti hai.]]</p>
+<ul>
+<li>[[It has no weights to learn. ~~ Isme seekhne ke liye koi weights nahi hote.]]</li>
+<li>[[It makes the output a little insensitive to small shifts of the input, since the maximum stays in the same window. ~~ Isse output input ke chhote khisakne par thoda atal rehta hai, kyunki maximum usi window mein rehta hai.]]</li>
+<li>[[Pooling after each conv layer shrinks the maps, so the next layer's filters see a larger part of the image. ~~ Har conv layer ke baad pooling maps ko chhota karta hai, isliye agli layer ke filters image ka bada hissa dekhte hain.]]</li>
+</ul>
+<div class="ex ana"><h4>[[Comparison: the topper of each row ~~ Misaal: har katar ka topper]]</h4><p>[[Divide a class into groups of four and note only the highest mark in each group. You lose the exact positions but you still know that a strong student exists somewhere in the group. That is max pooling. ~~ Class ko chaar-chaar ke groups mein baanto aur har group ka sirf sabse zyada number likho. Sahi jagah chali jaati hai par ye pata rehta hai ki group mein kahin na kahin mazboot vidyarthi hai. Yahi max pooling hai.]]</p></div>
+{{M:pool}}
+</section>
+
+<section id="arch">
+<h2>From LeNet to ResNet</h2>
+<ul>
+<li>[[LeNet-5 (1998): two conv and pooling stages and then fully connected layers, used to read digits. ~~ LeNet-5 (1998): do conv aur pooling stages, phir fully connected layers, digits padhne ke liye.]]</li>
+<li>[[AlexNet (2012): a deeper net using ReLU, dropout and two GPUs. It won ImageNet by a wide margin and started the deep learning boom. ~~ AlexNet (2012): zyada gehra net jo ReLU, dropout aur do GPUs use karta tha. Usne ImageNet bade fark se jeeta aur deep learning ki lehar shuru ki.]]</li>
+<li>[[VGG (2014): only $3\times3$ filters, stacked deep. Two $3\times3$ layers cover the same $5\times5$ patch as one $5\times5$ layer with fewer weights. ~~ VGG (2014): sirf $3\times3$ filters, gehre dher mein. Do $3\times3$ layers wahi $5\times5$ patch dekhti hain jo ek $5\times5$ layer, par kam weights ke saath.]]</li>
+<li>[[GoogLeNet (2014): inception blocks that run $1\times1$, $3\times3$ and $5\times5$ filters side by side, with $1\times1$ convolutions to keep the cost low. ~~ GoogLeNet (2014): inception blocks jo $1\times1$, $3\times3$ aur $5\times5$ filters saath-saath chalate hain, aur $1\times1$ convolutions se kharcha kam rakhte hain.]]</li>
+<li>[[ResNet (2015): skip connections, $y=F(x)+x$. The layers only learn the change on top of the input, and the gradient has a direct path with slope 1 back through the skip, so networks with over 100 layers can train. ~~ ResNet (2015): skip connections, $y=F(x)+x$. Layers sirf input ke upar ka badlaav seekhti hain, aur gradient ko skip se seedha dhalaan 1 wala raasta milta hai, isliye 100 se zyada layers wale networks bhi train ho jaate hain.]]</li>
+</ul>
+<div class="demo" id="d-res"><h4>[[Gradient through a deep stack, with and without a skip ~~ Gehre stack mein gradient, skip ke saath aur bina]]</h4><p class="hint">[[Each layer's own slope is the number below. A plain layer multiplies the gradient by it. A residual layer multiplies by one plus it. Compare the gradient that reaches the first layer. ~~ Har layer ki apni dhalaan neeche wala number hai. Plain layer gradient ko usse guna karti hai. Residual layer ek jod us se guna karti hai. Dekho pehli layer tak kitna gradient pahunchta hai.]]</p><div class="body"></div></div>
+{{M:arch}}
+</section>
+
+<section id="look">
+<h2>What does a CNN look at?</h2>
+<ul>
+<li>[[Early layers learn simple filters: edges, colours and textures. Deeper layers combine them into parts and then whole objects. ~~ Shuruaati layers saral filters seekhti hain: kinare, rang aur textures. Gehri layers unhe milakar hisse aur phir poori cheezein banati hain.]]</li>
+<li>[[Occlusion: cover a patch of the image with grey and see how much the class score drops. A big drop means the patch mattered. ~~ Occlusion: image ke ek patch ko grey se dhako aur dekho class score kitna girta hai. Bada girna matlab wo patch zaroori tha.]]</li>
+<li>[[Guided backpropagation and saliency maps: take the gradient of a class score with respect to the pixels. Pixels with a large gradient are the ones that change the score most. ~~ Guided backpropagation aur saliency maps: class score ka pixels ke hisaab se gradient lo. Jin pixels ka gradient bada hai wo score ko sabse zyada badalte hain.]]</li>
+<li>[[Activation maximisation: start from noise and change the image by gradient ascent until a chosen unit fires strongly. The picture shows what the unit likes. ~~ Activation maximisation: noise se shuru karo aur gradient ascent se image badlo jab tak chuni hui unit tez na jale. Wo tasveer dikhati hai ki unit ko kya pasand hai.]]</li>
+</ul>
+{{M:look}}
+</section>
+
+<section id="numericals">
+<h2>Exam-style numbers</h2>
+<ul>
+<li>[[Output size: $\lfloor (W-F+2P)/S\rfloor+1$. A 32 input, $5\times5$ filter, no padding, stride 1 gives 28. ~~ Output size: $\lfloor (W-F+2P)/S\rfloor+1$. 32 ka input, $5\times5$ filter, bina padding, stride 1 se 28 aata hai.]]</li>
+<li>[[Parameters: $(F\cdot F\cdot C_{in}+1)\,C_{out}$. ~~ Parameters: $(F\cdot F\cdot C_{in}+1)\,C_{out}$.]]</li>
+<li>[[Pooling has no parameters. A $2\times2$ pool with stride 2 halves the width and height. ~~ Pooling mein parameters nahi hote. Stride 2 ke saath $2\times2$ pool chaudai aur unchai aadhi kar deta hai.]]</li>
+<li>[[Receptive field of $n$ stacked $3\times3$ layers at stride 1: $2n+1$. ~~ Stride 1 par $n$ jude hue $3\times3$ layers ka receptive field: $2n+1$.]]</li>
+</ul>
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>
