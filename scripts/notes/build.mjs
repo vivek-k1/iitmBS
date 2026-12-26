@@ -81,3 +81,18 @@ for (const { slug, code } of sets) {
   fs.rmSync(work, { recursive: true, force: true });
   console.log(`notes/${slug}: ${chapters.length} chapters built`);
 }
+
+// Notes pages are static HTML, so they do not load the Next footer timer.
+const timeTag = `<script src="${process.env.BASE_PATH || process.env.NEXT_PUBLIC_BASE_PATH || ""}/site-time.js" defer></script>`;
+const stampTime = (dir) => {
+  if (!fs.existsSync(dir)) return;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const file = path.join(dir, entry.name);
+    if (entry.isDirectory()) stampTime(file);
+    else if (entry.name === "index.html") {
+      const html = fs.readFileSync(file, "utf8");
+      if (!html.includes("/site-time.js")) fs.writeFileSync(file, html.replace("</body>", `${timeTag}\n</body>`));
+    }
+  }
+};
+stampTime(OUT);

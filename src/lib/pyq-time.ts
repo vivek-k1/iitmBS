@@ -9,7 +9,7 @@ export function formatHm(seconds: number) {
 const ACTIVITY = ["pointerdown", "keydown", "scroll", "touchstart", "wheel"] as const;
 
 /**
- * Counts the seconds this visitor really spends in PYQ: the tab is in front,
+ * Counts the seconds this visitor really spends on the site: the tab is in front,
  * the window has focus and the person did something in the last 2 minutes.
  * It reports once a minute, when the tab is hidden and when it stops.
  */

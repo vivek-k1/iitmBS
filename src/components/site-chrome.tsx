@@ -490,9 +490,9 @@ export function Footer({ inline = false }: { inline?: boolean }) {
     if (!client || !visitor) return;
     let stop = false;
     void client.rpc("pyq_time_total").then(({ data }) => { if (!stop && typeof data === "number") setPyqSeconds(data); });
-    const end = path.startsWith("/practice") ? startPyqTimer(client, visitor, setPyqSeconds) : undefined;
-    return () => { stop = true; end?.(); };
-  }, [path, inline]);
+    const end = startPyqTimer(client, visitor, setPyqSeconds);
+    return () => { stop = true; end(); };
+  }, [inline]);
 
   return (
     inline ? (
