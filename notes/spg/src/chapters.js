@@ -6,7 +6,10 @@ module.exports=[
  desc:'Strategies for Professional Growth week 1 in English and Hinglish: what teamwork is and why it matters, common challenges, the 10 Cs of teamwork, team roles and continuous improvement.',
  intro:'[[No one builds anything big alone. This week is about what actually holds a team together: the 10 Cs, the roles people tend to fall into, and the habit of getting a little better each time. ~~ Akela koi bhi badi cheez nahi banata. Ye week isi baare mein hai ki team ko asal mein kya jode rakhta hai: 10 C, log jo roles nibhate hain, aur har baar thoda behtar hone ki aadat.]]',
  groups:[['Teamwork basics',['teamwork']],['The 10 Cs',['tenc']],['Roles and improvement',['roles']],['Applying it',['cases']],review],demos:{}}},
-{slug:'week-2',title:'Week 2: Communication and listening skills',line:'Types and barriers of communication, the 10 Cs of communication and active listening.',tex:'\\text{10 Cs}'},
+{slug:'week-2',title:'Week 2: Communication and listening skills',line:'Types and barriers of communication, the 10 Cs of communication and active listening.',tex:'\\text{10 Cs}',ready:{
+ desc:'Strategies for Professional Growth week 2 in English and Hinglish: the four types of communication, barriers to communication, the 10 Cs of communication and active listening.',
+ intro:'[[Most miscommunication isn\u2019t about the wrong words \u2014 it\u2019s about which channel is sending which signal. ~~ Zyadatar miscommunication galat words ki wajah se nahi hoti \u2014 iska matlab hai kaunsa channel kaunsa signal bhej raha hai.]]',
+ groups:[['Types of communication',['types']],['Barriers',['barriers']],['The 10 Cs and listening',['tenc']],review],demos:{}}},
 {slug:'week-3',title:'Week 3: Presentation skills',line:'Professional communication, presentations and report writing.',tex:'\\text{Present}'},
 {slug:'week-4',title:'Week 4: Leadership lessons',line:'Leading yourself first, then leading others.',tex:'\\text{Lead self}'},
 {part:'Mind and money'},
