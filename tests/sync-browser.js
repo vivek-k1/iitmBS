@@ -244,6 +244,7 @@ async (page) => {
   const marksStatus = (p) => p.getByRole("status", { name: "Selected course marks sync" })
   const status = async (locator, text) =>
     poll(async () => (await locator.innerText()) === text, "Did not see sync status " + text)
+  const plannerStatus = (p) => p.getByRole("status", { name: "Planner sync" })
   const picks = (p) => p.locator("#your-courses article").getByRole("link")
   const mark = (p, name = "Quiz 1") => p.locator("#score-needed").getByRole("textbox", { name, exact: true })
   const grade = (p, code) => p.getByRole("combobox", { name: "Grade for " + code })
@@ -271,19 +272,23 @@ async (page) => {
       () => p.evaluate(async () => Boolean(navigator.serviceWorker?.controller && await caches.match(location.href))),
       "The first My Courses visit did not cache the page after the missed precache",
     )
+    await status(picksStatus(p), "Synced")
+    await status(marksStatus(p), "Synced")
     await a.offline(true)
+    await status(picksStatus(p), "Offline")
+    await status(marksStatus(p), "Offline")
     await mark(p).fill("86")
     await mark(p, "OPPE 1").fill("")
     await p.getByRole("button", { name: "Remove MA1001", exact: true }).click()
     await pick(p, "MA1002")
     await val(mark(p), "86")
-    await status(picksStatus(p), "Waiting to sync")
-    await status(marksStatus(p), "Waiting to sync")
+    await status(picksStatus(p), "Offline")
+    await status(marksStatus(p), "Offline")
     await p.reload({ waitUntil: "domcontentloaded" })
     await val(mark(p), "86")
     await val(mark(p, "OPPE 1"), "")
-    await status(picksStatus(p), "Waiting to sync")
-    await status(marksStatus(p), "Waiting to sync")
+    await status(picksStatus(p), "Offline")
+    await status(marksStatus(p), "Offline")
     await p.getByRole("button", { name: "Remove MA1002", exact: true }).waitFor()
     if (await p.getByRole("button", { name: "Remove MA1001", exact: true }).count()) fail("A removed course reappeared offline")
     await a.offline(false)
@@ -294,6 +299,8 @@ async (page) => {
         !("PE1" in cloud.marks.CS1002.inputs),
       "Offline picks or marks were not synced",
     )
+    await status(picksStatus(p), "Synced")
+    await status(marksStatus(p), "Synced")
     await p.reload({ waitUntil: "domcontentloaded" })
     await val(mark(p), "86")
     await val(mark(p, "OPPE 1"), "")
@@ -314,10 +321,12 @@ async (page) => {
       "Offline service worker inactive",
     )
     await a.offline(true)
+    await status(plannerStatus(p), "Offline")
     await grade(p, "MA1001").selectOption("S")
-    await p.getByText("Waiting to sync", { exact: true }).first().waitFor()
+    await status(plannerStatus(p), "Offline")
     await p.reload({ waitUntil: "domcontentloaded" })
     await val(grade(p, "MA1001"), "S")
+    await status(plannerStatus(p), "Offline")
     const b = await device(uidA)
     await visit(b.p, planner, "Degree planner")
     await grade(b.p, "HS1001").waitFor()
@@ -328,6 +337,7 @@ async (page) => {
     conflict = true
     await a.offline(false)
     await poll(() => cloud.plan.terms["2023f1"]?.MA1001 === "S", "Offline planner update did not merge")
+    await status(plannerStatus(p), "Synced")
     if (
       cloud.plan.terms["2023f2"]?.HS1001 !== "A" ||
       cloud.plan.terms["2023f3"]?.MA1003 !== "A" ||
@@ -430,7 +440,7 @@ async (page) => {
     await val(mark(guest.p), "47")
     await status(picksStatus(guest.p), "Saved on this device")
     await status(marksStatus(guest.p), "Saved on this device")
-    results.statusLabels = "Local, pending and synced labels matched the browser state"
+    results.statusLabels = "Local, offline and reconnected sync labels matched the browser state"
     results.legacyGuest = "Pre-update guest course and mark migrated on a browser with no sign-in history"
 
     await guest.p.clock.setFixedTime(new Date("2026-12-17T12:00:00Z"))
