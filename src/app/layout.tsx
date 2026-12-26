@@ -9,6 +9,7 @@ import { loadCatalog, loadDegree, loadGrading, loadLinks, loadTerm } from "@/lib
 import { gradeScale } from "@/lib/planner";
 import { config, SITE_URL } from "@/lib/config";
 import { ServiceWorkerRegister } from "@/components/sw-register";
+import { FeedbackWidget } from "@/components/feedback-widget";
 
 // Self-hosted (Latin subset) instead of next/font/google so production builds
 // don't depend on fetching fonts.googleapis.com at build time.
@@ -81,6 +82,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <DocViewer />
             <main className="mx-auto min-h-[70vh] max-w-6xl px-4 py-8 sm:px-6">{children}</main>
             <Footer />
+            <FeedbackWidget />
             <ServiceWorkerRegister />
           </CompanionProvider>
         </ThemeProvider>

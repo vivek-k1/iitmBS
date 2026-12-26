@@ -10,6 +10,7 @@ import { decodeText } from "@/lib/utils";
 import { indexText, lectureMatches, matchesQuery, norm } from "@/lib/search";
 import { useCompanion } from "./companion-provider";
 import { FestiveHero } from "./festive-hero";
+import { FeedbackCloud } from "./feedback-cloud";
 import { ContinuePaper, LandingFeatures, LandingStats, type PyqFacts } from "./landing-features";
 import { Reveal } from "./reveal";
 import { ResourceStatus, ResourceStatusProvider } from "./resource-status";
@@ -445,6 +446,7 @@ export function LandingHome({
           </section>
         </Reveal>
 
+        <Reveal><FeedbackCloud /></Reveal>
         <Reveal><ShareBand /></Reveal>
       </div>
     </div>
