@@ -1,0 +1,23 @@
+/* What belongs together? */
+(()=>{
+  const m=say(),pic=svg(400,250,'A form with names above their fields');let a=16,b=16,fr=false;const F=['Name','Room','Floor','Phone'];
+  function draw(){let y=14;const k=[],H=26,T=14;pic.replaceChildren();F.forEach((t,i)=>{const y0=y;if(fr)k.push(S('rect',{x:24,y:y0-6,width:352,height:T+a+H+12,rx:4,fill:'var(--pane)',stroke:'var(--rule)'}));k.push(S('text',{x:36,y:y+T-2,style:'font:400 14px "Plex Sans",sans-serif;fill:var(--ink)'},t));y+=T+a;k.push(S('rect',{x:36,y,width:328,height:H,rx:3,fill:'var(--bg)',stroke:'var(--mut)'}));y+=H+b});
+    pic.setAttribute('viewBox',`0 0 400 ${Math.max(200,y+4)}`);pic.append(...k);
+    const q=b/Math.max(a,1);m.textContent=fr?'The frame joins each name with its field, whatever the gaps are. It costs lines and restlessness.':q>=2?`The gap between the groups is ${q>=20?'far more than twice':q.toFixed(1)+' times'} as large as the one inside. You see four pairs without reading.`:q>1.25?'You can guess it, but the eye still jumps.':q>=.8?'All gaps are alike. Does "Room" belong to the field above or below? Everybody has to think here.':'Now the names stick to the wrong field. People will write their name into the field for the room.'}
+  body('d-near').append(el('div',{style:'max-width:460px'},pic),slider('Gap between name and its field',2,30,2,a,v=>String(v),v=>{a=v;draw()}),slider('Gap to the next name',2,40,2,b,v=>String(v),v=>{b=v;draw()}),choice('Frame',[['No frame',false],['Frame around each pair',true]],false,v=>{fr=v;draw()}),m);draw();
+})();
+/* Can you still read it? */
+(()=>{
+  const C=[['Grey',0,0],['Blue',215,70],['Green',140,60],['Orange',28,90],['Red',0,75]],m=say();let c=0,l=62,bg=100;
+  const rgb=(h,s,L)=>{s/=100;L/=100;const f=n=>{const k=(n+h/30)%12;return L-s*Math.min(L,1-L)*Math.max(-1,Math.min(k-3,9-k,1))};return[f(0),f(8),f(4)]},lum=v=>{const g=v.map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*g[0]+.7152*g[1]+.0722*g[2]},hex=v=>'#'+v.map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('');
+  const box=el('div',{style:'padding:18px 20px;border:1px solid var(--rule);margin:12px 0'}),p1=el('p',{style:'margin:0 0 8px;font:400 16px/1.5 "Plex Sans",sans-serif',text:'Machine 2 is free from 18:40. Please bring your own basket.'}),p2=el('p',{style:'margin:0;font:600 26px/1.3 "Plex Sans",sans-serif',text:'Free now'});box.append(p1,p2);
+  function draw(){const t=rgb(C[c][1],C[c][2],l),b=rgb(0,0,bg),x=lum(t),y=lum(b),R=(Math.max(x,y)+.05)/(Math.min(x,y)+.05);box.style.background=hex(b);p1.style.color=p2.style.color=hex(t);m.textContent=`Contrast ${R.toFixed(1)} to 1. `+(R>=7?'Good for everybody, also in the sun.':R>=4.5?'Enough for normal text.':R>=3?'Enough only for large text. The upper line is too weak.':'Too weak for any text. You can read it here because you know what it says.')}
+  body('d-contrast').append(box,el('div',{style:'margin:8px 0'},choice('Colour of the text',C.map((x,i)=>[x[0],i]),0,v=>{c=v;draw()})),slider('Lightness of the text',0,100,2,l,v=>v+' %',v=>{l=v;draw()}),slider('Lightness of the background',0,100,5,bg,v=>v+' %',v=>{bg=v;draw()}),m);draw();
+})();
+/* Ten seconds */
+(()=>{
+  const Q=['Is this about me?','What does it do?','What do I do now?','Can I trust it?'],L=[['"Twice down, twice in vain?"',0],['The history of our team',-1],['One sentence: "Your laundry calls you"',1],['A picture: the message on a phone in the stairwell',1],['A button: "Try it in your hostel"',2],['Three buttons: register, newsletter, share',-2],['A quote from a hostel in the next street',3],['A list of 14 functions',-1],['A film that starts with sound',-1],['Our mission statement',-1]];
+  const m=say(),box=el('div',{class:'dt-c'}),list=el('ul',{class:'dt-q'}),on=new Set(),I=[];
+  const draw=()=>{const h=new Set([...on].map(i=>L[i][1]));const cta=h.has(2)&&!h.has(-2);list.replaceChildren(...Q.map((t,i)=>{const ok=i===2?cta:h.has(i);return el('li',{class:ok?'ok':'no'},t,el('small',{text:i===2&&h.has(-2)?'Three requests at once. Most people follow none of them.':ok?'answered':'open'}))}));I.forEach((c,i)=>c.disabled=on.size===5&&!on.has(i));const g=[h.has(0),h.has(1),cta,h.has(3)].filter(Boolean).length;m.textContent=on.size<5&&g<4?`${g} of 4 questions answered. Room for ${5-on.size} more.`:g===4?'All four questions are answered. The rest can wait further down.':`${g} of 4 questions answered. Something at the top talks about you, and not about the visitor.`};
+  L.forEach((x,i)=>{const c=el('input',{type:'checkbox',on:{change:e=>{e.target.checked?on.add(i):on.delete(i);draw()}}});I.push(c);box.append(el('label',{},c,x[0]))});body('d-page').append(box,list,m);draw();
+})();

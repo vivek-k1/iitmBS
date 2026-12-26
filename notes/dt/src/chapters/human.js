@@ -1,0 +1,31 @@
+/* Sign or design? */
+vQuiz('d-sign',[
+ ['People leave their card in the cash machine after they have taken the money.',['A sign: "Do not forget your card"','The money comes only after the card has been taken','A louder tone'],1,'What people came for comes last. So nobody leaves too early.'],
+ ['In a workshop people reach into the press while it closes.',['It starts only if both hands press two separate buttons','A yellow warning triangle','A yearly training'],0,'If both hands are on the buttons, none can be in the press.'],
+ ['Tablets for adults look like sweets, and children find them.',['"Keep away from children" in bold','A cap that one has to press and turn at the same time','A red box'],1,'It is not perfect, but it still works if the box is left on the table.'],
+ ['Guests push a door that has to be pulled.',['A large PULL','A flat plate on the side to push, a handle on the side to pull','A doorman'],1,'The hand reads the shape, and the eye does not have to read anything.'],
+ ['In a clinic a tube for food is connected to a line for the blood.',['Different colours','Connectors that do not fit together','A checklist'],1,'Colours help, but can be overlooked at night. A connector that does not fit cannot be overlooked.'],
+ ['Employees prop the fire door open.',['A fine','A magnet that holds it open and lets go when there is an alarm','A sign on both sides'],1,'The door may stand open, because that is what they need, and closes when it matters.']],
+ 'Which one works without reading, remembering or good will?','This depends on somebody seeing it, remembering it and wanting to follow it.');
+/* How quickly do you react? */
+(()=>{
+  const N=6,m=say(),lamp=el('button',{type:'button','aria-label':'Lamp. Press when it lights up',style:'display:block;width:100%;min-height:120px;border:1px solid var(--mut);border-radius:4px;background:var(--pane);color:var(--ink);cursor:pointer;font:500 22px "Plex Sans",sans-serif;margin:12px 0;touch-action:manipulation'}),T=[[],[]];let mode=0,k=0,on=false,t0=0,tm=0,run=false,sum=0;
+  const out=el('div',{style:'display:grid;gap:6px;margin:6px 0 10px;font:400 15px/1.4 "Plex Sans",sans-serif'}),mid=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n?(n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2):0};
+  const draw=()=>{out.replaceChildren(...['Only the light','While calculating'].map((t,i)=>{const v=mid(T[i]);return el('div',{style:'display:grid;grid-template-columns:130px 1fr 70px;gap:10px;align-items:center'},el('span',{text:t}),el('span',{style:'height:14px;border:1px solid var(--rule);display:block'},el('span',{class:i?'f-o':'f-b',style:`display:block;height:100%;width:${Math.min(100,v/12)}%;background:var(--${i?'o':'b'})`})),el('span',{style:'font:400 13px "Plex Mono",monospace',text:v?Math.round(v)+' ms':'–'}))}))};
+  function off(){on=false;lamp.style.background='var(--pane)';lamp.style.color='var(--ink)'}
+  function step(){off();if(k>=N){run=false;clearInterval(cnt);lamp.textContent='Done';const a=mid(T[0]),b=mid(T[1]);draw();m.textContent=a&&b?(b>a+25?`While calculating you needed ${Math.round(b-a)} milliseconds longer. At 100 km/h a car travels ${((b-a)/1000*27.78).toFixed(1)} metres in this time.`:'Hardly a difference this time. Were you really calculating? Many people stop as soon as they expect the light.'):mode?'Now the round without calculating, for comparison.':'Now the same while calculating.';return}
+    tm=setTimeout(()=>{on=true;t0=performance.now();lamp.style.background='var(--o)';lamp.style.color='var(--bg)'},1400+Math.random()*2600)}
+  let cnt=0;function start(md){clearTimeout(tm);clearInterval(cnt);mode=md;T[md]=[];k=0;run=true;sum=300+Math.floor(Math.random()*90);lamp.textContent=md?`Start at ${sum} and keep subtracting 7`:'Wait for the light';m.textContent=md?'Say the numbers aloud. Press as soon as the field lights up.':'Press as soon as the field lights up.';draw();step()}
+  const press=e=>{e.preventDefault();if(!run)return;if(!on){m.textContent='Too early. Wait for the light.';return}T[mode].push(performance.now()-t0);k++;draw();m.textContent=k<N?`${N-k} to go.`:'';step()};
+  lamp.addEventListener('pointerdown',press);lamp.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')press(e)});lamp.textContent='Choose a round';
+  body('d-brake').append(row(btn('Only the light',()=>start(0)),btn('While calculating',()=>start(1))),lamp,out,m);draw();m.textContent='Six lights in each round.';
+})();
+/* Built for the plate or for the road? */
+(()=>{
+  let f=1.5,o=.5;const N=500,m=say(),pic=svg(400,190,'Loads of 500 trips and the strength of the part');
+  const g=R=>Math.sqrt(-2*Math.log(1-R()))*Math.cos(6.2832*R());
+  function draw(){const R=rnd(11),X=v=>30+v/3.6*350,H=Array(36).fill(0);let bad=0;for(let i=0;i<N;i++){const l=Math.max(.2,(1+o)*(.82+.1*g(R))*(1+Math.abs(g(R))*.12)),s=f*(1+.06*g(R));if(l>s)bad++;H[Math.min(35,Math.floor(l*10))]++}const mx=Math.max(...H);
+    pic.replaceChildren(S('path',{class:'axis',d:'M30 150H384'}),...H.map((h,i)=>S('rect',{x:X(i/10),y:150-h/mx*112,width:8.6,height:h/mx*112,class:i/10>=f-.001?'f-o':'f-b'})),S('path',{d:`M${X(1)} 26V150`,stroke:'var(--mut)','stroke-dasharray':'4 4'}),S('path',{d:`M${X(f)} 26V150`,stroke:'var(--ink)','stroke-width':2}),S('text',{x:X(1),y:168,'text-anchor':'middle',class:'tick'},'plate'),S('text',{x:X(f),y:18,'text-anchor':'middle',class:'tick'},'breaks'),S('text',{x:384,y:186,'text-anchor':'end',class:'tick'},'load'));
+    m.textContent=`${bad} of ${N} trips end badly. `+(o===0?(bad?'The reserve is too small even for ordinary bumps.':f>2?'Safe, and heavier than this road demands.':'The reserve is enough as long as people keep to the plate.'):bad===0?'The part was built for the road as it is. It is heavier and costs more.':f<=1+o+.01?'Nobody was allowed to load so much, and everybody knew it happens. The reserve was used up before the first pothole.':'The overload has eaten most of the reserve, and the bumps take the rest.')}
+  body('d-load').append(el('div',{style:'max-width:520px'},pic),slider('Safety factor',1.1,3.4,.1,f,v=>v.toFixed(1),v=>{f=v;draw()}),choice('Usual load',[['as on the plate',0],['a quarter more',.25],['half as much again',.5],['double',1]],o,v=>{o=v;draw()}),m);draw();
+})();
