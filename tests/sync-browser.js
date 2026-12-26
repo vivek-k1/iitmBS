@@ -258,6 +258,34 @@ async (page) => {
       .click()
   }
   try {
+    const fresh = await device(uidA)
+    const courseRelease = (value) => fresh.p.context().addCookies([{
+      name: "companion-test-courses-release", value, url: site,
+    }])
+    const bundleVersion = async () => fresh.p.evaluate(async () =>
+      (await caches.match(location.href))?.headers.get("x-companion-test-release"))
+    await courseRelease("old")
+    await visit(fresh.p, myCourses, "My courses")
+    await val(mark(fresh.p), "55")
+    await poll(async () => (await bundleVersion()) === "old", "The old My Courses page was not cached")
+    await fresh.p.goto(site + "/", { waitUntil: "domcontentloaded" })
+    await courseRelease("new")
+    const [freshPage] = await Promise.all([
+      fresh.p.waitForResponse((response) =>
+        response.request().isNavigationRequest() && new URL(response.url()).pathname === myCourses),
+      fresh.p.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "My courses", exact: true }).click(),
+    ])
+    if (freshPage.headers()["x-companion-test-release"] !== "new") fail("My Courses served stale HTML on the first online visit")
+    await val(mark(fresh.p), "55")
+    await poll(async () => (await bundleVersion()) === "new", "The fresh document did not replace the offline copy")
+    await fresh.offline(true)
+    const offlinePage = await fresh.p.reload({ waitUntil: "domcontentloaded" })
+    if (offlinePage.headers()["x-companion-test-release"] !== "new") fail("The latest My Courses page did not reload offline")
+    await val(mark(fresh.p), "55")
+    await status(picksStatus(fresh.p), "Offline")
+    await fresh.offline(false)
+    results.freshMyCourses = "The first online My Courses visit used the latest page and cached it for an offline phone reload"
+
     const a = await device(uidA, { missMyCoursesPrecache: true }),
       p = a.p
     await p.setViewportSize({ width: 320, height: 568 })

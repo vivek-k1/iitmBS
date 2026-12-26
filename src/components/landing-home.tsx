@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SiteLink } from "@/components/site-link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search, ShieldAlert } from "lucide-react";
@@ -366,9 +367,9 @@ export function LandingHome({
                   My dashboard
                 </Link>
               ) : (
-                <Link href="/tools/my-term" className="hidden min-h-11 items-center gap-2 rounded-full border sm:inline-flex border-line bg-surface/90 px-4 py-2 text-sm shadow-sm transition hover:-translate-y-0.5 hover:bg-hover sm:px-5">
+                <SiteLink href="/tools/my-term" className="hidden min-h-11 items-center gap-2 rounded-full border sm:inline-flex border-line bg-surface/90 px-4 py-2 text-sm shadow-sm transition hover:-translate-y-0.5 hover:bg-hover sm:px-5">
                   Set up my term
-                </Link>
+                </SiteLink>
               )}
             </div>
           </div>

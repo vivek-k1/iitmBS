@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SiteLink } from "./site-link";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowLeft, BookOpen, ChevronDown, Flower2, Menu, Moon, Search, Sun, X } from "lucide-react";
@@ -149,7 +150,7 @@ function NavDisclosure({ href, label, title, items, active, samePage, mobile, op
             <li key={item.href}>
               {item.href.startsWith("#")
                 ? <a href={item.href} className={className} onClick={onSelect}>{item.label}</a>
-                : <Link href={item.href} className={className} onClick={onSelect}>{item.label}</Link>}
+                : <SiteLink href={item.href} className={className} onClick={onSelect}>{item.label}</SiteLink>}
             </li>
           );
         })}
@@ -507,7 +508,7 @@ export function Footer({ inline = false }: { inline?: boolean }) {
           {FOOTER_LINKS.map((item) => {
             const on = footerCurrent(path, item.href);
             return (
-              <Link key={item.href} href={item.href} className={`whitespace-nowrap rounded-md px-2 py-1 text-xs ${on ? "bg-accent/15 font-medium text-accent" : "text-ink hover:bg-hover"}`} aria-current={on ? "page" : undefined}>{item.label}</Link>
+              <SiteLink key={item.href} href={item.href} className={`whitespace-nowrap rounded-md px-2 py-1 text-xs ${on ? "bg-accent/15 font-medium text-accent" : "text-ink hover:bg-hover"}`} aria-current={on ? "page" : undefined}>{item.label}</SiteLink>
             );
           })}
         </nav>
@@ -538,7 +539,7 @@ export function Footer({ inline = false }: { inline?: boolean }) {
             {FOOTER_LINKS.map((item) => {
               const on = footerCurrent(path, item.href);
               return (
-                <Link key={item.href} href={item.href} className={`whitespace-nowrap rounded-md px-2.5 py-1 text-sm ${on ? "bg-accent/15 font-medium text-accent" : "text-ink hover:bg-hover"}`} aria-current={on ? "page" : undefined}>{item.label}</Link>
+                <SiteLink key={item.href} href={item.href} className={`whitespace-nowrap rounded-md px-2.5 py-1 text-sm ${on ? "bg-accent/15 font-medium text-accent" : "text-ink hover:bg-hover"}`} aria-current={on ? "page" : undefined}>{item.label}</SiteLink>
               );
             })}
           </nav>

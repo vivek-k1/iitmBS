@@ -86,11 +86,14 @@ self.addEventListener("fetch", (event) => {
   }
 
   // Pages, page data for in-app navigation, JSON and images: network first, cache when offline.
+  const myCoursesPath = SCOPE + MY_COURSES;
+  const isMyCourses = url.pathname === myCoursesPath || url.pathname === myCoursesPath.slice(0, -1);
   const isNote = new RegExp(`^${SCOPE}notes/[^/]+/`).test(url.pathname);
   event.respondWith((async () => {
     const cache = await caches.open(isNote ? NOTES : PAGES);
     try {
-      const res = await fetch(req);
+      // Bypass the HTTP cache for My Courses. Keep the last good response in Cache Storage for offline reloads.
+      const res = await fetch(req, isMyCourses ? { cache: "no-store" } : undefined);
       if (res.ok && res.type === "basic") {
         event.waitUntil(cache.put(req, res.clone()).then(() => trim(cache, isNote ? MAX_NOTES : MAX_PAGES)).catch(() => undefined));
       }

@@ -2,6 +2,7 @@
 
 import { CoursePracticePapers } from "@/components/pyq/paper-list";
 import Link from "next/link";
+import { SiteLink } from "@/components/site-link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { FileText, Folder, Globe, Search, Video } from "lucide-react";
@@ -413,7 +414,7 @@ export function CourseHub({ course, calendar, termName, examDates, oppes = [], e
           {!watching && (
             <div className="mb-3 flex flex-wrap items-center gap-2">
               {isEnrolled ? (
-                <Link href="/tools/my-term" className="rounded-full border border-line px-3 py-1.5 text-sm text-good hover:bg-hover">Added · My Courses</Link>
+                <SiteLink href="/tools/my-term" className="rounded-full border border-line px-3 py-1.5 text-sm text-good hover:bg-hover">Added · My Courses</SiteLink>
               ) : (
                 <button type="button" disabled={!ready} onClick={() => setEnrollments([...enrollments, course.code])}
                   className="rounded-full border border-line px-3 py-1.5 text-sm hover:bg-hover">Add to My Courses</button>

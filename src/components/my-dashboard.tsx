@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SiteLink } from "./site-link";
 import { ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
 import { PageHeading, TermSource } from "./page-heading";
@@ -131,7 +132,7 @@ export function MyDashboard({
     <div className="space-y-10">
       <PageHeading title="My dashboard" description={`${name ? `Signed in as ${name}. ` : ""}Your courses, progress and grades in one place.`} actions={
         <div className="flex flex-wrap gap-2">
-          <Link href="/tools/my-term" className="rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm hover:bg-hover">Edit my courses</Link>
+          <SiteLink href="/tools/my-term" className="rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm hover:bg-hover">Edit my courses</SiteLink>
           <Link href="/tools/planner" className="rounded-full bg-accent px-3.5 py-1.5 text-sm text-on-accent">Open planner</Link>
         </div>
       } />
@@ -152,7 +153,7 @@ export function MyDashboard({
         <section>
           <h2 className="text-2xl">This term</h2>
           {current.length === 0 ? (
-            <div className="panel mt-3 p-5 text-sm text-muted">No courses picked for this term. <Link href="/tools/my-term" className="text-accent hover:underline">Pick your courses</Link> to see your progress here.</div>
+            <div className="panel mt-3 p-5 text-sm text-muted">No courses picked for this term. <SiteLink href="/tools/my-term" className="text-accent hover:underline">Pick your courses</SiteLink> to see your progress here.</div>
           ) : (
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               {current.map((code) => {

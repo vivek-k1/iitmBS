@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SiteLink } from "@/components/site-link";
 import { PageHeading } from "@/components/page-heading";
 
 export const metadata = { title: "Offline", robots: { index: false } };
@@ -11,7 +12,7 @@ export default function OfflinePage() {
       <div className="mt-6 flex flex-wrap gap-2">
         <Link href="/" className="rounded-full bg-accent px-4 py-1.5 text-sm text-on-accent">Home</Link>
         <Link href="/courses" className="rounded-full border border-line bg-surface px-4 py-1.5 text-sm hover:bg-hover">Courses</Link>
-        <Link href="/tools/my-term" className="rounded-full border border-line bg-surface px-4 py-1.5 text-sm hover:bg-hover">My courses</Link>
+        <SiteLink href="/tools/my-term" className="rounded-full border border-line bg-surface px-4 py-1.5 text-sm hover:bg-hover">My courses</SiteLink>
         <Link href="/tools/planner" className="rounded-full border border-line bg-surface px-4 py-1.5 text-sm hover:bg-hover">Degree planner</Link>
       </div>
     </div>

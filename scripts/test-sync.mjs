@@ -39,7 +39,13 @@ function serve(directory) {
   return createServer(async (req, res) => {
     try {
       const { pathname, search } = new URL(req.url, "http://127.0.0.1");
-      const skipPrecache = req.headers.cookie?.split(/;\s*/).includes("companion-test-precache=miss");
+      const cookies = req.headers.cookie?.split(/;\s*/) ?? [];
+      const skipPrecache = cookies.includes("companion-test-precache=miss");
+      const coursesRelease = cookies.find((cookie) => cookie.startsWith("companion-test-courses-release="));
+      if (pathname === "/tools/my-term/" && coursesRelease) {
+        res.setHeader("Cache-Control", "public, max-age=3600");
+        res.setHeader("X-Companion-Test-Release", coursesRelease.split("=")[1]);
+      }
       if (skipPrecache && pathname === "/tools/my-term/" && req.headers["sec-fetch-dest"] === "empty" && !missedMyCoursesPrecache) {
         missedMyCoursesPrecache = true;
         return res.writeHead(503, { "Cache-Control": "no-store" }).end();
@@ -110,7 +116,7 @@ try {
   if (report.error) throw new Error(`${report.error}\n${JSON.stringify(report)}`);
   if (!missedMyCoursesPrecache) throw new Error("The browser test did not simulate the missed My Courses precache");
   const expected = [
-    "offlineCoursesAndMarks", "planner", "gradeConflicts", "emptyList", "moderation",
+    "freshMyCourses", "offlineCoursesAndMarks", "planner", "gradeConflicts", "emptyList", "moderation",
     "accountIsolation", "legacyGuest", "statusLabels", "practice", "home",
   ];
   for (const name of expected) {
