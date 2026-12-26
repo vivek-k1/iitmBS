@@ -401,7 +401,7 @@ export function LandingHome({
           <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             <ResourceStatusProvider urls={resources.map((resource) => resource.href)}>
               {resources.map(({ href, title, tag, auth }) => (
-                <a key={href} href={href} target="_blank" rel="noreferrer" className="rounded-xl border border-line px-3 py-2.5 hover:bg-hover">
+                <a key={href} href={href} data-iitm={auth === "iitm" ? title : undefined} target="_blank" rel="noreferrer" className="rounded-xl border border-line px-3 py-2.5 hover:bg-hover">
                   <span className="block text-sm font-medium text-ink">{title}</span>
                   <span className="block text-xs text-muted">{tag}</span>
                   <ResourceStatus url={href} auth={auth} />
