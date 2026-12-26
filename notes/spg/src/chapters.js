@@ -48,5 +48,8 @@ module.exports=[
  desc:'Strategies for Professional Growth week 11 in English and Hinglish: the engineer and engineering sense, technical auditing and collaboration, and breaking down complex problems.',
  intro:'[[Engineering sense is a way of approaching problems \u2014 plan, document, improve \u2014 open to anyone, not just engineers. ~~ Engineering sense problems ko approach karne ka tareeka hai \u2014 plan, document, improve \u2014 kisi ke bhi liye open, sirf engineers ke liye nahi.]]',
  groups:[['Engineering sense',['sense']],['Collaboration',['collab']],['Breaking problems down',['breaking']],review],demos:{}}},
-{slug:'week-12',title:'Week 12: Personal and professional development',line:'Putting it all together for life after the degree.',tex:'\\text{PPD}'}
+{slug:'week-12',title:'Week 12: Personal and professional development',line:'Putting it all together for life after the degree.',tex:'\\text{PPD}',ready:{
+ desc:'Strategies for Professional Growth week 12 in English and Hinglish: personal and professional development, how the course\u2019s frameworks fit together, and using them in life after the degree.',
+ intro:'[[The point of these twelve weeks isn\u2019t to have read the frameworks once, but to reach for them again and again. ~~ In 12 weeks ka point frameworks ko ek baar padh lena nahi hai, balki unhe baar baar reach karna hai.]]',
+ groups:[['Personal and professional development',['ppd']],['The whole course together',['together']],['Life after the degree',['after']],review],demos:{}}}
 ];
