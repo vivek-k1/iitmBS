@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { PLANNER_BACKUP_MAX, readPlannerBackup, writePlannerBackup, type PlannerBackupRules } from "@/lib/planner-backup";
 import { useCompanion } from "./companion-provider";
+import { DashboardImport } from "./dashboard-import";
 
 const button = "rounded-xl border border-line px-3 py-1.5 text-sm hover:bg-hover disabled:opacity-50";
 
@@ -44,6 +45,7 @@ export function PlannerBackup({ rules }: { rules: PlannerBackupRules }) {
   }
 
   return (
+    <>
     <section className="panel max-w-2xl p-4" aria-labelledby="planner-backup-title">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -63,5 +65,7 @@ export function PlannerBackup({ rules }: { rules: PlannerBackupRules }) {
       </div>
       {message && <p className="mt-2 text-sm text-muted" role="status">{message}</p>}
     </section>
+    <DashboardImport rules={rules} />
+    </>
   );
 }

@@ -1,6 +1,6 @@
 import type { DegreePlan } from "./planner";
 
-export type PlannerBackupRules = { codes: string[]; grades: string[]; nptelMax: number; apprenticeshipMax: number };
+export type PlannerBackupRules = { codes: string[]; grades: string[]; nptelMax: number; apprenticeshipMax: number; titles?: Record<string, string> };
 export const PLANNER_BACKUP_MAX = 128 * 1024;
 const FORMAT = "the-companion-planner";
 const VERSION = 1;

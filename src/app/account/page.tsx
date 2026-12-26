@@ -9,6 +9,7 @@ export default function AccountPage() {
   return <AccountPanel backupRules={{
     codes: [...loadCourses().map((course) => course.code), ...degree.extra_courses.map((course) => course.c)],
     grades: gradeScale(loadGrading()).grades,
+    titles: Object.fromEntries([...loadCourses().map((course) => [course.code, course.title]), ...degree.extra_courses.map((course) => [course.c, course.t])]),
     nptelMax: degree.nptel_max,
     apprenticeshipMax: degree.apprenticeship_max,
   }} />;
