@@ -1,0 +1,85 @@
+
+<!-- Own text and examples. -->
+<section id="warm">
+<h2>Why one learning rate is not enough</h2>
+<p>[[So far every weight used the same $\eta$. But weights are not equal. Think of a feature that is non-zero in only a few training points, a sparse feature, such as a rare word. Its weight gets a gradient only on those few steps, and in between it gets none. With the same small $\eta$ it hardly moves, while a dense feature moves all the time. ~~ Ab tak har weight ne wahi $\eta$ use kiya. Par weights barabar nahi hote. Aisa feature socho jo sirf kuch training points mein non-zero ho, sparse feature, jaise koi durlabh shabd. Uske weight ko gradient sirf un kuch steps mein milta hai, beech mein nahi. Wahi chhote $\eta$ se wo hilta hi nahi, jabki dense feature hamesha hilta hai.]]</p>
+<div class="ex ana"><h4>[[Comparison: two plants in a garden ~~ Misaal: bagiche ke do paudhe]]</h4><p>[[One plant gets water every day, the other only on Sundays. If you give both the same small mug, the Sunday plant stays thirsty. You should give it a bigger mug when its turn comes. Adaptive methods give each weight its own mug, based on how much it has been getting. ~~ Ek paudhe ko roz paani milta hai, doosre ko sirf ravivaar ko. Dono ko ek hi chhota mug do to ravivaar wala pyaasa rehta hai. Uski baari aaye to bada mug dena chahiye. Adaptive tareeke har weight ko apna mug dete hain, is hisaab se ki use ab tak kitna mil raha hai.]]</p></div>
+</section>
+
+<section id="adagrad">
+<h2>AdaGrad</h2>
+<p>[[AdaGrad keeps, for every weight, the sum of its squared gradients so far, and divides the step by the square root of it: ~~ AdaGrad har weight ke liye ab tak ke gradients ke varg ka jod rakhta hai, aur kadam ko uske vargmool se bhaag deta hai:]]</p>
+<div class="key">$$v_t=v_{t-1}+(\nabla w_t)^2,\qquad w_{t+1}=w_t-\frac{\eta}{\sqrt{v_t}+\epsilon}\,\nabla w_t$$</div>
+<ul>
+<li>[[A weight that has had big gradients gets a large $v$, so its step is cut. ~~ Jis weight ko bade gradients mile, uska $v$ bada, isliye kadam ghatta hai.]]</li>
+<li>[[A sparse weight has a small $v$, so when its gradient finally comes, the step is large. ~~ Sparse weight ka $v$ chhota, isliye jab uska gradient aakhir aata hai to kadam bada.]]</li>
+<li>[[The small number $\epsilon$ (like $10^{-8}$) only avoids division by zero. ~~ Chhota number $\epsilon$ (jaise $10^{-8}$) sirf zero se bhaag se bachata hai.]]</li>
+</ul>
+<p>[[The weakness: $v$ only grows, so every effective learning rate falls towards 0, and learning can stall long before the minimum. ~~ Kamzori: $v$ sirf badhta hai, isliye har effective learning rate 0 ki taraf girta hai, aur seekhna minimum se bahut pehle ruk sakta hai.]]</p>
+{{Q:first}}
+<div class="demo" id="d-ada"><h4>[[Effective learning rate over time ~~ Waqt ke saath effective learning rate]]</h4><p class="hint">[[A dense feature has a gradient of 1 at every step. A sparse one has it every k-th step. The curves show $\eta/\sqrt{v}$ for each. ~~ Dense feature ka har step par gradient 1 hai. Sparse ka har k-wein step par. Curves har ek ke liye $\eta/\sqrt{v}$ dikhate hain.]]</p><div class="body"></div></div>
+{{M:adagrad}}
+</section>
+
+<section id="rmsprop">
+<h2>RMSProp and AdaDelta</h2>
+<p>[[RMSProp fixes the dying rate by forgetting. Instead of a plain sum it keeps an exponentially decaying average of the squared gradients, so only recent gradients count: ~~ RMSProp marti hui rate ko bhoolkar theek karta hai. Seedhe jod ki jagah wo varg gradients ka ghatta hua average rakhta hai, isliye sirf haal ke gradients ginte hain:]]</p>
+<div class="key">$$v_t=\beta\,v_{t-1}+(1-\beta)(\nabla w_t)^2,\qquad w_{t+1}=w_t-\frac{\eta}{\sqrt{v_t}+\epsilon}\,\nabla w_t$$</div>
+<p>[[With $\beta=0.9$ or $0.99$, $v$ stays at the size of recent gradients, so the learning rate does not die. ~~ $\beta=0.9$ ya $0.99$ ke saath $v$ haal ke gradients ke size ka rehta hai, isliye learning rate marti nahi.]]</p>
+<p>[[AdaDelta goes one step further and removes $\eta$. It also keeps a decaying average of the squared updates $u_t$ and uses its ratio as the step: ~~ AdaDelta ek kadam aage jaakar $\eta$ hata deta hai. Wo updates ke varg ka ghatta hua average $u_t$ bhi rakhta hai aur unka anupaat kadam banata hai:]]</p>
+<div class="key">$$\Delta w_t=-\frac{\sqrt{u_{t-1}+\epsilon}}{\sqrt{v_t+\epsilon}}\,\nabla w_t,\qquad u_t=\beta u_{t-1}+(1-\beta)(\Delta w_t)^2$$</div>
+{{M:rmsprop}}
+</section>
+
+<section id="adam">
+<h2>Adam</h2>
+<p>[[Adam is momentum plus RMSProp. It keeps a decaying average of the gradient, $m_t$ (the direction, like momentum), and of its square, $v_t$ (the size, like RMSProp): ~~ Adam matlab momentum plus RMSProp. Wo gradient ka ghatta hua average $m_t$ (disha, momentum jaisi) aur uske varg ka $v_t$ (size, RMSProp jaisa) rakhta hai:]]</p>
+<div class="key">$$m_t=\beta_1 m_{t-1}+(1-\beta_1)\nabla w_t,\qquad v_t=\beta_2 v_{t-1}+(1-\beta_2)(\nabla w_t)^2$$</div>
+<div class="key">$$\hat m_t=\frac{m_t}{1-\beta_1^{\,t}},\qquad \hat v_t=\frac{v_t}{1-\beta_2^{\,t}},\qquad w_{t+1}=w_t-\frac{\eta}{\sqrt{\hat v_t}+\epsilon}\,\hat m_t$$</div>
+<p>[[Usual values: $\beta_1=0.9$, $\beta_2=0.999$, $\epsilon=10^{-8}$, $\eta=0.001$. ~~ Aam values: $\beta_1=0.9$, $\beta_2=0.999$, $\epsilon=10^{-8}$, $\eta=0.001$.]]</p>
+<h3 id="bias">[[Why the bias correction ~~ Bias correction kyun]]</h3>
+<p>[[Both averages start at 0. At step 1 with a gradient $g$, $m_1=(1-\beta_1)g=0.1g$, only a tenth of the true size. Dividing by $1-\beta_1^t$ undoes this: $\hat m_1=g$. After many steps $\beta^t$ is nearly 0 and the correction disappears. For $v$ with $\beta_2=0.999$ the correction matters for thousands of steps. ~~ Dono averages 0 se shuru hote hain. Step 1 par gradient $g$ ho to $m_1=(1-\beta_1)g=0.1g$, asli size ka sirf dasvaan hissa. $1-\beta_1^t$ se bhaag dene par ye theek ho jaata hai: $\hat m_1=g$. Kai steps ke baad $\beta^t$ lagbhag 0 ho jaata hai aur correction khatam. $\beta_2=0.999$ wale $v$ ke liye correction hazaaron steps tak maayne rakhta hai.]]</p>
+<div class="demo" id="d-bias"><h4>[[Bias correction at work ~~ Bias correction ka kaam]]</h4><p class="hint">[[The gradient is a constant 1. The raw average starts far below it. Change $\beta$. ~~ Gradient hamesha 1 hai. Kaccha average usse bahut neeche se shuru hota hai. $\beta$ badlo.]]</p><div class="body"></div></div>
+<h3 id="variants">[[Relatives ~~ Rishtedaar]]</h3>
+<ul>
+<li>[[Lp norms: replacing the square by a power $p$ gives $v_t=\beta_2^{\,p}v_{t-1}+(1-\beta_2^{\,p})|\nabla w_t|^p$. For large $p$ this becomes stable. ~~ Lp norms: varg ki jagah ghaat $p$ lene se $v_t=\beta_2^{\,p}v_{t-1}+(1-\beta_2^{\,p})|\nabla w_t|^p$ milta hai. Bade $p$ par ye sthir ho jaata hai.]]</li>
+<li>[[MaxProp and AdaMax: with $p\to\infty$, $u_t=\max(\beta_2u_{t-1},|\nabla w_t|)$, and the step is $\eta\hat m_t/u_t$. ~~ MaxProp aur AdaMax: $p\to\infty$ par $u_t=\max(\beta_2u_{t-1},|\nabla w_t|)$, aur kadam $\eta\hat m_t/u_t$.]]</li>
+<li>[[NAdam: Adam with the Nesterov look-ahead in its momentum part. ~~ NAdam: Adam, jiske momentum hisse mein Nesterov ka look-ahead hai.]]</li>
+</ul>
+{{M:adam}}
+</section>
+
+<section id="choose">
+<h2>Which one, and learning-rate schedules</h2>
+<p>[[Adam is the usual first choice: it works with little tuning. SGD with momentum and a good schedule is often a little better at the end, but needs more care. AdaGrad suits sparse data. Do not use plain AdaGrad for long runs. ~~ Adam aam taur par pehli pasand hai: kam tuning mein chalta hai. SGD with momentum aur achhi schedule aksar ant mein thoda behtar hota hai, par zyada dhyaan maangta hai. AdaGrad sparse data ke liye. Lambi runs mein seedha AdaGrad mat lo.]]</p>
+<p>[[A scheduler changes $\eta$ with time, on top of any optimizer: ~~ Scheduler kisi bhi optimizer ke upar waqt ke saath $\eta$ badalta hai:]]</p>
+<ul>
+<li>[[step decay: multiply by 0.1 every few epochs ~~ step decay: kuch epochs mein 0.1 se guna]]</li>
+<li>[[exponential decay: $\eta_0e^{-kt}$, and $1/t$ decay: $\eta_0/(1+kt)$ ~~ exponential decay: $\eta_0e^{-kt}$, aur $1/t$ decay: $\eta_0/(1+kt)$]]</li>
+<li>[[cosine annealing: $\eta_t=\eta_{min}+\tfrac12(\eta_{max}-\eta_{min})\bigl(1+\cos\tfrac{\pi t}{T}\bigr)$, a smooth fall from the maximum to the minimum ~~ cosine annealing: $\eta_t=\eta_{min}+\tfrac12(\eta_{max}-\eta_{min})\bigl(1+\cos\tfrac{\pi t}{T}\bigr)$, maximum se minimum tak smooth giravat]]</li>
+<li>[[warm-up: start with a tiny $\eta$ and raise it for the first few steps, then decay ~~ warm-up: bahut chhote $\eta$ se shuru karo aur shuru ke kuch steps mein badhao, phir ghatao]]</li>
+</ul>
+</section>
+
+<section id="numericals">
+<h2>Exam-style numbers</h2>
+<ul>
+<li>[[AdaGrad: add $g^2$ to $v$ first, then divide $\eta g$ by $\sqrt v$. ~~ AdaGrad: pehle $v$ mein $g^2$ jodo, phir $\eta g$ ko $\sqrt v$ se bhaag do.]]</li>
+<li>[[RMSProp: $v=\beta v_{old}+(1-\beta)g^2$. ~~ RMSProp: $v=\beta v_{old}+(1-\beta)g^2$.]]</li>
+<li>[[Adam, first step: $\hat m_1=g_1$ and $\hat v_1=g_1^2$, so the step is about $\eta$ in size. ~~ Adam, pehla step: $\hat m_1=g_1$ aur $\hat v_1=g_1^2$, isliye kadam lagbhag $\eta$ ke size ka.]]</li>
+</ul>
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

@@ -23,7 +23,7 @@ module.exports=[
  groups:[['Recap',['recap']],['Velocity methods',['momentum','nag']],['Batches and rates',['batches','tips']],['Exam numbers',['numericals']],review],
  demos:{'d-opt':'Three walks down a valley','d-batch':'How noisy is a mini-batch?'}},tex:'v_t=\\gamma v_{t-1}+\\eta\\nabla L'},
 {part:'Weeks 5 to 8'},
-{slug:'week-5',title:'Week 5: Adaptive learning rates',line:'AdaGrad, RMSProp, Adam and learning-rate schedules.',tex:'\\text{Adam}'},
+{slug:'week-5',title:'Week 5: Adaptive learning rates',line:'AdaGrad, RMSProp, Adam and learning-rate schedules.',ready:{desc:'Deep learning week 5 in English and Hinglish: AdaGrad, RMSProp, AdaDelta, Adam with bias correction, and learning-rate schedules, with demos.',intro:'[[One learning rate for every weight is a poor fit. This week each weight scales its own step using the gradients it has seen. ~~ Sab weights ke liye ek hi learning rate theek nahi baithti. Is hafte har weight apna kadam us gradient se scale karta hai jo usne dekhe hain.]]',groups:[['Why adapt',['warm']],['AdaGrad and RMSProp',['adagrad','rmsprop']],['Adam',['adam']],['Choosing',['choose']],['Exam numbers',['numericals']],review],demos:{'d-ada':'Dense and sparse features','d-bias':'Why Adam corrects the start'},lib:['plot.js']},tex:'\\text{Adam}'},
 {slug:'week-6',title:'Week 6: Regularization',line:'Overfitting, bias and variance, L2, early stopping and dropout.',tex:'L+\\tfrac{\\lambda}{2}\\|w\\|^2'},
 {slug:'week-7',title:'Week 7: Pre-training and activation functions',line:'Why non-linearity, sigmoid, tanh, ReLU and its relatives.',tex:'\\max(0,x)'},
 {slug:'week-8',title:'Week 8: CNNs',line:'Convolution, pooling, LeNet to ResNet, and what a CNN looks at.',tex:'\\text{conv}'},
