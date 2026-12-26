@@ -1,0 +1,82 @@
+
+<!-- Own text and examples. -->
+<section id="warm">
+<h2>Overfitting, bias and variance</h2>
+<p>[[A deep network has so many weights that it can fit the training set perfectly, even its noise. Then the training error is tiny but the error on new data is large. That is overfitting. The opposite, a model too simple to follow the pattern, is underfitting. ~~ Deep network mein itne weights hote hain ki wo training set ko poora fit kar leta hai, uska noise bhi. Tab training error bahut chhota par naye data par error bada hota hai. Ise overfitting kehte hain. Ulta, jab model itna saral ho ki pattern pakad hi na paaye, to underfitting.]]</p>
+<div class="ex ana"><h4>[[Comparison: the student who mugs up ~~ Misaal: ratta maarne wala vidyarthi]]</h4><p>[[One student memorises last year's answers word by word and scores full marks on old papers. When the paper has new questions, he fails. Another understands the ideas and does well on both. Regularization is everything that pushes the network to be the second student. ~~ Ek vidyarthi pichhle saal ke jawab shabd-ba-shabd ratta maarta hai aur purane papers mein poore number laata hai. Naye sawal aate hi fail ho jaata hai. Doosra vichar samajhta hai aur dono mein achha karta hai. Regularization wo sab kuch hai jo network ko doosra vidyarthi banne ki taraf dhakelta hai.]]</p></div>
+<p>[[The expected test error splits into three parts: ~~ Test error ke teen hisse hote hain:]]</p>
+<div class="key">$$\text{error}=\text{bias}^2+\text{variance}+\text{noise}$$</div>
+<ul>
+<li>[[High bias: the model is too rigid. Training and test errors are both high. ~~ High bias: model bahut akda hua hai. Training aur test dono error bade.]]</li>
+<li>[[High variance: the model changes a lot with the training sample. Training error is low, test error is high. ~~ High variance: training sample badalte hi model bahut badal jaata hai. Training error kam, test error zyada.]]</li>
+<li>[[Regularization trades a little extra bias for a large drop in variance. ~~ Regularization thoda bias badhakar variance bahut ghata deta hai.]]</li>
+</ul>
+</section>
+
+<section id="l2">
+<h2>L2 regularization (weight decay)</h2>
+<p>[[Add a penalty on the size of the weights to the loss: ~~ Loss mein weights ke size par jurmaana jodo:]]</p>
+<div class="key">$$\tilde L(w)=L(w)+\frac{\alpha}{2}\,\lVert w\rVert^2$$</div>
+<p>[[The gradient gains an extra term $\alpha w$, so one gradient step becomes ~~ Gradient mein ek aur term $\alpha w$ aa jaata hai, isliye ek gradient step ye ban jaata hai:]]</p>
+<div class="key">$$w\leftarrow(1-\eta\alpha)\,w-\eta\,\nabla L$$</div>
+<p>[[So before every update the weights are shrunk by a small factor, which is why this is called weight decay. A weight survives only if the data keeps pushing it up. Weights along directions that matter little for the loss shrink the most. ~~ Yaani har update se pehle weights thode chhote kar diye jaate hain, isliye ise weight decay kehte hain. Weight tabhi bachta hai jab data use lagatar upar dhakele. Jin dishaon ka loss par kam asar hai, un par weights sabse zyada sikudte hain.]]</p>
+<p>[[L1 regularization uses $\alpha\lVert w\rVert_1$ instead. Its step subtracts $\eta\alpha\,\mathrm{sign}(w)$, which pushes small weights exactly to 0, so the model becomes sparse. ~~ L1 regularization mein $\alpha\lVert w\rVert_1$ hota hai. Uska step $\eta\alpha\,\mathrm{sign}(w)$ ghatata hai, jo chhote weights ko theek 0 par le jaata hai, isliye model sparse ban jaata hai.]]</p>
+{{Q:first}}
+<div class="demo" id="d-fit"><h4>[[Fit a curve, then tame it ~~ Curve fit karo, phir kaabu karo]]</h4><p class="hint">[[Twelve noisy points from a sine curve. The line is a polynomial fitted with an L2 penalty. Raise the degree and watch it chase the noise, then raise the penalty. ~~ Sine curve ke bara shor wale points. Rekha ek polynomial hai jo L2 jurmaane ke saath fit hui. Degree badhao aur dekho wo shor ke peeche bhaagti hai, phir jurmaana badhao.]]</p><div class="body"></div></div>
+{{M:l2}}
+</section>
+
+<section id="data">
+<h2>More data, noise and smoother targets</h2>
+<ul>
+<li>[[Dataset augmentation: make new training examples by changing the old ones in ways that keep the label: shifts, crops, small rotations, flips, brightness. Care is needed. A flipped 6 looks like a 9. ~~ Dataset augmentation: purane examples ko aise badlo ki label wahi rahe: shift, crop, halka ghumana, flip, roshni. Dhyaan rakho: ulta kiya hua 6, 9 jaisa dikhta hai.]]</li>
+<li>[[Noise in the input: adding small random noise to the inputs at every step. For a linear model this works like L2 regularization. ~~ Input mein noise: har step par inputs mein chhota random noise jodna. Linear model ke liye ye L2 regularization jaisa kaam karta hai.]]</li>
+<li>[[Noise in the weights or in the targets: the network learns not to depend on exact values. ~~ Weights ya targets mein noise: network seekhta hai ki exact values par nirbhar na rahe.]]</li>
+<li>[[Label smoothing: replace the hard target $(0,\dots,1,\dots,0)$ by $1-\varepsilon$ for the true class and $\varepsilon/(k-1)$ for each of the other $k-1$ classes. The network stops being over-sure. ~~ Label smoothing: kathor target $(0,\dots,1,\dots,0)$ ki jagah sahi class ko $1-\varepsilon$ aur baaki $k-1$ classes mein se har ek ko $\varepsilon/(k-1)$ do. Network zaroorat se zyada pakka hona chhod deta hai.]]</li>
+<li>[[Parameter sharing (tying): force several weights to be equal. A convolution filter is the same set of weights used at every position, so there are far fewer parameters to overfit. ~~ Parameter sharing (tying): kai weights ko barabar karne par majboor karo. Convolution filter har jagah wahi weights use karta hai, isliye overfit hone wale parameters bahut kam hote hain.]]</li>
+</ul>
+</section>
+
+<section id="early">
+<h2>Early stopping and ensembles</h2>
+<p>[[Early stopping: watch the error on a validation set while training. Training error keeps falling, but validation error falls and then starts to rise. Keep the weights from the lowest validation error and stop a few epochs (the patience) after it. It costs nothing extra and acts much like L2 regularization, because the weights have had no time to grow. ~~ Early stopping: training ke dauraan validation set par error dekho. Training error girta rehta hai, par validation error girta hai aur phir badhne lagta hai. Sabse kam validation error wale weights rakho aur uske kuch epochs (patience) baad ruk jao. Isme koi extra kharcha nahi aur ye L2 regularization jaisa kaam karta hai, kyunki weights ko badhne ka waqt hi nahi mila.]]</p>
+<p>[[Ensemble (bagging): train several models on different resamples of the data and average their outputs. If each model has error variance $v$ and the errors are independent, the average has variance $v/k$. If the errors are correlated with covariance $c$, it is $\tfrac{v}{k}+\tfrac{k-1}{k}c$. The less alike the models make mistakes, the more averaging helps. ~~ Ensemble (bagging): data ke alag-alag resamples par kai models train karo aur unke outputs ka average lo. Har model ke error ka variance $v$ ho aur errors independent hon to average ka variance $v/k$. Errors correlated hon (covariance $c$) to ye $\tfrac{v}{k}+\tfrac{k-1}{k}c$. Models jitni alag galtiyan karein, averaging utni kaam aati hai.]]</p>
+<div class="ex ana"><h4>[[Comparison: asking many friends ~~ Misaal: kai doston se poochna]]</h4><p>[[One friend may give a wrong route to a railway station. Ask ten friends who each know the city differently and take the majority, and the wrong turns mostly cancel. But if all ten learned the route from the same person, they share the mistake and asking more helps little. ~~ Ek dost station ka galat raasta bata sakta hai. Das doston se poochho jo shehar ko alag-alag jaante hain aur zyadatar ki baat maano, to galat mod aksar kat jaate hain. Par agar sabne raasta ek hi aadmi se seekha ho, to galti sabme ek si hai aur zyada poochne se kam fayda.]]</p></div>
+{{M:early}}
+</section>
+
+<section id="dropout">
+<h2>Dropout</h2>
+<p>[[Training many networks is costly. Dropout gets the effect of an ensemble from one network. At every training step, every hidden unit is kept with probability $p$ and dropped (set to 0) with probability $1-p$, independently. The network that trains in that step is a thinner network, and the thin networks all share their weights. ~~ Bahut networks train karna mehnga hai. Dropout ek hi network se ensemble ka asar deta hai. Har training step par har hidden unit $p$ probability se rakha jaata hai aur $1-p$ probability se drop (0) kar diya jaata hai, alag-alag. Us step mein jo network train hota hai wo patla network hota hai, aur saare patle networks weights share karte hain.]]</p>
+<ul>
+<li>[[A unit cannot rely on one particular neighbour being present, so units stop co-adapting and each learns something useful alone. ~~ Koi unit kisi ek padosi ke hone par nirbhar nahi reh sakta, isliye units milkar ratta maarna chhod dete hain aur har ek akele kuch kaam ka seekhta hai.]]</li>
+<li>[[With $n$ hidden units there are $2^n$ possible thin networks. ~~ $n$ hidden units ke saath $2^n$ sambhav patle networks hote hain.]]</li>
+<li>[[At test time use the full network, with every weight multiplied by $p$, so the expected input to each unit matches training. Many libraries instead divide by $p$ during training (inverted dropout) and leave the test network as is. ~~ Test ke waqt poora network lo, har weight ko $p$ se guna karke, taaki har unit ko milne wala expected input training jaisa rahe. Kai libraries ulta training mein $p$ se bhaag deti hain (inverted dropout) aur test network ko jaisa hai waisa chhod deti hain.]]</li>
+</ul>
+<div class="demo" id="d-drop"><h4>[[One thin network from many ~~ Kai mein se ek patla network]]</h4><p class="hint">[[Filled circles are kept, dashed ones are dropped. The input and output units always stay. Press the button for another random draw. ~~ Bhare gole rakhe gaye hain, dashed wale drop. Input aur output units hamesha rehte hain. Naya random draw ke liye button dabao.]]</p><div class="body"></div></div>
+{{M:dropout}}
+</section>
+
+<section id="numericals">
+<h2>Exam-style numbers</h2>
+<ul>
+<li>[[Weight decay step: $w_{new}=(1-\eta\alpha)w-\eta g$. ~~ Weight decay step: $w_{new}=(1-\eta\alpha)w-\eta g$.]]</li>
+<li>[[Dropout at test time: multiply the weight by the keep probability $p$. ~~ Test par dropout: weight ko keep probability $p$ se guna karo.]]</li>
+<li>[[Ensemble of $k$ models with independent errors: variance $v/k$. ~~ $k$ models ka ensemble, independent errors: variance $v/k$.]]</li>
+<li>[[Label smoothing with $\varepsilon=0.1$ and 5 classes: true class 0.9, each other class $0.1/4=0.025$. ~~ $\varepsilon=0.1$ aur 5 classes ke saath label smoothing: sahi class 0.9, baaki har class $0.1/4=0.025$.]]</li>
+</ul>
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>
