@@ -49,5 +49,9 @@ module.exports=[
  intro:'[[Which tests, written how, and how do you know they are enough? Papers ask for equivalence classes, coverage and the right integration approach. ~~ Kaunse tests, kaise likhe, aur kaise pata chale ki kaafi hain? Paper mein equivalence classes, coverage aur sahi integration approach poochte hain.]]',
  groups:[['Kinds of tests',['levels','black']],['Code coverage',['white']],['Putting it together',['integration']],review],
  demos:{'d-cover':'One test, all lines'},lib:['cover.js']}},
-{slug:'week-10',title:'Week 10: Deployment and monitoring',line:'Deployment strategies, hosting, continuous integration and monitoring.',tex:'\\text{CI}'},
+{slug:'week-10',title:'Week 10: Deployment and monitoring',line:'Deployment strategies, hosting, continuous integration and monitoring.',tex:'\\text{CI}',ready:{
+ desc:'Software engineering week 10 in English and Hinglish: environments, blue/green and canary releases, bare metal, IaaS, PaaS and SaaS, continuous integration and monitoring.',
+ intro:'[[How does a new version reach the users safely, where does it run, and how do you notice that it hurts? ~~ Naya version users tak surakshit kaise pahunchta hai, kahan chalta hai, aur kaise pata chalta hai ki dikkat ho rahi hai?]]',
+ groups:[['Releasing',['environments','strategies']],['Running it',['hosting','ci','monitoring']],review],
+ demos:{'d-deploy':'The new version has a bug'}}},
 {slug:'week-11',title:'Week 11: Teams and engineers',line:'Team roles, communication and decisions.',tex:'\\text{team}'}];
