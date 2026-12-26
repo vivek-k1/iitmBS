@@ -7,7 +7,11 @@ module.exports=[
  intro:'[[A neuron that adds up its inputs and fires above a limit. This week builds that idea, teaches it to learn, and finds what it cannot do. ~~ Ek neuron jo inputs jodta hai aur limit ke upar fire karta hai. Ye week wo idea banata hai, use seekhna sikhata hai, aur dikhata hai ki wo kya nahi kar sakta.]]',
  groups:[['One neuron',['neuron','perceptron']],['Learning',['pla']],['Limits',['xor','network']],['Exam numbers',['numericals']],review],
  demos:{'d-mp':'Set the threshold','d-pla':'Train a perceptron'}}},
-{slug:'week-2',title:'Week 2: Sigmoid neurons and gradient descent',line:'Smooth neurons, the loss, gradient descent and universal approximation.',tex:'w\\leftarrow w-\\eta\\,\\nabla L'},
+{slug:'week-2',title:'Week 2: Sigmoid neurons and gradient descent',line:'Smooth neurons, the loss, gradient descent and universal approximation.',tex:'w\\leftarrow w-\\eta\\,\\nabla L',ready:{
+ desc:'Deep learning week 2 in English and Hinglish: why the perceptron is harsh, the sigmoid neuron, the learning setup and squared error, gradient descent for one neuron, and universal approximation with towers.',
+ intro:'[[A neuron that answers smoothly can be trained by following a slope. This week builds the sigmoid neuron, the loss, and the walk downhill called gradient descent. ~~ Jo neuron smooth jawab deta hai use dhalaan par chalkar train kar sakte hain. Ye week sigmoid neuron, loss aur neeche utarne wala gradient descent banata hai.]]',
+ groups:[['The neuron',['harsh','sigmoid']],['Learning',['setup','descent']],['Power',['power']],['Exam numbers',['numericals']],review],
+ demos:{'d-sig':'Step or sigmoid','d-gd':'Train one sigmoid neuron','d-tower':'Build the curve from towers'},lib:['plot.js']}},
 {slug:'week-3',title:'Week 3: Feedforward networks and backpropagation',line:'Layers, loss, and the chain rule that gives every gradient.',tex:'\\frac{\\partial L}{\\partial w}'},
 {slug:'week-4',title:'Week 4: Variants of gradient descent',line:'Momentum, Nesterov, stochastic and mini-batch descent.',tex:'v_t=\\gamma v_{t-1}+\\eta\\nabla L'},
 {part:'Weeks 5 to 8'},

@@ -1,0 +1,82 @@
+
+<!-- Own text and examples. -->
+<section id="harsh">
+<h2>Why the perceptron is harsh</h2>
+<p>[[A perceptron has a hard step: just below the threshold it says 0, just above it says 1. Two inputs that differ by a hair can get opposite answers. And as week 1 showed, its error surface is a staircase with no slope to follow. ~~ Perceptron mein kadak step hai: threshold se zara neeche 0, zara upar 1. Baal barabar fark wale do inputs ko ulte jawab mil sakte hain. Aur week 1 ne dikhaya, error surface seedhi jaisi hai, jis par dhalaan nahi.]]</p>
+<div class="ex ana"><h4>[[Comparison: pass mark 40 ~~ Misaal: pass marks 40]]</h4><p>[[A student with 39.9 fails and one with 40 passes, although they know almost the same. A grade scale that rises smoothly with the marks is fairer, and it also tells you how close the student was. That is what the sigmoid does for a neuron. ~~ 39.9 wala fail aur 40 wala pass, jabki dono lagbhag barabar jaante hain. Marks ke saath dheere-dheere badhne wala grade fair hai, aur batata bhi hai ki student kitna paas tha. Neuron ke liye sigmoid yahi karta hai.]]</p></div>
+</section>
+
+<section id="sigmoid">
+<h2>The sigmoid neuron</h2>
+<p>[[The sigmoid neuron keeps the weighted sum $z=wx+b$ but squeezes it through a smooth S-shaped curve. ~~ Sigmoid neuron wahi weighted sum $z=wx+b$ rakhta hai, par use ek smooth S-curve se guzaarta hai.]]</p>
+<div class="key">$$\sigma(z)=\frac{1}{1+e^{-z}},\qquad \sigma'(z)=\sigma(z)\,\bigl(1-\sigma(z)\bigr)$$</div>
+<ul>
+<li>[[The output is always between 0 and 1, so it can be read as a probability. ~~ Output hamesha 0 aur 1 ke beech, isliye probability ki tarah padh sakte hain.]]</li>
+<li>[[$z=0$ gives exactly $0.5$. A large positive $z$ gives a value close to 1, a large negative $z$ close to 0, and never exactly 0 or 1. ~~ $z=0$ par theek $0.5$. Bada positive $z$ 1 ke paas, bada negative $z$ 0 ke paas, par kabhi theek 0 ya 1 nahi.]]</li>
+<li>[[The weight $w$ sets how steep the curve is, and $b$ slides it left or right: the middle sits at $x=-b/w$. ~~ Weight $w$ batata hai curve kitna khadi hai, aur $b$ use left-right khiskata hai: beech $x=-b/w$ par hai.]]</li>
+<li>[[The curve is smooth, so it has a slope everywhere. The slope is largest at $z=0$, where it equals $0.25$. ~~ Curve smooth hai, isliye har jagah dhalaan hai. Dhalaan $z=0$ par sabse zyada, $0.25$.]]</li>
+</ul>
+<div class="demo" id="d-sig"><h4>[[Step or sigmoid ~~ Step ya sigmoid]]</h4><p class="hint">[[Change $w$ and $b$. With a big $w$ the sigmoid turns into the step of the perceptron. ~~ $w$ aur $b$ badlo. Bade $w$ par sigmoid perceptron ke step jaisa ho jaata hai.]]</p><div class="body"></div></div>
+{{Q:first}}
+{{M:sigmoid}}
+</section>
+
+<section id="setup">
+<h2>The learning setup</h2>
+<p>[[Supervised learning always has the same five parts. ~~ Supervised learning mein hamesha wahi paanch hisse hote hain.]]</p>
+<ul>
+<li>[[Data: pairs $(x_i,y_i)$, inputs with the correct answers. ~~ Data: jode $(x_i,y_i)$, inputs aur unke sahi jawab.]]</li>
+<li>[[Model: a function with parameters, here $\hat y=\sigma(wx+b)$. ~~ Model: parameters wala function, yahan $\hat y=\sigma(wx+b)$.]]</li>
+<li>[[Parameters: $w$ and $b$, the numbers to be found. ~~ Parameters: $w$ aur $b$, jo numbers dhoondhne hain.]]</li>
+<li>[[Learning algorithm: how to find good parameters. ~~ Learning algorithm: achhe parameters kaise milenge.]]</li>
+<li>[[Loss: one number that says how wrong the model is. We use the squared error: ~~ Loss: ek number jo batata hai model kitna galat hai. Hum squared error use karte hain:]]</li>
+</ul>
+<div class="key">$$L(w,b)=\tfrac12\sum_{i}\bigl(\hat y_i-y_i\bigr)^2$$</div>
+<p>[[Learning means finding the $w$ and $b$ that make $L$ as small as possible. ~~ Seekhna matlab wo $w$ aur $b$ dhoondhna jo $L$ ko sabse chhota karein.]]</p>
+<p>[[Guess work could try many pairs and keep the best. With 2 parameters and 100 values each that is already $100^2$ tries, with $n$ parameters it is $k^n$. A network has millions of parameters, so guessing is hopeless. ~~ Andaaza lagakar kai jode try karke sabse achha rakh sakte ho. 2 parameters aur har ke 100 values par bhi $100^2$ try, $n$ parameters par $k^n$. Network mein lakhon parameters hote hain, isliye andaaza bekaar hai.]]</p>
+</section>
+
+<section id="descent">
+<h2>Gradient descent</h2>
+<div class="ex ana"><h4>[[Comparison: walking down a hill in fog ~~ Misaal: kohre mein pahaad se utarna]]</h4><p>[[You cannot see the valley. You feel with your feet which way the ground falls, take a step that way, and feel again. The step size is the learning rate $\eta$. Too small and you arrive after hours. Too big and you jump over the valley to the other slope. ~~ Ghati dikhti nahi. Pair se mehsoos karte ho ki zameen kis taraf dhalti hai, us taraf ek kadam lete ho, aur phir mehsoos karte ho. Kadam ka size learning rate $\eta$ hai. Bahut chhota to ghanton mein pahunchoge. Bahut bada to ghati ke upar se doosri dhalaan par kood jaoge.]]</p></div>
+<p>[[Why the negative gradient? A small step $\eta u$ from $\theta$ changes the loss by about $\eta\,u^{T}\nabla L$. For a step of fixed length this is smallest when $u$ points exactly opposite to $\nabla L$, so that the angle between them is $180^\circ$. ~~ Negative gradient kyun? $\theta$ se chhota kadam $\eta u$ loss ko lagbhag $\eta\,u^{T}\nabla L$ badalta hai. Tay lambai ke kadam ke liye ye tab sabse chhota hota hai jab $u$ theek $\nabla L$ ke ulte ho, yaani dono ke beech $180^\circ$ ka kona.]]</p>
+<div class="key">$$w\leftarrow w-\eta\,\frac{\partial L}{\partial w},\qquad b\leftarrow b-\eta\,\frac{\partial L}{\partial b}$$</div>
+<p>[[For one data point and a sigmoid neuron, the chain rule gives: ~~ Ek data point aur sigmoid neuron ke liye chain rule deta hai:]]</p>
+<div class="key">$$\frac{\partial L}{\partial w}=(\hat y-y)\,\hat y\,(1-\hat y)\,x,\qquad \frac{\partial L}{\partial b}=(\hat y-y)\,\hat y\,(1-\hat y)$$</div>
+<p>[[With many points, add up the terms of all points. Read the pieces: $(\hat y-y)$ is how wrong, $\hat y(1-\hat y)$ is the slope of the sigmoid, and $x$ is how much this input counts. ~~ Kai points hon to sabke terms jodo. Hisse padho: $(\hat y-y)$ kitna galat, $\hat y(1-\hat y)$ sigmoid ki dhalaan, aur $x$ ye input kitna ginta hai.]]</p>
+<p>[[Gradient descent can stall where the surface is almost flat: the sigmoid slope is tiny for large $|z|$, so the updates become tiny too. ~~ Gradient descent wahan atak sakta hai jahan surface lagbhag sapaat ho: bade $|z|$ par sigmoid ki dhalaan bahut chhoti hoti hai, isliye updates bhi chhote.]]</p>
+<div class="demo" id="d-gd"><h4>[[Train one sigmoid neuron ~~ Ek sigmoid neuron train karo]]</h4><p class="hint">[[Two points, (0.5, 0.2) and (2.5, 0.9). Press Step and watch the curve move. Try a very large learning rate. ~~ Do points, (0.5, 0.2) aur (2.5, 0.9). Step dabao aur curve ko hilte dekho. Bahut bada learning rate bhi try karo.]]</p><div class="body"></div></div>
+{{M:descent}}
+</section>
+
+<section id="power">
+<h2>How much can it represent</h2>
+<p>[[The universal approximation theorem says: a network with one hidden layer of enough sigmoid neurons can come as close as you like to any continuous function on a bounded range. It is a statement about what is possible, not about how to find the weights. ~~ Universal approximation theorem kehta hai: ek hidden layer mein kaafi sigmoid neurons ho to network kisi bhi continuous function ke kitne bhi paas pahunch sakta hai, bounded range par. Ye batata hai kya mumkin hai, ye nahi ki weights kaise milenge.]]</p>
+<div class="ex ana"><h4>[[Comparison: skyline of buildings ~~ Misaal: buildings ki skyline]]</h4><p>[[Take a bar chart. Each bar is a rectangle, and with enough thin bars you can copy any outline. A pair of steep sigmoids, one rising and one falling a little later, makes one such rectangle, called a tower. More neurons give more and thinner towers. ~~ Bar chart lo. Har bar ek rectangle hai, aur kaafi patli bars se koi bhi outline utaar sakte ho. Do khade sigmoid, ek chadhta aur thodi door ek girta, ek aisa rectangle banate hain, jise tower kehte hain. Zyada neurons matlab zyada aur patle towers.]]</p></div>
+<div class="demo" id="d-tower"><h4>[[Build the curve from towers ~~ Towers se curve banao]]</h4><p class="hint">[[Each tower costs two sigmoid neurons. Raise the number of towers and the steepness. ~~ Har tower mein do sigmoid neurons lagte hain. Towers ki ginti aur steepness badhao.]]</p><div class="body"></div></div>
+<p>[[In two inputs the towers become 3D pillars made of four or more neurons, and in many inputs the same idea needs many more. A deeper network often reaches the same accuracy with far fewer neurons. ~~ Do inputs mein towers 3D khambe ban jaate hain, chaar ya zyada neurons ke, aur zyada inputs mein usi idea ko aur bhi zyada chahiye. Gehra network aksar kaafi kam neurons mein wahi accuracy le leta hai.]]</p>
+{{M:power}}
+</section>
+
+<section id="numericals">
+<h2>Exam-style numbers</h2>
+<ul>
+<li>[[Sigmoid: compute $z=wx+b$ first, then $1/(1+e^{-z})$. ~~ Sigmoid: pehle $z=wx+b$, phir $1/(1+e^{-z})$.]]</li>
+<li>[[One update: $w_{new}=w-\eta\,(\hat y-y)\,\hat y(1-\hat y)\,x$. Do not forget the slope term $\hat y(1-\hat y)$. ~~ Ek update: $w_{new}=w-\eta\,(\hat y-y)\,\hat y(1-\hat y)\,x$. Slope term $\hat y(1-\hat y)$ mat bhoolo.]]</li>
+<li>[[A grid over $n$ parameters with $k$ values each has $k^n$ points. ~~ $n$ parameters, har ke $k$ values, ka grid $k^n$ points ka hota hai.]]</li>
+</ul>
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>
