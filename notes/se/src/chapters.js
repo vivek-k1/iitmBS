@@ -27,7 +27,7 @@ module.exports=[
  desc:'Software engineering week 5 in English and Hinglish: coupling and cohesion, object-oriented design and UML class and sequence diagrams, with practice.',
  intro:'[[Good design means parts that know little about each other and do one job each. Papers ask you to name the kind of coupling or cohesion, and to read a UML line. ~~ Achhe design mein hisse ek doosre ke baare mein kam jaante hain aur har ek ek hi kaam karta hai. Paper mein coupling ya cohesion ka naam batana hota hai, aur UML ki line padhni hoti hai.]]',
  groups:[['Modules',['parts','coupling']],['Objects and UML',['oo','uml']],review],
- demos:{'d-coup':'Which coupling is it?','d-uml':'Read the line'}}},
+ demos:{'d-coup':'Which coupling is it?','d-uml':'Read the line'},lib:['sorter.js']}},
 {slug:'week-6',title:'Week 6: Version control and code review',line:'Git, issues and reviews.',tex:'\\text{git}',ready:{
  desc:'Software engineering week 6 in English and Hinglish: Git add, commit and push, branches and merge conflicts, issues and code review, with a demo.',
  intro:'[[Where is my change right now, and who can see it? This week is about working on one code base with other people. ~~ Mera badlaav abhi kahan hai, aur use kaun dekh sakta hai? Ye week doosron ke saath ek hi code par kaam karne ke baare mein hai.]]',
