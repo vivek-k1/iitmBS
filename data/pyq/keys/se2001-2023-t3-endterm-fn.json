@@ -1,0 +1,152 @@
+{
+  "paperId": "se2001-2023-t3-endterm-fn",
+  "questions": {
+    "se2001-2023-t3-endterm-fn-q273": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "In sed, a line range is written as first,last before the command, so the substitution applies to every line from the first number to the last number inclusive.",
+        "Option c, sed '5,25 s/Alice/Rabbit/' file.txt, uses the range 5,25, which covers lines 5 through 25 and replaces Alice with Rabbit on each of them.",
+        "Option a, '5~25', means line 5 and then every 25th line after it (5, 30, 55, ...), so it does not cover the range 5 to 25. Option b, '5-25', is not valid sed address syntax. Option d, '5 s/.../; 25 s/.../', changes only lines 5 and 25, not the whole range.",
+        "The correct command is option c: sed '5,25 s/Alice/Rabbit/' file.txt."
+      ]
+    },
+    "se2001-2023-t3-endterm-fn-q285": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "tr ' ' '\\n' replaces every space with a newline, so the output is one word per line. Punctuation such as commas and full stops stays attached to the word it follows.",
+        "After tr, the words are: If, you, must, cross, a, coarse,, cross, cow, across, a, crowded, cow, crossing,, cross, the, cross,, coarse, cow, across, the, crowded, cow, crossing, carefully.",
+        "sort orders the lines by character codes (the usual C locale), where uppercase letters come before lowercase ones. So \"If\", with its capital I, sorts ahead of every lowercase word such as \"a\", \"across\" or \"carefully\".",
+        "uniq removes adjacent duplicates and head -1 keeps only the first line, which is the first sorted word. The output is If."
+      ]
+    },
+    "se2001-2023-t3-endterm-fn-q272": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The -d option sets the field delimiter, which must be a single character, while -f selects fields and -c or -b select characters or bytes. --complement inverts the selection.",
+        "Options a, b and d check out: -d: -f1 gives the first colon-separated field of /etc/passwd, -c2-3 on abcd gives bc, and --complement -c1 on abcd removes the first character to give bcd.",
+        "Option c is wrong: -d \"ab\" passes a two-character delimiter, which cut rejects with an error that the delimiter must be a single character, so it does not print cd."
+      ]
+    },
+    "se2001-2023-t3-endterm-fn-q282": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "The find command with -type f and -name '*.md' lists only regular files whose names end in .md, searching the current directory and all subfolders. Each correct option must pass exactly those names to head, which prints the first 10 lines of each file.",
+        "Option a pipes the file list into xargs -L 1, which runs head once per filename, so each file gets its own first 10 lines. Option b uses command substitution to pass all the filenames to head at once; since no names contain spaces, the unquoted substitution splits them correctly.",
+        "Option c uses the pattern '*.md*', which also matches names like notes.mdx or file.md.bak that do not end in .md, so it is wrong. Option d is wrong because it is missing the dash in -type, so find treats 'type' as a path, and piping through grep and head gives only 10 lines overall instead of 10 per file.",
+        "So the commands that retrieve the first ten lines of every .md file are option a and option b."
+      ]
+    },
+    "se2001-2023-t3-endterm-fn-q279": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The pipeline must list all processes, drop the header line, filter out root's processes, sort by the %CPU column (column 3) in descending numeric order, take the top line, and print its PID (column 2) to pass to kill.",
+        "Option a is wrong because head -1 keeps only the header line, so nothing useful reaches the sort. Option b is wrong because grep and sed -n 1p leave only the header, which is not a real process. Option d is wrong because awk prints only the PID before sort, so sort -k3,3 has no CPU column to sort on.",
+        "Option c is correct: sed 1d removes the header first, sort -k3,3 -rn puts the highest %CPU at the top, grep -v '^root\\b' removes root-owned processes, head -1 keeps the top non-root process, and awk '{print $2}' gives its PID for kill."
+      ]
+    },
+    "se2001-2023-t3-endterm-fn-q278": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The first sed command, sed 1d, deletes line 1 of its input. seq 10 prints 1 to 10, so after this command the stream is 2 through 10.",
+        "The second sed command, sed 2d, deletes line 2 of its own input. Line 2 of the stream 2, 3, 4, ..., 10 is the number 3, so that line is removed.",
+        "The final output is 2, 4, 5, 6, 7, 8, 9, 10, which matches the option listing 2, 4, 5, 6, 7, 8, 9 and 10. The option that starts with 3 is wrong because it would mean the 2 was removed instead of the 3, and the option starting with 1 is wrong because line 1 is already gone after the first sed."
+      ]
+    },
+    "se2001-2023-t3-endterm-fn-q286": {
+      "model": "claude-haiku-5-5",
+      "value": "3",
+      "steps": [
+        "In diff's normal output, each command like NdM, NcM or NaM tells you how the line numbers of the first file map to the second. Count the lines of the second file by starting from the line count of the first and applying each add, delete and change.",
+        "The command 2d1 means line 2 of file1.txt (efgh) is deleted to match line 1 of file2.txt. That removes one line, so file1's 4 lines become 3 lines that are kept in file2.",
+        "The command 4c3 means line 4 of file1.txt (mnop) is changed into line 3 of file2.txt (mnpo). A change swaps one line for one line, so the count stays the same and adds nothing.",
+        "So file2.txt has 4 - 1 = 3 lines (the three lines kept from file1.txt, with mnop replaced by mnpo)."
+      ]
+    },
+    "se2001-2023-t3-endterm-fn-q280": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "In bash the test brackets must be separated from their contents by spaces, because [ is a command name and the tokens after it are arguments. The script also needs the loop and comparison logic to be valid bash.",
+        "In the if line the script writes [\"${line_file1}\" with no space between the [ and the opening quote or $. Bash reads [\"... as a command name, so the test fails with a syntax or command-not-found error.",
+        "The other options are wrong: the $ in IFS=$'\\n' is required for ANSI-C quoting, so the newline separator is set correctly; the for loop over $(cat file) already splits on newlines because IFS is set, so no while loop is needed; and the script is not fully correct because of the missing space. So the statement in option c is the correct fix."
+      ]
+    },
+    "se2001-2023-t3-endterm-fn-q284": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "To remove a tag you must match from a '<' up to the first '>' that follows it, so the pattern should be '<' followed by any run of characters that are not '>', then '>'. This is written as <[^>]*> in sed and as /<[^>]*>/ in awk, and the g flag or gsub replaces every occurrence on the line.",
+        "The sed command 's/<[^>]*>//g' and the awk command gsub(/<[^>]*>/, \"\") both use exactly this pattern, so each deletes every tag such as <b>, </b>, and the multi-line <a href=...> tag, leaving 'A table is an arrangement of information or data,'.",
+        "The sed command 's/<[^>]*.*//g' is wrong because the trailing .* matches everything after the first '<', so it deletes the rest of the line, not just the tag.",
+        "The awk command with /<[^>].*>/ is wrong because the greedy .* runs to the last '>' on the line, so it deletes all the text between the first and last tags, leaving only 'A ,'. Only options a and c are correct."
+      ]
+    },
+    "se2001-2023-t3-endterm-fn-q276": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "A correct pattern must match the year (2021 or later), a two-digit month and day, and an amount with at least five digits before the decimal point, since any amount above 10000.00 has five or more integer digits.",
+        "Options a and b allow only amounts starting with 1 and four more digits, so they miss sample matches such as 21679.58 and 29527.37. Option c requires exactly four digits before the decimal point, so it cannot match 14304.44 and would wrongly accept amounts under 10000.",
+        "Option d uses 202[1-9] for the year, [01][0-9] for the month, [0-9]{2} for the day, and [0-9]{5}\\.[0-9]{2} for the amount. It matches 2021-04-04,14304.44; 2021-11-01,21679.58; 2022-09-06,16277.49; and 2021-12-14,29527.37, and rejects 2020 dates and amounts under 10000 such as 2366.91, 3491.17 and 1447.83.",
+        "Option d is the only pattern that matches exactly the four sample output rows, so it is the correct answer."
+      ]
+    },
+    "se2001-2023-t3-endterm-fn-q277": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "grep -o prints only the matched text, and -E enables extended regex, so the pattern must match exactly the package name, the colon and architecture, then a space and the first 7 characters after the architecture.",
+        "Option a and option d let the version part run to the full string, so they print 1.18.0-6ubuntu14.4 instead of 1.18.0. Option b needs seven digits in a row, which never occurs in these lines, so it prints nothing.",
+        "Option c uses [a-zA-Z0-9.-]+ followed by .{7}. Since a space is not in the first class, the class matches only the architecture (all or amd64), and .{7} then captures the space plus 1.18.0, giving nginx-common:all 1.18.0 and libnginx-mod-http-xslt-filter:amd64 1.18.0 on each matching line, which is the desired output."
+      ]
+    },
+    "se2001-2023-t3-endterm-fn-q275": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "g"
+      ],
+      "steps": [
+        "Check each case for how the file reaches the loop. Case 1 and Case 4 use done < \"data.txt\", which is input redirection. Case 2 uses cat piped into the while loop, and Case 3 uses command substitution in a for loop.",
+        "Options a, b and d describe these methods correctly. Case 1 is input redirection, Case 2 is a pipe from cat, and Case 3 uses $(cat data.txt) with the for loop.",
+        "Option e is also correct. The prefix IFS=':' applies only to that read command, so each colon-separated field of a three-column line goes into name, age and country. Option f is correct too. IFS= with read -r keeps the whole line, including leading and trailing spaces, in the variable line.",
+        "Option c is a general efficiency remark, not an error in the scripts. The pipe starts an extra cat process and runs the loop in a subshell, so input redirection is usually considered the more efficient choice. That makes it an accepted statement, so no option is incorrect and the answer is g."
+      ]
+    },
+    "se2001-2023-t3-endterm-fn-q274": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "In vi, dd deletes the whole current line and stores it in the buffer, and p then pastes that stored line below the current line.",
+        "The cursor starts on the first line, \"Lorem ipsum dolor sit amet...\". After dd that line is removed, so \"Donec a diam lectus.\" becomes the first line and the cursor sits on it.",
+        "Pressing p puts the deleted Lorem line back just below the cursor, so the order becomes Donec a diam lectus., then Lorem ipsum..., then the remaining three lines unchanged. This matches option a, which is the only option with the two lines swapped and five lines in total."
+      ]
+    }
+  }
+}

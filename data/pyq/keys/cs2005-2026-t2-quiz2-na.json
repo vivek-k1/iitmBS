@@ -1,0 +1,178 @@
+{
+  "paperId": "cs2005-2026-t2-quiz2-na",
+  "questions": {
+    "cs2005-2026-t2-quiz2-na-q10": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Recall that a copy made with the copy constructor or with clone() is a separate object, while assigning one reference to another (p3 = p1) gives two names for the same object. Changing fields through one name is seen through the other name, but not through a separate copy.",
+        "p1 is created as Pen with price 100.0. p2 is a separate copy of p1, so it is Pen : 100.0. p3 is the same object as p1. p4 is a shallow clone of p1, so it is a new object with Pen : 100.0. None of these calls throws an exception, since Product implements Cloneable and the clone is called from the same package.",
+        "Then p1 is changed to Pencil with price 30.0. This also changes p3, which refers to the same object. p2 and p4 are separate objects and keep Pen : 100.0.",
+        "So printing p1, p2, p3 and p4 gives Pencil : 30.0, Pen : 100.0, Pencil : 30.0, Pen : 100.0. This matches the third option."
+      ]
+    },
+    "cs2005-2026-t2-quiz2-na-q8": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Access depends on the modifier and the package. A field with no modifier (package-private) is visible only inside its own package, and a private field is visible only inside its own class.",
+        "LINE 1 accesses courseCode, which has no access modifier. Course is in com.university and ElectiveCourse is in com.student, so this is a compile error even though ElectiveCourse extends Course. LINE 2 accesses courseName, which is private, so it is also a compile error.",
+        "LINE 3 calls enrollStudent, which is protected. Protected members are accessible to subclasses in other packages through a reference of the subclass type (ec is an ElectiveCourse), so it compiles. LINE 4 calls the public method displayCourse, which also compiles. Only LINE 1 and LINE 2 fail, which matches the option that names both."
+      ]
+    },
+    "cs2005-2026-t2-quiz2-na-q2": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A variable of a superclass type can hold a subclass object, and a method call runs the most specific override of the object's actual class, while super.method() calls the version one level up the chain.",
+        "obj is declared as Manager but holds a ProjectManager, so obj.work() starts in ProjectManager.work(). That calls super.work(), which runs Manager.work(); that in turn calls super.work() and prints \"Employee is working\", then prints \"Manager is managing the team\". Control returns to ProjectManager, which prints \"Project Manager is coordinating the project\".",
+        "The second call obj.work(\"Payroll System\") takes one String argument, so it matches Manager.work(String) (ProjectManager's two-argument version is not a match, and Manager's type makes it visible). It prints \"Manager is working on project: Payroll System\", so the output is the four lines shown in the first option and the code compiles."
+      ]
+    },
+    "cs2005-2026-t2-quiz2-na-q3": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The key idea is that accountNumber is declared static, so there is only one copy of it shared by all BankAccount objects, and toString() reads that shared value at the moment it is called.",
+        "accountNumber starts at 0. Creating acc1 runs the constructor and increments it to 1, then creating acc2 increments it again to 2. The balances are stored separately for each object, so acc1 has 1000.0 and acc2 has 2000.0.",
+        "Both println calls happen after both objects exist, so each one prints the shared value 2. The output is \"2, 4.5, 1000.0\" for acc1 and \"2, 4.5, 2000.0\" for acc2, which is the option showing 2 on both lines with balances 1000.0 and 2000.0."
+      ]
+    },
+    "cs2005-2026-t2-quiz2-na-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A necklace has a mirror pattern exactly when the bead sequence is a palindrome. A deque lets us compare the head and the tail: repeatedly remove one element from each end and check that they match, and return false at the first mismatch.",
+        "For necklace1 = \"RBGGBR\" the pairs removed from the two ends are R and R, B and B, G and G, so no mismatch is found and the code reaches the final return true. For necklace2 = \"RBGYBR\" the first two pairs match but the pair G and Y does not, so the code must return false.",
+        "Option a breaks out of the loop instead of returning false, so necklace2 would still print true. Option d removes two elements per pass without comparing them, so necklace1 would print false. Option c compares Character objects with ==, which compares references, not values; it only happens to work here because small Character values are cached. Option b compares the values with equals and returns false on the first mismatch, so it prints true for necklace1 and false for necklace2 and is the correct choice."
+      ]
+    },
+    "cs2005-2026-t2-quiz2-na-q14": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "When an exception is caught inside a method, it does not propagate to the caller, so the catch block in main only runs if assignShelf lets an exception escape. Trace what happens inside assignShelf's loop, which runs while i is less than bookIds.size() (3).",
+        "The shelf array has length 2. For i = 0 the code stores 101 in shelf[0] and prints 101; for i = 1 it stores 102 in shelf[1] and prints 102.",
+        "For i = 2, the store shelf[2] = bookIds.get(2) throws ArrayIndexOutOfBoundsException before the println runs, so 103 is never printed. The catch block in assignShelf prints \"cannot assign\" and the method returns normally, so main never prints \"caught in main\". The output is 101, 102, cannot assign, which is option b."
+      ]
+    },
+    "cs2005-2026-t2-quiz2-na-q4": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The array arr has static type Object[], and Object has no transform() method, so LINE 1 must cast each element to a type that does have it. Casting to one specific class would fail for the other element, so the cast has to be to the interface Transformable, guarded by an instanceof check.",
+        "The array holds a RotationMatrix, a ScalingMatrix and the String \"Identity Matrix\". With the check if (arr[i] instanceof Transformable), the first two elements are cast to Transformable and their transform() methods run, printing \"Applying Rotation Matrix\" and \"Applying Scaling Matrix\".",
+        "The String element fails the instanceof test, so it is skipped and nothing extra is printed. Option a does not compile because Object has no transform() method, and options c and d throw a ClassCastException on the element of the other class. So the answer is the instanceof version, option b."
+      ]
+    },
+    "cs2005-2026-t2-quiz2-na-q6": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A survey is eligible if it is complete, or if it has at least 10 responses. So the code must remove exactly the surveys that fail this check, which here is only Library Usage (8 responses, not complete).",
+        "Inside the while loop, the current survey is the one just returned by iterator.next(). The safe way to delete it is the iterator's own no-argument remove() method, which removes the last element returned by next().",
+        "The option iterator.remove(s) does not compile, because ListIterator.remove() takes no arguments. The option surveys.remove(s) modifies the list during iteration, so the next call to next() throws a ConcurrentModificationException. The option surveys.remove() removes the first element of the list, which is the wrong survey.",
+        "So iterator.remove() removes only Library Usage, leaving [Student Feedback, Campus Facilities, Hostel Satisfaction] as the output."
+      ]
+    },
+    "cs2005-2026-t2-quiz2-na-q11": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A method call is checked against the declared (compile-time) type of the reference, and static interface methods are always called through the interface name, so LINE-1 and LINE-2 are legal.",
+        "The variable app is declared as AppointmentService, so the compiler only knows the methods of AppointmentService (bookAppointment and the static status). trackHealth() belongs to HealthTracker, which AppointmentService does not extend, so the line app.trackHealth() fails to compile.",
+        "Option c is correct: the program gives a compilation error because app, of type AppointmentService, cannot invoke trackHealth(). Options a and b are wrong because the program never runs, and option d is wrong because calling a static interface method through its interface name is allowed."
+      ]
+    },
+    "cs2005-2026-t2-quiz2-na-q12": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "During type erasure, each type parameter is replaced by its leftmost bound: an unbounded type parameter becomes Object, and a parameter with a bound such as T extends Number becomes that bound.",
+        "In traverse, the parameter T[] has no bound, so it becomes Object[]. The method stays void, so traverse(Object[] vertices) is the erased form.",
+        "In totalWeight, the parameter T[] has the bound T extends Number, so it becomes Number[]. The return type double is unchanged, giving totalWeight(Number[] edgeWeights). Option b wrongly uses Object[] for this bound, option c leaves the type variable T in the code, and option d uses Double[], which is a specific subclass rather than the bound.",
+        "So the erased class is the one with traverse(Object[] vertices) and totalWeight(Number[] edgeWeights), which is option a."
+      ]
+    },
+    "cs2005-2026-t2-quiz2-na-q9": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "With java -enableassertions, each assert statement is checked when it is reached, and a false condition throws an AssertionError that stops the program at that point. Since main runs the constructors in order, only the first failing assert matters.",
+        "The first constructor call is new Satellite(-500). Inside Satellite, assert-2 checks o > 0, which is -500 > 0, so it is false.",
+        "The later calls, new SpaceProbe(10) and new Rocket(120), would also be checked. assert-3 (10 >= 0) passes, and assert-1 (120 <= 100) would fail, but the program never reaches them because the AssertionError is already thrown.",
+        "So the AssertionError is thrown by assert-2, which is option b."
+      ]
+    },
+    "cs2005-2026-t2-quiz2-na-q13": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall how the two map types order their entries: a HashMap makes no guarantee about iteration order, while a TreeMap always iterates its keys in sorted (natural) order.",
+        "missionMap is a HashMap, so its entrySet() comes out in an unspecified order and should not be relied on. The entries are not printed in the order they were put in, because HashMap does not keep insertion order.",
+        "sortedMissionMap is a TreeMap built by copying missionMap, so its keys 1, 2, 3, 4 are iterated in ascending order: 1 -> Launch Rocket, 2 -> Orbit Earth, 3 -> Deploy Satellite, 4 -> Collect Space Samples.",
+        "So missionMap prints in unspecified order and sortedMissionMap prints in sorted order of keys, which is the option that says exactly this."
+      ]
+    },
+    "cs2005-2026-t2-quiz2-na-q7": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The finalScores map starts empty, so each key must be added with the penalty value. Map.merge(key, value, function) inserts the given value when the key is absent and calls the function only when the key is already present.",
+        "Option a stores originalScores.get(\"David\"), which is null, so David would print as null and Alice would show 90 instead of 10. Option b unboxes that same null with the minus operator, which throws a NullPointerException.",
+        "Option d passes originalScores.get(key) as the merge value, which is 90 for Alice and null for David, so the output is wrong and David's null value throws an exception. Option c passes entry.getValue(), which is 10, 5 and 3, and since no key is present yet each one is simply inserted, giving {Alice=10, Bob=5, David=3}."
+      ]
+    },
+    "cs2005-2026-t2-quiz2-na-q15": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "A method that must accept a Movie array and call getRating() on its elements needs its parameter type to guarantee that every element is a Movie, either by declaring Movie[] directly or by using a generic type bounded by Movie.",
+        "Option a uses an unbounded wildcard (<?>). Elements of a wildcard array are only known to be Object, so calling getRating() on them will not compile. Option c bounds T by ActionMovie, so the Movie[] array in main (which holds a ComedyMovie) does not match T[], and the call will not compile.",
+        "Option b, a generic method with T extends Movie, accepts Movie[] with T inferred as Movie, and option d, a plain Movie[] parameter, both allow getRating() to be called on every element. Both are correct, so the answer is options b and d."
+      ]
+    },
+    "cs2005-2026-t2-quiz2-na-q16": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "A stream filter keeps only the elements for which the predicate is true, while map transforms each element into a new value. Since the code must print Tree names, the stream must still contain Tree objects at the forEach step.",
+        "Option a uses map, so the stream becomes a stream of Boolean values, and s.name does not exist on a Boolean, so it does not compile. Option d also uses map before forEach, so the same compile error occurs.",
+        "Option b filters with height >= 2 && height <= 5 in one step, and option c chains two filters, one for each bound. Both keep only Neem (2.8) and Ashoka (3.4), since Banyan (6.5), Mango (1.5) and Peepal (7.2) fall outside the range.",
+        "Options b and c both print Neem and Ashoka, so the correct choices are b and c."
+      ]
+    }
+  }
+}

@@ -78,6 +78,153 @@
         "Option b claims the attachment is only for reference and will not be used in evaluation. That is the wrong reading: the tables are the actual input data for the questions, so they are part of what gets assessed.",
         "Option a says the useful data has been mentioned above. This matches the situation, since the datasets shown are the data needed to answer the question, so option a is the correct statement."
       ]
+    },
+    "cs1001-2026-t1-endterm-an-q11": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "The key is to track when inList is reset and when it is appended to outList: inList is reset to an empty list at the start of each group, and the group is added to outList when a word ending with a full stop is reached.",
+        "Each group runs from the first word after the previous full stop up to and including the word ending in a full stop. So each element of outList is one inner list that holds one sentence's data, not one word.",
+        "Inside each inner list, every non-adjective word is stored as a pair [Word, Lettercount], so the adjectives are left out. This makes outList a list of lists, where each inner list has the words and letter counts of one sentence except the adjectives.",
+        "Option a is correct because outList is a list of lists. Option b is correct because it describes each inner list as a sentence's words and letter counts without the adjectives. Option c is wrong because each element covers a whole sentence, not one word. Option d is wrong because it describes the adjectives, which are the words the code deliberately excludes."
+      ]
+    },
+    "cs1001-2026-t1-endterm-an-q15": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "e"
+      ],
+      "steps": [
+        "To find a least frequent value, a running minimum must start from a value larger than any count, and each candidate must be compared with the less-than operator. Check each line against that and against the logic of the dictionary update.",
+        "Line 8 uses \"D[C] > A\", which keeps the largest consonant count, not the smallest, so the operator must be \"<\". Line 1 sets A = 0, which is also wrong: since no count can be below 0, the comparison \"D[C] < A\" would never succeed, so A must start at a large value instead.",
+        "Line 16 is inverted. Line 17 does D[B] = D[B] + 1 inside the \"not isKey\" branch, which reads a key that does not exist, and the else branch sets D[B] = 1 for letters already present. Removing the \"not\" fixes the branches.",
+        "Line 9 (A = D[C]) and line 13 (i = 1, since the letters are indexed from 1) are correct, and line 22 (i = i + 1 after the if/else, inside the loop) is in the right place. So the mistakes are options a, b and e."
+      ]
+    },
+    "cs1001-2026-t1-endterm-an-q17": {
+      "model": "claude-haiku-5-5",
+      "value": "35",
+      "steps": [
+        "The procedure returns 0 when the two lists have different lengths, returns first(X) * first(Y) when both have length 1, and otherwise returns first(X) * last(Y) plus the result of the same procedure on rest(X) and init(Y).",
+        "Here L1 = [2, 3, 4] and L2 = [5, 1, 6] both have length 3, so the recursion runs. The first call adds 2 * 6 = 12, then recurses on X = [3, 4] and Y = [5, 1].",
+        "The second call adds 3 * 1 = 3, then recurses on X = [4] and Y = [5]. Both lists now have length 1, so this call returns 4 * 5 = 20 without recursing further.",
+        "Adding the parts gives 12 + 3 + 20 = 35, so S ends with the value 35."
+      ]
+    },
+    "cs1001-2026-t1-endterm-an-q3": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Look at the update rule: an existing city entry is overwritten only when the stored Total is greater than the current row's Total, so the stored value can only go down.",
+        "The first row for each city is stored directly in the else branch. Every later row for that city replaces the stored Name and Total only when it has a smaller Total than the stored one.",
+        "So after all rows are processed, each city keeps the smallest Total seen in that city, together with the Name of the student who scored it. Option a states this, while option b (highest) and option c (no name, so it does not describe the stored pair) do not match."
+      ]
+    },
+    "cs1001-2026-t1-endterm-an-q4": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The loop reads every student row once, so A ends up as the sum of all Physics marks, C as the number of students, and PAvg = A / C as the dataset-wide average Physics mark.",
+        "For each city, D keeps a running total and a student count. The code then sets each city's PAverage to its total divided by its Count, and Z adds up the Count of every city whose PAverage is greater than PAvg.",
+        "Z therefore counts students, not cities. It adds the Count of each qualifying city, so Z is the number of students from cities whose average exceeds the dataset average, which is option b. Options a, c and d are wrong because they describe students below the average or count cities instead of students."
+      ]
+    },
+    "cs1001-2026-t1-endterm-an-q14": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "The procedure first returns False if the lengths differ. Otherwise, on each pass it compares first(L1) with last(L2), then drops the first element of L1 and the last element of L2, so it compares L1[i] with L2[n-1-i] for i = 0, 1, ..., and returns False at the first mismatch.",
+        "Option a: lengths are both 3. The first comparison is first(L1) = 2 with last(L2) = 5, which differ, so the procedure returns False. Option a is correct.",
+        "Option b: compare 2 with 2 (equal), then 4 with 4 (equal), then 5 with 5 (equal), so the procedure returns True. Option b is correct. Option c is wrong because the first comparison is 2 with 4, which differ, so it returns False, not True.",
+        "Option d: compare 2 with 2 (equal), then 4 with 4 (equal), then 5 with 3 (different), so the procedure returns False. Option d is correct. So the correct options are a, b and d."
+      ]
+    },
+    "cs1001-2026-t1-endterm-an-q8": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c",
+        "d"
+      ],
+      "steps": [
+        "Two students are joined by an edge only when isRelated returns True. Since A[X] holds [CityTown, Gender], first(x) is the city and last(x) is the gender, so two students are related exactly when they have the same city and the same gender.",
+        "Because this relation is an equivalence relation, every clique is a group of students sharing one city and one gender. So each clique is contained within a single (city, gender) group, and the cliques are not limited to one per gender or to exactly two in total.",
+        "Option c is true, since a clique never mixes genders. Option d is true, since a clique never mixes cities. Option b is false for that reason, because no clique contains two different genders.",
+        "Option a is false, since there are many cliques (one per city-gender group), not just two. Option e is false, since groups of students with the same city and gender form cliques. Therefore the true statements are c and d."
+      ]
+    },
+    "cs1001-2026-t1-endterm-an-q12": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "A clique is a set of vertices where every pair is joined by an edge, so to check each option, list the neighbours of each vertex: 0 is joined to 1, 2, 3, 4; 1 to 0 and 2; 2 to 0, 1, 3, 4; 3 to 0, 2, 4; 4 to 0, 2, 3.",
+        "The triangles (cliques of size 3) are {0,1,2}, {0,2,3}, {0,2,4}, {0,3,4} and {2,3,4}. The triangle {2,3,4} does not contain vertex 0, so the statement that 0 is in every triangle is false.",
+        "The vertices {0,2,3,4} are pairwise joined (0-2, 0-3, 0-4, 2-3, 2-4, 3-4 are all edges), so a clique of size 4 exists and the statement is true. Vertices 3 and 4 lie together in two triangles, {0,3,4} and {2,3,4}, so the claim of at most one is false.",
+        "Vertices 0 and 1 are joined by a direct edge, so they form a clique of size two; this statement is true. The correct options are b and d."
+      ]
+    },
+    "cs1001-2026-t1-endterm-an-q13": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "Trace how the loop groups rows: the flag makes inList hold the first word of each sentence, and a word ending with a full stop marks the end of that sentence, after which inList and flag are reset.",
+        "When a sentence ends, outList gets the pair [first word, last word] appended, so outList is a list of [first, last] pairs. This makes the statement about first and last word in that order true, and the one about last and first word false.",
+        "The counter A goes up only when the sentence-ending word's ParOfSpeech is not Noun. So A counts sentences that do not end with a noun, which makes that statement true. A is not a count of nouns, so the statement about the number of nouns is false.",
+        "The true statements are the ones saying A counts sentences that do not end with a noun, and that outList holds first-and-last-word pairs in that order."
+      ]
+    },
+    "cs1001-2026-t1-endterm-an-q9": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "The procedure should build a new sorted list by walking through l in order, copying each z and inserting x just before the first z greater than x, then appending x at the end if it was never placed. Check each line against that goal, and remember that the list is built by appending to the end.",
+        "Line 5 is wrong: it tests if(inserted), so x can only be placed after it has already been inserted. The condition must be if(not(inserted)), so that x is placed once, at the first position where x < z.",
+        "Line 11 is wrong: it puts z at the front with [z] ++ newList, which reverses the order of the elements. Each z should be added to the end with newList ++ [z], the same way x is appended on line 7.",
+        "Line 6 (x < z) and line 14 (appending x to the end) are correct, so the options that call them mistakes are wrong. Using x > z would produce a descending list, and appending x at the end when it belongs after all the smaller elements is the right behaviour."
+      ]
+    },
+    "cs1001-2026-t1-endterm-an-q7": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The loop reads every row of Table 1 once and counts all rows in count. A is increased only when the row satisfies (Author == \"Kalam\" or Pages >= 200), so A counts the rows that meet that combined condition, not the rows that meet both parts.",
+        "B = count - A therefore equals the number of rows that do not satisfy (Author == \"Kalam\" or Pages >= 200). By De Morgan's law, a row fails that OR condition only when it is not written by Kalam AND has fewer than 200 pages.",
+        "So B is the number of books that are not written by Kalam and have fewer than 200 pages. This matches the option that says exactly that, and it rules out the options about books with at least 200 pages or books by Kalam."
+      ]
+    },
+    "cs1001-2026-t1-endterm-an-q6": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The dictionary D counts how many rows have each Physics value: updateDictByField adds 1 to D[mark] for every row, starting the count at 1 for a new mark.",
+        "findAKey scans every key A in D and keeps the key whose count D[A] is the largest seen so far, then returns that key. So it returns the key with the highest frequency, not the largest mark.",
+        "Since B is the Physics mark with the highest count, B holds the most frequent marks in Physics. The options for maximum or minimum marks are wrong because the code compares counts, not the mark values themselves."
+      ]
     }
   }
 }

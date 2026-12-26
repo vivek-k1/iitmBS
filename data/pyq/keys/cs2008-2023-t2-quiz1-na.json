@@ -1,0 +1,245 @@
+{
+  "paperId": "cs2008-2023-t2-quiz1-na",
+  "questions": {
+    "cs2008-2023-t2-quiz1-na-q183": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "A histogram bins the values of one numerical feature and plots how many values fall in each bin, so it shows how that feature's values are spread out.",
+        "The distribution of a numerical feature (its shape, centre and spread) is directly visible from a histogram, and the span of the x-axis shows the range of values the feature takes. So the distribution option and the range-of-scale option are both correct.",
+        "Null values are not plotted in a histogram (they are dropped or must be counted separately), and correlation between features and labels is shown with a scatter plot or a correlation matrix, not a histogram. So the null-values option and the correlation option are wrong, and the answer is the range of scale and the distribution of a numerical feature."
+      ]
+    },
+    "cs2008-2023-t2-quiz1-na-q184": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "ColumnTransformer is useful when different columns need different preprocessing, so the question is when a dataset needs more than one kind of transformer applied to separate subsets of its columns.",
+        "Option a is a use case: numerical columns usually need scaling or imputation while categorical columns need encoding, so one ColumnTransformer can apply each treatment to its own columns. Option c is also a use case: ordinal features need an OrdinalEncoder with the right category order while nominal features need a OneHotEncoder, so two different encoders are applied to two column groups.",
+        "Option b is not a use case: if all features are nominal, one OneHotEncoder can be applied to the whole dataset, so there is no need to split columns. Option d is not a use case: if all features are numerical and share the same distribution, one scaler or no transformer applies to every column.",
+        "The correct options are a and c: the mixed numerical and categorical data, and the data with both ordinal and nominal categorical features."
+      ]
+    },
+    "cs2008-2023-t2-quiz1-na-q199": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A pandas DataFrame has a built-in hist() method that draws one histogram for each numerical column, so the right call is a method on the DataFrame itself.",
+        "The option df.histplot() is wrong because DataFrames have no histplot method; histplot is a seaborn function that takes a single data argument and is not called on a DataFrame like this. The option pandas.hist(df) is wrong because pandas is a module with no top-level hist function. The option seaborn.histogram(df) is wrong because seaborn has no function named histogram; its histogram-style function is histplot.",
+        "So df.hist() is the only code that runs and plots the distribution of every numerical feature, which makes option a the answer."
+      ]
+    },
+    "cs2008-2023-t2-quiz1-na-q195": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "In scikit-learn's SGDRegressor, tol is a stopping threshold: training halts once the improvement falls below tol for n_iter_no_change consecutive epochs. With early_stopping=True, that improvement is measured on the validation score.",
+        "Option a matches this. tol sets the minimum improvement needed, so it is the tolerance level for early stopping based on the change in the validation error.",
+        "Option b is wrong because the learning rate is set by eta0 and learning_rate, not tol. Option c is wrong because the iteration cap is max_iter. Option d is wrong because the validation split size is validation_fraction (0.2 here).",
+        "So the correct answer is option a."
+      ]
+    },
+    "cs2008-2023-t2-quiz1-na-q193": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "In scikit-learn, the score method of a regressor such as LinearRegression returns the coefficient of determination (R2), while the score method of a classifier such as LogisticRegression returns mean accuracy.",
+        "So score1 comes from lr.score on the regression data, which gives the R2 score. The other options that name accuracy for score1 (a and c) or R2 for score2 (b and c) are wrong, because the regressor never reports accuracy.",
+        "score2 comes from logr.score on the classification data, which gives the accuracy. Precision, recall, F1, MAE and MSE are not returned by either score method, and the code runs without error, so the answer is R2 score for score1 and Accuracy for score2."
+      ]
+    },
+    "cs2008-2023-t2-quiz1-na-q197": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "GridSearchCV builds one model for every combination of parameter values in each parameter dictionary, and the total is the sum over the dictionaries, so the count is the number of distinct combinations.",
+        "The first dictionary has 4 alpha values and 2 learning_rate values, giving 4 x 2 = 8 combinations.",
+        "The second dictionary has 1 warm_start value, 2 alpha values and 2 learning_rate values, giving 1 x 2 x 2 = 4 combinations. The cv=2 setting only splits the data into folds, so it does not create extra distinct models.",
+        "Adding the two dictionaries gives 8 + 4 = 12 distinct models, so the answer is option b (12)."
+      ]
+    },
+    "cs2008-2023-t2-quiz1-na-q196": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "PolynomialFeatures with interaction_only=True creates only products of distinct input features, up to the given degree, and include_bias=True (the default) adds a constant column of ones.",
+        "With 3 input features and degree=3, the output columns are all subsets of the features of size 0 to 3: C(3,0)=1 bias, C(3,1)=3 linear terms, C(3,2)=3 pairwise interactions (x1x2, x1x3, x2x3), and C(3,3)=1 three-way interaction (x1x2x3).",
+        "Adding these gives 1 + 3 + 3 + 1 = 8 output features, and the 8 samples are unchanged, so the shape is (8,8). The y argument in fit_transform is ignored, and option (8,4) would only count bias plus linear terms plus one interaction, while (8,10) would wrongly include squared terms, which interaction_only forbids."
+      ]
+    },
+    "cs2008-2023-t2-quiz1-na-q202": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "cross_val_score takes a scoring string that must be a valid scikit-learn scorer name. Since lin_reg is a regression model, the scorer must be a regression metric, and the scorer strings for regression are 'neg_mean_squared_error' and 'r2'.",
+        "The option 'neg_mean_squared_error' is a valid regression scorer. It returns the negative MSE, so higher is better, which is the convention cross_val_score uses. It is therefore appropriate.",
+        "The option 'r2' is also a valid regression scorer, giving the coefficient of determination. It is appropriate here.",
+        "The options 'mean_squared_error' and 'neg_r2' are not valid scorer names, so cross_val_score would raise an error. The option 'accuracy' (and 'neg_accuracy', also invalid) is a classification metric, which cannot be applied to a continuous target in linear regression. So the answer is the options neg_mean_squared_error and r2."
+      ]
+    },
+    "cs2008-2023-t2-quiz1-na-q201": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "e",
+        "f",
+        "h"
+      ],
+      "steps": [
+        "Sklearn's model_selection module holds the tools for splitting data, cross-validation and hyperparameter search, so each option should be checked against that purpose.",
+        "train_test_split, GridSearchCV, StratifiedShuffleSplit, KFold and cross_val_score all live in model_selection. ColumnTransformer belongs to sklearn.compose, Pipeline belongs to sklearn.pipeline, and mean_absolute_error belongs to sklearn.metrics, so those are wrong.",
+        "The item 'trees' is not a model_selection function; tree-based models sit in sklearn.tree and sklearn.ensemble, so it is also excluded.",
+        "The correct options are a (train_test_split), c (GridSearchCV), e (StratifiedShuffleSplit), f (KFold) and h (cross_val_score)."
+      ]
+    },
+    "cs2008-2023-t2-quiz1-na-q198": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "In scikit-learn, the strength of the L2 (ridge) penalty is set by a constructor argument of Ridge, so the blank must be the name of that argument.",
+        "The options are max_iter (the number of solver iterations), lambda (the usual textbook symbol, but not a Ridge parameter, and it is a reserved word in Python), alpha (the scikit-learn regularization strength) and solver (the algorithm used to fit the model). Only alpha controls how strongly the model is regularized.",
+        "So Ridge(alpha = 0.001) sets the regularization rate to 0.001, and the answer is the option that reads alpha."
+      ]
+    },
+    "cs2008-2023-t2-quiz1-na-q205": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "ShuffleSplit with test_size=0.25 on 8 samples gives 2 test indices and 6 train indices per split, and within each split the train and test indices must together cover 0 to 7 exactly once.",
+        "Options b, c and d each have a train array with fewer than 6 indices in at least one split (for example, [1 7 3 0 5] in b and d, or [1 7 3 0] in c), so they cannot be valid outputs.",
+        "Option a has 5 splits (matching n_splits=5), and in every split the 6 train indices and 2 test indices are all distinct and together form 0 to 7, for example [1 7 3 0 5 4] with test [6 2].",
+        "So the only possible output is option a."
+      ]
+    },
+    "cs2008-2023-t2-quiz1-na-q204": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "DictVectorizer builds one column per distinct key, with the columns sorted alphabetically by key name, and fills any key missing from a dictionary with 0.",
+        "Here the columns are feature_1, feature_2, feature_3. The first dictionary gives feature_1=3, feature_2=1 and no feature_3, so its row is [3, 1, 0]. The second gives feature_1=2, no feature_2, and feature_3=3, so its row is [2, 0, 3].",
+        "The output is [[3. 1. 0.] [2. 0. 3.]], which is option c. Option a has only two columns, option b has the wrong values, and option d has 3 in the wrong place in the second row."
+      ]
+    },
+    "cs2008-2023-t2-quiz1-na-q190": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "ColumnTransformer applies each transformer to the listed column positions, and the outputs are placed side by side, so the output width is the sum of the widths from each transformer. Rows are unchanged, so there are always 5 rows here.",
+        "Column 0 is 'fruits' with values apple, orange, banana, orange, apple, which has 3 distinct values. Column 2 is 'color' with values red, orange, yellow, orange, red, which also has 3 distinct values. OneHotEncoder on these two columns therefore produces 3 + 3 = 6 columns.",
+        "Column 1 is 'price', which StandardScaler turns into a single column. The total width is 6 + 1 = 7, so the transformed array has shape (5, 7). This is the option with 5 rows and 7 columns."
+      ]
+    },
+    "cs2008-2023-t2-quiz1-na-q187": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "fetch_california_housing(as_frame=True) returns a Bunch object. Its data attribute holds only the feature columns, its target attribute holds the label, and it also provides target_names and feature_names lists.",
+        "house.data.shape gives only the feature matrix size (20640 rows, 8 columns), not the label as well, so the first option is wrong. house.data.tail() shows the last 5 rows, not the first 5, so the third option is wrong.",
+        "house.target_names is ['MedHouseVal'], which is the name of the target column, and house.feature_names is the list of the 8 feature column names. So the second and fourth options are correct."
+      ]
+    },
+    "cs2008-2023-t2-quiz1-na-q185": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "Recall that test_size=0.8 means 80% of the rows go to the test set and the remaining 20% go to the training set, and that scaling must use statistics learned from the training data only.",
+        "Option b is correct: the training set (20%) is smaller than the test set (80%). Option a is wrong because a 20% training split is not good practice; the usual choice is the reverse, around 80% for training.",
+        "Option c is correct: mms.fit_transform is called separately on X_test, so the test features are scaled with the test set's own min and max. They should instead use mms.transform with the scaler fitted on the training data.",
+        "Option d is correct: because the test features are scaled with different min and max values, their distribution no longer matches the training features. This breaks the assumption that training and test data come from the same distribution."
+      ]
+    },
+    "cs2008-2023-t2-quiz1-na-q200": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Think about what is actually used while the model is being fitted. A simple linear regression learns a slope and an intercept from the input and target values, so anything that changes those inputs or the optimisation process can change training.",
+        "Kernel is a concept from kernel methods such as SVM, and r2_score is a metric computed after training to measure fit, so neither changes how the simple linear regression is trained.",
+        "Scaling changes the numerical values of the input feature the training algorithm sees. This affects how quickly and stably gradient descent converges, so scaling is the option that can affect training performance.",
+        "Therefore the answer is Scaling (option a)."
+      ]
+    },
+    "cs2008-2023-t2-quiz1-na-q206": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The score method of LinearRegression returns the R-squared value, which equals 1 when the predictions match y exactly and drops below 1 when they do not.",
+        "Computing y from the formula gives y = [6, 8, 9, 11, 7, 12]. This is exactly 3 + x0 + 2*x1, so with an intercept (reg2) the fit is perfect and s2 = 1.",
+        "Without an intercept (reg1), exact fitting would need w0 + w1 = 6 and w0 + 2*w1 = 8, giving w0 = 4 and w1 = 2. But then the third row gives 2*4 + 2*2 = 12, not 9, so no exact fit exists and s1 < 1.",
+        "Therefore s1 < s2, which is the statement in the option that says s1 is less than s2."
+      ]
+    },
+    "cs2008-2023-t2-quiz1-na-q192": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "In a scikit-learn Pipeline, hyperparameters of a step are addressed in GridSearchCV as stepname__parameter, with two underscores between the step name and the parameter name.",
+        "The pipeline has two steps: 'reduce_dim' (PCA, whose number of components is n_components) and 'clf' (SVC, whose regularisation parameter is C). So the correct keys are reduce_dim__n_components and clf__C.",
+        "Option a uses exactly reduce_dim__n_components and clf__C with valid value lists, so it is the correct way to tune the pipeline. Option b reverses the naming, option c omits the step prefixes, and option d passes a dictionary lookup that does not form a valid grid, so they are wrong."
+      ]
+    },
+    "cs2008-2023-t2-quiz1-na-q189": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "OneHotEncoder turns each distinct category of a column into its own 0/1 column. The categories are sorted alphabetically, so here they are apple, banana and orange, giving three columns in that order.",
+        "The code passes df[['fruits']], a 5-row single-column table, to fit_transform. Its values in order are apple, orange, banana, orange, apple, so each row gets a 1 in its fruit's column and 0 elsewhere.",
+        "Applying this gives apple as [1, 0, 0], orange as [0, 0, 1], banana as [0, 1, 0], so the dense array is [[1. 0. 0.], [0. 0. 1.], [0. 1. 0.], [0. 0. 1.], [1. 0. 0.]]. This is the output in the option with that exact array, so the answer is the third option, which matches it exactly."
+      ]
+    },
+    "cs2008-2023-t2-quiz1-na-q188": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A boxplot flags a value as an outlier when it lies beyond the fences Q3 + 1.5*IQR or Q1 - 1.5*IQR, and pandas boolean indexing data[condition] returns the matching rows of the DataFrame.",
+        "For the weight column, pandas quantile uses linear interpolation, giving Q1 = 33, Q3 = 51 and IQR = 18. So the upper fence is 51 + 27 = 78, and the lower fence is 33 - 27 = 6, which flags nothing since the smallest weight is 30.",
+        "Option a calls the DataFrame like a function with parentheses, which raises an error. Option b uses data[['weight']], which returns a True/False table for the weight column only, not the matching rows.",
+        "Option c, data[data['weight'] > (1.5*iqr + q3)], correctly returns the full rows where weight exceeds 78. These are the rows with weights 100, 111 and 123, which are the outliers."
+      ]
+    }
+  }
+}

@@ -1,0 +1,176 @@
+{
+  "paperId": "se2001-2023-t1-endterm-an",
+  "questions": {
+    "se2001-2023-t1-endterm-an-q249": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c",
+        "d"
+      ],
+      "steps": [
+        "The expected output drops every hyphen inside the phone numbers but keeps the hyphens in email addresses such as madan-raja@outlook.ca and k-srivas@icloud.com. So a valid script must target only digit-hyphen-digit patterns, not every hyphen in the line.",
+        "Option b (s/-//g) removes all hyphens, so it also strips the ones in madan-raja and k-srivas, which the expected output keeps. It is wrong.",
+        "Option d removes a hyphen only when it sits between two digits, and the g flag handles every such hyphen in the line. Tracing 1-158-662-4996 gives 11586624996, and the email hyphens are untouched, so d is correct.",
+        "Option c uses the same idea with the POSIX class [[:digit:]]. Its first command turns the 1-3-3-4 numbers into one string, and its second turns the 3-4 numbers such as 761-1395 into 7611395. Both match the expected output, so c is correct.",
+        "Option a is wrong because its second command reorders the digit groups (\\2\\1) instead of joining them in the original order, so 761-1395 would become 1395761 rather than 7611395. The correct answers are c and d."
+      ]
+    },
+    "se2001-2023-t1-endterm-an-q240": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The -n option stops echo from adding its own newline, and -e makes echo interpret backslash escapes such as \\t (tab) and \\n (newline) inside each argument, so the output is produced exactly as the escapes are written.",
+        "The first line prints a, a tab, b and then a newline. Each of the next three lines begins with a space followed by \\t, so the space is printed first and the tab moves the cursor to the next tab stop, which lines up with the b above it.",
+        "Therefore the second line shows c at that tab position, the third shows d at the same position, and the fourth shows e at that position followed by a tab and f further right. This matches the layout in the first option: a with b beside it, c and d indented under b, and e with f further across.",
+        "The option where c and d start at the left margin is wrong because the leading space and tab push them to the tab stop. The option that prints the literal backslash sequences is wrong because -e is given. The option with all letters on one line is wrong because each echo ends with a newline escape."
+      ]
+    },
+    "se2001-2023-t1-endterm-an-q251": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "In this ERE, the outer group has three alternatives: a single character (.), a repeated pair (.)\\3 where group 3 must equal the character just before it, and a three-character pattern (.).\\4 where the first and third characters must match (group 4 is the first character).",
+        "So the regex matches strings of length 1 (any single character), length 2 of the form aa, and length 3 of the form aba. Each of these is a palindrome, and the anchors ^ and $ force the whole string to match one of these forms.",
+        "No alternative matches a 4-character string, so the claim about 4-character palindromes is false. The options about 1-, 2- and 3-character palindromes are all true."
+      ]
+    },
+    "se2001-2023-t1-endterm-an-q254": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The echo command's brace expansion produces 16 words, and tr turns the spaces into newlines, so sort and uniq see one word per line. After sort and uniq, only the distinct words remain, and awk's NR counts these remaining lines from 1 upward.",
+        "The first group a,b,c,c combined with c,c,e,f gives ac, ae, af, bc, be, bf, cc, ce, cf once duplicates are removed. That is 9 distinct lines, so NR takes the values 1 through 9 in the main block.",
+        "The main block adds NR to n on every line, so n becomes 1+2+...+9 = 45. The END block prints 45, which matches option a, not the other values such as 78, 136 or 55."
+      ]
+    },
+    "se2001-2023-t1-endterm-an-q253": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "In sed, the -n option suppresses automatic printing, so only lines explicitly printed with p appear. Without -n, every line is printed automatically, so a p command adds an extra copy of the matched lines, and d removes lines from the output.",
+        "Option b and option d have no -n, so lines 4 to 6 and 10 to 15 are printed twice (once by p and once by automatic printing), while all other lines are also printed. Both produce extra output, so they are wrong.",
+        "Option c uses -n with '4,6p; 10,15p', so only lines 4 to 6 and 10 to 15 are printed, which is exactly what is asked. Option a deletes lines 1 to 3, lines 7 to 9 and everything from line 16 onward, leaving lines 4 to 6 and 10 to 15 to be auto-printed once each, which is also correct.",
+        "The commands that print only lines 4 to 6 and 10 to 15 are option a and option c."
+      ]
+    },
+    "se2001-2023-t1-endterm-an-q252": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c",
+        "e"
+      ],
+      "steps": [
+        "Check each line of exoc.sh against what it should do: the script must run python3 on main.py whenever main.py's modification time changes, so the timestamp format, the comparison operator and the file argument all matter.",
+        "The line lmt=$(stat -c %W \"$1\") reads the birth time, not the last modification time, so it should use %Y. The if condition uses -lt, which runs the script when the new time is older; it should use -gt. The line plmt=\"$lmt\" and the bash shebang are correct, so those options are wrong.",
+        "The line python3 \"$2\" uses $2, but only one argument (main.py) is passed, so $2 is empty. The correct call is python3 \"$1\", which keeps the python3 command that the option with only \"$1\" leaves out. So the flaws are the variable assignment to lmt, the condition in the if statement, and the execution line."
+      ]
+    },
+    "se2001-2023-t1-endterm-an-q243": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The key point is that FNR resets to 1 at the start of each input file, while the variable n keeps its value across files, and FILENAME in the END block holds the name of the most recently opened input file.",
+        "The main rule only updates n and nf when the current FNR is greater than n, so nf ends up holding the first file that reached the largest line count. But the END block prints FILENAME, not nf.",
+        "FILENAME in END is therefore the last file argument on the command line, even if that file is empty, so the output is the name of the last file passed as an argument. The maximum-line file (nf) and the first file are not printed."
+      ]
+    },
+    "se2001-2023-t1-endterm-an-q246": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "f",
+        "g",
+        "h"
+      ],
+      "steps": [
+        "The glob * expands to the files in b, which are file10, file3, file4, file5 and file6. For each name, the script moves it to a only if ls ../a piped into grep finds that name, because && runs mv only when grep succeeds.",
+        "file10, file5 and file6 never appear in a, so grep fails for them and they stay in b. file3 and file4 both appear in a, so grep succeeds and they are moved into a, overwriting the existing copies.",
+        "Files file0, file1 and file2 are in a and are never touched. So after the script, the files left in b (the working directory after cd b) are file10, file5 and file6, which are options f, g and h."
+      ]
+    },
+    "se2001-2023-t1-endterm-an-q242": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The command s/.*/&\\n&/ runs sed once per line: .* matches the whole line, and the replacement writes that line, then a newline, then the same line again. So each input line is turned into two output lines.",
+        "This holds for every line, including empty lines (.* matches the empty string, which still gives an empty line followed by a newline) and a last line with no trailing newline (sed still ends that output line). So no line is skipped or merged.",
+        "Therefore b.txt has exactly twice as many lines as a.txt. The options that say equal, or a.txt plus 1, or a.txt plus 2 are wrong because they do not double the count. The option saying twice the number of lines in a.txt is correct."
+      ]
+    },
+    "se2001-2023-t1-endterm-an-q248": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c",
+        "d"
+      ],
+      "steps": [
+        "Each paragraph ends with a full stop, so the number of paragraphs equals the number of lines whose last character is a full stop. grep needs an end-of-line anchor $ and an escaped dot \\. to match that.",
+        "Option b, grep '.' book.txt, matches every line that contains at least one character, so it counts all non-empty lines, not just paragraphs. Option a is also wrong, since its pattern does not require the line to end with a full stop.",
+        "Option c, grep '.*\\.$' book.txt, matches any line that ends with a full stop, so piping it to wc -l gives the paragraph count. Option d, grep '\\.$' book.txt, also matches lines ending with a full stop and gives the same count.",
+        "So the correct options are c and d."
+      ]
+    },
+    "se2001-2023-t1-endterm-an-q247": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The loop's output is redirected to file2, so echo writes only the lines of file1 that match the pattern into file2, and diff file1 file2 prints to the terminal only if the two files differ.",
+        "Silence from diff therefore needs file1 and file2 to be identical after the run. Keeping only matching lines makes them identical only when every line of file1 starts and ends with a digit, or when file1 has no lines at all.",
+        "Option c is the only scenario that guarantees this. If file1 is empty, the loop does nothing, file2 is truncated to empty by the redirection, and diff compares two empty files and prints nothing.",
+        "Options a, b and d do not guarantee silence: the line count, a prior copy, or the old contents of file2 are overwritten by the script and do not decide the result, while lines not matching the pattern would make diff print differences."
+      ]
+    },
+    "se2001-2023-t1-endterm-an-q245": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Recall how bash expands array references: ${name[@]} expands to every element of the array, while a leading ! as in ${!name[@]} expands to the keys (indices) instead of the values.",
+        "Check the bare form $arr. Without braces and a subscript, it only refers to a single element (the key 0 for an associative array), so it does not print all values.",
+        "Check $arr[@]. Without braces, bash reads this as $arr followed by the literal text [@], so it does not expand the array at all.",
+        "The form ${arr[@]} with braces and the [@] subscript expands to all the values stored in the associative array, which is the one that prints every value."
+      ]
+    },
+    "se2001-2023-t1-endterm-an-q244": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Think about what each pipeline does with the output of ls: ls -t sorts entries newest first, ls -F marks directories with a trailing slash, and grep -v \"\\/$\" removes lines ending in a slash. The right function must sort by time, drop directories, keep only the first remaining entry, and pass it to vi as a file name.",
+        "Option a is wrong because ls piped into head is not a terminal, so ls lists names alphabetically rather than by time, and vi receives text on standard input instead of a file name. Option b is wrong because it hands every entry to vi, including directories, instead of just the single newest file.",
+        "Options c and d both use ls -tF and grep -v \"\\/$\\\", but in option c head -1 runs before grep. If the newest entry is a directory, grep then removes it and nothing is opened, so it does not reliably find the newest file.",
+        "Option d filters out directories first with grep -v, then head -1 keeps only the newest remaining regular file, and xargs vi opens that file. So option d is the function that opens the most recently modified file in the current directory."
+      ]
+    },
+    "se2001-2023-t1-endterm-an-q241": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In a crontab line the five time fields are read in order: minute, hour, day of month, month, day of week. Day of week 0 is Sunday and 1 is Monday.",
+        "The entry 0 4 * * 1 has minute 0, hour 4, and wildcards for day of month and month, so it runs at a fixed time on a fixed weekday.",
+        "Minute 0 and hour 4 give 04:00, and day of week 1 is Monday, so the script runs every Monday at 04:00. The option reading Every Monday at 04:00 is the correct one."
+      ]
+    }
+  }
+}

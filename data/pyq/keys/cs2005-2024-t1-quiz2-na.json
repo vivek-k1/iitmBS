@@ -1,0 +1,165 @@
+{
+  "paperId": "cs2005-2024-t1-quiz2-na",
+  "questions": {
+    "cs2005-2024-t1-quiz2-na-q170": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "The argument passed in main is a GoalScorer[] array, so the header must accept an array whose element type is GoalScorer, or a generic array type T[] where T is bounded by GoalScorer.",
+        "Option a is invalid because <?> is a wildcard, not an array type, so it cannot be used as the type of a parameter named players. Option c is invalid because its bound T extends Player would not accept a GoalScorer[] argument, since GoalScorer is a supertype of Player, not a subtype.",
+        "Option d, GoalScorer[] players, matches the argument type exactly and compiles. Option b, <T extends GoalScorer> void printHighestGoals(T[] players), is a valid generic method: T is inferred as GoalScorer in main, and getGoals() can be called on each element because T extends GoalScorer.",
+        "So the correct options are b and d."
+      ]
+    },
+    "cs2005-2024-t1-quiz2-na-q171": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "A stream filter keeps only the elements for which the lambda returns true, and map changes each element into something else. To print names of students in a range, the stream must still hold Student objects when forEach runs, so only filter steps can narrow the range.",
+        "Option b uses one filter with both conditions (gpa >= 3.0 && gpa <= 3.8), so it keeps Alice (3.5), Bob (3.2), Charlie (3.8) and David (3.0), and forEach prints their names. Option c chains two filters, one for gpa >= 3.0 and one for gpa <= 3.8, which keeps the same students, so it is also correct.",
+        "Option a uses map to turn each student into a boolean, so forEach gets Boolean values and s.name does not compile. Option d does the same thing after its first filter: map turns the students into booleans, so s.name fails. Both are wrong, so the answer is b and c."
+      ]
+    },
+    "cs2005-2024-t1-quiz2-na-q162": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The code block runs after the deque holds every character of the word, so it must compare characters from both ends, moving inwards, and return false as soon as a mismatch is found. Because the method's final line is return true, the block must return false on a mismatch.",
+        "Option a and option d both return true on a mismatch, so for \"hello\" (first h, last o) they would print true, which is wrong. Option b's loop condition size() < 0 never runs, so it always returns true and also gives true for \"hello\".",
+        "Option c loops while more than one character remains, comparing pollFirst() with pollLast(). For \"radar\" every pair matches and the single middle letter is left alone, so it returns true. For \"hello\" the first pair h and o differ, so it returns false. Option c also avoids the null problem that option d would hit on the middle character."
+      ]
+    },
+    "cs2005-2024-t1-quiz2-na-q168": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The loop walks the list with an Iterator, and the blank line must delete the current contestant when their points are below 5. The safe way to delete the current element during iteration is the iterator's own remove method, which takes no arguments.",
+        "Only Kiran has 4 points (below 5), so Kiran is the one to remove. Calling cList.remove(c) inside the loop would change the list behind the iterator's back, so the next call to it.next() would throw a ConcurrentModificationException instead of printing the output.",
+        "Iterator.remove() takes no argument, so it.remove(c) does not compile, and cList.remove() with no argument is also invalid. The only option that removes Kiran safely and produces [Sanju, Ram, John] is it.remove()."
+      ]
+    },
+    "cs2005-2024-t1-quiz2-na-q167": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Check-type exceptions: a method declared with throws must be called inside a try block, and when a thrown exception is caught, the catch block runs and skips the rest of the try block. Here getMessage() returns the text passed to the exception's constructor.",
+        "Trace the calls: s1 has marks 55.0, which is not below MINIMUM_MARKS (40.0), so checkResult prints \"Scored sufficient marks\" and nothing is thrown. Then s2 has marks 30.0, which is below 40.0, so it throws MinimumMarksException(\"Minimum marks not scored\").",
+        "The catch block prints \"Error: \" followed by the message, giving \"Error: Minimum marks not scored\". So the output is \"Scored sufficient marks\" then \"Error: Minimum marks not scored\", which is option a. Note that the Student class as written has no constructor taking a double, so new Student(55.0) would not compile; option a is the output the code is meant to produce if that constructor is assumed to exist."
+      ]
+    },
+    "cs2005-2024-t1-quiz2-na-q169": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "Zoo has no makeSound method, so a call on z directly cannot compile. The sound comes from the Animal object returned by createAnimal(), which is a public interface type, so its makeSound() can be called from outside Zoo even though Mammal and Bird are private.",
+        "After z.setCategory(\"Mammal\"), getCategory() returns the same interned literal \"Mammal\", so the == check is true and createAnimal() returns a Mammal, whose makeSound() prints \"Mammal making a sound\".",
+        "The options z.createAnimal().makeSound(); and ((Animal) z.createAnimal()).makeSound(); both call makeSound() on that Animal, and the cast in the second is redundant but valid. The option Animal a = z.createAnimal(); a.makeSound(); does the same through a variable. So these three are correct, and z.makeSound(); is wrong because it does not compile."
+      ]
+    },
+    "cs2005-2024-t1-quiz2-na-q163": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Cloning here is deep only one level down: Game.clone() calls super.clone(), which makes a shallow copy, then replaces student1 and student2 with fresh clones made by Student.clone(). So obj2 gets its own Student objects, while the strings are shared by reference but Java Strings are immutable.",
+        "obj2 = obj1.clone() makes obj2.student1 a new Student copy named Ramesh and obj2.student2 a new copy named Jogesh. Setting obj2.student1.studentName = \"Shubham\" changes only that new copy, so obj1.student1 still says Ramesh.",
+        "obj2.gameName = \"XYZ\" is a plain reassignment of obj2's own field, so obj1.gameName stays \"ABC\". The first line prints ABC : Ramesh and the second prints XYZ : Shubham, which is option c. Options a, b and d are wrong because each one changes obj1's student name or gameName incorrectly."
+      ]
+    },
+    "cs2005-2024-t1-quiz2-na-q157": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "A Map's containsKey(name) returns true only when the map has a key equal to name, and get(name) then returns the value stored under that key, so draw(name) either draws that shape or prints a not-found message.",
+        "The class DrawingBoard<T extends Shape> compiles cleanly: LINE 1 is valid because T is a declared type parameter, and LINE 2 is valid because m.get returns a T, which is a Shape, so s.draw() is allowed.",
+        "In main, dB.draw(\"circle\") finds the key and calls draw on the Circle, printing \"Drawing a Circle\". dB.draw(\"triangle\") finds no such key and prints \"Shape not found\". So the program prints both lines, which matches the option showing both outputs."
+      ]
+    },
+    "cs2005-2024-t1-quiz2-na-q159": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Assertions are only checked when the JVM runs with -ea, and a failed assert throws an AssertionError that stops the program at that point.",
+        "In main, a is 1 and b is -1. When validate(1, -1) is called, LINE 1 checks a > 0, which is 1 > 0 and is true, so no error there.",
+        "LINE 2 checks b >= 1, which is -1 >= 1 and is false, so an AssertionError is thrown at LINE 2. Execution never reaches the return, the division, or LINE 3, so the other options are wrong."
+      ]
+    },
+    "cs2005-2024-t1-quiz2-na-q164": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The stream keeps only the words whose length is greater than 5, then maps each remaining word to its first two characters (substring(0, 2)), and prints each result on its own line.",
+        "From the list, \"reluctant\" (9 letters), \"unpleasant\" (10 letters) and \"delicious\" (9 letters) pass the filter, while \"test\" (4) and \"away\" (4) are removed.",
+        "Taking the first two characters of each surviving word gives \"re\", \"un\" and \"de\", so the output is re, un, de on separate lines, which is option c."
+      ]
+    },
+    "cs2005-2024-t1-quiz2-na-q165": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The array cArr has static type Object[], and Object has no charge() method, so a call on an element needs a cast to a type that declares charge(), such as the interface Chargeable.",
+        "Option a does not compile because cArr[i] is treated as Object, which has no charge() method. Option c casts every element to SmartPhone, so the second element (a SmartWatch) causes a ClassCastException, and option d fails on the first element (a SmartPhone).",
+        "Casting each element to Chargeable compiles, and at run time each object's own charge() runs: the SmartPhone prints Charging SmartPhone and the SmartWatch prints Charging SmartWatch, which matches the required output. So the answer is option b."
+      ]
+    },
+    "cs2005-2024-t1-quiz2-na-q160": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A TreeMap keeps its keys in sorted (alphabetical) order, and a TreeSet also stores its elements sorted, so the printed order is alphabetical regardless of insertion order.",
+        "Checking each entry against the 4.0 threshold: Kartik (4.2), Mukesh (4.8) and Ramesh (4.5) are eligible and go into t1, while Shubham (3.5) and Suresh (3.8) go into t2.",
+        "Printing the sorted sets gives Eligible for Bonus: [Kartik, Mukesh, Ramesh] and Not Eligible for Bonus: [Shubham, Suresh], which is option b."
+      ]
+    },
+    "cs2005-2024-t1-quiz2-na-q166": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Type erasure replaces each type parameter with its bound: an unbounded T becomes Object, and a bounded T becomes its bound, so T[] becomes the bound's array type.",
+        "Applying this to max, the bound Comparable makes the method Comparable max(Comparable[] arr), and the return type T becomes Comparable too. Option b is wrong because it erases max's bound to Object, and option d is wrong because avg's return type would be Integer instead of Number.",
+        "The avg method, bounded by Number, becomes Number avg(Number[] arr). The count method has an unbounded T, so it becomes int count(Object[] arr). Option a is wrong because max and avg are erased to Object and Number[] in the wrong way, and option c is the only option with all three erasures correct."
+      ]
+    },
+    "cs2005-2024-t1-quiz2-na-q161": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The CODE BLOCK must loop over the List<Integer> called temp, counting the elements and adding each score to sum, so that sum/count gives the integer average. The loop variable must therefore have a type that matches the elements of temp, which are Integer values.",
+        "Option a declares the loop variable as the raw type List, but each element of temp is an Integer, so the loop does not compile. Option b declares the loop variable as List<Integer>, which again cannot hold an Integer element, so it also fails to compile.",
+        "Option c loops with an int variable i but then adds temp (the whole list) to sum instead of i, which does not compile. Option d loops with Integer i, increments count once per score and adds each score i to sum, which is exactly what is needed.",
+        "Option d is the correct code block. For Anil, sum is 126 and count is 3, giving 42; for Vikas, sum is 169 and count is 3, giving 56 (integer division)."
+      ]
+    }
+  }
+}

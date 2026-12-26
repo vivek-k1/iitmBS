@@ -1,0 +1,171 @@
+{
+  "paperId": "cs2001-2024-t3-quiz2-na",
+  "questions": {
+    "cs2001-2024-t3-quiz2-na-q26": {
+      "model": "claude-haiku-5-5",
+      "value": "9",
+      "steps": [
+        "A candidate key is a minimal set of attributes whose closure contains all of R(A,B,C,D,E). Attributes that never appear on a right-hand side must belong to every key, which helps narrow the search.",
+        "For F1, C and E never appear on a right side, so every key contains C and E. The closure of CE is ABCDE (E gives A, A gives B, and BC gives D), so {C,E} is the only candidate key and m = 1.",
+        "For F2, the dependencies B→C, C→E and E→AB form a cycle, so B, C and E each determine all attributes: B+ = C+ = E+ = ABCDE. A and D cannot form a key alone (AD+ = AD), so the candidate keys are {B}, {C} and {E}, giving n = 3.",
+        "For F3, the dependencies A→B→C→D→E→A form a single cycle, so each of A, B, C, D and E alone has the full closure. Each is a minimal key, giving p = 5.",
+        "Therefore m + n + p = 1 + 3 + 5 = 9."
+      ]
+    },
+    "cs2001-2024-t3-quiz2-na-q20": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Two sets of functional dependencies are equivalent exactly when each one covers the other, meaning every FD in one can be derived from the other using closure. So check whether F derives every FD of G, and whether G derives every FD of F.",
+        "F covers G: under F, the closure of A is {A, B, C} because A gives B, then AB gives C. So A → BC follows from F. Under F, the closure of D is {D, A, C, E} because D gives AC and E. So D → AE follows from F.",
+        "G covers F: under G, A → BC gives A → B and A → C, so A → B and AB → C both follow. Under G, D → AE gives D → A, and then A → C gives D → C, so D → AC follows; D → E also follows directly from D → AE.",
+        "Since each set covers the other, F and G are functionally equivalent. So the option stating that F and G are functionally equivalent is the correct one."
+      ]
+    },
+    "cs2001-2024-t3-quiz2-na-q19": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Find the key first. OrderID determines CustomerID, ProductID and OrderDate, and ProductID determines Quantity and SalespersonID, so OrderID's closure is all six attributes. OrderID is the only candidate key, so any FD whose left side is not a superkey (ProductID or SalespersonID) breaks BCNF.",
+        "Check option a. Order_Details(OrderID, ProductID, OrderDate) has key OrderID, so it is in BCNF. Product_Details(ProductID, Quantity, SalespersonID) has key ProductID, which is the left side of its FDs, so it is in BCNF. Sales_Details(SalespersonID, CustomerID) has key SalespersonID, so it is in BCNF.",
+        "The split is lossless. Order_Details and Product_Details share ProductID, which is a key of Product_Details, and Product_Details and Sales_Details share SalespersonID, which is a key of Sales_Details. All attributes are covered and the FDs are preserved.",
+        "Option b fails because Order_Details(OrderID, ProductID, SalespersonID) still has ProductID determining SalespersonID with ProductID not a superkey. Option c fails because Sales_Details(SalespersonID, CustomerID, OrderDate) keeps SalespersonID determining CustomerID with SalespersonID not a superkey. Option d is lossy because Order_Details and Sales_Details have only CustomerID in common, which does not determine either side, so the join cannot recover SalespersonID. So the answer is option a."
+      ]
+    },
+    "cs2001-2024-t3-quiz2-na-q25": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c",
+        "d"
+      ],
+      "steps": [
+        "An SQL injection works when the added condition makes the WHERE clause true for every row, so the query returns the whole users table. Check each option by asking whether its WHERE clause is always true and whether it is valid SQL.",
+        "Option a gives WHERE userid = 160 or 1<>1. Since 1<>1 is always false, the condition reduces to userid = 160, so only one row comes back. Option b uses userid IS 160, which is invalid SQL because IS only accepts NULL, TRUE or FALSE, so the statement fails with a syntax error.",
+        "Option c gives WHERE userid = 160 or 1=1. Since 1=1 is always true, every row satisfies the condition, so all user IDs, names and passwords are returned. Option d gives WHERE userid = 160 or 99=99. Since 99=99 is always true, every row is returned in the same way.",
+        "So the statements that retrieve all rows are option c and option d."
+      ]
+    },
+    "cs2001-2024-t3-quiz2-na-q27": {
+      "model": "claude-haiku-5-5",
+      "value": "3",
+      "steps": [
+        "Find the candidate keys first. A never appears on a right-hand side, so it is in every key, and A+ = ABC, so A alone is not a key. Using F, G or I with A works: AF+ = AG+ = AI+ = all attributes, so the keys are AF, AG and AI. Since A→BC has a left side that is not a superkey, R is not in BCNF.",
+        "Split R on A→BC into R1(ABC) and R2(AFGHIJ). R1 is in BCNF because A is its key.",
+        "In R2, the dependencies F→GH, G→I and I→F all have left sides that determine every attribute of FGHI, so FGHI is in BCNF. Put AF→J into its own relation AFJ, whose only dependency AF→J has key AF, so AFJ is in BCNF too.",
+        "The decomposition is R1(ABC), R2(AFJ), R3(FGHI). Every dependency sits inside one relation (A→BC in ABC, AF→J in AFJ, F→GH, G→I and I→F in FGHI), so it is dependency preserving, and the splits are on keys (A and F), so it is lossless. Two relations cannot achieve both goals, so the minimum is 3."
+      ]
+    },
+    "cs2001-2024-t3-quiz2-na-q16": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "A decomposition is lossless only if the chase (tableau) test produces a row with all attributes distinguished, and it is dependency preserving only if the union of the projected FDs implies the original set F.",
+        "Attribute D appears in none of M1, M2 or M3, so the join of the three relations can never recover D. Running the chase confirms this: the Y→A and Z→BC steps make row 1 distinguished on W, X, Y, Z, A, B, C, but D stays non-distinguished in every row, so the decomposition is lossy.",
+        "Projecting F gives M1: WX→YZ, M2: Y→A, M3: Z→BC. The dependency A→D is not in the union, and A+ under this union is just {A}, so A→D is lost and the decomposition is not dependency preserving.",
+        "So the decomposition is lossy and not dependency preserving, which is option d."
+      ]
+    },
+    "cs2001-2024-t3-quiz2-na-q17": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Armstrong's axioms let us combine given dependencies: augmentation (if X → Y then XZ → YZ) and transitivity (if X → Y and Y → Z then X → Z). Reflexivity only gives trivial dependencies, so it cannot produce A → C, which is already given.",
+        "The given dependency A → C is in the set F. Augmenting it with D gives AD → CD, which is a valid derivation by augmentation.",
+        "The given dependency CD → F is also in F. Transitivity applied to AD → CD and CD → F gives AD → F. Option d states exactly this chain, so it is the correct derivation. The other options are wrong because option a uses reflexivity to get CD → F (not trivial), option b wrongly claims reflexivity gives A → C, and option c uses augmenting with CD → F, which is not a valid way to reach AD → F."
+      ]
+    },
+    "cs2001-2024-t3-quiz2-na-q28": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Disk capacity is the total number of surfaces times tracks per surface times sectors per track times bytes per sector.",
+        "The disk has 4 platters with 2 surfaces each, so 8 surfaces. Multiplying: 8 × 1024 tracks × 2048 sectors × 512 bytes.",
+        "In powers of two this is 2^3 × 2^10 × 2^11 × 2^9 = 2^33 bytes, which equals 8 GB. The 8 MB and 16 MB options are far too small, and 16 GB is off by a factor of two.",
+        "The capacity of the disk is 8 GB, option d."
+      ]
+    },
+    "cs2001-2024-t3-quiz2-na-q24": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "Find the candidate keys first. The closure of (studentName, class) includes classTeacher and then class, so it is a key. Similarly, the closure of (studentName, classTeacher) includes class, so it is also a key. Every attribute (studentName, class, classTeacher) is therefore prime.",
+        "Check 2NF. Since every attribute is prime, no non-prime attribute can depend partially on a key, so the relation is in 2NF.",
+        "Check 3NF. The dependency classTeacher -> class has a non-superkey on the left, but class is prime, which satisfies 3NF. The other dependency has a superkey on the left, so the relation is in 3NF.",
+        "Check BCNF. classTeacher -> class has classTeacher as a non-superkey determinant, so the relation is not in BCNF. This means the relation is in 2NF and 3NF but not BCNF, so options a and d are correct, while b and c are wrong."
+      ]
+    },
+    "cs2001-2024-t3-quiz2-na-q18": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Find the candidate key first. Starting from {StudentID, CourseID}, the closure picks up InstructorID (from the first FD), then CourseName (from CourseID) and InstructorName (from InstructorID), so the closure is all attributes. The only candidate key is {StudentID, CourseID}, and the prime attributes are StudentID and CourseID.",
+        "Check 2NF. The FD CourseID -> CourseName has a proper part of the key (CourseID) determining a non-prime attribute (CourseName), which is a partial dependency. So the relation is not in 2NF, and the same holds for InstructorID -> InstructorName.",
+        "Since 2NF fails, the relation cannot be in 3NF or BCNF either. It is in 1NF, because all attribute values are atomic, so the highest normal form achieved is 1NF (option a), not 2NF, 3NF or BCNF."
+      ]
+    },
+    "cs2001-2024-t3-quiz2-na-q23": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "In a binary search tree, each node's value is inserted by going left when the new value is smaller and right when it is larger, starting from the root. So an insertion order gives the tree exactly when every value lands in the right place as it is inserted.",
+        "Option a (24, 60, 48, 72, 12, 36, 96, 84, 108) builds the tree in Figure 1: 12 goes left of 24, 60 right of 24, 48 left of 60, 72 right of 60, 36 left of 48, 96 right of 72, 84 left of 96, and 108 right of 96. This matches the figure.",
+        "Option d (24, 12, 60, 72, 96, 48, 84, 36, 108) also builds the same shape: 12 left of 24, 60 right of 24, 72 right of 60, 96 right of 72, 48 left of 60, 84 left of 96, 36 left of 48, and 108 right of 96. This also matches the figure.",
+        "Option b fails because 84 is inserted before 96, so 96 ends up as the right child of 84 rather than 84 being its left child. Option c fails because 108 is inserted directly after 72, so it becomes the right child of 72 instead of a child of 96. Both are wrong.",
+        "The correct options are a and d."
+      ]
+    },
+    "cs2001-2024-t3-quiz2-na-q29": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Rotational latency is the average time to wait for the desired sector to rotate under the head, which is taken as half of one full rotation. The seek time does not affect it.",
+        "The disk rotates at 8000 revolutions per minute, so one revolution takes 60000 ms / 8000 = 7.5 ms.",
+        "The rotational latency is half of this, which is 3.75 ms, so the answer is option a."
+      ]
+    },
+    "cs2001-2024-t3-quiz2-na-q21": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Find the candidate keys first. Q+ = {Q, M, N, O, P} and OP+ = {O, P, Q, M, N}, so Q and OP are the candidate keys, and the prime attributes are Q, O and P. Recall that a relation is in BCNF only if every non-trivial FD has a superkey on its left side.",
+        "R is not in BCNF because N -> P has N, which is not a superkey, on its left side. So option a is false. R is also not in 3NF, since M -> N has M not a superkey and N not prime.",
+        "Option b is false because 3NF synthesis always preserves all dependencies, so a 3NF decomposition does not necessarily lose any.",
+        "Any BCNF decomposition must split on a violating FD (N -> P, M -> NO or Q -> M), and each split loses a dependency. For example, splitting on N -> P gives (N,P) and (M,N,O,Q), which loses OP -> Q. So option d is correct and option c is false."
+      ]
+    },
+    "cs2001-2024-t3-quiz2-na-q22": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "A relation is in 4NF when every non-trivial FD or multivalued dependency has a superkey on its left side. Here the key of the full relation is (doctor_id, patient_id, medicine_id), since doctor_id alone only determines doctor_name and the two multivalued dependencies.",
+        "Splitting by the single-attribute FDs gives (doctor_id, doctor_name), (patient_id, patient_name), (medicine_id, medicine_name). The remaining part (doctor_id, patient_id, medicine_id) still has the MVDs doctor_id ->> patient_id and doctor_id ->> medicine_id, where doctor_id is not a superkey, so it must be split further into (doctor_id, patient_id) and (doctor_id, medicine_id).",
+        "Option d gives exactly these relations: (doctor_id, doctor_name), (patient_id, patient_name), (medicine_id, medicine_name), (doctor_id, patient_id) and (doctor_id, medicine_id). Each one has only trivial dependencies or a key on the left, so the decomposition is in 4NF.",
+        "Option b keeps (doctor_id, patient_id, medicine_id), which still has the non-trivial MVD doctor_id ->> patient_id with doctor_id not a superkey, so it is not in 4NF. Option c keeps patient_name with doctor_id, so patient_id -> patient_name has a non-superkey on the left and it is not even in BCNF. Option a loses the MVD information and the joins do not recover the original relation. So the answer is d."
+      ]
+    }
+  }
+}

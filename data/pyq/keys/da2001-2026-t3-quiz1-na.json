@@ -1,0 +1,173 @@
+{
+  "paperId": "da2001-2026-t3-quiz1-na",
+  "questions": {
+    "da2001-2026-t3-quiz1-na-q16": {
+      "model": "claude-haiku-5-5",
+      "value": "4",
+      "steps": [
+        "For a pooling layer, the output side length is floor((n + 2p - k) / s) + 1, where n is the input size, p the padding, k the window size and s the stride.",
+        "Here n = 4, p = 1, k = 3 and s = 2, so each side gives floor((4 + 2 - 3) / 2) + 1 = floor(1.5) + 1 = 2. The output is therefore 2 x 2.",
+        "The number of elements in the output feature map is 2 x 2 = 4."
+      ]
+    },
+    "da2001-2026-t3-quiz1-na-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall how U-Net works: the encoder downsamples to capture what is in the image, the decoder upsamples back to full resolution, and skip connections carry features from the encoder to the decoder.",
+        "Statement I is true: the encoder lowers spatial resolution while increasing channel count, which captures the semantic content (what is in the image). Statement II is also true: the decoder upsamples the low-resolution maps to a full-resolution per-pixel segmentation map.",
+        "Statement III is false: upsampling alone cannot restore the fine detail lost during downsampling, so exact boundaries need skip connections. Statement IV is true for the same reason: skip connections pass edges and exact boundary information from the encoder to the decoder.",
+        "Statements I, II and IV are true and III is false, so the correct option is the one listing I, II and IV only."
+      ]
+    },
+    "da2001-2026-t3-quiz1-na-q2": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "With a one-hot target, cross-entropy loss reduces to the negative natural log of the probability the model assigns to the true class.",
+        "A uniform distribution over 10 classes gives every class probability 1/10, so the probability of the true class is 0.1.",
+        "The loss is therefore -ln(1/10) = ln(10) ≈ 2.303. The option ln(10) ≈ 2.303 is correct; 0 would need a probability of 1 for the true class, and -ln(10) is negative, which a loss cannot be."
+      ]
+    },
+    "da2001-2026-t3-quiz1-na-q13": {
+      "model": "claude-haiku-5-5",
+      "value": "23",
+      "steps": [
+        "The key ideas are column sums with sum(dim=0), row-wise argmax with argmax(dim=1), and flattened argmax with argmax() over all elements, plus indexing a tensor with a tensor of indices.",
+        "Here x = [[3, 7, 2], [9, 1, 5]]. Column sums give a = [12, 8, 7]. Row-wise argmax gives b = [1, 0] (7 is at index 1 in row 0, 9 is at index 0 in row 1). Flattened argmax gives d = 3, since the maximum 9 is at position 3 of the flattened tensor.",
+        "a[b] = a[[1, 0]] = [8, 12], whose sum is 20. Adding d = 3 gives 23. Because x is a float tensor, the result is a float tensor, so .item() returns 23.0 and that is what is printed."
+      ]
+    },
+    "da2001-2026-t3-quiz1-na-q3": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "torchvision's transforms.Normalize(mean, std) maps each pixel x to (x - mean) / std, where mean and std are the per-channel values passed in.",
+        "Here the mean is 0.2860 and the std is 0.3530, and the raw intensity is x = 0, so the computation is (0 - 0.2860) / 0.3530.",
+        "This gives -0.2860 / 0.3530, which is about -0.8102, so the normalized value rounds to -0.810, matching option c."
+      ]
+    },
+    "da2001-2026-t3-quiz1-na-q4": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The receptive field of a neuron grows layer by layer using the formula RF_new = RF_prev + (kernel size - 1) * jump, where jump is the product of all earlier strides.",
+        "The first Conv2d has kernel size 3 and stride 1, so its receptive field is 3 and the accumulated jump is 1.",
+        "The second Conv2d has kernel size 3, so it adds (3 - 1) * 1 = 2 to the receptive field, giving 3 + 2 = 5. Its stride of 2 only affects the jump for later layers, not this neuron's receptive field.",
+        "A single neuron in the second convolutional layer therefore sees a 5 x 5 region of the original input image, which is option b. The 3 x 3 option only counts the second layer's kernel, and the 7 x 7 and 9 x 9 options wrongly add the stride or double-count the kernels."
+      ]
+    },
+    "da2001-2026-t3-quiz1-na-q9": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The printed value is the total number of trainable parameters, found by summing p.numel() over model.parameters(). Each nn.Linear layer with in features i and out features o has i*o weights plus o biases. Flatten, ReLU and Dropout have no parameters.",
+        "hidden1 is Linear(784, 128): 784*128 + 128 = 100480 parameters.",
+        "hidden2 is Linear(128, 64): 128*64 + 64 = 8256 parameters, and output is Linear(64, 10): 64*10 + 10 = 650 parameters.",
+        "Adding them gives 100480 + 8256 + 650 = 109386, which matches option b. The forward pass changes nothing about the count, so the printed value is 109386."
+      ]
+    },
+    "da2001-2026-t3-quiz1-na-q8": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A freshly created nn.Module is in training mode, and nn.Dropout only randomly zeroes activations (and rescales the rest) in training mode. Wrapping a call in torch.no_grad() only turns off gradient tracking; it does not change the mode or switch dropout off.",
+        "The input x is created once with torch.randn and reused for both calls, so the input is identical in out1 and out2. However, each forward pass draws a new random dropout mask on the hidden layer, so the two passes zero different units and produce different outputs.",
+        "So torch.allclose(out1, out2) returns False, and option c is the correct answer. The other options are wrong: no_grad does not disable dropout, the same input does not guarantee the same output while dropout is active, and x is sampled only once, not on each call."
+      ]
+    },
+    "da2001-2026-t3-quiz1-na-q11": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "e"
+      ],
+      "steps": [
+        "Each MaxPool2d(2) floors the size in half, and each ConvTranspose2d doubles it. The skip concatenation needs the upsampled map to match the encoder map exactly, so the input size H must survive four halvings with no remainder at any level, which means H must be divisible by 16.",
+        "Check 256: 256 → 128 → 64 → 32 → 16, and upsampling 16 → 32 → 64 → 128 → 256 matches every level exactly, so it works.",
+        "Check 224 and 96: both are divisible by 16 (224 = 16×14, 96 = 16×6). Their halvings are 224 → 112 → 56 → 28 → 14 and 96 → 48 → 24 → 12 → 6, and doubling back matches every skip map, so both work.",
+        "Check 100 and 572: 100 → 50 → 25, and 25 is odd, so the floor pooling gives 12 and upsampling gives 24, which does not match 25. Likewise 572 → 286 → 143 (odd) → 71, and upsampling gives 142, which does not match 143. Both fail with a concatenation shape mismatch.",
+        "The inputs that run without error are 256, 224 and 96, so the answer is options a, c and e."
+      ]
+    },
+    "da2001-2026-t3-quiz1-na-q7": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "For a Conv2d layer, each spatial output size is floor((input size + 2 × padding − kernel size) / stride) + 1, and the batch size is kept while the channel count becomes out_channels.",
+        "Here the input is 16 × 3 × 32 × 32, so the batch is 16 and out_channels is 8. For each spatial dimension: (32 + 2×1 − 5) / 2 = 29 / 2 = 14.5, floor gives 14, and adding 1 gives 15.",
+        "So y has shape [16, 8, 15, 15]. The option with 16 and 8 channels is right, while the 14 × 14 option ignores the padding of 1 in the size calculation, and the options with 5 or 3 channels confuse kernel size or in_channels with out_channels."
+      ]
+    },
+    "da2001-2026-t3-quiz1-na-q10": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "Gradients can only be tracked for floating point (or complex) tensors, so passing requires_grad=True to an integer tensor raises a RuntimeError.",
+        "Line 1 builds torch.tensor([1, 2, 3]) from Python integers, which gives an int64 tensor, so requires_grad=True fails. Line 4 is the same problem: torch.arange(5) with integer arguments produces an int64 tensor, so requires_grad=True also fails.",
+        "Line 2 uses float literals (1., 2., 3.), so it gives a float tensor and works. Line 3 creates a float32 tensor and calls requires_grad_(), which is an in-place method that is valid on floating point tensors, so it works too. The correct answers are Line 1 and Line 4."
+      ]
+    },
+    "da2001-2026-t3-quiz1-na-q14": {
+      "model": "claude-haiku-5-5",
+      "value": "0.0009765",
+      "steps": [
+        "By the chain rule, da5/da0 is the product of w_k times sigma'(z_k) over k = 1 to 5, where z_k = w_k a_(k-1) + b_k is the pre-activation of neuron k.",
+        "The sigmoid derivative sigma'(z) = sigma(z)(1 - sigma(z)) is largest at z = 0, where it equals 1/4, and |w_k| is at most 1. So the absolute value of the product is at most (1/4)^5 = 1/1024 = 0.0009765625.",
+        "This bound is reached by setting every w_k = 1 and choosing biases so that each z_k = 0. Then a_1 = 0.5 after the first neuron, and b_2 = -0.5, b_3 = -0.5, b_4 = -0.5, b_5 = -0.5 keep every later z_k at 0, with b_1 = -a_0 for the first neuron. So the largest possible value is 1/1024, which is 0.000977 to six decimal places."
+      ]
+    },
+    "da2001-2026-t3-quiz1-na-q12": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Receptive field grows by (kernel size - 1) times the product of the strides of all earlier layers. Use this rule on the three convolutions, tracking the jump (product of earlier strides) at each layer.",
+        "With stride 1 in the second convolution, the field is 3, then 3 + 2 = 5, then 5 + 2 × 1 = 7, so 7×7 matches one 7×7 convolution (option a is true). With stride 2 as written, the field is 3, then 5 with jump 2, then 5 + 2 × 2 = 9, so option b is true. Skipping positions with stride 2 enlarges the receptive field, so option c is false.",
+        "Parameters: conv1 has 3×16×9 + 16 = 448, conv2 has 16×32×9 + 32 = 4640, conv3 has 32×64×9 + 64 = 18496, for a total of 23584. A single 7×7 conv from 3 to 64 channels has 3×64×49 + 64 = 9472 parameters, which is fewer, so option d is true."
+      ]
+    },
+    "da2001-2026-t3-quiz1-na-q6": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "PyTorch accumulates gradients in the .grad attribute across successive backward() calls rather than replacing them, so the value after both calls is the sum of the two derivatives.",
+        "The first graph is y = x * x with x = 2.0, so the first backward() gives dy/dx = 2x = 4 and x.grad becomes 4.",
+        "The second graph z = 3 * x is a new, separate computation, so calling z.backward() does not raise an error. It adds dz/dx = 3 to the existing gradient, giving 4 + 3 = 7, so the printed value is 7 and not 4, 3, or an error."
+      ]
+    },
+    "da2001-2026-t3-quiz1-na-q15": {
+      "model": "claude-haiku-5-5",
+      "value": "163696",
+      "steps": [
+        "The script prints the total number of trainable parameters: each Conv2d layer contributes (in_channels × out_channels × kernel_h × kernel_w) weights plus out_channels biases, and the MaxPool2d layer has no parameters.",
+        "Branch b1 (Conv 192→64, 1×1) gives 12288 + 64 = 12352. Branch b2 gives (192→96, 1×1: 18432 + 96 = 18528) plus (96→128, 3×3: 110592 + 128 = 110720), a total of 129248.",
+        "Branch b3 gives (192→16, 1×1: 3072 + 16 = 3088) plus (16→32, 5×5: 12800 + 32 = 12832), a total of 15920. Branch b4 has only its 1×1 conv (192→32: 6144 + 32 = 6176) since the max-pool is parameter-free.",
+        "Adding all branches: 12352 + 129248 + 15920 + 6176 = 163696, so the printed output is 163696."
+      ]
+    }
+  }
+}

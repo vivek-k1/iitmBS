@@ -1,0 +1,155 @@
+{
+  "paperId": "cs2007-2025-t2-quiz2-na",
+  "questions": {
+    "cs2007-2025-t2-quiz2-na-q167": {
+      "model": "claude-haiku-5-5",
+      "value": "0",
+      "steps": [
+        "To classify a point, start at the root node and follow the branch whose condition the point satisfies until you reach a leaf box, which gives the predicted class.",
+        "For the point (2, 2), the root test is f1 ≤ 1.5. Since f1 = 2 is greater than 1.5, the 'No' branch is taken, which leads to the node testing f2 < 0.",
+        "At the node f2 < 0, the value f2 = 2 is not less than 0, so the 'No' branch is taken, which ends at a leaf labelled 0. The other leaf labelled 1 is only reached when f2 < 0, so it does not apply here.",
+        "The prediction for the new datapoint (2, 2) is 0."
+      ]
+    },
+    "cs2007-2025-t2-quiz2-na-q162": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Under the model y = w^T x + e with Gaussian noise e ~ N(0, sigma^2), each y_i given x_i is Gaussian with mean w^T x_i and variance sigma^2, so the conditional log-likelihood of the whole dataset is a sum of Gaussian log-densities.",
+        "Writing it out gives log-likelihood = -(n/2) log(2 pi sigma^2) - (1/(2 sigma^2)) times the sum of (y_i - w^T x_i)^2. The first term and the factor 1/(2 sigma^2) do not depend on w, and the factor is positive, so maximizing over w is the same as minimizing the sum of squared errors.",
+        "The sum of squared errors is the squared Euclidean norm ||y - X^T w||^2 from the question, so the statement is TRUE (option a). The FALSE option would only be right if the noise were not Gaussian or the log-likelihood were not maximized, and neither is the case here."
+      ]
+    },
+    "cs2007-2025-t2-quiz2-na-q161": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The new objective is the sum of squared residuals over all points. Duplicating every point of D doubles the original loss, so the new loss equals 2 times the original loss plus the loss on the 10 added points.",
+        "The 10 added points lie exactly on the line y = x^T w*, so their residual is zero at w*. Hence the new loss at w* equals 2 times the minimum of the original loss.",
+        "For any other w, the new loss is at least 2 times the original loss at w, which is at least 2 times the original minimum. So w* minimises the new objective.",
+        "Since w* is the unique solution of the original problem, the data matrix has full column rank, and this still holds after duplication. The new objective is therefore strictly convex and its minimiser is unique, so the new solution is exactly w*. The statement is TRUE (option a)."
+      ]
+    },
+    "cs2007-2025-t2-quiz2-na-q160": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "With Gaussian noise and a Gaussian prior on w, the MLE is ordinary least squares and the MAP estimate is ridge regression, whose penalty strength is set by the prior variance and lambda. MSE splits into squared bias plus variance, so an biased estimator can have lower total MSE than an unbiased one.",
+        "Option a is false: the MLE is unbiased, but being unbiased does not guarantee the lowest MSE, because its variance can be large. Option b is false: using a prior does not make MAP better for every data set, since a wrong or strong prior adds bias.",
+        "Option d is false: the MSE of the MLE and the MAP estimate differ whenever the prior has a nonzero effect, and this gap is largest when the sample size is small. Option c is true: for a suitable lambda > 0, the variance reduction from the MAP penalty outweighs the bias it adds, so the MAP (ridge) estimator has lower MSE than the MLE (classic Hoerl-Kennard result).",
+        "Only statement c is correct."
+      ]
+    },
+    "cs2007-2025-t2-quiz2-na-q159": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The right choice is the setting that generalises best, so look at validation error first and use training error as a check that the model still fits the training data reasonably well.",
+        "Validation errors are 160, 150, 190 and 180 for settings 1 to 4. Setting 2 has the lowest validation error (150), and its training error of 145 is also fairly low, so it balances fit and generalisation.",
+        "Setting 3 has the lowest training error (140), but its validation error of 190 is the highest, so it is overfitting and generalises poorly. Setting 1 has many iterations but a validation error of 160, which is not the lowest. Setting 4 has the highest training and validation errors (170 and 180), so the high learning rate does not help.",
+        "Option b is the answer: Setting 2, because it has the lowest validation error and a relatively low training error, which indicates good generalisation."
+      ]
+    },
+    "cs2007-2025-t2-quiz2-na-q169": {
+      "model": "claude-haiku-5-5",
+      "value": "1",
+      "steps": [
+        "Naive Bayes picks the class y that maximises P(y) times P(f1 | y) times the Gaussian density of f2 given y, since the two features are independent given the class.",
+        "For x_test = [0, 1.5]: P(f1 = 0 | y = 0) = 1 - 0.4 = 0.6 and P(f1 = 0 | y = 1) = 1 - 0.5 = 0.5. The priors are P(y = 0) = 0.6 and P(y = 1) = 0.4.",
+        "The Gaussian part at f2 = 1.5 gives exp(-1.125)/sqrt(2*pi) for class 0 (mean 0) and exp(-0.125)/sqrt(2*pi) for class 1 (mean 1). The common factor 1/sqrt(2*pi) cancels when comparing.",
+        "Score for class 0 is 0.6 * 0.6 * exp(-1.125), about 0.117. Score for class 1 is 0.4 * 0.5 * exp(-0.125), about 0.177. The class 1 score is larger, so the model predicts y = 1."
+      ]
+    },
+    "cs2007-2025-t2-quiz2-na-q164": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "A generative model learns the joint distribution p(x, y), which means it models how the features x are generated given the label y. A discriminative model learns the conditional p(y|x) directly, without modelling how x is produced.",
+        "Option a is true: a generative model is concerned with how the features are generated. Option c is also true: a discriminative model models p(y|x), with y the label and x the feature.",
+        "Option b is false, because a discriminative model does not care how features are generated. Option d is false, because modelling p(y|x) is the discriminative approach, not the generative one. Option e is false, because Gaussian Naive Bayes models p(x|y) and p(y), so it is a generative model.",
+        "So the correct options are a and c."
+      ]
+    },
+    "cs2007-2025-t2-quiz2-na-q170": {
+      "model": "claude-haiku-5-5",
+      "value": "0.97",
+      "steps": [
+        "The entropy of a node is H = -sum of p_i log2(p_i), where p_i is the fraction of examples in each class at that node. For the root node, use all 1000 patients, not the split by headache.",
+        "At the root, positive patients are 300 + 100 = 400 and negative patients are 50 + 550 = 600. So p(positive) = 0.4 and p(negative) = 0.6.",
+        "Substitute into the formula: H = -0.4 × log2(0.4) - 0.6 × log2(0.6) = 0.4 × 1.32 + 0.6 × 0.74 = 0.528 + 0.444 = 0.972, which rounds to 0.97 to two decimal places."
+      ]
+    },
+    "cs2007-2025-t2-quiz2-na-q168": {
+      "model": "claude-haiku-5-5",
+      "value": "0.24",
+      "steps": [
+        "Naive Bayes assumes the features are independent given the class, so P(x | y=0) is the product of P(f1 | y=0) and the Gaussian density of f2 under class 0.",
+        "For x_test = [0, 0]: P(f1=0 | y=0) = 1 - 0.4 = 0.6, since the estimate of P(f1=1 | y=0) is 0.4. The Gaussian density of f2=0 under Normal(0,1) is 1/sqrt(2*pi), about 0.3989.",
+        "Multiply the two parts: 0.6 * 0.3989 = 0.2393, which is 0.24 to two decimal places."
+      ]
+    },
+    "cs2007-2025-t2-quiz2-na-q166": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Trace the tree from the root. A point gets label 1 only at the two leaves that output 1: the leaf reached by f1 < 0 and f2 > 1.5, and the leaf reached by f1 > 1.5 and f2 < 0. Every other leaf outputs 0.",
+        "So the positive (green) regions must be the top-left area where f1 < 0 and f2 > 1.5, and the bottom-right area where f1 > 1.5 and f2 < 0. Everything else should be negative (red).",
+        "Option a is wrong because its upper green block sits between f1 = 0 and f1 = 1.5, not left of f1 = 0. Option c is wrong because its upper green block is on the right side (f1 > 1.5, f2 > 0). Option d is wrong because its green region is the upper-left block with f2 > 0 and f1 < 1.5, which does not match the tree.",
+        "Option b matches exactly: its green regions are the top-left block (f1 < 0, f2 > 1.5) and the bottom-right block (f1 > 1.5, f2 < 0), with the rest red. So option b is the correct decision boundary."
+      ]
+    },
+    "cs2007-2025-t2-quiz2-na-q165": {
+      "model": "claude-haiku-5-5",
+      "value": "4.2",
+      "steps": [
+        "A k-NN regressor predicts the average label of the k training points that are closest to the test point, using Euclidean distance between feature vectors.",
+        "Distances from the test point (3, 2) are: (1,2) is 2; (2,1) is about 1.414; (3,3) is 1; (4,2) is 1; (5,3) is about 2.236; (6,1) is about 3.162. The three nearest are (3,3), (4,2) and (2,1).",
+        "Their labels are 5.1, 4.7 and 2.8, so the prediction is (5.1 + 4.7 + 2.8) / 3 = 12.6 / 3 = 4.2."
+      ]
+    },
+    "cs2007-2025-t2-quiz2-na-q157": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Each label is Gaussian with mean log(w x_i) and variance 1, so the likelihood is a product of exp(-(y_i - log w - log x_i)^2 / 2) terms. Maximising the likelihood is the same as minimising the sum of squared residuals (y_i - log w - log x_i)^2 over w.",
+        "Set the derivative of the log-likelihood with respect to log w to zero. This gives the sum of (y_i - log w - log x_i) equal to zero, so log w = (1/n) times the sum of (y_i - log x_i).",
+        "Exponentiating gives w_MLE = exp((1/n) times the sum of (y_i - log x_i)). This is the expression in the first option, where the y_i and log x_i terms are subtracted inside the average. The other options either multiply x_i into y_i or drop the log w structure, so they are wrong."
+      ]
+    },
+    "cs2007-2025-t2-quiz2-na-q158": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The MAP estimate maximises likelihood times prior, which is the same as minimising the negative log-posterior. Both the likelihood term and the prior term are Gaussian, so each contributes a squared-norm penalty scaled by its variance.",
+        "The likelihood y | x ~ Normal(w^T x, σ²) gives a negative log-likelihood of (1/(2σ²))·||y − X^T w||² plus a constant. The prior w ~ Normal(0, γ²I) gives a negative log-prior of (1/(2γ²))·||w||² plus a constant.",
+        "Adding these and multiplying through by 2σ² gives ||y − X^T w||² + (σ²/γ²)·||w||². Matching this to the given form ||y − X^T w||² + λ||w||² gives λ = σ²/γ², which is option c. Option b has the ratio inverted, and options a and d do not have the correct form."
+      ]
+    },
+    "cs2007-2025-t2-quiz2-na-q171": {
+      "model": "claude-haiku-5-5",
+      "value": "0.36",
+      "steps": [
+        "Information gain is the parent node entropy minus the weighted average entropy of the child nodes, where each child is weighted by its share of the 1000 patients.",
+        "The root has 400 positive and 600 negative patients, so its entropy is -0.4 log2(0.4) - 0.6 log2(0.6) = 0.4(1.32) + 0.6(0.74) = 0.972. The headache-present branch has 350 patients (300 positive, 50 negative), with entropy 0.86(0.22) + 0.14(2.84) = 0.5868. The headache-absent branch has 650 patients (100 positive, 550 negative), with entropy 0.15(2.74) + 0.85(0.23) = 0.6065.",
+        "The weighted child entropy is 0.35(0.5868) + 0.65(0.6065) = 0.2054 + 0.3942 = 0.5996. So the information gain is 0.972 - 0.5996 = 0.3724, which is 0.37 to two decimal places."
+      ]
+    }
+  }
+}

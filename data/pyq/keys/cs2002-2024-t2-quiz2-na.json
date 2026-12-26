@@ -1,0 +1,178 @@
+{
+  "paperId": "cs2002-2024-t2-quiz2-na",
+  "questions": {
+    "cs2002-2024-t2-quiz2-na-q27": {
+      "model": "claude-haiku-5-5",
+      "value": "14",
+      "steps": [
+        "Use the cycle property: a spanning tree T is a minimum spanning tree exactly when every non-tree edge is at least as heavy as the heaviest tree edge on the path joining its endpoints. Also, a tree edge of weight w can only be in an MST if all the non-tree edges crossing the cut it creates are heavier than w, and a 5-vertex cut always has at least 4 crossing edges.",
+        "This forces the heaviest tree edge to be at most 7, since weights 8, 9, 10 would need at least 4 heavier non-tree edges to cross the cut. So 8, 9, 10 are non-tree edges, and the four tree weights T and six non-tree weights are chosen from 1 to 7 plus those three large values. Weights 1 and 2 must be tree edges, since a non-tree edge of weight 2 would need a path using only the edge of weight 1.",
+        "Checking the remaining options: if the three small non-tree edges are {3,4,5} or {3,4,6}, both 3 and 4 would need their tree path to use only the edges 1 and 2, which gives only one possible pair of endpoints for two non-tree edges, which is impossible. So the tree weights sum to at most 14.",
+        "Take the star centred at vertex v with spokes of weights 1, 2, 4, 7. The other edges are 3 (between the 1 and 2 leaves), 5 (1 and 4), 6 (2 and 4), 8 (1 and 7), 9 (2 and 7) and 10 (4 and 7). Each non-tree edge is at least the heaviest spoke on its path, so this is an MST with weight 1 + 2 + 4 + 7 = 14, which is the maximum."
+      ]
+    },
+    "cs2002-2024-t2-quiz2-na-q19": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "When all edges have equal weight, the shortest path in number of edges can be found with plain BFS, which runs in O(V + E) from a single source. Repeating it from every node gives all-pairs distances in O(V(V + E)) time.",
+        "Compare with the alternatives: Dijkstra from every node costs O(V E log V), Bellman-Ford from every node costs O(V^2 E), and Floyd-Warshall costs O(V^3). Each of these does more work than needed for unit weights, since they handle weights that BFS does not need.",
+        "Running BFS from every node is therefore the most efficient option, so the answer is 'Run BFS once on every node'. It is at least as fast as Floyd-Warshall on every graph and strictly faster on sparse graphs."
+      ]
+    },
+    "cs2002-2024-t2-quiz2-na-q22": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "In a BST, each node on a root-to-leaf path narrows an allowed range: after going left at a node, all later nodes must be smaller than it, and after going right, all later nodes must be larger. So each new element must fall inside the interval set by all earlier elements.",
+        "Option a fails: 50 then 10 limits the path to values below 50, and 36 and 40 narrow it to (36, 50), so 31 is outside the allowed range. Option b fails: 50, 90, 75 give the range (50, 90), then 88 is fine but 62 lies below 75 and outside the range (75, 88). Option c fails: 45, 50, 49, 48 give the range (45, 49), so 44 is below 45 and not allowed.",
+        "Option d works: 45 then 50 keeps values above 45; 46 lies in (45, 50), 49 in (46, 50), 47 in (46, 49), and 48 in (47, 49). Every element stays inside the allowed range, so this is a valid root-to-leaf path."
+      ]
+    },
+    "cs2002-2024-t2-quiz2-na-q23": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "In a binary search tree, each new element goes left if it is smaller than the current node and right if it is larger, and depth is the number of edges from the root.",
+        "Building the tree: 45 is the root. 75 goes right of 45, 15 goes left of 45, 55 goes left of 75, 5 goes left of 15, 40 goes right of 15, 62 goes right of 55, 25 goes left of 40, and 85 goes right of 75.",
+        "The depths are: 45 at 0; 75 and 15 at 1; 55, 5, 40 and 85 at 2; 62 and 25 at 3. The deepest level is 3, so the elements at maximum depth are 25 and 62."
+      ]
+    },
+    "cs2002-2024-t2-quiz2-na-q31": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "Recall how Huffman's algorithm builds the tree: repeatedly merge the two nodes with the smallest probabilities into a new internal node, so every internal node has exactly two children and the symbols sit at the leaves.",
+        "Option a is false: low-probability symbols are merged first and so end up deepest, meaning they have longer codes, not that they sit closer to the root. Option b is true because every internal node is created by joining exactly two subtrees, so the tree is a full (strict) binary tree.",
+        "Option c is true because every symbol is a leaf, so no leaf's path can be a prefix of another leaf's path. Option d is true because the two lowest-probability symbols are merged first and become siblings, so they always have the same code length.",
+        "Option e is false: with four equally likely symbols, the Huffman code gives every symbol length 2, so no symbol has a code of length one. The answer is b, c and d."
+      ]
+    },
+    "cs2002-2024-t2-quiz2-na-q20": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Two standard MST properties apply here: the cut property (the cheapest edge crossing any cut belongs to the MST) and the cycle property (the most expensive edge on any cycle does not belong to the MST). With all edge costs distinct, both hold strictly.",
+        "Statement 1 is true. Any partition of V into non-empty X and Y is a cut of the connected graph G, and e = (s, t) is the cheapest edge crossing it, so by the cut property e must be in the minimum spanning tree. It is not merely possible but forced.",
+        "Statement 2 is also true. If e = (u, v) is the most expensive edge on a cycle C, then removing e still leaves the rest of the cycle connecting u and v, so e is never needed for connectivity at the minimum cost. Hence e cannot be in the minimum spanning tree.",
+        "Both statements are true, so the answer is option c, Both 1 and 2."
+      ]
+    },
+    "cs2002-2024-t2-quiz2-na-q29": {
+      "model": "claude-haiku-5-5",
+      "value": "13",
+      "steps": [
+        "An inversion is a pair of positions i < j where the earlier value is bigger than the later value, so for each element you count the smaller elements that come after it.",
+        "For 7 (first element), the later elements 2, 5, 6, 1, 3, 4 are smaller, giving 6 inversions. For 2, only 1 comes after it and is smaller, giving 1.",
+        "For 5, the smaller later elements are 1, 3, 4 (3 inversions). For 6, the smaller later elements are 1, 3, 4 (3 inversions). The elements 1, 3, 4 and 8 have no smaller elements after them, so they add 0.",
+        "Total = 6 + 1 + 3 + 3 = 13."
+      ]
+    },
+    "cs2002-2024-t2-quiz2-na-q32": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "A greedy strategy is shown not to be optimum by a counter-example: an input where the greedy choice uses more coins than some other valid way of paying x. So for each option, run the greedy (largest coin not exceeding the remaining amount) and compare its coin count with a better combination.",
+        "Option a (coins 1, 2, 5, 8, 9, 10; x = 13): greedy takes 10, then 2, then 1, which is 3 coins. But 8 + 5 = 13 uses only 2 coins, so this is a counter-example.",
+        "Option d (coins 1, 6, 7, 10, 15; x = 35): greedy takes 15, 15, then five 1s, which is 7 coins. But 15 + 10 + 10 = 35 uses only 3 coins, so this is a counter-example.",
+        "Options b, c and e are not counter-examples. In b, greedy gives 10, 10, 5 (3 coins), which is the minimum since 25 needs at least 3 coins from {10, 5, 2, 1}. In c, greedy gives 7, 7, 1 (3 coins), and no 2-coin combination reaches 15 since the largest pair 7 + 7 = 14. In e, greedy gives 25, 10, 5 (3 coins), and no 2-coin pair reaches 40 since 25 + 10 = 35. So the answer is a and d."
+      ]
+    },
+    "cs2002-2024-t2-quiz2-na-q21": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "In a min-heap stored as an array, delete_min removes the root, moves the last element to the root, and sifts it down by swapping with the smaller child while it is larger. Insert appends the value at the end and sifts it up by swapping with the parent while the parent is larger.",
+        "Start with [1, 7, 13, 11, 9, 16, 21, 26, 19]. Delete the root 1 and move 19 to the top: [19, 7, 13, 11, 9, 16, 21, 26]. Sift down: swap 19 with 7, then with 9, giving [7, 9, 13, 11, 19, 16, 21, 26].",
+        "Insert 6 at the end: [7, 9, 13, 11, 19, 16, 21, 26, 6]. Sift up: swap 6 with its parent 11, then with 9, then with 7, giving [6, 7, 13, 9, 19, 16, 21, 26, 11].",
+        "The resulting min-heap is [6, 7, 13, 9, 19, 16, 21, 26, 11], which is option a. The other options place 11 and 26 or 16 and 21 in the wrong positions."
+      ]
+    },
+    "cs2002-2024-t2-quiz2-na-q17": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Dijkstra's algorithm always visits the unvisited vertex with the smallest tentative distance from A, updating neighbours whenever a shorter path is found.",
+        "Start with A = 0, B = 10, C = 6. Visit C (6). Going through C gives B = 9 (3 + 6), D = 12 (6 + 6) and F = 8 (6 + 2).",
+        "Visit F (8). Its edge to E gives E = 11. Now the tentative distances are B = 9, D = 12, E = 11.",
+        "Visit B (9); its edges to D (13) and F (14) do not improve anything. Then visit E (11), and finally D (12).",
+        "The visiting order is A, C, F, B, E, D, which is option a."
+      ]
+    },
+    "cs2002-2024-t2-quiz2-na-q24": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Insert the new key as in a normal binary search tree, then check the balance factor (left height minus right height) at each node on the path back to the root. An AVL tree needs every balance factor to be -1, 0 or 1, and a bad node is fixed by a rotation.",
+        "Key 2 is smaller than 15, so it goes left to 7, then left to 4, and becomes the left child of 4. Node 4 is now height 1 and node 7 is balanced (height of 4 is 1, height of 10 is 0), but at the root 15 the left subtree has height 2 and the right subtree (only 20) has height 0, so the balance factor is 2.",
+        "The imbalance comes from an insertion in the left subtree of the left child (the Left-Left case), so a single right rotation at 15 is needed. Rotating right makes 7 the new root, 4 stays as its left child with 2 below it, and 15 becomes the right child of 7 with the old right subtree of 7 (node 10) as its left child and 20 as its right child.",
+        "The resulting tree has root 7, left child 4 (with left child 2), and right child 15 (with children 10 and 20). This is the first option, which is the correct answer."
+      ]
+    },
+    "cs2002-2024-t2-quiz2-na-q25": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Minimising the maximum lateness on a single machine is solved by scheduling the jobs in Earliest Deadline First order, which is optimal for this problem.",
+        "Sorted by deadline the order is A6 (D=5, T=2), A1 (D=6, T=4), A2 (D=7, T=2), A3 (D=8, T=1), A4 (D=12, T=4), A5 (D=14, T=3). Starting at time 0, the finish times are 2, 6, 8, 9, 13 and 16.",
+        "The lateness values are max(0, finish - deadline): A6 gives 0, A1 gives 0, A2 gives 1, A3 gives 1, A4 gives 1 and A5 gives 16 - 14 = 2. So the maximum lateness is 2, and no schedule can do better because EDF is optimal. The answer is option c, 2."
+      ]
+    },
+    "cs2002-2024-t2-quiz2-na-q26": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Quick Select does one partition pass over the list (O(n) work) and then recurses on only one side. How much it recurses into depends on how good the pivot is.",
+        "Option a (T(n-1)+O(n)) is the worst case, where the pivot is always the smallest or largest element. Option c (2T(n/2)+O(n)) is the merge sort or quicksort pattern, which does not match Quick Select since it recurses only once. Option d (T(n/2)+O(1)) is the binary search pattern, which has no linear partition cost.",
+        "Median of Medians picks a pivot that is guaranteed to lie near the middle, so each partition discards a constant fraction of the list. Strictly, the recurrence is T(n/5)+T(7n/10)+O(n), which none of the options states exactly.",
+        "Of the given options, T(n) = T(n/2) + O(n) is the closest form: one recursive call on about half the list plus linear partitioning work, which gives linear total time. So option b is the best choice, though the exact MoM recurrence is not listed."
+      ]
+    },
+    "cs2002-2024-t2-quiz2-na-q18": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Both recurrences have the form T(n) = a*T(n/b) + f(n), so the master theorem applies: compare f(n) with n^(log_b a). If f(n) matches n^(log_b a), the answer is n^(log_b a) times a log factor.",
+        "For T1(n) = 3T1(n/3) + O(n), a = 3, b = 3, so log_b a = 1. Since f(n) = n matches n^1, the case with a log factor applies and T1(n) = O(n log n).",
+        "For T2(n) = 4T2(n/2) + O(n), a = 4, b = 2, so log_b a = 2. Since f(n) = n is smaller than n^2, the leaf-heavy case applies and T2(n) = O(n^2).",
+        "So T1 = O(n log n) and T2 = O(n^2). The option that says T1 is O(n log n) and T2 is O(n^2) is correct. The options claiming T1 = O(n) are wrong because the work per level stays n across log n levels, and the option claiming T2 = O(n log n) is wrong because 4 subproblems of half size give n^2 leaves."
+      ]
+    },
+    "cs2002-2024-t2-quiz2-na-q28": {
+      "model": "claude-haiku-5-5",
+      "value": "256",
+      "steps": [
+        "A binary heap is a complete binary tree, so every level except possibly the last is full, and the last level fills from the left. Since the empty heap has height 0, a heap with one element has height 1, so height 9 means 9 levels.",
+        "To minimise the count, fill the first 8 levels completely. Those levels hold 1 + 2 + 4 + ... + 128 = 2^8 - 1 = 255 elements.",
+        "The 9th level must contain at least one element for the height to be 9, so the minimum total is 255 + 1 = 256, which is 2^8."
+      ]
+    }
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "paperId": "cs2007-2025-t2-endterm-an",
+  "questions": {
+    "cs2007-2025-t2-endterm-an-q182": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "A hard-margin SVM can be used only when the classes are linearly separable, and its margin is the distance between the two supporting hyperplanes, which is 2/||w|| for the canonical form w.x + b = ±1. A perceptron, by contrast, stops at any separating line, so its boundary depends on initialisation and the order of updates.",
+        "Class 1 has x < 0 and class 0 has x = 1, so the line x = 0 separates them. The dataset is linearly separable, so a hard-margin SVM applies. The closest pair of points from opposite classes is (-1, 1) and (1, 3), at distance 2√2, giving the max-margin boundary x + y = 2.",
+        "Soft-margin SVM is only needed when the data is not separable, and this data is separable, so the claim about non-separability is false. The margin is 2√2 ≈ 2.83, not 4, because the supporting hyperplanes pass through (-1, 1) and (1, 3) with w = (1, 1)/2 and b = -1, giving 2/||w|| = 2√2.",
+        "Options a and b are true: the data is separable, and a perceptron can settle on a different boundary from the max-margin one. Options c and d are false."
+      ]
+    },
+    "cs2007-2025-t2-endterm-an-q176": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "For a hard-margin linear SVM, the support vectors are the points that lie exactly on the margin boundaries. In one dimension, these are the closest point of each class to the decision boundary.",
+        "Here the features are one-dimensional. The negative class has x = -1 and x = -2, so the negative point closest to the boundary is x = -1. The positive class has x = 1 and x = 2, so the positive point closest to the boundary is x = 1.",
+        "The maximum-margin separator is x = 0, with the margins at x = -1 and x = 1 (w = 1, b = 0). The points (-1, -1) and (1, +1) sit exactly on these margins, so they are the support vectors. The points (-2, -1) and (2, +1) lie farther away and are not support vectors."
+      ]
+    },
+    "cs2007-2025-t2-endterm-an-q187": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Since X is d x n and w is d x 1, the model is Y = X^T w. The ML solution is w = (X X^T)^(-1) X Y, and the ridge solution is w = (X X^T + λI)^(-1) X Y.",
+        "With X = [[2, 0], [1, 1]] and Y = [1, 3]^T, we get X X^T = [[4, 2], [2, 2]] and X Y = [2, 4]^T. The ML solution is then [-1, 3]^T, since the determinant is 4 and the inverse gives (1/4)(2*2 - 2*4, -2*2 + 4*4) = (-1, 3).",
+        "For ridge with λ = 10, the matrix becomes [[14, 2], [2, 12]] with determinant 164. Its inverse applied to X Y = [2, 4]^T gives (1/164)(16, 52), which is about [0.09, 0.31] when truncated to two decimals.",
+        "So the ML estimate is [-1, 3]^T and the ridge estimate is about [0.09, 0.31]^T, which matches option c. Options a and d have the wrong ML vector, and option b has the wrong ridge vector."
+      ]
+    },
+    "cs2007-2025-t2-endterm-an-q177": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The farthest-point (greedy) initialization picks the first center at random and then the second center as the point farthest from it. It is a heuristic, so the clustering it leads to is not guaranteed to be the global optimum of F.",
+        "Whether it hits the optimum depends on the data and on which point was picked first. For example, with points 0, 1, 10, 11 the greedy choice from 0 picks 11 and gives the optimal split {0,1} and {10,11}. On other datasets, such as points where the farthest point is an outlier, the same method can give a clustering with a larger F, so option b is the correct one.",
+        "Option a is wrong because maximising the distance between initial centers does not guarantee the optimum. Option c is wrong because K-means always converges, since F never increases and there are finitely many assignments. Option d is wrong because the result is not a unique solution for every dataset, and convergence is not the issue. So the answer is option b: greedy initialization may reach F = Foptimal or a larger value depending on the dataset and the initial choice."
+      ]
+    },
+    "cs2007-2025-t2-endterm-an-q183": {
+      "model": "claude-haiku-5-5",
+      "value": "6",
+      "steps": [
+        "The total variance of the dataset equals the trace of C, which is the sum of its eigenvalues λ1 + λ2 + λ3. So we only need to find the three eigenvalues from the given equations.",
+        "From the condition that the largest minus smallest eigenvalue is 3, we get λ1 = λ3 + 3. Substituting into 2λ1 - λ2 + λ3 = 8 gives λ2 = 3λ3 - 2.",
+        "Substituting both into λ1 + 2λ2 - λ3 = 5 gives (λ3 + 3) + 2(3λ3 - 2) - λ3 = 5, so 6λ3 - 1 = 5 and λ3 = 1. Then λ1 = 4 and λ2 = 1.",
+        "Check: 2(4) - 1 + 1 = 8 and 4 + 2(1) - 1 = 5, and 4 - 1 = 3, so all three conditions hold. The eigenvalues are 4, 1, 1, which sum to 6. (Note that λ2 and λ3 coincide here, a small tension with the strict ordering stated in the question, but the system has a unique solution and the trace is still 6.) The total variance is therefore 6."
+      ]
+    },
+    "cs2007-2025-t2-endterm-an-q180": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "The formulation has no bias term, so the decision rule is sign(w x) and each point must satisfy y_i w x_i >= 1 - eps_i. Support vectors are the points whose dual multiplier alpha_i is nonzero, which for a hard-margin fit means points lying exactly on the margin.",
+        "For C = 0 the slack penalty vanishes, so the objective is just half of w squared, minimised at w = 0 with every slack set to 1. The dual variables are forced to 0 by the box constraint 0 <= alpha_i <= C, so there are 0 support vectors. This makes the first option (0 support vectors) correct and the option claiming 2 wrong.",
+        "For C = infinity the problem becomes hard-margin with no bias. The constraints give w >= 1 from the positive points (w*1, w*2 >= 1) and from the negative points (3w, 2w, w >= 1), so the smallest norm is w = 1.",
+        "At w = 1 the margin values are: x = 1 gives 1, x = -1 gives 1, x = 2 gives 2, x = -2 gives 2, x = -3 gives 3. Only x = 1 and x = -1 lie exactly on the margin, so there are 2 support vectors. Therefore the options saying 2 support vectors for C = infinity is correct, and the option claiming 5 is wrong."
+      ]
+    },
+    "cs2007-2025-t2-endterm-an-q178": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Compute the hidden layer first: each hidden neuron takes the weighted sum of the inputs using its row of W(1), then applies ReLU (which keeps positive values and sets negatives to 0). The output neuron then gives z = w(out) times the hidden vector, and the sigmoid of z gives P(class 1), with P(class 0) = 1 minus that.",
+        "With x = [1, 1] and the rows of W(1) as the neuron weights, the pre-activations are 2 + (-1) = 1 for the first neuron and 1 + 1 = 2 for the second. Both are positive, so ReLU leaves them unchanged: h = [1, 2].",
+        "The output pre-activation is z = 1 x 1 + 2 x 2 = 5. Then P(class 1) = sigmoid(5) = 1 / (1 + e^(-5)) which is about 0.993, and P(class 0) = 1 - 0.993 = 0.007, which matches the option with 0.993 and 0.007."
+      ]
+    },
+    "cs2007-2025-t2-endterm-an-q181": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "Perceptron starts at w = 0 and, on each mistake, updates w to w + y x. Since the mistake bound is R^2/gamma^2 (R = largest norm of a point, gamma = margin), scaling every point by 2 scales both R and gamma by 2, so the bound is unchanged.",
+        "For D2, every point is 2x_i with the same label. Each update on D2 is w + 2y x = 2 times the update on D1, so the weight vector on D2 is always exactly 2 times the weight vector on D1 after the same sequence of mistakes. The same points are misclassified in the same order, so the algorithm converges on D2.",
+        "Since the weight vector on D2 is just a positive scalar multiple of the one on D1, the sign of w.x is the same for every input, so both runs give the same classifier. The mistake bound for D2 equals that for D1, so the claim that it is greater is false.",
+        "The statements that hold are: the perceptron converges on D2, and it gives the same classifier on D1 and D2. The mistake-bound claim is false."
+      ]
+    },
+    "cs2007-2025-t2-endterm-an-q190": {
+      "model": "claude-haiku-5-5",
+      "value": "0.0625",
+      "steps": [
+        "Naive Bayes assumes the features are independent given the label, so P(x_test | y=1) is the product of P(f1=1|y=1), P(f2=1|y=1) and P(f3=1|y=1), each estimated from the class 1 samples with smoothing.",
+        "The class 1 samples are x4 = (0,0,1), x5 = (0,0,0) and x6 = (0,1,0). Adding the class 1 pseudo example [1 1 1] gives 4 class 1 samples in total.",
+        "Counting the value 1 in each feature among these 4 samples: f1 has 1 (only the pseudo example), f2 has 2 (x6 and the pseudo example), and f3 has 2 (x4 and the pseudo example). So the estimates are 1/4, 2/4 and 2/4.",
+        "The product is 1/4 x 1/2 x 1/2 = 1/16 = 0.0625, which is the probability of the test point [1 1 1] given label 1. The answer is 0.0625."
+      ]
+    },
+    "cs2007-2025-t2-endterm-an-q174": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The perceptron update rule is w = w + y·x whenever a point is misclassified (y·(w·x) ≤ 0), and it converges only if the data is linearly separable by a hyperplane through the origin, which is the case here because there is no bias term.",
+        "Starting from w = [0 0], the points are checked left to right. The first point ([-2, 1], +1) gives w·x = 0, so it is a mistake and w becomes [-2, 1]. The second point ([-1, 1], +1) is then correct, but the third point ([-1, -1], -1) gives w·x = 1 > 0, a mistake, so w becomes [-1, 2].",
+        "In the second round, the first three points are correct with w = [-1, 2], but the fourth point ([2, 1], -1) gives w·x = 0, a mistake, so w becomes [-3, 1]. The algorithm keeps making mistakes after this, so it does not stop at the second round of updates.",
+        "No separating line through the origin exists for these points: the two +1 points need b > 2|a|, while the -1 point ([-1, -1]) needs a + b > 0 and the -1 point ([2, 1]) needs 2a + b < 0, and these cannot all hold together. So the perceptron never converges, and the answer is No (option b)."
+      ]
+    },
+    "cs2007-2025-t2-endterm-an-q188": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Ridge regression with this d x n design matrix gives w = (X X^T + λI)^(-1) X Y. Reducing λ weakens the penalty, so w moves toward the ordinary least squares solution.",
+        "Here X X^T = [[4, 2], [2, 2]] and X Y = [2, 4]^T. The least squares solution solves 4w1 + 2w2 = 2 and 2w1 + 2w2 = 4, which gives w = (-1, 3).",
+        "At λ = 0.1, the matrix X X^T + 0.1 I = [[4.1, 2], [2, 2.1]] has determinant 4.61, so w = (1/4.61)[[2.1, -2], [-2, 4.1]][2, 4]^T = (-0.824, 2.690), which is smaller in magnitude than (-1, 3).",
+        "As λ decreases from 0.1 toward 0, the estimate moves away from zero toward (-1, 3), so the coefficients increase in magnitude. The option saying they increase in magnitude is correct; the option saying they shrink toward zero describes what happens when λ increases, and the option saying they stay unchanged is wrong because λ changes the estimate."
+      ]
+    },
+    "cs2007-2025-t2-endterm-an-q175": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A kernel k(x, y) equals the inner product φ(x)·φ(y), so the feature map must have one component for each monomial that appears in x and y, with the kernel's coefficients split between the two factors.",
+        "Write the given kernel as 1 + x1y1 + x2y2 + x1²x2·y1²y2 + x1x2²·y1y2². Each non-constant term is a product of a monomial in x and the same monomial in y, so the components are 1, x1, x2, x1²x2 and x1x2².",
+        "Option c, φ = [1, x1, x2, x1²x2, x1x2²], gives exactly this dot product. Option a is missing the linear terms, option b has x1²x2² instead of the two cubic terms, and option d uses x1x2 and x1²x2², which do not produce the required terms."
+      ]
+    },
+    "cs2007-2025-t2-endterm-an-q189": {
+      "model": "claude-haiku-5-5",
+      "value": "7",
+      "steps": [
+        "Naive Bayes needs the class prior and one conditional probability for each feature and each class. With a binary class, the prior P(y=1) is one free parameter, since P(y=0) = 1 - P(y=1).",
+        "Each of the 3 binary features needs P(f=1 | y=0) and P(f=1 | y=1), because P(f=0 | y) is just one minus that. That gives 3 x 2 = 6 conditional parameters.",
+        "Adding the 1 prior parameter to the 6 conditional parameters gives 7 parameters in total, so the answer is 7."
+      ]
+    },
+    "cs2007-2025-t2-endterm-an-q184": {
+      "model": "claude-haiku-5-5",
+      "value": "1.12",
+      "steps": [
+        "For a logistic model, the predicted probability p equals 0.7 when the linear part 0.4*X1 + 0.1*X2 equals the log-odds ln(p/(1-p)). So we need ln(0.7/0.3) = ln(7/3).",
+        "Compute ln(7/3) = 0.847298. With X2 = 4 minutes, the linear part is 0.4*X1 + 0.1*4 = 0.4*X1 + 0.4.",
+        "Set 0.4*X1 + 0.4 = 0.847298, which gives 0.4*X1 = 0.447298, so X1 = 1.118245.",
+        "Rounded to 2 decimal places, about 1.12 weekly website visits are needed for the predicted probability of purchase to be 0.7."
+      ]
+    },
+    "cs2007-2025-t2-endterm-an-q186": {
+      "model": "claude-haiku-5-5",
+      "value": "0.31",
+      "steps": [
+        "The posterior is proportional to the likelihood times the prior. Since the prior is Uniform(0, 2), it is constant on (0, 2), so the MAP estimate is the value of λ in (0, 2) that maximises the exponential likelihood λ^n · exp(−λ·S), where n is the number of trials and S is the sum of the lifetimes.",
+        "Here n = 8 and S = 5.2 + 0.8 + 3.4 + 2.5 + 1.1 + 4.0 + 6.3 + 2.9 = 26.2. Setting the derivative of the log-likelihood n·ln(λ) − λ·S to zero gives λ = n/S = 8/26.2 ≈ 0.3053.",
+        "This value lies inside the interval (0, 2), so the constraint from the prior does not move the maximum. The MAP estimate is therefore about 0.31."
+      ]
+    }
+  }
+}

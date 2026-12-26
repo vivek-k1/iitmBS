@@ -1,0 +1,295 @@
+{
+  "paperId": "cs2001-2022-t3-endterm-fn",
+  "questions": {
+    "cs2001-2022-t3-endterm-fn-q260": {
+      "model": "claude-haiku-5-5",
+      "value": "15",
+      "steps": [
+        "A binary search tree can be as tall as its node count allows. The tallest possible shape is a skewed tree, where every node has only one child, so each new element is added one level below the previous one.",
+        "With 16 elements arranged in a single chain, the tree has 16 levels, one for each node. Height is counted as the number of edges from the root to the deepest node, so the chain has 16 - 1 = 15 edges.",
+        "So the maximum possible height of the BST is 15 edges (equivalently 16 levels if height is counted in nodes). Balanced trees give a smaller height, about log2(16) = 4 edges, which is the minimum, not the maximum."
+      ]
+    },
+    "cs2001-2022-t3-endterm-fn-q261": {
+      "model": "claude-haiku-5-5",
+      "value": "1600",
+      "steps": [
+        "A bitmap index keeps one bitmap per distinct value of the indexed attribute, and each bitmap has one bit for every tuple in the relation, so the total index size depends on both the number of distinct values and the number of tuples.",
+        "Here there are 4 distinct values of publication, so there are 4 bitmaps. If the relation has n tuples, each bitmap has n bits, which is n/8 bytes, and the whole index is 4 × n/8 = n/2 bytes.",
+        "Setting n/2 equal to the 800-byte index size gives n = 1600. So the Books relation has 1600 tuples."
+      ]
+    },
+    "cs2001-2022-t3-endterm-fn-q275": {
+      "model": "claude-haiku-5-5",
+      "value": "5",
+      "steps": [
+        "A multilevel index is built by repeatedly grouping index entries into blocks. Each block holds 20 entries, so each level has about one twentieth as many blocks as the level below it, until one block (the outermost level) is enough.",
+        "The first-level index has 4000 blocks, so the level above it needs 4000 / 20 = 200 blocks. The next level needs 200 / 20 = 10 blocks.",
+        "The 10 blocks need one more level, and 10 entries fit in a single block, so that is the outermost level. The index therefore has 4 levels (4000, 200, 10 and 1 blocks), and a search reads one block per level.",
+        "Reaching the record then needs one more access to the data block, so the total is 4 index block accesses plus 1 data block access, which gives 5."
+      ]
+    },
+    "cs2001-2022-t3-endterm-fn-q254": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "RAID-4 uses block-level striping with one dedicated parity disk, so the usable capacity is the number of disks minus one, divided by the total number of disks.",
+        "With four disks of 1 TB each, the total raw capacity is 4 TB. One disk is dedicated to parity, so the remaining three disks hold data, giving 3 TB of usable space. The 25% option would be only the parity share, 50% matches mirroring (RAID 1), and 100% would mean no redundancy at all (RAID 0), so none of those fit RAID-4.",
+        "Effective utilisation is 3 TB out of 4 TB, which is 75%. Option c is correct."
+      ]
+    },
+    "cs2001-2022-t3-endterm-fn-q255": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "RAID is an acronym for a storage technique that combines several physical disks into one logical unit, so the first thing to recall is the exact wording of the acronym: the R stands for Redundant, and the A for Array.",
+        "Check the other words against the standard name. Option a changes Array to Allocation, option b replaces Redundant with Reliable, and option d uses Reliable and Inexpensive, which is the wrong combination of words for the standard name.",
+        "The standard expansion is Redundant Array of Independent Disks, which is option c. The word Inexpensive appeared in the original 1988 definition, but the modern expansion uses Independent, so option c is the correct choice."
+      ]
+    },
+    "cs2001-2022-t3-endterm-fn-q257": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Conflict serializability is checked with a precedence graph: draw an edge Ti to Tj when an operation of Ti conflicts with a later operation of Tj on the same item (at least one is a write). The schedule is conflict serializable exactly when the graph has no cycle. Two-phase locking asks whether locks can be taken and released so that no lock is acquired after the first release in each transaction.",
+        "For S1, the conflicts are W3(A) before R2(A) and W2(A), giving edge 3 to 2, and W3(C) before W1(C), giving edge 3 to 1. There is no cycle, so S1 is conflict serializable (option a is correct). S1 can also be produced by 2PL: T3 locks A, B and C, and releases A before T2 needs it, keeping B and C until after its last write, then T2 and T1 follow in turn. So option b is correct.",
+        "For S2, the conflicts are W1(A) before W3(A) and W2(A), giving 1 to 3 and 1 to 2; W3(A) before W2(A), giving 3 to 2; and W1(B) before W3(B), giving 1 to 3. The graph has no cycle (serial order 1, 3, 2), so S2 is conflict serializable (option c is correct).",
+        "S2 cannot be 2PL. T3 must hold its lock on A from its write at position 2 until it has locked B, but B is only free after T1 writes B at position 5. T2 needs an exclusive lock on A at position 4, while T3 still holds A, so T3 would have to release A before acquiring B, which breaks the two-phase rule. Therefore option d is wrong, and the correct options are a, b and c."
+      ]
+    },
+    "cs2001-2022-t3-endterm-fn-q263": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Under the basic timestamp ordering protocol, a read by Ti is rejected if TS(Ti) is less than the write timestamp of the item, and a write by Ti is rejected if TS(Ti) is less than the read timestamp or the write timestamp of the item. A rejected transaction must be rolled back.",
+        "Trace the operations with TS(T1)=7, TS(T2)=2, TS(T3)=12. R2(A) sets the read timestamp of A to 2. W2(A) is allowed since 2 is not less than 2, so the write timestamp of A becomes 2. W1(B), W2(C) are allowed, and W3(A) is allowed since 12 is at least the read timestamp 2 and the write timestamp 2, so the write timestamp of A becomes 12.",
+        "The last operation W1(A) is checked against A's write timestamp, which is now 12 from T3. Since TS(T1)=7 is less than 12, the write is rejected, so T1 must be rolled back. T2 and T3 never violate the rules, so option d (Transaction T1 needs to Roll Back) is the correct choice."
+      ]
+    },
+    "cs2001-2022-t3-endterm-fn-q265": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The capacity of one surface is the number of tracks times the sectors per track times the bytes per sector, then converted to KB using 1 KB = 1024 bytes.",
+        "One surface has 1500 tracks with 60 sectors each, giving 1500 x 60 = 90,000 sectors.",
+        "Each sector holds 256 bytes, so the surface holds 90,000 x 256 = 23,040,000 bytes. Dividing by 1024 gives 22,500 KB, which is option b. The other options do not match this calculation (option d ignores the sector size, and option a is far too large)."
+      ]
+    },
+    "cs2001-2022-t3-endterm-fn-q268": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "An order 3 B tree allows at most 2 keys per node and at most 3 children. A node that overflows (3 keys) splits at its middle key, which moves up to the parent. The leaf nodes are the bottom-level nodes with no children.",
+        "Inserting 44, 23, 89 gives a split with 44 as root. Then 56, 24 and 60 are added, and inserting 60 splits the right side, so the root becomes [44, 60]. Inserting 99 gives [89, 99] on the right.",
+        "Inserting 10 overflows the left leaf [10, 23, 24], so 23 moves up. The root [23, 44, 60] overflows again, so 44 becomes the new root with [23] on the left and [60] on the right.",
+        "Inserting 78 goes into [89, 99] and makes [78, 89, 99], which splits and pushes 89 up, giving [60, 89] with leaves [56], [78], [99]. Inserting 5 goes into the leaf [5, 10] under 23.",
+        "The final tree has root [44], internal nodes [23] and [60, 89], and leaves [5, 10], [24], [56], [78], [99]. So the leaf keys are 5, 10, 24, 56, 78, 99, which is option c. Options a, b and d each miss a leaf key or include a key such as 89 or 60 that is an internal node, not a leaf."
+      ]
+    },
+    "cs2001-2022-t3-endterm-fn-q266": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A ROLLBACK TO a savepoint undoes every change made after that savepoint, and keeps the changes made before it. So for each option, work out which rows survive. The target output is: roll 3 removed, roll 2 (Rohn) moved to IT, and rows 1, 4, 5 unchanged.",
+        "Option a deletes roll 2, then rolls back to SP2. That undoes only the update of roll 3, so roll 2 is still deleted and roll 3 keeps Physics. This does not match, since the target keeps roll 2 and removes roll 3.",
+        "Option b deletes roll 3, sets roll 2's department to IT, saves SP3, then deletes roll 2. Rolling back to SP3 undoes only the delete of roll 2. The result is roll 3 gone, roll 2 as Rohn with IT, and rows 1, 4, 5 unchanged, which matches the output exactly.",
+        "Options c and d do not match. Option c rolls back to SP1, which undoes everything and restores the original table. Option d rolls back to SP2, which keeps the deletion of roll 2 and leaves roll 3 in the table, so the output is wrong. Option b is the only correct answer."
+      ]
+    },
+    "cs2001-2022-t3-endterm-fn-q253": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Find the candidate keys first. Player and team determine captain, and captain determines team, so both {player_name, team_name} and {player_name, captain_name} are candidate keys, which makes all three attributes prime.",
+        "Check BCNF on the dependency captain_name -> team_name. Captain_name is not a superkey, so the relation is not in BCNF.",
+        "Check 3NF on the same dependency. Its right side, team_name, is a prime attribute, so the 3NF condition is satisfied. Every other dependency has a superkey on its left side, so the relation is in 3NF and the highest normal form is 3NF (option c)."
+      ]
+    },
+    "cs2001-2022-t3-endterm-fn-q252": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A complex attribute combines composite and multivalued attributes. In the class-style notation, a composite attribute is shown with its parts indented under it, a multivalued attribute is written in braces, and a derived attribute is written with brackets or parentheses such as Age().",
+        "In Figure 1, Address is composite with City and State, Email is multivalued, Age is derived (dashed), and Roll no is the key (underlined).",
+        "Option a is the only one that matches all of these: Address has City and State indented beneath it, Email is written in braces as multivalued, Age is shown as a derived method Age(), and Roll no is underlined. Options b, c and d each get something wrong, such as leaving City and State outside Address, marking Email with empty braces or underlining it as a key, or wrapping Age in braces as if it were multivalued."
+      ]
+    },
+    "cs2001-2022-t3-endterm-fn-q256": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Recall what each ACID property guarantees: Atomicity means a transaction is all or nothing, Consistency means integrity rules hold before and after, Isolation means concurrent transactions do not interfere, and Durability means committed changes survive later failures.",
+        "The question asks which property keeps the changes made by the transfer of Rs 75 from A to B in the database even when the system crashes or fails. That is a guarantee about surviving failures after a commit, not about all-or-nothing execution, rule preservation, or concurrency.",
+        "Atomicity, Consistency and Isolation are tempting but do not address persistence after a crash. Atomicity only ensures the debit and credit both happen or neither does, and Isolation only controls concurrent access.",
+        "Durability is the property that ensures committed changes persist even after system failures, so the answer is Durability (option d)."
+      ]
+    },
+    "cs2001-2022-t3-endterm-fn-q271": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A multivalued dependency X ->> Y holds if, for any two tuples agreeing on X, swapping their Y-parts (keeping the remaining attributes) gives tuples that are also in the instance. Here the attributes are c_no, cname, address and branch_name.",
+        "Option a fails: for c_no = 108 the rows (108, John, Seattle, Stockholm ICICI bank) and (108, Stephen, Boston, Queens SBI bank) would require (108, John, Boston, Queens SBI bank), which is not in the table. Option d fails for the same reason: it would require (108, John, Seattle, Queens SBI bank), which is missing.",
+        "Option b fails: the Amber rows (204, Chicago, Austin ICICI bank) and (294, Austin, Austin SBI bank) would require (294, Amber, Chicago, Austin ICICI bank), which is not present.",
+        "Option c holds: for c_no = 108, every swap of (cname, branch_name) between the rows John/Seattle/Stockholm ICICI, John/Boston/Stockholm ICICI, Stephen/Boston/Queens SBI and Stephen/Seattle/Queens SBI is present in the table. The other c_no values have only one row, so they hold trivially. Only option c is correct."
+      ]
+    },
+    "cs2001-2022-t3-endterm-fn-q269": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Match each query by checking what it returns: question 1 needs the customer's cname, and question 2 needs the product's pname and price, with the joins customer-order-product made explicit.",
+        "Expression a returns b, which is the cname attribute of customer, and it joins customer, product and order correctly (the order's cid equals the customer's cid, and the order's pid equals the product's pid, with the product named 'Belts'). So a answers question 1.",
+        "Expression e returns the product's pname and price, and it has all the join conditions (c.cid = o.cid and p.pid = o.pid), with c.cname = 'Josh' and c.age > 25. So e answers question 2. Expression b returns product tuples rather than customer names, and expression c has no join conditions, while expression d uses OR where AND is needed, so none of these three match.",
+        "Hence question 1 is matched with a and question 2 with e, which is the option '1-a, 2-e'."
+      ]
+    },
+    "cs2001-2022-t3-endterm-fn-q267": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Two FD sets are equivalent when each one implies every FD in the other. So compute closures under the given set F = {A→B, AB→C, D→AC, DE→AB}, which gives A+ = ABC, D+ = ABCD and DE+ = ABCDE.",
+        "Option a fails because D+ = {B, D} under {A→B, A→C, D→B}, so D→A is not implied. Option b fails for the same reason, since D→B and E→B cannot give D→A. Option c fails because A+ = {A, B} there, so A→C is not implied.",
+        "Option d is {A→B, A→C, D→A, DE→B}. Each of its FDs is implied by F: A+ = ABC gives A→C, D+ = ABCD gives D→A, and DE+ contains B gives DE→B.",
+        "Conversely, every FD of F is implied by option d: A→B is given, AB→C follows from A→C, D→AC follows from D→A and A→C, and DE→AB follows from D→A plus DE→B. So option d is equivalent to F."
+      ]
+    },
+    "cs2001-2022-t3-endterm-fn-q274": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "A view is created with CREATE VIEW view_name AS followed by a SELECT query, and the rows must be linked on the shared key Team_id, with the Points condition applied as a filter.",
+        "Option a puts AS in the wrong place, and its Cross Join has no join condition, so it pairs every points row with every team. Option c has no view name and places the alias after the WHERE clause. Option b uses the invalid form CREATE VIEW AS top_team and its Natural Join is correct only in the joining sense, so the statement itself is malformed.",
+        "Option d has the correct form CREATE VIEW top_team AS, and its WHERE clause T.Team_id = P.Team_id keeps only matching team rows while P.Points > 8 keeps teams with more than 8 points. So option d is the correct query."
+      ]
+    },
+    "cs2001-2022-t3-endterm-fn-q250": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Under worst-case memory, a block nested-loop join reads the outer relation once and, for each of its blocks, scans the whole inner relation. So transfers = b_outer × b_inner + b_outer, and seeks = 2 × b_outer.",
+        "With takes as the outer relation, b_outer = 700 and b_inner = 600 (students). The block transfers are 700 × 600 + 700 = 420000 + 700 = 420700, so the option with 420700 is correct and the one with 420600 is wrong.",
+        "The seeks are 2 × 700 = 1400, so the option stating 1400 seeks is correct. The option stating 1200 seeks is wrong, since it does not match 2 × b_outer.",
+        "The correct options are the ones stating 420700 block transfers and 1400 seeks."
+      ]
+    },
+    "cs2001-2022-t3-endterm-fn-q251": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "A chain of projections collapses into one projection: when projections are nested, only the outermost attribute list matters, provided the inner lists contain every attribute the outer ones need.",
+        "Here the innermost projection keeps section, roll_no and name, the middle one keeps roll_no and name, and the outermost keeps only name. Since name is kept at every level, the chain reduces to the single projection of name over student.",
+        "So the expression is equivalent to π_name(student), which is option d. Option a is not valid because section is removed before it is requested, and options b and c keep the wrong attribute."
+      ]
+    },
+    "cs2001-2022-t3-endterm-fn-q258": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "Recovery with a checkpoint: transactions that committed before the last checkpoint need no redo, transactions that committed after it must be redone, and transactions with no commit record must be undone.",
+        "The checkpoint at record 11 lists T0 and T3 as active. T1 (commit at 7) and T2 (commit at 9) finished before the checkpoint, so their changes are already on disk and they can be ignored. T0 (commit at 13) and T3 (commit at 12) commit after the checkpoint, so both must be redone.",
+        "T4 starts at record 14 and has no commit record before the failure, so it is an incomplete transaction and must be undone.",
+        "So the correct options are a (T1 and T2 can be ignored), c (T4 must be undone) and d (T0 and T3 must be redone). Option b is wrong because T3 committed after the checkpoint and must be redone, not ignored."
+      ]
+    },
+    "cs2001-2022-t3-endterm-fn-q259": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "A decomposition is lossless and in BCNF when every relation has no FD whose left side is not a superkey, and the chase shows the join recovers every original tuple. Check each candidate for BCNF on its own attributes, then run the chase on the full decomposition.",
+        "R1(D,E,F), R2(A,D), R3(G,H) and R4(B,C,G) are already in BCNF, since the only FDs that project onto them have a key on the left. The candidate R5 must therefore be checked on its own and with the chase.",
+        "R5 = (A,B,C) fails the lossless test: the chase can never make the H-value of its row distinguished, because H would only be fixed through G, and G is not in R5. So it is not lossless.",
+        "R5 = (A,B,G) is lossless: A→D makes D distinguished, D→EF fills E and F, G→H fills H, and then BH→CG fills C in R4 and G in R5. Its only projected FDs have trivial left sides, so it is in BCNF.",
+        "R5 = (A,B,H) is also lossless and in BCNF: G→H gives R4 the H-value, then BH→CG fills C and G in R5, and no nontrivial FD projects onto {A,B,H}. R5 = (A,B,G,H) is not in BCNF because G→H has a non-superkey G on the left, and R5 = (A,B,C) is not lossless. So the answer is options a and c."
+      ]
+    },
+    "cs2001-2022-t3-endterm-fn-q270": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "A set of attributes is a super key if its closure contains every attribute of the relation. So for each option, compute the attribute closure using the given dependencies PQ→R, S→P, RS→T, PR→UT and TS→Q.",
+        "For PQS: the closure starts as {P, Q, S}. PQ→R adds R, and then RS→T adds T, and PR→UT adds U, so the closure is all six attributes. PQS is a super key.",
+        "For QS: the closure starts as {Q, S}. S→P adds P, then PQ→R adds R, then RS→T adds T, and PR→UT adds U, so the closure is all six attributes. QS is a super key.",
+        "For PS and QRU the closures stop early. PS gives only {P, S} because no rule fires without Q, R or T. QRU gives only {Q, R, U} because PQ→R needs P and RS→T needs S, and nothing else applies. So neither is a super key. The answer is options a (PQS) and d (QS)."
+      ]
+    },
+    "cs2001-2022-t3-endterm-fn-q262": {
+      "model": "claude-haiku-5-5",
+      "value": "3",
+      "steps": [
+        "Recovery starts from the most recent full backup, and then applies the latest differential backup and any incremental backups taken after that differential. A differential backup stores all changes since the last full backup, so earlier incrementals before it are not needed.",
+        "The last full backup before the failure is the Saturday full backup of the previous cycle, since this week's Saturday has not happened yet when the failure occurs after Thursday. The Monday and Tuesday incrementals are made redundant by the Wednesday differential backup.",
+        "The Wednesday differential backup is the latest differential, and the Thursday incremental is the only backup taken after it. So the backup sets to load are: the full backup, the Wednesday differential and the Thursday incremental, which gives a total of 3."
+      ]
+    },
+    "cs2001-2022-t3-endterm-fn-q273": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c",
+        "d"
+      ],
+      "steps": [
+        "Without ON DELETE CASCADE, a parent row cannot be deleted while child rows still refer to it, so the child rows must be removed first and the parent row (Teams) last.",
+        "In the schema, Players.Team_id and Points_table.Team_id both reference Teams.Team_id, so Teams is the parent and Players and Points_table are the children. Option a (deleting from Teams first) breaks this rule, and option b followed by a then c leaves Points_table rows pointing at a deleted team.",
+        "Both child deletes (Players and Points_table) can come first in either order, and Teams is deleted last. So the valid sequences are b then c then a, and c then b then a.",
+        "The correct options are c (b, c, a) and d (c, b, a)."
+      ]
+    },
+    "cs2001-2022-t3-endterm-fn-q272": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "An inner join returns a row for each pair of matching rows, so its size depends on how many times each row can match. Here the join key is Teams.Team_id, which is the primary key of Teams, so it is unique.",
+        "Because Team_id is unique in Teams, each of the 50 Players rows can match at most one Teams row. The join therefore returns at most 50 rows, regardless of the 10 rows in Teams.",
+        "Player_id is the primary key of Players, so every player appears only once and DISTINCT removes nothing. The maximum number of rows returned is 50."
+      ]
+    }
+  }
+}

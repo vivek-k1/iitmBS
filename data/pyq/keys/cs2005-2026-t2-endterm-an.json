@@ -1,0 +1,245 @@
+{
+  "paperId": "cs2005-2026-t2-endterm-an",
+  "questions": {
+    "cs2005-2026-t2-endterm-an-q21": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Optional.orElseThrow(Supplier) returns the value if one is present, and otherwise throws the exception produced by the supplier. Here UserException extends RuntimeException, so it is an unchecked exception that needs no try-catch.",
+        "The first call, new Example(op).show(), holds Optional.of(100), so orElseThrow returns 100 and System.out.println prints 100.",
+        "The second call, new Example(op2).show(), holds Optional.empty(), so orElseThrow runs the supplier and throws a UserException with the message \"No number detected\". Nothing catches it, so the program stops and the JVM reports the exception on the error stream.",
+        "So the output is 100 followed by a UserException carrying the message \"No number detected\". Option a is correct. Option b is wrong because no null is dereferenced, option c is wrong because the empty case throws rather than printing null, and option d is wrong because the value is never printed as Optional.empty."
+      ]
+    },
+    "cs2005-2026-t2-endterm-an-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Two generic methods with the same name clash at compile time if their parameter types are the same after erasure. Erasure replaces a type parameter with its bound, so the erasure of a parameter declared as T extends Number is Number.",
+        "LINE 1 erases to getCost(Number) and LINE 2 erases to getCost(Number) too, since both U and T are bounded by Number. The two methods therefore have the same signature and the compiler reports a duplicate definition at LINE 2, the second declaration.",
+        "LINE 3 is declared as <T> getCost(T amount), which erases to getCost(Object). Its erasure differs from getCost(Number), so it does not clash with LINE 1 and is legal. Only LINE 2 causes the compilation error, so the program never runs and the output option is wrong. The answer is the option saying only LINE 2 gives a compile error because getCost() is already defined with the same signature."
+      ]
+    },
+    "cs2005-2026-t2-endterm-an-q24": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "The hall starts with available = 1 and both threads call the synchronized method bookTicket with n = 1, so only one thread can get the ticket while the other must fail. The thread that enters first always sees available >= 1 and books, so exactly one 'booked' line and one 'cannot book' line should appear, in either order.",
+        "Option a (Meera booked 1 ticket, then Arjun cannot book 1 ticket) is possible, because Meera's thread may acquire the lock first. Option c (Arjun booked 1 ticket, then Meera cannot book 1 ticket) is also possible, because Arjun's thread may acquire the lock first.",
+        "Option b is impossible: after one booking available becomes 0, so the second thread cannot book. Option d is impossible: the first thread to run always finds one ticket available and books it. The answer is a and c."
+      ]
+    },
+    "cs2005-2026-t2-endterm-an-q22": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The Thread constructor used in main takes a Runnable object, so PrlProdList must implement Runnable. It also has to inherit show() from ProdList, because run() calls show() without any object reference.",
+        "Option a (implements Runnable alone) makes the code compile only if show() is defined locally, but PrlProdList does not define it, so the call fails. Option b (extends ProdList alone) inherits show() but is not Runnable, so new Thread(new PrlProdList()) does not compile.",
+        "Option c is invalid because Java does not allow a class to extend two classes. Option d (extends ProdList implements Runnable) gives both the inherited show() and the Runnable type, so each thread runs show() in parallel."
+      ]
+    },
+    "cs2005-2026-t2-endterm-an-q6": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "CheckIn and BaggageCheck are private nested classes of AirportSystem, so the class Test cannot name them or call their constructors directly. Only the public methods getCheckIn() and getBaggageCheck() can be used from outside.",
+        "Options a, c and d all refer to the names CheckIn or BaggageCheck or call new CheckIn() from Test, which causes a compile error because those classes are private to AirportSystem.",
+        "Option b avoids the private names. It stores the returned objects in variables of the public interface type PassengerService, which both nested classes implement, and the calls then run each object's provideService() method.",
+        "Option b is the correct choice: obj1 prints \"Performing passenger check-in\" and obj2 prints \"Checking passenger baggage\", matching the required output."
+      ]
+    },
+    "cs2005-2026-t2-endterm-an-q23": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c",
+        "d"
+      ],
+      "steps": [
+        "The thread t1 runs the loop while stopRequested is false, and main sets stopRequested to true right after starting the thread. Since thread scheduling is not fixed, the number of loop iterations before the flag is seen is not fixed either.",
+        "Option a is wrong because the output is not guaranteed to be the full four-word sequence, since the thread may be stopped after any number of iterations. Option b is wrong because the output is not guaranteed to be just Starting, since the thread may run longer and print more words.",
+        "Option c is correct: any prefix of the repeating cycle Starting, Downloading, Processing, Finishing is possible, and if the thread runs long enough before main sets the flag, the cycle repeats. Option d is also correct: if main calls stopDownload before the thread checks the loop condition, the loop body never runs and nothing is printed."
+      ]
+    },
+    "cs2005-2026-t2-endterm-an-q20": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The button's action command acts as the toggle state: it starts as \"ON\" and each click should flip it, while the panel background changes with it. Checking e.getActionCommand() reads that state correctly, whereas e.getSource() returns the button object, not a String, so comparing it to \"ON\" is always false.",
+        "Option a works as a toggle. On the first click the command is \"ON\", so it changes to \"OFF\" and the panel turns green. On the next click the command is \"OFF\", so it changes back to \"ON\" and the panel turns red, and this repeats.",
+        "Option b is wrong because isSelected() on a plain JButton is never true (JButton is not a toggle button), so the panel would always be red. Option c is wrong because it only flips the action command and never changes the signal colour. Option d is wrong because e.getSource() is compared with a String, which is always false, so nothing happens.",
+        "So the correct choice is option a, the one that checks the action command, flips it, and sets green or red accordingly."
+      ]
+    },
+    "cs2005-2026-t2-endterm-an-q11": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The code builds a stream from the array, applies map to add 1 to each element, then filter to keep only values greater than 3, and finally prints each remaining value with forEach. Each value goes through the pipeline one at a time.",
+        "The map step turns 2, 4, 5 into 3, 5, 6.",
+        "The filter step keeps only the values greater than 3, so 3 is removed and 5 and 6 remain. forEach then prints each of these on its own line.",
+        "The output is 5 followed by 6, which is option c. Option a is wrong because it prints the original values without the map step, and option b wrongly keeps the 3."
+      ]
+    },
+    "cs2005-2026-t2-endterm-an-q16": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Both threads convert the arrays in place, so the main thread must wait until both conversions have finished before comparing the values. Thread.join() makes the caller wait for a thread to complete.",
+        "Option a calls join() on cobj and fobj inside a try block, so the comparison loop in Segment 1 only runs after both conversions are done. That makes the comparison reliable on every run.",
+        "Option b fails: Thread.currentThread().wait() without a synchronized block throws IllegalMonitorStateException, not InterruptedException, so the program crashes. Option c is unreliable because sleeping for 2 milliseconds does not guarantee the threads have finished. Option d is wrong because without waiting, the comparison may run on unconverted values and give a different result.",
+        "Therefore the correct choice is option a. With both threads joined, the Fahrenheit array becomes {-1.29, -40.0, 10.0, 0.0} and the Centigrade array becomes {212.0, -134.57, 89.6, -40.0}, and only -40 matches, so the output is -40 every time."
+      ]
+    },
+    "cs2005-2026-t2-endterm-an-q13": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Collectors.partitioningBy splits the stream into two lists under the Boolean keys true and false, based on whether the predicate holds. Here the predicate is weight >= 20.0.",
+        "The false group holds shipments with weight below 20.0. Chennai (15.5) and Mumbai (18.0) fall in this group, while Delhi (25.0) and Kochi (22.5) go to the true group.",
+        "The list's toString prints each Shipment through its toString method, which returns the destination. So the false list prints as [Chennai, Mumbai], and the program's output is the option showing [Chennai, Mumbai]."
+      ]
+    },
+    "cs2005-2026-t2-endterm-an-q9": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "An assert statement with a detail expression, written as assert condition : message, throws an AssertionError carrying that message when the condition is false and assertions are enabled.",
+        "Option a checks song != null and supplies the detail message \"Song not found\". With assertions enabled and song being null, it throws java.lang.AssertionError: Song not found, which matches the required output.",
+        "Option b does not work because AssertionError is not a RuntimeException, so the catch block never runs and the error escapes uncaught with no message. Option c has an assert without a message, so the error text is empty, and its if-check only prints. Option d catches the AssertionError and just prints, so no error is generated.",
+        "The answer is option a."
+      ]
+    },
+    "cs2005-2026-t2-endterm-an-q8": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "When an exception is thrown inside a try block, the rest of the try block is skipped and control goes to the matching catch block. After the catch block, the program continues normally with the statement that follows the try-catch.",
+        "The loop runs with i = 0 and i = 1 first: process doubles 3 to 6 and 5 to 10 in the array. When i = 2, the element is null, so MissingOrderException is thrown and the loop stops.",
+        "The catch block prints the exception, which uses the overridden toString and shows \"Missing order quantity encountered\". The array is then printed in full, so the elements 4 and 2 were never doubled and remain unchanged. The final output is the message followed by \"6 10 null 4 2\", which is option d."
+      ]
+    },
+    "cs2005-2026-t2-endterm-an-q12": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Optional.ofNullable(x) wraps x in an Optional when x is non-null, and returns an empty Optional when x is null. The method ifPresent runs its lambda only when a value is present, so an empty Optional does nothing and never throws.",
+        "For Arun, jerseyNumber is \"10\", so op1 holds \"10\" and ifPresent prints 10.",
+        "For Meera, jerseyNumber is null, so Optional.ofNullable returns an empty Optional and ifPresent prints nothing. No NullPointerException occurs and no null is printed, so the output is just 10, which is option b."
+      ]
+    },
+    "cs2005-2026-t2-endterm-an-q10": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Cloning with super.clone() makes a shallow copy: the new Product gets its own name field, but its supplier field points to the same Supplier object as the original laptop.",
+        "After the clone, tablet.updateProduct sets only tablet's own name to \"Tablet\". It then calls supplier.updateName(\"SmartSupply\") on the shared Supplier object, so the laptop's supplier also now reads \"SmartSupply\".",
+        "So laptop prints as \"Laptop : SmartSupply\" (its name was never changed, but its supplier was) and tablet prints as \"Tablet : SmartSupply\". The output is \"Laptop : SmartSupply, Tablet : SmartSupply\", which is the option showing Laptop with SmartSupply and Tablet with SmartSupply."
+      ]
+    },
+    "cs2005-2026-t2-endterm-an-q17": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The method control calls three methods on obj: turnOn(), monitor() and schedule(). The parameter type must therefore declare all three, either directly or through inheritance, otherwise the code will not compile.",
+        "Controllable declares only turnOn(), so Controllable obj cannot call monitor() or schedule(). Monitorable declares only monitor(), so Monitorable obj cannot call turnOn() or schedule(). Neither of these options compiles.",
+        "SmartDevice extends both Controllable and Monitorable and declares schedule(), so SmartDevice obj provides turnOn(), monitor() and schedule(). Passing new SmartLight() works because SmartLight implements SmartDevice, and the output is the three lines shown. The answer is SmartDevice obj, option c."
+      ]
+    },
+    "cs2005-2026-t2-endterm-an-q4": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Check whether each call compiles. Course is abstract, so it may leave the interface method assess() unimplemented, and it declares conductSession() as abstract. Both methods are therefore visible through a Course reference.",
+        "Line 2 calls obj.assess() and Line 3 calls obj.conductSession() on a Course reference. Both are legal, so neither line gives a compiler error. Line 1 is also legal, since an abstract class can implement an interface without defining its methods.",
+        "main passes a ProgrammingCourse and then a StatisticsCourse to showCourseDetails. At run time each object uses its own overriding methods, so the output is Programming course assessment, Programming course session, Statistics course assessment, Statistics course session. This matches the last option."
+      ]
+    },
+    "cs2005-2026-t2-endterm-an-q15": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The Scanner reads tokens and lines from the file in order: nextLine() consumes a whole line, next() consumes only one whitespace-separated word, and the following nextLine() returns whatever remains on the current line, including the leading space.",
+        "The first nextLine() returns \"The dataset contains observations collected from multiple experiments.\" The next() call then returns \"Each\", which is the first word of the second line, leaving \" observation records temperature and pressure measurements.\" on that line.",
+        "The final nextLine() returns that remainder, so the printed text is the first line, then \"Each\" on its own line, then \" observation records temperature and pressure measurements.\" with its leading space. This is the output shown in the option that breaks after \"Each\", so the correct answer is the third option."
+      ]
+    },
+    "cs2005-2026-t2-endterm-an-q14": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Transient fields are not written by the default serialization, so after deserialization they hold their default values (null for String, 0 for int). Only the custom writeObject/readObject code can restore experimentId.",
+        "The non-transient field temperature is saved by defaultWriteObject and restored by defaultReadObject, so it comes back as 25.5. The transient labName is not saved, so it is null when read back.",
+        "The custom writeObject stores experimentId + 1000 = 13345 with writeInt, and readObject reads it and subtracts 1000, giving 12345. So the printed line shows temperature=25.5, labName=null, experimentId=12345, which is the option with labName=null and experimentId=12345."
+      ]
+    },
+    "cs2005-2026-t2-endterm-an-q3": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Each object's toString() is resolved at runtime, so ElectronicProduct's version (which adds warranty_years) runs even when the variable is declared as Product. The copy constructor creates a brand-new object, so changing one object's name does not change the other.",
+        "p1 is created as an ElectronicProduct with name \"Laptop\" and warranty_years 2. p2 is a separate copy made by the copy constructor, which copies the name and the warranty. Then p2.name is set to \"Tablet\", which changes only p2.",
+        "p1 prints as \"name = Laptop, warranty_years = 2\" and p2 prints as \"name = Tablet, warranty_years = 2\", with a newline between them. Option c is the only one that shows Laptop for p1, Tablet for p2, and keeps warranty_years = 2 on both lines."
+      ]
+    },
+    "cs2005-2026-t2-endterm-an-q19": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The map is a ConcurrentHashMap, whose iterators are weakly consistent. They never throw ConcurrentModificationException, even when the map is changed by another thread during iteration, so the claim that the program may generate ConcurrentModificationException is false.",
+        "The main thread iterates while VehicleUpdater may or may not have run yet. If the iterator finishes before the thread's put of D, the output is only A, B and C, which is option d. If the put happens first, D appears in the output, which is option b with the usual bucket order A, B, C, D.",
+        "Because the iterator is weakly consistent and the thread runs concurrently, the output can differ from run to run, so the outputs in options b and d can both occur. Only the exception claim in option a is not true."
+      ]
+    },
+    "cs2005-2026-t2-endterm-an-q18": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The merge method works like this: if the key is absent (or maps to null), it inserts the given value; otherwise it replaces the old value with the remapping function applied to the old value and the new value, so the lambda (x, y) -> y + x adds the two scores together.",
+        "After the first loop, totalScore holds Arun=20 and Bala=15, since both entries from match1 are copied with put. A TreeMap keeps its keys sorted alphabetically: Arun, Bala, Chitra.",
+        "In the second loop, merge for Arun with value 12 finds the existing 20 and stores 12 + 20 = 32. Merge for Chitra with value 10 finds no key and inserts Chitra=10. No null values or nulls are involved, so no exception occurs.",
+        "The final map is {Arun=32, Bala=15, Chitra=10}, which is option a. Option b wrongly drops the existing score instead of adding it, and option c wrongly orders the keys by insertion instead of sorted order."
+      ]
+    }
+  }
+}

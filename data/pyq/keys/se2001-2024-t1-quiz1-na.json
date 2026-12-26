@@ -1,0 +1,159 @@
+{
+  "paperId": "se2001-2024-t1-quiz1-na",
+  "questions": {
+    "se2001-2024-t1-quiz1-na-q249": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Bash performs brace expansion before parameter expansion, and a sequence like {1..5} only expands when its start and end are literal numbers or letters.",
+        "Here the braces contain $start and $end, which are not literal values at the brace-expansion stage, so the braces are left untouched. Only afterwards does Bash replace $start with 5 and $end with 8.",
+        "So echo receives the single word {5..8} and prints it as-is. This matches option a, not the expanded list 5 6 7 8 in option b or the vertical list in option c."
+      ]
+    },
+    "se2001-2024-t1-quiz1-na-q251": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The command has three stages joined by pipes: grep -oE extracts only the text matching the IP address pattern, sort orders those matches, and uniq -c collapses repeated lines and prefixes each with how many times it occurred.",
+        "The regular expression \\b([0-9]{1,3}\\.){3}[0-9]{1,3}\\b matches only dotted IPv4 addresses such as 192.168.1.1, so the output is a list of IP addresses, one per line, with nothing else from the log.",
+        "Sorting and counting the extracted addresses gives 2 for 192.168.1.1, 2 for 192.168.1.2 and 1 for 192.168.1.3, so the output is a count column followed by the IP address column. Option d is the only one that mentions extracting the IP addresses and showing their counts, whereas options a, b and c only describe sorting and uniq and miss the extraction."
+      ]
+    },
+    "se2001-2024-t1-quiz1-na-q246": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "e"
+      ],
+      "steps": [
+        "A MAC address is six groups of two hex digits separated by colons (or hyphens). So a correct regex must match two hex digits, then a separator [:-], repeated 5 times, followed by a final two hex digits. The regex must also be valid for the grep flags used: in ERE (-E) the brackets and braces are special without backslashes, while in BRE (plain -o) they need backslashes.",
+        "Option a uses -oE with ([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2}), which is the right ERE pattern. Option e uses the same structure with [[:xdigit:]], which means hex digits, so it also works. Option c is the same pattern written in BRE with escaped \\( \\) and \\{ \\}, which is correct for plain grep -o.",
+        "Option b fails because it is written in BRE without escapes, so the parentheses and braces are treated as literal characters and nothing matches. Option d fails because it contains stray slash characters that do not appear in the MAC address, so it cannot match the value.",
+        "The three correct options are a, c and e, which together extract only the MAC value 00:15:5d:01:52:74 from the ifconfig output."
+      ]
+    },
+    "se2001-2024-t1-quiz1-na-q245": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "e"
+      ],
+      "steps": [
+        "The original script checks the name with the regex \\.txt$, so it says \"Text file\" only when the name ends in .txt. An option works if it prints \"Text file\" exactly in that case and \"Not a text file\" otherwise, and the && and || chain must be grouped correctly.",
+        "Options a and e both use a single test followed by && echo \"Text file\" || echo \"Not a Text file\". In a, ${filename##*.} strips everything up to the last dot, leaving the extension, which is compared with \"txt\". In e, the same [[ =~ \\.txt$ ]] test as the original is used directly. Both print the right message in each case.",
+        "Option b uses %% instead of ##. The pattern *. cannot match a suffix that ends in a dot here, so the filename is left unchanged and never equals \"txt\". It always prints \"Not a Text file\", so it is wrong.",
+        "Options c, d and f are wrong because of operator precedence. In each, the || echo \"Text file\" part is followed by && echo \"Not a Text file\", so when the test succeeds the second message also prints. Some of them print both messages for every input.",
+        "Options a and e are the correct answers."
+      ]
+    },
+    "se2001-2024-t1-quiz1-na-q248": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "Use a glob loop over the current directory and test each entry with -f (regular file) and -d (directory), adding to two counters. The script must then print files first and directories second, separated by a comma (the options all use a comma).",
+        "Options a and d print the files count first and the directories count second. Option b prints them in the wrong order, so it gives 7,5 instead of 5,7.",
+        "Option c redirects ls into ls.txt before the loop reads the listing. The shell creates ls.txt before ls runs, so ls.txt is listed and counted as an extra file, giving 6,7.",
+        "Option d creates the same extra ls.txt file, but it prints files minus 1, which removes that extra count and gives 5,7. Option a avoids the problem entirely by looping over * directly, which also gives 5,7."
+      ]
+    },
+    "se2001-2024-t1-quiz1-na-q241": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "The export command sets LOG_FILE as an environment variable, so to print it you need a command that reads the variable's name or its value correctly: echo with $LOG_FILE, or printenv with the bare name LOG_FILE.",
+        "Option a, echo $LOG_FILE, is correct: the shell expands $LOG_FILE to its value before echo runs, so the path is printed.",
+        "Option c, printenv LOG_FILE, is correct: printenv takes the variable name without the dollar sign and prints its value.",
+        "Options b and d are wrong. In printenv $LOG_FILE and env $LOG_FILE, the shell expands $LOG_FILE to the path first, so the command receives a path, not the name LOG_FILE. printenv then looks for a variable with that odd name and prints nothing, and env tries to run the path as a command and fails."
+      ]
+    },
+    "se2001-2024-t1-quiz1-na-q253": {
+      "model": "claude-haiku-5-5",
+      "value": "14",
+      "steps": [
+        "In a Linux directory listing, the link count shown by ls -la for a directory equals 2 plus the number of its subdirectories, since each subdirectory's '..' entry adds one link to its parent.",
+        "The entry '.' in the listing refers to the current working directory itself, and its link count is shown as 16.",
+        "Subtracting the 2 base links from 16 leaves 14, so the current working directory contains 14 subdirectories. The visible directory entries (block, bsg, bus, char, disk, dri) are only part of the output, so they do not give the full count."
+      ]
+    },
+    "se2001-2024-t1-quiz1-na-q240": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c",
+        "d"
+      ],
+      "steps": [
+        "A pattern that catches both spellings needs an optional letter or optional group in the right place: the British form adds a 'u' to 'color', and the British form adds 'me' to 'program'. In an ERE, a ? makes only the item directly before it optional.",
+        "Option a, colo?r, matches 'color' but not 'colour', because the optional character is the 'l', not the 'u'. Option b, program???, does not match 'programme', since the question marks only apply to the final 'm' and never allow 'me'.",
+        "Option c, colou?r, matches 'color' (u optional) and 'colour' (u present), and nothing misspelled. Option d, program(me)?, matches 'program' and 'programme' because the whole group 'me' is optional.",
+        "So the correct options are c and d, which are the two regular expressions that capture exactly the American and British spellings of both words."
+      ]
+    },
+    "se2001-2024-t1-quiz1-na-q242": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Work out the target first: read, write, execute for the owner is 7, read and execute for the group is 5, and read and execute for others is 5, so the required mode is 755. Remember that chmod with + only adds bits to whatever permissions the file already has, while a numeric mode sets all bits exactly.",
+        "The numeric command chmod 755 file.txt sets owner rwx, group r-x and others r-x exactly, so it matches the target. The numeric command chmod 644 file.txt gives owner rw-, group r-- and others r--, which is missing execute for everyone and is wrong.",
+        "The symbolic option u+rwx,g+rw,o+rw gives the group read and write but never execute, so it cannot produce r-x for the group. The symbolic option u+rwx,g+rx,o+rx adds rwx to the owner and rx to the group and others, which turns the usual default 644 into 755, so it is correct.",
+        "The commands that accomplish the same permissions are option b (chmod u+rwx,g+rx,o+rx file.txt) and option d (chmod 755 file.txt)."
+      ]
+    },
+    "se2001-2024-t1-quiz1-na-q254": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d",
+        "e"
+      ],
+      "steps": [
+        "In an ls -la listing, the first character of each line gives the file type: d for directory, - for regular file, c for character device, b for block device, l for symbolic link, p for named pipe and s for socket.",
+        "Scanning the first column: the entries . , .., block, bsg, bus, char, disk, dri and the other directory lines begin with d, so directories are present. Lines such as autofs, btrfs-control, console, cpu_dma_latency, cuse and dxg begin with c, so character files are present.",
+        "The lines core -> /proc/kcore and fd -> /proc/self/fd begin with l, so symbolic (soft) links are present. No line begins with -, b, p or s, so regular files, block files, named pipes and sockets are absent. Hard links are not a separate file type shown in this listing, so that option is not chosen. The types present are directory, soft/symbolic links and character files."
+      ]
+    },
+    "se2001-2024-t1-quiz1-na-q244": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "The pipe symbol | sends the output of one command into another, and eval makes the shell re-read a string as a command, so a variable holding a pipeline can be run when eval is used.",
+        "Option a runs ls and pipes its output into more, so the listing is shown page by page. Option d stores the text ls | more in a variable, and eval $list makes the shell read it as a real pipeline, so it also works.",
+        "Option b only prints the text ls | more with echo, so nothing is listed. Option c passes the words ls, | and more as arguments to bash, which does not run the pipeline, so it is wrong. The correct choices are a and d."
+      ]
+    },
+    "se2001-2024-t1-quiz1-na-q252": {
+      "model": "claude-haiku-5-5",
+      "value": "2",
+      "steps": [
+        "In a long listing from ls -l or ls -la, the first character of each line shows the file type, and a soft (symbolic) link is marked by the letter l at the start of its permission string.",
+        "Going through the listing, the lines beginning with l are the ones for core and fd. Their entries use the arrow notation core -> /proc/kcore and fd -> /proc/self/fd, which confirms they are symbolic links. The other entries start with d (directories) or c (character devices), so they are not links.",
+        "There are 2 soft links in the list: core and fd."
+      ]
+    },
+    "se2001-2024-t1-quiz1-na-q255": {
+      "model": "claude-haiku-5-5",
+      "value": "5",
+      "steps": [
+        "The while loop reads one line per iteration from myfile.txt, and the redirection on done applies to the whole loop in the current shell, so the variable c keeps its value after the loop ends.",
+        "Each pass increments c by 1, and the if test breaks out of the loop as soon as c equals 5. The loop therefore stops right after reading the fifth line, long before the file's tenth line.",
+        "The final echo prints the value of c at that point, which is 5."
+      ]
+    }
+  }
+}

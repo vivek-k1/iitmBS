@@ -1,0 +1,168 @@
+{
+  "paperId": "cs2001-2023-t2-quiz2-na",
+  "questions": {
+    "cs2001-2023-t2-quiz2-na-q67": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "A linked list is a collection of nodes, where each node holds a data value and a link (pointer) to the next node, and the nodes do not need to sit in contiguous memory.",
+        "Option a is wrong because linked list nodes can be scattered anywhere in memory; only arrays are guaranteed to use contiguous locations. Option c is wrong because a linked list has no index-based access, so reaching the k-th element means walking through k nodes, which is slow (O(n)).",
+        "Option b is correct because every node stores a link to another node, which is how the nodes are chained together. Option d is correct because nodes can be added or removed at run time, so the list can grow or shrink without a fixed size declared in advance.",
+        "The correct options are b (each node contains a link to another node) and d (flexible in size)."
+      ]
+    },
+    "cs2001-2023-t2-quiz2-na-q61": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Work out the candidate key of the original Transaction relation first. TID alone gives only Amount and Date, so the key must include Bank_Name: the closure of {TID, Bank_Name} covers every attribute, and Bank_Name is needed to reach Bank_Location.",
+        "In the new Transaction table (TID, Bank_Name, Amount, Date), the key is still {TID, Bank_Name}. The dependency TID -> Amount, Date has a left side that is not a superkey, so this table violates BCNF.",
+        "The same dependency is a partial dependency: Amount and Date (non-prime attributes) depend on only part of the key, TID. So the Transaction table is not in 2NF, and therefore not in 3NF or BCNF either.",
+        "The Bank table (Bank_Name, Bank_Location) is in BCNF, but the whole structure is only in 1NF. Its tables have atomic values, but the Transaction table fails 2NF. Answer: 1NF (option a)."
+      ]
+    },
+    "cs2001-2023-t2-quiz2-na-q63": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Two sets of functional dependencies are equivalent when each one can be derived from the other, so check that every FD in each option follows from the original set, and that every original FD follows from the option (using attribute closures).",
+        "From the original set, J+ = {J, K, L} because J to K and JK to L, so J to L holds. Also M to LJ gives M to J, and MN to JK gives MN to K, so all of d's dependencies are derivable.",
+        "Option a fails because N to K is not implied (N+ is just {N}), and option b fails because J+ under b is {J, L}, which does not contain K. Option c fails because M+ under c is {M, K} and does not contain J, so M to J is lost.",
+        "Option d, {J to K, J to L, M to J, MN to K}, is equivalent: each of its FDs follows from the original set, and conversely J to K, JK to L (via J+ = JKL), M to LJ (via M to J and J to L) and MN to JK (via MN to K and M to J) all follow from d."
+      ]
+    },
+    "cs2001-2023-t2-quiz2-na-q62": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A table is in 3NF when every non-key attribute depends only on a key, not on another non-key attribute or on part of a key. Here Country(Participant_Country, Country_Leader_Name, Country_GDP, Issue_Discussed) has the dependency Participant_Country -> Country_Leader_Name, Country_GDP, but Participant_Country alone is not a key, since one country can discuss many issues.",
+        "The fix is to take the issue out of the Country table so that the remaining country data depends only on the country, and to store the issues in their own table. Option (a) does exactly this: it removes Issue_Discussed from Country, creates a separate issues table, and links it to Participants and Country with foreign keys.",
+        "Option (b) creates the new table but leaves Issue_Discussed in Country, so the violation remains. Option (d) puts Participant_ID into Country, which still keeps Country_Leader_Name and Country_GDP dependent on a non-key, so the violation remains. Option (c) also splits out the issues but does not describe the foreign key link, so (a) is the complete answer.",
+        "Option (a) is the change that brings the design into 3NF."
+      ]
+    },
+    "cs2001-2023-t2-quiz2-na-q70": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "A functional dependency X -> Y holds if any two tuples that agree on X also agree on Y. Use this to check each option against the given conditions: equal ages, distinct marks, and repeated names.",
+        "Since all students have the same age, age never differs between tuples, so name -> age holds. Since no two students share marks, marks is unique and marks -> name holds (any two tuples with the same marks are the same tuple).",
+        "The name -> marks dependency fails: two students with the same name must have different marks, so two tuples agree on name but not on marks. The name -> house_name dependency is not forced by the conditions, since students with the same name could live in different houses.",
+        "So the dependencies that hold are name -> age (option a) and marks -> name (option c)."
+      ]
+    },
+    "cs2001-2023-t2-quiz2-na-q68": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "In Python PostgreSQL connectivity (for example with psycopg2), the cursor fetch methods return rows from the query result, and the default row format is a tuple of column values.",
+        "The fetchmany(n) method fetches up to n rows at a time, and each row is returned as a tuple. These row tuples are collected into a list, so the return value is a list whose items are tuples.",
+        "So cursor.fetchmany() returns a list of tuples, which is option c. A dictionary (option a) or a plain tuple (option b) is not the return type, and a list of dictionaries (option d) only appears when a dictionary cursor is configured, which is not the default."
+      ]
+    },
+    "cs2001-2023-t2-quiz2-na-q75": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "Read the elements in the order given: 120, 56, 78, 109, 5, 100, 80, 76, 23, 90, 256, 16, 25. For a stack, the top is the last element pushed; for a queue, the first element deleted is the first one inserted; for an array, search cost depends on whether it is sorted; for a BST, the search cost is the depth of the node.",
+        "Stack: the last element pushed is 25, so Y(top) = 25, which makes option a correct. Queue: the first element inserted is 120, so 120 (not 25) is deleted first, which makes option b wrong.",
+        "Array: the elements are unsorted, so searching for 5 means checking elements one by one, which takes linear time. This makes option c correct.",
+        "BST: building the tree in the given order gives root 120, then 56 on the left, 78 under 56 on the right, 109 under 78 on the right, 100 under 109 on the left, and 80 under 100 on the left, then 90 as the right child of 80. Searching for 90 compares with 120, 56, 78, 109, 100, 80 and 90, which is 7 comparisons, so option d is correct.",
+        "The correct statements are a, c and d."
+      ]
+    },
+    "cs2001-2023-t2-quiz2-na-q72": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "In a binary search tree, each value goes left of a node if it is smaller and right if it is larger, so the shape of the subtree under 86 depends only on the values that land there.",
+        "Inserting in the given order: 76 is the root, 86 goes right of 76, and 78, 77, 80 and 79 all fall between 76 and 86, so they form the left subtree of 86. Specifically, 78 becomes the left child of 86, 77 the left child of 78, 80 the right child of 78, and 79 the left child of 80. That gives X = 4.",
+        "The values 112 and 120 are greater than 86, so 112 becomes the right child of 86 and 120 the right child of 112. That gives Y = 2.",
+        "The answer is |X - Y| = |4 - 2| = 2, which is option a."
+      ]
+    },
+    "cs2001-2023-t2-quiz2-na-q71": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "To test whether a dependency X -> Y follows from F, compute the closure X+ under F and check that every attribute of Y lies in X+. Trivial dependencies such as A -> A always hold.",
+        "Closures: A+ = {A, B, C, D, E} because A -> B gives B, and then AB -> CD and AB -> E add C, D, E. B+ = {B} and F+ = {F, G, H}, since no dependency has a left side inside those sets beyond the attributes themselves. Also (IF)+ contains F, hence G and H, so it contains G.",
+        "So A -> A, A -> BCD, AB -> CDE and IF -> IG are implied, while B -> C and F -> GI are not (C is not in B+, and I is not in F+). The valid items are 1, 2, 4 and 5, which matches the option that lists only 1, 2, 4 and 5."
+      ]
+    },
+    "cs2001-2023-t2-quiz2-na-q73": {
+      "model": "claude-haiku-5-5",
+      "value": "10",
+      "steps": [
+        "Under LRU, when the 4-slot buffer is full and a new block arrives, the block that was used least recently is evicted. Each reference that is not already in the buffer is a miss, and the first four distinct blocks fill empty slots.",
+        "Track the buffer in order of recency (least recent first). Misses occur at 4, 3, 1, 7, 5, 2, 3, 7, 1 and 5. Hits occur at 4, 7, 1, 4, 4, 4, 2, 4, 2 and the other repeated references.",
+        "Going through all 20 references: the misses happen at positions 1 (4), 2 (3), 3 (1), 5 (7), 9 (5), 10 (2), 11 (3), 13 (7), 17 (1) and 20 (5). That gives 10 misses in total, so the answer is 10."
+      ]
+    },
+    "cs2001-2023-t2-quiz2-na-q69": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "In psycopg2, every statement runs inside a transaction, and the change is only made permanent when the connection's commit method is called.",
+        "The code calls cur.execute with the insert, but it never calls conn.commit() before conn.close() runs in the finally block. Closing the connection without a commit discards the uncommitted insert, so the row (6, Pranav, 89) never appears in the table.",
+        "The missing command is conn.commit(). It should be written in lowercase without spaces and placed after cur.execute(...), for example on the line after the #write down the code here comment."
+      ]
+    },
+    "cs2001-2023-t2-quiz2-na-q65": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Count the total addressable sectors on the disk: the number of surfaces is 16 platters x 2 = 32, so the total is 32 surfaces x 16 tracks x 2048 sectors = 2^20 sectors. Addressing one of 2^20 sectors needs 20 bits, so A = 20.",
+        "The number of cylinders equals the number of tracks per surface, since each cylinder is one track position across all surfaces. With 16 tracks per surface, B = 16.",
+        "Capacity is total sectors times bytes per sector: 2^20 x 512 bytes = 2^20 x 2^9 = 2^29 bytes = 512 MB, so C = 512 MB. The triple is <20, 16, 512 MB>, which matches the last option."
+      ]
+    },
+    "cs2001-2023-t2-quiz2-na-q64": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A decomposition is lossless if the attribute sets can be joined back without spurious tuples, which holds when the shared attributes determine one of the parts. It is dependency preserving if every given FD can be checked inside a single fragment.",
+        "The three fragments cover all nine attributes. Z1 and Z2 share only Q, and Q determines U, V, W (via Q to U and U to VW), so Q functionally determines all of Z2. Joining Z1 with Z2 is therefore lossless, giving the combined relation {P,Q,R,S,T,U,V,W}, which shares only S with Z3. Since S determines X, which is in Z3, the join with Z3 is also lossless. So the decomposition is lossless.",
+        "Checking each FD against a single fragment: PQ to R and P to ST lie in Z1, U to VW and Q to U lie in Z2 (Q and U are both there), and S to X lies in Z3. Every FD is contained in some fragment, so the decomposition is dependency preserving. The lossy options are wrong, and the answer is lossless and dependency preserving."
+      ]
+    },
+    "cs2001-2023-t2-quiz2-na-q74": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Apply the MVD swap rule. For A ->> B, two tuples with the same A can exchange their B values together with the rest of their attributes (C, D, E). For B ->> D, two tuples with the same B can exchange their D values together with the rest (A, C, E). Repeat until no new tuples appear.",
+        "From (0,1,2,3,4) and (0,5,6,7,8), the rule A ->> B forces (0,5,2,3,4) and (0,1,6,7,8). Option b is therefore forced.",
+        "Now (0,1,2,3,4) and (0,1,6,7,8) share B = 1, so B ->> D forces (0,1,6,3,8), which is option d. Taking D = 7 with A, C, E from (0,1,2,3,4) gives (0,1,2,7,4), which is not an option.",
+        "Options a and c are not forced. The set {(0,1,2,3,4), (0,5,6,7,8), (0,1,6,7,8), (0,5,2,3,4), (0,1,6,3,8), (0,1,2,7,4), (0,5,6,3,8), (0,5,2,7,4)} satisfies both MVDs and contains neither (0,1,2,7,8) nor (0,1,6,3,4). So the tuples that must be in R are (0,5,2,3,4) and (0,1,6,3,8)."
+      ]
+    }
+  }
+}

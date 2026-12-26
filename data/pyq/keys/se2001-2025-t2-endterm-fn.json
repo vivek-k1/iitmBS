@@ -1,0 +1,215 @@
+{
+  "paperId": "se2001-2025-t2-endterm-fn",
+  "questions": {
+    "se2001-2025-t2-endterm-fn-q339": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "e"
+      ],
+      "steps": [
+        "To get the filename from a path, you need to remove everything up to and including the last slash. basename does this directly, and so does the shell pattern ${file##*/}, which strips the longest prefix ending in a slash.",
+        "Option a, basename $file, prints data.txt. Option b, echo ${file##*/}, also prints data.txt, since the longest prefix ending in / is /home/user/.",
+        "Option c reverses the path to txt.atad/resu/emoh/, cuts the first slash-separated field to get txt.atad, then reverses it back to data.txt. Option d uses awk with / as the field separator and prints the last field, $NF, which is data.txt.",
+        "All four commands produce data.txt, so the correct choice is that all of the options work."
+      ]
+    },
+    "se2001-2025-t2-endterm-fn-q357": {
+      "model": "claude-haiku-5-5",
+      "value": "32",
+      "steps": [
+        "Each entry in a tar archive is extracted as its own item, so count every directory and every file, at all levels.",
+        "There are 2 top-level directories, and each has 3 subdirectories, giving 2 x 3 = 6 subdirectories. Each subdirectory holds 4 files, giving 6 x 4 = 24 files.",
+        "Adding the directories and files gives 2 + 6 + 24 = 32 entries, so the total number extracted is 32."
+      ]
+    },
+    "se2001-2025-t2-endterm-fn-q343": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The pipe | sends the output of the command on its left into the command on its right, and the > operator writes the final output into a file instead of the screen.",
+        "grep \"Failed password\" /var/log/auth.log prints every matching line, and wc -l counts how many lines it received. So the number of failed login lines goes into failures.txt, and nothing is shown on screen.",
+        "Option b is correct: failures.txt holds the total count of failed attempts. Option a is wrong because the matching lines are counted, not saved, and option c is wrong because no error is produced. Option d is wrong because the output is redirected to the file, not the screen."
+      ]
+    },
+    "se2001-2025-t2-endterm-fn-q349": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "Think about the ways apt can be told to leave a package alone: either mark it as held so upgrades skip it, or use apt's pinning rules in /etc/apt/preferences to lower the priority of a package so apt will not choose a newer version.",
+        "The command apt-mark hold package-name marks the package as held at its current version, so apt upgrade and dist-upgrade will not update it. This is a correct option.",
+        "Editing /etc/apt/preferences with a Pin-Priority is also a valid method, because pin priorities control which version apt selects and a low priority stops automatic upgrades. This is a correct option.",
+        "The command dpkg --lock package-name is not a real dpkg option, and apt-get freeze package-name is not a real apt-get subcommand, so neither can prevent updates. The answer is the first and third options: apt-mark hold package-name and editing /etc/apt/preferences with a Pin-Priority."
+      ]
+    },
+    "se2001-2025-t2-endterm-fn-q353": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Work through each command in order: the rm on an existing file, the append with >>, and the touch test. On a read-only file system, any command that tries to change the file fails, and the script keeps going because there is no set -e.",
+        "The rm only runs if report.txt exists, and on a read-only file system it fails, so the file is not deleted. The append with >> then fails too, so the echo \"Report start\" never writes anything. The error message goes to the terminal, not silently.",
+        "Next, touch tries to update the file and fails, so its exit status is non-zero. The negation with ! makes the if condition true, so the script prints \"Cannot write to file\". The script then ends normally, so it does not terminate silently."
+      ]
+    },
+    "se2001-2025-t2-endterm-fn-q352": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "The key rule is word splitting: an unquoted command substitution $(...) in a for loop is split on spaces, tabs and newlines, not on lines, so each separate word becomes its own loop value.",
+        "The command cat users.txt outputs three lines: alice, then bob smith, then carol. Splitting on whitespace turns these into four words: alice, bob, smith and carol, so the loop runs four times.",
+        "Each pass prints User: followed by one word, giving the lines User: alice, User: bob, User: smith and User: carol. So \"User: bob smith\" on one line is never printed, while the separate bob and smith lines do appear.",
+        "The correct outputs are therefore a (User: alice), c (User: bob and User: smith printed on separate lines) and d (User: carol). Option b is wrong because the name is split into two words."
+      ]
+    },
+    "se2001-2025-t2-endterm-fn-q341": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Map each of the five tasks to a standard Ubuntu tool: connectivity (ping), IP address of the main interface (ip a), DNS resolution (dig or nslookup), listening sockets (netstat or ss), and firewall status (ufw, the default on Ubuntu).",
+        "The first option uses ping -c 4 google.com for connectivity, ip a for the IP address, and dig google.com for DNS resolution, so tasks 1 to 3 are covered.",
+        "For tasks 4 and 5, netstat -tuln | grep 8080 shows whether anything is listening on port 8080, and ufw status shows whether the firewall is blocking that port. Together these cover the whole list.",
+        "The first option is the only one that covers every task with commands that exist on a default Ubuntu 22.04 install. The wrong options use tools that are missing or not suited to the task: ping 8.8.8.8 with whois tests no DNS, and firewall-cmd belongs to RHEL-style systems."
+      ]
+    },
+    "se2001-2025-t2-endterm-fn-q338": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Work from the inside out. Inside double quotes, the backslash before the dollar sign makes the shell treat \\$ as a literal dollar sign, so the inner echo receives the plain text $((2+2)) and does not evaluate it.",
+        "The inner echo prints that text, so the outer command substitution captures the string $((2+2)). The shell does not expand arithmetic inside the captured output, so the outer echo just prints it.",
+        "The output is the literal text $((2+2)), which is the option showing a dollar sign followed by ((2+2)). It is not 4, because the arithmetic was never evaluated, and it is not $4 or ((2+2)), which are missing parts of the text."
+      ]
+    },
+    "se2001-2025-t2-endterm-fn-q340": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "In find, an -exec action acts as a test: it counts as true only if the command it runs exits with status 0, and the -print action after it runs only when the earlier tests are true.",
+        "Here grep -q \"FAILED\" runs on each .log file found. With -q it prints nothing and exits with status 0 only when the word FAILED appears in the file, so the -print that follows runs only for those files.",
+        "The command therefore prints the names of .log files that contain the word FAILED. The option saying it prints all .log names regardless of content is wrong because -print is gated by grep's exit status, and the option about files that do not contain FAILED is wrong because grep's success means a match was found. The syntax is valid, so the syntax-error option is wrong too. The answer is the option that says it finds .log files containing the word FAILED."
+      ]
+    },
+    "se2001-2025-t2-endterm-fn-q344": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A mismatch means the closing tag name differs from the opening tag name. To catch that, capture the opening name with (\\w+) and use a negative lookahead (?!\\1) right after the closing slash, so the closing name must not equal the captured name. This needs grep -P, since basic and extended grep do not support lookahead.",
+        "Option a uses \\1 in a positive way, so it only finds lines where the tags match, which is the opposite of what is wanted. Option c has no backreference or lookahead, so it matches any pair of tags whatever their names. Option d uses -E, which does not support lookahead, so it cannot express the negative test.",
+        "Option b, grep -P '<(\\w+)>.*?<\\/(?!\\1)\\w+>' markup.txt, captures the opening tag name, then requires the closing tag name to be different from it. It therefore reports exactly the lines where an opening and closing HTML-like tag do not match, such as <div>text</span>."
+      ]
+    },
+    "se2001-2025-t2-endterm-fn-q342": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Match each scenario by the editor's best-known strength: ed is a line editor with no full-screen mode, nano is beginner-friendly with on-screen shortcut help, vi is a light full-screen editor found on almost every Unix system, vim is an extended vi with multiple buffers and scripting, and emacs is built around Lisp customisation.",
+        "Scenario 5 (Lisp-based automation plugin) points to emacs, and scenario 2 (multi-buffer editing with custom scripting, but not Lisp) points to vim. Scenario 1 (minimal shell with no full-screen editor) points to ed.",
+        "Scenario 3 (quick config edit over SSH with minimal UI) is best served by vi, which is lightweight and available everywhere. Scenario 4 (beginner writing a README with basic navigation help) is nano, which displays its shortcuts on screen.",
+        "This gives 1-A, 2-E, 3-C, 4-B, 5-D, which is the option with those exact pairings. The other options each pair at least one scenario with the wrong editor, for example emacs or nano in the wrong place."
+      ]
+    },
+    "se2001-2025-t2-endterm-fn-q356": {
+      "model": "claude-haiku-5-5",
+      "value": "4",
+      "steps": [
+        "The command prints every match of the pattern, one per line (grep -o), and wc -l counts those lines. So the answer is the total number of separate matches of a 4-digit number bounded by word boundaries (\\b) in the file.",
+        "Line 1 has 1999, which is bounded by spaces, so it matches once. Line 2 has 2000 and 2010, both separated from the surrounding text by spaces, a hyphen or a full stop, which count as word boundaries, so it gives 2 matches.",
+        "Line 3 has 2023, followed by a comma, so it matches once. Line 4 has 12345, which is five digits; no 4-digit run inside it has a word boundary on both sides, so it gives no match.",
+        "Total matches are 1 + 2 + 1 + 0 = 4, so the output is 4."
+      ]
+    },
+    "se2001-2025-t2-endterm-fn-q346": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The while loop condition is the command in $flag. The value true runs the true command, which succeeds, so the loop keeps going until flag becomes false, which makes the false command fail and ends the loop.",
+        "Each pass through the body runs ((count++)), which adds 1 to count, so count goes 1, 2, 3 in turn. The if test checks whether count equals 3, and only then does flag become false.",
+        "On the pass where count is 3, flag is set to false. The loop then checks the condition again, runs the false command, and stops, so count is 3 at the end. The output is 'Count is 3', which is the option showing 3, not 2, 4, or a syntax error."
+      ]
+    },
+    "se2001-2025-t2-endterm-fn-q345": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Break the command into its parts: -c creates a new archive, -z compresses it with gzip, -f names the output file, and --exclude skips any path matching the given pattern.",
+        "Here the output file is archive.tgz, the source is /home/user, and the exclude pattern '*.log' matches every file whose name ends in .log.",
+        "So the command builds a compressed .tgz archive of the whole /home/user directory, leaving out the .log files. The option saying it creates a .tgz archive of /home/user excluding files with .log extension is the correct one. The option about compressing only .log files is wrong because the exclude removes them, not selects them, and the option about extracting is wrong because -c creates rather than extracts (-x would extract)."
+      ]
+    },
+    "se2001-2025-t2-endterm-fn-q355": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "In sed, a command like /regex/d deletes every line matching the regex. To remove both kinds of lines, the script needs one address for blank lines (^\\s*$) and one for comment lines (^\\s*#), either joined with a semicolon, given as separate -e expressions, or combined with the alternation \\|.",
+        "Options a and b each use two separate delete rules, /^\\s*$/d and /^\\s*#/d, which handle blank and comment lines respectively. Option c uses one rule with the alternation /^\\s*#\\|^\\s*$/d, which matches either pattern, so it also works in GNU sed.",
+        "Option d is invalid: '!' cannot be placed before an address like /^#/, so sed reports an unknown command error and nothing is deleted. Therefore options a, b and c are the correct choices."
+      ]
+    },
+    "se2001-2025-t2-endterm-fn-q347": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "This is a sed loop: a label :a, a test that matches lines ending in a backslash, N to append the next line, a substitution, and ta to jump back to the label if the substitution worked.",
+        "The address /\\\\$/ selects lines whose last character is a backslash. For each such line, N appends the following line, with a newline character between them.",
+        "The substitution s/\\\\\\n// then deletes the backslash together with the newline that follows it, so the two lines are joined. The ta command repeats this while a substitution keeps succeeding, so chains of continued lines are all joined.",
+        "So the command joins lines ending with a backslash to the next line. It does not delete all newlines, replace \\n with a space, or remove all backslashes, since only backslash-newline pairs are changed."
+      ]
+    },
+    "se2001-2025-t2-endterm-fn-q354": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Read the five crontab time fields in order (minute, hour, day of month, month, day of week) and check the redirections. Here the fields are 0 2 * * *, and the command is followed by >> backup.log and 2>&1.",
+        "The fields 0 2 * * * mean minute 0 of hour 2 on every day, so the job runs daily at 2:00 AM. The >> appends stdout to backup.log, and 2>&1 sends stderr to the same place, so both stdout and stderr are appended to backup.log. Those two statements are true.",
+        "Cron must be able to execute the script itself. If backup.sh is not executable, cron cannot run it and the job fails with a permission error, so the claim that it still runs is false. Cron also starts jobs with a minimal environment, usually with a short PATH and few variables, so the statement about missing variables such as $PATH is true.",
+        "Therefore the true statements are a, b and d, and c is the only false one."
+      ]
+    },
+    "se2001-2025-t2-endterm-fn-q348": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The awk script runs once per line, adds the fields from $2 to $NF into sum, and prints the name $1 with the average of the scores, dividing by NF-1 (the number of scores).",
+        "Each line has NF = 4, so the divisor is 3. The averages are John 240/3 = 80, Mary 255/3 = 85, and Alex 195/3 = 65. Since each average is a whole number, awk prints it without a decimal point.",
+        "The output lines are John 80, Mary 85, and Alex 65. sort -k2 -nr sorts them by the second field as numbers in descending order, giving Mary 85 first, and head -1 keeps only that line. The answer is Mary 85."
+      ]
+    }
+  }
+}

@@ -1,0 +1,201 @@
+{
+  "paperId": "cs2001-2023-t2-endterm-an",
+  "questions": {
+    "cs2001-2023-t2-endterm-an-q325": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In a B-tree of order 3, each node holds at most 2 keys, so a node with 3 keys splits: its middle key moves up to the parent, and the two halves become children.",
+        "Building the tree in the given order, the splits leave the root as [8] after inserting 8, then the later insertions of 4 and 1 split the left subtree again, pushing 4 up into the root.",
+        "After inserting 1 the left part becomes [2,4,6] which splits and pushes 4 up. The root then holds 4 and 8, with children [2], [6] and [11].",
+        "So the keys on the root node are 4 and 8, which is option b."
+      ]
+    },
+    "cs2001-2023-t2-endterm-an-q326": {
+      "model": "claude-haiku-5-5",
+      "value": "5",
+      "steps": [
+        "For the worst case, the B+-tree is as tall as possible, so every node is filled to its minimum. With order 30, each internal node has at least 15 children, and each leaf holds at least 15 keys.",
+        "Starting from 60000 records, the leaves needed are about 60000 / 15 = 4000. The next level has 4000 / 15, about 267 nodes, then about 18 nodes, then 2 nodes, and finally 1 root. That gives 5 levels in total, which matches ceil(log base 15 of 60000), about 4.06 rounded up to 5.",
+        "A search follows one node per level from the root down to the leaf, so the worst case accesses one node per level. The maximum number of nodes accessed is therefore 5."
+      ]
+    },
+    "cs2001-2023-t2-endterm-an-q327": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A primary key must uniquely identify every row in the table, and no part of it may repeat in a way that makes two rows identical on that key.",
+        "In the component table, item_num is not unique: 1011, 1013 and 1014 each appear twice. vendor_num is also not unique (for example 13 and 10 repeat), and the pair (item_num, name) fails because (1011, RAM) appears twice.",
+        "The pair (item_num, vendor_num) is unique for all seven rows: (1011, 11), (1012, 12), (1013, 10), (1014, 13), (1013, 13), (1014, 11) and (1011, 10) are all different, so the answer is (item_num, vendor_num)."
+      ]
+    },
+    "cs2001-2023-t2-endterm-an-q328": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The blank must be a subquery that returns a single column named half_monitor_cost, holding half the cost of the MONITOR component from vendor 13, so the join can compare each component's cost against it.",
+        "Suggestion 1 works out to this: the only MONITOR from vendor 13 costs 2250.00, so half is 1125. Components costing less than 1125 are the KEYBOARD at 500.50 (vendor 13, SHARMA) and the KEYBOARD at 450.50 (vendor 11, AKHTAR), so the output is SHARMA and AKHTAR.",
+        "Option d selects cost/2 AS half_monitor_cost from the monitor rows for vendor 13, which gives just 1125. Plugged into JOIN ( ... ) m, this yields the same two vendors as Suggestion 1. (The vendor_id in the WHERE clause is read as vendor_num, the vendor key in the tables.)",
+        "Option a also returns the right value but adds an item_num column the outer query doesn't need. Options b and c wrap the subquery in extra parentheses and an alias, which breaks the syntax inside JOIN ( ... ) m. So the answer is option d."
+      ]
+    },
+    "cs2001-2023-t2-endterm-an-q320": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A bitmap index keeps one bitmap per distinct value of the indexed attribute, and each bitmap has one bit for every record in the relation.",
+        "Here there are 6 distinct product_id values, so there are 6 bitmaps. With 1200 records, each bitmap has 1200 bits, so the total is 6 x 1200 = 7200 bits.",
+        "Converting bits to bytes (8 bits per byte) gives 7200 / 8 = 900 bytes, so the bitmap index file is 900 Bytes (option b)."
+      ]
+    },
+    "cs2001-2023-t2-endterm-an-q329": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "A RIGHT OUTER JOIN keeps every row of the right-hand table (team) and pairs each one with every matching row of the left table (players). A team with no matching player still appears once, with NULLs for the player columns.",
+        "Count the matches per team in players: Cric-1 has 2 players (BCCI-11, BCCI-23), Cric-2 has 2 (ACB-12, ACB-29), Cric-3 has 1 (PCB-22), Cric-5 has 2 (ECB-88, ECB-82). Cric-4 has no players.",
+        "Add the result rows: Cric-1 gives 2, Cric-2 gives 2, Cric-3 gives 1, Cric-4 gives 1 (unmatched, with NULLs), and Cric-5 gives 2. The total is 2 + 2 + 1 + 1 + 2 = 8 rows, so the answer is option d (8)."
+      ]
+    },
+    "cs2001-2023-t2-endterm-an-q331": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The original expression selects on dob (an attribute of employee) and name (an attribute of department) after the natural join on dept_id. A selection whose conditions each refer to only one input relation can be pushed down so that each condition is applied to its own relation before the join.",
+        "Check each option for attribute validity. employee has no name attribute (it has emp_name), and department has no dob attribute, so any option that applies name='HR' to employee or dob to department is invalid.",
+        "Option a applies name='HR' to employee and dob to department, and option b applies dob to department, so both are invalid. Option c applies name='HR' to employee, which is also invalid, and it leaves the department side unselected.",
+        "Option d applies dob>'1996-06-09' to employee and name='HR' to department, then joins them. This matches the original condition exactly, so option d is the only correct answer."
+      ]
+    },
+    "cs2001-2023-t2-endterm-an-q314": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "A schedule is conflict serializable if its precedence graph (one node per transaction, an edge Ti to Tj when an operation of Ti conflicts with and comes before an operation of Tj) has no cycle. Conflict serializable schedules are also view serializable.",
+        "Listing the operations: T1 reads C, reads A, writes A, reads E. T2 reads A, writes A, reads B, reads C, reads D. T3 reads D, reads E, writes B. The conflicting pairs are R2(A) before W1(A), W2(A) before R1(A) and W1(A), and R2(B) before W3(B). Reads of D and E by different transactions do not conflict, and T2 reads C while nobody writes it.",
+        "So the only precedence edges are T2 to T1 and T2 to T3. There is no cycle, so the graph is acyclic and the schedule is conflict serializable. The serial order T2, T3, T1 (or T2, T1, T3) is therefore equivalent to it, so it is also view serializable. Options a and d are correct; option b is wrong, and option c is wrong because the schedule is conflict serializable, not merely view serializable."
+      ]
+    },
+    "cs2001-2023-t2-endterm-an-q310": {
+      "model": "claude-haiku-5-5",
+      "value": "9",
+      "steps": [
+        "Work out each subquery separately. The first subquery (Brazil players with Runs > 90) returns an empty set, because Pele's 89 is not above 90. In SQL, a comparison with ALL over an empty set is TRUE, so the first condition is true for every row.",
+        "The second condition is ta.Runs > ANY (India runs). ANY means greater than at least one value, which is the same as greater than the smallest India score. The India scores are 86, 43, 100, 30 and 67, so the smallest is 30.",
+        "So the query keeps every player with Runs greater than 30. Only Rohit, with exactly 30, fails this test. Of the 10 players, 9 remain: Kohli, Dhoni, Pele, Gautam, Lato, Rahn, Muller, Klose and Hardik.",
+        "The query returns 9 tuples."
+      ]
+    },
+    "cs2001-2023-t2-endterm-an-q313": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "Recall two standard facts: a tree with n nodes has exactly n - 1 edges, since every node except the root has exactly one parent edge, and a binary tree with the root at level 0 has at most 2^h nodes at level h, since each node has at most two children.",
+        "Option c (a tree with n nodes has n - 1 edges) is correct, because each non-root node contributes exactly one edge to its parent. Option b (n + 1 edges) is wrong, since a tree with n nodes always has one fewer edge than nodes.",
+        "Option a (maximum of 2^h nodes at level h) is correct for a binary tree with the root at level 0. Option d (2^h - 1) is wrong, because 2^h - 1 is the maximum total number of nodes in levels 0 to h-1 added up, not the count at level h alone.",
+        "So the correct options are a and c."
+      ]
+    },
+    "cs2001-2023-t2-endterm-an-q317": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "A relation is in BCNF when, for every non-trivial functional dependency X -> Y, the left side X is a superkey, meaning its attribute closure contains all of A, B, C, D, E.",
+        "Option a fails: BC is not a superkey, since BC gives D, then E, but never A. So BC -> D violates BCNF even though AC is a superkey.",
+        "Options b and c hold: in option b every left side (A, B, D, E) closes to all five attributes, since A gives B, CD, E and so on around the cycle. In option c the only left side ABC already gives D and E, so ABC is a superkey.",
+        "Option d fails: A's closure is only A, D (no B, C, E), so A -> D breaks BCNF. Therefore the correct choices are b and c."
+      ]
+    },
+    "cs2001-2023-t2-endterm-an-q330": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "The view best3 keeps the players whose ranking is less than 4, so it holds five rows: BCCI-11 Virat, BCCI-23 Rohit, PCB-22 Azam, ACB-29 Smith and ECB-82 Ben. The target table has only Virat and Rohit, so the query must also filter the names.",
+        "The pattern '%t' matches names that end in the letter t. Virat and Rohit end in t, while Azam, Smith and Ben do not, so a WHERE name LIKE '%t' filter returns exactly the two wanted rows.",
+        "Option a (SELECT * FROM best3) returns all five rows, so it is wrong. Option c is not valid SQL because it starts with VIEW instead of SELECT.",
+        "Option d (SELECT * FROM best3 WHERE name LIKE '%t') returns Virat and Rohit with their player_id and name, which is the required table. Option b natural-joins players with best3 on player_id and name, which still gives the five matching rows, and then the same filter leaves Virat and Rohit, so it also produces the required table."
+      ]
+    },
+    "cs2001-2023-t2-endterm-an-q315": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "A functional dependency X -> Y holds in an instance if every two rows that agree on X also agree on Y, so each option can be checked against Table 1 one dependency at a time.",
+        "Options b and c hold in every case: A -> C, CD -> B, CD -> A, AB -> D (option b) and AB -> C, CD -> B, BC -> D, CD -> A (option c) are satisfied, since the only pairs of rows that agree on the left side (such as rows with a3,b4 or c7,d3) agree on the right side too.",
+        "Option a fails because C -> AB breaks: rows with c2 have B values b1, b2 and b7. Option d fails because C -> D breaks: rows with c2 have D values d4, d3 and d2.",
+        "So the dependency sets in options b and c are the ones satisfied by the instance."
+      ]
+    },
+    "cs2001-2023-t2-endterm-an-q311": {
+      "model": "claude-haiku-5-5",
+      "value": "3",
+      "steps": [
+        "Recovery after a crash uses the last checkpoint: transactions that committed before the checkpoint are not redone, and transactions still active (no commit record) are undone, going backwards through the log.",
+        "At Checkpoint L the active transactions are T0 and T2, since neither has a commit record. T1 committed before the checkpoint, so it needs no redo, and the system crash leaves T0 and T2 to be undone.",
+        "Undoing T0 in reverse order restores B from 300 to 500 (via the B record 300 to 200) and then to 500 (via the B record 500 to 300), and restores A from 3000 to 1000. Undoing T2 restores D from 4500 to 5000. C is not touched because T1 committed, so C stays at 700.",
+        "Correct statements: Undo T0, the value of B is restored to 500, and the value of D is restored to 5000. The statements Redo T1, A updated to 3000, and C restored to 790 are wrong, so the answer is 3."
+      ]
+    },
+    "cs2001-2023-t2-endterm-an-q318": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Two sets of functional dependencies are equivalent when each one covers the other, meaning every FD in one can be derived from the other using Armstrong's axioms (closure of attributes is the practical test).",
+        "Check whether F covers G. Under F, A+ = {A, B, C} because A gives B, and AB gives C, so A -> BC follows. Under F, D+ = {D, A, C, B, E} because D gives A, C and E, so D -> AE follows. Hence F covers G.",
+        "Check whether G covers F. Under G, A+ = {A, B, C} since A -> BC, so A -> B and AB -> C both follow. Under G, D+ = {D, A, E, B, C} because D -> AE and A -> BC, so D -> AC and D -> E both follow. Hence G covers F.",
+        "Since each covers the other, F and G are functionally equivalent. So the correct option is the one saying F and G are functionally equivalent, and the other options (one-way covering or neither covering) are false."
+      ]
+    },
+    "cs2001-2023-t2-endterm-an-q321": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The division operator R ÷ S returns every (Roll_no, name) pair from student_course whose set of sname values covers every sname in the divisor course (here DBMS and PDSA).",
+        "Ram (Roll_no 1) is enrolled in DBMS and PDSA, so he covers both courses and appears in the result. Rakesh (Roll_no 2) is enrolled in PDSA and DBMS, so he also covers both and appears in the result.",
+        "Pranav (Roll_no 4) is enrolled only in DBMS, so he misses PDSA and is excluded. Option a wrongly includes Pranav, option c keeps only Pranav, and option d keeps only Rakesh. The output is Roll_no 1 Ram and Roll_no 2 Rakesh, which is option b."
+      ]
+    },
+    "cs2001-2023-t2-endterm-an-q322": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "In RAID 5, each stripe (row) stores its parity block so that the XOR of all four blocks in that row is 0. So any single lost block equals the XOR of the other blocks in its row.",
+        "For block-3 row, the surviving blocks are 0100 (Disk 1), 1110 (Disk 2) and 1111 (Disk 3). First, 0100 XOR 1110 = 1010.",
+        "Then 1010 XOR 1111 = 0101, which is the lost block on Disk 4. Check: 0100 XOR 1110 XOR 1111 XOR 0101 = 0000, so the row is consistent. The answer is 0101, not 1101, 1110 or 1010."
+      ]
+    }
+  }
+}

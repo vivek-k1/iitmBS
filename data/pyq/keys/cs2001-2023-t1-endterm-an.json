@@ -1,0 +1,267 @@
+{
+  "paperId": "cs2001-2023-t1-endterm-an",
+  "questions": {
+    "cs2001-2023-t1-endterm-an-q340": {
+      "model": "claude-haiku-5-5",
+      "value": "26",
+      "steps": [
+        "To address every sector uniquely, the number of bits needed is the base-2 logarithm of the total number of sectors, rounded up. The rotation speed and bytes per sector do not affect this count.",
+        "Total sectors = platters x surfaces per platter x tracks per surface x sectors per track = 16 x 2 x 1024 x 2048.",
+        "This gives 16 x 2 = 32, then 32 x 1024 = 32768, then 32768 x 2048 = 67108864 = 2^26 sectors.",
+        "Since 2^26 sectors need exactly 26 address bits, the minimum number of bits required for addressing all the sectors is 26."
+      ]
+    },
+    "cs2001-2023-t1-endterm-an-q333": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall what each backup type copies: an incremental backup stores only the changes since the last backup of any kind, and a differential backup stores only the changes since the last full backup.",
+        "Neither incremental nor differential backups hold the whole database on their own. Restoring from them needs a full backup plus the chain of later backups, so each one is only a partial copy.",
+        "A full backup copies the entire database in one go, so one backup set is enough to restore everything. That makes it the most complete single strategy, so the answer is Full backup."
+      ]
+    },
+    "cs2001-2023-t1-endterm-an-q326": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "After a crash, recovery uses the log: transactions with a commit record in the log are redone, and transactions that started but never committed are undone (rolled back).",
+        "From the log, T1 has a commit record (step 6) and T2 has a commit record (step 9), so both are committed. T3 has a start and a write of C but no commit record before the crash (step 10), so it is uncommitted.",
+        "Therefore T1 and T2 must be redone, not rolled back, so the option saying T1 and T2 must roll back is wrong, and the option saying to redo T1, T2 and T3 is wrong because T3 must not be redone. The option saying T3 must be undone is correct, and so is the option saying to redo T1 and T2.",
+        "Correct options: T3 must be undone, and redo T1 and T2."
+      ]
+    },
+    "cs2001-2023-t1-endterm-an-q330": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "RAID 0 is disk striping: data is split across disks to speed up reads and writes, but no parity or mirror copies are kept, so the question is which drawback follows from that design.",
+        "RAID 0 usually gives good read and write performance because operations run in parallel across disks, so the claim of poor performance is false. It also needs only two or more disks, not a large number, so that claim is false too.",
+        "The real drawback is that RAID 0 has no fault tolerance or redundancy: if any one disk fails, all the data in the array is lost. Since the statement about no fault tolerance is correct and option d requires the wrong ones to be true, the answer is option c."
+      ]
+    },
+    "cs2001-2023-t1-endterm-an-q331": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "A cascade of projections collapses to the outermost projection, provided the outer attribute list is a subset of the inner one. So only the attributes kept by the outermost projection matter.",
+        "The innermost projection keeps player_id, name and dob from player, and the middle projection keeps player_id and name from that result. Neither step removes player_id, so the attribute player_id survives all the way through.",
+        "The outermost projection keeps only player_id, so the whole expression equals π_player_id(player). Option a is not valid because it drops player_id before projecting it, and options b and c project name and dob, which the original expression never returns.",
+        "Therefore the equivalent expression is option d, π_player_id(player)."
+      ]
+    },
+    "cs2001-2023-t1-endterm-an-q334": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The standard SQL form for creating a multi-column index is CREATE INDEX index_name ON table_name(column1, column2, ...), where the table name comes right after ON and the columns are listed in brackets.",
+        "Option a has the right column list but leaves out the table name, so it is not valid. Options b and d use AS in place of ON, which is not index syntax. Option d would also create three separate single-column indexes rather than one composite index on the three attributes.",
+        "Option c, CREATE INDEX sales_indx ON sales(customer_id, product_id, sale_date), uses the correct syntax with the index name, the table sales, and the three attributes together, so it is the correct statement."
+      ]
+    },
+    "cs2001-2023-t1-endterm-an-q323": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "For a block nested loop join, the block transfers are b_r + b_r × b_s, where b_r is the number of blocks of the outer relation and b_s the number of blocks of the inner relation. Seeks are 2 × b_r in the worst case, when only the minimum of 3 memory blocks is available (one each for the outer block, the inner block and the output).",
+        "Here the outer relation is instructor (b_r = 500) and the inner relation is department (b_s = 60). So the block transfers are 500 + 500 × 60 = 500 + 30000 = 30500, which matches the first option.",
+        "The seeks are one per outer block read plus one per inner scan, giving 500 + 500 = 1000 seeks, which matches the fourth option. The values 30070 and 120 do not follow from this formula, so the correct options are a and d."
+      ]
+    },
+    "cs2001-2023-t1-endterm-an-q329": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Find the candidate keys first: P never appears on a right-hand side, so it is in every key. PQ+ = PQRST (PQ gives S, P gives R, PQR gives T), and PST+ = PQRST (ST gives Q), so the candidate keys are PQ and PST. Normal form checks compare each FD's left side with these keys and check whether non-prime attributes depend on part of a key.",
+        "Option c is false because PQ is also a candidate key, not only PST. Option a is false because P -> R has P, which is not a superkey, so A is not in BCNF.",
+        "A is not in 3NF (option b is true): R is non-prime and P -> R is a partial dependency on the key PQ, which breaks 2NF and therefore 3NF.",
+        "The decomposition is lossless (option d is true): the common attribute is P, and P -> R means P+ in A1 covers all of A1 = (P, R), so the join is lossless.",
+        "The decomposition is dependency preserving, so option e is false: P -> R is kept in A1, and A2 keeps PQ -> S, PQ -> T (derived from PQ -> R and PQR -> T) and ST -> Q. Therefore the correct options are b and d."
+      ]
+    },
+    "cs2001-2023-t1-endterm-an-q343": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "To keep team_1 and team_2 from holding the same team, the table needs a CHECK constraint that requires them to be different, written as team_1 <> team_2, along with the primary key and the foreign keys to teams(team_id).",
+        "Option a uses check(team_1 = team_2), which forces the two teams to be equal, the opposite of what is required, so it is wrong. Option d writes UNIQUE(team_1) <> UNIQUE(team_2), which is not valid SQL, so it is wrong too.",
+        "Options b and c both declare match_id as the primary key, reference teams(team_id) from team_1 and team_2, and use check(team_1 <> team_2). The only difference is that c declares the primary key as a separate table constraint, which is equally valid, so both b and c are correct."
+      ]
+    },
+    "cs2001-2023-t1-endterm-an-q345": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "In RAID-5 the parity block is the XOR of the data blocks in the same stripe, so a lost block equals the XOR of all the surviving blocks in its row, including the parity block.",
+        "For block A, XOR disk-1 (0101), disk-2 (0000), disk-3 (0100) and the parity on disk-5 (1110): 0101 XOR 0000 = 0101, then 0101 XOR 0100 = 0001, then 0001 XOR 1110 = 1111. So disk-4 block A is 1111.",
+        "For block B, XOR disk-1 (0101), disk-2 (0010), disk-3 (0101) and the parity on disk-5 (0100): 0101 XOR 0010 = 0111, then 0111 XOR 0101 = 0010, then 0010 XOR 0100 = 0110. So disk-4 block B is 0110, giving block A 1111 and block B 0110, which is option c."
+      ]
+    },
+    "cs2001-2023-t1-endterm-an-q344": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "To change one match's venue, the UPDATE statement must target that single row, and the schedule table's primary key match_id identifies each match uniquely.",
+        "Option a sets venue to 'Chinnaswamy Stadium' in the schedule table where match_id = 'M009', so it changes only the venue of the match in question.",
+        "Option b filters by date, which can match several matches on the same day. Option c filters by the old venue, which would move every match at Chepauk. Option d sets the venue to Chepauk and filters by the new venue, which is backwards. Option a is the correct query."
+      ]
+    },
+    "cs2001-2023-t1-endterm-an-q339": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A B-tree of order 3 allows at most 2 keys per node and at most 3 children, so a node holding 3 keys must split, pushing its middle key up to the parent.",
+        "Inserting 10 goes into the leftmost leaf, which becomes {10, 20}. Inserting 30 goes into the same leaf (between 20 and 40), giving {10, 20, 30}, which overflows.",
+        "That leaf splits into {10} and {30}, and 20 moves up. The root now holds {20, 40, 80}, which overflows, so it splits and 40 becomes the new root with children {20} and {80}.",
+        "Inserting 70 goes into the leaf {50}, which becomes {50, 70} with no overflow, so the root is unchanged. The root therefore holds only {40}, which is option b."
+      ]
+    },
+    "cs2001-2023-t1-endterm-an-q338": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Recall how SQL aggregates treat NULL: count(column) and avg(column) skip NULL values, count(*) counts every row, and count(distinct column) counts the distinct non-NULL values.",
+        "count(*) counts all 7 rows, so C gives 7 (output 1). count(s1) skips the one NULL in s1 (21f7), leaving 6 non-NULL values, so A gives 6 (output 2).",
+        "count(distinct s2) looks at the non-NULL s2 values 33, 33, 33, 23, 33 and the NULLs are ignored, so there are 2 distinct values, giving B = 2 (output 5). avg(s2) uses the five non-NULL values 33, 33, 33, 23, 33, whose sum is 155, so D = 155/5 = 31 (output 3).",
+        "So the matching is A-2, B-5, C-1, D-3, which is option c."
+      ]
+    },
+    "cs2001-2023-t1-endterm-an-q328": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Two-phase locking (2PL) guarantees conflict serializability, and conflict serializability is checked with a precedence graph built from conflicting operations on the same item (at least one a write, different transactions, in schedule order).",
+        "For S, the conflicts are all from T3: W3(A) comes before R2(A) and W2(A), and W3(C) comes before W1(C). So the only edges are T3 to T2 and T3 to T1, which form no cycle. Hence S is conflict serializable (equivalent serial order T3, T2, T1), so the first option is correct.",
+        "S can also be produced under 2PL. T3 locks A, B and C before doing anything, writes A, then releases A so T2 can read and write it, then writes B and C and releases them. T2 locks A, reads, writes and releases it, and T1 locks C only after T3 has released it. Each transaction acquires all its locks before releasing any, so the second option is correct.",
+        "Every 2PL schedule is conflict serializable, which is the standard theorem, so the third option is correct. Since options a, b and c are all true, 'None of these' is false."
+      ]
+    },
+    "cs2001-2023-t1-endterm-an-q325": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "In the wound-wait scheme, the older transaction (smaller timestamp) never waits for a younger one. If the older one requests an item held by a younger one, it wounds the younger (preempts it). If the younger one requests an item held by an older one, the younger one waits.",
+        "T5 is older than T10, so when T5 requests an item held by T10, T5 wounds T10: T10 is preempted and suspended. That makes the first option correct.",
+        "T10 requesting an item held by T5 is the case where the younger transaction asks for an older one's item, so T10 must wait, not T5 being wounded. The second option is wrong.",
+        "T15 is younger than T10, so when T15 requests an item held by T10, T15 waits. The third option is correct. T10 is older than T15, so when T10 requests an item held by T15, T10 wounds T15 rather than waiting. The fourth option is wrong.",
+        "The correct options are a and c."
+      ]
+    },
+    "cs2001-2023-t1-endterm-an-q327": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c",
+        "d"
+      ],
+      "steps": [
+        "Patient and Doctor are strong entity sets. Appointment is a weak entity set (double rectangle) with partial key appt_id, and both of its relationships (has_booked and Appointed_by) are identifying (double diamonds), so their foreign keys are absorbed into the Appointment table rather than needing a separate relationship table.",
+        "Arrows show the cardinality. The arrow on has_booked points to Patient, so each appointment has one patient while a patient can have many appointments, which makes it one-to-many from Patient to Appointment. The arrow on Appointed_by points to Doctor, so each appointment has one doctor. That makes Appointed_by many-to-one, not many-to-many.",
+        "Because the two relationship sets are absorbed, the tables needed are Patient, Doctor and Appointment, so the minimum is 3, not 2. The Appointment table holds appt_id and date_time plus the foreign keys patient_id and doctor_id, giving the attribute set in the last option.",
+        "Correct statements: has_booked is one-to-many between Patient and Appointment, and the attribute set of Appointment is appt_id, patient_id, doctor_id, date_time. Incorrect: the minimum table count (it is 3, not 2) and the many-to-many claim for Appointed_by."
+      ]
+    },
+    "cs2001-2023-t1-endterm-an-q324": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "In a BST, the insertion order fixes the tree shape: each node goes left or right of the nodes already present, so every parent must be inserted before its children, and each node must land in the position shown in Figure 2.",
+        "Options a and d both start 45, 65, 8, 9, 15. Inserting 9 puts it right of 8, and 15 goes right of 9. Then 11 (or 22) and 22 (or 11) go left and right of 15, which matches the figure in either order. Next, 48 goes left of 65, 95 goes right of 65, 46 goes left of 48, and 6 goes left of 8, so both orders build the given tree.",
+        "Option b fails because 6 is inserted right after 65 and becomes the root's left child, so 8 later ends up as 6's right child, not the root's left child. Option c fails because 9 is inserted before 8 and becomes the root's left child, so 8 ends up as 9's left child, not the root's.",
+        "The correct insertion orders are a and d."
+      ]
+    },
+    "cs2001-2023-t1-endterm-an-q335": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Recall that BE → A follows from F only if you can chain the given dependencies using Armstrong's axioms. Augmentation adds attributes to both sides of a dependency, and transitivity chains X → Y and Y → Z into X → Z.",
+        "Start from the given E → F. Augmenting both sides with B gives BE → BF, which is the first part of the chain.",
+        "The given BF → A is the second link. Transitivity on BE → BF and BF → A gives BE → A, so BE → A holds in F+.",
+        "Option d is the only one that uses augmentation for BE → BF and transitivity with BF → A. Option a wrongly uses reflexivity to get B to E → F, option b wrongly uses augmentation with BF → A instead of transitivity, and option c wrongly uses reflexivity with BF → A."
+      ]
+    },
+    "cs2001-2023-t1-endterm-an-q342": {
+      "model": "claude-haiku-5-5",
+      "value": "15",
+      "steps": [
+        "A super key is any set of attributes whose closure contains every attribute of R, so here we need to check which subsets of {U, V, W, X} have closure equal to {U, V, W, X}.",
+        "The dependencies form a cycle U → V, V → W, W → X, X → U. Starting from any single attribute, repeatedly applying these dependencies reaches all four attributes, so the closure of each single attribute is {U, V, W, X}.",
+        "Since adding attributes never shrinks a closure, every non-empty subset of {U, V, W, X} is a super key, while the empty set is not (its closure is empty). The number of non-empty subsets is 2^4 - 1 = 15.",
+        "The total number of super keys of R is 15."
+      ]
+    },
+    "cs2001-2023-t1-endterm-an-q346": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In RAID-5 each stripe (row) holds data blocks plus one parity block, and the parity is the XOR of the other blocks in that row. The missing XXXX entries are therefore found by XOR-ing the known values in that row, with the parity position identified.",
+        "Block A: the parity sits on Disk 5. XOR of 0101, 0000, 0100 is 0001, and 0001 XOR X = 1110 gives X = 1111. So Block A's data nibbles are 0101 0000 0100 1111, which split into 01010000 = 80 = 'P' and 01001111 = 79 = 'O'.",
+        "Block B: the parity sits on Disk 4. XOR of the data nibbles 0101, 0010, 0101, 0100 is 0110, so the missing Disk 4 holds parity 0110 (not data). The data nibbles are 0101 0010 0101 0100, which split into 01010010 = 82 = 'R' and 01010100 = 84 = 'T'.",
+        "Reading the data in order gives P, O, R, T, so the data word is PORT, which is option b. POST, PART and PLUM do not match the decoded characters."
+      ]
+    },
+    "cs2001-2023-t1-endterm-an-q337": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "An ordered index lists the records in sorted order of the indexed attribute, so the attribute values read through the pointers should be monotonic (all ascending or all descending).",
+        "Following the pointers 4, 5, 1, 3, 2 gives age values 18, 29, 34, 49, 55, which are strictly ascending. The user_id values would be 1289, 2359, 3765, 8762, 4135, which break the order at the last two entries.",
+        "The created_on values (2020, 2014, 2000, 2002, 1995) are not monotonic, and the usernames (Dreamy, Jacob, Steve, Joshua, Marco) are not sorted either, so those are ruled out. The index is built on age."
+      ]
+    },
+    "cs2001-2023-t1-endterm-an-q332": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "A schedule is conflict serializable exactly when its precedence graph has no cycle, so the question is which graph contains a cycle.",
+        "Option a has edges T1 to T2, T1 to T4 and T4 to T2. Every path runs forward from T1 and ends at T2, so there is no cycle. Options b and c are simple chains (T1 to T2, and T1 to T2 to T3), which are also acyclic.",
+        "Option d has the edges T1 to T2, T2 to T3 and T3 to T1. Following them gives T1 to T2 to T3 back to T1, which is a cycle, so that schedule is not conflict serializable and this is the answer."
+      ]
+    }
+  }
+}

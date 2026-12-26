@@ -1,0 +1,274 @@
+{
+  "paperId": "cs2005-2024-t3-endterm-fn",
+  "questions": {
+    "cs2005-2024-t3-endterm-fn-q235": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Recall how the call stack works: each function call pushes a new activation record on top, and the record is popped when the function returns. So statement b is correct.",
+        "Only the topmost activation record (the currently running function) has its variables in scope and accessible. The records lower in the stack belong to callers that are suspended, so statement c is wrong and statement d is correct.",
+        "Statement a is the one that does not fit: the link to the previous activation record is the control (dynamic) link, not the return value link. Since b and d are the correct statements and a is not, the answer is the option containing b and d only."
+      ]
+    },
+    "cs2005-2024-t3-endterm-fn-q239": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Java calls the toString() of the actual object, not the reference type. The Director constructor that takes a Director copies the name and project_count, so d2 is a new, separate object with the same values as d1.",
+        "d1 is created as Director(\"Anjali\", 5), so it holds name Anjali and project_count 5. d2 is a copy of d1, so it starts with the same values. Then d2.name = \"Rajesh\" changes only the name of the d2 object, leaving d1 unchanged.",
+        "Printing d1 uses Director's toString, which gives \"name = Anjali, project_count = 5\". Printing d2 gives \"name = Rajesh, project_count = 5\". The \"\\n\" puts these on two lines, so the output is the two lines in option c."
+      ]
+    },
+    "cs2005-2024-t3-endterm-fn-q231": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Serialization only saves non-transient fields by default. So stSymbol and stPin are not written by defaultWriteObject, but the custom writeObject adds the value stPin * 1000 as an extra int after the default data.",
+        "When the object is read back, the transient stSymbol is never restored, so it stays null. The stPrice field is restored normally as 500.75.",
+        "The custom readObject reads the int 123456 * 1000 = 123456000 and divides by 1000, giving stPin = 123456. This fits in an int, so there is no overflow.",
+        "The printed line is stPrice=500.75, stSymbol=null, stPin=123456, which is the option showing null for the symbol and 123456 for the pin."
+      ]
+    },
+    "cs2005-2024-t3-endterm-fn-q232": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "FileOutputStream opened with the flag true appends to the end of the existing file, while opened with false it overwrites the file from the start. DataOutputStream.writeBytes writes the characters of the string as bytes.",
+        "For file1.txt, the stream is opened in append mode, so ', Welcome to the party!' is added after the existing text 'Hello friends'. The result is 'Hello friends, Welcome to the party!'.",
+        "For file2.txt, the stream is opened with false, so the old 'Hello friends' is erased and only ', Welcome to the party!' remains. The option where file1.txt holds 'Hello friends, Welcome to the party!' and file2.txt holds ', Welcome to the party!' is the correct one."
+      ]
+    },
+    "cs2005-2024-t3-endterm-fn-q233": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "The warehouse starts with stock 5, and buy() only succeeds when stock is at least the requested quantity. The ReentrantLock makes each purchase check and update happen atomically, so the two customers run one after the other, but the thread scheduler decides which goes first.",
+        "Ram wants 3 and Ravi wants 4, and 3 + 4 = 7 is more than 5, so both purchases can never succeed. Option a, where both customers buy, is therefore impossible.",
+        "If Ram gets the lock first, he buys 3 leaving 2, so Ravi cannot buy 4. That gives the output in option b. If Ravi gets the lock first, he buys 4 leaving 1, so Ram cannot buy 3. That gives the output in option c.",
+        "The code catches no exception and nothing in it throws InterruptedException at run time, so option d is impossible. The answer is options b and c."
+      ]
+    },
+    "cs2005-2024-t3-endterm-fn-q226": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "e"
+      ],
+      "steps": [
+        "The main thread starts both threads and prints Operation.total straight away, with no join. So the printed value depends on how far the two threads have got when it runs, and the check-then-update code in run() can also interleave.",
+        "Run one thread to completion first. If Operation1 runs first, total goes 10 to 7, and then Operation2 sees 7 and does nothing, so the result is 7. If Operation2 runs first, total goes 10 to 8, and then Operation1 sees 8 and does nothing, so the result is 8.",
+        "Interleave the two threads so that both checks pass before either write. For example, Operation1 checks 10 and Operation2 checks 10, then Operation2 writes 8, and Operation1 reads 8 and writes 5. So 5 is possible. The printed value could also be 10 if main prints before either thread changes total.",
+        "Since 5, 7, 8 and 10 can each happen depending on thread timing, the output can be any of them, so the correct option is e."
+      ]
+    },
+    "cs2005-2024-t3-endterm-fn-q241": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Stream.iterate(1, n -> n * 2) produces 1, 2, 4, 8, 16, 32, 64, 128, and so on. Each value is then passed through map(n -> n + 1) before filtering.",
+        "After the map step the values are 2, 3, 5, 9, 17, 33, 65, 129, and so on. The filter keeps only values divisible by 3, which gives 3, 9, 33, 129, and so on.",
+        "limit(3) keeps the first three of these, so forEach prints 3 9 33 followed by a space. The correct answer is option b: 3 9 33."
+      ]
+    },
+    "cs2005-2024-t3-endterm-fn-q242": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Both StandardRoom and DeluxeRoom are private nested classes inside Hotel, so HotelTest cannot name them. A variable can still be typed as the public interface RoomService, and a public method can return an object of a private class.",
+        "Options a and d use new StandardRoom() or new DeluxeRoom() directly in HotelTest, and options a and c declare variables of type StandardRoom or DeluxeRoom. All of these name a private class from outside Hotel, so they fail to compile.",
+        "Option b declares RoomService obj1 = h.getRoomService1() and RoomService obj2 = h.getRoomService2(). This compiles because the objects are only used through the RoomService interface. obj1 is a StandardRoom, so its requestService prints \"Room service is available for additional charge\". obj2 is a DeluxeRoom, so its requestService prints \"Room service is included\". This matches the required output."
+      ]
+    },
+    "cs2005-2024-t3-endterm-fn-q244": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The list holds the even numbers 2, 4, ..., 20, so it has 10 elements. Collectors.summarizingInt(x -> x) gathers count, sum, min, max and average of these values into an IntSummaryStatistics object.",
+        "The sum is 2+4+...+20 = 110, the minimum is 2, the maximum is 20, and the average is 110/10 = 11.0 (a double). The code compiles because list.stream().collect(...) returns an IntSummaryStatistics, and the identity lambda x -> x is a valid ToIntFunction for Integer values.",
+        "The println concatenates the average, sum, max and min with \"\\n\" separators, so it prints 11.0, 110, 20 and 2 on four separate lines. This is the output shown in the first option."
+      ]
+    },
+    "cs2005-2024-t3-endterm-fn-q237": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The key points are that a LinkedHashMap keeps entries in insertion order, and t.join() makes the main thread wait until the started thread has finished before the main thread continues.",
+        "main first puts Apple=1, Banana=2 and Carrot=3 into the map. It then starts the thread t, which puts Egg=4 into the same map, and t.join() blocks until that put is complete.",
+        "Because the thread has finished, the main thread's iterator runs over a map that is no longer being changed, so no ConcurrentModificationException or deadlock can occur. The map holds four entries in insertion order: Apple, Banana, Carrot, Egg.",
+        "So the program prints Apple => 1, Banana => 2, Carrot => 3 and Egg => 4, which is the output in option b. Option d is missing the Egg entry, so it is wrong."
+      ]
+    },
+    "cs2005-2024-t3-endterm-fn-q247": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "An ActionListener can identify the clicked button either by its object reference, using e.getSource(), or by its command string, using e.getActionCommand(). Each check must compare against the right kind of value.",
+        "Option a compares e.getSource() with the button objects btnPlay and btnPause. Since the source is the button object itself, this equals check is true for the clicked button, so the label text changes correctly.",
+        "Option b compares e.getActionCommand() with the strings \"Play\" and \"Pause\". The code sets these as the action commands of the two buttons, so this also works. Option c is wrong because Play and Pause are not variables and would not compile. Option d is wrong because a JButton object is never equal to the String \"Play\", so no label change would happen.",
+        "Options a and b are the correct code segments."
+      ]
+    },
+    "cs2005-2024-t3-endterm-fn-q228": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Look at what main prints: it catches a FileProcessingException and prints its own message, then the message of its cause. Trace which exception object is the outer one and which is the cause.",
+        "validateFile throws an InvalidFileFormatException with the message \"File format not supported\". processFile catches it, creates a new FileProcessingException with the message \"Error processing file\", attaches the original as its cause with initCause (allowed here, since the new exception was built with a message and no cause), and throws it.",
+        "main catches that FileProcessingException, so e.getMessage() returns \"Error processing file\" and e.getCause().getMessage() returns \"File format not supported\". The code prints these two lines as plain text, with no stack trace or class names, so option c is the output. Options a and b are wrong because they show an uncaught exception trace, and option d reverses the order of the two messages."
+      ]
+    },
+    "cs2005-2024-t3-endterm-fn-q230": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Recall that super.clone() makes a shallow copy: the clone gets its own fields, but any object-type field (the String name and the int[] trips) still refers to the same underlying object as the original.",
+        "lp2 is a shallow copy of lp1, so lp2.name is still \"Arjun\" and lp2.trips refers to the same array as lp1.trips. lp3 is not a copy at all; it is the same object as lp1.",
+        "Setting lp2.trips[1] = 40 changes the shared array, so lp1.trips[1] also becomes 40. Setting lp3.name = \"Vikram\" changes the name of the one object that lp1 and lp3 both refer to, so lp1.name also becomes \"Vikram\".",
+        "Printing lp1 gives \"Vikram 40\", lp2 gives \"Arjun 40\" (its own name field is unchanged but the array is shared), and lp3 gives \"Vikram 40\". This matches option a."
+      ]
+    },
+    "cs2005-2024-t3-endterm-fn-q234": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "The header must accept a List of Animal objects, so the parameter type should be a List whose element type is Animal or a subtype of Animal, and the method name must match the call in main exactly (printLargestMammal, with a capital L).",
+        "Option a uses a bounded type parameter <T extends Animal> with List<T>. Passing List<Animal> from main works with T inferred as Animal, so this header is valid and type-safe.",
+        "Option b uses List<? extends Animal>. It accepts List<Animal>, and the body can safely read each element as an Animal to check for Mammal and compare sizes, so this header is also valid.",
+        "Option c is wrong because its name is printlargestMammal, which does not match the printLargestMammal call in main. Option d compiles with List<Animal>, but List<?> loses the Animal type information, so the body would need casts and the header does not state the required input type; it is not the appropriate header. Hence the answer is a and b."
+      ]
+    },
+    "cs2005-2024-t3-endterm-fn-q245": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Both variables are declared as List<String>, so assigning an ArrayList<String> to ll is legal. The line ll = al simply makes ll refer to the same ArrayList object that al refers to; the original LinkedList is no longer referenced.",
+        "After al.add(\"one\") and al.add(\"two\"), the shared list holds [one, two]. The call al.remove(1) removes the element at index 1, which is \"two\", leaving [one].",
+        "Because ll and al point to the same object, printing ll shows the current contents of that list, so the output is [one]. The option stating a compiler error is wrong because no type mismatch exists, and the option showing [one, two] is wrong because the removal happened on the shared list."
+      ]
+    },
+    "cs2005-2024-t3-endterm-fn-q246": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c",
+        "d",
+        "e",
+        "f"
+      ],
+      "steps": [
+        "Check each line against Java's rules for inheritance, method overriding and object creation. A class can extend only one class, and a final method cannot be overridden in a subclass.",
+        "Line 11 is an error because Java does not allow class Car to extend two classes (Vehicle and Engine). Line 12 is an error because Car's brake() tries to override the final method brake() inherited from Vehicle.",
+        "Lines 18 and 19 are errors because a Vehicle object cannot be assigned to a Car reference, and an Engine object cannot be assigned to a Car reference. Lines 2 and 7 are fine, since declaring final methods in their own classes is legal. The lines with errors are 11, 12, 18 and 19."
+      ]
+    },
+    "cs2005-2024-t3-endterm-fn-q243": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Optional.ofNullable(x) returns an Optional holding x when x is non-null, and an empty Optional when x is null. The method ifPresent runs its lambda only when a value is held, so an empty Optional prints nothing and causes no exception.",
+        "For the Tesla vehicle, fuelType is \"Electric\", which is non-null, so op1 holds \"Electric\" and ifPresent prints Electric.",
+        "For the Toyota vehicle, fuelType is null, so ofNullable returns an empty Optional and ifPresent does nothing. No NullPointerException occurs and nothing is printed for it.",
+        "The program therefore prints only Electric and ends normally, which matches option b. Option a is wrong because nothing prints \"null\", and options c and d are wrong because no exception is thrown."
+      ]
+    },
+    "cs2005-2024-t3-endterm-fn-q248": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Type erasure replaces each type parameter with its bound. A type parameter with no explicit bound is erased to Object, and one bounded by Comparable is erased to Comparable.",
+        "In sortArray, T extends Comparable is erased to Comparable, so the parameter becomes Comparable[] obj. The method keeps its name and its body is unchanged.",
+        "In elementDisplay, T has no bound, so it is erased to Object, giving Object[] arr. Option c is the only one with Comparable[] for sortArray and Object[] for elementDisplay; option a wrongly erases the bounded T to Object, and options b and d swap the erasures."
+      ]
+    },
+    "cs2005-2024-t3-endterm-fn-q240": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "An abstract class may implement an interface without defining its methods, so Earbuds (Line 1) compiles even though it does not define connect(). Its subclasses supply connect() themselves, and the inherited interface method is visible through Earbuds.",
+        "At Line 2, obj.connect() is legal because Earbuds inherits the connect() method from Connectable, and obj.playMusic() is legal because playMusic() is declared abstract in Earbuds. So neither call causes a compiler error, which rules out the two 'cannot be invoked' options and the Line 1 error.",
+        "At run time, showDetails(new AirPods()) prints \"AirPods connected\" and then \"AirPods playing music\". Then showDetails(new GalaxyBuds()) prints \"GBuds connected\" and then \"GBuds playing music\". This is the four-line output shown in the option that reads 'The code generates the output'."
+      ]
+    },
+    "cs2005-2024-t3-endterm-fn-q229": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "With java -ea, assert statements are enabled and run in order, and the first one whose condition is false throws AssertionError.",
+        "The constructor Loan(double p1, double t1, double r1) is called with 5000.00, -1.00, -16.56, so p = 5000, t = -1 and r = -16.56.",
+        "assert-1 checks p * t * r > 0, which is 5000 * (-1) * (-16.56) = 82800, so it passes. assert-2 checks p > 0, which is 5000 > 0, so it passes.",
+        "assert-3 checks t > 0, but t = -1 makes this false, so the first AssertionError is thrown by assert-3."
+      ]
+    },
+    "cs2005-2024-t3-endterm-fn-q227": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "A reference of a superclass type can hold an object of a subclass (upcasting), but the compiler only lets you call methods that are declared in the reference's type. Here the reference is of type Coffee, so LINE 1 is legal.",
+        "LINE 1 creates a Latte and stores it in a Coffee variable, which is allowed, so option c is wrong. The calls ingredients() and price() are both declared in Coffee, so they compile, and the run-time object is a Latte, which decides which ingredients() body runs.",
+        "The method maker() is defined only in Latte, not in Coffee or Beverage. Since drink is declared as Coffee, the call drink.maker() on LINE 2 does not compile, so the program never runs and options a and b are wrong.",
+        "LINE 2 generates a compilation error because the method maker() is not defined in the Coffee class. This is option d."
+      ]
+    },
+    "cs2005-2024-t3-endterm-fn-q238": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Two methods in the same class can overload each other only if their parameter lists differ. For generic methods, the type parameter names do not count, so two methods whose parameters are both unbounded type variables are treated as having the same signature.",
+        "Here display(T value) and display(U value) both take one unbounded type parameter, so they are the same method as far as Java is concerned. Their erasures are both display(Object), so the class defines the same method twice.",
+        "Because of this, the compiler rejects LINE 1 with an error that the method is already defined. The program never runs, so no output is produced, and the option describing a compile error is the correct one."
+      ]
+    },
+    "cs2005-2024-t3-endterm-fn-q236": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Check each call against the access modifier of the Vehicle method it uses. Public members are visible everywhere, protected members are visible within the same package, and private members are visible only inside their own class.",
+        "Test.java is in pack1, the same package as Vehicle.java. So speed(80) on LINE 1 is public and fine, and fuel(50) on LINE 2 is protected but still accessible because it is in the same package.",
+        "capacity(5) on LINE 3 is declared private in Vehicle, so Test cannot call it even though both are in pack1. Only LINE 3 fails to compile, which matches the option that says only LINE 3 generates a compilation error."
+      ]
+    }
+  }
+}

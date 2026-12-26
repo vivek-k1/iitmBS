@@ -1,0 +1,201 @@
+{
+  "paperId": "da2001-2025-t3-quiz1-na",
+  "questions": {
+    "da2001-2025-t3-quiz1-na-q243": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "To move the channel axis from last to first, use tensor.permute with the new axis order. permute(d0, d1, d2) means new dimension 0 is old dimension d0, and so on, while view and reshape only change the shape and scramble the values.",
+        "The tensor has dimensions (H, W, C), so the channel axis C is at index 2, H at index 0 and W at index 1. To get (C, H, W), the new order must be old index 2, then 0, then 1, which is permute(2, 0, 1).",
+        "Option a (view(3, 224, 224)) and option b (reshape(224, 224, 3)) only reshape the memory without reordering the axes, so the pixel values get scrambled, and option b does not even change the shape. Option c (transpose(0, 2)) gives (C, W, H), which swaps width and height in the wrong way. So the correct answer is option d, img_tensor.permute(2, 0, 1)."
+      ]
+    },
+    "da2001-2025-t3-quiz1-na-q238": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In PyTorch, indexing a tensor with a comma-separated tuple picks along each dimension in turn, and a colon means take the whole dimension.",
+        "The tensor is written with three opening brackets, so its shape is (1, 3, 3). The index t[0, :, 1] takes the first (only) block with 0, keeps all three rows with :, and takes column 1 with 1.",
+        "Column index 1 of the rows [1, 2, 3], [4, 5, 6], [7, 8, 9] gives the middle entries 2, 5 and 8, so the result is torch.tensor([2, 5, 8]). The other options either take the wrong column (a, c), take a row instead of a column (d), or return a single element (e)."
+      ]
+    },
+    "da2001-2025-t3-quiz1-na-q248": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In a feed-forward network, each neuron computes its weighted sum of incoming values and applies ReLU, which returns max(value, 0). Biases are zero here, so only the weights matter.",
+        "The hidden neuron receives only x1 (through w1) and x3 (through w3), so it outputs max(w1*x1 + w3*x3, 0). The input x2 does not go through the hidden neuron; it connects straight to the output neuron through w2.",
+        "The output neuron sums w4 times the hidden output and w2*x2, then applies ReLU, giving max(w4*max(w1*x1 + w3*x3, 0) + w2*x2, 0). This is option b. Option a wrongly places w2*x2 inside the hidden neuron, option c puts w2*x2 inside the hidden neuron and drops the ReLU there, and option d wrongly adds w2*x2 to the hidden neuron's sum before applying w4."
+      ]
+    },
+    "da2001-2025-t3-quiz1-na-q251": {
+      "model": "claude-haiku-5-5",
+      "value": "80",
+      "steps": [
+        "A Conv2d layer has one weight per (input channel, output channel, kernel row, kernel column) combination, plus one bias per output channel.",
+        "For conv1 the input has 1 channel, the output has 8 channels and the kernel is 3 x 3, so the weights number 8 x 1 x 3 x 3 = 72.",
+        "Adding the 8 bias terms (one per output channel) gives 72 + 8 = 80 trainable parameters in conv1."
+      ]
+    },
+    "da2001-2025-t3-quiz1-na-q247": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The bias b enters the network through the weighted input z = w·x + b, and the prediction is ŷ = sigmoid(z). Gradient descent updates b by subtracting the learning rate times the derivative of the loss with respect to b.",
+        "For binary cross entropy L = -[y log ŷ + (1 - y) log(1 - ŷ)] with a sigmoid output, the chain rule gives dL/dz = ŷ - y, because the sigmoid derivative cancels out. Since dz/db = 1, dL/db = ŷ - y.",
+        "So the update is b = b - η(ŷ - y). The option with an extra factor x is the weight update, not the bias update, and the options with squared terms do not match the BCE gradient. The correct choice is the option b = b - η(ŷ - y)."
+      ]
+    },
+    "da2001-2025-t3-quiz1-na-q242": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Recall what torch.no_grad() controls: it is a context manager that switches off gradient tracking for the operations inside its block, so PyTorch does not record them for backpropagation.",
+        "Inside the block, the forward pass of model(data) does not build a computational graph or store intermediate activations for backward. This saves memory and makes the pass run faster, which is why it suits evaluation and prediction.",
+        "Option a is wrong because parameters only change when the optimizer's step() is called, and no_grad does not block that. Option b is wrong because it does not move or free the model's parameters. Option d is wrong because it has nothing to do with the device; the model can still run on the GPU. The answer is therefore option c: it disables creation of the computational graph, saving memory and speeding up execution."
+      ]
+    },
+    "da2001-2025-t3-quiz1-na-q241": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The model is moved to cuda, but input_batch was created with torch.randn on the CPU, so the forward pass sees weights on cuda:0 and data on cpu. The fix is to move the input tensor to the same device as the model.",
+        "Option d, input_batch = input_batch.to(device), does this. It reassigns the tensor to the chosen device (cuda if available, otherwise cpu), so the input and the weights match before model(input_batch) runs.",
+        "Option b, input_batch.cuda(), is wrong because it returns a new tensor on the GPU and the result is not assigned back, so input_batch stays on the CPU. Option a, model.cuda(), is wrong because the model is already on the device. Option c, requires_grad_(True), only affects gradient tracking, not device placement. Option e, set_default_tensor_type, runs after input_batch has already been created on the CPU, so it changes nothing for this tensor and is deprecated anyway.",
+        "Answer: option d, input_batch = input_batch.to(device)."
+      ]
+    },
+    "da2001-2025-t3-quiz1-na-q255": {
+      "model": "claude-haiku-5-5",
+      "value": "1",
+      "steps": [
+        "For a convolution, the output size is (W - K + 2P) / S + 1, where W is the input width, K the kernel size, P the padding and S the stride. To keep the spatial size unchanged, the output must equal the input.",
+        "Here W = 28, K = 3 and S = 1. Setting the output equal to 28 gives 28 = (28 - 3 + 2P) / 1 + 1, which simplifies to 28 = 26 + 2P.",
+        "Solving 26 + 2P = 28 gives 2P = 2, so P = 1. The 3 x 3 convolution must use padding 1 to preserve the 28 x 28 spatial dimensions."
+      ]
+    },
+    "da2001-2025-t3-quiz1-na-q246": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The output neuron computes the sigmoid of its weighted input plus bias, sigmoid(w.x + b), where sigmoid(z) = 1 / (1 + e^(-z)).",
+        "With all weights set to 0 and the input a zero vector, the weighted sum w.x is 0, so the output is sigmoid(b) regardless of the other terms.",
+        "For sigmoid(b) = 0.5 we need e^(-b) = 1, so b = 0, which equals ln(1). The other choices give different outputs: ln(5) gives about 0.83 and 1 gives about 0.73, and 0.5 is the output itself, not the bias value."
+      ]
+    },
+    "da2001-2025-t3-quiz1-na-q240": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The method squeeze() with no arguments removes every dimension whose size is 1 and leaves the other dimensions unchanged.",
+        "The nested list has one outer element, which contains a 2 by 2 block [[1, 2], [3, 4]], so y has shape (1, 2, 2).",
+        "Squeezing removes the leading dimension of size 1, leaving the 2 by 2 matrix, so the result has shape (2, 2). Option (1, 2, 2) is wrong because it still has the size-1 dimension, and (2,) is wrong because it would need the 2 by 2 block to be flattened."
+      ]
+    },
+    "da2001-2025-t3-quiz1-na-q244": {
+      "model": "claude-haiku-5-5",
+      "value": "59",
+      "steps": [
+        "A fully connected layer nn.Linear(in, out) has in × out weights plus out biases, so its trainable parameter count is in × out + out.",
+        "The first layer nn.Linear(4, 6) has 4 × 6 + 6 = 30 parameters, the second nn.Linear(6, 3) has 6 × 3 + 3 = 21, and the third nn.Linear(3, 2) has 3 × 2 + 2 = 8. The ReLU calls have no trainable parameters.",
+        "Adding these gives 30 + 21 + 8 = 59, so the network has 59 trainable parameters in total."
+      ]
+    },
+    "da2001-2025-t3-quiz1-na-q239": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "torch.stack joins a list of same-shaped tensors by inserting a new dimension at the position given by dim. The new dimension has length equal to the number of tensors, which is 3 here.",
+        "With dim=0 the new axis goes in front, so x (shape (4,)) becomes three rows of length 4, giving stacked_x shape (3, 4).",
+        "With dim=1 the new axis goes after the first existing axis, so each of the 4 elements becomes a row of 3 values, giving stacked_y shape (4, 3).",
+        "So stacked_x is (3, 4) and stacked_y is (4, 3), which is option b. Option a is wrong because it gives (3, 4) for dim=1, and options c and d each get one of the two shapes wrong."
+      ]
+    },
+    "da2001-2025-t3-quiz1-na-q249": {
+      "model": "claude-haiku-5-5",
+      "value": "1",
+      "steps": [
+        "The output is a weighted sum of the hidden neuron and the direct input x2, so y_hat = ReLU(w4*h + w2*x2). The chain rule gives dL/dw2 = (y_hat - y) * ReLU'(z_o) * x2, where z_o is the output's pre-activation and ReLU'(z) is 1 for z > 0 and 0 otherwise.",
+        "With input [0, 1, 0], we have x1 = 0, x2 = 1, x3 = 0. The hidden pre-activation is w1*0 + w3*0 = 0, so h = ReLU(0) = 0.",
+        "The output pre-activation is z_o = w4*0 + w2*1 = 1 (all weights are 1). Since z_o = 1 > 0, ReLU passes it through, so y_hat = 1 and ReLU'(z_o) = 1.",
+        "The loss gradient is (y_hat - y) = 1 - 0 = 1, so dL/dw2 = 1 * 1 * x2 = 1 * 1 * 1 = 1. The answer is 1."
+      ]
+    },
+    "da2001-2025-t3-quiz1-na-q245": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "In training mode, BatchNorm1d normalises with the statistics of the current batch and Dropout randomly zeroes units and rescales the rest. In evaluation mode, BatchNorm uses its stored running statistics and Dropout does nothing. So both layers are the source of any difference between out_train and out_eval.",
+        "Removing only the Dropout layer leaves BatchNorm1d, which still normalises with batch statistics in training but running statistics in evaluation, so the outputs still differ. Removing only the BatchNorm1d layer leaves Dropout, which still drops random units in training, so the outputs still differ. Removing ReLU changes nothing about these two sources of difference.",
+        "Removing both nn.Dropout(p=0.5) and nn.BatchNorm1d(10) leaves only Linear, ReLU and Linear, which are deterministic and behave the same in training and evaluation mode. So out_train and out_eval become identical for the same input, which is the correct option."
+      ]
+    },
+    "da2001-2025-t3-quiz1-na-q254": {
+      "model": "claude-haiku-5-5",
+      "value": "24",
+      "steps": [
+        "In PyTorch, the number of convolution filters in a Conv2d layer equals its out_channels, since each output channel is produced by one filter. Pooling layers have no learnable filters and do not count.",
+        "The first convolution layer, self.conv1, has out_channels=8, so it contains 8 filters.",
+        "The second convolution layer, self.conv2, has out_channels=16, so it contains 16 filters. The two MaxPool2d layers and the Linear layers are not convolution filters.",
+        "Total number of convolution filters = 8 + 16 = 24."
+      ]
+    },
+    "da2001-2025-t3-quiz1-na-q253": {
+      "model": "claude-haiku-5-5",
+      "value": "100480",
+      "steps": [
+        "A fully connected layer nn.Linear(in_features, out_features) has in_features x out_features weights plus out_features biases.",
+        "For fc1 = nn.Linear(16 * 7 * 7, 128), the input size is 16 x 7 x 7 = 784 and the output size is 128.",
+        "The weights number 784 x 128 = 100352, and the biases number 128, giving 100352 + 128 = 100480 in total.",
+        "The first fully connected layer fc1 has 100480 parameters (100352 weights and 128 biases)."
+      ]
+    },
+    "da2001-2025-t3-quiz1-na-q252": {
+      "model": "claude-haiku-5-5",
+      "value": "0",
+      "steps": [
+        "A trainable parameter is a weight or bias that gradient descent updates. Layers that only apply a fixed operation have none.",
+        "nn.MaxPool2d(kernel_size=2, stride=2) only takes the maximum over each 2x2 window. It has no weights or biases, so pool1 and pool2 each contribute 0 trainable parameters.",
+        "The total for pool1 and pool2 together is 0 + 0 = 0. The trainable parameters in this network are all in conv1, conv2, fc1 and fc2."
+      ]
+    },
+    "da2001-2025-t3-quiz1-na-q256": {
+      "model": "claude-haiku-5-5",
+      "value": "2",
+      "steps": [
+        "For a convolution with stride 1, the output size is (input size - kernel size + 2 x padding) / stride + 1. Keeping the spatial size unchanged means the output width equals the input width of 28.",
+        "Here the input is 28, the kernel is 5 and the stride is 1, so the equation is 28 = (28 - 5 + 2P) / 1 + 1.",
+        "Simplifying gives 28 = 24 + 2P, so 2P = 4 and P = 2. The 5 x 5 convolution must use padding 2."
+      ]
+    },
+    "da2001-2025-t3-quiz1-na-q257": {
+      "model": "claude-haiku-5-5",
+      "value": "192",
+      "steps": [
+        "When branch outputs are concatenated along the channel (depth) dimension, the channel counts of the branches add up, while the width and height stay the same. So C is the sum of the output filter counts of the four branches.",
+        "Branch 1 ends with a 3x3 convolution with 64 filters, branch 2 ends with a 5x5 convolution with 32 filters, branch 3 is a single 1x1 convolution with 64 filters, and branch 4 ends with a convolutional block with 32 filters.",
+        "Adding these gives 64 + 32 + 64 + 32 = 192, so C = 192. This matches the input depth of 192, and the spatial size stays 28 x 28 in every branch, which fits the stated output C x 28 x 28."
+      ]
+    }
+  }
+}

@@ -1,0 +1,199 @@
+{
+  "paperId": "cs2001-2023-t2-endterm-fn",
+  "questions": {
+    "cs2001-2023-t2-endterm-fn-q312": {
+      "model": "claude-haiku-5-5",
+      "value": "2400",
+      "steps": [
+        "A bitmap index stores one bitmap per distinct value of the indexed attribute, and each bitmap has one bit for every tuple in the relation. So the total index size in bits is (number of distinct values) x (number of tuples).",
+        "The file is 1800 bytes, which is 1800 x 8 = 14400 bits. With 6 distinct product_id values, the number of tuples n satisfies 6 x n = 14400.",
+        "Dividing gives n = 14400 / 6 = 2400, so the Order relation has 2400 tuples."
+      ]
+    },
+    "cs2001-2023-t2-endterm-fn-q306": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Under the basic timestamp ordering protocol, a read by Ti on item X is rejected if TS(Ti) is less than WTS(X), and a write by Ti on X is rejected if TS(Ti) is less than RTS(X) or WTS(X). So each conflict must be checked against the timestamps of the transactions that touched the item before.",
+        "Going through the schedule: R4(A) followed by W2(A) needs TS(T2) to be at least TS(T4). W2(A) followed by W3(A) needs TS(T3) to be at least TS(T2) and TS(T4). R2(D) and R1(D), after W4(D), need TS(T2) and TS(T1) to be at least TS(T4). So the orderings required are TS(T4) < TS(T2) < TS(T3) and TS(T4) < TS(T1).",
+        "Option a gives TS(T3)=20 below TS(T2)=25, and option b gives TS(T2)=15 below TS(T4)=25, so both fail. Option d gives TS(T2)=20 below TS(T4)=25, so it fails too.",
+        "Option c (T1=15, T2=20, T3=25, T4=10) satisfies every constraint: W3(A) at 25 is not below RTS(A)=10 or WTS(A)=20, and R1(D) at 15 is not below WTS(D)=10. So the answer is option c."
+      ]
+    },
+    "cs2001-2023-t2-endterm-fn-q307": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A schedule is two-phase lockable if transactions can acquire and release shared and exclusive locks so that each transaction takes all its locks before releasing any, and the operations still run in the given order. Lock requests may be made earlier than the operation that needs them.",
+        "For S1, T1 locks A shared at the start and T2 locks B exclusive for its write, then T2 takes A shared (compatible with T1's shared lock) and releases B. T1 then takes B exclusive for its write, and T3 locks C alone. Every transaction finishes its locks before releasing any, so S1 is two-phase lockable.",
+        "For S2, T1 takes A shared and C exclusive, then releases both after its last lock. T3 takes A exclusive early, B shared and C shared, then releases B once all its locks are held. T2 takes B shared at its read and upgrades to B exclusive after T3 has released B. Each transaction obeys two-phase locking, so S2 is also two-phase lockable.",
+        "Both schedules can be produced under two-phase locking, so the answer is that both S1 and S2 are two-phase lockable."
+      ]
+    },
+    "cs2001-2023-t2-endterm-fn-q299": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "A decomposition is lossless exactly when joining the projections gives back the original relation, that is, R equals the natural join of R1 to Rn. Joining the projections can only add spurious tuples, so R is always contained in the join, and the decomposition is lossy when the join is strictly larger than R.",
+        "Option a is correct: if R is a proper subset of the join, the join has extra spurious tuples, so the decomposition is lossy. Option d is also correct: if R equals the join, nothing is lost or added, so the decomposition is lossless.",
+        "Option b is incorrect: a proper subset relation R ⊂ join means extra tuples appear, so the decomposition is lossy, not lossless. Option c is incorrect: R equal to the join means the decomposition is lossless, not lossy, so the stated conclusion is reversed. The incorrect statements are b and c."
+      ]
+    },
+    "cs2001-2023-t2-endterm-fn-q319": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "The original expression projects emp_id and name after selecting on dob and desg_id over the join of employee and department. A selection can be pushed into a join when its predicate uses only attributes of one operand, and two selections in a row can be combined or reordered freely.",
+        "The condition dob > '1996-06-09' AND desg_id = 'HOD' uses only employee attributes, since department has no dob or desg_id. So the selection can be pushed down onto employee before the join, which gives the expression in the first option. Splitting it into a cascade of two selections over the join, as in the third option, is also equivalent.",
+        "The second option applies the desg_id condition to department, which has no desg_id attribute, so it is invalid. The fourth option applies the dob and desg_id condition to department, which has neither attribute, so it is also invalid. The first and third options are the correct equivalents."
+      ]
+    },
+    "cs2001-2023-t2-endterm-fn-q313": {
+      "model": "claude-haiku-5-5",
+      "value": "4",
+      "steps": [
+        "A search in a B+-tree reads one node per level, from the root down to a leaf, so the answer is the worst-case height of the tree. The worst case happens when every node is filled to its minimum occupancy.",
+        "With order 30, a leaf holds at least ceil(29/2) = 15 keys and an internal node has at least ceil(30/2) = 15 children. With 30000 records and 15 records per leaf, there are at least 2000 leaves.",
+        "Grouping upward with at least 15 children per internal node: 2000 leaves need 134 parent nodes, those 134 need 9 nodes at the next level, and those 9 are covered by 1 root. That gives 4 levels: root, two internal levels, and the leaf level.",
+        "So the maximum number of nodes accessed to search a key is 4."
+      ]
+    },
+    "cs2001-2023-t2-endterm-fn-q303": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The division student_course ÷ course returns every (Roll_no, name) pair that is paired in student_course with every sname listed in the course table.",
+        "The course table has two subjects, DBMS and PDSA, so the student must be enrolled in both to appear in the result.",
+        "Roll 1 Ram is enrolled in DBMS and PDSA, so it qualifies. Roll 2 Rakesh has only PDSA and roll 4 Pranav has only DBMS, so neither qualifies.",
+        "The only pair that qualifies is Roll_no 1 with name Ram, which is the table in option b."
+      ]
+    },
+    "cs2001-2023-t2-endterm-fn-q304": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A functional dependency X -> Y holds in an instance only if no two rows agree on X but differ on Y, so each candidate must be checked against every pair of rows that share its left-hand side.",
+        "Options a, b and d each fail on a simple check. In option a, C -> AB fails because the two rows with c2 have b1 and b2. In option b, D -> C fails because the two rows with d4 have c2 and c6. In option d, C -> D fails because the two rows with c2 have d4 and d3.",
+        "Option c holds on every dependency. AB -> C: each (A,B) pair maps to a single C value (for example a1b1 gives c2, a3b4 gives c7). CD -> B: each (C,D) pair maps to a single B value (for example c7d3 gives b4, c2d4 gives b1). BC -> D: each (B,C) pair maps to a single D value (for example b4c7 gives d3, b1c7 gives d1). CD -> A: each (C,D) pair maps to a single A value (for example c7d3 gives a3, c2d4 gives a1).",
+        "Only option c is satisfied by the instance, so it is the only correct choice."
+      ]
+    },
+    "cs2001-2023-t2-endterm-fn-q300": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The highest normal form of a relation is found from its candidate keys and the way non-prime attributes depend on them. A relation is in 2NF only if no non-prime attribute depends on a proper part of a candidate key.",
+        "The closure of {Name, Code} gives Affiliation from Name, Code, then Strength from Code, then City and State from Name. So {Name, Code} determines every attribute and is the only candidate key. The prime attributes are Name and Code.",
+        "Code alone determines Strength, which is a non-prime attribute. Code is only part of the key {Name, Code}, so this is a partial dependency. Name alone determines City and State, which is another partial dependency. Both break 2NF, so the relation is not in 2NF.",
+        "Since the relation is in 1NF (all attributes are atomic) but not in 2NF, the highest normal form achieved is 1NF. Option a is correct; 2NF, 3NF and BCNF are all ruled out by these partial dependencies."
+      ]
+    },
+    "cs2001-2023-t2-endterm-fn-q314": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Recall two standard facts: a binary tree with n nodes can be a single skewed chain, so its maximum height (counting edges from the root) is n - 1; and a binary tree of height h (edges, root at height 0) can hold at most 2^(h+1) - 1 nodes, one fewer than the 2^(h+1) that Statement 2 claims.",
+        "Statement 1 says the maximum height with n nodes is n - 1. A chain of n nodes, each with one child, has n - 1 edges from root to the deepest node, so Statement 1 is correct.",
+        "Statement 2 says the maximum node count for height h is 2^(h+1). A full binary tree of height h has 1 + 2 + ... + 2^h = 2^(h+1) - 1 nodes, so the bound 2^(h+1) is off by one and Statement 2 is wrong. Under the level-counting convention the maximum would be 2^h - 1, so 2^(h+1) is still wrong.",
+        "So Statement 1 is correct and Statement 2 is wrong, which matches the option saying exactly that."
+      ]
+    },
+    "cs2001-2023-t2-endterm-fn-q301": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Put every dependency in canonical form (single attribute on the right) and remove extraneous left-side attributes. Here H→GD, E→D, HD→CE, BD→A split into H→G, H→D, E→D, HD→C, HD→E, BD→A. Since H→G and H→D hold, the closure of H is {H, G, D, C, E}, so HD→C and HD→E reduce to H→C and H→E. BD→A cannot be reduced because neither B nor D alone determines A.",
+        "Now remove redundant dependencies. H→D is redundant because H→E and E→D give H→D. E→D cannot be removed since nothing else has E on the left. H→G, H→C, H→E and BD→A are each needed, because dropping any one leaves its right-hand attribute out of the closure of its left side.",
+        "The remaining set is H→G, H→C, H→E, E→D, BD→A. Merging the dependencies with the same left side gives {H→GCE, E→D, BD→A}, which is option c. Option a lacks E→D, option b wrongly has D→A, and option d wrongly has B→A."
+      ]
+    },
+    "cs2001-2023-t2-endterm-fn-q308": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "RAID 5 stores one parity block per row (stripe), so any single missing block in a row can be rebuilt by XOR-ing the other blocks in that row. Two missing blocks in the same row cannot be recovered this way.",
+        "In Figure 2, Block 4 row has no data on Disk 3 (corrupted) and also none on Disk 4 (crashed). Those two blocks belong to the same stripe, and the Block 4 row's other two blocks (0010 and 0011) are not enough to rebuild both missing blocks.",
+        "Since RAID 5 tolerates only one failed unit per stripe, the data in block-4 of disk-3 cannot be recovered, so the answer is the option stating it cannot be recovered."
+      ]
+    },
+    "cs2001-2023-t2-endterm-fn-q311": {
+      "model": "claude-haiku-5-5",
+      "value": "29",
+      "steps": [
+        "Each B-tree node of order p holds p block pointers, p-1 key values and p-1 record pointers, and all of it must fit in one block. So the node size is p x (block pointer) + (p-1) x (key + record pointer) and this must be at most the block size.",
+        "Substitute the given sizes: 16p + (p-1)(24 + 32) <= 2048, which simplifies to 16p + 56p - 56 <= 2048, so 72p <= 2104.",
+        "This gives p <= 29.2. Check p = 29: 16(29) + 28(56) = 464 + 1568 = 2032 bytes, which fits in 2048. Check p = 30: 480 + 29(56) = 2104 bytes, which does not fit. So the maximum order is 29."
+      ]
+    },
+    "cs2001-2023-t2-endterm-fn-q315": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "A primary key must uniquely identify every row, and the foreign key must refer to a key column of the parent table, which here is vendor(vendor_num).",
+        "item_num alone is not unique in the data: 1011, 1013 and 1014 each appear twice. Also (item_num, name) is not unique, since (1011, RAM) appears twice. So the primary key must be (item_num, vendor_num), which is unique for all seven rows.",
+        "Option c is wrong because it references vendor(item_num, vendor_num), which is not a key of vendor. Option a uses item_num alone and option b uses (item_num, name), so both fail uniqueness. The statement with PRIMARY KEY (item_num, vendor_num) and FOREIGN KEY (vendor_num) REFERENCES vendor(vendor_num) is the correct one, which is option d."
+      ]
+    },
+    "cs2001-2023-t2-endterm-fn-q317": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A LEFT OUTER JOIN keeps every row of the left table (players) and adds matching rows from the right table (team). Each player row that has no match gets NULLs for the team columns, and a player row that matches more than one team row would be repeated.",
+        "The players table has 7 rows: Cric-1 (Virat, Rohit), Cric-3 (Azam), Cric-2 (David, Smith) and Cric-5 (Cris, Ben).",
+        "Every team_id in players (Cric-1, Cric-2, Cric-3, Cric-5) appears exactly once in the team table, so each player row matches exactly one team row and none is repeated. The join therefore returns 7 rows, which is option b."
+      ]
+    },
+    "cs2001-2023-t2-endterm-fn-q298": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Check each operation against the table constraints: PRIMARY KEY (SID) means SID must be non-null and unique, UNIQUE (NAME, AGE) means no two rows may share the same name and age, and Numeric(2,1) means GPA can hold at most one digit before the decimal point (values up to 9.9).",
+        "Option a is invalid because its SID is NULL, and a primary key column cannot hold NULL. Option b is invalid because after the three inserts, SID 30000 already exists in row 1, so updating row 56780 to 30000 would duplicate the primary key.",
+        "Option d is invalid because the pair ('Jones', 28) already exists from insert 3, which breaks the UNIQUE (NAME, AGE) constraint even though its SID 35672 is new.",
+        "Option c is valid: SID 34637 is new, the pair ('Joseph', 21) is new, and GPA 9.8 fits Numeric(2,1). So the invalid operations are a, b and d."
+      ]
+    },
+    "cs2001-2023-t2-endterm-fn-q318": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "A view is a stored query, so the answer is the query that reads the view best3 and returns all its columns and rows without any extra filter.",
+        "The view best3 keeps players with ranking below 3 from the players table: Virat (BCCI-11, ranking 1), Azam (PCB-22, ranking 2) and Ben (ECB-82, ranking 1). These are exactly the rows in the target table.",
+        "Option d, SELECT * FROM best3;, returns those three rows with columns player_id and name, which matches the table. Option a is not valid SQL, option b (ranking < 4) also brings in Rohit and Smith, and option c (player_id like '%2') misses BCCI-11.",
+        "So the query that displays the table is SELECT * FROM best3;, which is option d."
+      ]
+    }
+  }
+}

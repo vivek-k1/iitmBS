@@ -1,0 +1,228 @@
+{
+  "paperId": "cs2001-2025-t2-endterm-fn",
+  "questions": {
+    "cs2001-2025-t2-endterm-fn-q19": {
+      "model": "claude-haiku-5-5",
+      "value": "32",
+      "steps": [
+        "Disk capacity is the number of recording surfaces times the tracks per surface, sectors per track and bytes per sector. The rotation speed does not affect capacity.",
+        "Recording surfaces = 16 platters x 2 surfaces = 32. Total sectors = 32 x 1024 tracks x 2048 sectors = 2^5 x 2^10 x 2^11 = 2^26 sectors.",
+        "Total bytes = 2^26 sectors x 512 bytes = 2^26 x 2^9 = 2^35 bytes. Dividing by 2^30 gives 2^5 = 32 GB, so the capacity is 32 GB."
+      ]
+    },
+    "cs2001-2025-t2-endterm-fn-q3": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "In a B+-tree of order p, each node holds at most p pointers, so at most p - 1 keys. For order 17, the maximum number of keys in any node, including the root, is 16.",
+        "The root is the only node exempt from the half-full rule. A non-empty root can hold as few as 1 key: a leaf root with one key, or an internal root with one key and two children.",
+        "So the root's key count ranges from 1 to 16. Option a gives exactly this range. Option b wrongly allows 17 keys, which would need 18 pointers. Options c and d wrongly apply the half-full minimum of about 8 keys to the root."
+      ]
+    },
+    "cs2001-2025-t2-endterm-fn-q17": {
+      "model": "claude-haiku-5-5",
+      "value": "5",
+      "steps": [
+        "In a B+-tree of order p, an internal node has at most p pointers and at least ceil(p/2) of them, and a leaf holds at most p-1 keys. The worst case for a search is the tree that is as tall as possible, which happens when every node is filled to its minimum.",
+        "With order 20, each internal node has at least 10 children, and each leaf has at least 10 keys. So 50000 records need at least 50000/10 = 5000 leaf nodes.",
+        "Going up the tree, 5000 leaves need 500 internal nodes at the next level, then 50, then 5, and finally 1 root with 5 children. That is 5 levels, including the root and the leaves.",
+        "A search follows one node per level from root to leaf, so at most 5 nodes are accessed. The maximum number of nodes accessed is 5."
+      ]
+    },
+    "cs2001-2025-t2-endterm-fn-q14": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "In a block nested-loop join with worst-case memory (one block each for the outer relation, the inner relation and output), the outer relation's blocks are read once, and the whole inner relation is scanned once for every outer block. So transfers = b_outer + b_outer * b_inner, and seeks = 2 * b_outer.",
+        "Here takes is the outer relation, so b_outer = 600 and b_inner = 500 (students). Block transfers = 600 + 600 * 500 = 600 + 300000 = 300600, which matches option a and rules out option b (300500).",
+        "Seeks = 2 * 600 = 1200, which matches option c. Option d (1400) does not match the formula. The correct options are a and c."
+      ]
+    },
+    "cs2001-2025-t2-endterm-fn-q12": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "The query joins players and teams on their common attribute pid, keeps only players with age above 21, and then projects pid and matches. A correct tuple relational calculus expression must enforce the join on pid, the age condition, and output a pid and a matches value.",
+        "Option a does this. It requires p.pid = t.pid and p.age > 21, and its output x has x.pid = p.pid and x.matches = t.matches, so it returns exactly the pid and matches pairs the query asks for.",
+        "Option b is wrong because it drops the age > 21 condition and never defines x.pid, so the output is not restricted to players over 21 and does not have the right pid. Option c is wrong because it has no link between the player's pid and the team's pid, so it gives a cross product of players and teams.",
+        "Option d is correct because it adds the condition a = p, which ties the player's pid to the team's pid. Its second component n is the teams attribute matches (second position of teams), so the output is the (pid, matches) pairs of players aged over 21 who play for a team. The head variable n is shadowed by the inner quantifier, a notation slip, but the intended meaning matches the query.",
+        "The answer is options a and d."
+      ]
+    },
+    "cs2001-2025-t2-endterm-fn-q15": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "A functional dependency X -> Y holds in an instance if every pair of rows that agree on X also agree on Y. So for each option, check every FD against the eight rows of Table 1.",
+        "Options a, b and c each fail on one FD. In option a, C -> AB fails because the rows with C = c2 have A B values a1b1, a1b2 and a1b7. In option b, D -> C fails because the rows with D = d3 have C values c6 and c7. In option c, CD -> B fails because the rows with C = c2 and D = d4 have B values b1, b2 and b7.",
+        "Option d checks out. AB -> C holds, since the only repeated AB pair (a3, b4) has C = c7 both times. AD -> C holds, since the groups (a1, d4) and (a3, d3) each have a single C value. C -> D holds, since each C value maps to a single D value. BC -> D holds, since the only repeated BC pair (b4, c7) has D = d3 both times.",
+        "Only option d is satisfied by the instance, so it is the answer."
+      ]
+    },
+    "cs2001-2025-t2-endterm-fn-q13": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "The target output is Figure 3 with roll 2 (Rohn, Civil Engg) removed and every other row keeping its original department. So the statement must delete roll 2 and must leave all other rows unchanged after its final ROLLBACK. ROLLBACK TO a savepoint undoes only the work done after that savepoint, and keeps everything before it.",
+        "Option a: the delete of roll 2 happens before SP2. ROLLBACK SP2 undoes only the update of roll 3, so roll 3 keeps Physics. The result is rows 1, 3, 4 and 5 with original values, which matches.",
+        "Option c: the delete of roll 2 happens before SP2. ROLLBACK SP2 undoes the update of roll 4 and the delete of roll 1, so the result is rows 1, 3, 4 and 5 with original values, which matches.",
+        "Option d: the delete of roll 2 happens before SP2. ROLLBACK SP2 undoes the update of roll 1 and the delete of roll 3, so the result is rows 1, 3, 4 and 5 with original values, which matches.",
+        "Option b does not match. Its ROLLBACK SP3 only undoes the second delete of roll 2, so roll 2 comes back with department IT and roll 3 is gone. The correct options are a, c and d."
+      ]
+    },
+    "cs2001-2025-t2-endterm-fn-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "In a binary search tree, each new value goes left of a node if it is smaller and right if it is larger, so the subtree under 39 is built only from values that arrive after 39 and fall on its side of it.",
+        "Node 39 is the left child of root 79. Values less than 39 (25, 32) form its left subtree, giving X = 2 (25 with right child 32).",
+        "Values greater than 39 and less than 79 (75, 41, 70) form its right subtree, since 75 becomes the right child of 39, 41 the left child of 75, and 70 the right child of 41. So Y = 3.",
+        "The value of |X - Y| is |2 - 3| = 1, which matches the option with value 1."
+      ]
+    },
+    "cs2001-2025-t2-endterm-fn-q2": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "A NOT EXISTS query keeps a mentor only when the inner query returns no rows for that mentor, so the question is which mentors have no mentee whose rating is something other than 'BAD'.",
+        "The inner query looks for mentees ME whose advisorID matches the mentor and whose rating is not 'BAD'. Because every mentee is required to give a rating, the rating is never missing, so the condition ME.rating <> 'BAD' is true exactly when the rating is GOOD (or any non-BAD value).",
+        "If no such mentee exists, then every mentee of that mentor has rating 'BAD'. Since each mentor advises at least one mentee, the mentor is not returned merely for having no mentees.",
+        "So the query returns the names of mentors for whom all their mentees gave a 'BAD' rating. The option that says 'BAD' rating from all their mentees is the correct one, while the GOOD-based options and the 'at most one' option describe different conditions."
+      ]
+    },
+    "cs2001-2025-t2-endterm-fn-q20": {
+      "model": "claude-haiku-5-5",
+      "value": "6",
+      "steps": [
+        "A serial schedule is one where each transaction runs to completion before the next starts, and two schedules are conflict equivalent if they order every conflicting pair of operations the same way. So the count is how many serial orders of T1, T2, T3 are conflict equivalent to S.",
+        "Look at the data items each transaction touches: T1 uses only A (R1(A), W1(A)), T2 uses only D (R2(D), W2(D)), and T3 uses only C (R3(C), W3(C)). No two transactions share a data item, so S has no conflicting pairs between transactions.",
+        "Because there are no conflicts, every ordering of the three transactions produces a schedule conflict equivalent to S. The number of orderings of three transactions is 3! = 6, so the answer is 6."
+      ]
+    },
+    "cs2001-2025-t2-endterm-fn-q4": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The key idea is that a student is a first admission in their department exactly when the pair (deptID, admissionDate) matches the earliest admissionDate for that department. So the query must match on both columns together, not on each column separately.",
+        "Option a does this: its subquery joins students with departments, keeps only buildingID 1001, and groups by deptID to get each department's MIN(admissionDate). The outer WHERE (deptID, admissionDate) IN (...) then keeps only students whose department and admission date match one of those pairs.",
+        "Option b compares admissionDate alone with a set of minimum dates from all departments in the building. A student from one department could match another department's minimum date, so it returns wrong rows. Option d filters only on deptID, so it returns every student in those departments, not just the first admissions. Option c has no join condition between students and departments, and it groups by deptName, so it produces a wrong cross product.",
+        "Option a is the correct query: it displays the first names and admission dates of the first admissions in each department of building 1001."
+      ]
+    },
+    "cs2001-2025-t2-endterm-fn-q18": {
+      "model": "claude-haiku-5-5",
+      "value": "4",
+      "steps": [
+        "For recovery, you restore the most recent full backup, then only the newest differential taken after it, then every incremental backup taken after that differential. Earlier incrementals are not needed because the differential already covers them.",
+        "The failure happens after Friday's backup, which is before this week's Saturday full backup. So the latest full backup is last week's Saturday backup, and this week's Wednesday differential is based on it.",
+        "Restoring the chain is: last Saturday's full backup, then Wednesday's differential, then Thursday's incremental, then Friday's incremental. Monday and Tuesday incrementals are superseded by the Wednesday differential and can be skipped.",
+        "The minimum number of backup sets to load is 4."
+      ]
+    },
+    "cs2001-2025-t2-endterm-fn-q7": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "Recall that a schedule is two-phase lockable if transactions can acquire and release locks, with all acquisitions before any release, so that the locks are consistent with the given interleaving. Strict two-phase locking additionally holds every exclusive lock until the transaction commits.",
+        "Check the conflicts: T2 writes B before T1 writes B, and nothing else conflicts across transactions (A is only read, and C is touched only by T3). The precedence graph has the single edge T2 to T1, which has no cycle, so the schedule is conflict serializable, making option d a true statement.",
+        "Plain two-phase locking works: T2 takes X(B) and S(A) and can release B after its last lock, so T1 can take X(B) at its write, and T3 only uses C. So the schedule is two-phase lockable, which makes option b true and option a (saying it is not) false.",
+        "Strict two-phase locking fails: T2 must keep X(B) until Com2, but the schedule has T1 write B before Com2 appears, so T1 would be blocked. So the schedule is not strict two-phase lockable, making option c (saying it is) false. The incorrect options are a and c."
+      ]
+    },
+    "cs2001-2025-t2-endterm-fn-q9": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "Use the MVD rule: for X ->> Y, any two tuples that agree on X must allow a new tuple that takes Y from one tuple and the remaining attributes from the other. Apply this repeatedly, starting from (0,1,2,3,4) and (0,5,6,7,8), to find every tuple forced into R.",
+        "Applying A ->> B to the two given tuples (both have A = 0) forces (0,1,6,7,8) and (0,5,2,3,4). Applying B ->> D within the B = 1 and B = 5 groups then forces (0,1,2,7,4), (0,1,6,3,8), (0,5,2,7,4) and (0,5,6,3,8).",
+        "Repeating the swaps until nothing new appears gives exactly the set of tuples with A = 0, B in {1,5}, and (C,D,E) in {(2,3,4), (2,7,4), (6,7,8), (6,3,8)}. Option a, (0,1,2,7,8), is not forced because C = 2 always comes with E = 4.",
+        "Options b (0,5,2,3,4), c (0,5,6,3,8) and d (0,5,2,7,4) all lie in this forced set, so they must be in R. Option a is not required."
+      ]
+    },
+    "cs2001-2025-t2-endterm-fn-q11": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Recall the rules: a dashed ellipse is a derived attribute, a double line marks total participation, and a many-to-many relationship (no arrow) needs its own table with the keys of both sides as attributes.",
+        "Option a is correct: Age is drawn dashed, so it is derived, and the double line from Loan to Loan_Branch shows total participation of Loan. Option d is correct: Borrower is many-to-many with no arrows, so its table has Customer_ID and Loan_No as its only two attributes.",
+        "Option b is correct: Customer, Borrower, Loan and Branch give 4 tables. Loan_Branch is many-to-one from Loan with total participation, so it can be merged into the Loan table (which then takes IFSC as a foreign key), leaving no separate Loan_Branch table.",
+        "Option c is wrong because, under the minimal design above, the Loan_Branch table is merged into Loan and does not exist as a separate 2-attribute table. Only options a, b and d are correct."
+      ]
+    },
+    "cs2001-2025-t2-endterm-fn-q16": {
+      "model": "claude-haiku-5-5",
+      "value": "3",
+      "steps": [
+        "The query joins Players and Stats on PlayerID and then groups by PlayerName, so the number of returned rows equals the number of distinct PlayerName values that have at least one matching Stats row.",
+        "Players 1 and 4 are both named Messi, and Stats has matching rows for both (ID 1 has 3 rows and ID 4 has 3 rows), so Messi forms one group. Players 3 and 6 are both named Ronaldo, and both have matches (ID 3 has 3 rows, ID 6 has 2 rows), so Ronaldo forms one group.",
+        "Muller (ID 2) has 2 matching Stats rows, so it forms a group. Ozil (ID 5) has no rows in the Stats table, so the inner join drops it.",
+        "The distinct groups are Messi, Muller and Ronaldo, so the query returns 3 rows."
+      ]
+    },
+    "cs2001-2025-t2-endterm-fn-q21": {
+      "model": "claude-haiku-5-5",
+      "value": "8",
+      "steps": [
+        "Two schedules are conflict equivalent if they order every conflicting pair of operations the same way, so the count is the number of topological orders of the precedence graph that start with T1. Build the graph from the conflicting pairs: an edge Ti -> Tj exists when an operation of Ti comes before a conflicting operation of Tj on the same item.",
+        "The conflicts in S are: R1(A) before W3(A) gives T1 -> T3; W3(A) before R4(A) gives T3 -> T4; W3(B) before R5(B) gives T3 -> T5; R1(C) before W4(C) gives T1 -> T4. The pair R1(A), R4(A) is two reads and does not conflict, and T2 has no operations, so T2 has no edges. The graph is acyclic, so conflict serializable orders exist.",
+        "With T1 first (it has no incoming edges), the remaining order must satisfy T3 before T4 and T3 before T5, with T2 free to go anywhere. The orders of T3, T4, T5 with T3 first are 2 (T3-T4-T5 and T3-T5-T4). T2 can be inserted into any of the 4 positions, giving 4 x 2 = 8.",
+        "So the number of conflict serializable schedules starting with T1 is 8."
+      ]
+    },
+    "cs2001-2025-t2-endterm-fn-q8": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "Recovery with a checkpoint works in two parts: transactions that committed before the last checkpoint need no work, and the checkpoint's active list plus any later transactions decide what must be redone or undone. A transaction with no commit record must be undone.",
+        "The checkpoint L1 (step 11) lists T2 and T3 as active, since T0 committed at step 9 and T1 committed at step 7. T2 and T3 both commit later (steps 13 and 12), so both must be redone. T4 has a start record but no commit record before the failure, so it must be undone.",
+        "Check the options against this. T0 and T1 committed before the checkpoint, so they can be ignored, which makes option a true. T4 has no commit, so it needs undo, which makes option c true. Option b is false because T2 and T3 must be redone, and option d is false because T0 is not redone even though T3 is. The correct options are a and c."
+      ]
+    },
+    "cs2001-2025-t2-endterm-fn-q6": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Dynamic (extendible) hashing uses the leading bits of the 16-bit hash value to pick a bucket, and a full bucket is split (with the directory doubled if needed) when a new record arrives. Each record's hash comes from its Genre: Progressive Rock and Hard Rock start with bit 1, Heavy Metal, Groove Metal and Blues Rock start with bit 0, and Progressive Metal starts with 11.",
+        "Inserting Pink Floyd, Black Sabbath, Dream Theater, Aerosmith and Pantera first splits the buckets to depth 2, giving 00 Aerosmith, 01 Black Sabbath and Pantera, and 1x Pink Floyd and Dream Theater. Opeth (1110...) then forces a split of the 11 bucket to depth 3, giving 110 Pink Floyd and Dream Theater and 111 Opeth.",
+        "Guns N' Roses and Led Zeppelin both start with 100, so they share a bucket. Iron Maiden (0111...) splits the 01 bucket to depth 3, giving 010 Pantera and 011 Black Sabbath and Iron Maiden. Slipknot (0100...) joins Pantera in the 010 bucket.",
+        "The final distribution is: Pink Floyd and Dream Theater together; Black Sabbath and Iron Maiden together; Opeth alone; Guns N' Roses and Led Zeppelin together; Aerosmith alone; Pantera and Slipknot together. This matches option c, which is the only option with this grouping. Its bucket labels for the Black Sabbath bucket and Aerosmith bucket look inconsistent with the depths reached, and option c also has a typo ('Back Sabbath'), so the grouping is the deciding factor."
+      ]
+    }
+  }
+}

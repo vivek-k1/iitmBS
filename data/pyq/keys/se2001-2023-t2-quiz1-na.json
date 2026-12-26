@@ -1,0 +1,165 @@
+{
+  "paperId": "se2001-2023-t2-quiz1-na",
+  "questions": {
+    "se2001-2023-t2-quiz1-na-q240": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A good email regex needs a non-empty local part, exactly one @ sign, a domain part, and a literal dot before a top-level domain of at least two letters. Escaping the dot matters, because an unescaped dot matches any character.",
+        "Option c uses @* instead of @, so it allows zero or many @ signs, which is wrong. Option d uses * after the local-part class, so it allows an empty local part before the @, which is also wrong.",
+        "Option a has the right structure but leaves the dot before the top-level domain unescaped, so it would match strings like user@examplexcom. Option b escapes the dot and adds word boundaries \\b at both ends, so it is the most appropriate choice."
+      ]
+    },
+    "se2001-2023-t2-quiz1-na-q250": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "The option -n 4 makes read return after reading at most 4 characters from its input, rather than waiting for a full line. The input comes from <(echo abcdef), so read takes its characters from the string abcdef.",
+        "The first 4 characters are abcd, so the variable line is set to abcd. The second read-free line does not change it, and the echo command then expands $line$line by placing the value twice side by side.",
+        "The output is abcdabcd."
+      ]
+    },
+    "se2001-2023-t2-quiz1-na-q243": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall how the redirections work here: the echo output goes to standard output, the error from the missing command goes to standard error, and a pipe only carries standard output. So the command must send the echo output into the pipe and the error into test.err.",
+        "In option a, the subshell's standard output and error are both redirected to test.err with '> test.err 2>&1', so nothing reaches the pipe and test.out stays empty. Option c has the same problem, and the missing -a in tee does not change that.",
+        "In option d, the $( ) form captures the output 'test' and tries to run it as a command, so the echo text never reaches tee as ordinary output, and test.out does not get the expected content.",
+        "In option b, '2> test.err' sends only the error from ech into test.err, while the echo output 'test' goes through the pipe to tee, which writes it to test.out. Both files get output, so option b is the answer."
+      ]
+    },
+    "se2001-2023-t2-quiz1-na-q239": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The backquoted command runs cut, which splits each line into fields using the given delimiter and keeps only the chosen field, so the key is to see what text is left after the dot is removed.",
+        "PBS_JOBID is 123456.pbs. Splitting it on the dot with -d . and keeping field 1 gives 123456, so tpdir is set to 123456.",
+        "tempdir is built as $HOME/scratch/job$tpdir. With HOME as /user this becomes /user/scratch/job123456, which matches option c. Option a keeps the pbs suffix, option b omits the path, and option d drops /user."
+      ]
+    },
+    "se2001-2023-t2-quiz1-na-q244": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "Each JSON line has the form    \"email\": \"value\", so the value sits between double quotes, and cut with -d '\"' can split on that quote character. A grep with -o prints only the matched part of each line.",
+        "Option a works: grep \"email\" keeps the three email lines, and splitting them on double quotes puts the address in field 4, giving nulla.dignissim.maecenas@hotmail.org, vitae.semper.egestas@icloud.ca and enim.gravida@protonmail.com.",
+        "Option b works: grep -o -E '\"email\": \"[^\"]+\"' prints just the text \"email\": \"...\", and cut -d '\"' -f 4 then returns the address alone.",
+        "Option c is wrong because splitting on spaces with -f 2 gives an empty field, and Option d is wrong because the pattern email: (with no quote before the colon) never matches the JSON text, so nothing is printed."
+      ]
+    },
+    "se2001-2023-t2-quiz1-na-q242": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The missing block must loop over the input file names, test each one for execute permission, and add the executable ones to the executable_files array so the later lines can count and print them.",
+        "Option a loops over every input name with for file in \"${files[@]}\", uses the test [ -x \"$file\" ] to check execute permission, and appends matching names with executable_files+=(\"$file\"). This fills the array as required.",
+        "Option b is wrong because ${files[#]} is not valid array expansion (the length form is ${#files[@]}). Option c is wrong because executable_files=(\"$file\") + 1 overwrites the array and is not valid arithmetic. Option d is wrong because -f tests for a regular file, not for execute permission.",
+        "The correct answer is option a."
+      ]
+    },
+    "se2001-2023-t2-quiz1-na-q241": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The -d option of tr deletes every character that appears in SET1, and nothing is translated. So the right command must use -d with the letter a written as a plain character.",
+        "Option a translates each a into a space, and option b translates each space into a, so neither deletes anything. Option d passes '\\a', which is the escape for the BEL (audible bell) character, not the letter a.",
+        "Option c, cat myfile.txt | tr -d 'a', passes the file through tr with -d and the set 'a', which removes every occurrence of the letter a. Option c is the answer."
+      ]
+    },
+    "se2001-2023-t2-quiz1-na-q238": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The date output is split into an array where each space-separated field is one element: index 0 is Mon, 1 is Jun, 2 is 12, 3 is 12:28:02, 4 is IST and 5 is 2023. Plain $name and $name[5] both refer to element 0 of an array, while ${name[5]} selects element 5.",
+        "Command 1 (echo $date_disp) prints element 0, which is Mon, so it matches output d. Command 2 (echo ${date_disp[5]}) prints element 5, which is 2023, so it matches output c.",
+        "Command 3 (echo $date_disp[5]) expands $date_disp to Mon and then appends the literal text [5], giving Mon[5] (the table shows it in lowercase as mon[5]), which matches output b. Command 4 (echo ${date_disp:1:8}the) takes a substring of the first element Mon starting at index 1, which gives on, and appending the is gives onthe, which matches output a.",
+        "The correct pairing is 1 to d, 2 to c, 3 to b and 4 to a, which is option c."
+      ]
+    },
+    "se2001-2023-t2-quiz1-na-q246": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "In an ls -li listing, hard links to the same file share the same inode number, while a soft (symbolic) link is shown with an 'l' at the start of its permissions and an arrow pointing to its target.",
+        "bzegr (inode 27) and bzfgr (inode 29) both start with 'l' and both point to bzgr. They have different inode numbers, so they are soft links to bzgr, not hard links. This makes the 'soft links' statement true and the 'hard links' statement false.",
+        "bzl (inode 32) is a symbolic link pointing to bzm, so it is a soft link and not a hard link. bzcat and bzip2 both have inode 23 with a link count of 3, so they are hard links to the same file. The statements 'bzl and bzm are hard links' is false and 'bzcat and bzip2 are hard links' is true.",
+        "The true statements are: files bzegr and bzfgr are soft links, and files bzcat and bzip2 are hard links."
+      ]
+    },
+    "se2001-2023-t2-quiz1-na-q245": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "A regular expression captures a whole domain name if it matches the scheme (http or https), the \"://\" separator, and then every character up to the next slash, so that the full host such as www.okeefe.info is included.",
+        "Option c, https?://[^/]+, makes the s optional, so it matches both https://www.bechtelar.com and http://www.okeefe.info, taking everything up to the first slash. Option b, http.*//[^/]+, also matches both kinds of URL, because the wildcard absorbs the optional s and colon before the double slash and then [^/]+ takes the whole host.",
+        "Option a, https?://[a-zA-Z]+\\.[a-zA-Z]{2,}, stops after the second label, so it captures only a fragment such as https://www.bechtelar, not the full domain. Option d, https?://[a-zA-Z]+\\.[a-zA-Z]+\\.[a-zA-Z]{2,}, gets the full name but its https? requirement is satisfied only by https and it fails on the http:// links, which are one of the two forms the question asks about. Neither of those is a correct choice.",
+        "So the correct options are b and c."
+      ]
+    },
+    "se2001-2023-t2-quiz1-na-q248": {
+      "model": "claude-haiku-5-5",
+      "value": "65534",
+      "steps": [
+        "The pipeline runs three filters in order: cat prints the passwd file, cut -d: -f3 keeps only the third colon-separated field (the user ID), and sort -rn sorts those values numerically in reverse order, largest first.",
+        "After cut, the values are the UIDs: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 33, 34 and 65534 (from the nobody line, whose third field is 65534).",
+        "Sorting these numerically in reverse puts the largest value at the top, and 65534 is larger than every other UID in the file. So the first line of output is 65534."
+      ]
+    },
+    "se2001-2023-t2-quiz1-na-q247": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "e",
+        "f"
+      ],
+      "steps": [
+        "The script's first line is a shebang (#!/bin/bash), so it is run by Bash. The zip command with -r recurses through mydirectory, and -P encrypts the entries with the password read from input, so the output is a password-protected archive named myarchive.zip.",
+        "Option b is false because zip creates an archive file, not a new directory. Option d is false because the password is never written in the script; it is typed in at the read prompt, so the value \"password\" is not defined anywhere.",
+        "Option f is true because zip -r -P $password $zip_dest $directory writes the archive myarchive.zip. Option c is true because the -P flag encrypts the archive entries. Option a is true because the shebang tells Bash to run the file.",
+        "Option e is true because the password comes from the read command, which takes it from standard input, so it cannot be recovered from the script text. Option g is false: the zip_dest line comes before the read password line, so if it became read zip_dest, the first line of standard input would be the file name and the second line would be the password, not the other way round."
+      ]
+    },
+    "se2001-2023-t2-quiz1-na-q249": {
+      "model": "claude-haiku-5-5",
+      "value": "5",
+      "steps": [
+        "The first loop runs 11 times and starts 11 background sleep jobs. The second loop uses brace expansion {1..11..2}, which gives 1, 3, 5, 7, 9, 11, so it runs 6 times, and each run calls kill % to terminate the most recent background job still in the job table.",
+        "Each kill % removes one job, so 6 jobs are killed and 11 - 6 = 5 remain. The script finishes well before the 10-second sleeps end, so the remaining jobs are still running.",
+        "Answer: 5 background processes are still running. The tempting answer 11 is wrong because it ignores the second loop, and 4 or 6 are wrong because they miscount the kills (the second loop runs 6 times, not 5 or 4)."
+      ]
+    },
+    "se2001-2023-t2-quiz1-na-q236": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "rmdir can only remove a directory that is completely empty, so the result of the last line depends on what the earlier lines created.",
+        "The line touch mydir/subdir/file3.txt puts a file inside mydir/subdir, so subdir is not empty when rmdir mydir/subdir runs.",
+        "rmdir therefore fails with a 'Directory not empty' error and returns a non-zero exit code, so the script exits with a non-zero code. The option claiming the directory is removed or files are deleted is wrong, because rmdir never deletes files."
+      ]
+    }
+  }
+}

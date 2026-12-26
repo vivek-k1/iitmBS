@@ -1,0 +1,199 @@
+{
+  "paperId": "cs2001-2023-t3-endterm-an",
+  "questions": {
+    "cs2001-2023-t3-endterm-an-q10": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A non-leaf node is any node that has at least one child, so the root and every internal node count. To find them, build the binary search tree by placing each new value left when smaller than the node and right when larger.",
+        "Inserting in the given order gives this tree: root 30 with left child 20 and right child 86. Under 20: left child 10 (whose right child is 15) and right child 27 (whose left child is 25). Under 86: left child 60 and right child 103 (whose left child is 90).",
+        "The leaves are 15, 25, 60 and 90, which is exactly the list in option a, but those are the leaf nodes, not the non-leaf ones. The non-leaf nodes are 30, 20, 10, 27, 86 and 103.",
+        "Option c lists 10, 27, 103, 20, 86 and 30, which is exactly the set of non-leaf nodes. Option b leaves out the root 30, and option d leaves out 20, 86 and 30."
+      ]
+    },
+    "cs2001-2023-t3-endterm-an-q14": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A cascade of projections keeps only the attributes of the outermost projection, because each projection can only keep attributes that are still present from the one inside it.",
+        "Here the innermost projection keeps s_id, name and dob, the middle one keeps s_id and name, and the outermost keeps only s_id. So the whole expression reduces to projecting s_id directly from the student relation.",
+        "Option a is invalid as written, since it projects name first and then tries to use s_id, which is no longer there. Option b keeps both s_id and name, and option d keeps only dob, so neither matches the result.",
+        "The equivalent expression is the projection of s_id over the student relation, which is option c."
+      ]
+    },
+    "cs2001-2023-t3-endterm-an-q9": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "An UPDATE statement changes only the rows selected by its WHERE clause, and the SET clause must list each column assignment separated by commas. The row to change is the one for the final, so the filter must identify that row uniquely.",
+        "The final was on 19 Nov 2023, and Australia also appears on 8 Oct 2023, so filtering by opponent = 'Australia' would wrongly update the 8 Oct row too. Filtering by date = '19 Nov 2023' picks out only the final row.",
+        "Option b joins assignments with 'and' inside the SET clause, which is invalid SQL. Option d sets the dismissal to 'Not out' rather than 'Caught' and uses the wrong filter. Option c has the right values but filters by opponent, which is not unique.",
+        "Option a sets runs = 154, dismissal = 'Caught' and BF = 100 with commas, and filters on date = '19 Nov 2023', so it is the only correct query."
+      ]
+    },
+    "cs2001-2023-t3-endterm-an-q13": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "For a full recovery, you load the most recent full backup, then the most recent differential backup taken after it, then every incremental backup taken after that differential, in order, up to the failure point.",
+        "The full backup is on day 1 (Monday). The differential backups are on days 7, 13, 19 and 25. Before the failure on day 16, the latest differential is on day 13 (Saturday), so days 7 and earlier are not needed.",
+        "Since the failure happens after the day 16 backup has completed, the incrementals to load are days 14 (Sunday), 15 (Monday) and 16 (Tuesday). That gives 1 full + 1 differential + 3 incrementals = 5 backup sets."
+      ]
+    },
+    "cs2001-2023-t3-endterm-an-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Order 3 means each node holds at most 2 keys (at most 3 children). A leaf that gets a third key must split, and the middle key is copied up to the parent. An internal node that gets a third key splits and its middle key moves up.",
+        "Inserting 25, 16 fills one leaf. Inserting 9 overflows it into [9] and [16, 25], which is split 1, with root [16]. Inserting 37 overflows [16, 25, 37] into [16] and [25, 37], which is split 2, with root [16, 25]. Inserting 12 just fills the left leaf to [9, 12].",
+        "Inserting 3 overflows the leaf [3, 9, 12] into [3] and [9, 12], which is split 3. Pushing 9 into the root gives [9, 16, 25], an overflow, so the internal node splits (split 4) and 16 becomes the new root.",
+        "Inserting 44 overflows the leaf [25, 37, 44] into [25] and [37, 44], which is split 5. Pushing 37 up into the parent gives [25, 37], which fits, so no further split occurs. The total is 5 splits, so option a is correct."
+      ]
+    },
+    "cs2001-2023-t3-endterm-an-q11": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "For each student S, the inner query counts how many students T have an age strictly greater than S.Age, so the outer query keeps only the students for whom this count is less than 3.",
+        "Since no two students share an age, the oldest student has 0 students older than them, the second oldest has 1, and the third oldest has 2. Each of these has a count below 3, so they are returned.",
+        "The fourth oldest student has exactly 3 students older than them, so the count is not less than 3 and they are excluded, as are all younger students. The query therefore returns the names of the 3 oldest students."
+      ]
+    },
+    "cs2001-2023-t3-endterm-an-q6": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Use the deferred-free, undo/redo recovery idea: after a crash, redo the changes of committed transactions and undo the changes of transactions that never committed, using the old values in the update log records.",
+        "Here T2 and T1 have commit records, so they are committed. T0 has a start record but no commit, so it must be undone. The checkpoint L lies after Commit T2 and before Commit T1, so it does not change which transactions are committed.",
+        "Redo the committed updates in log order: D becomes 460 (T2), then B becomes 900 and D becomes 560 (T1). Then undo T0's updates using their old values, in reverse order: B goes back to 900 (old value of the last T0 write), C goes back to 1100, and A goes back to 700.",
+        "Final values are A = 700, B = 900, C = 1100, D = 560, which is option c."
+      ]
+    },
+    "cs2001-2023-t3-endterm-an-q12": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "To find males with pay level L3, build a bitmap for gender = Male and a bitmap for pay_level = L3 over the 8 rows in order, then combine them with AND, since both conditions must hold.",
+        "The Male bitmap is 1 for rows 001, 002, 004, 007 and 0 otherwise, giving 11010010. The L3 bitmap is 1 for rows 004, 007, 008 and 0 otherwise, giving 00010011.",
+        "Taking the bitwise AND of 11010010 and 00010011 gives 00010010, which marks rows 004 (Leo) and 007 (Frank), the males with pay level L3. So the correct option is 11010010 AND 00010011."
+      ]
+    },
+    "cs2001-2023-t3-endterm-an-q7": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "A prime attribute is one that belongs to at least one candidate key, so first find the candidate keys of CourseSection using the closure of attribute sets under the given FDs.",
+        "Attributes Course and Section never appear on the right side of any FD, so every key must contain both. Closure of {Course, Section, Time} gives RoomNo and Instructor, so it is a key. Closure of {Course, Section, Instructor} gives RoomNo and Time, so it is also a key. The keys are {Course, Section, Time} and {Course, Section, Instructor}.",
+        "So the prime attributes are Course, Section, Instructor and Time. RoomNo is in no candidate key, so it is not prime, and 'None of these' is wrong because Course and Instructor are prime. Of the given options, Course and Instructor are the prime attributes."
+      ]
+    },
+    "cs2001-2023-t3-endterm-an-q15": {
+      "model": "claude-haiku-5-5",
+      "value": "4",
+      "steps": [
+        "Deleting from Departments cascades to Students (on-delete cascade on dept_ID), and then from Courses_Taken (on-delete cascade on SID), so the deletions chain through both foreign keys.",
+        "The deleted departments are C003 (History) and C005 (Music). Students whose dept_ID is C003 are 003 (Liam) and 005 (Zayn). Students whose dept_ID is C005 are 008 (Bradley) and 010 (Alex). Student 004's entry 'C001.' does not match C001, so it is not affected.",
+        "Courses_Taken rows with SID 003 (Modern History), 005 (Modern History), 008 (Classical) and 010 (Post Rock) reference the deleted students, so each of these rows is cascaded. No other SIDs (001, 002, 004, 006, 007, 009) are affected.",
+        "Hence 4 tuples will be deleted from Courses_Taken."
+      ]
+    },
+    "cs2001-2023-t3-endterm-an-q8": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A per-opposition average condition belongs in a HAVING clause after GROUP BY, and a subquery used with a comparison operator must return a single value.",
+        "Options b and c are invalid: b puts AVG(runs) in the WHERE clause, and c selects opposition with aggregates but has no GROUP BY. Option d's subquery 'select sum(6s) ... group by opposition' returns one row per opposition, and d also restricts the output to New Zealand only.",
+        "Option a has the right row-level condition: the New Zealand 6s total is 2 + 2 = 4, so the 4s comparison is correct and its subquery returns one value. But it checks the average over the whole table (about 69.5, which is above 50) instead of each opposition's average, so it does not enforce the per-opposition average condition.",
+        "None of the options is fully correct. Option a is the closest, since it is valid SQL with the right 4s condition and groups by opposition, though it needs HAVING AVG(runs) > 50 in place of its whole-table average check."
+      ]
+    },
+    "cs2001-2023-t3-endterm-an-q2": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Name ->> Restaurant means that, within the tuples for one Name, the Restaurant values can be swapped between any two tuples without changing the Items and Date values. So for every pair of Zury tuples, the swapped combinations must also appear in the relation.",
+        "Take Zury's tuples (Coffee, Your's cafe, 19-10-21) and (D, Our's cafe, 21-10-21). Swapping restaurants requires a Zury tuple (Coffee, Our's cafe, 19-10-21), which is the row with A = Coffee, so A = Coffee. The reverse swap requires a Zury tuple (D, Your's cafe, 21-10-21).",
+        "The only Zury row left to supply that tuple is the row with B, Tea, C, E. For it to be (D, Your's cafe, 21-10-21), B = Zury, C = Your's cafe, E = 21-10-21 and D = Tea. Option a, b and c fail because they give duplicate or inconsistent Zury rows.",
+        "So the answer is option d: A = Coffee, B = Zury, C = Your's cafe, D = Tea, E = 21-10-21."
+      ]
+    },
+    "cs2001-2023-t3-endterm-an-q4": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The first part, π_item_name(σ_(item_type='Beverage' ∧ brand='Keventer')(Items)), gives the names of all Keventer beverages. The second part pairs each item of the original Items relation with a renamed copy (p, q, r, s) of Items, so the rename maps item_type to q, brand to r and price to s.",
+        "In the cross product, the selection keeps pairs where the first item is a Keventer beverage, the second item has q = 'Food' and r = 'Amul', and the first item's price is at least the second item's price (price >= s). So the second part gives the names of Keventer beverages that cost at least as much as some Amul food item.",
+        "Subtracting this from the set of all Keventer beverages leaves only the Keventer beverages whose price is strictly lower than every Amul food item's price. This matches option a. Option b and option c wrongly treat the first item as food, and option d wrongly makes the first item an Amul beverage."
+      ]
+    },
+    "cs2001-2023-t3-endterm-an-q16": {
+      "model": "claude-haiku-5-5",
+      "value": "60",
+      "steps": [
+        "In the worst case for block nested loop join, the outer relation's blocks are read once, and for each outer block the whole inner relation is scanned. So block transfers = br + br × bs, and seeks = 2 × br, where br is the outer block count and bs is the inner block count.",
+        "The seek count fixes the outer size: 2 × br = 1000 gives br = 500, which matches the 500 outer blocks given in the question.",
+        "Substitute into the transfer formula: 500 + 500 × bs = 30500, so 500 × bs = 30000, which gives bs = 60.",
+        "So the inner relation (department) has 60 blocks. Check: 500 + 500 × 60 = 30500 transfers and 2 × 500 = 1000 seeks, both matching the question."
+      ]
+    },
+    "cs2001-2023-t3-endterm-an-q3": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A decomposition is lossless if the chase (tableau) test ends with a row of all distinguished symbols, or equivalently if, when relations are joined one at a time, each common attribute set determines one of the two sides under the given functional dependencies.",
+        "For D1 (AB, BC, ABDE, EG): AB and BC share B, and B determines C, so joining them is lossless. ABC and ABDE share AB, and AB+ covers all attributes (B gives C and D, AB gives C, then AD gives E, E gives G), so that join is lossless too. The last join with EG shares E, and E determines G, so it is lossless as well. Hence D1 is lossless.",
+        "For D2 (ABC, ACDE, ADG): ABC and ACDE share AC, and AC determines B, so that join is lossless. The result ABCDE and ADG share AD, and AD+ = ADEG (AD gives E, E gives G), so AD determines all of ADG and the join is lossless. Hence D2 is also lossless. The chase test gives the same result for both.",
+        "Since both decompositions are lossless, the correct statement is the one saying that D1 and D2 both are lossless decompositions, which is option c. The other options claim at least one decomposition is lossy, which is false."
+      ]
+    },
+    "cs2001-2023-t3-endterm-an-q19": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "Conflict serializability is tested with a precedence graph: draw an edge Ti to Tj when an operation of Ti conflicts with a later operation of Tj on the same item (at least one is a write), and the schedule is conflict serializable exactly when that graph has no cycle.",
+        "On item A the order is W3(A), W1(A), R2(A), W2(A), giving edges T3 to T1, T1 to T2 and T3 to T2. On item B, W3(B) comes before W1(B), giving T3 to T1. Item C has only one transaction, so it adds no edge. The graph T3 to T1 to T2 has no cycle, so S is conflict serializable with equivalent serial order T3, T1, T2.",
+        "For two-phase locking, every item here needs an exclusive lock because all accesses are writes or read-then-write. T1 must acquire its lock on A and every other lock before releasing A, and it must release A before T2 reads A at the fourth position. That forces T1 to lock B before the fourth operation, but T3 must still hold B until it writes B at the sixth position. So no two-phase locking schedule can produce S.",
+        "Therefore the conflict serializable statement and the statement that S cannot be two-phase lockable are correct, while the claim that S is not conflict serializable and the claim that S can be two-phase lockable are wrong."
+      ]
+    },
+    "cs2001-2023-t3-endterm-an-q21": {
+      "model": "claude-haiku-5-5",
+      "value": "90000",
+      "steps": [
+        "The code runs a SQL query with LIKE '%c%' and ORDER BY salary DESC, then uses fetchmany(1), which returns only the first row of the sorted result. PostgreSQL's LIKE is case-sensitive, so only dept_name values containing a lowercase 'c' match.",
+        "Matching departments are Comp. Sci. (65000), Finance (90000), Music (40000), Physics (87000) and Elec. Eng. (80000). History and Biology have no lowercase 'c', so they are excluded.",
+        "Sorted by salary in descending order, the list is 90000, 87000, 80000, 65000, 40000. fetchmany(1) takes only the first row, so the loop runs once and prints that salary, 90000."
+      ]
+    }
+  }
+}

@@ -1,0 +1,201 @@
+{
+  "paperId": "se2001-2025-t3-endterm-fn",
+  "questions": {
+    "se2001-2025-t3-endterm-fn-q20": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The PS1 variable sets the bash prompt. In it, \\u expands to the current username, \\h to the hostname, \\w to the working directory, and the text in square brackets and the $ are printed literally.",
+        "So \\u gives iitm, \\h gives linuxbox, and \\w gives the working directory /home/iitm/projects, while the brackets around the whole prompt and the $ at the end stay as typed.",
+        "The prompt therefore reads [iitm@linuxbox /home/iitm/projects]$, which is option a. Option c just repeats the raw PS1 string, option b swaps the user and host and shows the wrong directory, and option d puts the host and directory in the wrong places."
+      ]
+    },
+    "se2001-2025-t3-endterm-fn-q6": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "awk can add up a column per key: arr[$1]+=$2 sums the second field for each name in the first field, and sort -k2 -nr orders lines numerically by field 2 in descending order.",
+        "Options a and c both use awk to sum the amounts per name, giving Alice 500, Bob 250 and Charlie 400. Their sort steps (sort -k2 -nr and sort -rnk2) both put the totals in descending order: Alice 500, Charlie 400, Bob 250.",
+        "Option b is wrong because sort then uniq -c only counts repeated identical lines, so it never adds the sales figures together. Option d is wrong because cutting out the names and counting them with uniq -c gives how many lines each name has, not the total sales.",
+        "So the commands that achieve both tasks are a and c."
+      ]
+    },
+    "se2001-2025-t3-endterm-fn-q7": {
+      "model": "claude-haiku-5-5",
+      "value": "8",
+      "steps": [
+        "Brace expansion happens before mkdir runs. Project{1..2}/Module{1..3} expands to six paths: Project1/Module1, Project1/Module2, Project1/Module3, Project2/Module1, Project2/Module2 and Project2/Module3.",
+        "mkdir -p creates every missing parent along each path. That gives the two parent folders Project1 and Project2, plus the six Module folders nested inside them.",
+        "The touch commands only create files (README.md in each Module folder), so they add no directories. The fallback touch fallback.log is skipped because the mkdir and touch chain succeeds, and it is a file anyway.",
+        "Total directories created: 2 + 6 = 8."
+      ]
+    },
+    "se2001-2025-t3-endterm-fn-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "In the shell, stdout (file descriptor 1) carries successful output and stderr (file descriptor 2) carries error messages, so the answer depends on sending each stream to its own file. Here ls prints the listing of /etc/passwd to stdout and the 'cannot access /etc/doesnotexist' message to stderr.",
+        "Option a sends stdout to output.txt with 1>output.txt and stderr to errors.txt with 2>errors.txt, so each file gets only what it should. Option c does the same thing with the redirections written in a different order: 2>errors.txt sends stderr to errors.txt and >output.txt sends stdout to output.txt, and each redirection is handled separately.",
+        "Option b is wrong because >output.txt 2>&1 first sends stdout to output.txt and then points stderr to the same place, so the error message also lands in output.txt. Option d is wrong because &>output.txt sends both streams to output.txt, leaving errors.txt unused. Only options a and c meet both requirements."
+      ]
+    },
+    "se2001-2025-t3-endterm-fn-q3": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "To get distinct names in sorted order, sort must come before uniq (uniq only removes adjacent duplicates), or sort -u can be used. Counting the distinct names is then done by piping the list into wc -l, which counts lines.",
+        "Options a and b both work. In a, sort gives alice alice bob bob bob charlie david, uniq reduces it to alice, bob, charlie, david, tee shows this list on the terminal, and wc -l prints 4. In b, sort -u gives the same four sorted distinct names, and wc -l again prints 4.",
+        "Option c is wrong because uniq without sort only removes adjacent repeats, giving 6 lines (alice, bob, alice, charlie, bob, david) that are not sorted or distinct, and wc -1 is not a valid option. Option d is wrong because sort | uniq -c prints each name prefixed with its occurrence count and does not give the number of distinct names. The correct answer is a and b."
+      ]
+    },
+    "se2001-2025-t3-endterm-fn-q4": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "sed without -i writes the edited lines to the screen and leaves the file alone, so the answer must be a command that prints the changed text without the -i flag or a redirect onto the same file.",
+        "Option a, sed 's/:x:/:admin:/' users.txt, replaces the single :x: on each line with :admin: and prints alice:admin:1001, bob:admin:1002, Charlie:admin:1003 without touching users.txt, so it works.",
+        "Option c, awk -F: with $2=\"admin\" and OFS=\":\", changes the second field from x to admin and rebuilds each line with colons, printing the same three lines and leaving the file unchanged, so it also works. Option b uses sed -i, which edits the file in place, and option d's > users.txt truncates the file before grep reads it and does not perform any replacement, so both are wrong.",
+        "Correct options: a and c."
+      ]
+    },
+    "se2001-2025-t3-endterm-fn-q18": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "In awk, lines[$0]++ uses each whole line as an array key and adds 1 to its count every time that line is read. The END block then loops over the keys and prints only those whose count is greater than 1.",
+        "Counting the input gives apple 2 times, banana 2 times and orange 1 time.",
+        "Only apple and banana have a count above 1, so the END block prints 'apple 2' and 'banana 2' (the comma in print puts a space between the key and its count). Option a is the output; option b wrongly includes orange, and options c and d print only the names without counts."
+      ]
+    },
+    "se2001-2025-t3-endterm-fn-q19": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In sed, a command written as /pattern/command applies only to lines that match the pattern. Here the address /TEST/ selects only the lines that contain the text TEST.",
+        "The s/FAIL/PASS/g part is the substitution, and the g flag makes it replace every occurrence of FAIL on each selected line. Lines without TEST are printed unchanged, so FAIL is not replaced there.",
+        "So the command replaces FAIL with PASS only in lines containing TEST, which is the second option. The first option wrongly ignores the TEST address, the third wrongly says lines are deleted (that would need d), and the fourth wrongly swaps TEST for PASS instead of changing FAIL."
+      ]
+    },
+    "se2001-2025-t3-endterm-fn-q21": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The $(date +FORMAT) part is replaced by the current date and time in the format given. Each code is a field: %Y is the four-digit year, %m the two-digit month, %d the two-digit day, %H the hour (24-hour clock), and %M the minute. The codes are joined with no separators.",
+        "For 21 Sep 2025, 14:35: %Y gives 2025, %m gives 09 (the zero-padded month), %d gives 21, %H gives 14, and %M gives 35. Concatenated with no separators, this is 202509211435.",
+        "The file is therefore named backup-202509211435.tar.gz, which is the first option. The second option uses dashes and a different order, the third uses the month name, and the fourth scrambles the fields, so none of those match the format string."
+      ]
+    },
+    "se2001-2025-t3-endterm-fn-q17": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In a crontab line the first five fields are minute, hour, day of month, month and day of week. Here the minute is 0 and the hour is 3, with * for the rest, so the job runs once a day.",
+        "The hour field 3 means 3 AM, not 3 PM, and the minute field 0 means the job starts at the top of that hour. So it does not run every minute, and option a and option c are wrong.",
+        "The >> operator appends standard output to /var/log/cleanup.log rather than overwriting it, which rules out option d. The 2>&1 part sends standard error to the same place as standard output, so both streams are appended to the log.",
+        "The statement that the script runs at 3 AM every day and both standard output and errors are appended to cleanup.log is true, so the answer is option b."
+      ]
+    },
+    "se2001-2025-t3-endterm-fn-q11": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "The ping summary line contains the loss as '100% packet loss', so a good command must output just the number and the % sign, with no extra words. Check each option's output against that line.",
+        "Option a prints '100% packet loss' because its pattern includes the words ' packet loss' in the match, so it is wrong. Option c uses $(NF-3), which picks the field 'packet' (the 7th field), not '100%', so it is wrong.",
+        "Option b uses grep -Eo to match only '100%' from the output, and tail -1 keeps the last match. Option d uses sed to capture the '100%' in a group and print just that group. Both give exactly '100%' and rely only on standard grep and sed features, so they are the correct answers."
+      ]
+    },
+    "se2001-2025-t3-endterm-fn-q13": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "In bash, \"$*\" inside double quotes expands to one single word made of all the arguments joined by spaces, while \"$@\" expands to a separate word for each argument, keeping each argument intact.",
+        "The first loop therefore runs only once, with arg set to the whole string \"one two three four\", so it prints a single line starting with \"Arg: one two three four\".",
+        "The second loop receives four separate words: one, two three (kept together because it was quoted on the command line), and four. So it prints three lines: Arg2: one, Arg2: two three, and Arg2: four. The option showing exactly these four lines is the correct one."
+      ]
+    },
+    "se2001-2025-t3-endterm-fn-q10": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The :g/pattern/d command deletes every line that contains the pattern, while :v/pattern/ acts only on lines that do not contain it. Apply the commands in order, starting from the 7 original lines.",
+        "The first command :g/FAIL/d removes the three FAIL lines, leaving OK, PENDING, OK, DONE.",
+        "The second command :v/OK/s/.*/CHECK/ affects only the lines without OK, which are PENDING and DONE. Each of these is replaced entirely by CHECK, while the two OK lines stay unchanged, giving OK, CHECK, OK, CHECK. This matches option a."
+      ]
+    },
+    "se2001-2025-t3-endterm-fn-q9": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The shell evaluates a chain of && and || from left to right, so this line means (grep \"baz\" && grep \"xyz\") || grep \"bar\". The second command runs only if the first one succeeds, and the third runs only if the combined left side fails.",
+        "The first grep finds \"baz\" in data.txt, so it succeeds and prints the line baz. Because it succeeded, the next command grep \"xyz\" runs.",
+        "The grep for \"xyz\" finds no match, so it exits with a failure status and prints nothing. The && chain therefore fails, and the || causes grep \"bar\" to run, which prints the line bar.",
+        "The final output is the two lines baz and bar, which is the option that lists both baz and bar."
+      ]
+    },
+    "se2001-2025-t3-endterm-fn-q15": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The sed command replaces report with file in the string report.txt, so val becomes file.txt. In bash, a case block ending with ;& runs the body of the next block without testing its pattern, while ;; stops the case.",
+        "The first pattern f*) matches file.txt, so it prints Starts with f and falls through with ;&. The fall-through then runs the bodies of *.txt), file.*) and *) without checking their patterns, so each of their messages prints.",
+        "Because the block for file.*) also ends with ;&, the default block *) is reached and prints Default case. The four lines printed are Starts with f, Ends with .txt, File with extension and Default case, which is option a."
+      ]
+    },
+    "se2001-2025-t3-endterm-fn-q14": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "In bash, the exit status of a function is the exit status of the last command it runs, and $? holds the status of the most recent command.",
+        "Inside check, ls /nonexistent fails, but only its standard output is sent to /dev/null. Its error message still goes to the terminal, which is why it appears first in the output and is not one of the last two lines.",
+        "The function then runs echo \"Done\", which succeeds and prints Done. The function's last command is therefore echo, so it returns 0, and the echo $? line prints 0, giving Done followed by 0.",
+        "So the last two lines are Done and 0, which is the option showing Done then 0. The options with 1 are wrong because the failing ls is not the last command, and the option with the error message as the last line is wrong because Done is printed after it."
+      ]
+    },
+    "se2001-2025-t3-endterm-fn-q12": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "In a pipeline, each command's redirections are applied after the pipe is set up, so a redirection on the left side of a pipe overrides where that command's output goes.",
+        "Here cat's stdout is redirected to out.txt with >out.txt, and 2>&1 sends stderr to the same place, so all of cat's output (apple, banana, cherry) is written to out.txt. Nothing reaches the pipe.",
+        "grep 'a' therefore reads empty input and prints nothing, so the terminal shows nothing. The right statement is the one saying out.txt contains all lines of data.txt and nothing is printed to the terminal; the options claiming grep prints apple and banana, that only stderr goes to the file, or that the command fails are all wrong."
+      ]
+    }
+  }
+}

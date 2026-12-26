@@ -1,0 +1,148 @@
+{
+  "paperId": "se2001-2023-t1-endterm-fn",
+  "questions": {
+    "se2001-2023-t1-endterm-fn-q242": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The variable n only changes when the condition n < FNR is true, and then n is set to FNR and nf to FILENAME. So n acts as a running maximum of the record counts (FNR) seen so far across all the files.",
+        "Within one file, FNR goes 1, 2, 3, ... so each record raises n and nf is set to that file. When the next file starts, its FNR restarts at 1, so it only overwrites nf once its FNR exceeds the largest count seen before.",
+        "Because the comparison is strict, nf ends up holding the file whose line count is the maximum among all the files passed as arguments, which is what the END block prints. The first file or the last file is not special, and the minimum is never tracked."
+      ]
+    },
+    "se2001-2023-t1-endterm-fn-q251": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "In bash, putting an exclamation mark right after the opening brace of a parameter expansion, as in ${!name[@]}, returns the indices or keys of the array instead of its values.",
+        "Plain $arr only gives the first element, and $arr[@] is not a valid expansion, so neither can list the keys. The form ${arr[@]} expands to the values stored in the array, not the keys.",
+        "The expansion ${!arr[@]} therefore prints all the keys of the associative array arr, which makes it the correct option."
+      ]
+    },
+    "se2001-2023-t1-endterm-fn-q240": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "In a crontab line the five time fields come in this order: minute, hour, day of month, month, day of week. A field set to * means every possible value.",
+        "In the entry 5 0 * * 1, the minute is 5, the hour is 0, the day of month and month are both *, and the day of week is 1. Day of week 1 means Monday, so the script runs at 00:05 on every Monday.",
+        "Option a, every Monday at 00:05, is the correct answer. Option b swaps the hour and minute, option c ignores the day-of-week field, and option d wrongly restricts the job to May."
+      ]
+    },
+    "se2001-2023-t1-endterm-fn-q252": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "e"
+      ],
+      "steps": [
+        "Check each line of exoc.sh against what it must do: the first line must name the interpreter for the file being run, the if condition must fire only when the modification time has changed, and the script must receive main.py as its argument.",
+        "The first line is #!/usr/bin/python3, which would run a shell script through Python. It should be a shell interpreter such as #!/bin/bash, so option a is a flaw. The assignments to lmt (stat -c %Y gives the last modification time in seconds) and plmt (saving the previous value) are both correct, so options c and d are not flaws.",
+        "The condition [[ \"$lmt\" == \"$plmt\" ]] is true only when the time has NOT changed, so Python would run on every unchanged poll. It should use != instead, making option b a flaw.",
+        "The command echo main.py | ./exoc.sh sends main.py through standard input, so $1 is empty and stat fails. The script must be run as ./exoc.sh main.py, which makes option e correct. Option f suggests exoc.sh main.py without ./, which fails because the current directory is not in PATH, so it is not a valid correction.",
+        "The flaws are a (wrong interpreter on the first line), b (wrong condition in the if statement) and e (wrong execution; the proper command is ./exoc.sh main.py)."
+      ]
+    },
+    "se2001-2023-t1-endterm-fn-q253": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "In sed, the address form '/regex/,$' selects a range that starts at the first line matching the regex and runs to the last line of the file, and the '!d' part deletes every line that is NOT in that range.",
+        "Here the regex is '.', which matches any line containing at least one character. So the range starts at the first non-empty line and runs to the end of the file, and everything before that line is deleted.",
+        "Therefore the command deletes the empty lines that come before the first non-empty line. Empty lines in the middle or at the end are kept, and lines containing '.' are not deleted, so the answer is the option that says exactly this."
+      ]
+    },
+    "se2001-2023-t1-endterm-fn-q248": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "The loop variable i takes each name matched by the glob * at the start, which is file0, file1, file2, file3 and file4 (the files in a). For each name, grep checks whether the listing of ../b contains that text, and mv moves the file only if grep succeeds.",
+        "The listing of ../b is file10, file3, file4, file5 and file6. grep matches the text as a substring, so file1 matches because of file10. file3 and file4 match exactly, so those are moved. file0 and file2 match nothing, so they stay.",
+        "After the loop, file1, file3 and file4 have been moved into b, and file0 and file2 remain in a. Since the script changed into a, the files present in the working directory are file0 and file2."
+      ]
+    },
+    "se2001-2023-t1-endterm-fn-q247": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c",
+        "d"
+      ],
+      "steps": [
+        "To print only the matching lines in sed, you need three things: an address that matches the pattern (such as /pattern/), the p command, and -n to stop sed from printing every line by default. Also, in BRE the alternation operator is \\| (GNU sed), while in ERE (sed -E) it is a plain |.",
+        "Option a uses sed -E with 's/Alice\\|Rabbit//'. In ERE, \\| is a literal pipe, so it only looks for the text 'Alice|Rabbit'. It also has no -n and no p, so it would print every line, not just the matching ones.",
+        "Option b uses -n with a substitution and no p flag, so sed prints nothing at all. Option c uses '/Alice\\|Rabbit/ p' with -n: in BRE, \\| is alternation, so the address matches lines with Alice or Rabbit and p prints them. Option d uses -En with '/Alice|Rabbit/ p': in ERE, | is alternation, so it also prints exactly the matching lines.",
+        "Options c and d are the correct answers. They are the only ones that print just the lines containing Alice or Rabbit from alice.txt."
+      ]
+    },
+    "se2001-2023-t1-endterm-fn-q246": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "The abbreviated regions are the last field of each line, and they are all two-letter uppercase codes (GA, HR, KA, AN), while full names like Haryana or Bihar end in lowercase letters. So a pattern that anchors to the end of the line with $ and checks for uppercase letters there will select the right rows.",
+        "Option a (a single uppercase letter at the end of the line) and option b (a comma followed by two uppercase letters at the end) both pick out exactly Madan, Srivas, Sahni and Rana, because each of these lines ends in an uppercase code and no other line does. Option d (two uppercase letters at the end of the line, without the comma) also matches only these four lines.",
+        "Option c is wrong because [[:alnum:]]\\{2\\}$ matches any line ending in two letters or digits, so lines such as Swami (ending in Haryana) and Persaud (ending in Meghalaya) would be printed too."
+      ]
+    },
+    "se2001-2023-t1-endterm-fn-q250": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "To get the most recently modified directory, you need a listing that shows only directories, sorted by modification time with the newest first. The help text says -t sorts by time (newest first) and -d lists directories themselves rather than their contents.",
+        "Option a pipes plain ls into head -1 and then cd. This picks the first file alphabetically, not the newest directory, and cd does not read from standard input, so it cannot use the piped name. Option d uses -g, which is a long listing without owner, so it does not filter to directories or sort by time.",
+        "Option b gives ls -t -d */ | xargs cd, which is correct in its sorting but passes every directory name to cd at once. cd given several arguments fails with a 'too many arguments' error.",
+        "Option c is ls -t -d */ | head -1 | xargs cd. ls -t -d */ lists the directories newest first, head -1 keeps only the newest one, and xargs passes that single name to cd, so the function moves to the recently modified directory."
+      ]
+    },
+    "se2001-2023-t1-endterm-fn-q244": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Brace expansion first: {a..c}{1..3} produces the 9 words a1 a2 a3 b1 b2 b3 c1 c2 c3, which echo prints on one line separated by spaces.",
+        "tr ' ' '\\n' turns each space into a newline, so awk receives 9 records, each a two-character word like a1 or c3. Each record has NF = 1 and length = 2.",
+        "Summing over the records: count gets NF added 9 times, giving 9. count2 adds the running record number NR, so it gets 1 + 2 + ... + 9 = 45. count3 adds length + 1 = 3 each time, giving 27.",
+        "So the output is 9 45 27, which is option a (9 45 27)."
+      ]
+    },
+    "se2001-2023-t1-endterm-fn-q243": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The while loop's output goes to file2 (the redirection is on the done line), so file2 receives only the lines of file1 that match the regex. The diff command is the only thing that could print to the terminal, and diff prints nothing only when the two files are identical.",
+        "So for no output, file2 must be identical to file1 after the filtering. That happens exactly when every line of file1 matches the pattern, i.e. starts and ends with a digit, so nothing is dropped and the echoed lines reproduce file1.",
+        "Option d states exactly this: file1 contains only lines that start and end with a number. Option a (same line count) and option c (file2 containing the matching lines) do not force the files to be identical, and option b is about a copy made before the script runs, which the script overwrites anyway, so it does not guarantee the result."
+      ]
+    },
+    "se2001-2023-t1-endterm-fn-q239": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The -n option stops echo from printing a newline, and -e turns on interpretation of backslash escapes such as \\t (tab). Since each echo call prints one argument, nothing is added between the lines of the script.",
+        "Concatenating the four outputs gives: a, TAB, b, space, TAB, c, space, TAB, d, space, TAB, e, TAB, f, all on a single line with no newlines. Each tab advances to the next 8-column stop, so a, b, c, d, e and f land at columns 0, 8, 16, 24, 32 and 40.",
+        "The output is therefore a single line with a, b, c, d, e, f evenly spaced, which is the option showing them in one row. The option with line breaks is wrong because -n suppresses newlines, and the option with visible backslashes is wrong because -e interprets them."
+      ]
+    }
+  }
+}

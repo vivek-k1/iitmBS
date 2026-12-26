@@ -1,0 +1,272 @@
+{
+  "paperId": "cs2005-2024-t2-endterm-fn",
+  "questions": {
+    "cs2005-2024-t2-endterm-fn-q226": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c",
+        "d"
+      ],
+      "steps": [
+        "The output depends on thread scheduling: main starts t1 and then immediately calls p.setStop(true), so it is a race between the two threads. The loop in run() prints the names in a cycle and stops only when stopRequested is seen as true.",
+        "Because the main thread may call setStop(true) before t1 even checks the while condition, the loop may never execute and nothing is printed. So 'may not generate any output' is correct, while 'always generates One' and 'always generates One Two Three Four Five' are both wrong since the result is not fixed.",
+        "If main is delayed, t1 can print several names, stopping after any prefix of One, Two, Three, Four, Five, and even wrap around (index is taken modulo 5), so the output can be any of the listed sequences and can cycle back. Therefore options c and d are the correct choices."
+      ]
+    },
+    "cs2005-2024-t2-endterm-fn-q208": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "ArrayDeque keeps elements in insertion order, where add() puts an element at the tail and addFirst() puts it at the head. Applying these operations in order gives [Blue, Yellow, Violet, Pink, Blue], which is the first line printed, and the duplicate \"Blue\" is kept because ArrayDeque allows duplicates.",
+        "A TreeSet built from a collection drops duplicates and stores its elements in natural (alphabetical) order. The set therefore holds Blue, Pink, Violet and Yellow, printed as [Blue, Pink, Violet, Yellow]. Option d is wrong because it prints the deque order in the second line, and options b and c are wrong because they lose or reorder the deque's first line.",
+        "The only option that shows [Blue, Yellow, Violet, Pink, Blue] followed by [Blue, Pink, Violet, Yellow] is option a."
+      ]
+    },
+    "cs2005-2024-t2-endterm-fn-q209": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Recall that clone() in Java copies the object's fields, but a reference field still points to the same object unless the code makes a deeper copy. Here, super.clone() is a shallow copy, so d2.dishName is a separate String field, while d2.chefs initially points to the same array as d1.chefs. The code then replaces d.chefs with a new array made by this.chefs.clone().",
+        "The new array in d2 holds the same Chef objects as d1's array, because cloning an array copies only the references. Then chefs2 = d2.chefs makes chefs2 an alias of d2's new array, so chefs2[0].name = \"Veena\" changes the one Chef object that both d1.chefs[0] and d2.chefs[0] refer to.",
+        "Setting d2.dishName = \"FriedRice\" changes only d2's String field, since d1 has its own reference to \"Biriyani\". So d1 still prints Biriyani and d2 prints FriedRice. Both dishes show Veena as the chef, because the shared Chef object was renamed. The output is Biriyani : Veena on the first line and FriedRice : Veena on the second, which is option d."
+      ]
+    },
+    "cs2005-2024-t2-endterm-fn-q224": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "The map is a ConcurrentHashMap, which uses weakly consistent iterators: it never throws ConcurrentModificationException, and an iterator may or may not reflect entries added by another thread while it runs.",
+        "The main thread iterates over the entry set while the started thread may or may not have run put(\"4\", \"Four\") yet. So the printed output can be the three lines 1, 2, 3 (if the iteration finishes before the new entry appears) or all four lines including 4 => Four (if the new entry is visible).",
+        "Because thread start is asynchronous, neither outcome is guaranteed, so the output is not fixed. The option claiming it always prints all four lines is therefore false, and the option claiming a ConcurrentModificationException is false because ConcurrentHashMap does not throw it.",
+        "The correct options are the ones saying the program may print 1 => One, 2 => Two, 3 => Three, 4 => Four, and the one saying it may print only 1, 2 and 3."
+      ]
+    },
+    "cs2005-2024-t2-endterm-fn-q223": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "Both threads call bookSeat on the same Stadium object, and bookSeat is synchronized, so the two calls run one after the other. Whichever thread runs first sees available = 1, which is enough for its request of 1 seat.",
+        "That first call sets available to 0 and prints \"booked 1 seat\". The second call then sees available = 0, which is less than 1, so it prints \"cannot book 1 seat\". So the output must always show exactly one booking and one failure.",
+        "Option a (Saniya booked, Virat cannot book) and option c (Virat booked, Saniya cannot book) both show exactly one success and one failure, with either thread allowed to go first. Option b (both booked) would need available to be at least 2, and option d (both cannot book) would need the first call to fail with available = 1, so both are impossible.",
+        "Answer: options a and c are possible results."
+      ]
+    },
+    "cs2005-2024-t2-endterm-fn-q221": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A JFrame's content pane uses BorderLayout by default, so add(panel, \"North\"), add(panel, \"Center\") and add(panel, \"South\") place the panels at the top, middle and bottom of the window.",
+        "The GUI shows the Phone no. row at the top, the OTP row below it, and the Login button at the bottom. So pnlLbl (holding Phone no.) must go North, pnlTxt (holding OTP) must go Center, and pnlBtn (holding Login) must go South.",
+        "Option a puts the Phone no. row in the middle and the OTP row at the top, which reverses the order shown. Option b puts Login in the middle, and option d puts Login at the top, so both are wrong. Only option c matches the picture: Phone no. North, OTP Center, Login South."
+      ]
+    },
+    "cs2005-2024-t2-endterm-fn-q225": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "In actionPerformed, the event can be identified either by its action command (set with setActionCommand, here \"action1\" for Encrypt and \"action2\" for Decrypt) or by its source (the button object that was clicked, returned by getSource()).",
+        "Option a checks e.getActionCommand(): the Encrypt button's command is \"action1\", so it sets \"Text encrypted\", and the Decrypt button's command is \"action2\", so it sets \"Text decrypted\". This matches the required behaviour.",
+        "Option c checks e.getSource() against the button objects b1 and b2. Object equality here compares references, so clicking Encrypt matches b1 and clicking Decrypt matches b2. This also gives the required behaviour.",
+        "Option b compares the command with \"b1\" and \"b2\", but the commands are \"action1\" and \"action2\", so the label never changes. Option d compares the source (a JButton object) with the strings \"action1\" and \"action2\", which is never equal, so the label never changes. Both are wrong, so the answer is a and c."
+      ]
+    },
+    "cs2005-2024-t2-endterm-fn-q222": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "A generic method header with a bounded type parameter, or a plain method header, works only if the array type it accepts matches the Stock[] array passed in main, and the method can call getPrice() on each element.",
+        "The call passes a Stock[] array that holds a mix of AStock and BStock objects. For option a (T extends AStock) and option c (T extends BStock), the type T would have to be inferred as Stock, but Stock is not a subtype of AStock or BStock, so the call does not compile.",
+        "For option b (T extends Stock), T is inferred as Stock, which satisfies the bound, so the call compiles and each element's getPrice() can be invoked. For option d (Stock[] items), the parameter type matches the argument exactly and the code also works.",
+        "So the correct options are b and d."
+      ]
+    },
+    "cs2005-2024-t2-endterm-fn-q220": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The Scanner reads the file token by token. nextLine() returns the whole current line and moves to the next line, while next() returns only the next word and leaves the rest of the line in the buffer.",
+        "The first nextLine() call returns the full first line, \"A balanced diet is key to good health.\" The next() call then reads only the word \"Food\", leaving \" provides essential nutrients for the body.\" still unread on that line.",
+        "The final nextLine() call returns the rest of that second line, which starts with a space, so the output is \"Food\" followed by a new line beginning with \" provides essential nutrients for the body.\" This matches option c. Option a is wrong because the Scanner(InputStream) constructor throws no checked IOException and the file exists, and options b and d ignore the partial-line behaviour of next()."
+      ]
+    },
+    "cs2005-2024-t2-endterm-fn-q219": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Collectors.partitioningBy splits the stream into two groups in a Map: key true holds the elements that satisfy the predicate, and key false holds those that do not. Here the predicate is mileage >= 22.0.",
+        "The mileages are Toyota 20.5, Ford 25.3, Honda 18.9 and Chevrolet 22.0. Ford (25.3) and Chevrolet (22.0) satisfy the condition, so they go under true. Toyota (20.5) and Honda (18.9) fail it, so they go under false.",
+        "The call mileageMap.get(false) therefore returns the list of cars with mileage below 22.0, which is [Toyota, Honda]. This is the output shown in the option that lists Toyota and Honda."
+      ]
+    },
+    "cs2005-2024-t2-endterm-fn-q212": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Both TaxiService and BusService are private nested classes of TransportApp, so the Test class cannot name them in a declaration or call new on them. The code block must therefore use only the public methods of TransportApp and the public interface TransportService.",
+        "Option a declares TaxiService and BusService directly, and option c declares variables of type TaxiService and BusService, so both fail to compile from Test. Option d calls new TaxiService() and new BusService() directly, which is also not allowed.",
+        "Option b stores the results of t.getTaxiService() and t.getBusService() in variables of the public interface type TransportService. The private classes are then used only through that interface, and calling obj1.bookRide() and obj2.bookRide() prints Booking a taxi and then Booking a bus, which matches the expected output."
+      ]
+    },
+    "cs2005-2024-t2-endterm-fn-q211": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "When a method is called, its activation record is pushed onto the call stack, and it is removed when the method returns. The top of the stack is therefore the method that is currently running.",
+        "Line 16 sits inside methodThree (lines 12 to 17). The call c.methodOne() on line 15 has already finished by the time line 16 runs, so its activation record has been popped.",
+        "Since methodThree is still running and no other method is called after line 15 inside it, its activation record is the one on top of the stack. The answer is methodThree, option d."
+      ]
+    },
+    "cs2005-2024-t2-endterm-fn-q214": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "An abstract class may contain both abstract methods and concrete methods, and a subclass that extends it can override the concrete methods. Dynamic dispatch then picks the subclass version at run time, even when the reference type is Bag.",
+        "Line 1 compiles because carry() has a body, and Line 2 and Line 3 compile because Backpack and ToteBag are subclasses of Bag. Both subclasses implement the abstract open() method, so the program compiles.",
+        "At run time, bag1 refers to a Backpack, so bag1.carry() prints \"Wearing backpack\" and bag1.open() prints \"Opening backpack\". bag2 refers to a ToteBag, so bag2.carry() prints \"Holding tote bag\" and bag2.open() prints \"Opening tote bag\". The output matches the option showing Wearing backpack, Opening backpack, Holding tote bag, Opening tote bag."
+      ]
+    },
+    "cs2005-2024-t2-endterm-fn-q213": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Interface default methods are inherited by implementing classes unless the class overrides them. So CloudCourse inherits showDetails() and overrides enroll(), while MLCourse overrides showDetails() and inherits enroll(). Both classes therefore compile, which rules out options a and b.",
+        "The loop runs twice. For courses[0] (a CloudCourse), showDetails() prints \"Course duration is 3 months\" and enroll() prints \"Enrolled in cloud course\".",
+        "For courses[1] (an MLCourse), showDetails() prints \"ML Course\" and the inherited default enroll() prints \"Enrolled\". The full output is four lines: Course duration is 3 months, Enrolled in cloud course, ML Course, Enrolled.",
+        "Option d is the closest match: it has the same four lines and order, but it writes \"MLCourse\" where the code prints \"ML Course\". No option matches exactly, so d is the best choice and the answer is flagged as not an exact match."
+      ]
+    },
+    "cs2005-2024-t2-endterm-fn-q206": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Each Intern object holds its own name field, and i3 = i1 makes i3 just another reference to the same object, so it sees any change made through i1. The copy constructor Intern(Intern i) copies the name reference at the moment it runs, so later changes to i1 do not affect the copy.",
+        "i1 is created with name \"Jaya\". i2 = new Intern(i1) copies that name, so i2 also starts as \"Jaya\". i3 = i1 makes i3 refer to the same object as i1.",
+        "Then i1.setName(\"Subash\") changes only i1's name field to \"Subash\". i2 still holds \"Jaya\", and i3 points to the same object as i1, so it also shows \"Subash\".",
+        "So the three printed lines are Subash, Jaya, Subash, which is option b."
+      ]
+    },
+    "cs2005-2024-t2-endterm-fn-q205": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The equals method receives a parameter of type Object, so before reading the college field of obj it must check with instanceof that obj is a Candidate, and then cast it to Candidate so that the college field can be accessed.",
+        "Options a and b read obj.college directly on an Object reference, which has no college field, so they do not compile. Option d assigns obj to a Candidate variable without a cast, which is also a compile error because Object cannot be converted to Candidate implicitly.",
+        "Option c first checks instanceof, then stores the cast reference in Candidate c, and returns true only when this.college equals c.college. It compiles and gives true for Shreya (IIT Madras) and Aisha (IIT Madras), and false for Hari (IIT Delhi) against Aisha, so it is the correct fill."
+      ]
+    },
+    "cs2005-2024-t2-endterm-fn-q204": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Each array element is a Monitor reference, but at run time each call uses the actual object's class. A subclass that overrides a method gets its own version, and a method it does not override is inherited from Monitor. Storing LCD and LED in a Monitor array is legal (upcasting), so there is no compilation error.",
+        "The LCD object overrides only screenSize(), so its screenSize() prints \"Screen size is large\" and its resolution() is inherited, printing \"Normal resolution\".",
+        "The LED object overrides both methods, so it prints \"Screen size is medium\" and then \"HD resolution\".",
+        "The loop runs for index 0 (LCD) then index 1 (LED), giving the four lines: Screen size is large, Normal resolution, Screen size is medium, HD resolution. This matches the option showing exactly these lines in that order."
+      ]
+    },
+    "cs2005-2024-t2-endterm-fn-q216": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The loop in main calls update on each index in turn. Each call multiplies a non-zero element by 5, but throws ZeroValueException when it meets a zero, and the catch block prints the exception using its toString method.",
+        "Indices 0 and 1 are processed first: 1 becomes 5 and -1 becomes -5. At index 2 the value is 0, so the exception is thrown and the loop stops, leaving the remaining elements unchanged.",
+        "The catch block prints the exception on its own line, which gives Zero encountered during update. The code after the try block still runs, so the array is printed as 5 -5 0 2 -2 on the next line. The option showing both lines with this array is the correct one."
+      ]
+    },
+    "cs2005-2024-t2-endterm-fn-q218": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The key rule is that a transient field is not written to the stream when an object is serialized. When the object is read back with readObject(), Java does not run the class's field initializers, so a transient field is left at its default value (null for a String).",
+        "The constructor sets cardNumber to \"H123456\", insuranceProvider to \"HInsurance\" and issueDate to \"03/24\". The initial value \"******\" and \"Unknown\" are overwritten or never used, since the constructor runs before serialization.",
+        "Only cardNumber and issueDate are saved, because insuranceProvider is transient. After deserialization cardNumber is \"H123456\", insuranceProvider is null and issueDate is \"03/24\", so toString() prints H123456, null, 03/24. The options showing \"Unknown\" or \"HInsurance\" ignore the transient rule."
+      ]
+    },
+    "cs2005-2024-t2-endterm-fn-q215": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The iterator's get_next() method returns a plain Object, so the caller must cast the result to a type that has a print() method before calling it. Product is a private nested class of ProductList, so IterTest cannot name it, while Printable is a top-level abstract class declaring print().",
+        "Option d fails to compile because Object has no print() method. Option c casts to ProdList, which has no print() method, so it also fails to compile.",
+        "Option b fails to compile because Product is private inside ProductList and cannot be referenced from the separate IterTest class.",
+        "Option a casts the returned Object to Printable, which compiles since Printable declares print(). At run time, dynamic dispatch calls Product's print(), which prints productId and name, giving P1001, Laptop, then P1002, Smartphone, then P1003, Smartwatch."
+      ]
+    },
+    "cs2005-2024-t2-endterm-fn-q217": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Optional.ofNullable(x) gives an Optional holding x when x is non-null, and an empty Optional when x is null. Optional.ifPresent(action) runs the action only when a value is present, and does nothing when it is empty.",
+        "The map has keys \"Action\" and \"Comedy\" only. So getActor(\"Action\") returns \"Akshay\", which is wrapped as a present Optional in a1.",
+        "getActor(\"Thriller\") looks up a missing key, so it returns null. ofNullable turns this into an empty Optional, so a2.ifPresent prints nothing; no NullPointerException occurs and \"null\" is never printed.",
+        "So the only output is the first line from a1, which converts \"Akshay\" to upper case as \"AKSHAY\". The program prints just AKSHAY and ends normally, which is the first option."
+      ]
+    },
+    "cs2005-2024-t2-endterm-fn-q210": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Recall that takeWhile keeps elements from the start of the stream only while the condition holds, and stops at the first element that fails. dropWhile does the opposite: it skips elements from the start only while the condition holds, then keeps everything after that, even elements that match the condition again.",
+        "The first stream takes Date and Durian, since both start with D, then stops at Banana. So it prints \"Date Durian \" and println moves to a new line.",
+        "The second stream drops Date and Durian, then stops dropping at Banana. Banana, Cherry and Dragonfruit are all kept, including Dragonfruit even though it starts with D, so it prints \"Banana Cherry Dragonfruit \". The output is the first line Date Durian and the second line Banana Cherry Dragonfruit, which is the option showing Dragonfruit on the second line."
+      ]
+    },
+    "cs2005-2024-t2-endterm-fn-q207": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Java checks method calls at compile time using the declared type of the reference, not the type of the object it points to. So a method can be called only if the declared class (or its superclasses) defines it.",
+        "LINE 1 is legal because a Smartphone is a Mobile, so assigning it to a Mobile variable is an upcast. LINE 2 is also legal at run time because d actually holds a Mobile object, so the cast to Mobile succeeds.",
+        "At LINE 3, m is declared as Mobile, and the class Mobile has only display(). The connect() method exists only in Smartphone, so the compiler rejects m.connect(), even though the object is a Smartphone. The statement that LINE 3 gives a compilation error because connect() is not defined in Mobile is therefore correct, and the output option is wrong because the program never compiles."
+      ]
+    }
+  }
+}

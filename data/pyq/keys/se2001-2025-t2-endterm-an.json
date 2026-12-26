@@ -1,0 +1,220 @@
+{
+  "paperId": "se2001-2025-t2-endterm-an",
+  "questions": {
+    "se2001-2025-t2-endterm-an-q388": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "A pair of parentheses (...) runs its commands in a child subshell, and so does command substitution $(...). Commands separated by semicolons on the ordinary command line run in the current shell unless they are grouped.",
+        "Option a is true: (cd /tmp; ls) is grouped in parentheses, so the cd and ls run in a subshell and the parent shell's directory does not change. Option d is true: the commands inside $(...) are run in a subshell and their output is substituted into the command line.",
+        "Option b is false: cd /tmp; ls is two separate commands typed at the top level, so both run in the current shell, not in a subshell. Option c is false: variables set in a subshell disappear when it exits and are not visible to the parent shell.",
+        "The true statements are a and d."
+      ]
+    },
+    "se2001-2025-t2-endterm-an-q381": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A backreference such as \\1 refers back to the text matched by the first parenthesised group, so the pattern must contain a group and then \\1 later in the same regex.",
+        "Option b uses gawk's three-argument match($0, regex, a) form, which stores capture groups in the array a, and its regex ([[:alnum:]]+)[[:space:]]+\\1 correctly finds a word followed by whitespace and the same word again. Option d has doubled backslashes (\\\\w, \\\\s), so it looks for literal backslashes and never matches words.",
+        "Option a and option c are weaker choices: option a has no protection against matching part of a longer word, and option c's escaping is not reliable for this check, so b is the cleanest correct statement for gawk's capture-group matching.",
+        "So the correct statement is option b."
+      ]
+    },
+    "se2001-2025-t2-endterm-an-q387": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "The -L (--files-without-match) option makes grep print only the names of input files that have no matching line, which is exactly what the question asks for. The -v option does something different: it prints the non-matching lines themselves, not file names.",
+        "Option a, grep -L \"error\" *.txt, passes every .txt file to grep and prints just the names of those with no line containing \"error\", so it is correct.",
+        "Option c, grep -L \"error\" -- *.txt, is the same command with -- marking the end of options, so it is also correct. Option b, grep -v \"error\" *.txt, prints the individual non-matching lines, prefixed with file names, so it is wrong.",
+        "Option d, find . -name \"*.txt\" | xargs grep -L \"error\", lists the .txt files in the current directory, and xargs passes their names to grep -L, which prints the ones without \"error\". The names come out with a ./ prefix, but they are still the file names, so it is correct. The question's assumptions (no subdirectories, alphanumeric names) rule out the usual pitfalls."
+      ]
+    },
+    "se2001-2025-t2-endterm-an-q394": {
+      "model": "claude-haiku-5-5",
+      "value": "2",
+      "steps": [
+        "In Bash, \"set --\" replaces the positional parameters with the words that follow it, and \"$#\" holds how many positional parameters are currently set. The \"shift n\" command discards the first n parameters and reduces \"$#\" by n.",
+        "The line \"set -- apple banana cherry date\" sets four positional parameters: $1 is apple, $2 is banana, $3 is cherry and $4 is date, so \"$#\" is 4 at that point.",
+        "The line \"shift 2\" removes apple and banana, leaving cherry and date as the only positional parameters, so \"$#\" drops from 4 to 2. The final echo therefore prints 2."
+      ]
+    },
+    "se2001-2025-t2-endterm-an-q391": {
+      "model": "claude-haiku-5-5",
+      "value": "1",
+      "steps": [
+        "Work through the commands in order, keeping track of which files exist in the folder after each one. The gzip command replaces a file with a compressed copy that has a .gz extension.",
+        "The first command creates file.txt containing hello world. The second command, gzip file.txt, compresses it into file.txt.gz and removes the original file.txt.",
+        "The ls command therefore lists only file.txt.gz. The grep file filter keeps that line because it contains the word file, and wc -l counts one line.",
+        "The output is 1."
+      ]
+    },
+    "se2001-2025-t2-endterm-an-q380": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The key tool here is a backreference: (\\d) captures one digit and \\1 matches that same digit again right after it. This only works if the regex engine understands \\d, which needs Perl-compatible mode, grep -P.",
+        "Option b (grep -E) and option c (plain grep) do not treat \\d as a digit. In those modes, the pattern only looks for a literal letter d repeated, or for literal parentheses, so they never match numeric lines like 1123 or 4456.",
+        "Option d adds \\b word boundaries, which require the doubled digit to stand alone as a whole word. That fails on lines like 1123, where the pair 11 sits inside a longer number.",
+        "Option a, grep -P '(\\d)\\1' numbers.txt, uses Perl mode with the digit capture and backreference. It prints every line where some digit appears twice in a row, such as 1123 and 4456."
+      ]
+    },
+    "se2001-2025-t2-endterm-an-q390": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "The find conditions needed are: -type f for regular files, -mtime +7 or -mmin +10080 for modified more than 7 days ago (7 days is 10080 minutes), and -size +5M for larger than 5MB. The plus sign means greater than, and the minus sign means less than.",
+        "Option a uses -type f, -mtime +7 and -size +5M, which matches all three conditions exactly. Option b has the same tests in a different order; find combines tests with AND by default, so the order does not change the result.",
+        "Option c uses -mmin +10080, which means modified more than 10080 minutes (7 days) ago, so it is also correct. Option d is wrong because -mtime -7 means modified within the last 7 days and -size -5M means smaller than 5MB, the opposite of what is asked.",
+        "So the correct options are a, b and c."
+      ]
+    },
+    "se2001-2025-t2-endterm-an-q382": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In make, a target's recipe runs only if the target is missing or one of its prerequisites is newer than it. Here the question is which of the listed targets have prerequisites that could be checked.",
+        "The all target depends on compile and link, so make must bring both of them up to date. Neither compile nor link lists any prerequisite, so make has nothing to compare against and runs both recipes (assuming no files named compile or link exist).",
+        "So make runs gcc -c main.c and then gcc main.o -o app. Both compile and link run, even though main.o already exists and main.c was recently updated, because the existing main.o is not referenced by the compile target as a prerequisite."
+      ]
+    },
+    "se2001-2025-t2-endterm-an-q378": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Recall the signature command of each editor: :wq saves and quits in vi, Ctrl+K then Ctrl+X is a nano key sequence, ,s/old/new/ is an ed substitution over the whole buffer, and M-x compile is an Emacs command.",
+        "Ctrl+K followed by Ctrl+X matches nano, since nano uses Ctrl+X to exit and Ctrl+K to cut. The ,s/old/new/ form is ed's range substitution, not vi's or Emacs's, so it is ed (C).",
+        "Matching all four gives 1-A (vi), 2-B (nano), 3-C (ed) and 4-D (emacs), which is the option reading 1-A, 2-B, 3-C, 4-D."
+      ]
+    },
+    "se2001-2025-t2-endterm-an-q383": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The positional parameters are $1, $2 and so on. The shift command removes arguments from the front of the list, so after shift 2 the old $3 becomes the new $1.",
+        "The first echo prints $1, which is red because it is the first argument. Then shift 2 removes red and green, leaving blue and yellow as the arguments.",
+        "The second echo prints the new $1, which is blue. So the output is red on the first line and blue on the second, which is option b."
+      ]
+    },
+    "se2001-2025-t2-endterm-an-q377": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Work through the five checks in the order the question lists them: reachability first, then IP and interface, then DNS, then the web port, then SSH. Each check should use a tool that tests exactly that thing.",
+        "Check 1 (reachability) needs a basic probe of Server B, and ping is the right tool. Check 3 (DNS) needs a name lookup, so dig or host is correct, not a port scan. Check 4 (web port 80) needs a TCP port scan of that one port, for example nmap -p 80. Options that start with dig, use nmap -sU (a UDP scan), or ssh to Server A's address (192.168.10.10) do not follow this order or test the wrong host.",
+        "The only option that runs ping on 192.168.10.20, then ifconfig, then a DNS lookup (dig internalserver.local), then nmap on 192.168.10.20 port 80, and finally ssh user@192.168.10.20 covers all five checks in the required sequence, so it is the correct answer."
+      ]
+    },
+    "se2001-2025-t2-endterm-an-q384": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The awk script counts how many lines have each value of the first field ($1), then in the END block prints only the IPs whose count is greater than 2.",
+        "In log.txt, 192.168.0.1 appears on three lines (GET, POST and PUT), 192.168.0.2 appears on two lines (GET and GET), and 192.168.0.3 appears on one line.",
+        "Only counts above 2 are printed, so 192.168.0.2 with count 2 and 192.168.0.3 with count 1 are excluded. Option d is wrong because 192.168.0.2 does not pass the test. The only line printed is 192.168.0.1 with count 3, which is option a."
+      ]
+    },
+    "se2001-2025-t2-endterm-an-q395": {
+      "model": "claude-haiku-5-5",
+      "value": "25",
+      "steps": [
+        "The command tar -xzf extracts everything stored in the archive, and each directory and each file inside it counts as an item that gets created on disk.",
+        "Each of the 5 directories holds 4 files, so the archive contains 5 times 4 = 20 files.",
+        "Adding the 5 directories to the 20 files gives 5 + 20 = 25 items in total. The answer is 25."
+      ]
+    },
+    "se2001-2025-t2-endterm-an-q393": {
+      "model": "claude-haiku-5-5",
+      "value": "9",
+      "steps": [
+        "The awk command prints NF, the number of fields on each line. Each line of file.txt is one record, so awk outputs one number per line.",
+        "The lines are \"a a a\" (3 fields), \"b b\" (2 fields) and \"c c c c\" (4 fields), so awk prints 3, 2 and 4 on separate lines.",
+        "paste -sd+ - serializes the input into one line, joining the values with a + sign, giving 3+2+4. bc then evaluates this expression.",
+        "The output is 9."
+      ]
+    },
+    "se2001-2025-t2-endterm-an-q385": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Setting RS to an empty string puts awk in paragraph mode, so each record is a block of text separated by one or more blank lines, and FS sets how each record is split into fields.",
+        "Here FS is set to the newline character, so each line inside a paragraph becomes its own field. Therefore $1 is the first line of each paragraph, and the action prints that line once per paragraph.",
+        "So the command prints the first line of each paragraph. It does not print blank lines, does not join the file into one line, and does not print the first field of every line, because the records are paragraphs rather than single lines."
+      ]
+    },
+    "se2001-2025-t2-endterm-an-q392": {
+      "model": "claude-haiku-5-5",
+      "value": "120",
+      "steps": [
+        "The five fields in a crontab entry are minute, hour, day of month, month and day of week, and */12 in the first (minute) field means every 12 minutes. The other four fields are * so the job runs at every hour, every day, every month and every weekday.",
+        "Within each hour the minute field matches minutes 0, 12, 24, 36 and 48, which is 60 / 12 = 5 runs per hour.",
+        "Over a day there are 24 hours, so the job runs 5 × 24 = 120 times in a day."
+      ]
+    },
+    "se2001-2025-t2-endterm-an-q376": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The -e option makes echo interpret \\n as a newline, so grep receives three separate lines: one, two and three. The -o option prints only the part of each line that matches the pattern.",
+        "The pattern t.* matches a letter t followed by any characters to the end of the line. The line \"one\" contains no letter t, so nothing is printed for it.",
+        "The line \"two\" matches and prints \"two\", and the line \"three\" matches and prints \"three\". Because each match comes from a different input line, the two words appear on separate lines, which is option c."
+      ]
+    },
+    "se2001-2025-t2-endterm-an-q379": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "To check whether installed files differ from what the package shipped, you need a verify option that compares each file against the package's recorded checksums, rather than a command that only queries or lists packages.",
+        "Option a, dpkg -S /etc/nginx/nginx.conf, only tells you which package owns that file. It does not compare the file's contents, so it cannot detect a manual edit.",
+        "Option b, apt list --changed, is not a real apt option, and option d, apt-cache show nginx, only displays package metadata such as version and description. Neither checks file integrity.",
+        "dpkg --verify nginx compares the installed files of the nginx package against the checksums stored in the dpkg database and reports any that were modified. It does this without reinstalling or removing anything, so it is the correct answer, option c."
+      ]
+    },
+    "se2001-2025-t2-endterm-an-q389": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "To detect tampering, you need a check that compares the current file's contents against a trusted reference, either the backup copy or the stored SHA256 hash of the original. Commands that only show metadata, or that discard their output, cannot prove the contents are unchanged.",
+        "Options a and d both use the SHA256 hash. Option a hashes the current sshd_config and diffs the result against original_hash.txt, and option d runs sha256sum -c on original_hash.txt, which recomputes the hash of the current file and reports OK or FAILED. Both detect any change in content.",
+        "Option b uses cmp to compare the current sshd_config byte by byte with the backup sshd_config.bak. Any difference is reported, so this detects tampering. Option c (stat) only shows size, permissions and timestamps, which can be altered or may not change, so it cannot confirm the contents. Option e computes an MD5 hash and sends the output to /dev/null, so it checks nothing.",
+        "The commands that can detect tampering are a, b and d."
+      ]
+    }
+  }
+}

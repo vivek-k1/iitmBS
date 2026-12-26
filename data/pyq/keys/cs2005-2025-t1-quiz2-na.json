@@ -1,0 +1,179 @@
+{
+  "paperId": "cs2005-2025-t1-quiz2-na",
+  "questions": {
+    "cs2005-2025-t1-quiz2-na-q92": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "The parameter type must be a RollNumber whose parts can be read as Number (so intValue() compiles), and it must accept the argument r2 of type RollNumber<Integer> passed from the main method. Since the class declares T extends Number, a wildcard or type parameter bounded by Number is allowed, but a type argument must satisfy that bound and match the argument exactly.",
+        "RollNumber<T> works: inside the class T is in scope and extends Number, so r.getPart1().intValue() compiles, and when called on r1 (which is RollNumber<Integer>) the parameter becomes RollNumber<Integer>, which accepts r2. RollNumber<?> also works: the wildcard's capture is bounded by Number, so intValue() compiles, and any RollNumber<Integer> can be passed.",
+        "RollNumber<Number> fails: when called as r1.genRollno(r2), the parameter type is RollNumber<Number>, and a RollNumber<Integer> is not assignable to it, so it is a compile error. RollNumber<Object> fails: Object does not satisfy the bound T extends Number, so it is a compile error.",
+        "The program then computes part1 = 101 + 102 = 203 and part2 = 200 + 300 = 500, so the output is 203,500, which is the sum of the two roll numbers. Hence the valid options are a and c."
+      ]
+    },
+    "cs2005-2025-t1-quiz2-na-q93": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "A stream filter keeps the elements for which the predicate is true, while map transforms each element into a new value. Since the code must print the filter objects' names, the stream has to still contain WaterFilter objects when forEach runs.",
+        "Option b uses one filter with the condition flowRate >= 5.0 && flowRate <= 15.0. It keeps FilterB (10.0) and FilterD (15.0), so it prints FilterB and FilterD, which is correct. Option c chains two filters, one for >= 5.0 and one for <= 15.0, and gives the same two names, so it is also correct.",
+        "Option a uses map, which turns each filter into a Boolean. The following forEach then tries to read f.name on a Boolean, which does not compile. Option d has the same problem: its map turns each filter into a Boolean before forEach reads f.name, so it fails to compile as well.",
+        "So the correct choices are the options that filter the WaterFilter objects by the range and then print their names: options b and c."
+      ]
+    },
+    "cs2005-2025-t1-quiz2-na-q91": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The key idea is how each set orders its elements: a LinkedHashSet keeps insertion order and ignores duplicates, while a TreeSet keeps its elements sorted in natural (alphabetical for Strings) order and also ignores duplicates.",
+        "The list holds Apple, Samsung, Nokia, Samsung. Adding these in order to set1 (LinkedHashSet) keeps the first occurrence of each name and drops the second Samsung, giving Apple Samsung Nokia.",
+        "Adding the same list to set2 (TreeSet) also drops the duplicate and sorts the names alphabetically, giving Apple Nokia Samsung. So the two output lines are 'Apple Samsung Nokia' and 'Apple Nokia Samsung', which is option a. Option c is wrong because its second line is not sorted, and options b and d keep the duplicate Samsung or reverse the order."
+      ]
+    },
+    "cs2005-2025-t1-quiz2-na-q94": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Type erasure replaces each type parameter with its leftmost bound: a parameter with bound T extends Number becomes Number, and an unbounded T becomes Object. The generic method type parameters <T> are removed from the signatures.",
+        "Applying this, calculateSum(T[] marks) becomes calculateSum(Number[] marks) and displayMarks(T[] marks) becomes displayMarks(Object[] marks). The return type double of calculateAverage is unchanged, and its List<T> parameter is bounded by Number, so it is treated as Number.",
+        "Option a is wrong because calculateSum would take Object[] instead of Number[], and it wrongly changes calculateAverage's return type to Object. Option c is wrong because it keeps a generic <T> T return type on calculateAverage. Option d is wrong because it keeps the <T> type parameters, which erasure removes.",
+        "Option b matches every erased signature: Number[] for calculateSum, Object[] for displayMarks, and double calculateAverage(List<Number>). So option b is the correct answer."
+      ]
+    },
+    "cs2005-2025-t1-quiz2-na-q80": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "The method is called with a Set<Integer> and a Set<Double>, so the header must accept both types. A plain Set<Double> parameter rejects the Set<Integer> call, and an unbounded generic parameter gives no way to compare or print the numeric values.",
+        "Option a, public static void findMax(Set<T> s), has no bound on T, so the body cannot compare or convert elements to find the maximum. It is therefore not appropriate.",
+        "Option b, a generic method with T extends Number, accepts both Set<Integer> and Set<Double>. Every element is a Number, so the body can use doubleValue() to find and print the maximum.",
+        "Option c, a Set<? extends Number> parameter, also accepts both sets for the same reason. Its elements are Numbers, so the body can work with them the same way.",
+        "Option d is wrong because Set<Double> does not accept the Set<Integer> passed in the first call, which would cause a compile error. The correct options are b and c."
+      ]
+    },
+    "cs2005-2025-t1-quiz2-na-q83": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Car implements Cloneable, so super.clone() makes a field-by-field copy of the object. The copy is a separate object, so changing one does not change the other, since mileage is a primitive int.",
+        "car2 is created by cloning car1 while car1.mileage is still 25, so car2.mileage is 25. Afterwards only car1.mileage is changed to 30, leaving car2 unchanged.",
+        "The print statement therefore adds car1.getMileage() (30) and car2.getMileage() (25), giving 55. The output is 55, which is option a, not 50, 60, or the cloning-not-supported message, since Car does implement Cloneable."
+      ]
+    },
+    "cs2005-2025-t1-quiz2-na-q85": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Trace the calls in order. processSalaries() first calls calSalary(50000, 10000). The bonus is not negative, so it prints \"Total Salary: 60000\".",
+        "The second call, calSalary(60000, -5000), has a negative bonus, so it throws an Exception with the message \"Invalid bonus\". Nothing is printed for that call.",
+        "The exception is caught in processSalaries, which prints \"Caught in processSalaries\" and rethrows it. main catches the rethrown Exception and prints \"Caught in main\", so the program ends normally, not abnormally. The output is the one with Total Salary: 60000, then Caught in processSalaries, then Caught in main."
+      ]
+    },
+    "cs2005-2025-t1-quiz2-na-q86": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "When register() is called, it throws a RegException only if the email does not contain '@'. Otherwise it prints \"Registration successful\". The catch block then prints \"Error: \" followed by the exception's message.",
+        "u1 has the email \"anu.kuriyan@ex.com\", which contains '@', so u1.register() prints \"Registration successful\" and nothing is thrown.",
+        "u2 has the email \"narendran.pk\", which has no '@', so u2.register() throws RegException with the message \"Registration failed: Invalid email format\". The catch block prints \"Error: Registration failed: Invalid email format\", and the program does not print the exception's class name. So the output is the successful line followed by the Error line, which is the first option."
+      ]
+    },
+    "cs2005-2025-t1-quiz2-na-q90": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Stream.iterate(50, p -> p - 5) produces the infinite sequence 50, 45, 40, 35, 30, and so on. The map step then doubles each value, giving 100, 90, 80, 70, 60, 50, 40, and so on.",
+        "The filter keeps only values where p % 4 == 0. From the doubled sequence, 100 (remainder 0) and 80 (remainder 0) pass, while 90 and 70 are rejected.",
+        "Continuing, 60 and 40 also pass the filter, and 50 and 30 are rejected. The values that pass are 100, 80, 60, 40, 20, 0, and so on.",
+        "The limit(4) keeps the first four values that pass, so forEach prints 100 80 60 40. This matches option c."
+      ]
+    },
+    "cs2005-2025-t1-quiz2-na-q88": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Assertions are only checked when the JVM runs with -ea, and a failed assert throws AssertionError at the first assert whose condition evaluates to false, in the order the code executes them.",
+        "In main, currentTemp is 35.0 and idealTemp is 37.0, so assert-4 (35.0 is between -100 and 150) passes. Then caltempDiff is called, and assert-1 and assert-2 both pass since 35.0 and 37.0 are in range.",
+        "Inside caltempDiff, tempdiff = currentTemp - idealTemp = 35.0 - 37.0 = -2.0. So assert-3 checks whether -2.0 >= 0, which is false, and this is the first failing assert, so the answer is assert-3."
+      ]
+    },
+    "cs2005-2025-t1-quiz2-na-q89": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The array appliances is declared as Object[], so its elements are seen as plain Object values, and Object does not have a showWashable() method. The element must be cast to a type that declares showWashable(), such as the interface Washable.",
+        "Casting each element to Washable works for both objects, since FrontLoadWasher and TopLoadWasher both implement Washable. The loop runs over index 0 and then index 1, so the first call prints the front-load line and the second prints the top-load line.",
+        "Option a, ((Washable) appliances[i]).showWashable();, gives exactly FLW is washable followed by TLW is washable. Option b does not compile because Object has no showWashable method. Options c and d cast to one concrete class, which throws a ClassCastException on the element that is the other class, so they never print both lines."
+      ]
+    },
+    "cs2005-2025-t1-quiz2-na-q81": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The compiler checks method calls against the declared type of the reference, not the object it points to. Static interface methods are called through the interface name, and a method that exists only in another interface cannot be called through a reference of a different type.",
+        "The variable o1 is declared as Deliverable, so o1.deliver() is legal and runs FoodOrder's override. But Deliverable declares no track() method; track() exists only in Trackable, and FoodOrder's object is not visible through a Deliverable reference for that method.",
+        "Because o1.track() does not compile, the program produces a compiler error. Calls such as Deliverable.status() and Trackable.status() on LINE-1 and LINE-2 are valid, so option d is wrong, and the program never runs to print anything, so option a and option b are wrong. The correct answer is option c."
+      ]
+    },
+    "cs2005-2025-t1-quiz2-na-q84": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The ListIterator has a remove() method that takes no arguments and deletes the element most recently returned by next(). Calling a list's remove method with an object, or using a variable named aList that is not declared, will not do this.",
+        "The loop removes artists whose experience is below 5. Only Sudha (experience 3) meets that condition, since Tagore has 12, Amitabh has 7 and Sharukh has 5.",
+        "So LINE 1 must be it.remove(), which removes Sudha through the iterator and leaves [Tagore, Amitabh, Sharukh]. it.remove(a) does not compile because remove() takes no argument, and aList is not declared anywhere."
+      ]
+    },
+    "cs2005-2025-t1-quiz2-na-q87": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Access depends on the modifier and the package. Package-private (no modifier) members are visible only inside their own package, while private members are visible only inside their own class. Protected and public members are reachable from a subclass in another package.",
+        "In B.java, class B is in pack2 and extends A from pack1. LINE 1 calls AMethod(), which has no modifier, so it is not accessible from pack2 and causes a compilation error. LINE 2 calls BMethod(), which is private, so it also causes a compilation error.",
+        "LINE 3 calls CMethod(), which is protected. Because B is a subclass of A, access through super is allowed, so there is no error. LINE 4 calls DMethod(), which is public, so there is no error. Only LINE 1 and LINE 2 fail, which matches the option saying LINE 1 and LINE 2 generate compilation errors."
+      ]
+    },
+    "cs2005-2025-t1-quiz2-na-q82": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The check method returns true only when visits is greater than 3, so a patient goes into rPatients for 4 or more visits and into oPatients otherwise. Both sets are TreeSets, so their contents print in sorted alphabetical order regardless of the HashMap iteration order.",
+        "Applying the rule to the map: James (5) and Aisha (4) are regular visitors. Ram (2), Tanya (1) and Iva (3) are occasional, because Iva's 3 visits is not more than 3.",
+        "Sorted, rPatients is [Aisha, James] and oPatients is [Iva, Ram, Tanya]. This is exactly the output in the third option. The first option wrongly treats Ram and Tanya as regular, the second wrongly puts Iva in regular and Aisha in occasional, and the fourth wrongly claims the order is unpredictable, but TreeSet always sorts."
+      ]
+    }
+  }
+}

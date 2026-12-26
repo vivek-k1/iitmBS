@@ -1,0 +1,180 @@
+{
+  "paperId": "cs2001-2024-t2-quiz1-na",
+  "questions": {
+    "cs2001-2024-t2-quiz1-na-q10": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Recall the definitions: a candidate key is a minimal superkey (no attribute can be dropped and still identify rows uniquely), and the primary key is one candidate key chosen by the designer to identify rows.",
+        "Option a is false: a table can have several candidate keys, but only one is chosen as the primary key and the rest become alternate keys.",
+        "Options b and d are correct: the primary key is selected from the candidate keys, so it is also a candidate key, and a candidate key is by definition a minimal superkey. Option c is false because a primary key can be composite, made of more than one attribute, such as (student_id, course_id)."
+      ]
+    },
+    "cs2001-2024-t2-quiz1-na-q14": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c",
+        "d"
+      ],
+      "steps": [
+        "The natural join of r and s matches rows on both shared attributes B and D, so a selection that requires r.B = s.B and r.D = s.D (with a projection onto A, B, D) gives the correct rows; a selection using OR or dropping one condition lets extra pairs through.",
+        "Joining on B and D, the only rows of r that match s are (p, 1, a) (matching (1, a, p) and (1, a, r)) and (s, 2, b) (matching (2, b, s)). Projecting these onto A, B, D gives exactly (p, 1, a) and (s, 2, b), which is the result table.",
+        "Option c applies the AND condition r.B = s.B and r.D = s.D to the Cartesian product and then projects onto A, r.B, r.D, which is the same as the natural join projected. So option c produces the result.",
+        "Option d is the natural join of r and s projected onto A, B, D, which is the same as the result. So option d also produces the result.",
+        "Option a fails because the OR condition also keeps (q, 2, a) (B matches the row (2, b, s)). Option b fails because it only matches D, which keeps extra rows such as (q, 2, a). Neither produces the result. The answer is options c and d."
+      ]
+    },
+    "cs2001-2024-t2-quiz1-na-q3": {
+      "model": "claude-haiku-5-5",
+      "value": "4",
+      "steps": [
+        "The WHERE clause is (country like '%y' and goals > 17) or name like '%e'. A row is returned if either condition holds, so count rows that meet the first branch or the second branch.",
+        "Countries ending in 'y' are Norway (Haaland, 18 goals) and Uruguay (Araujo, 20 goals). Both have goals above 17, so both rows qualify. Spain, Netherlands, England, Brazil, France and Germany do not end in 'y'.",
+        "Names ending in 'e' are Mbappe and Dembele. Their goal counts do not matter because the name condition alone is enough, so both rows qualify. No other name ends in 'e'.",
+        "Four rows qualify in total: Haaland, Araujo, Mbappe and Dembele. The query returns 4 rows."
+      ]
+    },
+    "cs2001-2024-t2-quiz1-na-q16": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "With ON DELETE CASCADE, deleting a row also deletes every row whose foreign key Z points to the deleted row's primary key X, and this repeats recursively for each newly deleted row.",
+        "Deleting (4,2,4) removes rows with Z = 4: (5,2,4). Deleting X = 5 removes rows with Z = 5: (1,1,5), (2,2,5), (3,1,5).",
+        "Deleting X = 1 removes rows with Z = 1: (6,1,1) and (7,4,1). Deleting X = 7 then removes the row with Z = 7: (8,4,7). Deleting X = 2, 3, 6 or 8 removes nothing further, but every remaining row has now been removed, so all rows are deleted, not just a subset."
+      ]
+    },
+    "cs2001-2024-t2-quiz1-na-q15": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "The SQL query joins Parts and Vendors on their common attribute Pid, keeps only rows with Price < 5000 and Location = 'Mumbai', and projects the distinct Vname values. A correct algebra expression must join the two tables on Pid and apply both conditions to the same joined rows.",
+        "Option b does exactly this: it natural-joins Parts and Vendors, selects rows with Location = 'Mumbai' and Price < 5000, and then projects Vname. Both conditions act on the same joined tuples, so it matches the SQL.",
+        "Option d uses a cross product, then keeps only pairs with Parts.Pid = Vendors.Pid, which is the same as a join on Pid. The same Location and Price conditions are applied, so its projected Vname values match the SQL.",
+        "Option a is wrong because the union lets a vendor appear if it has any cheap part, even when it is not in Mumbai, and it lets a Mumbai vendor appear even when its parts cost 5000 or more. Option c is wrong because intersecting two separate projections matches names across different parts and vendors, and Parts has no Vname attribute to project. The correct options are b and d."
+      ]
+    },
+    "cs2001-2024-t2-quiz1-na-q9": {
+      "model": "claude-haiku-5-5",
+      "value": "1",
+      "steps": [
+        "The condition \"salary > all (...)\" keeps a driver only if their salary is strictly greater than every salary in the subquery, so the comparison is against the maximum salary in that set.",
+        "The subquery selects the salaries of drivers in Mercedes AMG: Lewis Hamilton (2600000) and George Russell (2000000). The maximum is 2600000, so the outer query needs salary > 2600000.",
+        "Checking the table, only Max Verstappen (2800000) exceeds 2600000. Carlos Sainz (2500000) and the other drivers are all at or below that level, so exactly one tuple is returned, with the name Max Verstappen."
+      ]
+    },
+    "cs2001-2024-t2-quiz1-na-q11": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The enrolls relationship links Student and Course. Its relational schema must include the primary keys of both entity sets, plus the relationship's own attributes join_date and completion_status.",
+        "Student's primary key is enrollment_num and Course's primary key is course_id. The enrolls lines carry no arrow towards either side, so it is many-to-many and the key of enrolls is the combination of course_id and enrollment_num.",
+        "Option a leaves out both keys, and option b leaves out course_id. Option c also includes all the required attributes, but it makes join_date and completion_status part of the key, which is wrong for a many-to-many relationship.",
+        "Option d has course_id and enrollment_num as the composite primary key, with join_date and completion_status as ordinary attributes, which is correct."
+      ]
+    },
+    "cs2001-2024-t2-quiz1-na-q13": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c",
+        "d"
+      ],
+      "steps": [
+        "In an E-R diagram, a double line between an entity set and a relationship means total participation (every entity must take part), and an arrow means at most one. Here the Student and Course lines to the enrolls diamond are single lines with no arrows, so participation is partial and the relationship is many-to-many.",
+        "Because participation is partial on both sides, no course is forced to have a student and no student is forced to enroll in a course. So the statements that say 'must have at least one' are false.",
+        "Because there is no arrow on either side, a student can be linked to many courses and a course can be linked to many students. So 'Some courses may have no students' and 'A student may enroll for many courses' are both true."
+      ]
+    },
+    "cs2001-2024-t2-quiz1-na-q12": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Assignment is a weak entity set: it is drawn as a double rectangle, its partial key assignment_num is dotted underlined, and it depends on Course through the identifying relationship course_assignment (double diamond with a total participation line).",
+        "For a weak entity, the primary key is the owner's primary key plus the partial key. Here the owner is Course, whose key is course_id, so the key of Assignment is (course_id, assignment_num).",
+        "The relation must therefore include course_id as a foreign key along with assignment_num, open_date and close_date, and both course_id and assignment_num must be underlined together as the composite primary key. Option b is the only schema that does this; option a omits course_id, option c underlines only course_id, and option d underlines only assignment_num."
+      ]
+    },
+    "cs2001-2024-t2-quiz1-na-q8": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "An EXISTS condition in SQL is true when the correlated subquery returns at least one row, so the outer query keeps a team only if some driver of that team satisfies the inner condition.",
+        "The inner query selects drivers whose Team matches the outer team and whose salary is above 2000000. Checking the F1_Drivers table, every team has at least one such driver: Ferrari (Sainz, 2500000), McLaren (Norris, 2100000), Mercedes AMG (Hamilton, 2600000), RedBull Racing (Verstappen, 2800000) and Aston Martin (Alonso, 2300000).",
+        "Since all five teams in F1_Teams pass the EXISTS test, the query returns all five distinct team names. This matches the option saying the output is the distinct names of teams that have at least one driver with salary higher than 2000000. The other options describe 'no driver', 'all drivers', or 'exactly one driver', which EXISTS does not test."
+      ]
+    },
+    "cs2001-2024-t2-quiz1-na-q6": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "In SQL, LIKE matches a pattern where % stands for any run of characters (including none) and _ stands for exactly one character. The pattern '10%_2_%' therefore needs the value to start with 10, then have at least one character, then a 2, then at least one more character.",
+        "Check option 1002: after the leading 10 only '02' remains, so the 2 is the last character and nothing follows it for the second _. It fails.",
+        "Check option 10200: after the leading 10 the remainder is '200', so the 2 is the first character left and there is no character before it for the first _. It fails. Option 101020 has remainder '1020' where the 2 has '10' before it and '0' after it, so it matches. Option 10022 has remainder '022' where the 2 has '0' before it and '2' after it, so it matches.",
+        "The valid outputs are 101020 and 10022, which are options b and d."
+      ]
+    },
+    "cs2001-2024-t2-quiz1-na-q4": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A check constraint rejects any row whose value falls outside the listed set, and a primary key rejects a duplicate CarID; every other column here is only limited by its varchar or integer type.",
+        "Option a inserts YearOfPurchase 2003, which is not in (1990, 2000, 2005, 2010), so the check constraint is violated and the row is rejected.",
+        "Options b (2005), c (1990) and d (1990) all use allowed years and lengths that fit their columns. Option c reuses CarID 'C1', but that clash only matters if option a had succeeded, and since a was rejected, C1 is not in the table yet, so c also goes in.",
+        "Only option a causes an integrity constraint violation."
+      ]
+    },
+    "cs2001-2024-t2-quiz1-na-q7": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "A natural join equates all attributes with the same name in both relations. Here players and teams share only pid, so the query returns the name of each player with jersey_no 7, paired with the points of the team row that has the same pid.",
+        "Option a joins on p.pid = t.pid, filters p.jersey_no = 7, and outputs the name from players and the points from teams, so it matches the query. Option b drops the condition x.points = t.points, so it returns no points at all.",
+        "Option c equates the pid of players (the variable a) with the pid of teams (the variable p), sets the jersey number d to 7, and outputs the name b and points o, so it matches. Option d has no pid equality, so it becomes a cross product and is wrong. The correct options are a and c."
+      ]
+    },
+    "cs2001-2024-t2-quiz1-na-q2": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Figure 2 lists each combination of Goals and Team with the number of players having that combination, so the query must group by both Goals and Team and use COUNT(*) with no filter on Age.",
+        "Option a does exactly this: it groups by Goals and Team. Checking the table, Barcelona with 20 goals has De jong and Araujo (count 2), Real Madrid with 18 goals has Bellingham and Kroos (count 2), Arsenal with 16 goals has Martinelli and Saka (count 2), and each other pair has one player, matching Figure 2.",
+        "Option b filters with Age > 25, which drops players and so cannot give every row in Figure 2. Option c groups only by Team, so it would not give separate Goals values, and selecting Goals there is invalid. Option d has no GROUP BY, so it cannot produce per-group counts.",
+        "The correct statement is option a: SELECT Goals, Team, COUNT(*) FROM Champions_League GROUP BY Goals, Team;"
+      ]
+    },
+    "cs2001-2024-t2-quiz1-na-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The pilot's name lives in Pilot, the boarding city, flight number and pilot link live in Bookings, and the passenger's name lives in Passenger. A correct query must join Pilot with Bookings, select the rows with Boarding = 'Mumbai', Flight_No = '3005' and Pilot_name = 'Raj', project the P_id, and then join back to Passenger to get P_name.",
+        "Option a does exactly this: it joins Pilot and Bookings, applies the three conditions (Boarding = 'Mumbai', Flight_No = '3005', Pilot_name = 'Raj'), projects P_id, joins with Passenger, and projects P_name.",
+        "The other options each fail on a specific point. Option b projects Pilot_name, which is not what the question asks for. Option c joins Passenger with Bookings, so the Pilot_name condition cannot be applied. Option d filters on Destination = 'Mumbai' instead of Boarding, which is the wrong city, and joins Pilot with Passenger, which has no meaningful common attribute."
+      ]
+    }
+  }
+}

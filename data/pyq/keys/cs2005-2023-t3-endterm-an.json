@@ -1,0 +1,276 @@
+{
+  "paperId": "cs2005-2023-t3-endterm-an",
+  "questions": {
+    "cs2005-2023-t3-endterm-an-q102": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Recall how each Java map orders its entries: HashMap uses hash codes and gives no guaranteed order, TreeMap keeps keys sorted, and LinkedHashMap keeps insertion order.",
+        "hmap is a HashMap, so the order of its entries cannot be predicted from the code, even though its keys are known.",
+        "tmap is a TreeMap, so its entries are always sorted by key (Ann, Bhuvana, Greeshma, Karan). lhmap is a LinkedHashMap filled by looping over tmap's entrySet, so its insertion order is that sorted order and is predictable.",
+        "So the order can be predicted for tmap and lhmap but not for hmap, which is the option that says exactly this."
+      ]
+    },
+    "cs2005-2023-t3-endterm-an-q119": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "getEspressoMaker() returns a Drinkable, and Drinkable extends Brewable, so the object can be viewed through either interface type. Java only lets you call methods that the declared type provides, and assigning a Brewable reference to a Drinkable variable needs an explicit cast.",
+        "Option b is correct: it stores the result in a Drinkable, so brew() and drink() are both available, and it prints 'Brewing espresso in a coffee machine' then 'Enjoying a cup of espresso'. Option d is also correct: after brew() prints the first line, the explicit cast ((Drinkable)b) is legal at run time because the object really is an EspressoMaker, and drink() prints the second line.",
+        "Option a does not compile, because Drinkable d = b assigns a Brewable to a Drinkable without a cast. Option c does not compile either, because the Brewable type has no drink() method, so b.drink() is invalid."
+      ]
+    },
+    "cs2005-2023-t3-endterm-an-q120": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "In an abstract class, an abstract method does not need the public modifier, and a concrete method such as drive() is allowed alongside abstract methods, so LINE-1 and LINE-2 do not cause compilation errors.",
+        "Car and Bike extend Vehicle, so storing their objects in a Vehicle array (LINE-3 and LINE-4) is legal through upcasting. Car and Bike each implement start() with the same package-level access as the abstract method, so the class compiles.",
+        "At run time, the loop runs twice. For index 0 it calls the Car version of start(), printing \"Car started\", then the inherited drive(), printing \"Driving vehicle\". For index 1 it prints \"Bike started\" and then \"Driving vehicle\".",
+        "So the program compiles and prints exactly the four lines in the output option, which makes only the option stating that output correct. The options claiming compilation errors at LINE 1, LINE 2, LINE 3 and LINE 4 are all wrong."
+      ]
+    },
+    "cs2005-2023-t3-endterm-an-q121": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "A method header is valid Java only if every type it uses is either a real class or a type parameter declared before use, and the wildcard syntax ? is only allowed inside type arguments such as List<?>, never as a bare parameter type.",
+        "Option a uses the concrete type Vehicle[], which is valid. Since Car and Motorcycle extend Vehicle, the array created in main can be passed to it, and getMileage() can be called on each element.",
+        "Option c declares a type parameter <T extends Vehicle>, so T is a legal generic type that stands for Vehicle or its subclasses. An array of Vehicle objects can be passed to T[], and getMileage() is available because of the bound. So c is also correct.",
+        "Option b uses T[] without declaring T, so the compiler reports that T cannot be resolved. Option d uses a bare <?> where a type parameter declaration is required, which is a syntax error. Both are wrong, so the answer is a and c."
+      ]
+    },
+    "cs2005-2023-t3-endterm-an-q111": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Each method call pushes an activation record onto the call stack, and the record on top belongs to the method that is currently executing.",
+        "Line 14 is only a comment (// ...) inside methodThree, after the call example.methodOne() on line 13 has returned. So no new method is called at that point and methodOne's record has already been popped.",
+        "Execution is therefore still inside methodThree, which was called from main on line 18, so methodThree's activation record is at the top of the stack. The answer is methodThree."
+      ]
+    },
+    "cs2005-2023-t3-endterm-an-q117": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "Stream.iterate(seed, next) creates an infinite stream, so it must be cut off with limit(k) or with the three-argument form iterate(seed, hasNext, next) before count() can finish.",
+        "Option a uses limit(101) on the stream starting at 200, which produces exactly the 101 integers 200 to 300, and then keeps those not divisible by 7, so its count is correct. Option c uses the three-argument iterate with the stopping condition n <= 300, which also produces exactly 200 to 300, so it is correct too.",
+        "Option b has no limit and no stopping condition, so count() never finishes on the infinite stream and does not give a count. Option d calls filter as if it were a static method on Stream with the seed 200 as its first argument, which does not compile.",
+        "So the statements that correctly count the integers from 200 to 300 not divisible by 7 are a and c."
+      ]
+    },
+    "cs2005-2023-t3-endterm-an-q101": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The shared static field result starts at 0, and both run() methods change it only once each, while the two threads run concurrently with the main thread printing right after start(). So the printed value depends on how the threads are scheduled.",
+        "If main prints before either thread has updated result, the output is 0. If the add thread finishes first, result becomes 3 and then the multiply thread changes it to 6 (3 is not 9, so it doubles). If the multiply thread runs first, result stays 0 (0 times 2) and then the add thread makes it 3, and main can also print 3 if it runs between the two updates.",
+        "Every value that can be written is produced from a previously stored value by adding 3 or doubling, so only 0, 3 and 6 can ever appear. Since each of these three outputs is reachable by some thread schedule, the output can be 0, 3 or 6, so the correct option is that all three are possible."
+      ]
+    },
+    "cs2005-2023-t3-endterm-an-q107": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "When an exception is printed with System.out.println(e), Java calls its toString() method. Here NegativeValueException overrides toString(), so the printed text is the string it returns, and the array is still printed afterwards in the second loop.",
+        "The first loop multiplies array elements by 3 as long as they are non-negative: index 0 becomes 2*3 = 6, and index 1 becomes 8*3 = 24. At index 2 the value is -5, so update throws NegativeValueException and the loop stops.",
+        "The catch block prints \"Negative value encountered during update\". The loop that follows was not stopped by the exception, so it prints the whole array, where the elements at indices 2 to 4 were never changed: -5 10 12.",
+        "The final output is the message line followed by \"6 24 -5 10 12\", which is the option showing both lines."
+      ]
+    },
+    "cs2005-2023-t3-endterm-an-q110": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The first loop copies quiz1 into avg, so avg starts as Sita=300, Geeta=200, Latha=300, Reena=340. A TreeMap keeps its keys sorted alphabetically, and merge combines an existing value with the new one using the given function, or simply inserts the value if the key is absent.",
+        "In the second loop, Sita merges 300 with 400 to get (300+400)/2 = 350, and Latha merges 300 with 400 to get 350. Reena merges 340 with 360 to get (340+360)/2 = 350.",
+        "Pragna is not in avg, so merge simply inserts Pragna=400. The lambda and String keys are valid, so there is no compile error.",
+        "The final map is {Geeta=200, Latha=350, Pragna=400, Reena=350, Sita=350}, which is the output in the option showing Geeta=200, Latha=350, Pragna=400, Reena=350, Sita=350."
+      ]
+    },
+    "cs2005-2023-t3-endterm-an-q112": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Cloning with super.clone() makes a shallow copy: the new object gets its own name field, but its marks field points to the same int array as s1. Also, s3 = s1 does not create a new object; it is just another reference to s1.",
+        "s2.marks[1] = 34 changes the shared array, so s1.marks[1] also becomes 34. s3.name = \"Sita\" changes the single object that s1 and s3 both refer to, so s1.name also becomes \"Sita\". s2.name is still \"Ram\" because strings are copied into s2's own field during cloning.",
+        "Printing s1 gives Sita 34, printing s2 gives Ram 34, and printing s3 gives Sita 34. This matches the first option."
+      ]
+    },
+    "cs2005-2023-t3-endterm-an-q99": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "When a Student reference holds a Leader object, println calls the Leader version of toString, which prints the name followed by the marks. The copy constructor Leader(Leader l) creates a new, separate object, so changing its name does not change the original.",
+        "l11 is created as a Leader with name Rohan and marks 97. l12 is a new Leader object built by the copy constructor, so it also starts with name Rohan and marks 97.",
+        "The line l12.name = \"Ananya\" changes only the name field of the copy. So l11 still prints Name = Rohan, Marks = 97, while l12 prints Name = Ananya, Marks = 97. Option b shows exactly this, with the two lines in that order."
+      ]
+    },
+    "cs2005-2023-t3-endterm-an-q105": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Collectors.summarizingInt takes a mapping function that produces an int and returns an IntSummaryStatistics object, which holds the min, max, sum, count and average of those int values.",
+        "The code compiles: salaryList is an ArrayList<Integer>, so stream() works, the lambda x -> x unboxes each Integer to an int, and collect returns an IntSummaryStatistics that matches the declared type.",
+        "The values are 50000, 60000, 75000, 90000 and 55000. The minimum is 50000, the maximum is 90000, the sum is 330000, and the average is 330000 / 5 = 66000.0.",
+        "So the program prints 50000, 90000, 330000 and 66000.0, which is the output in the last option. The compile-error options are wrong because a list does have stream(), and no lossy conversion or primitive-invocation error occurs."
+      ]
+    },
+    "cs2005-2023-t3-endterm-an-q118": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c",
+        "d"
+      ],
+      "steps": [
+        "The count starts at 0 and both threads call removeGifts(2) then addGifts(5) on the same object. Because the methods are synchronized, each call runs completely before the other starts, and each thread's removal comes before its own addition.",
+        "Option a is possible: thread 1 removes from 0 (prints 0), adds 5 (prints 5), thread 2 removes 2 from 5 (prints 3), then adds 5 (prints 8). Option b is also possible: both removals happen on 0 (print 0 and 0), then the two additions print 5 and 10.",
+        "Option c can never happen. It needs the order remove, add, add, remove, but the second removal must belong to the thread whose addition comes last, so that removal would have to run before that addition. Printing 5 after the count has reached 10 would require removing 5 gifts, and a removal only takes away 2.",
+        "Option d can never happen. After the first addition gives 5 and a removal gives 3, the next removal would print 1, not 5, because a removal can never raise the count back to 5. So options c and d are the ones that would never occur."
+      ]
+    },
+    "cs2005-2023-t3-endterm-an-q104": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Serialization writes an object's non-transient fields to the file. A transient field is skipped, so when the object is read back it does not keep the value it had before writing.",
+        "The Product object written has name = \"Laptop\" and price = 1200.0, both saved to product.txt. The discountCode field is marked transient, so it is not saved.",
+        "When the object is read back, the constructor is not run for Product's own fields. The transient discountCode gets its default value null, while name and price are restored as Laptop and 1200.0. So the printed line is Product_name = Laptop, Price = 1200.0, Discount Code = null, which is the third option."
+      ]
+    },
+    "cs2005-2023-t3-endterm-an-q113": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Protected methods are accessible in a subclass, even when the subclass is in a different package, as long as the call is made through the subclass's own inherited access (for example, a plain call f1() inside a method of the subclass).",
+        "In Test2, the import of pack1.Test1 and the extends Test1 on LINE-2 are both legal because Test1 is a public class. The call f1() on LINE-3 sits inside the instance method f2() of Test2, so access to the protected method is allowed and the program compiles.",
+        "main creates a Test2 object and calls obj.f2(), which is public. f2 calls f1(), and Test1's f1 prints the text Inside Test1, so the program outputs Inside Test1. The option claiming a compilation error on LINE-3 is wrong because protected access works through inheritance."
+      ]
+    },
+    "cs2005-2023-t3-endterm-an-q115": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The second argument of FileOutputStream decides whether existing content is kept. With true (append), new bytes go to the end of the file; with false, the file is overwritten from the beginning.",
+        "For file1.txt, the stream is opened with true, so ', What's up?' is appended after 'Hello friend'. The file ends up as 'Hello friend, What's up?', which rules out the options that show only ', What's up?' in file1.txt.",
+        "For file2.txt, the stream is opened with false, so the old text 'Hello friend' is erased and replaced by ', What's up?'. This rules out the options that keep 'Hello friend' in file2.txt.",
+        "Option c is the only one where file1.txt reads 'Hello friend, What's up?' and file2.txt reads ', What's up?', so it is the correct choice."
+      ]
+    },
+    "cs2005-2023-t3-endterm-an-q114": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Recall how a ConcurrentHashMap behaves: its iterators are weakly consistent, so they never throw ConcurrentModificationException even when another thread updates the map during iteration.",
+        "The main thread puts A, B, C, then starts thread t which adds D, while the main thread iterates the entry set. Iteration follows the hash table bucket order, and the hash codes 65, 66, 67, 68 fall into buckets 1, 2, 3, 4, so keys come out as A, B, C, D (or D is missing if the iterator runs before t inserts it).",
+        "So outputs like A=>1, B=>2, C=>3, D=>4 or A=>1, B=>2, C=>3 are possible, and an output with D first is never possible. The statement that the program may generate ConcurrentModificationException is the one that is not true, since this collection never throws it."
+      ]
+    },
+    "cs2005-2023-t3-endterm-an-q106": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Assertions are only checked when the JVM runs with -ea, and an assert that evaluates to false throws an AssertionError at that point. Execution goes in order, so the first failing assert is the one that matters.",
+        "In main, number is -7. assert-3 checks number != 0, which is true, so it passes. Then factorial(number) is called with n = -7.",
+        "Inside factorial, assert-1 checks n >= 0. Since n is -7, this is false, so the AssertionError is thrown there, before the loop or assert-2 ever runs. The answer is assert-1."
+      ]
+    },
+    "cs2005-2023-t3-endterm-an-q108": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A PriorityQueue with no comparator orders its elements by natural (alphabetical, for Strings) order, so poll() always removes the smallest remaining string first.",
+        "The five strings sorted alphabetically are Bosch, LG, Panasonic, Samsung, Whirlpool. The loop polls them in exactly that order, and addLast appends each one to the end of the ArrayDeque, so queue2 receives them in the same order.",
+        "The code compiles, because poll() returns a String and addLast accepts a String. The printed deque is [Bosch, LG, Panasonic, Samsung, Whirlpool], which is the first option. The second option keeps the insertion order, and the third is reversed, so neither is correct."
+      ]
+    },
+    "cs2005-2023-t3-endterm-an-q109": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Java checks method calls against the declared type of the reference, not the actual object. Here v is declared as Vehicle, so the compiler only looks for methods that exist in Vehicle.",
+        "Vehicle has only start() and drive(). The method charge() is defined only in ElectricCar, so the call v.charge() on LINE 1 does not compile, even though the object created is an ElectricCar.",
+        "Because the program fails to compile, it never runs, so none of the printed outputs in the other options can appear. The correct answer is that LINE 1 generates a compilation error."
+      ]
+    },
+    "cs2005-2023-t3-endterm-an-q103": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The target output [CPP, Java, Kotlin, Python] is sorted alphabetically and has no duplicates and no null, so the code block must remove nulls, remove duplicates and sort the values. A TreeSet does exactly this, since it keeps elements in natural order and ignores repeats.",
+        "Option c filters out the nulls and collects the remaining values into a TreeSet. The non-null values are Java, Python, Kotlin, CPP, CPP, Kotlin, so the TreeSet holds CPP, Java, Kotlin, Python in that sorted order and prints as [CPP, Java, Kotlin, Python].",
+        "Option a also removes nulls, but it applies limit(4) before collecting, which keeps only Java, Python, Kotlin, CPP. It then uses a HashSet, whose iteration order is not sorted, so it does not print the required order. Option d keeps duplicates and also gives the unsorted first four values, so it is wrong too.",
+        "Option b uses map(str -> str != null), which turns each string into a Boolean, so the output would be a list of true and false values rather than the names. The correct answer is therefore only option c."
+      ]
+    },
+    "cs2005-2023-t3-endterm-an-q100": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Optional.ofNullable(x) gives a present Optional when x is non-null and an empty Optional when x is null. ifPresentOrElse runs the first lambda with the value if it is present, otherwise it runs the second lambda.",
+        "For the first element, GoldQC(\"Ring\", 24), the type is \"Ring\" and karats is 24. The program prints \"karats = 24, type = \" and then the Optional is present, so it prints Ring, giving the line \"karats = 24, type = Ring\".",
+        "For the second element, GoldQC(18), the one-argument constructor leaves type as null and karats is 18. The program prints \"karats = 18, type = \" and the Optional is empty, so it prints unknown, giving the line \"karats = 18, type = unknown\". No exception is thrown, because null is safely wrapped by ofNullable.",
+        "The output is karats = 24, type = Ring followed by karats = 18, type = unknown, which is the output shown in the third option."
+      ]
+    },
+    "cs2005-2023-t3-endterm-an-q116": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "The label is updated inside actionPerformed by checking which button fired the event. The event object can identify the button either by its source (e.getSource(), which returns the button object) or by its action command (e.getActionCommand(), which returns the string set with setActionCommand).",
+        "Option a works because e.getSource() returns the JButton object, and comparing it with b1 or b2 using equals is true for the clicked button. The label then gets \"On\" or \"Off\" as shown in Figure 1.",
+        "Option c also works because the buttons were given the action commands \"s1\" and \"s2\", so e.getActionCommand().equals(\"s1\") and equals(\"s2\") are true for the matching button.",
+        "Option b is wrong because getActionCommand() returns the string \"s1\" or \"s2\", and comparing that string with a JButton using equals is always false, so the label never changes. Option d is wrong because getSource() returns an object, not the string \"s1\" or \"s2\", so its equals check is always false.",
+        "The correct choices are a and c."
+      ]
+    }
+  }
+}

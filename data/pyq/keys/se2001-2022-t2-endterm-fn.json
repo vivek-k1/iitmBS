@@ -1,0 +1,228 @@
+{
+  "paperId": "se2001-2022-t2-endterm-fn",
+  "questions": {
+    "se2001-2022-t2-endterm-fn-q347": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "The cd command changes the working directory, and cd .. moves one level up the tree. The root directory / is the top of the tree, and cd .. at the root just stays at /.",
+        "Starting from /home/varun/Documents, cd .. four times gives /home/varun, then /home, then /, and the fourth cd .. keeps it at /. The same path is reached by cd ~ followed by two cd .. commands, since ~ is /home/varun. Running cd / directly also works.",
+        "Options a, e and f fail because cd with no argument or cd ~/ goes to /home/varun, which is not the root. cd . does not change the directory at all, so the commands in option e leave the working directory at /home/varun/Documents. Only options b, c and d reach /."
+      ]
+    },
+    "se2001-2022-t2-endterm-fn-q344": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "In sed, the address /regex/d deletes every line that matches the regular expression. Here the regex is ^$, where ^ anchors to the start of the line and $ anchors to the end of the line.",
+        "A line matches ^$ only when there is nothing between its start and its end, so the pattern matches exactly the empty lines. The -i flag makes sed write this deletion back into myfile itself.",
+        "So the correct statement is that all empty lines (lines with no characters) are deleted. The option saying lines containing the literal sequence ^ followed by $ are deleted is wrong, since ^ and $ here are anchors, not characters to find. The option about lines whose first character is $ is wrong for the same reason. The option about lines with only spaces is wrong, because a line with spaces is not empty and ^$ does not match it."
+      ]
+    },
+    "se2001-2022-t2-endterm-fn-q361": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "In sed, s/X/Y/ replaces the matched text. Here each command captures the first three characters and writes them back unchanged with \\1, \\2, \\3 (in Command 2 the replacement is \\1\\2\\3), so every line comes out exactly as it went in, whether or not it has three characters.",
+        "Command 1 captures any three characters and writes them back, so its output equals the input file. Command 2 does the same with three single-character groups, so its output also equals the input file. Both commands print every line, so the number of lines does not matter.",
+        "Because both outputs equal the input file, they match each other for any file, whatever its number of characters or lines. So the statements about matching outputs and about Command 2 matching the file contents are correct, while Command 1 producing more characters than the file is wrong, since its output has exactly the same characters."
+      ]
+    },
+    "se2001-2022-t2-endterm-fn-q363": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d",
+        "e",
+        "f"
+      ],
+      "steps": [
+        "A file is empty when its size is 0 bytes, so a correct command must either test the byte count, the line count, or the size directly, and it must print only the names of files that are empty.",
+        "Options a, d and f work. Option a compares the byte count from wc -c with 0, option d compares the record count from awk 'END{print NR}' with 0, and option f uses find with -size 0 to list empty files directly under the current directory.",
+        "Option e also works: grep '.' fails with exit status 1 on an empty file, so the || branch runs and echoes the file name, while non-empty files match and are skipped. Option b is wrong because wc -l succeeds on every file, so the || echo never runs, and it prints counts rather than names. Option c is wrong because the && echo runs only for files that contain a matching line, so it lists non-empty files instead.",
+        "The correct options are a, d, e and f."
+      ]
+    },
+    "se2001-2022-t2-endterm-fn-q360": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Remove lines containing whitespace first with grep -v '[[:space:]]', then the remaining patterns must each be checked. Use '^[[:alpha:]]' for a start letter, '[[:digit:]]$' for an end digit, '[[:alpha:]]{3,}' for three consecutive letters, and '[[:digit:]]{2,}' for two consecutive digits.",
+        "Option a does exactly this: it pipes the lines through an inverted space filter, then through the start-alphabet and end-digit pattern, then through the three-letter pattern, and finally through the two-digit pattern. Each condition is applied as an independent filter, so a line must satisfy all of them.",
+        "Option b is wrong because when -e is used, the first quoted pattern is no longer read as a pattern but as a file name, so the start and end condition is never applied. Option c is wrong because '^[[:alpha:]][[:alpha:]]{3,}' forces four letters at the very start and the digit condition is forced to the end of the line. Option d is also wrong because it forces the two digits to sit right before the final digit, which is stricter than the requirement.",
+        "Option a is the only command that correctly implements all six conditions as stated, so it is the answer."
+      ]
+    },
+    "se2001-2022-t2-endterm-fn-q353": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "A symbolic link becomes broken when the path it stores no longer resolves to an existing file. Each link here points to the next link in a chain, so the chain sanjay, arun, abdul, meena, linda ends at the original file /home/linda/myfile.",
+        "Deleting the original file /home/linda/myfile breaks the whole chain, so sanjay's link dangles. Deleting the link /home/meena/myfile also breaks it, because the chain then ends at a missing name. Renaming /home/abdul/myfile to myfile_new removes the name arun's link points to, so arun's link and then sanjay's link are broken.",
+        "Appending a line to /home/arun/myfile does not break anything. Writing through a symbolic link changes the file it resolves to, which is still /home/linda/myfile, so the chain stays intact.",
+        "The commands that individually break /home/sanjay/myfile are the ones removing or renaming a file in the chain: removing /home/linda/myfile (option a), removing /home/meena/myfile (option b) and renaming /home/abdul/myfile (option c). The answer is a, b and c, so the option 'None of these' is wrong."
+      ]
+    },
+    "se2001-2022-t2-endterm-fn-q357": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "Running a script by its bare name needs two things: its directory must be listed in the PATH variable, and the file must have the execute permission. The ls -l output shows mycommand sits in the home directory (~) and its permissions are -rw-r--r--, so nobody has execute permission yet.",
+        "Adding the home directory to PATH with PATH=$PATH:~ lets the shell find mycommand from any working directory. Without this, typing mycommand elsewhere would give a 'command not found' error.",
+        "Giving the owner execute permission with chmod 744 ~/mycommand changes the mode to -rwxr--r--, so the file can be run. Renaming it to mycommand.sh or moving it to the current directory does not help, and changing the owner to root is not needed.",
+        "So the necessary commands are the PATH update (a) and the chmod (c)."
+      ]
+    },
+    "se2001-2022-t2-endterm-fn-q343": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "This is a cover sheet, not a problem to calculate. It asks whether you are registered for the Diploma level System Commands exam, and the only way to confirm that is to check your hall ticket against the subject named on the paper.",
+        "The paper itself is for Diploma level System Commands, so if your hall ticket lists this subject, you are meant to write this exam and the answer is Yes.",
+        "The answer is Yes (option a). The No option would only apply if your hall ticket shows a different subject, in which case you should check the registration section at the top of the paper instead."
+      ]
+    },
+    "se2001-2022-t2-endterm-fn-q350": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "NR counts records across all input files, while FNR resets to 1 at the start of each file. So NR and FNR are equal only while awk is still reading the first file.",
+        "The condition NR != FNR is therefore false for every line of file1 and true for every line of file2 and file3. Since the action is a plain print with no array lookup, nothing is compared against file1.",
+        "So the command prints every line of file2 and every line of file3, and nothing from file1. The option that says it prints the lines in file2 and file3 is the correct one."
+      ]
+    },
+    "se2001-2022-t2-endterm-fn-q346": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In Vim, a command typed in command mode after a colon writes the file and quits when it combines w (write) and q (quit). In Emacs, the standard exit sequence is a two-key chord starting with Ctrl-x.",
+        "Option a uses :q, which quits Vim without saving and only works cleanly when there are no unsaved changes, so it does not save. Option c uses :w!, which saves but does not exit Vim, and Ctrl-z suspends Emacs rather than exiting it.",
+        "Option d uses Ctrl-k Ctrl-z, which is not the Emacs save-and-exit sequence, so it is wrong.",
+        "Option b gives :wq for Vim, which writes the file and quits, and Ctrl-x Ctrl-c for Emacs, which saves modified buffers and exits. So the answer is option b."
+      ]
+    },
+    "se2001-2022-t2-endterm-fn-q349": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The cut command with -d and -f splits a line into fields using the given delimiter and prints the chosen field. Here the delimiter must be a space, and the processor architecture is the 12th space-separated field of the uname -a output.",
+        "Option b, uname -a | cut -d\" \" -f12, splits the output on spaces and prints field 12, which is x86_64. This is the correct command.",
+        "Option a, grep '^.*', matches the whole line and prints the entire uname output, so it does not extract the architecture. Option c, which pipes through cut -f11, prints field 11, which is the year 2022 instead of x86_64. Option d, cut -f12 with no delimiter, uses the default tab delimiter; the output has no tabs, so it prints the whole line."
+      ]
+    },
+    "se2001-2022-t2-endterm-fn-q345": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Git status groups files by stage. A new file that has been git added appears under \"Changes to be committed\" as \"new file\", while a tracked file that was modified but not added appears under \"Changes not staged for commit\" as \"modified\". A modified file that is already tracked is never listed as untracked.",
+        "Here utilities.sh was added with git add, so it belongs under \"Changes to be committed\" as a new file. getStudents.sh was changed but not added, so it belongs under \"Changes not staged for commit\" as modified.",
+        "Option c shows exactly this: utilities.sh under changes to be committed and getStudents.sh under changes not staged for commit, on branch version1. Option a wrongly stages getStudents.sh, option b wrongly lists the modified tracked file as untracked, and option d shows the wrong branch (master).",
+        "The correct output is option c."
+      ]
+    },
+    "se2001-2022-t2-endterm-fn-q355": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "Running a script directly as ./name needs the execute permission (x) for the user running it. Running it as bash name only needs read permission on the file, because bash reads and interprets the script itself.",
+        "script1.sh has permissions -rw-r--r--, so nobody has execute permission. ./script1.sh therefore fails with 'Permission denied', but bash script1.sh still works because the owner can read the file, and it prints script1 and exits with code 0.",
+        "script2.sh has permissions -rwxr--r--, so the owner has execute permission. ./script2.sh runs, prints script2 and exits with code 0. bash script2.sh also works and exits with code 0.",
+        "So the commands that run successfully with exit code 0 are ./script2.sh, bash script1.sh and bash script2.sh. Only ./script1.sh is ruled out, because it lacks execute permission."
+      ]
+    },
+    "se2001-2022-t2-endterm-fn-q358": {
+      "model": "claude-haiku-5-5",
+      "value": "6",
+      "steps": [
+        "Brace expansion multiplies the two groups: {a,b,c} gives 3 prefixes and {a,a,d} gives 3 suffixes, so echo prints 9 words, one for each prefix-suffix pair.",
+        "The 9 words are aa, aa, ad, ba, ba, bd, ca, ca, cd. The sed command puts each word on its own line, and sort groups identical lines together.",
+        "Keeping only distinct values gives aa, ad, ba, bd, ca, cd. Counting these lines with wc -l gives 6."
+      ]
+    },
+    "se2001-2022-t2-endterm-fn-q356": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "e"
+      ],
+      "steps": [
+        "The file must have owner execute permission and contain a line that is exactly #confidential#, so the grep pattern needs anchors (^ at the start and $ at the end) and the find permission must have the owner execute bit set.",
+        "Check the permissions: 444 has no execute bit for anyone, so options a and c are out. 744 and 765 both have the owner execute bit (the first digit 7 means read, write and execute for the owner), so options b, d and e pass the permission test.",
+        "Option d uses 765 but its grep pattern \"#confidential#\" has no anchors, so it would also match lines that merely contain the text. That leaves option b (744 with the anchored pattern) and option e (765 with the anchored pattern) as the commands that meet both conditions."
+      ]
+    },
+    "se2001-2022-t2-endterm-fn-q351": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "In awk, NR is the current line number, so NR % 2 == 1 selects lines 1, 3, 5, 7 (the keys) and NR % 2 == 0 selects lines 2, 4, 6, 8 (the values). The key should be printed with printf \"%s:\" (no newline) and the value with print (adds a newline).",
+        "Option b is wrong because it puts the colon on the even lines (the values), so it would print Divya: first and the key with a newline after it.",
+        "Option c is wrong because its even-line print is nested inside the odd-line block, so even lines never get printed, and the output has no newlines at all.",
+        "Option d is wrong because it swaps the roles: it prints the keys with a newline and the values with a colon, giving name on its own line and Divya:location on the next.",
+        "Option a is correct: odd lines are printed as \"key:\" with no newline, and each even line is then printed with print, which gives name:Divya, location:New Delhi, occupation:Teacher and education-status:Master of Education, one per line."
+      ]
+    },
+    "se2001-2022-t2-endterm-fn-q352": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A cron entry has five time fields in this order: minute, hour, day of the month, month, day of the week, followed by the command. Sunday is 0 in the day-of-week field, and 5:00 PM is minute 0 and hour 17 on the 24-hour clock.",
+        "To run every Sunday at 5:00 PM, the entry needs minute 0, hour 17, * for day of month, * for month, and 0 for day of week. That gives 0 17 * * 0 followed by the script path.",
+        "The options with hour 5 (the two identical entries 0 5 * * 0) would run at 5:00 AM, so they are wrong. The option written as 0 17 * 0 has only four time fields, so its 0 falls in the month slot and the day-of-week slot is missing, so it would not run on Sundays.",
+        "The option 0 17 * * 0 /user/home/daily/sunday/run.sh is the correct answer: it runs the script at 17:00 on every Sunday."
+      ]
+    },
+    "se2001-2022-t2-endterm-fn-q354": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "In a long listing from ls -li, files that share the same inode number are hard links to the same data, and a link count above 1 confirms this. A symbolic (soft) link shows an l in the permissions column and an arrow pointing to its target.",
+        "Files a, b and c all share inode 18748538 and each has a link count of 3, so they are hard links to one another. Each of them therefore counts as a hard-linked file.",
+        "File d has permissions starting with l and is shown as d -> c, so it is a soft link. It is also a file that is linked to a file in the same directory, which satisfies the condition.",
+        "Files e and f each have their own unique inode numbers and a link count of 1, so they are ordinary files with no links. The correct answers are a, b, c and d."
+      ]
+    }
+  }
+}

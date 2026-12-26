@@ -1,0 +1,153 @@
+{
+  "paperId": "se2001-2023-t3-endterm-an",
+  "questions": {
+    "se2001-2023-t3-endterm-an-q217": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In vi, dd deletes the whole current line and stores it in the buffer, and P pastes the stored text as a new line above the cursor's line.",
+        "The cursor starts on the first line, \"Lorem ipsum dolor sit amet, consectetur adipiscing elit.\", so dd removes that line. The remaining text starts with \"Donec a diam lectus.\" and the cursor sits on it.",
+        "P then puts the deleted Lorem line back above \"Donec a diam lectus.\", so the Lorem line ends up first again and the other lines keep their order. The text is unchanged, which matches the option where the Lorem line is first and the rest follows in the original order.",
+        "Option a is wrong because it would result from p (paste below), which puts the Lorem line after Donec a diam lectus. Option c is wrong because it moves the word Lorem inside the line, and option d is wrong because it duplicates the Lorem line. The answer is the option that shows the five lines in their original order."
+      ]
+    },
+    "se2001-2023-t3-endterm-an-q222": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "In sed, a command of the form Nd deletes input line number N and prints nothing for it, and commands separated by a semicolon are applied to each line in turn.",
+        "The command seq 10 prints the numbers 1 to 10, one per line, so line 1 holds 1 and line 2 holds 2.",
+        "The sed script '1d;2d' removes line 1 (the value 1) and line 2 (the value 2), and every other line passes through unchanged. The output is therefore 3 through 10, which matches the option showing 3, 4, 5, 6, 7, 8, 9, 10."
+      ]
+    },
+    "se2001-2023-t3-endterm-an-q223": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "In awk, the && operator binds tighter than ||, so brackets are needed to make a condition on the department (Sales or HR) apply to the salary test together. Here $3 is the Department column and $4 is the Salary column.",
+        "Option a groups the two departments as ($3 == \"HR\" || $3 == \"Sales\") and then requires $4 > 50000, which is exactly the filter asked for. Option b has no brackets, so it keeps every HR row regardless of salary. Options c and d test $3 equal to both HR and Sales at once, which is never true, so they only keep rows with salary above 50000 from any department.",
+        "Option a is the correct code: it keeps only the Sales and HR rows with salary above 50000."
+      ]
+    },
+    "se2001-2023-t3-endterm-an-q226": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "g"
+      ],
+      "steps": [
+        "Check each option against how the loops really behave: input redirection (< file) and piping cat into a while read loop both feed the file's contents to the loop, and the for loop with $(cat file) takes the file's contents as input.",
+        "Option a is correct: Case 1 uses input redirection with while read, reading one line per iteration. Option b is correct: Case 2 pipes the output of cat into the while read loop. Option c is also correct: the pipe runs an extra cat process and the loop runs in a subshell, so input redirection is the more efficient method.",
+        "Option d is correct: Case 3 uses command substitution in the for loop to read the file's contents. It splits on whitespace rather than on lines, but the statement only says it reads the file, so it is true. Option e is correct: with IFS set to ':' the read command splits each line into name, age and country. Option f is correct: IFS= with read -r keeps the whole line, including leading and trailing spaces, in the line variable.",
+        "Since every option is a valid statement, none of them is the incorrect one, so the answer is option g."
+      ]
+    },
+    "se2001-2023-t3-endterm-an-q225": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The pipeline must drop the header line, sort the remaining processes by the TIME column (column 10) in descending numeric order, filter out the root-owned processes, keep only the top entry, and print its PID (column 2) to pass to kill.",
+        "Option b does this in the right order: sed 1d removes the header, sort -k10,10 -rn sorts by CPU time from largest to smallest, grep -v '^root\\b' drops root processes, head -1 keeps the top remaining process, and awk prints its PID.",
+        "Option a is wrong because head -1 keeps only the header line, so sed 1d then removes it and leaves nothing for kill. Option c is wrong because -r sorts the TIME values as text rather than as numbers, so a value like 9:50 can rank above 10:00. Option d is wrong because sed 1d runs after sorting, so it deletes the top non-root process instead of the header.",
+        "The answer is option b."
+      ]
+    },
+    "se2001-2023-t3-endterm-an-q219": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A correct pattern must reject amounts of 10000 or more (five integer digits) while accepting amounts like 2366.91 and 3491.17, which have four integer digits, so the amount part should be ,[0-9]{4}\\.[0-9]{2} rather than a five-digit pattern.",
+        "Options b and d use [0-9]{5} for the amount, so they would match 14304.44 or 31211.18 and are wrong. Option d also uses 202[1-9], which accepts 2022 and 2023 dates that must be excluded.",
+        "Option a restricts the third year digit to [12], so it cannot match years 2000 to 2009 even though the question allows them. Option c uses 20[012], which covers the start of the 2000-2023 range.",
+        "Option c also keeps the month pattern [01][0-9] and day pattern [0-9]{2}, and its amount pattern matches the sample outputs 2366.91 and 3491.17 while rejecting the sample rows with amounts of 10000 or more. So option c is the correct regular expression."
+      ]
+    },
+    "se2001-2023-t3-endterm-an-q218": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "In bash, a plain '\\n' inside single quotes is two literal characters (a backslash and an n), so IFS would split words on those characters instead of on newlines. To get a real newline you need the ANSI-C quoting form $'\\n'.",
+        "The IFS line here is IFS='\\n' with no dollar sign, so the for loops would split the file contents on backslashes and the letter n rather than on line breaks. Adding the $ before the quoted \\n, giving IFS=$'\\n', makes the loops read whole lines correctly.",
+        "The other options are wrong: the for loop over $(cat \"${FILENAME1}\") is a valid way to read the file, the spaces inside [ and ] are required by the test command, and the script is not correct as written, so 'no issues' is false. The answer is the option saying a $ should be placed before \\n in the IFS assignment."
+      ]
+    },
+    "se2001-2023-t3-endterm-an-q215": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "Pick out commands that find only regular files whose names end in .md (the pattern must be '*.md', with nothing after it), then print the first 10 lines of each file. Note that head prints the first 10 lines of each file it is given, and xargs or command substitution can pass the file names to it.",
+        "Option a is correct: find lists each matching .md file on its own line, and xargs -L 1 runs head once per line, so head gets one file at a time and prints its first 10 lines. Option b is also correct: the $(...) substitution gives head all the .md file names, and since no names contain spaces, head receives each one separately and prints its first 10 lines, with a header for each file.",
+        "Option c is wrong because the pattern '*.md*' also matches names that merely contain .md, such as a file ending in .md.bak or .mdx, which the question excludes. Option d is wrong because find is missing the dash before type, so it treats 'type' and 'f' as paths, and the final head only shows the first 10 lines of the list of names, not of the file contents.",
+        "So the correct options are a and b."
+      ]
+    },
+    "se2001-2023-t3-endterm-an-q221": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "e"
+      ],
+      "steps": [
+        "grep -o prints only the parts of each line that match the pattern, so a correct option must match the full phone numbers in both formats in the sample: the 1-xxx-xxx-xxxx form (such as 1-158-662-4996) and the shorter xxx-xxxx form (such as 761-1395), while skipping the emails and region names.",
+        "Option a matches the 1-xxx-xxx-xxxx form with its first alternative and the xxx-xxxx form with its second. Option b is the same pattern with unescaped hyphens, which are literal in extended regular expressions, so it behaves identically.",
+        "Option c uses word boundaries (\\b) around the same two forms. Every phone number in the data is delimited by commas, so each one is matched whole, and no email or region text contains a digit-hyphen-digit group.",
+        "Option d uses a greedy .* after a leading digit. On each line the last ddd-dddd group is the phone number, so the output is again the phone number alone, and the second alternative covers the short 761-1395, 981-5610, 474-7526 and 151-8534 cases. All four patterns therefore print exactly the nine sample outputs, so the answer is All of these."
+      ]
+    },
+    "se2001-2023-t3-endterm-an-q224": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "In awk, a pattern placed before a block decides which lines the block runs on. Here the pattern is /./, the regular expression for any character, so the block runs only on lines containing at least one character.",
+        "The action count+=1 therefore increments only for lines that have at least one character, and the END block prints that total once all lines are read. Empty lines do not match /./, so they are skipped and not counted.",
+        "So the printed value is the number of lines with at least one character, which is the count of non-empty lines. The option about lines with exactly one character is wrong, the option about empty lines is the opposite of what is counted, and the option about total lines is wrong because empty lines are excluded. The answer is the count of all the non-empty lines."
+      ]
+    },
+    "se2001-2023-t3-endterm-an-q216": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "e"
+      ],
+      "steps": [
+        "The pipeline sorts the lines of date.txt as plain text (string order, character by character) and then tail -1 prints only the last line of that sorted list.",
+        "Comparing the first letters, all April lines come first, then the Jun lines (J comes before M), and the May lines come last. Within the May lines, the strings are \"May 14,2010\", \"May 24,2010\" and \"May 4,2010\"; since '4' is greater than '2', \"May 4,2010\" sorts last.",
+        "So the last line of the sorted output is May 4,2010, which is what tail -1 prints."
+      ]
+    },
+    "se2001-2023-t3-endterm-an-q228": {
+      "model": "claude-haiku-5-5",
+      "value": "5",
+      "steps": [
+        "The diff output lists the differences needed to turn file1.txt into file2.txt, so the number of lines in file2.txt depends on how many lines each change adds.",
+        "The hunk 4c4,5 means line 4 of file1.txt is replaced by lines 4 and 5 of file2.txt. Lines 1 to 3 are identical in both files, and no other differences are listed.",
+        "So file2.txt has the 3 unchanged lines plus the 2 new lines mnpo and qrst, giving 5 lines in total."
+      ]
+    },
+    "se2001-2023-t3-endterm-an-q227": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A sed script can print text before or after a line using the i (insert) and a (append) commands, and can skip the last line with the $! address, which means every line except the last. The JSON needs an opening brace before the first line, a closing brace after the last line, and a comma on every pair except the last.",
+        "Option c does this: 1 i { prints the opening brace before line 1, and $! s/^\\(.*\\),\\(.*\\)$/\"\\1\":\"\\2\",/ turns every line except the last into a quoted key-value pair ending with a comma. The last line then gets the same substitution without the comma, and $ a } adds the closing brace after it.",
+        "Option a has no $! on its substitution, so only the last line is converted, and it gets a trailing comma that is not allowed. Option b puts the value in unquoted form (\"\\1:\\2\" with no quotes around the value), which is not valid JSON. Option d uses a (append) for the opening brace and i (insert) for the closing brace, which puts them in the wrong places. So the answer is option c."
+      ]
+    }
+  }
+}

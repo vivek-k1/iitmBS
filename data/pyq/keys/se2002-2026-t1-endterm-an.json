@@ -176,6 +176,63 @@
         "The container has its own network, so localhost:8080 on your laptop does not reach it until you map the port.",
         "Run docker run -p 8080:8080 my-image, where the format is host:container. So the missing part is explicit port mapping with -p; no VPN or SSL certificate is needed."
       ]
+    },
+    "se2002-2026-t1-endterm-an-q4": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Think about how the file layout affects what has to be read. A CSV file is stored row by row, so answering any query means scanning through the whole file, while a Parquet file stores each column separately and keeps metadata about where each column sits.",
+        "Check the tempting options. Parquet does not run the user's logic on a server before sending results, so option a is wrong. CSV is plain text and is not encrypted, so option b is wrong. Parquet's speed does not come from unpacking data in browser memory with multithreading, so option d is wrong.",
+        "The right statement is option c: Parquet uses columnar storage, so DuckDB can fetch only the columns the query needs, often with byte-range requests on a remote file. That means far less data is downloaded and processed than with a 5GB CSV, which explains why the Parquet queries are much faster."
+      ]
+    },
+    "se2002-2026-t1-endterm-an-q8": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Two services are independent when they run on separate infrastructure. A failure in one provider's server does not automatically take down a different provider's network.",
+        "The Vercel server is a single hosted deployment, so its 5-minute crash affects only that deployment. A Cloudflare Worker runs its own copy of the same API logic on Cloudflare's own global edge network, with no dependency on the Vercel server.",
+        "The wrong options fail for clear reasons: the two platforms do not share infrastructure, so option a is false. Cloudflare does not send traffic to a crashed competitor's server, so option c is false. A Worker does not queue requests waiting for Vercel, so option d is false.",
+        "The correct answer is option b: the Worker keeps serving requests because it runs across more than 300 edge locations, and a single failure does not cause an outage."
+      ]
+    },
+    "se2002-2026-t1-endterm-an-q9": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Localtunnel and ngrok are both tools that expose a local server to the internet through a public URL, so the question is which feature localtunnel offers that the free ngrok tier lacks.",
+        "Localtunnel is free and open-source, and it does not require creating an account or signing up, which is the main practical difference from ngrok's free plan.",
+        "The wrong options do not describe localtunnel: it does not deploy apps to production cloud platforms, it has no built-in authentication that blocks tunnel access, and it is not the only tool that encrypts traffic (both tools serve public HTTPS URLs), so option d is not its advantage.",
+        "The correct answer is option a: localtunnel is free and open-source with no signup needed to expose servers."
+      ]
+    },
+    "se2002-2026-t1-endterm-an-q12": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Without an index, a spatial join compares every customer with every warehouse, which is a brute-force check of all pairs. Think about what an index does to the number of pairs that must be tested.",
+        "Here that means 100,000 customers times 50 warehouses, about 5 million geometry tests. A spatial index such as an R-tree groups nearby geometries into a hierarchy of bounding boxes, so a customer is only checked against warehouses whose boxes could contain it.",
+        "Option b is correct: indexes use tree structures to avoid testing every customer-warehouse pair, which is why the query drops from 45 minutes to 8 seconds. Option a is wrong because indexes do not compress geometries, option c is wrong because parallelism is a separate feature and not what an index provides, and option d is wrong because the speed-up comes from pruning candidate pairs, not from caching previous results."
+      ]
+    },
+    "se2002-2026-t1-endterm-an-q15": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Check what unit each method returns. Haversine is a great-circle formula on a sphere, so its output is in the units of R (km here). A projected CRS such as UTM gives planar coordinates in metres, and Euclidean distance on them is in metres, valid only inside the zone.",
+        "Raw-degree Euclidean distance treats one degree of latitude and one degree of longitude as the same length. That is false: a degree of latitude is about 111 km everywhere, but a degree of longitude shrinks with cos(latitude), so the raw-degree result is not a real distance.",
+        "So the statement that Haversine gives km along Earth's curve, UTM gives metres on a plane, and raw-degree Euclidean fails because one degree of longitude varies is correct. The other options are wrong: the three methods do not agree, raw degrees are not more accurate for far points, and UTM is only accurate within its own zone."
+      ]
     }
   }
 }

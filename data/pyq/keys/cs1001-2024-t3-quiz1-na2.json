@@ -1,0 +1,135 @@
+{
+  "paperId": "cs1001-2024-t3-quiz1-na2",
+  "questions": {
+    "cs1001-2024-t3-quiz1-na2-q67": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "count2 must increase only for rows where the student is male and Physics is less than or equal to Mathematics, which is the same as Mathematics >= Physics. Every row must go to exactly one of the two counters, so the if/else needs to test that condition correctly.",
+        "Option a works because its else branch runs only when the student is not female and Mathematics is not less than Physics. That leaves exactly the males with Mathematics >= Physics, so count2 is correct. Option d tests Gender == 'M' and Mathematics >= Physics directly and increments count2 in that case, which is also correct.",
+        "Option b is wrong because its else branch also catches all males and all females with Mathematics >= Physics, so count2 is inflated. Option c is wrong because its if-branch catches all males, and its else-branch counts females with Mathematics >= Physics into count2, which is not what is asked.",
+        "So the correct code fragments are a and d."
+      ]
+    },
+    "cs1001-2024-t3-quiz1-na2-q63": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The key is the findPair procedure: it sets A to whether two students share a gender and B to whether they share a city, then returns 1 only when (A and not B) or (not A and B). That condition is true exactly when one of the two matches holds but not both, which is an exclusive-or.",
+        "The outer loop moves each row X out of Table 1 into Table 2 before the inner loop runs, so X is never compared with itself and is never compared again with rows that were already used as X. Each unordered pair of students is therefore compared exactly once.",
+        "So count adds 1 for every pair that matches on gender or on city but not on both. Option a is wrong because it includes pairs matching on both attributes, which findPair rejects. Options b and d are wrong because they require a gender match, and options b and d also do not describe the exclusive-or condition.",
+        "Therefore count finally represents the number of pairs of students having either the same gender or from the same city but not both, which is option c."
+      ]
+    },
+    "cs1001-2024-t3-quiz1-na2-q62": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The visible code is the else part of an outer if. The fragment must handle the case where B is not the largest, because the else branch already covers B being the largest (it returns A + C) and the inner else returns A + B. Think about which two numbers are smallest when each number is the largest.",
+        "The inner else returns A + B, which is correct only when C is the largest, since then A and B are the two smallest. So the missing fragment must handle the case where A is the largest, and then the two smallest are B and C.",
+        "Option a checks exactly that: if A > C and A > B, then Sum = B + C. Option c wrongly tests C > B, and options b and d test the wrong conditions or wrong sums.",
+        "The correct choice is option a: if(A > C and A > B){ Sum = B + C }."
+      ]
+    },
+    "cs1001-2024-t3-quiz1-na2-q59": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Count2 is only incremented in the else branch, so a row reaches count2 only when the if condition is false. The if condition must therefore be the set of rows we do NOT want, which is female students or those whose Mathematics marks are below Physics marks.",
+        "The else branch then holds rows where the student is not female (so male) and the condition Mathematics < Physics is false, which means Mathematics >= Physics. That is exactly 'male with Physics marks less than or equal to Mathematics marks'.",
+        "So A must be X.Gender == 'F' and B must be X.Mathematics < X.Physics, which is the fragment in the option with F and Mathematics < Physics. Option with Mathematics > Physics fails because it lets through students whose Physics marks are equal or higher than Mathematics in the wrong direction, and option with 'M' in A would count the wrong rows."
+      ]
+    },
+    "cs1001-2024-t3-quiz1-na2-q61": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The variable A becomes True only when the student's Total is greater than AvgT, and B, C, D become True only when that student's Mathematics, Physics or Chemistry mark is below the respective subject average. Count is incremented only when A is True and at least one of B, C, D is True.",
+        "So Count counts the rows where the total is above the class average and the student is below the subject average in at least one of Mathematics, Physics or Chemistry. The other rows are moved to Table 2 without being counted.",
+        "Option a is wrong because it says 'above the subject average', but the code tests for less than the average (<). Option c is wrong because it says the total is less than the class average, but the code tests Total > AvgT. Option d is wrong because the code uses OR between B, C and D, so it does not require all three subjects.",
+        "Option b is correct: Count is the number of students whose total marks are more than the class average but who scored below the subject average in at least one subject."
+      ]
+    },
+    "cs1001-2024-t3-quiz1-na2-q58": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The ratio is bCount / mCount, so mCount must count customers who bought Milk, and bCount must count only those who bought both Milk and Bread. Option b is the only layout that matches this logic, since it checks Bread only inside the Milk branch.",
+        "The catch is that hasItem is destructive: its loop removes every item Z from the card's ItemList as it goes. So after the first call on card X, X's list is empty and any later hasItem(X, ...) call returns False.",
+        "Because of this, every option fails. In options a, c and d the second check always sees an empty list, and in option b the nested Bread check runs after the Milk check has already emptied the list, so bCount never gets incremented. None of the options is fully correct as written.",
+        "Option b is the intended logical answer, since it counts Milk customers and then counts those who also bought Bread. Its only flaw is the destructive hasItem, which the options do not work around."
+      ]
+    },
+    "cs1001-2024-t3-quiz1-na2-q65": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A and B both start at 2030, which is later than any Olympic year. So A should end up holding the earliest medal year and B the second medal year, which the fragment must keep updated as rows are read.",
+        "Option a does this. If a new row's year is earlier than A, it pushes the old A into B and stores the new year in A. If the year is later than A but earlier than B, it replaces B. With two medals y1 < y2, this gives A = y1 and B = y2, so B - A is the gap.",
+        "Option b is wrong because its first if sets B = A but never updates A to the new year. The first medal is then lost and A stays at 2030.",
+        "Option c is wrong because its second condition (Z.Year < A and Z.Year > B) can never hold once A is set, so B is never updated. Option d is wrong because it never moves B below 2030, since no year is greater than B.",
+        "Option a is the correct code fragment."
+      ]
+    },
+    "cs1001-2024-t3-quiz1-na2-q64": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The variable A is a running count: each card adds isInSeq(X), which is 1 or 0, so A ends up counting the students for whom isInSeq returns 1.",
+        "isInSeq returns 1 only when Mathematics > Physics (outer if) and Chemistry < Mathematics (inner if). Together these mean Mathematics is strictly greater than both other subjects, so Mathematics is the student's unique highest score among the three.",
+        "Option b is wrong because the code never compares Physics with Chemistry, so Physics need not be the lowest. Options c and d are wrong because they describe Chemistry or Physics, not Mathematics. So A counts the students whose highest mark among the three subjects is in Mathematics, which is option a."
+      ]
+    },
+    "cs1001-2024-t3-quiz1-na2-q66": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Work out what the inner loop does: each row X is set aside in Table 2, then every remaining row Y is compared with X and moved to Table 3 and back, so each other player is compared with X exactly once. Since X is no longer in Table 1, a row is never compared with itself, and each unordered pair is checked once.",
+        "The task is to count pairs of different players who share a nationality and a medal. So the condition must require the names to be different (X.Name != Y.Name), and the nationality and medal must both be equal (joined with and).",
+        "Option a uses X.Name == Y.Name, which counts the same player against themselves or the wrong pairs, so it is wrong. Option b uses != for nationality and medal, which counts pairs that differ, so it is wrong. Option c uses or instead of and, so it counts pairs that share only one of the two attributes, so it is wrong.",
+        "Option d checks that the names differ, the nationalities are equal and the medals are equal, and increments count only then. This is the correct fragment."
+      ]
+    },
+    "cs1001-2024-t3-quiz1-na2-q57": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Each sample table (Scores, Words, Library, Olympics, and the Shopping Bills cards) is a data set meant to be analysed, with rows of records and labelled columns that can be filtered, summed or compared.",
+        "Option b says the attachment is only for reference and not for evaluation. This is the tempting wrong statement, because these data sets are given so that the questions built on them can be worked out and answered.",
+        "Option a says useful data has been mentioned above. This is correct: the tables shown above carry the information needed to work on the questions, so the data is useful and is not just decoration.",
+        "The answer is option a."
+      ]
+    },
+    "cs1001-2024-t3-quiz1-na2-q69": {
+      "model": "claude-haiku-5-5",
+      "value": "2",
+      "steps": [
+        "The check on the first letters only runs on a row when flag is True, and flag becomes True only after a row whose word ends with a full stop. The first row always runs the check because flag starts as True.",
+        "Going through the paragraph in order, the first row is \"Moments\", which starts with \"mo\", so count becomes 1. Flag is then False, and \"Moments\" does not end with a full stop.",
+        "The next row checked after a full stop is \"Mornings,\" (after \"surroundings.\"), which starts with \"mo\", so count becomes 2. The \"motivate\" and \"motion\" rows are not checked because they come right after a row that did not end with a full stop.",
+        "The total count at the end of the execution is 2."
+      ]
+    }
+  }
+}

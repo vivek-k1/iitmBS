@@ -1,0 +1,117 @@
+{
+  "paperId": "se2001-2023-t2-endterm-an",
+  "questions": {
+    "se2001-2023-t2-endterm-an-q246": {
+      "model": "claude-haiku-5-5",
+      "value": "998877",
+      "steps": [
+        "The function prn_num prints 9, 8, 7 one after another with a 0.25 second sleep before each echo. Because the echo uses -n, no newlines are printed, so the digits simply run together.",
+        "In the second loop, prn_num is started with & twice, so the two calls run in the background at the same time instead of one after the other.",
+        "Both background calls sleep 0.25 s, then print 9, both sleep again and print 8, then both print 7. Since the two calls print identical digits at the same moments, the combined output is 9, 9, 8, 8, 7, 7.",
+        "So the output of the second loop is 998877."
+      ]
+    },
+    "se2001-2023-t2-endterm-an-q238": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c",
+        "d"
+      ],
+      "steps": [
+        "Anything typed directly on the command line, including a literal password or a variable assignment like PASSWORD=..., is saved in the shell history file, so the secret is exposed there. The safer approach is to have the password read in from the user at run time, so it never appears in a typed command.",
+        "Option a puts the password literally in the command, so it is stored in shell history and can be seen in the process list. Option b first types PASSWORD=mysecretpassword on its own line, which is saved in history, so it is not secret either.",
+        "Option c uses read -r PASSWORD, which asks for the password at a prompt, so the typed value is not stored in history, and then passes $PASSWORD to the command. Option d uses $(cat), which takes the password from standard input that the user types and ends with Ctrl-D, so again nothing secret is stored in the command line itself.",
+        "The options that keep the password out of the typed command line are c and d."
+      ]
+    },
+    "se2001-2023-t2-endterm-an-q233": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "In sed, a number placed after the closing slash of the s command, such as s/old/new/N, replaces only the Nth occurrence of the pattern on each line.",
+        "Option a is sed 's/Alice/Rabbit/2' wonderland.txt, which replaces only the second match of Alice on every line of the file, so it fits the question exactly.",
+        "Option b uses the g flag with 2, which replaces the second occurrence and every occurrence after it, so it changes too much. Option c puts 2 as a line address, so it only edits line 2. Option d addresses lines 1 and 2 and replaces only the first occurrence on each of them.",
+        "Option a, sed 's/Alice/Rabbit/2' wonderland.txt, is the correct command."
+      ]
+    },
+    "se2001-2023-t2-endterm-an-q236": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Brace expansion writes every combination in order: months outermost, then days, then years. A quoted \";\" between the braces keeps month and day apart, and the comma between the day and year braces gives lines like April;4,2004.",
+        "The pipeline then turns commas into spaces, so each line has three fields: the month;day, then the year in field 2. Option a's sort -s -k2 therefore sorts by year, and -s keeps the month and day order within each year.",
+        "Option b sorts on field 3, which is the year only if the separator is a space, and it has no ';' step. Option c quotes a literal space, so its sort key -k2 picks up the day, not the year. Option d joins the month and day with no separator, so it gives April4 rather than a month and day split.",
+        "Option a is the only command that sorts by year and keeps a clean month and day split. Its final tr ';' ' ' turns the separator into a space, so it gives the closest match to the required format, and it is the correct answer."
+      ]
+    },
+    "se2001-2023-t2-endterm-an-q234": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A crontab entry has five time fields in this order: minute, hour, day of the month, month, day of the week. In the day-of-week field, 0 means Sunday.",
+        "In the entry 5 2 * * 0, the first field is 5 (minute), the second is 2 (hour), the day-of-month and month fields are * (every day and every month), and the day-of-week field is 0 (Sunday).",
+        "So the script runs every Sunday at 02:05 am, which is option a. Option b and option c swap the hour and minute, and option d has the wrong minute."
+      ]
+    },
+    "se2001-2023-t2-endterm-an-q242": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Count the words in the sentence that begin with lowercase c, then check which command prints exactly that many. Remember that grep -o prints each match on its own line, and awk checks each field with a pattern.",
+        "The text has 17 words starting with c: cross, coarse, cross, cow, across, crowded, cow, crossing, cross, cross, coarse, cow, across, crowded, cow, crossing, carefully. Option a only matches two-letter words starting with c, and there are none, so it outputs 0.",
+        "Option b prints each whole word starting with c on its own line, and wc -l counts those lines, giving 17. Option c tests every field with /^c/, and a field like 'coarse,' still starts with c, so it also gives 17.",
+        "Option d prints the whole line because the substitution changes nothing, and wc -w counts all 24 words in the sentence, not just the 17 that start with c. So the correct answers are b and c."
+      ]
+    },
+    "se2001-2023-t2-endterm-an-q232": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Process substitution with <(list) runs the list in the background and replaces the construct with a filename (typically something like /dev/fd/63) that is connected to the list's output.",
+        "So in echo <(seq 10), the shell passes the filename to echo as its only argument, and echo prints that path. The numbers 1 to 10 are not printed directly, because they are only available by reading from that file.",
+        "The output of echo is therefore a file name, which represents the standard output of seq 10. The answer is the option that says it is a file."
+      ]
+    },
+    "se2001-2023-t2-endterm-an-q245": {
+      "model": "claude-haiku-5-5",
+      "value": "987987987",
+      "steps": [
+        "The first loop runs in the foreground, so each call to prn_num finishes before the next one starts. Inside prn_num, the inner loop goes through 9, 8 and 7, and echo -n prints each value without a newline, so the digits join together on one line.",
+        "The outer loop for i in {1..3} calls prn_num three times, once for each value of i. Each call prints the digits 9, 8, 7 in that order.",
+        "The second loop sends prn_num to the background with &, so its output does not belong to the first loop. The first loop's output is therefore 987 repeated three times, which is 987987987."
+      ]
+    },
+    "se2001-2023-t2-endterm-an-q241": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "e"
+      ],
+      "steps": [
+        "Check each answer against what the Linux tool actually does: kill sends signals (default SIGTERM ends a process, SIGHUP asks it to reload its configuration), PIDs uniquely identify running processes, top shows real-time CPU and memory use, and top, htop and ps aux all report per-process resource use.",
+        "Pair 1 is correct, since kill can terminate a process, send specific signals, and ask a process to reload its configuration. Pair 2 is correct, since the PID is a unique identifier for each running process that the OS uses to manage it.",
+        "Pair 3 is acceptable, since top lists per-process CPU and memory figures and can be narrowed to one PID with top -p. Pair 4 is also acceptable, since top, htop and ps aux all give resource details for every running process.",
+        "None of the four question-answer pairs contains a factual error, so the correct choice is None of these."
+      ]
+    },
+    "se2001-2023-t2-endterm-an-q244": {
+      "model": "claude-haiku-5-5",
+      "value": "1",
+      "steps": [
+        "The -c option of tar creates a new archive, and -f names the archive file. Everything else the command processes is only packed into that one archive, not written out as separate files.",
+        "The script runs tar -cvf with the archive name set to tarball_name.tar and the directory as the item to pack. The directory and its contents are stored inside that single archive file.",
+        "The -v flag only prints the names of the files being processed, so it creates nothing new. The only new file is the archive, so the answer is 1."
+      ]
+    }
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "paperId": "cs2001-2022-t3-quiz1-na",
+  "questions": {
+    "cs2001-2022-t3-quiz1-na-q78": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "SQL commands are grouped by purpose: DDL (Data Definition Language) defines or changes the structure of database objects, DML works on the rows of data, DCL controls access rights, and TCL manages transactions.",
+        "Creating a new column such as 'Secondary Contact No.' in the existing Students table changes the table's structure, which is done with ALTER TABLE ... ADD. It does not insert, update, or delete any student rows, so DML is not the right group.",
+        "Neither DCL (which grants or revokes permissions) nor TCL (which commits or rolls back transactions) changes a table's structure, so both are ruled out. The category that adds the column is DDL, option c."
+      ]
+    },
+    "cs2001-2022-t3-quiz1-na-q80": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The natural join Faculty ⋈ Student matches tuples that agree on both name and dept_name, since these are the only attributes the two schemas share. The projection onto name and dept_name then keeps only those attributes.",
+        "Checking each Faculty tuple against Student: Marry/Biology matches S005 (Marry, Biology), Shima/Physics matches S001 (Shima, Physics), and Rose/Zoology matches S002 (Rose, Zoology). Abhi/Zoology, Henry/Biology, Sunil/Biology, Harry/Physics have no match, because Student has Abhi only in Biology and Physics and Henry only in Zoology.",
+        "The join therefore has 3 tuples, and the three (name, dept_name) pairs are all distinct, so the projection keeps 3 tuples. The total number of tuples is 3, which is option d."
+      ]
+    },
+    "cs2001-2022-t3-quiz1-na-q71": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c",
+        "d"
+      ],
+      "steps": [
+        "An INSERT is valid only if it has the keyword VALUES before the value list, the number and types of values match the columns, and every CHECK constraint is satisfied. Here the Semester column must be one of 'Fall', 'Spring' or 'Rainy'.",
+        "Option a is invalid because it leaves out the VALUES keyword, so the bracketed list is not parsed as values. Option b is invalid because 'Summer' is not one of the allowed Semester values, so the CHECK constraint rejects it.",
+        "Option c is valid: it names the four columns, gives four values, and uses 'Spring', which is allowed. Option d is also valid: it supplies four values in table column order, and 'Rainy' is allowed. The correct options are c and d."
+      ]
+    },
+    "cs2001-2022-t3-quiz1-na-q72": {
+      "model": "claude-haiku-5-5",
+      "value": "3",
+      "steps": [
+        "The NATURAL JOIN matches rows on the common column shop_no, then GROUP BY name groups the joined rows. The HAVING clause keeps only groups whose average price is above 300, so the answer is the number of groups that pass.",
+        "Joining Shop with Shop_order on shop_no gives six rows: Tea stall with prices 200 and 500; Modern Store (SH02) with 800 and 400; Balaji Store with 700; and Modern Store (SH04) with 500.",
+        "Grouping by name gives three groups: Tea stall (average 350), Modern Store (the three prices 800, 400, 500 average about 566.7) and Balaji Store (average 700). All three have an average above 300, so all three are returned.",
+        "The query returns 3 tuples."
+      ]
+    },
+    "cs2001-2022-t3-quiz1-na-q66": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Each row of the answer must show a student's name and the total number of students in that student's house, so the query needs a count grouped by house_name and then matched back to each student through house_name.",
+        "Options b and d both group by house_name and join student e to the house counts on e.house_name = dc.house_name, so each student gets the size of their own house. Both are correct.",
+        "Option a groups by name instead of house_name, so its count is how many students share a name, not the house size. Option c joins on e.name = dc.name, but the house count subquery has no name column, so it is invalid and does not match students to houses.",
+        "The correct options are b and d."
+      ]
+    },
+    "cs2001-2022-t3-quiz1-na-q73": {
+      "model": "claude-haiku-5-5",
+      "value": "0",
+      "steps": [
+        "Division R ÷ S returns the tuples over the attributes of R that are not in S (here c, d, e) that are paired, in the product, with every tuple of S = Π a,b(Alpha), which has four tuples (a1,b1), (a2,b2), (a3,b3), (a4,b4).",
+        "In Alpha, each a value determines its own c value: a1 with c1, a2 with c2, a3 with c3, a4 with c4. So a product row containing (a_i, b_i) can only carry the Alpha c-value c_i.",
+        "For a candidate (c, d, e) to be in the quotient, the product must contain (a_i, b_i, c, d, e) for all four i. That forces the Alpha c-value to equal c1, c2, c3 and c4 at the same time, which is impossible because these four values are distinct.",
+        "So no candidate survives the division and the result is empty, giving 0 tuples."
+      ]
+    },
+    "cs2001-2022-t3-quiz1-na-q69": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Map each TRC query to the attributes it outputs and the join conditions it needs: a tuple variable x with attributes like x.sid or x.pname becomes a DRC tuple of those values, and every equality between tuple variables (such as x.sid = c.sid or s.sid = c.sid) must appear as a shared variable in the DRC expression.",
+        "TRC 2 and TRC 4 each output a single attribute, so they match DRC expressions with a one-element output tuple, <m> or <p>. Option a is the only one for TRC 2 because it joins auto_parts to catalog on pid (m = a) and filters pname = 'Suspension' and price = 5000. Option d has the same conditions but leaves a, b, c unquantified, so it is not a valid expression. For TRC 4, option b joins the Mumbai supplier to catalog (p = b) with price 5000, while option c drops that join.",
+        "TRC 1 outputs a (sid, pname) pair with a Mumbai supplier and a price-5000 catalog entry. Option e matches this: it joins parts to catalog (m = a), the Mumbai supplier to catalog (p = b), and keeps the part name n. Option g has the same filters but no joins, so it is a cross product and is wrong.",
+        "TRC 3 outputs a (pid, sname) pair for suspension parts sold at 5000 by some supplier. Option f matches it, with m = a (part to catalog), p = b (supplier to catalog) and q as the supplier name. Option h has no join between the supplier and the catalog, so it is wrong.",
+        "Matching each TRC query to its equivalent DRC expression gives 1-e, 2-a, 3-f, 4-b, which is option b."
+      ]
+    },
+    "cs2001-2022-t3-quiz1-na-q70": {
+      "model": "claude-haiku-5-5",
+      "value": "10",
+      "steps": [
+        "The query counts instructors whose salary is greater than SOME history salary and greater than ALL Accountancy salaries. Recall that \"> SOME\" means greater than at least one value in the set, so it is equivalent to being greater than the minimum of that set, and \"> ALL\" over an empty set is vacuously true.",
+        "No instructor is in the Accountancy department, so the second subquery returns an empty set and the condition a.salary > ALL(...) holds for every row. Only the History condition matters.",
+        "The History salaries are 60000 (El Said) and 62000 (Califieri), so the minimum is 60000. An instructor qualifies when salary is strictly greater than 60000.",
+        "Only the salaries 40000 (Mozart) and 60000 (El Said) fail this test, leaving 12 - 2 = 10 rows. The answer is 10."
+      ]
+    },
+    "cs2001-2022-t3-quiz1-na-q76": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The query needs an aggregate to return one lowest value, so A is MIN. The filter on the department name must be a row condition, which goes in a WHERE clause placed after the joins. The grouping by the department name goes last.",
+        "Putting the blanks in clause order gives: SELECT MIN(de.salary) FROM ... INNER JOIN designation AS de ON ... WHERE d.dept_name = 'Information Tech.' GROUP BY d.dept_name. Each clause sits in its correct place in the statement.",
+        "Option a and option c put ORDER BY before the condition, and option b puts GROUP BY before WHERE, so all three break the required clause order. Only option d, with MIN, WHERE and GROUP BY in the right order, gives the lowest salary in the Information Technology department."
+      ]
+    },
+    "cs2001-2022-t3-quiz1-na-q67": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "To find the cheapest bikes, sort the bikes by price in ascending order (lowest first) and keep only the first four rows. Think about what each query's sort direction or counting condition selects.",
+        "Option a sorts by price ascending (ORDER BY price) and then returns the first 4 rows, so it gives the four lowest-priced bikes. Since no two bikes share a price, there are no ties to worry about.",
+        "Option b uses ORDER BY price DESC, which returns the four most expensive bikes, so it is wrong. Option c keeps a bike only when fewer than 4 bikes are more expensive than it, which selects the top four most expensive bikes, so it is wrong too. Option d keeps a bike only when more than 4 bikes are more expensive, which selects all bikes except the five most expensive, so it is not the four cheapest. Only option a is correct."
+      ]
+    },
+    "cs2001-2022-t3-quiz1-na-q68": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A supplier supplies a red or black part exactly when it appears in the catalog with such a part. So we need to join auto_part with catalog (the link between parts and suppliers), select the colour, project sid, and combine the 'Red' and 'Black' results with a set union.",
+        "Option c does exactly this: it takes the sids from the Red selection on auto_part joined with catalog, takes the sids from the Black selection on the same join, and unions them. This gives every supplier that supplies at least one Red or Black part.",
+        "Option a uses a logical OR symbol between two relations, which is not a relational algebra operator, so it is invalid. Option e uses intersection, which would only return suppliers who supply both colours. Options b and d join auto_part with auto_suppliers, which have no common attribute, so they skip the catalog and return suppliers who merely exist alongside any part of that colour.",
+        "Only option c is correct."
+      ]
+    },
+    "cs2001-2022-t3-quiz1-na-q77": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Query processing has distinct stages: parsing and translation, optimization, and evaluation. The question asks which stage turns the SQL text into a relational algebra expression.",
+        "The optimizer does not change the query language. It takes the relational algebra expression and chooses the cheapest equivalent form or plan. The evaluation engine runs a plan and returns the result, and an execution plan is the chosen sequence of operations, so none of these performs the SQL-to-algebra conversion.",
+        "The parser checks the SQL for correct syntax and the translator then rewrites the validated query as a relational algebra expression, such as the projection of s_name over the selection dept_name = 'Geology' applied to students. That makes Parser and Translator the stage that gives the shown expression."
+      ]
+    },
+    "cs2001-2022-t3-quiz1-na-q79": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The output has three rows (C001, C003, C006) with credit scores divided by 4 using integer division (200/4=50, 270/4=67, 350/4=87), so the correct query must select exactly the customers Suresh, Ramesh and Lokesh, in that order.",
+        "Option a keeps names containing 'a' but not ending in 'e', which gives Naksh, Ram and Pratik, so it returns the wrong customers. Option c uses '%e_', which needs an 'e' as the second-last letter, and none of the names has that, so it returns nothing.",
+        "Option d keeps names with an 's' but excludes names whose second letter is 'o'. That removes Lokesh and keeps Naksh, so it gives the wrong set.",
+        "Option b uses LIKE '%e%', which selects exactly Suresh, Ramesh and Lokesh, and ordering by cus_name descending lists them as Suresh, Ramesh, Lokesh (C001, C003, C006). Credit_score/4 gives 50, 67 and 87, so option b is the correct query."
+      ]
+    }
+  }
+}

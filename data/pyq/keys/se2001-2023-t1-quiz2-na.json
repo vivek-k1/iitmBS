@@ -1,0 +1,173 @@
+{
+  "paperId": "se2001-2023-t1-quiz2-na",
+  "questions": {
+    "se2001-2023-t1-quiz2-na-q243": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Look at what grep -ric does: -r searches the current directory and all subdirectories, -i ignores case, and -c prints one count per file. That count is the number of matching lines in that file, not the number of individual occurrences.",
+        "cut -d: -f2 keeps only the count after each filename and colon. The while loop adds these counts one by one into a running total, and tail -n 1 keeps only the final total.",
+        "So the output is the sum of matching lines over all files in the current directory and its subdirectories, which is option a. Option c is wrong because -c counts lines, not occurrences, and option b is wrong because the numbers are added rather than counting files."
+      ]
+    },
+    "se2001-2023-t1-quiz2-na-q244": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "The original pipeline sums the count after each colon in the grep output and prints only the final total. An AWK version must do the same: add up the numeric count from each line, then print the total in an END block.",
+        "Option a is equivalent: cut -d: -f2 already leaves only the count on each line, so awk '{c+=$1} END{print c}' adds those counts. Option b is also equivalent: BEGIN{FS=\":\"} splits each grep line on the colon, and {c+=$2} adds the count field.",
+        "Option c is wrong because it uses the default whitespace separator. Each whole line such as tools/example.sh:0 is then $1, and it converts to 0, so the total is always 0.",
+        "Option d is wrong because it uses c=$2 instead of c+=$2. This overwrites the value on every line, so it prints only the last count (3) rather than the sum (71)."
+      ]
+    },
+    "se2001-2023-t1-quiz2-na-q242": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Work through the pipeline one command at a time: grep reports a count per file in the form filename:count, and each later command reshapes or sorts that list.",
+        "The grep -ric part (recursive, ignore case, count) prints one line per file giving how many lines contain \"print\", so the counts are line counts, not total occurrences.",
+        "The sort -nr -t : -k 2 part splits each line at the colon, sorts numerically on the count in reverse (largest first), and cut -d: -f1 keeps only the filename. So head -n 10 shows the 10 files with the most matching lines, making option c the correct answer, and not the total line count (a), the total occurrences (b), or the least-matching files (d)."
+      ]
+    },
+    "se2001-2023-t1-quiz2-na-q237": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "NR is the total record count across all files, while FNR resets for each file, so NR == FNR is true only while awk is reading the first file (file_1).",
+        "While reading file_1, the first rule stores every line as a key in the array arr. The second rule does nothing for these lines because NR != FNR is false.",
+        "While reading file_2, NR != FNR is true, so a line is printed only when arr does not contain it, meaning it never appeared in file_1. The output is the lines present in file_2 but not in file_1, which matches the option about file_2 but not file_1."
+      ]
+    },
+    "se2001-2023-t1-quiz2-na-q240": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "The script counts how many times each whole line appears across all three files, using the line itself as the array key. The END block then prints a line only when its total count is greater than 2, that is, at least 3.",
+        "Option a is wrong because a line present once in each of two files has a total count of 2, which is not greater than 2, so it is not printed. Option d is wrong because a line appearing in only one file with a total count of at most 2 also fails the test and is not printed.",
+        "Option b is correct because a line present in all three files appears at least 3 times in total, so it is printed. Option c is correct because a line present in two files with a total count of at least 3 is also printed. Both are valid cases of the rule that the total count must be at least 3, so the answer is b and c."
+      ]
+    },
+    "se2001-2023-t1-quiz2-na-q235": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "In awk, NR holds the current record (line) number, and $0 holds the whole current line. A rule with no pattern runs for every line, so a main block that prints NR followed by $0 puts the line number before each full line.",
+        "Option a uses END, so it runs once after all lines are read. It prints only the total count and the last line, not each line with its number.",
+        "Option b prints NR and only the first comma-separated field $1, so it drops the rest of each line. Option d prints the first field $1 followed by the whole line, so it puts the wrong value in front. Both depend on the data.",
+        "Option c, awk '{print NR,$0}' employee_details.txt, is the only command that prints the line number and the entire unchanged line for every record, whatever the file contains."
+      ]
+    },
+    "se2001-2023-t1-quiz2-na-q231": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The glob * expands to every entry in the current directory, and the test [ -d \"$i\" ] is true only when that entry is a directory. So the script looks only at the entries of the current directory, and each directory it finds is renamed with a .d suffix by mv.",
+        "Because the test -d returns true only for directories, regular files fail the check and are never passed to mv. So the files in the current directory keep their names.",
+        "Option b is wrong because the loop never goes into subdirectories, it only renames the directories sitting directly in the current directory. Option c is wrong because the test does not check whether a directory is empty, so non-empty directories are renamed too. Option d is wrong because mv only renames directories and never moves files to another directory.",
+        "The correct statement is the first option: the files in the current directory will not be renamed."
+      ]
+    },
+    "se2001-2023-t1-quiz2-na-q232": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Two things must be right: sed needs -i to edit the file in place, and the g flag makes it replace every match on a line, not just the first. The shell must also expand $DATE, which only happens inside double quotes, not single quotes.",
+        "Option a has no -i, so the file is not changed, and its pattern matches only {{DATE}} with no spaces. Option b uses single quotes, so the replacement is the literal text $DATE rather than the variable's value. Option d has no g flag, so only the first match on each line is replaced.",
+        "Option c uses -i, double quotes so $DATE is expanded, and the pattern /{{[ ]*DATE[ ]*}}/. In basic regular expressions the braces are literal, so this matches {{DATE}} with any number of spaces around DATE, and the g flag replaces all occurrences. So option c is the correct command."
+      ]
+    },
+    "se2001-2023-t1-quiz2-na-q234": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In a quoted CSV line, each field boundary looks like a quote, comma, quote (\",\"). Replacing that exact pattern with a tab splits the fields, and deleting any remaining double quotes removes the quoting.",
+        "Applying s/\",\"/\\t/g to the first line turns it into Nasrin, tab, Guindy, Chennai, tab, 12389 with the quotes still at the ends. The comma inside Guindy, Chennai is not surrounded by quotes, so it survives as wanted.",
+        "Option a replaces every single quote with a tab, which leaves commas unchanged and creates empty fields. Option c removes the quotes first, so the later \",\" pattern no longer matches. Option d replaces every comma, which would wrongly split Guindy, Chennai and Daryaganj, Delhi.",
+        "Option b is correct: s/\",\"/\\t/g converts the field separators to tabs, and s/\"//g then removes the remaining quotes, giving the proper TSV output."
+      ]
+    },
+    "se2001-2023-t1-quiz2-na-q236": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The glob * is expanded once, before the loop starts, so on a second run the names ending in .d (already renamed directories) are seen again. The missing command must skip any name that already ends in .d, using continue, so that it is not renamed to name.d.d.",
+        "Option a fails because without a skip, a directory already renamed to something.d is still a directory, so the script would rename it again to something.d.d on the next run.",
+        "Options b and c test the output of ls as a whole rather than the current name $i, so they check the wrong thing. Option b also leaves the dot unescaped, so it matches any character. Option c checks the whole listing, not each item.",
+        "Option d, echo \"$i\" | grep -q \"\\.d$\" && continue, tests each name on its own and escapes the dot. It skips names ending in .d and renames everything else, so every run gives the same result."
+      ]
+    },
+    "se2001-2023-t1-quiz2-na-q233": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "In sed's default BRE mode, grouping needs escaped parentheses \\( \\) and repeat counts need escaped braces \\{ \\}, so a pattern like [0-9]{2} with plain braces would not work as intended.",
+        "The pattern should capture three groups: month (two digits), day (two digits) and year (four digits), separated by slashes. Options a and b fail this check because a uses unescaped braces and b uses unescaped parentheses, so both match the wrong text.",
+        "Option c uses the correct escaped pattern, but its replacement 4-\\2-\\2 repeats the day group and does not put the year first. Option d has the same correct pattern, and its replacement is the only one that starts with the year group, so it is the best choice.",
+        "Option d is the answer. Its pattern captures month, day and year correctly with escaped groups and braces, and the replacement rearranges them to YYYY-MM-DD form."
+      ]
+    },
+    "se2001-2023-t1-quiz2-na-q238": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The key is what the time test compares: substr(datetime, 14, 8) pulls out the clock part of the timestamp, and the condition time < \"06:00:00\" is a string comparison, so only entries whose time is before 6 am are counted.",
+        "For the first log line, $4 is [27/Jan/2022:00:01:11 and $5 is +0530], so datetime is [27/Jan/2022:00:01:11:+0530] and substr from position 14 for 8 characters gives 00:01:11, which is less than 06:00:00. So every line in the sample (all between 00:01:11 and 00:01:19) is counted.",
+        "The script counts requests per IP only for these early-morning entries, then the END block prints the IP with the highest count. In the sample, 54.209.123.136 makes four requests in this window while 103.47.219.249 makes only one, so the printed IP is 54.209.123.136, which is the client that made the most requests from midnight to 6 am."
+      ]
+    },
+    "se2001-2023-t1-quiz2-na-q241": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "In AWK, a BEGIN block runs once before any input is read, and an END block runs once after all input is read. A block with no pattern runs its procedure for every record.",
+        "Option a is true: the BEGIN block runs before the first record is read, which is why it is used for setup such as setting the field separator or printing headers.",
+        "Options b, c and d are also true. A script with only a BEGIN block never reads input, so it does not need a file or stdin. The END block runs after the last record. A pattern-less block is applied to every line.",
+        "All four statements are true, so all of a, b, c and d are selected."
+      ]
+    },
+    "se2001-2023-t1-quiz2-na-q245": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "The cut command keeps the field after the colon, so the output is just the count for each file: 0, 12, 12, 44, 3. A sed replacement is correct if it deletes the filename and colon and leaves the count.",
+        "Option a, sed 's/.*://', deletes everything up to the last colon. Since filenames contain no colon, each line has exactly one colon, so it leaves only the count. Option b, sed 's/[^:]*://', deletes everything up to the first colon, which is the same single colon, so it also leaves only the count.",
+        "Option c, sed 's/[^:]*:[^:]*//g', matches the whole line (filename, colon and count) and deletes it, so every line becomes empty. Option d, sed 's/:.*//', deletes from the colon to the end, leaving the filename instead of the count. Both are wrong.",
+        "The correct options are a and b."
+      ]
+    }
+  }
+}

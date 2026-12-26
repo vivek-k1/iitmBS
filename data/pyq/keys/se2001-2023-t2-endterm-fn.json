@@ -1,0 +1,174 @@
+{
+  "paperId": "se2001-2023-t2-endterm-fn",
+  "questions": {
+    "se2001-2023-t2-endterm-fn-q224": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Break the command into its two parts: the address before the braces decides which lines are edited, and the s command inside the braces decides what change is made to them. In GNU sed, an address of the form first~step selects every step-th line starting from first.",
+        "The address 5~5 selects lines 5, 10, 15 and so on, so only every fifth line is touched. The pattern \\b([a-z]) matches a lowercase letter that sits at a word boundary, which is the first letter of each word, and the replacement \\u\\1 turns that letter into uppercase. The g flag applies this to every word on the line, not just the first.",
+        "So the command capitalises the first character of each word, but only on every fifth line. Option d states exactly this. Option a is wrong because it would capitalise all characters, which \\u on a single matched letter does not do. Option b is wrong because it only changes the first character of the line, not each word. Option c is wrong because it ignores the restriction to every fifth line."
+      ]
+    },
+    "se2001-2023-t2-endterm-fn-q222": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The awk command prints every line from the first line matching /^alpha/ through the first line matching /^omega/, and the sed command then deletes the first and last lines of whatever awk passes on.",
+        "The input has seven lines: alphabet, alpha, beta, gamma, omega, iota, nu. The range starts at alphabet (it begins with alpha) and ends at omega, so awk outputs alphabet, alpha, beta, gamma, omega.",
+        "sed '1d; $d' removes the first line (alphabet) and the last line (omega), leaving alpha, beta and gamma. Option d is the only one showing exactly these three lines; the others keep the deleted lines or include iota and nu."
+      ]
+    },
+    "se2001-2023-t2-endterm-fn-q225": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In a crontab line, the five time fields come before the command, in this order: minute (0-59), hour (0-23), day of the month (1-31), month (1-12), and day of the week (0-6). An asterisk means every value.",
+        "In the entry 0 4 4 * *, the minute field is 0, the hour field is 4, the day-of-month field is 4, and the month and day-of-week fields are both *.",
+        "So the job runs when the minute is 0 and the hour is 4 on the 4th day of every month, whatever the month or weekday. That is 04:00 am on the 4th of each month. The entry in the question actually schedules log_management.sh, not monitor_management.sh, but the timing is the same, so the answer is option b."
+      ]
+    },
+    "se2001-2023-t2-endterm-fn-q220": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "In cat $(cat), the part $(cat) is command substitution: the shell runs the inner command and replaces $(cat) with its output. Also, cat with no file arguments reads from standard input.",
+        "So the inner cat reads whatever is typed on standard input and prints it. That output (a list of names) is substituted into the outer command as its arguments, so the outer cat receives those names as filenames.",
+        "The correct statement is option c: the command prints the contents of the files whose names come from standard input. Option a is wrong because the file \"cat\" is never opened, option b is wrong because the text is not simply echoed back, and option d is wrong because cat with no argument is not an error; it reads standard input."
+      ]
+    },
+    "se2001-2023-t2-endterm-fn-q231": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "Brace expansion writes each date as month/day/year, so the days needed are 4, 14 and 24, the months are 4 to 6 (April to June), and the years are 2004 and 2005. A correct command must produce exactly those combinations, one per line or space-separated word, and then pass each one to date -d.",
+        "Option c is wrong because its days are {4..6} instead of 4, 14, 24, and its month names June, July and August do not match the April to June range. Option b is wrong because it has no -e flag, so the \\n stays as a literal backslash-n, which corrupts the date strings passed to xargs.",
+        "Options a and d use the right brace lists for the days (4, 14, 24, obtained with {4,14,24} or {4..24..10}) and months 4 to 6. Each one sends the words through a newline separator (tr ' ' '\\n' in a, echo -e with \\n in d) into xargs -I {} date -d {}, so each date is parsed correctly and printed in the required day, month name, year format.",
+        "So the answer is a and d. Both generate the same set of dates, the 4th, 14th and 24th of April, May and June for each of the two years in the range."
+      ]
+    },
+    "se2001-2023-t2-endterm-fn-q227": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "A PAN has five capital letters, then four digits, then one capital letter, so the right pattern must allow only uppercase letters in the first, fifth and tenth positions and only digits in the middle. In a BRE, \\{3\\} and \\{4\\} are the interval operators used for repeats.",
+        "Options a and c use letter classes that also accept lowercase letters ([A-Za-z] and [:alpha:]), so they would capture strings like abcTx1234d that are not valid PAN numbers. Options b and d restrict the letters to uppercase only ([A-Z] and [:upper:]).",
+        "Options b and d both match the layout 3 uppercase letters, one of TFHPIC, one uppercase letter, 4 digits, one uppercase letter. The letter I in the fourth-position set is extra, but it is present in every option, so it does not separate them. Options b and d are the most appropriate choices."
+      ]
+    },
+    "se2001-2023-t2-endterm-fn-q228": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "To get the first ten lines of each matching file, first list only regular files whose names end with .md using find with -type f and -name '*.md' (quoted so the shell does not expand it), then pass those names to head, which prints the first 10 lines of each file.",
+        "Option a works: find lists the .md files, and xargs -L 1 runs head once per filename, so each file's first 10 lines are printed. Option b also works: the $(...) substitution hands all the .md filenames to head in one call, and since no names contain spaces, they split correctly.",
+        "Option c is wrong because the pattern '*.md*' also matches names such as notes.mdx or file.md.bak, which do not end with .md. Option d is wrong because 'type' has no dash so find treats it as a path, grep md matches any path containing md, and head shows the first 10 lines of the list of names rather than the contents of the files."
+      ]
+    },
+    "se2001-2023-t2-endterm-fn-q234": {
+      "model": "claude-haiku-5-5",
+      "value": "111222333444333222111",
+      "steps": [
+        "The second loop calls prn_num three times, and each call is sent to the background with &, so the three calls run concurrently rather than one after another.",
+        "Each call prints the sequence 1 2 3 4 3 2 1 with echo -n, so no spaces or newlines are added, and it pauses 0.5 seconds before each digit. Since all three background jobs start at essentially the same moment, they print each digit at the same time.",
+        "Each digit therefore appears once per job, giving three copies of each digit in the order of the sequence, so the second loop outputs 111222333444333222111."
+      ]
+    },
+    "se2001-2023-t2-endterm-fn-q230": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "The first file is loaded into the array family_name_first_countries, keyed by country name. So for each record of name_country.csv, the test $3 in family_name_first_countries tells you whether that country puts the family name first. Print $2, $1 in those cases and $1, $2 otherwise.",
+        "Option b checks the country once and picks the order in a single if/else, so every record is printed in the right order. Option c does the same thing with two rules: one prints $2, $1 when the country is in the array, and the other prints $1, $2 when it is not.",
+        "Option a is wrong because its pattern already requires $3 to be in the array, so the else branch never runs and the other countries are never printed. Option d is wrong because it swaps the orders: it prints $2, $1 for countries not in the array and $1, $2 for those that are.",
+        "Options b and c are the correct answers."
+      ]
+    },
+    "se2001-2023-t2-endterm-fn-q233": {
+      "model": "claude-haiku-5-5",
+      "value": "123432112343211234321",
+      "steps": [
+        "The first loop calls prn_num three times in sequence, and each call runs the inner loop over 1 2 3 4 3 2 1, printing each digit with echo -n, which adds no newline or space.",
+        "Each call to prn_num therefore prints the string 1234321, and because the calls run one after another (the first loop has no &), the three outputs join together with no separators.",
+        "The output of the first loop is 1234321 followed by 1234321 followed by 1234321, which gives 123432112343211234321."
+      ]
+    },
+    "se2001-2023-t2-endterm-fn-q223": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "In basic regular expressions, an interval is written with escaped braces, so \\{m,\\} means at least m repetitions, while plain { and } are ordinary characters.",
+        "A number greater than 100 has at least three digits, so the pattern needs [0-9]\\{3,\\}. Option a uses exactly this, so sed deletes every line containing such a number.",
+        "Options b and c use unescaped braces, which BRE treats as literal text, so they match the characters {3,} or {2,} and delete nothing useful. Option d uses \\{2,\\}, which deletes numbers of 10 and above, not just those above 100.",
+        "The correct answer is option a: sed '/[0-9]\\{3,\\}/d' numbers.txt."
+      ]
+    },
+    "se2001-2023-t2-endterm-fn-q232": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "In bash, a variable set to an empty string expands to nothing, so tarball_name=\"$2\" with no second argument gives tarball_name an empty value.",
+        "The tar line builds its filename as \"$tarball_name.tar\". With the variable empty, this becomes just \".tar\", and tar -cvf uses that as the archive name, while \"$directory\" is still the input to archive.",
+        "So the output tar file name is .tar (a file named with only the extension, no base name)."
+      ]
+    },
+    "se2001-2023-t2-endterm-fn-q221": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Process substitution <(list) runs the list in the background and is replaced by a filename, such as /dev/fd/63, that gives access to the list's standard output.",
+        "In echo <(seq 10), the shell first replaces <(seq 10) with that filename, so echo receives a filename as its argument rather than the numbers 1 to 10.",
+        "echo then prints that filename. The numbers 1 to 10 are not printed directly, so the option saying the standard output of seq 10 is shown is wrong. Nothing is printed and a directory is not created either.",
+        "So the output represents a file, the one that carries the output of seq 10."
+      ]
+    },
+    "se2001-2023-t2-endterm-fn-q229": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c",
+        "d"
+      ],
+      "steps": [
+        "The script loops over each month key and only runs sed when the line contains that key, using case-sensitive matching (=~ $m). Each sed call has no g flag and works on the original $line, so each run replaces only the first occurrence of one month, and the results are printed as separate lines.",
+        "Option d fails because \"jul\" is in lowercase, so the case-sensitive test [[ \"$line\" =~ Jul ]] is false, the loop skips it and the month is never replaced.",
+        "Option c fails because it has two different months, Feb and May. The run for Feb changes only Feb and the run for May changes only May, so no single output line has both months replaced.",
+        "Options a, b and e each contain exactly one month name written as Jan, Aug or Sep, which is matched and replaced correctly, so they do not cause a failure."
+      ]
+    },
+    "se2001-2023-t2-endterm-fn-q226": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "e"
+      ],
+      "steps": [
+        "The question asks which statements are incorrect, so check each Linux statement against the standard meaning of the term: a process, the ps command, foreground and background jobs, and the kill command.",
+        "Statement 1 is correct: a process is a running instance of a program, made up of its code, data and resources. Statement 2 is correct: ps lists active processes with their PIDs, resource usage (such as CPU and memory) and status.",
+        "Statement 3 is correct: a foreground process uses the terminal and takes user input, while a background process runs without user interaction and does not hold the terminal. Statement 4 is correct: kill sends a signal, and SIGTERM (signal 15) asks the process to terminate cleanly.",
+        "None of the four statements is wrong, so the incorrect-answer choice is the one that says none of these."
+      ]
+    }
+  }
+}

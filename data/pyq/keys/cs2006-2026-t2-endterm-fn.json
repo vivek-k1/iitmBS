@@ -1,0 +1,384 @@
+{
+  "paperId": "cs2006-2026-t2-endterm-fn",
+  "questions": {
+    "cs2006-2026-t2-endterm-fn-q4": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Start by asking the direction of the data. Server-Sent Events are a one-way channel from server to browser, while WebSockets are two-way, so the choice depends on whether the client must send data back over the same connection.",
+        "In this app the customer only watches status changes. The restaurant and rider update their own ends, and the server pushes each change to the customer's screen. Nothing needs to flow from the customer's browser back to the server on that connection.",
+        "The tempting objections do not hold. SSE sends text, so JSON order objects can be carried in the data field of an event. EventSource also reconnects automatically after a dropped connection. SSE does not need HTTP/2 or a WebSocket fallback.",
+        "So Developer A is right: Server-Sent Events are a good fit for a live order tracker that only needs server-to-client push. Option c is the correct answer."
+      ]
+    },
+    "cs2006-2026-t2-endterm-fn-q12": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Client-side storage keeps data in the user's own browser or device, so its advantages are things like working offline, keeping small per-user settings, and holding larger structured data or files locally without a server round trip.",
+        "Options a and b are advantages: documents generated in the web app can be kept locally for offline use, and personalized site preferences such as theme or layout can be saved in the browser for quick access.",
+        "Option d is also an advantage: IndexedDB is a client-side store that can hold large amounts of data, including binary content such as audio and video files (as blobs).",
+        "Option c is wrong because client-side data stays on the particular device and browser where it was saved. Sharing data across devices is a feature of server-side storage, so it is not an advantage of client-side storage. The answer is a, b and d."
+      ]
+    },
+    "cs2006-2026-t2-endterm-fn-q13": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Lighthouse is Google's open-source auditing tool for web pages. It runs audits for performance, accessibility, SEO and best practices, and reports the results with suggestions. It does not change your code by itself.",
+        "Option a is valid: Lighthouse measures performance metrics such as First Contentful Paint (FCP), Largest Contentful Paint (LCP) and Total Blocking Time (TBT).",
+        "Options b and c are valid too: Lighthouse can simulate slow or throttled networks and CPUs, and it can emulate mobile and desktop devices (including screen size and user agent) when it runs a test.",
+        "Option d is wrong. Lighthouse only reports accessibility and SEO problems and suggests fixes; it does not automatically repair the source code. The correct options are a, b and c."
+      ]
+    },
+    "cs2006-2026-t2-endterm-fn-q15": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Flask-SSE is built on Redis publish/subscribe. When the server publishes an event, it goes to a Redis channel, and every subscribed SSE connection receives it and streams it to the browser.",
+        "This fits the dashboard: when stock drops low, the server publishes one alert to the channel, and every manager's open connection gets it in real time, even though they are on different computers.",
+        "The option saying Redis authenticates users is wrong, since login and access control are handled by the Flask app, not by the Redis channel. The option saying Redis is only for permanent storage and replay is wrong, because plain pub/sub does not store or replay messages. The option saying Redis is optional for large user counts is wrong, because Flask-SSE depends on Redis even for small setups.",
+        "Option b is correct: Flask-SSE uses Redis as a shared event channel so published messages can be delivered to connected clients."
+      ]
+    },
+    "cs2006-2026-t2-endterm-fn-q23": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Clicking the button calls the increaseTemp method, which commits the 'increase' mutation. That mutation adds 5 to the stored temperature, and the getter weatherStatus returns 'Hot' only when the temperature is 35 or more, otherwise 'Normal'.",
+        "The initial state temperature is 28. After one commit of 'increase', it becomes 28 + 5 = 33.",
+        "The getter checks 33 >= 35, which is false, so weatherStatus is 'Normal' and not 'Hot'. The display therefore shows Temperature: 33C and Status: Normal, which is option c. Option b is wrong because 33 is below the Hot threshold, and option d is wrong because the temperature is 33, not 35."
+      ]
+    },
+    "cs2006-2026-t2-endterm-fn-q10": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c",
+        "e"
+      ],
+      "steps": [
+        "flask_jwt_extended uses a few callbacks: user_identity_loader turns the identity passed to create_access_token into the JWT's \"sub\" value, user_lookup_loader turns that \"sub\" value back into a user object, and @jwt_required() checks that a valid JWT is present before the view runs.",
+        "Here create_access_token(identity=user) passes the User object through load(), which returns user.username, so the token stores only the username in \"sub\". On a request to /dashboard, user_lookup(jwt_data[\"sub\"]) queries the database and that object becomes current_user.",
+        "Options a, b, c and e match this behaviour. The decorator rejects requests without a valid JWT (b is correct because load() decides the sub value), removing user_lookup_loader means current_user is never populated, and current_user is rebuilt from the identity in the token.",
+        "Option d is wrong because the whole User object is not stored; only the username returned by load() goes in the token. Option f is wrong because @jwt_required() blocks the request with an error before the view runs, so the view never executes with current_user set to None."
+      ]
+    },
+    "cs2006-2026-t2-endterm-fn-q6": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "This is Vue 2 lifecycle behaviour: in beforeCreate, data is not yet set up, so this.message is undefined, while created runs after data is reactive, and mounted runs after the template has replaced the placeholder text in the DOM.",
+        "Log 1 (beforeCreate) prints undefined, and Log 2 (created) prints Hello because the data is ready by then. Log 3 (beforeMount) does not throw, because $el already points to the #app div, but its textContent is still the raw template text {{ message }}, not Hello.",
+        "Log 4 (mounted) runs after the DOM has been compiled, so $el.textContent is Hello. The correct options are therefore a, b and d; c is wrong because the text is still the raw template, and e is wrong because $el exists at beforeMount."
+      ]
+    },
+    "cs2006-2026-t2-endterm-fn-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The URL http://localhost:8080/#/raipur matches the route /:city, so this.$route.params.city is \"raipur\" and the created() hook lowercases it to destination = \"raipur\". The component then searches the routes for a city whose connectedTo list contains \"raipur\".",
+        "Delhi is connected to Mumbai and Pune, Indore to Bhopal and Jaipur, and Raipur to Nagpur and Hyderabad. None of these lists contains Raipur, so the search skips these three entries.",
+        "Rewa's connectedTo list is [\"Delhi\", \"Indore\", \"Raipur\"]. Its third entry, \"Raipur\", lowercases to \"raipur\", which equals the destination, so this.result is set to \"Rewa\" and both loops break.",
+        "The template shows this.result inside an h2, so the browser renders Rewa as the heading. The answer is option c, Rewa."
+      ]
+    },
+    "cs2006-2026-t2-endterm-fn-q25": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Inside a regular function, the value of this depends on how the function is called, while an arrow function takes this from the surrounding scope where it is written.",
+        "The setTimeout callback in normalFunction is a regular function, so it is called without a receiver and this does not point to the user object. In a browser it falls back to the global window object, whose name is an empty string, so the line prints \"Normal:\" followed by nothing.",
+        "The setTimeout callback in arrowFunction is an arrow function, so this is taken from arrowFunction, which was called as user.arrowFunction(). Therefore this is user and this.name is \"Rahul\", giving \"Arrow: Rahul\".",
+        "Both timers wait 100 ms and the normal one was registered first, so the console shows \"Normal:\" with an empty name, then \"Arrow: Rahul\". This matches option b."
+      ]
+    },
+    "cs2006-2026-t2-endterm-fn-q24": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A watcher in Vue runs when the value it watches changes. Here the watched value is the computed property temperature, which reads this.$store.state.temperature.",
+        "Clicking the button calls increaseTemp, which runs this.$store.commit('increase'). That mutation adds 5 to state.temperature in the Vuex store.",
+        "Because the computed temperature depends on that state, its value changes from 28 to 33, so the temperature watcher runs. The wrong options say Vue watches all methods automatically, that getters trigger watchers directly, or that computed properties cannot read Vuex state. None of these is true; the watcher runs because the Vuex mutation changed the state used by the computed property."
+      ]
+    },
+    "cs2006-2026-t2-endterm-fn-q21": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "This is array destructuring. Elements are matched by position, a blank slot skips a value, a rest element collects the remaining values into an array, and a default value is used only when the matched value is undefined.",
+        "In the first destructuring, num1 gets 10, the blank slot skips 20, num2 gets 30, and rest collects [40, 50]. So the first log prints 10 30 and then the array [40, 50].",
+        "In the second destructuring, the right side is [undefined, 0]. Since the first value is undefined, a takes its default of 100. The value 0 is not undefined, so b becomes 0 and not its default 200. The second log prints 100 0.",
+        "Option a, \"10 30 [40, 50] and 100 0\", is the only option that matches both logs. The other options either misplace the skipped element, ignore the default for a, or wrongly keep b as 200."
+      ]
+    },
+    "cs2006-2026-t2-endterm-fn-q22": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The key difference between the two storage types is scope. localStorage is shared by every tab of the same origin and persists after the tab is closed, while sessionStorage is private to a single tab and its lifetime.",
+        "In Tab 2, localStorage.getItem(\"theme\") still returns \"dark\", because the value was saved to the shared localStorage for this website.",
+        "Tab 2 is a fresh tab typed into the address bar, not a duplicate of Tab 1, so it starts with an empty sessionStorage. sessionStorage.getItem(\"cart\") therefore returns null. The option stating that the theme returns \"dark\" while the cart returns null is the correct one."
+      ]
+    },
+    "cs2006-2026-t2-endterm-fn-q20": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Recall that var is function-scoped, so a var declared inside innerFunc is a new local variable that shadows the outer val2, while const val1 in outerFunc is visible to innerFunc through closure.",
+        "innerFunc() runs first: it logs val1, which is 10 from the outer scope, and then val2, which is its own local 30. This gives the pair 10 30.",
+        "After innerFunc returns, outerFunc logs val1 again, which is 10, and val2, which is still the outer variable 20. This gives the pair 10 20, so the output is 10 30 followed by 10 20, which is option c. Option a is wrong because it puts 20 first, and option b is wrong because it ignores the shadowing."
+      ]
+    },
+    "cs2006-2026-t2-endterm-fn-q3": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In Celery, Beat and Worker have separate jobs: Beat is the scheduler that decides when a task is due, and a Worker is the process that actually runs the task code.",
+        "Entries in beat_schedule only tell Beat when to act. At 7 AM, Beat sends a task message to the Redis broker, but it never runs the digest function or sends the email itself, so the claim that Beat handles execution is wrong.",
+        "The other options fail for the same reason or for unrelated ones: a says Beat executes tasks, c says Beat cannot trigger database or email tasks (it can trigger any registered task), and d ties execution to apply_async, which does not change the fact that only a Worker executes tasks.",
+        "Option b is the correct answer: Sweta's claim is incorrect, because Beat only pushes the task message into Redis and without a running Celery Worker to consume it, the digest email is never sent."
+      ]
+    },
+    "cs2006-2026-t2-endterm-fn-q2": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall how a JWT is built: the header and payload are each Base64URL-encoded, joined with a dot, and the signature is computed over that combined string using a secret key (or a private key for asymmetric algorithms).",
+        "Because the signature covers the encoded header, any change to the header changes the signed input, so recomputing the signature no longer matches the one in the token and verification fails. The header is not outside the protection, and it does not hold the password or the signature.",
+        "Option b is the only statement that says this: the signature is generated from the encoded header, the encoded payload and a secret key, and modifying the header makes verification fail. Option a is wrong because the header holds metadata such as the algorithm type, not a password. Option c is wrong because the header is covered by the signature. Option d is wrong because the signature is the third part of the token, not something stored in the header."
+      ]
+    },
+    "cs2006-2026-t2-endterm-fn-q16": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Each testing concept in Column I describes a different scope of testing, from a single unit of code to the whole application, or a specific tool or environment, so match each one by what it actually covers.",
+        "Unit testing checks individual pieces in isolation, such as a single Vue component, so 1 matches C. End-to-end (E2E) testing drives a complete user flow through the real app and its backend, so 2 matches D.",
+        "Cross-browser testing checks that the same behaviour holds across different browsers, so 3 matches A. Jest, Mocha and Chai are tools used for writing and running tests, so 4 matches B, which is a description of what they are commonly used for.",
+        "Option a pairs 1-C, 2-D, 3-A and 4-B, which matches every item correctly."
+      ]
+    },
+    "cs2006-2026-t2-endterm-fn-q8": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Flask-JWT-Extended protects a route with @jwt_required(), so the server only runs the dashboard function if the request carries a valid token signed with the app's secret key. The client must obtain the token from /token and send it back on later requests.",
+        "The statements about protection and transport are correct: /dashboard needs a valid JWT, and the token is normally sent in the Authorization header as 'Bearer <token>'. A missing or invalid token is rejected with an authorization error (typically 401), so that statement is also correct.",
+        "The statement that Flask automatically stores the token from /token and reuses it is wrong. Flask does not keep client state; the client application must save the token itself and attach it to each protected request. So the correct options are a, b and d."
+      ]
+    },
+    "cs2006-2026-t2-endterm-fn-q14": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Work out the value of this inside each call. A plain function call like rawAdd(1, 2) has no object to borrow from, so in a browser script this falls back to the global window object, while bind and apply fix this to the object you pass in.",
+        "rawAdd(1, 2) uses this = window, and window.value is undefined, so the sum is undefined + 1 + 2, which gives NaN. boundAdd(10) is bound to {value: 100} with a = 5 fixed, so it computes 100 + 5 + 10 = 115.",
+        "calculator.add.apply({ value: 50 }, [1, 2]) sets this to {value: 50} and passes the arguments 1 and 2, giving 50 + 1 + 2 = 53. No TypeError is thrown, because apply accepts an array of arguments. So the statements that are true are a, b and d, and c is false."
+      ]
+    },
+    "cs2006-2026-t2-endterm-fn-q7": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "The v-for directive repeats an element once for each item in an array, and the item's fields are read in the template as course.name. The list must be bound to the courses array from data.",
+        "Option a loops over courses with the alias course and gives each item a unique key (course.id). Option b also loops over courses, takes (course, index), and shows course.name, so it renders both names correctly. It is less ideal because the index is an unstable key, but it still works.",
+        "Option c is wrong because v-if does not loop, and course is not defined in that scope, so it cannot render a list. Option d is wrong because it loops over a variable named course, which is undefined, and reads courses.name, which does not exist.",
+        "So the correct choices are a and b, the two snippets that loop over courses and render each course.name."
+      ]
+    },
+    "cs2006-2026-t2-endterm-fn-q9": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "d",
+        "f"
+      ],
+      "steps": [
+        "A regular function takes its this from the object it is called on, while an arrow function takes this from the scope where it was written. The top-level const value = \"global\" does not create a property on window, so window.value is undefined in the browser.",
+        "Options a and c are true because obj.regularMethod() and obj.nested.regularInNested() are called as methods, so this is obj or nested and they log \"objectValue\" and \"nestedValue\". Option b is false because the arrow function's this is the top-level scope (window), so it logs undefined, not \"objectValue\".",
+        "Option d is true because arrowInNested is an arrow function written at the top level of the object literal, so its this is window and it logs undefined. Option e is false because the regular function inside setTimeout loses its this and runs with window as this, so it logs undefined.",
+        "Option f is true because delayedArrow is a regular function called as obj.delayedArrow(), and its inner arrow function keeps this = obj, so after 100 ms it logs \"objectValue\". The correct options are a, c, d and f."
+      ]
+    },
+    "cs2006-2026-t2-endterm-fn-q29": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A commit is synchronous, so a mutation changes the state immediately, while a dispatch runs an action whose commit only happens later. Here the timeout inside incrementAsync delays its commit by 1 second.",
+        "Starting from count = 10, the commit of increment with payload 5 runs right away, so count becomes 15. The dispatch of incrementAsync schedules a commit 1 second later, so it has not changed count yet when the logs run.",
+        "The first console.log therefore prints state.count = 15, and the getter doubleCount returns 15 * 2 = 30, so the second console.log prints 30. The answer is 15 and 30."
+      ]
+    },
+    "cs2006-2026-t2-endterm-fn-q30": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "In Vuex, mutations and actions have different jobs. Mutations are the only way to change state, and actions are the place to handle work that may take time, such as timers or network calls. Think about why the code is split this way.",
+        "The increment mutation only changes state.count with a plain synchronous update. The incrementAsync action wraps its commit inside a setTimeout, so the change happens later, after an asynchronous delay.",
+        "Option a is wrong because the rule is the reverse: mutations must stay synchronous so that devtools can record each state change accurately. Option b is wrong because commit is used by actions, but mutations are the things being committed, and commit is not limited to actions. Option d is wrong because the two are not interchangeable.",
+        "Option c is correct: mutations must be synchronous, while actions can contain asynchronous logic and then commit mutations to update the state."
+      ]
+    },
+    "cs2006-2026-t2-endterm-fn-q27": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In Vue, a prop's default value is used only when the parent does not pass that prop, so the parent's value takes priority over the default.",
+        "The parent root instance has data parentMessage set to \"Click Me\", and the child-item tag binds it with :message=\"parentMessage\", so the child receives \"Click Me\" as its message prop.",
+        "The child's template renders {{ message }} inside the button, so the button first shows \"Click Me\". The \"Hello\" default and the empty log are not what appears."
+      ]
+    },
+    "cs2006-2026-t2-endterm-fn-q26": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Recall how this works: a regular function gets its own this, set by how it is called, while an arrow function has no this of its own and takes the this of the code that surrounds it.",
+        "In normalFunction, the callback passed to setTimeout is a regular function, so it gets its own this. setTimeout calls it without the user object, so this.name does not give \"Rahul\". In arrowFunction, the arrow callback takes this from arrowFunction, which was called as user.arrowFunction(), so it prints \"Arrow: Rahul\".",
+        "Option a is correct because the regular callback has its own this binding. Option b is correct because arrow functions inherit this from the surrounding lexical scope. Option c is wrong because setTimeout does not bind this to the surrounding object. Option d is correct because an arrow function inside normalFunction inherits this from normalFunction, which is user, so it prints \"Rahul\"."
+      ]
+    },
+    "cs2006-2026-t2-endterm-fn-q19": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Check what the build script in package.json actually runs. In this project, \"build\" maps to vue-cli-service build, and \"serve\" maps to vue-cli-service serve.",
+        "vue-cli-service build compiles and bundles the source files into optimised production files in the dist folder. It does not start any server, so nothing opens on localhost:8080.",
+        "The command for local development is npm run serve, which runs vue-cli-service serve and starts a dev server with hot reloading. The option that says npm run build bundles into /dist without starting a server, and that the developer should have run npm run serve, is the correct one."
+      ]
+    },
+    "cs2006-2026-t2-endterm-fn-q18": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The filter method returns a new array containing only the elements for which the callback returns true, so the result is always an array.",
+        "Check each product against item.inStock && item.price < 500. Laptop fails because its price is 1200. Mouse and Monitor fail because inStock is false. Keyboard passes because inStock is true and its price is 75.",
+        "So result is an array holding only the Keyboard object, which is the option shown as a one-element array containing { name: \"Keyboard\", price: 75, inStock: true }. The plain object in option a is wrong because it is not wrapped in an array."
+      ]
+    },
+    "cs2006-2026-t2-endterm-fn-q17": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Each Web Vitals-style metric measures a different aspect of loading and stability: when content first appears, when the largest content is drawn, how long the main thread is blocked, and how much the layout shifts unexpectedly.",
+        "First Contentful Paint (FCP) is the time until anything first appears on screen, which matches C. Largest Contentful Paint (LCP) is the time until the largest visible element is rendered, which matches D, not B.",
+        "Total Blocking Time (TBT) measures how long the page is blocked from responding to user input, which matches B. Cumulative Layout Shift (CLS) measures unexpected movement of page elements, which matches A.",
+        "So the correct matching is 1-C, 2-D, 3-B, 4-A, which is option c. Option a is wrong because it pairs LCP with blocking time."
+      ]
+    },
+    "cs2006-2026-t2-endterm-fn-q28": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "In Vue, a child component sends data up to its parent with this.$emit(eventName, value), and the parent listens with a v-on handler such as @notify, which receives that value as its argument.",
+        "When the button is clicked, the child's sendNotify method emits \"notify\" with the string \"Button clicked\", so handleNotify receives payload = \"Button clicked\". The parent's handler then sets this.log = payload.",
+        "So after one click, log is \"Button clicked\", which is option c. Option a (\"Hello\") is the child's default prop value and option b (\"Click Me\") is parentMessage, which is only displayed on the button, not stored in log. Option d is wrong because log is set to the payload, not left undefined."
+      ]
+    },
+    "cs2006-2026-t2-endterm-fn-q11": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Flask runs each request inside a worker process, and a synchronous worker can only work on one request at a time. So the question is what happens to that worker while a long job runs inside the route handler.",
+        "Here the PDF generation and email sending run inside the request itself, so the worker is busy for the full 12 seconds. Requests from other users wait in the queue until the worker is free, which is why the app feels unresponsive.",
+        "Celery moves the slow work to a separate worker process. Calling the task with .delay() only puts a message on the broker, so Flask can return a response straight away while the report is built and emailed in the background. It does not make the task faster by adding CPU cores, so the claim about more cores is wrong."
+      ]
+    },
+    "cs2006-2026-t2-endterm-fn-q31": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "Work out each object's creation and the value of the static counter. Animal.count starts at 0 and the Animal constructor increments it every time any instance is built, including instances of subclasses, since the constructor is inherited.",
+        "new Animal(\"Generic\") raises Animal.count to 1. Dog.create(\"Tommy\") runs new this(name), where this is Dog, so it builds a Dog through the inherited constructor and raises Animal.count to 2.",
+        "d1 is a Dog, and Dog overrides speak(), so d1.speak() returns \"Tommy barks\", not the base class text \"Tommy makes a sound\". Animal.count is 2, so the statement that it returns 2 is true and the one saying it returns 1 is false."
+      ]
+    },
+    "cs2006-2026-t2-endterm-fn-q32": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "Recall two rules: a static method inherited by a subclass runs with 'this' set to the class it was called on, and instanceof checks the whole inheritance chain, not just the direct class.",
+        "Dog.create(\"Tommy\") is inherited from Animal, so 'this' is Dog and the call is new Dog(\"Tommy\"). Dog extends Animal, so the new object is a Dog and also an Animal.",
+        "So d1 instanceof Animal is true, which makes the statement that it returns true correct and the one saying it returns false wrong. The statement saying it creates a Dog but not an Animal is wrong, since Dog inherits from Animal.",
+        "The true statements are: d1 instanceof Animal returns true (option a), and Dog.create(\"Tommy\") creates an instance of Dog as well as Animal (option d)."
+      ]
+    }
+  }
+}

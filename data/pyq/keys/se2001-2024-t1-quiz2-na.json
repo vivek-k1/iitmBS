@@ -1,0 +1,104 @@
+{
+  "paperId": "se2001-2024-t1-quiz2-na",
+  "questions": {
+    "se2001-2024-t1-quiz2-na-q248": {
+      "model": "claude-haiku-5-5",
+      "value": "10",
+      "steps": [
+        "The pattern \"^U\\|C\" is a basic regular expression, where \\| means OR, so it matches lines that start with U or contain C. The -i flag ignores case, and -c makes grep print only the number of matching lines.",
+        "Going through the file, the lines that match are: 'consectetur adipisci elit,' (contains c), 'sed eiusmod tempor incidunt' (contains c in incidunt), 'ut labore et dolore magna aliqua.' (starts with ut), 'Ut enim ad minim veniam,' (starts with Ut), 'quis nostrum exercitationem ullam' (contains c), 'corporis suscipit laboriosam,' (contains c), 'nisi ut aliquid ex ea commodi consequatur.' (contains c in commodi), 'in voluptate velit esse cillum' (contains c), 'Excepteur sint obcaecat cupiditat non proident,' (contains c) and 'sunt in culpa qui officia deserunt' (contains c in culpa).",
+        "Lines such as 'Lorem ipsum dolor sit amet,', 'Quis aute iure reprehenderit', 'dolore eu fugiat nulla pariatur.' and 'mollit anim id est laborum.' contain neither a leading U nor a C, so they are not counted. Blank lines are not counted either. The output is therefore 10."
+      ]
+    },
+    "se2001-2024-t1-quiz2-na-q252": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Think about what order each command produces. Plain ls and sort -r compare names as strings, so the file names are ordered character by character, not by their numbers. The required order 100, 99, ..., 2, 1 is a numeric order, so the sort must compare the numbers at the start of each name.",
+        "With sort -n, each line is compared by its leading number, so 100.txt is treated as 100 and 1.txt as 1. Adding -r reverses that numeric order, giving 100.txt, 99.txt, ..., 2.txt, 1.txt. Piping that list into xargs cat then prints the contents of the files in exactly that order.",
+        "The answer is ls | sort -rn | xargs cat. The option cat $(ls -r *.txt) reverses a string order, which puts 9.txt and 89.txt near the top, so it is wrong. The option ls | sort -r | xargs cat is also a string reverse and is wrong. The option cat $(ls *.txt) gives ascending string order starting with 1.txt, so it is wrong."
+      ]
+    },
+    "se2001-2024-t1-quiz2-na-q255": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "The desired output 211456 is the total of the Used column over all six filesystems: 2048 + 4096 + 0 + 512 + 102400 + 102400 = 211456. So the command must add up column 3 and must not drop the /dev/cdrom row (512), and the operator used must be += so that the sum accumulates.",
+        "Option a, df -m | awk '{p+=$3}; END {print p}', adds column 3 on every line. The header's third field 'Used' counts as 0, so the total is 211456. It is correct.",
+        "Option c, df -m | awk 'NR>1 && $1 !~ /^(tmpfs|cdrom)$/ {sum += $3} END {print sum}', skips the header and the tmpfs row, but tmpfs has Used = 0, so nothing is lost. The /dev/cdrom row is not excluded because its first field is '/dev/cdrom', not 'cdrom'. So the total is still 211456. It is correct.",
+        "Option b, '{p=+$3}', and option d, '{sum =+ $3}', use =+ or = instead of +=. Each line overwrites the variable, so only the last matching line's Used value (102400) is printed. Both are wrong. The answer is options a and c."
+      ]
+    },
+    "se2001-2024-t1-quiz2-na-q250": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The command cat -e text adds a $ at the end of every line, and grep -oE '[^ ]+$' prints only the final run of non-space characters on each line, one match per line.",
+        "Lines ending in a space followed by $, such as \"Lorem ipsum dolor sit amet, $\", give just \"$\" as the match, because the space before the $ stops the match. The blank lines also give just \"$\".",
+        "The only line where the last word is glued to the $ with no space is \"mollit anim id est laborum.$\", so the match is \"laborum.$\". The options aliqua. $, consequatur. $ and pariatur. $ all contain a space before the $, so they cannot be matched as a single run.",
+        "The word that appears in the output is laborum.$, which is option d."
+      ]
+    },
+    "se2001-2024-t1-quiz2-na-q259": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Work through the list in three passes: first move each opening bracket onto its own line followed by a tab, then put the closing bracket on its own line, and finally split the elements on their commas, indenting each one with a tab.",
+        "The first sed must replace \"[\" with \"[\\n\\t\" (newline then tab), so the elements start on their own indented line. Options c and d put the tab before the newline, which leaves the elements unindented, so they are wrong.",
+        "The third sed must match lines that start with a blank, and it must use the g flag so every comma on the line is replaced, not just the first. Options b and d drop the g flag, so only the first comma on each line would be split and the output would be wrong.",
+        "Option a passes all three checks: it puts \"[\" then a newline and tab, moves \"]\" to its own line with s/\\]/\\n]/, and splits every comma with s/,/,\\n\\t/g on the indented lines. This gives the required output with \"[\" and \"]\" on their own lines and each element indented by a tab."
+      ]
+    },
+    "se2001-2024-t1-quiz2-na-q249": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "In bash, ${var##pattern} removes the longest matching prefix of the variable's value that matches the pattern. The while loop reads the file one line at a time into the variable line.",
+        "The pattern here is \"* \", meaning any characters followed by a space. The longest prefix matching this runs up to the last space in the line, so everything up to and including that last space is removed.",
+        "What remains is the text after the last space, which is the last word of that line. The loop repeats this for every line, so the script prints the last word of each line, which is option d."
+      ]
+    },
+    "se2001-2024-t1-quiz2-na-q247": {
+      "model": "claude-haiku-5-5",
+      "value": "14",
+      "steps": [
+        "In a basic regular expression used by grep, \\{1\\} means exactly one occurrence of the preceding character, so the pattern 1\\{1\\} simply matches any line that contains the digit 1.",
+        "The numbers from 1 to 50 that contain the digit 1 are: 1, the ten numbers 10 to 19, and 21, 31, 41. That gives 1 + 10 + 3 = 14 lines.",
+        "wc -l counts the lines that grep passes through, so the output is 14."
+      ]
+    },
+    "se2001-2024-t1-quiz2-na-q260": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The sum=0 reset, the for loop and the final print sum all sit in the main rule, so each input line gets its own total, printed after its fields are checked. If any field fails the regex, the script prints Invalid data and exits at once.",
+        "Lines 1 to 4 are all valid: 1,2,3 gives 6; 1.1,2.1,3.1 gives 6.3; -1.1,2.1,3.1 gives 4.1 (the optional sign is allowed); +1.1,2.1,3.1 gives 6.3. Each of these totals is printed.",
+        "Line 5 (a,b,2) fails the regex on the field a, so the script prints Invalid data and exits before printing a sum. The remaining line .1,89,1 is never read, so the output is 6, 6.3, 4.1, 6.3 and then Invalid data, which matches the second option."
+      ]
+    },
+    "se2001-2024-t1-quiz2-na-q257": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Work out where each stream goes. The while loop reads its input from file1 (the < redirection), and the > file2 redirection applies to the whole loop, so everything the loop echoes is written to file2 rather than to the pipe or the terminal.",
+        "Because the loop's standard output is redirected to file2, nothing reaches the pipe. The tee file3 command therefore receives empty stdin, so it writes nothing to file3 and creates it as an empty file. Nothing is printed to the terminal either, since all the echoed lines go into file2.",
+        "So file2 receives the full contents of file1, which makes the option saying file2 is empty wrong. The option saying file1 is shown on the terminal is wrong, and so is the option saying file3 holds the contents of file1. The only correct statement is that file3 will be empty at the end of the execution."
+      ]
+    }
+  }
+}

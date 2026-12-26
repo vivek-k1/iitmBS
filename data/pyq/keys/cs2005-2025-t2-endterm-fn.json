@@ -1,0 +1,270 @@
+{
+  "paperId": "cs2005-2025-t2-endterm-fn",
+  "questions": {
+    "cs2005-2025-t2-endterm-fn-q108": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Serialization writes an object's non-transient fields to the file, and deserialization rebuilds the object without running the Employee constructor. Also, a transient field is not saved, so it comes back as its default value.",
+        "The salary field is declared transient, so 70000.0 is not stored in employee.txt. When the object is read back, salary is set to the default value of a double, which is 0.0.",
+        "The name \"John Doe\" and department \"IT\" are non-transient, so they are restored exactly as written. The printed result is John Doe, 0.0, IT, which matches the option showing 0.0 with IT."
+      ]
+    },
+    "cs2005-2025-t2-endterm-fn-q103": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A FileOutputStream opened with append set to false truncates the file, so any existing content is erased. With append set to true, new bytes are added at the end of the existing content.",
+        "The first stream is opened with false, so \"Hello, World!\" is erased and the file becomes \" Welcome student.\" once dos1 writes and closes. Option a is wrong because the old text does not survive the truncation.",
+        "The second stream is opened with true, so \" Have a nice day.\" is appended after \"Welcome student.\" rather than overwriting it. Option b is wrong because it keeps the \"Hello, World!\" text, and option d is wrong because it leaves out the appended sentence.",
+        "The final contents of data.txt are \"Welcome student. Have a nice day.\", which is option c."
+      ]
+    },
+    "cs2005-2025-t2-endterm-fn-q116": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "The method is called on a Box of one type and receives a Box of another type, so its parameter must accept both Box<Integer> and Box<Double>. A parameter typed as Box<Number> is too strict, because Box<Integer> is not a subtype of Box<Number>. A wildcard (Box<? extends Number>) or a generic method type parameter (Box<E> with E extends Number) solves this.",
+        "Option b fails because Box<Integer> cannot be passed to a Box<Number> parameter. Option c fails inside the body: its return type is Box<T>, but the method returns a Box<Double>, which only matches when T is Double, so the code does not compile. Its declared type parameter also shadows the class type parameter T in a confusing way.",
+        "Option a compiles: Box<? extends Number> accepts Box<Integer> and Box<Double>, other.value has a Number-bounded type so doubleValue() works, and the return type Box<Double> matches the body. Option d also compiles: with E extends Number, the calls infer E as Integer or Double, other.value.doubleValue() is valid, and the return type is Box<Double>.",
+        "So the appropriate function headers are a and d."
+      ]
+    },
+    "cs2005-2025-t2-endterm-fn-q117": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "The lock in sell() makes each sale atomic, so the three sales run one after another in some order. Each sale succeeds only if the current stock (starting at 6) is at least the quantity requested, and each sale reduces the stock by that amount.",
+        "Option a works in the order A, B, C: A buys 4 (stock 6 to 2), B needs 3 but only 2 remain so B fails, then C buys 2 (stock 2 to 0). This matches the printed output exactly.",
+        "Option c works in the order C, B, A: C buys 2 (stock 6 to 4), B buys 3 (stock 4 to 1), then A needs 4 but only 1 remains so A fails. This also matches.",
+        "Option b is impossible: after B buys 3 the stock is 3, so C (asking for 2) would succeed, not fail. Option d is impossible: after A buys 4 the stock is 2, so B (asking for 3) would fail, not succeed. So the correct answers are a and c."
+      ]
+    },
+    "cs2005-2025-t2-endterm-fn-q106": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The main thread calls getAverage() right after start(), but each worker thread may not have finished yet, so the field could still hold its initial value of -1. The line added at LINE 1 must hold the main thread until both averages have been computed.",
+        "Option a (Thread.sleep(200)) only waits a fixed time, so it cannot guarantee the threads have finished. Option c loops only while both averages are -1, so it stops as soon as either thread finishes, even if the other is still -1. Options d and e are wrong because the main thread can read -1 before the threads finish.",
+        "The loop while(t1.getAverage() == -1 || t2.getAverage() == -1) {} keeps waiting while either average is still -1 and exits only when both have been set. This makes the program compute the correct overall average, so option b is the answer."
+      ]
+    },
+    "cs2005-2025-t2-endterm-fn-q96": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Each method call creates one activation record (stack frame) on the call stack while that method is running, and the frame is removed when the method returns. The main method also gets a frame, since the JVM calls it first.",
+        "Trace the calls in order: main calls startProcess (frame 2), which calls methodOne (frame 3), which calls methodThree (frame 4). Back in startProcess, it then calls methodTwo (frame 5).",
+        "Counting main, startProcess, methodOne, methodThree and methodTwo gives 5 activation records in total. Counting only the methods that main leads to (excluding main) would give 4, but the standard count includes main, so the answer is 5, option c."
+      ]
+    },
+    "cs2005-2025-t2-endterm-fn-q104": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Collectors.partitioningBy(predicate) splits the stream into a Map with two keys, true and false. The true list holds elements that satisfy the predicate, and the false list holds the rest. Both keys are always present, so get(false) does not return null.",
+        "Here the predicate is b.getPages() >= 300. The books with fewer than 300 pages are Animal Farm (112) and The Old Man and The Sea (96). The Hobbit (310) and War and Peace (1225) go to the true list.",
+        "Each List<Book> prints through toString(), which returns the title. So the false list prints as [Animal Farm, The Old Man and The Sea], which matches the third option. The first option lists the wrong books, the second includes books of 300 or more pages, and the fourth is wrong because no exception occurs."
+      ]
+    },
+    "cs2005-2025-t2-endterm-fn-q101": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Assertions are only checked when the JVM runs with -ea, and an AssertionError is thrown at the first assert whose condition evaluates to false.",
+        "The constructor is called with temp = 0.0. Assert-1 checks 0.0 >= -100, which is true, and assert-2 checks 0.0 <= 100, which is also true, so neither fails. The constructor then sets currentTemp to 0.0.",
+        "In report(), assert-3 checks currentTemp != 0. Since currentTemp is 0.0, the condition 0.0 != 0 is false, so assert-3 throws the AssertionError with the message 'Sensor might be disconnected'."
+      ]
+    },
+    "cs2005-2025-t2-endterm-fn-q114": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A JFrame uses BorderLayout by default, so each panel goes into a region: \"North\" (top), \"Center\" (middle), \"South\" (bottom).",
+        "In the picture, the title \"Login Page\" sits at the very top, so topPanel (which holds titleLabel) must go to \"North\". The text field sits in the middle, so centerPanel (which holds userField) must go to \"Center\". The Login button and status label sit at the bottom, so bottomPanel (which holds loginButton and statusLabel) must go to \"South\".",
+        "Option a puts topPanel in the Center and centerPanel in the North, which is wrong. Option b puts centerPanel at the South and bottomPanel in the Center, which is wrong. Option d puts bottomPanel at the North and topPanel in the Center, which is wrong. Only option c places every panel in the region shown, so option c is the answer."
+      ]
+    },
+    "cs2005-2025-t2-endterm-fn-q99": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The code groups salaries by employee name, because map.put uses e.name as the key. When a name already exists, getOrDefault returns its current total, so the new salary is added to it rather than replacing it.",
+        "The TreeMap keeps its keys in sorted order, so the entries print alphabetically: Amit, Bhavana, Charan.",
+        "Amit appears twice (50000 in HR and 55000 in Finance), so the map holds 50000 + 55000 = 105000.0 for Amit. Bhavana holds 60000.0 and Charan holds 65000.0, each appearing once.",
+        "The output is Amit = 105000.0, Bhavana = 60000.0, Charan = 65000.0, which is the second option. The first option wrongly shows 50000.0 for Amit, the third prints Amit twice, and the fourth shows 55000.0 for Amit."
+      ]
+    },
+    "cs2005-2025-t2-endterm-fn-q107": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The thread updater adds the key Keyboard to the LinkedHashMap, which keeps entries in insertion order. Because updater.join() is called before the loop, the main thread waits for the update to finish, so the map is not modified during iteration and no ConcurrentModificationException occurs.",
+        "The insertion order in main is Laptop, Mouse, Monitor, and the thread then appends Keyboard at the end. So the correct output is Laptop => 60000, Mouse => 800, Monitor => 12000, Keyboard => 1200.",
+        "Option a is wrong because join() prevents the exception. Option d is wrong because it leaves out Keyboard. Option c is wrong because Keyboard does not come second. Option b has all four correct values but lists Monitor before Mouse, so it is also not the exact output.",
+        "None of the options matches the exact output. Option b is the closest, since it has every correct entry and value, but its order is wrong."
+      ]
+    },
+    "cs2005-2025-t2-endterm-fn-q112": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The type of obj is Staff, so the compiler only allows calls to methods declared in Staff (or inherited by it). Assigning a FashionConsultant to a Staff variable is a valid upcast, so LINE 1 compiles fine.",
+        "Staff declares performDuty() and introduce(), so obj.introduce() and obj.performDuty() compile. Staff does not declare specializedTask(); that method exists only in Designer and FashionConsultant, so the compiler cannot find it through a Staff reference.",
+        "Because of this, LINE 2 causes a compilation error because the method specializedTask() cannot be invoked on obj. The program never runs, so the printed lines in the other options cannot appear."
+      ]
+    },
+    "cs2005-2025-t2-endterm-fn-q115": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "A LinkedHashMap keeps keys in insertion order, while a TreeMap keeps keys sorted in natural (alphabetical) order. The loop only copies the three names in the actors array, so Ranbir is never printed.",
+        "The loop visits ShahRukh, Salman, Aamir in that order. Each one exists in the HashMap, so map1 gets ShahRukh=100, Salman=80, Aamir=95 in that insertion order, printed as {ShahRukh=100, Salman=80, Aamir=95}.",
+        "The TreeMap sorts the same three keys alphabetically: Aamir, Salman, ShahRukh. So the second line is {Aamir=95, Salman=80, ShahRukh=100}, which is the output shown in the option with ShahRukh=100, Salman=80, Aamir=95 followed by Aamir=95, Salman=80, ShahRukh=100."
+      ]
+    },
+    "cs2005-2025-t2-endterm-fn-q118": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Each button fires the same actionPerformed method, so the code must tell the two buttons apart, either by the event source (e.getSource()) or by the action command (e.getActionCommand()), and then convert the text in t accordingly.",
+        "Options a, b and d each distinguish the buttons correctly. Option a checks whether the source is b1 and option d checks b1 and then b2 by reference. Option b compares the action command with \"Upper\", which is the command set for b1, so Uppercase gives upper case and Lowercase gives lower case.",
+        "Option c is wrong because isSelected() is meant for toggle buttons and a plain JButton is never selected, so the else branch always runs and every click produces lower case. Options a, b and d are the correct choices."
+      ]
+    },
+    "cs2005-2025-t2-endterm-fn-q98": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The compile-time type of a variable decides which methods can be called on it. Only the methods declared in that type (or inherited by it) are visible, even if the object at runtime has more.",
+        "Here b1 is declared as Billing, and Billing only declares generateBill(). The method applyDiscount() is declared in the separate interface Discount, which Billing does not extend.",
+        "So the call b1.applyDiscount() on LINE 1 is rejected by the compiler, and the program never runs. The correct option is the one saying LINE 1 gives a compiler error because b1 of type Billing cannot invoke applyDiscount(). The output options are wrong because nothing is printed when compilation fails, and the declaration of SupermarketSystem is valid, so the reason in the last option is wrong."
+      ]
+    },
+    "cs2005-2025-t2-endterm-fn-q113": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Java chooses which method body runs by the actual object type at runtime, not the declared reference type. Here obj is declared as BranchManager but the object is a RegionalManager.",
+        "LINE 1 calls checkIn(), which BranchManager inherits from Staff, so it is legal and prints \"Staff checks in\". LINE 2's superviseStaff() is defined in BranchManager and prints \"Staff supervised\".",
+        "LINE 2 calls manageInventory(). RegionalManager overrides it, so the overriding version runs and prints \"Inventory overseen regionally\", not the BranchManager version. There is no ambiguity and no compile or runtime error, so the output is the three lines in option c."
+      ]
+    },
+    "cs2005-2025-t2-endterm-fn-q111": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The output comes from displayStatus(), which is defined in the LockStatus interface and implemented by the private inner classes AccessGranted (prints \"Access Granted\") and AccessDenied (prints \"Access Denied\"). The call must go through scanFingerprint(), which returns one of these objects based on the isMatch flag.",
+        "lock1 is created with false, so its scanFingerprint() returns AccessDenied and would print \"Access Denied\". lock2 is created with true, so its scanFingerprint() returns AccessGranted. The correct call must therefore use lock2 and scanFingerprint().",
+        "FingerprintLock has no displayStatus() method, so calling lock1.displayStatus() or lock2.displayStatus() directly (options a and b) does not compile. Calling lock1.scanFingerprint().displayStatus() (option d) would print \"Access Denied\".",
+        "Option c, lock2.scanFingerprint().displayStatus();, returns an AccessGranted object typed as LockStatus, which has displayStatus(), so it compiles and prints \"Access Granted\"."
+      ]
+    },
+    "cs2005-2025-t2-endterm-fn-q97": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The parameter of equals is of type Object, so the code must first check that obj is a WashingMachine and then cast it before it can read the brand and serialNumber fields of that object.",
+        "Options a and b read obj.brand directly, but Object has no brand field, so they do not compile. Option c assigns obj to a WashingMachine variable without a cast, which also fails to compile.",
+        "Option d checks obj instanceof WashingMachine, casts it to WashingMachine, and compares the fields. Both objects are created with the literal \"LG\" and 98765, and the literals are the same interned String, so the comparisons are true and the output is \"wm1 and wm2 are same\"."
+      ]
+    },
+    "cs2005-2025-t2-endterm-fn-q105": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Think about what the main thread does: it starts t1 and t2, then calls join on each, so it waits for both to finish before starting t3. Each NumberPrinter prints its number five times with a 200 ms sleep between prints.",
+        "t1 and t2 run concurrently, so their outputs overlap. Each prints once, sleeps about 200 ms, and repeats, so 100 and 200 come out interleaved over roughly one second.",
+        "Because main blocks on t1.join() and t2.join(), t3 does not start until both of those threads have finished. Only then does 300 print its five values, so the output is the interleaved 100 and 200 lines followed by five 300s. This matches the option that says 100 and 200 are interleaved, followed by 300."
+      ]
+    },
+    "cs2005-2025-t2-endterm-fn-q110": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Optional.ofNullable(value) gives an empty Optional when value is null, and ifPresent only runs its action when a value is actually present.",
+        "The call getFamousMountain(\"Kerala\") matches neither the \"Uttarakhand\" nor the \"Sikkim\" case, so the default branch sets result to null and returns null.",
+        "Optional.ofNullable(null) therefore returns Optional.empty, so ifPresent does nothing. No NullPointerException occurs and nothing is printed, so the program does not generate any output."
+      ]
+    },
+    "cs2005-2025-t2-endterm-fn-q109": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Object cloning here is shallow: super.clone() copies the field values, so the clone shares the same policies array as the original, while Strings are immutable. Also p3 = p1 copies a reference, not an object, so p1 and p3 are the same President.",
+        "p2 is a clone of p1, so p2.name is \"Kumar\" and p2.policies points to the same array as p1.policies. Calling p2.setPolicy(0, \"Tax Reform\") changes that shared array, so index 0 becomes \"Tax Reform\" for both p1 and p2.",
+        "p3.setName(\"Ravi\") changes the name of the object that p3 refers to, which is p1. So p1 and p3 print \"Ravi\", while p2 still prints \"Kumar\".",
+        "The output is: p1 gives \"Ravi Tax Reform\", p2 gives \"Kumar Tax Reform\", and p3 gives \"Ravi Tax Reform\", which is option c."
+      ]
+    },
+    "cs2005-2025-t2-endterm-fn-q102": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The stream pipeline runs in order: filter keeps even numbers, map adds 1, skip drops the first items, limit keeps only the first items, and forEach prints what remains.",
+        "The list is 3, 6, 8, 5, 10, 12. The filter keeps the evens 6, 8, 10, 12. Adding 1 to each gives 7, 9, 11, 13.",
+        "Skip(1) removes the first value 7, leaving 9, 11, 13. Limit(2) keeps only 9 and 11, so the output is 9 11 (with a trailing space). The answer is the option that prints 9 11."
+      ]
+    },
+    "cs2005-2025-t2-endterm-fn-q100": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "When a chained exception is caught, getMessage() returns the message of that exception itself, and getCause() returns the exception passed to initCause(), so the output comes from two different exceptions.",
+        "In connectDB, runQuery() throws a QueryException with the message \"Invalid query\". The catch block wraps it in a DBConnException with the message \"DB Connection failed\" and sets its cause to the QueryException.",
+        "In main, the DBConnException is caught. Printing e.getMessage() gives \"DB Connection failed\", and printing e.getCause().getMessage() gives \"Invalid query\", each on its own line.",
+        "So the program prints two lines: first \"DB Connection failed\", then \"Invalid query\". This is option c. Option a leaves out the cause, option b shows only the cause, and option d reverses the order of the two lines."
+      ]
+    }
+  }
+}

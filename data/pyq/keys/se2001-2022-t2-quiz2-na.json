@@ -1,0 +1,200 @@
+{
+  "paperId": "se2001-2022-t2-quiz2-na",
+  "questions": {
+    "se2001-2022-t2-quiz2-na-q250": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "This is an awk pattern-action idiom: the action runs only when the pattern is true, and arr[$0] is an array keyed by the whole line, so it records which lines have already been seen.",
+        "The first time a line appears, arr[$0] is still unset (treated as 0), so the test arr[$0] != 1 is true. The action then sets arr[$0] to 1 and prints the line.",
+        "On any later copy of the same line, arr[$0] is already 1, so the test is false and nothing is printed. The counter never goes above 1, so the output is each distinct line exactly once, in the order it first appears in the file. Options a, b and d are wrong because the command does not print second copies, does not sort, and does not print only the repeated lines."
+      ]
+    },
+    "se2001-2022-t2-quiz2-na-q257": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "d",
+        "e"
+      ],
+      "steps": [
+        "The script sets FS to a comma, so input fields are split on commas. Each field must match the regex ^[-+]?[[:digit:]]+\\.?[[:digit:]]*$, which allows one optional sign, at least one digit before an optional decimal point, and optional digits after it. Any field that fails the match prints Invalid data and exits.",
+        "A field such as .123 has no digit before the dot, and a field such as +-1.123 has two signs, so neither matches the regex. Each therefore prints Invalid data. A field containing a letter also fails the match, so Invalid data is printed for it too.",
+        "The script has no limit on the number of fields, so the claim of at most 5 fields is false. The input is comma separated, not colon separated, because FS is a comma; OFS only affects output, and the output is just the sum printed by print sum. Therefore the statements about comma separation are correct and the colon statement is wrong.",
+        "The correct statements are: the fields are comma separated, a value of .123 gives Invalid data, a value of +-1.123 gives Invalid data, and any field containing an alphabet gives Invalid data. So the answer is a, c, d and e."
+      ]
+    },
+    "se2001-2022-t2-quiz2-na-q252": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "Work through the pipeline stage by stage. The first two seds put a newline and tab after the opening bracket and a newline before the closing bracket, so the middle line becomes a tab followed by 1,2,3,4 with no spaces.",
+        "The third sed must turn each comma into a comma, newline, tab, and the replacement must be global so that every comma is changed, not just the first. Comma followed by newline then tab gives the correct order, since the next element starts on a new indented line.",
+        "Option a applies s/,/,\\n\\t/g to every line, and only the middle line contains commas, so it gives the correct output. Option c does the same job but restricts the command to lines starting with a blank, which also works. Options b, d and e either lack the g flag, so only the first comma is changed, or put the tab before the newline, leaving the output wrong. Option f has the tab before the newline too, so it is wrong.",
+        "The correct options are a and c."
+      ]
+    },
+    "se2001-2022-t2-quiz2-na-q247": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The key idea is parameter expansion: ${var%pattern} removes the shortest suffix of the value that matches the pattern, so ${temp%.*} strips the last dot and everything after it.",
+        "read var stores 45.53 in var, and operate receives this as $1, so temp first becomes 45.53.",
+        "Applying ${temp%.*} to 45.53 removes the shortest suffix starting with a dot, which is .53, leaving 45. The function then echoes 45, and the command substitution passes that to the outer echo.",
+        "The script prints 45, which is option c."
+      ]
+    },
+    "se2001-2022-t2-quiz2-na-q246": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The key is to filter the line containing \"cpu cores\" first, then extract only the digit characters from it, using grep -o (which prints only the matched part) and the POSIX class [[:digit:]] with one or more repeats.",
+        "Option a prints the whole lines containing \"cpu\", so it shows many lines of text rather than just the number. Option b uses grep -o on \"cpu cores\", which prints only the words \"cpu cores\" and never the 4.",
+        "Option d runs grep -o \"cpu cores\" first, which outputs just the text \"cpu cores\" with no digits. The second egrep then finds no digits, so nothing is printed.",
+        "Option c first selects the line \"cpu cores : 4\", then egrep -o \"[[:digit:]]+\" prints only the matched digit sequence, which is 4. This is the correct command."
+      ]
+    },
+    "se2001-2022-t2-quiz2-na-q242": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "This is a cover notice rather than a subject question. It asks the student to confirm, by checking the hall ticket, that the paper in hand is the one they registered for.",
+        "The paper itself is headed \"SYSTEM COMMANDS\", so the subject printed on it is System Commands. The notice asks students to check their registration against this heading and, if it is not theirs, to look at the subjects listed at the top of their hall ticket.",
+        "Taking the question as asking whether the paper matches the subject being written, the answer is Yes: the paper is for System Commands, so the student is writing the exam for this subject."
+      ]
+    },
+    "se2001-2022-t2-quiz2-na-q244": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The find command with -type d only considers directories, and -name '* *' is a shell-quoted pattern that matches any name containing a space. The wc -l then counts the matching lines.",
+        "So the command lists every directory whose name contains at least one space, and counts them. Option a is wrong because it ignores the space condition, and option c is wrong because -type d excludes files.",
+        "Option d is wrong because the pattern looks for a space, not a dot. Option b correctly describes the count of directories with a space in their name, so it is the answer."
+      ]
+    },
+    "se2001-2022-t2-quiz2-na-q243": {
+      "model": "claude-haiku-5-5",
+      "value": "4321",
+      "steps": [
+        "In bash, $(( ... )) does integer arithmetic, so $(( n % 10 )) gives the last digit of n and $(( n / 10 )) removes the last digit. Repeating this while n is greater than 0 builds the digits of n in reverse order inside ans.",
+        "Trace the loop starting with n=1234 and ans=0. Each pass sets counter to the last digit, sets ans to ans*10 + counter, and sets n to n/10: (counter 4, ans 4, n 123), (counter 3, ans 43, n 12), (counter 2, ans 432, n 1), (counter 1, ans 4321, n 0).",
+        "Now n is 0, so the loop stops with ans = 4321. The final echo prints ans + n = 4321 + 0, so the output is 4321."
+      ]
+    },
+    "se2001-2022-t2-quiz2-na-q258": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The script splits each line on commas, and for each field checks with a regular expression whether it is a signed or unsigned decimal number. Matching fields are added to sum, and the first non-matching field prints \"Invalid data\" and exits, so no sum is printed for that line.",
+        "Lines 1 to 4 have only valid numbers: 1,2,3 gives 6; 1.1,2.1,3.1 gives 6.3; -1.1,2.1,3.1 gives 4.1; and +1.1,2.1,3.1 gives 6.3. Each of these prints its sum.",
+        "Line 5 is a,b,2. The field a fails the regex, so the script prints \"Invalid data\" and calls exit 1. Because exit stops the program, the remaining line .1,89,1 is never processed and no further output appears.",
+        "The output is 6, 6.3, 4.1, 6.3 and then Invalid data, which is option b."
+      ]
+    },
+    "se2001-2022-t2-quiz2-na-q251": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "In gsub(r, s), every match of the regular expression r in the target string is replaced by s, where & in s stands for the text that was matched. With no third argument, the target is $0, the whole current line, and NR is the current record number.",
+        "The regular expression /.*/ matches the entire line, so on each line the whole text such as Ram is the match. The replacement NR\":&\" therefore becomes the record number, a colon, and then the original line text.",
+        "The result is that each line is rewritten as its number, a colon, and the original name, giving 1:Ram, 2:Laila, 3:Ahmed, 4:Ragav and 5:Peter. This is option a. Option b wrongly prints the literal text NR instead of the number, and options c and d wrongly lose the names or print a literal &."
+      ]
+    },
+    "se2001-2022-t2-quiz2-na-q249": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The loop runs once for each name that ls prints, and ${details:4:6} takes 6 characters of the long listing starting at character position 4 (counting from 0), which is the group and other permission bits.",
+        "For rand1.txt the listing begins -rw-r--r--, so characters 4 to 9 are r--r--. The rand3 and rand4 files have the same permissions, so they also give r--r--.",
+        "For script.sh and test.sh the listing begins -rwxr-xr-x, so characters 4 to 9 are r-xr-x.",
+        "Option d is the only one that prints each name followed by its colon and these six-character permission strings. Option a prints the variable unexpanded, option b and c show strings that are too short, and option e shows the wrong permission bits for every file."
+      ]
+    },
+    "se2001-2022-t2-quiz2-na-q248": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The regular expression [[:digit:]]\\{3\\} in basic sed syntax matches exactly three digits in a row anywhere in a line, and sed -n with p prints only the lines where that pattern matches.",
+        "Option a is wrong because it would need anchors such as ^ and $ to mean the line contains only three digits. Option b is wrong because the digits do not have to be together, so scattered digits would not be enough. Option d is wrong because the command looks for three consecutive digits, not at most two.",
+        "So the command prints every line of myfile that contains three consecutive digits, which is option c."
+      ]
+    },
+    "se2001-2022-t2-quiz2-na-q245": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "grep prints the lines of a file that match a pattern, and regular expression anchors ^ and $ match the start and end of a line.",
+        "A blank line has nothing between its start and its end, so a pattern that matches the start, then nothing, then the end will match only empty lines.",
+        "The option grep \"\\n\" file1 and grep \\n file1 do not search for newlines, since grep works line by line; they search for the letter n. The option grep \" \" file1 finds lines containing a space, which is not the same as a blank line.",
+        "The correct command is grep \"^$\" file1, which prints only the blank lines in file1."
+      ]
+    },
+    "se2001-2022-t2-quiz2-na-q255": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "The original script starts a counter at 0 and adds 1 for each argument in \"$@\", so it prints how many command line arguments were given. Compare each option against that count.",
+        "Option a runs echo $$, which prints the process ID of the shell, not the number of arguments, so it is wrong.",
+        "Option b runs echo $#, which is bash's built-in count of positional parameters, so it prints the same number as the original script. Option c pipes the arguments into awk and prints NF, the number of whitespace-separated fields; since the arguments are alphanumeric with no spaces, this equals the argument count (and prints 0 when there are none). Option d pipes the arguments into wc -w, which counts words, again equal to the argument count.",
+        "So options b, c and d give the same output as the original script, while option a does not."
+      ]
+    },
+    "se2001-2022-t2-quiz2-na-q253": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "e",
+        "f"
+      ],
+      "steps": [
+        "To print lines 4 to 7 inclusive, you need a command that selects exactly the line numbers 4, 5, 6 and 7, for example by taking the first 7 lines and then the last 4, or by using a line-number range in sed or awk.",
+        "Option a works: head -7 gives lines 1 to 7, and tail -4 of that gives lines 4 to 7. Option b fails: tail -4 gives the last 4 lines of the file, which are not lines 4 to 7 unless the file has exactly 7 lines, and tail -7 of those still gives the last 4 lines.",
+        "Option c works: sed -n '4,7p' prints only lines 4 through 7. Option d fails because '4-7' is not a valid sed address; the range must be written with a comma.",
+        "Options e and f both work: awk tests NR (the record number, which is the line number here) with NR >= 4 && NR <= 7 and prints only those lines. Both forms are equivalent.",
+        "The correct options are a, c, e and f."
+      ]
+    },
+    "se2001-2022-t2-quiz2-na-q254": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "The ln command here is run without the -s flag, so each new name is a hard link: a second directory entry pointing to the same inode. Deleting or moving one name does not remove the data while another name still points to that inode.",
+        "Both script_link and script_link_link are hard links to the same inode as script. So script_link stays accessible after being moved within the same filesystem (option a), and script and script_link share one inode number (option b).",
+        "A copy of script is a brand new file with its own inode, so it is not linked to script_link (option c is false). Deleting script_link or script leaves script_link_link still pointing to the inode, so it remains accessible (options d and e are false).",
+        "The true statements are a and b."
+      ]
+    }
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "paperId": "se2001-2024-t2-quiz1-na",
+  "questions": {
+    "se2001-2024-t2-quiz1-na-q168": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The sha1sum -c option reads the checksum list from a file and verifies each listed file, and its exit status is non-zero when a check fails. Redirecting the normal output to /dev/null hides the OK/FAILED lines, and the || operator runs the echo only when the previous command fails.",
+        "Option a runs sha1sum -c sample.sha1 with the output sent to /dev/null, then runs echo only if that command returns a failure status. This is exactly what is needed: silence on a match, and the message only on a mismatch.",
+        "Option b is wrong because sample.txt is also passed as a file to -c, so it is treated as a checksum list, which is malformed and makes the command fail even when the checksum matches. Options c and d are wrong because && prints the message on success rather than on failure."
+      ]
+    },
+    "se2001-2024-t2-quiz1-na-q167": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A single trailing & runs a command in the background, and the shell variable $! holds the process ID of the most recent background job, so the right answer must combine both.",
+        "Option a, \"command & echo $!\", starts the command in the background and then prints $!, which is that command's PID. This is the only option that does both things.",
+        "Option b, \"command && echo $!\", runs the command in the foreground and only prints the PID of an earlier background job, if any. Option c, \"command &; echo $!\", is a syntax error in the shell because &; is not valid. Option d, \"command &\", runs in the background but does not explicitly display its PID through $!.",
+        "Option a is the correct answer."
+      ]
+    },
+    "se2001-2024-t2-quiz1-na-q173": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "cut -d/ -f3 keeps the third field when the line is split on '/'. For each URL, that field is the host name, for example www.example.com for the first line.",
+        "After cut, the host names are www.example.com, www.test.org, sub.domain.net, anotherexample.com, www.site.co.uk and example.org.",
+        "grep -v 'www\\.' removes every line containing the literal text www. This drops www.example.com, www.test.org and www.site.co.uk, leaving sub.domain.net, anotherexample.com and example.org.",
+        "tail -1 keeps only the last of those remaining lines, so the output is example.org."
+      ]
+    },
+    "se2001-2024-t2-quiz1-na-q165": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "Recall which standard commands show file metadata: ls with the -i flag prints the inode number before each name, and stat prints a full report of a file's metadata including its inode.",
+        "Option a, ls -i myfile, prints the inode number followed by the file name, so it works. Option c, stat myfile, has an Inode field in its output, so it also works.",
+        "Option b, ls -l myfile, gives the long listing (permissions, links, owner, size, time) but no inode number. Option d, file myfile, only reports the file type, so neither of these works. The answer is a and c."
+      ]
+    },
+    "se2001-2024-t2-quiz1-na-q169": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "A regex matches the whole key-value pair only if its literal text lines up with the file: the key \"email\", then a colon, optional whitespace, the opening quote, the address with no quote characters, and the closing quote.",
+        "Option a, \"email\": \"([^\"]+)\", matches the literal text \"email\": \" followed by one or more non-quote characters and a closing quote. That covers the whole pair for all three entries, so it is correct.",
+        "Option c, \"email\"[[:space:]]*:[[:space:]]*\"([^\"]*)\", allows zero or more spaces around the colon and then matches the quoted address, so it also matches each full pair. It is correct.",
+        "Option d needs at least one whitespace character between \"email\" and the rest of the pattern, but the file has \"email\": directly with no space before the colon, so it fails. Option b expects a literal opening bracket that is not present in the file, so it fails too. The correct options are a and c."
+      ]
+    },
+    "se2001-2024-t2-quiz1-na-q161": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Brace expansion in bash splits the text inside the outer braces at each comma, and each piece becomes its own word in the output, separated by spaces.",
+        "The outer braces contain three pieces: A, B{1,2} and C. The piece B{1,2} has its own inner braces, so it expands further into B1 and B2, while A and C stay as they are.",
+        "So the command prints A B1 B2 C, which matches the option showing A B1 B2 C. The options with B1 B2 inside braces, or with the letters and numbers split apart, do not match, because the outer braces are removed and the nested braces expand."
+      ]
+    },
+    "se2001-2024-t2-quiz1-na-q163": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "The message Permission denied (publickey) means the server is reachable but refused every key the client offered. So the cause lies in the key or the login details, not in the server being offline.",
+        "A key that is not loaded into the SSH agent (or not in the default identity files) is never offered to the server, so the public key check fails. Private key files with permissions that are too open are ignored by the SSH client with an UNPROTECTED PRIVATE KEY warning, so again no usable key is offered. A username that does not exist or is not authorised on the VM also fails the public key check.",
+        "If the remote SSH server were down, you would normally see Connection refused or a connection timeout, not a publickey denial. So option b is not the cause. The likely causes are options a, c and d."
+      ]
+    },
+    "se2001-2024-t2-quiz1-na-q162": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Check each option in two parts: the vi commands must go to line 7, delete the whole line, and then write and quit; the Emacs commands must go to line 7, delete the line, save, and exit.",
+        "Option b is wrong because in vi a bare 7 is only a count, and D deletes from the cursor to the end of the line rather than the whole line. Option c is wrong because D has the same problem, M-7 does not go to a line, and C-d deletes only one character. Option d is wrong because :W writes but does not quit, and C-d deletes only one character in Emacs.",
+        "Option a is correct: in vi, :7 moves to line 7, dd deletes that line, and :wq saves and quits. In Emacs, M-g g then 7 goes to line 7, C-k deletes the line, C-x C-s saves, and C-x C-c exits."
+      ]
+    },
+    "se2001-2024-t2-quiz1-na-q160": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "SSH refuses to use a private key that other users can read, and the \"Permission denied (publickey)\" error is often caused by that. The fix is to make the private key readable and writable only by its owner.",
+        "The option chmod 600 ~/.ssh/id_rsa does exactly this: it sets the private key file to owner read and write only, which is the permission SSH expects. The other three options do not change file permissions at all.",
+        "The option ssh-keygen -t rsa -b 4096 creates a brand new RSA key pair with a 4096-bit length. It does not fix the existing key's permissions and would also require copying the new public key to the server.",
+        "The option ssh-keygen -f ~/.ssh/id_rsa -y only prints the public key from an existing private key. The option ssh-keygen -R remote-vm only removes the host's entry from known_hosts, which is for changed host keys, not for a publickey permission error.",
+        "So the correct answer is chmod 600 ~/.ssh/id_rsa."
+      ]
+    },
+    "se2001-2024-t2-quiz1-na-q170": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "In the shell, redirections are processed left to right, and 2>&1 means 'send stderr to wherever stdout currently points'. So the order of the redirections matters.",
+        "Option a (command > output.txt 2>&1) is correct. stdout is first sent to output.txt, and then stderr is sent to that same place. Option c (command &> output.txt) is also correct, since Bash's &> shorthand sends both stdout and stderr to the file.",
+        "Option b (command 2>&1 > output.txt) is wrong. stderr is pointed at the original stdout (the terminal) before stdout is moved to the file, so errors still appear on screen. Option d (command 1>&2 > output.txt) is wrong for the same reason. It sends stdout to stderr's original destination and only then moves stdout to the file, so stderr is never written to the file."
+      ]
+    }
+  }
+}

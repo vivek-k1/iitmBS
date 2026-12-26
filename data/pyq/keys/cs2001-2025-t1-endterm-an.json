@@ -1,0 +1,200 @@
+{
+  "paperId": "cs2001-2025-t1-endterm-an",
+  "questions": {
+    "cs2001-2025-t1-endterm-an-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Statement 1 is true: check conflict serializability by drawing the precedence graph. The conflicting pairs give edges T1 to T3 (on A and B), T1 to T2 (on A), and T3 to T2 (on A). There are no cycles, so the schedule is conflict serializable, with serial order T1, T3, T2.",
+        "Statement 2 is false: conflict serializability does not imply 2-phase lockability. The class of 2PL-lockable schedules is a proper subset of conflict serializable schedules, and this very schedule is a counterexample.",
+        "Statement 3 is false: T1 must hold the lock on A until it has locked B, and it must unlock A before T3 writes A at time 2. T3 can only lock B after T1 releases B (after W1(B)), so T3 cannot take its lock point before about time 6 and must hold A until then. T2 needs A at times 4 and 5 while T3 holds it, so no 2PL locking fits this schedule.",
+        "So Statement 1 is true and Statement 3 is false, which matches the option that says Statement 1 is true and Statement 3 is false."
+      ]
+    },
+    "cs2001-2025-t1-endterm-an-q8": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Recall what each RAID level does: RAID 1 is mirroring, and RAID 3 is bit or byte-level striping with a dedicated parity (check) disk.",
+        "Statement 1 is correct. RAID 1 keeps two identical copies of the same data on two different disks, so either disk can serve as a backup if the other fails.",
+        "Statement 2 is also correct. RAID 3 stripes data across several data disks and stores parity information on one single dedicated check disk, so it is not wrong as the option d suggests.",
+        "Since both statements are true, the answer is option a: Both the statements are correct."
+      ]
+    },
+    "cs2001-2025-t1-endterm-an-q9": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Recall that static hashing fixes the number of buckets in advance, while dynamic hashing (such as extendable or linear hashing) grows and shrinks the bucket structure as records are inserted and deleted.",
+        "Option a is correct: when a static hash bucket fills up, the extra records go into overflow buckets chained to it. Option c is wrong: static hashing suits data whose size is known and stable, because significant growth leads to long overflow chains and slower lookups.",
+        "Option b is correct: dynamic hashing handles an unpredictable number of records because the structure expands or contracts with the data. Option d is correct: dynamic hashing splits and merges buckets as data changes, so space utilization stays reasonably balanced.",
+        "So the correct statements are a, b and d, and option c is the only incorrect one."
+      ]
+    },
+    "cs2001-2025-t1-endterm-an-q20": {
+      "model": "claude-haiku-5-5",
+      "value": "6",
+      "steps": [
+        "The nominee table has a foreign key on ins_id that references insurance with ON DELETE CASCADE, so deleting a row from insurance also deletes the nominee rows that point to it.",
+        "Before the delete, insurance has 4 rows and nominee has 4 rows. The statement deletes the insurance row INS001, which leaves 3 rows in insurance.",
+        "Nominee row NM001 has ins_id INS001, so the cascade removes it, leaving 3 rows in nominee (NM002, NM003, NM004).",
+        "Adding the two counts gives 3 + 3 = 6, so x = 6."
+      ]
+    },
+    "cs2001-2025-t1-endterm-an-q21": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Inserts that break a primary key or foreign key constraint are rejected, while valid inserts stay. Start from the four original nominee rows (NM001 to NM004).",
+        "The insurance insert for INS005 is valid, so the nominee insert ('NM005', 'Sonu', 'Son', 'INS005') also succeeds because INS005 now exists. The insert ('NM005', 'Suman', 'Wife', 'INS004') fails because NM005 is already a primary key, and ('NM006', 'Monu', 'Son', 'INS006') fails because INS006 is not in insurance.",
+        "The last insert only fills nominee_id and ins_id, so NomineeName and relationship become NULL for NM010, which is allowed since they have no NOT NULL constraint. The final table therefore has NM001 to NM005 and NM010, matching the table with NM005 Sonu and NM010 NULL rows."
+      ]
+    },
+    "cs2001-2025-t1-endterm-an-q18": {
+      "model": "claude-haiku-5-5",
+      "value": "4",
+      "steps": [
+        "A schedule is conflict serializable if its precedence graph is acyclic, and the equivalent serial schedules are the topological orders of that graph. So first list the conflicting pairs of operations, meaning operations on the same item from different transactions with at least one write.",
+        "On item A, R1(A) comes before W3(A), giving the edge T1 to T3. On item C, W4(C) comes before R1(C), giving the edge T4 to T1. On item D, W4(D) comes before W3(D), giving the edge T4 to T3. Item B is touched only by T3, and T2 has no operations at all.",
+        "The graph has edges T4 to T1, T1 to T3 and T4 to T3, so it has no cycle and S is conflict serializable. T4, T1, T3 must appear in that fixed order, while T2 is unconstrained and can be placed in any of the 4 positions (before T4, between T4 and T1, between T1 and T3, or after T3).",
+        "So the number of conflict serializable schedules (equivalent serial schedules) of S is 4."
+      ]
+    },
+    "cs2001-2025-t1-endterm-an-q13": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "The correct result is the set of IT employees with Salary above 70000. From the table, only Harry (80000) and Niall (75000) qualify; Zayn (68000) is IT but earns too little.",
+        "Options a and d are correct: a uses a single selection with Dept = 'IT' AND Salary > 70000, and d cascades two selections (first Dept = 'IT', then Salary > 70000). Both return Harry and Niall.",
+        "Option c is wrong because the OR condition also selects Louis (HR, 75000) and Zayn (IT, 68000), so it returns the wrong set of names.",
+        "Option b is wrong because a projection can only list attribute names, not a condition like Salary > 70000, so the expression is not valid relational algebra. Options b and c are the incorrect expressions."
+      ]
+    },
+    "cs2001-2025-t1-endterm-an-q6": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A non-leaf node with order p holds at most p child pointers and p-1 search keys, so its size is 16p + 12(p-1) bytes, and this must fit in one block of 560 bytes.",
+        "Solving 16p + 12(p-1) <= 560 gives 28p - 12 <= 560, so 28p <= 572 and p <= 20.4. The largest whole-number order is therefore 20.",
+        "Check: for p = 20 the node needs 320 + 228 = 548 bytes, which fits in 560. For p = 21 it needs 336 + 240 = 576 bytes, which does not fit. So the best order is 20."
+      ]
+    },
+    "cs2001-2025-t1-endterm-an-q7": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Match each question to the query whose pattern, grouping or join matches what the question asks: LIKE with '_' for exact length, GROUP BY for per-group counts, and a join or equality condition for the instructor filter.",
+        "For question 1, the pattern '___%A' (query a) means at least 3 characters, then any characters, then a final A, so the name ends with A and has at least 4 characters. Query b, '___A', only allows exactly 4 characters, so it is too narrow. For question 2, grouping by course_id (query d) counts students per course; query c groups by student_id, which counts courses per student instead.",
+        "For question 3, queries e and f both return the distinct course names taught by Johnson, since the inner join and the comma join with an equality condition are equivalent. Since 1-a and 2-d are fixed, the only option that pairs them with a correct query for question 3 is option a, which gives 1-a, 2-d, 3-f."
+      ]
+    },
+    "cs2001-2025-t1-endterm-an-q10": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c",
+        "d"
+      ],
+      "steps": [
+        "A hash function gives unique values for a set of keys when no two keys map to the same bucket, so for each function compute the hash of all five keys 14, 29, 37, 25, 19 and check that all five results differ.",
+        "h1(n) = n mod 6 gives 2, 5, 1, 1, 1 for the keys in order, so 37, 25 and 19 collide. h2(n) = (n^2+2) mod 11 gives 0, 7, 7, 1, 7 (14, 29, 37, 25, 19 in order), so 29 and 37 collide. Neither of these is unique.",
+        "h3(n) = (4n+5) mod 25 gives 11, 21, 3, 5, 6, all distinct, so it is unique. h4(n) = (floor(n/3)+4) mod 10 gives 8, 3, 6, 2, 0, all distinct, so it is unique too. The functions that work are the one in option c (h3) and the one in option d (h4)."
+      ]
+    },
+    "cs2001-2025-t1-endterm-an-q11": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "To find students enrolled in a Mathematics course, we must join Student to Enrollment on student_id and Enrollment to Course on course_id, then filter on the course's department (c_dept), not the student's home department (s_dept).",
+        "Option a does this: the natural join Student ⋈ Enrollment ⋈ Course links each student to the courses they take, the selection keeps only courses with c_dept = 'Mathematics', and the projection returns the names. Option b does the same in tuple relational calculus, with the equality conditions linking s.student_id to e.student_id and e.course_id to c.course_id, plus c.dept = 'Mathematics' and t.name = s.name.",
+        "Option c is wrong because it filters on s_dept, which returns students whose home department is Mathematics, not students taking a Mathematics course. Option d is wrong because it has no join conditions linking s and e or e and c, so it returns every student's name whenever any Mathematics course exists.",
+        "The correct options are a and b."
+      ]
+    },
+    "cs2001-2025-t1-endterm-an-q4": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "For a full recovery, you restore the most recent full backup, then the most recent differential backup taken after it, then every incremental backup taken after that differential, in date order.",
+        "The full backup is on day 1 (Monday). The most recent differential before the failure is on day 22 (Monday), which is later than the differential on day 17 and the one on day 7, so only the day 22 differential is needed.",
+        "After the day 22 differential, the only incremental backup needed is day 23 (Tuesday), since the failure happens after that day's backup is complete. So the sets are: day 1 Full, day 22 Differential, day 23 Incremental, giving 3 backup sets, which is option d."
+      ]
+    },
+    "cs2001-2025-t1-endterm-an-q15": {
+      "model": "claude-haiku-5-5",
+      "value": "39",
+      "steps": [
+        "In a block nested loop join, the worst case with the outer relation r and inner relation s needs b_r + b_r × b_s block transfers and 2 × b_r seeks, where b_r and b_s are the block counts of the outer and inner relations.",
+        "The seek count checks this model: 2 × 210 = 420, which matches the given 420 seeks, so b_r = 210 is consistent with the worst-case formula.",
+        "Substitute into the transfer formula: 210 + 210 × b_s = 8400, so 210 × b_s = 8190, which gives b_s = 39.",
+        "The number of blocks in the inner relation (department) is 39. Check: 210 + 210 × 39 = 210 + 8190 = 8400, which matches the given total of block transfers."
+      ]
+    },
+    "cs2001-2025-t1-endterm-an-q3": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "To find the highest price within each category, the rows must be grouped by category, and the maximum price of each group is tested with HAVING.",
+        "Options a and b group by p.ProductID, so each group holds a single product and MAX(Price) is just that product's price. They would return categories that have any product above 500, not categories whose highest price is above 500.",
+        "Option c uses p.Price directly in HAVING without an aggregate, which is invalid because Price is not a grouped column. Option d groups by c.CategoryName and tests MAX(p.Price) > 500, so it returns exactly the category names whose highest product price exceeds 500."
+      ]
+    },
+    "cs2001-2025-t1-endterm-an-q16": {
+      "model": "claude-haiku-5-5",
+      "value": "4",
+      "steps": [
+        "With LRU, when a page is requested and it is not in the buffer, it is a miss, and if the buffer is full the least recently used page is evicted. So the count depends on how many distinct pages the buffer must hold at once.",
+        "The first three references 2, 5, 1 each cause a miss because the buffer starts empty, and the reference 3 causes a fourth miss since the buffer is then full with 2, 5, 1 and a fourth slot is free. After that the buffer holds 2, 5, 1, 3, which covers every page in the rest of the sequence.",
+        "Tracing the rest: 5, 2, 1, 5, 3, 2 are all already in the buffer, so each is a hit and nothing is evicted. Recency only changes the order, not the number of misses, so the total number of page faults is 4."
+      ]
+    },
+    "cs2001-2025-t1-endterm-an-q2": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "A functional dependency X → Y holds in an instance only if no two rows agree on X but differ on Y. So check each candidate dependency against every pair of rows in the table.",
+        "Option a fails because student S1 has grades A and B, and option b fails because S1 is paired with instructors I1 and I2. Option c fails because StudentID → Instructor is violated by S1 (I1 and I2).",
+        "Option d holds: each course maps to one instructor (C1 always I1, C2 always I2, C3 always I3, C4 always I4), each (StudentID, Course) pair is unique so it determines Grade, and each (StudentID, Instructor) pair is unique so it determines Course.",
+        "So the set of dependencies that can be inferred from the given instance is option d: Course → Instructor, {StudentID, Course} → Grade, {StudentID, Instructor} → Course."
+      ]
+    },
+    "cs2001-2025-t1-endterm-an-q12": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c",
+        "d"
+      ],
+      "steps": [
+        "In an ER diagram, an arrow from a relationship to an entity means that entity is on the \"one\" side, and a plain line with no arrowheads means \"many\" on that side. Use this to read each relationship's cardinality.",
+        "The Provides relationship has an arrow pointing to Bank, so each ATM machine belongs to exactly one bank while one bank can provide many machines. That makes the claim that a bank can provide exactly one ATM machine false.",
+        "The Uses relationship has an arrow pointing to Customer, so each ATM card is used by only one customer while a customer can use many cards. That makes the claim that an ATM card can be used by multiple customers false and the claim that a customer can use multiple ATM cards true.",
+        "The Inserted in relationship has plain lines on both sides, so it is many-to-many. An ATM card can therefore be inserted in many ATM machines, which is true. The correct options are c and d."
+      ]
+    }
+  }
+}

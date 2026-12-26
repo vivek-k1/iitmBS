@@ -1,0 +1,171 @@
+{
+  "paperId": "cs2001-2025-t1-quiz2-na",
+  "questions": {
+    "cs2001-2025-t1-quiz2-na-q26": {
+      "model": "claude-haiku-5-5",
+      "value": "16",
+      "steps": [
+        "Total capacity is the product of platters, surfaces per platter, tracks per surface, sectors per track and bytes per sector.",
+        "In powers of two: 16 platters x 2 surfaces x 1024 tracks x 512 sectors x 1024 bytes = 2^4 x 2^1 x 2^10 x 2^9 x 2^10 = 2^34 bytes.",
+        "Since 1 GB = 2^30 bytes, 2^34 bytes is 2^4 = 16 GB (about 17.18 GB only if the decimal definition of GB is used)."
+      ]
+    },
+    "cs2001-2025-t1-quiz2-na-q27": {
+      "model": "claude-haiku-5-5",
+      "value": "11",
+      "steps": [
+        "Rotational latency is the time the disk takes to rotate to the required sector. On average this is half of one full rotation, so the first thing to find is the time for one revolution.",
+        "At 5000 revolutions per minute, one revolution takes 60 / 5000 seconds, which is 0.012 s or 12 ms. The average rotational latency is half of this, so 6 ms.",
+        "Disk access time = seek time + rotational latency = 5 ms + 6 ms = 11 ms."
+      ]
+    },
+    "cs2001-2025-t1-quiz2-na-q22": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "Insert the values one by one into an empty tree, sending each smaller value left and each larger value right. Here 15 is the root, 14 goes left, 20 goes right, and so on, which gives a tree whose longest path is 15-14-10-2-1.",
+        "The finished tree has leaves 1, 6, 16 and 23. The longest root-to-leaf path has 4 edges (15, 14, 10, 2, 1), so the height is 4, which makes the first statement correct.",
+        "The leaves add up to 1 + 6 + 16 + 23 = 46, so the sum-of-leaves statement is correct. The statement that 6, 17 and 23 are leaves is wrong because 17 has a child 16, so 17 is not a leaf. The statement that 23 is at level 1 is wrong because 23 sits two levels below the root (under 20), not directly below it.",
+        "The correct options are a and b."
+      ]
+    },
+    "cs2001-2025-t1-quiz2-na-q20": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In Python, PostgreSQL is accessed through the psycopg2 module, and a connection is opened by calling its connect() function with keyword arguments such as database, user, password, host and port.",
+        "Option a is wrong because it calls psycopg2.dbconnect, which does not exist; the function is connect.",
+        "Options c and d are wrong: c calls a non-existent postgresql module and uses capitalised keywords (Database, User, Host, Port), while d reverses the order to connect.psycopg2 instead of psycopg2.connect.",
+        "Option b is the correct call: psycopg2.connect(database = dbname, user = username, password = pwd, host = address, port = portnum) uses the right module, function and lowercase keyword arguments."
+      ]
+    },
+    "cs2001-2025-t1-quiz2-na-q19": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Find the candidate key of the original University relation. The closure of {StudentID, CourseID} includes Grade (from the first FD), then InstructorID (from CourseID -> InstructorID), then Department, then Salary, so StudentID and CourseID together form the only key.",
+        "Check each decomposed relation against its own dependencies. R1(StudentID, CourseID, Grade) has key {StudentID, CourseID}, so it is in BCNF. R2(CourseID, InstructorID) has key CourseID, so it is in BCNF.",
+        "R3(InstructorID, Department, Salary) has the key InstructorID, but the dependency Department -> Salary has a left side that is not a superkey. So R3 is not in BCNF, and it is not in 3NF either, because Salary depends transitively on InstructorID through Department.",
+        "No non-prime attribute depends on only part of a key in any relation. R1 and R2 have no partial dependencies, and R3 has a single-attribute key. So the schema is in 2NF, and this is the highest normal form achieved."
+      ]
+    },
+    "cs2001-2025-t1-quiz2-na-q21": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "A functional dependency X -> Y holds in a table if any two rows that agree on X also agree on Y. So for each option, look for two rows that match on the left side but differ on the right side.",
+        "Option a (PlayerID -> PlayerName) holds because PlayerID is unique in every row, so no two rows share a PlayerID. Option b (PlayerID, PlayerName -> Runs) also holds for the same reason, since PlayerID alone already makes every row unique.",
+        "Option c (PlayerName, Team -> Runs) holds. The pairs of name and team are all distinct: Rohit appears with India and with Bangladesh, and Smith appears with Australia and with New Zealand. So no two rows share the same name and team, and the dependency is not violated.",
+        "Option d (Team, Runs -> PlayerID) fails. Virat (001) and Rohit (002) both play for India and both have 100 runs, yet they have different PlayerIDs. So a and b and c are the correct choices."
+      ]
+    },
+    "cs2001-2025-t1-quiz2-na-q16": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A relation is in 4NF only if every nontrivial multivalued dependency has a superkey on its left side. Check whether a multivalued dependency such as Name ->> Runs holds, and whether Name is a superkey.",
+        "In the data, Sharma has the (Team, Coach) pairs (CSK, Steven) and (MI, Mahela), and the Runs values 99 and 50. All four combinations appear in the table, so Name ->> Runs holds. Name is not a superkey (Name alone does not determine Team or Runs), so players is not in 4NF.",
+        "Split the relation on that dependency into players1(Name, Runs) and players2(Name, Team, Coach). Joining them gives back exactly the four original rows, so the split is lossless. Option a is wrong because the relation is not in 4NF. Options c and d are wrong because their tables lose or misplace data.",
+        "The correct answer is the decomposition into players1 (Name, Runs) with rows Sharma 99 and Sharma 50, and players2 (Name, Team, Coach) with rows Sharma CSK Steven and Sharma MI Mahela, which is option b."
+      ]
+    },
+    "cs2001-2025-t1-quiz2-na-q24": {
+      "model": "claude-haiku-5-5",
+      "value": "32",
+      "steps": [
+        "A set of attributes is a superkey exactly when its closure is all of Z's attributes, and M, O and T never appear on the right side of any dependency, so every superkey must contain M, O and T.",
+        "The closure of {M, O, T} is everything: M gives N, N gives P, P gives Q and R, R gives S, and O gives Q. So {M, O, T} is the unique candidate key, and every superkey is {M, O, T} together with any subset of the remaining attributes N, P, Q, R, S.",
+        "There are 5 remaining attributes, so there are 2^5 = 32 such sets, including {M, O, T} itself. The total number of superkeys is therefore 32."
+      ]
+    },
+    "cs2001-2025-t1-quiz2-na-q28": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "A candidate key is a minimal set of attributes whose closure contains all attributes of Library (BookID, Title, Author, Publisher, Year), with no proper subset also having that property.",
+        "BookID alone has closure {BookID, Title, Author}. Publisher and Year are never reached, so BookID is not a superkey and option a is wrong. Year alone and Publisher alone also fail to reach everything.",
+        "(BookID, Year) gives closure {BookID, Year, Title, Author} and then Author, Year give Publisher, so everything is covered. Neither BookID nor Year alone works, so (BookID, Year) is a candidate key.",
+        "(BookID, Publisher) gives closure {BookID, Publisher, Title, Author} and then Publisher gives Year, so everything is covered. Neither BookID nor Publisher alone works, so (BookID, Publisher) is also a candidate key. (BookID, Author, Year) is a superkey but not minimal, because it contains the key (BookID, Year), so option c is wrong. The candidate keys are options b and d."
+      ]
+    },
+    "cs2001-2025-t1-quiz2-na-q18": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Find the candidate key first. The closure of A under F is A+ = {A, B, C, E, D}, since A gives B and C, C gives E, and AB gives D. So A alone is a candidate key, and it is the only one because nothing else is needed to determine the other attributes.",
+        "Since the key is a single attribute A, no non-prime attribute (B, C, D, E) can depend on a proper part of a key. So there are no partial dependencies, and the schema is in 2NF.",
+        "The schema is not in 3NF. In C -> E, the left side C is not a superkey (its closure is only {C, E}), and E is non-prime, so E depends transitively on A through C. The same violation rules out BCNF.",
+        "So the highest normal form achievable is 2NF, which is option b. Options c and d fail because of C -> E, and option a is weaker than 2NF, so it is not the highest."
+      ]
+    },
+    "cs2001-2025-t1-quiz2-na-q29": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A binary decomposition of a relation is lossless if the attributes common to both parts (their intersection) functionally determine all the attributes of at least one of the two parts, using the closure of the given FDs.",
+        "Compute BookID+ under the given FDs: BookID gives Title and Author directly, and nothing else follows, so BookID+ = {BookID, Title, Author}. The common attribute of the decomposition in the correct option is BookID.",
+        "Option b splits into L1(BookID, Title, Author) and L2(BookID, Year, Publisher). Their intersection is {BookID}, and BookID+ = {BookID, Title, Author} is exactly the attribute set of L1, so the join is lossless.",
+        "The other options fail: in option a the common attribute BookID does not determine Year or Publisher; in option c the two parts share no attribute; in option d the common attribute Publisher only determines Year, not all of L1 or L2. So the answer is option b."
+      ]
+    },
+    "cs2001-2025-t1-quiz2-na-q25": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A decomposition is dependency preserving when every FD in the original set can be derived from the FDs that hold inside the individual sub-relations. So for each decomposition, project F onto each sub-relation (using attribute closures) and check whether the union covers all of F.",
+        "For D1 = (M,N), (M,O,P,Q), (Q,R,S,T), the projected FDs are only M→N, M→P, M→Q, O→Q, P→Q and R→S. From these, N+ is just {N}, so N→P cannot be derived, and P+ is {P,Q}, so P→QR cannot be fully derived because R is lost. Hence D1 is not dependency preserving.",
+        "For D2 = (M,N,P,Q,R), (N,O,Q), (T,R,S), the projections on the first sub-relation contain M→N, N→P, P→QR, and the second gives N→Q and O→Q, while the third gives R→S. Every FD of F (M→N, O→Q, P→QR, N→P, R→S) is therefore covered, so D2 is dependency preserving.",
+        "Only D2 is dependency preserving, so the correct option is the one stating that D2 is dependency preserving but D1 is not."
+      ]
+    },
+    "cs2001-2025-t1-quiz2-na-q23": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "A relation is in BCNF when every non-trivial functional dependency has a superkey on its left side, meaning the left side's closure must contain all attributes of the relation.",
+        "Option a (A → BC in R(A, B, C)): A's closure is ABC, so A is a superkey and the only dependency is fine. Option c (P → Q, Q → R, R → P): the closures of P, Q and R each cover all three attributes, so every left side is a superkey. Both are in BCNF.",
+        "Option b (X → Y, Z → X in S(X, Y, Z)): the closure of Z is XYZ, so Z is the key, but X's closure is only XY, so X → Y has a non-superkey on its left. This violates BCNF.",
+        "Option d (M → NOP, P → Q in U(M, N, O, P, Q)): M is the key, but P's closure is PQ, so P → Q has a non-superkey on its left. This violates BCNF.",
+        "So the relations that are not in BCNF are option b (S with X → Y, Z → X) and option d (U with M → NOP, P → Q)."
+      ]
+    },
+    "cs2001-2025-t1-quiz2-na-q17": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A relation is in BCNF only if the left side of every non-trivial FD is a superkey. So first find the candidate keys: (carEngineNo, aadhaar), (carEngineNo, mobile) and (carEngineNo, customer) are keys, and the FDs company -> headQuarters, aadhaar -> customer, state and customer -> mobile all have non-superkey left sides, so car is not in BCNF.",
+        "Split on company -> headQuarters to get R1(company, headQuarters). The rest is (carEngineNo, model, fuelType, company, aadhaar, customer, state, mobile, purchaseDate).",
+        "Split that on carEngineNo -> model, fuelType, company to get R2(carEngineNo, model, fuelType, company), which is BCNF because carEngineNo is a key there. The remainder is (carEngineNo, aadhaar, customer, state, mobile, purchaseDate).",
+        "Split the remainder on aadhaar -> customer, state, mobile (aadhaar's closure covers these) to get R3(aadhaar, customer, state, mobile) and R4(carEngineNo, aadhaar, purchaseDate). In R3, aadhaar, customer and mobile are each keys, so it is BCNF; R4 is BCNF because (carEngineNo, aadhaar) is its key.",
+        "All four relations are in BCNF and every FD is contained in one of them, so the decomposition is dependency preserving. Three relations cannot do this, so X = 4, which is option b."
+      ]
+    }
+  }
+}

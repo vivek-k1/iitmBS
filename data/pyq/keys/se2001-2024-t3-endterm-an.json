@@ -1,0 +1,149 @@
+{
+  "paperId": "se2001-2024-t3-endterm-an",
+  "questions": {
+    "se2001-2024-t3-endterm-an-q439": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c",
+        "d",
+        "f"
+      ],
+      "steps": [
+        "The script exits with code 1 when the number of arguments is not exactly 1, or when the argument is not made only of digits (checked by the regex ^[0-9]+$). Otherwise the arithmetic test (( ... )) decides between echo true and echo false: it tests whether the year is a leap year, and echo false runs when it is not.",
+        "Options b (\"A2022\" fails the digits-only regex), c (two arguments, so $# is not 1) and d (-400 contains a minus sign, so it fails the regex) all reach exit 1.",
+        "Option a (2020) and option e (2024) are valid single numbers that are leap years, so the test succeeds and the script prints true, not false. Option f (2021) is a valid single number that is not a leap year (not divisible by 4), so the script prints false.",
+        "Therefore the options that give echo false or exit with error code 1 are b, c, d and f."
+      ]
+    },
+    "se2001-2024-t3-endterm-an-q440": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "d",
+        "f"
+      ],
+      "steps": [
+        "The pattern has two groups, \\([a-zA-Z0-9]\\) and \\([a-zA-Z0-9]\\), then one more alphanumeric character, then \\2 and \\1 back-references, anchored by ^ and $. So a match must be exactly 5 characters long in the form c1 c2 c3 c2 c1, which is a palindrome of alphanumeric characters.",
+        "Check each option against this shape. 12321 gives 1,2,3,2,1 and matches. A1B1A gives A,1,B,1,A and matches. 9zXz9 gives 9,z,X,z,9 and matches. ARIRA gives A,R,I,R,A and matches.",
+        "12345 fails because the 4th character is 4 but must repeat the 2nd character, which is 2. A1BA1 fails because the 4th character is A but must repeat the 2nd character, which is 1.",
+        "So the strings that match are 12321, A1B1A, 9zXz9 and ARIRA, which are options a, c, d and f."
+      ]
+    },
+    "se2001-2024-t3-endterm-an-q441": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "The script is a pipeline that transforms the input string, then loops over its words and prints the first letter of each word without a newline. Trace the input through each stage in order.",
+        "sed finds no asterisks, so the string is unchanged. The first tr turns each hyphen into a space, giving linux_is awesome and_powerful. The second tr deletes underscores, giving linuxis awesome andpowerful. The last tr converts it to uppercase, giving LINUXIS AWESOME ANDPOWERFUL.",
+        "The loop splits this string on spaces into three words: LINUXIS, AWESOME and ANDPOWERFUL. For each word, ${i:0:1} takes the first character, and echo -n prints it without a newline, so the letters run together. The result is LAA."
+      ]
+    },
+    "se2001-2024-t3-endterm-an-q429": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Bash brace expansion works from the inside out: first expand the innermost braces, then the outer ones. The outer braces {fol2,{fol3,fol4}{a..c}} have two comma-separated parts: fol2 and {fol3,fol4}{a..c}.",
+        "The part {fol3,fol4}{a..c} expands to fol3a fol3b fol3c fol4a fol4b fol4c, since each of fol3 and fol4 is paired with each of a, b, c. The fol1/ prefix is then attached to every word, giving fol1/fol2 and the six words fol1/fol3a to fol1/fol4c.",
+        "Option b lists exactly fol1/fol2, fol1/fol3a, fol1/fol3b, fol1/fol3c, fol1/fol4a, fol1/fol4b and fol1/fol4c, so it is the correct output. Option c omits the fol4 words, option a does not combine the letters with fol3 and fol4, and options d and e leave the ranges unexpanded."
+      ]
+    },
+    "se2001-2024-t3-endterm-an-q430": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The sort step groups lines by their first three fields (alphabetical), and within each group orders them by the fourth field in descending numeric order, so the largest value comes first in each group.",
+        "Within each group the first line after sorting is the one with the largest fourth field: text1 a1 a2 10 (not 5), text2 b2 b8 15, text3 b9 b4 25, text4 g1 k5 80 (not 50), and text5 y5 p3 100 (not 25).",
+        "The awk filter keeps a line only when its key (first three fields) differs from the previous line's key, so it prints just the first line of each group. Those five lines are exactly the output listed in the option with text1 10, text2 15, text3 25, text4 80 and text5 100, which is the answer."
+      ]
+    },
+    "se2001-2024-t3-endterm-an-q435": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "In sed, the address form first~step selects lines first, first+step, first+2*step and so on, so 2~2 picks lines 2, 4, 6, and so on. The command n prints the current line and reads the next one, so 'n;s/.../.../' makes the substitution run only on every second line.",
+        "The command '2~2s/apple/orange/g' applies the global substitution only to lines 2, 4, 6, and so on, which are the even-numbered lines. The command 'n;s/apple/orange/g' also works: line 1 is printed unchanged, line 2 is read and then substituted, line 3 is printed unchanged, line 4 is substituted, and so on.",
+        "The option '2n;s/apple/orange/g' is invalid, because a line number cannot be placed in front of the n command that way, so sed reports an unknown command. The option 's/apple/orange/2' replaces only the second occurrence on every line, not all occurrences on even lines, so it is wrong. Therefore the correct options are a and c."
+      ]
+    },
+    "se2001-2024-t3-endterm-an-q434": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "The file has six lines, each with four space-separated fields. Two lines are duplicates when their first three fields match, so the correct output is the apple, grape and mango lines that come first (apple 12 banana 100, grape 300 orange 150, mango 15 peach 200). A correct method must print each first-three-field combination once, in the first position where it appears.",
+        "Option a works: it builds the first three fields with cut, keeps an array of combinations already seen, and prints the full line only when the combination is not yet in the array. Option b also works: it greps the seen array (as a here-string) for the first three fields and echoes the whole line only when there is no match.",
+        "Option c is wrong: uniq only removes adjacent duplicates, and the first-three-field list has no adjacent repeats here, so nothing is removed. The grep then prints the first matching line for every entry, so apple, grape and mango each appear twice in the output.",
+        "Option d is correct for this data: sort -u with the key from field 1 to field 3 keeps one line per distinct key, and the first one in input order is kept. The sorted order (apple, grape, mango) happens to match the original order here, so the output is the expected three lines. The extra uniq does nothing. Its only caveat is that sort reorders lines in general."
+      ]
+    },
+    "se2001-2024-t3-endterm-an-q443": {
+      "model": "claude-haiku-5-5",
+      "value": "4",
+      "steps": [
+        "Inside toggle, the loop runs i from 1 to 4. Odd values of i take the else branch and print \"0\", while even values print \"1\". So each call to toggle prints the pattern 0101, which contains two 0's.",
+        "The second loop runs toggle in the background twice (for _ in {1..2}). Each background call is a separate run of the same function, so each one prints its own 0101 pattern.",
+        "Two calls each printing two 0's gives 2 x 2 = 4 zeros. The background jobs may interleave their output, but that does not change the count. The first loop's zeros are excluded, so the answer is 4."
+      ]
+    },
+    "se2001-2024-t3-endterm-an-q438": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A shell glob like a*e is expanded by the shell to every file or directory name that begins with a and ends with e, so echo prints exactly those names. A grep pattern without ^ and $ anchors matches a substring instead, so it does not enforce the start and end.",
+        "Option c, echo a*e, is correct: the shell expands a*e to the names that start with a and end with e. Option d, echo *a*e*, is wrong because it matches names that merely contain an a somewhere before an e, not names that start with a and end with e.",
+        "Option a, ls | grep 'a.*e', is wrong because the unanchored pattern also matches names such as cat_dee that do not start with a and end with e. Option b, grep 'a.*e' with no file or pipe, is wrong because it just waits for standard input and does not list any file or directory names.",
+        "So the only command that finds the names starting with a and ending with e is option c."
+      ]
+    },
+    "se2001-2024-t3-endterm-an-q442": {
+      "model": "claude-haiku-5-5",
+      "value": "6",
+      "steps": [
+        "The toggle function loops i from 1 to 4 and prints \"1\" when i is even (i % 2 equals 0) and \"0\" when i is odd, so one call prints the pattern 0101.",
+        "Each call to toggle therefore prints exactly two 1's (for i = 2 and i = 4).",
+        "The first loop runs toggle three times in sequence (for i in {1..3}), so it prints the pattern 0101 three times in total, giving 6 ones.",
+        "The second loop sends toggle to the background and is not part of the first loop, so its output is not counted. The answer is 6."
+      ]
+    },
+    "se2001-2024-t3-endterm-an-q436": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "A MAC address is six pairs of hex digits separated by five colons. The pattern must allow exactly two hex characters per group, use a colon between groups, and allow the full character set 0-9, A-F and a-f. Remember that in BRE a repeat count needs a backslash before the braces, while in ERE the braces work without one.",
+        "Option a is a BRE: \\([0-9A-Fa-f]\\{2\\}:\\)\\{5\\} repeats the group 'two hex digits then a colon' five times, and the final [0-9A-Fa-f]\\{2\\} adds the sixth pair, so it matches the full format. Option b is an ERE that writes out six copies of [0-9A-Fa-f]{2} separated by colons, which also matches the full format.",
+        "Option c, ..\\(\\:\\)..\\{5\\}, accepts any characters (not only hex digits) and only describes about nine characters, so it does not describe a MAC address. Option d, ([[:digit:]]{2}):{5}[[:digit:]]{2}, applies the {5} repeat only to the colon, so it matches strings like 12:::::34 and leaves out the letters A-F, so it is wrong.",
+        "So the correct options are a and b."
+      ]
+    },
+    "se2001-2024-t3-endterm-an-q437": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "To print a range of lines, you can either take the first 7 lines and then keep only the last 4 of them, or select lines by line number directly with sed or awk.",
+        "Option a works: head -7 passes lines 1 to 7, and tail -4 keeps the last four of those, which are lines 4 to 7. Option c works: sed -n with the address 4,7 and the p command prints only lines 4 to 7 (the space before p is allowed).",
+        "Option d works: awk prints a line only when its record number NR is between 4 and 7 inclusive. Option b is wrong because tail -4 first keeps only the last 4 lines (lines 4 to 7 of a 7-line file, but in general the wrong lines), and the second tail -7 then just returns those same 4 lines, so it does not select lines 4 to 7 of the file in general.",
+        "Options a, c and d all print lines 4 to 7, so they are the correct selections."
+      ]
+    }
+  }
+}

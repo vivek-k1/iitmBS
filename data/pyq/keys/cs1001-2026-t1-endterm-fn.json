@@ -127,6 +127,102 @@
         "In the code as written, the branch for an existing key (line 5) sets the count to 1, and the branch for a new key (line 8) tries to add 1 to a missing entry. So the two branches are swapped, and the code gives wrong counts.",
         "Interchanging lines 5 and 8 fixes this, because the existing-key branch then adds 1 and the new-key branch sets 1. Negating the condition to if(not iskey(A, X.Author)) also fixes it, because the branches then run on the correct cases. Swapping lines 4 and 7 does not fix anything, and the code is not correct as it stands. So the correct options are a and c."
       ]
+    },
+    "cs1001-2026-t1-endterm-fn-q17": {
+      "model": "claude-haiku-5-5",
+      "value": "35",
+      "steps": [
+        "The procedure returns 0 if the lists have different lengths. Otherwise, when both lists have length 1 it returns first(X) times first(Y), and in all other cases it returns first(X) times last(Y) plus the result on rest(X) and init(Y).",
+        "Both lists have length 3, so the recursion applies. The first call adds 2 times 6 = 12 (first of [2, 3, 4] and last of [5, 1, 6]) and recurses on [3, 4] and [5, 1].",
+        "The second call adds 3 times 1 = 3 and recurses on [4] and [5]. Both lists now have length 1, so the base case returns 4 times 5 = 20.",
+        "Adding the parts gives 12 + 3 + 20 = 35, so the value of S at the end is 35."
+      ]
+    },
+    "cs1001-2026-t1-endterm-fn-q15": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Read the edges from the picture: 0-1, 0-2, 0-3, 0-4, 1-2, 2-3, 2-4, 3-4. A clique is a set of vertices where every pair is joined by an edge, and the degree of a vertex is the number of edges touching it.",
+        "Vertex 2 is joined to 0, 1, 3 and 4, so its degree is 4. Vertices 0 and 2 are joined by an edge, so they form a clique of size two.",
+        "The vertices {0, 2, 3, 4} are all pairwise adjacent, so they form a clique of size four. That makes the claim that the largest clique has size 3 false, and there are five triangles, not three, so the claim of 3 cliques of size three is also false. The correct options are b and d."
+      ]
+    },
+    "cs1001-2026-t1-endterm-fn-q9": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "e"
+      ],
+      "steps": [
+        "Each option points at one line, so check each line against what it should do: count letters in every row, then keep the largest count among consonants, which means a running maximum.",
+        "Line 8 tests D[C] < A, which keeps the smallest count rather than the largest, so the comparison must be D[C] > A. Line 9 (A = D[C]) is correct once the comparison is fixed, and line 1 (D = {}, A = 0) is a valid start for counting and for a maximum of non-negative counts.",
+        "Line 16 uses \"not isKey(D, B)\", which sends a new letter into the increment branch (where D[B] does not exist yet) and a repeated letter into the branch that sets it to 1. Deleting \"not\" fixes this. Line 13 (i = 1) matches the 1-based test i ≤ Y.LetterCount, and line 22 (i = i + 1) correctly sits after the if-else, inside the loop.",
+        "The mistakes are in line 8 (the comparison should be D[C] > A) and line 16 (the \"not\" operator should be removed). Options a, c, d and f are correct as written."
+      ]
+    },
+    "cs1001-2026-t1-endterm-fn-q8": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "To find the smallest element, compare the first and last elements of the list: the larger of the two can never be the minimum, so it can be dropped. Here rest(L) removes the first element and init(L) removes the last element.",
+        "If first(L) is greater than last(L), the first element is the larger one, so it should be removed with rest(L). If first(L) is less than or equal to last(L), the last element is the larger one, so it should be removed with init(L).",
+        "Option a does this: when first is less than last it recurses on init(L), and otherwise on rest(L). Option c does this too: when first is greater than last it recurses on rest(L), and otherwise on init(L). Both shrink the list correctly and reach the minimum at the base case.",
+        "Option b is wrong because it removes the first element when first is smaller, which could be the minimum, and option d is wrong because it removes the last element when last is smaller. So the correct choices are a and c."
+      ]
+    },
+    "cs1001-2026-t1-endterm-fn-q14": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "The loop reads the table row by row and builds a temporary list inList for each sentence. Each element of outList is added with outList ++ [inList], so outList collects one inner list per sentence.",
+        "Each row that is not an adjective is added to inList as a [Word, PartOfSpeech] pair. Adjectives are skipped, so every inner list holds the words and parts of speech of one sentence except the adjectives. This makes outList a list of lists, which matches options a and b.",
+        "Option c is wrong because each element of outList covers a whole sentence (ending with a full stop), not a single word. Option d is wrong because outList keeps the non-adjective words, not the adjectives."
+      ]
+    },
+    "cs1001-2026-t1-endterm-fn-q10": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d",
+        "f"
+      ],
+      "steps": [
+        "Trace the loop: LC starts as LA, and each pass removes the first element of LC and appends a copy of the new LC to LB. The loop stops when LC has one element.",
+        "After the passes, LC = [10] and LB = [[50,40,30,20,10], [40,30,20,10], [30,20,10], [20,10], [10]], so LB has length 5.",
+        "Checking the options: length(LB) is 5, not 4, and LC is [10], not [50]. last(LB) is [10], not LA, and first(last(LB)) is 10, not [50]. So options a, b, c and e are false.",
+        "For option d, rest(LB) starts with [40,30,20,10], and init of that is [40,30,20], which is true. For option f, init(LB) starts with [50,40,30,20,10], which is LA, so first(init(LB)) matches, which is true. The correct options are d and f."
+      ]
+    },
+    "cs1001-2026-t1-endterm-fn-q20": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The key fact is that matrixPh[i][j] is set to 1 only when i is not j and the difference diff = D[i].Physics - D[j].Physics lies between 10 and 20 inclusive; every other entry stays 0.",
+        "The difference is antisymmetric: diff for (j, i) is the negative of diff for (i, j). So if matrixPh[i][j] = 1, then diff for (i, j) is between 10 and 20, and diff for (j, i) is between -20 and -10, which is outside the range 10 to 20. Hence matrixPh[j][i] = 0.",
+        "The other options fail: both entries can be 0 when the physics scores differ by less than 10 (so the sum need not be 1, and option a is wrong), a 0 entry does not force the reverse entry to be 1 (options c and e are wrong), and two 1s can never occur together (option d is wrong). The correct statement is option b."
+      ]
+    },
+    "cs1001-2026-t1-endterm-fn-q22": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The pseudocode counts triples (i, j, k) where there is an edge i to j, an edge j to k, i is not equal to k, and there is no direct edge from i to k. So the task is to count such two-edge paths that are not shortcut by a direct edge.",
+        "Reading the graph, the edges are 0->1, 0->3, 1->2, 1->4, 3->2, 2->5, 5->4 and 4->3. For each middle vertex j, pair every in-neighbour i with every out-neighbour k and check whether i->k is missing.",
+        "Middle vertex 1 (in: 0; out: 2, 4) gives 2 pairs, vertex 2 (in: 1, 3; out: 5) gives 2, vertex 3 (in: 0, 4; out: 2) gives 2, vertex 4 (in: 1, 5; out: 3) gives 2, and vertex 5 (in: 2; out: 4) gives 1. Vertex 0 has no incoming edges and gives 0. None of these pairs has a direct edge between i and k, and no pair has i equal to k.",
+        "The total is 2 + 2 + 2 + 2 + 1 = 9, so the final value of count is 9, which is option d."
+      ]
     }
   }
 }

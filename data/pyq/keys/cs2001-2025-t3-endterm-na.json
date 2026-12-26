@@ -1,0 +1,178 @@
+{
+  "paperId": "cs2001-2025-t3-endterm-na",
+  "questions": {
+    "cs2001-2025-t3-endterm-na-q17": {
+      "model": "claude-haiku-5-5",
+      "value": "2",
+      "steps": [
+        "In a B-tree of order 4, a node holds at most 3 keys, so a node that receives a 4th key splits: its middle key moves up to the parent, and the two halves become children of that key.",
+        "Inserting 17, 81 and 31 fills the root to [17, 31, 81]. Inserting 56 overflows it, so 31 moves up as the new root and the leaves become [17] and [56, 81]. Inserting 36 gives [36, 56, 81], and inserting 44 overflows that leaf, so 44 moves up to give root [31, 44] with leaves [17], [36], [56, 81].",
+        "Inserting 21 gives [17, 21], 90 gives [56, 81, 90], and 6 gives [6, 17, 21]. Inserting 85 overflows [56, 81, 85, 90], so 81 moves up into the root, which becomes [31, 44, 81] with four leaves [6, 17, 21], [36], [56], [85, 90].",
+        "The final tree has only two levels: the root [31, 44, 81] and the leaf level below it. So the height is 2 when counted as the number of levels (it would be 1 if counted as the number of edges from root to leaf)."
+      ]
+    },
+    "cs2001-2025-t3-endterm-na-q8": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Each INSERT must satisfy every column rule: roll_no must be unique (PRIMARY KEY), name must be present (NOT NULL) and at most 6 characters (VARCHAR(6)), and age must be greater than 18 (CHECK).",
+        "Statement 2 fails because 'Hemanta' has 7 characters, which is longer than VARCHAR(6). Statement 3 fails because name is NOT NULL and no name is given. Statement 5 fails because age 18 is not greater than 18.",
+        "Statement 7 fails because roll_no 1 already exists from statement 2, which was rejected, so roll_no 1 is still free and the row (1, 'Raj', 25) is inserted. Statement 8 inserts (4, 'Samir', 25), which is valid since roll_no 4 is not yet used.",
+        "The rows that remain are (3, 'Samir', 22), (5, 'Asim', 25), (1, 'Raj', 25) and (4, 'Samir', 25), so the query returns roll_no 3, 5, 1, 4 in that order. This matches the table in option c."
+      ]
+    },
+    "cs2001-2025-t3-endterm-na-q10": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "A table that holds a foreign key must be created after the table it refers to. So the order only has to respect the arrows in the diagram.",
+        "The arrows show that points_table.team_id refers to teams.team_id, and schedule.team_1 and schedule.team_2 refer to teams. Also, results.match_id refers to schedule.match_id. So teams must come first, schedule must come before results, and points_table must come after teams.",
+        "Option b puts schedule first and option c puts results first, so both create tables before the tables they reference. Options a (teams, points_table, schedule, results) and d (teams, schedule, points_table, results) both satisfy every dependency, so the correct choices are a and d."
+      ]
+    },
+    "cs2001-2025-t3-endterm-na-q20": {
+      "model": "claude-haiku-5-5",
+      "value": "5",
+      "steps": [
+        "Each entity type becomes its own relation, and a multivalued attribute needs a separate relation. A many-to-many relationship also needs its own relation, while a many-to-one relationship can be folded into the many side as a foreign key.",
+        "The three entities Department, Project and Employee give three relations. Phone_no is multivalued, so it needs a separate relation (for example Employee_Phone) with Emp_ID and Phone_no.",
+        "Works_On is many-to-many (each employee on many projects, each project with many employees), so it needs its own relation with Emp_ID and Proj_ID as the key. Belongs_To is many-to-one with each employee in exactly one department, so it is absorbed into Employee as a Dept_ID foreign key and adds no relation.",
+        "Total: Department, Project, Employee, Employee_Phone and Works_On, which is 3 + 1 + 1 = 5 relations. The minimum number of relations is 5."
+      ]
+    },
+    "cs2001-2025-t3-endterm-na-q16": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A bitmap index stores one bit per table row, with a 1 where the row has the given value. To find rows matching two conditions, build each bitmap and combine them with AND (both conditions) or OR (either condition).",
+        "Project = ProjectA is true for rows 1, 2, 5 and 6, so its bitmap is 11001100. Skill = SQL is true for rows 2, 4, 6 and 8, so its bitmap is 01010101.",
+        "Combining them with AND gives 11001100 AND 01010101 = 01000100, which marks rows 2 and 6 (Surya and Sanjay). These are exactly the ProjectA employees with the SQL skill, so option b is correct. Option a uses OR, which would return too many rows, and options c and d use bitmaps that do not represent ProjectA and SQL."
+      ]
+    },
+    "cs2001-2025-t3-endterm-na-q18": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c",
+        "d"
+      ],
+      "steps": [
+        "Recovery after a crash uses the log: transactions with a commit record are redone, and transactions with no commit record (still active) are undone, starting from the last checkpoint.",
+        "The log has Commit T1 and Commit T0, so T0 and T1 are committed and must be redone. T2 has a start record but no commit record, so T2 is active at the crash and must be undone.",
+        "Checking the options: T1 is redone, so 'no undo or redo for T1' is false; T2 is only undone, not redone, so 'redo on both T1 and T2' is false; 'undo in T2' is true; 'redo on both T0 and T1' is true.",
+        "The true statements are: undo is performed in T2, and redo is performed on both T0 and T1."
+      ]
+    },
+    "cs2001-2025-t3-endterm-na-q2": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A candidate key must determine every attribute, and any attribute that never appears on the right side of a functional dependency must belong to every key. Check which attributes are never determined by others.",
+        "Book_Id and Edition never appear on the right side of any dependency, so every key must contain both. The closure of {Book_Id, Edition} is all 8 attributes: Book_Id gives Title, Author; Title, Author gives ISBN; ISBN gives Publisher; Publisher gives Category; Category gives Price. So {Book_Id, Edition} is the only candidate key, giving 1 candidate key.",
+        "A super key is any set containing a candidate key. Since {Book_Id, Edition} is required, the other 6 attributes (Title, Author, Publisher, Category, Price, ISBN) can each be present or absent freely, giving 2^6 = 64 super keys.",
+        "So there is 1 candidate key and 64 super keys, which is option a."
+      ]
+    },
+    "cs2001-2025-t3-endterm-na-q12": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The key is to read what each subquery returns. ORDER BY salary DESC LIMIT 1 OFFSET 2 skips the two highest salaries and returns the next one, so it gives the third highest salary in the department. MAX(join_date) over the same department gives the most recent hire date in that department.",
+        "The query keeps employees whose salary is strictly greater than that third highest department salary AND whose join_date is earlier than the department's latest join_date. Both conditions are evaluated within the employee's own department, because each subquery filters on e.dept_id.",
+        "Option c matches this exactly: earning more than the third highest salary in the department, and joining before the most recent hire in the same department. Option a is wrong because it uses the second highest salary and a company-wide latest hire. Option b is wrong because it uses the highest salary. Option d is wrong because it reverses both conditions."
+      ]
+    },
+    "cs2001-2025-t3-endterm-na-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "F covers G only if every dependency in G can be derived from F, which means checking each one's closure under F. Likewise, G covers F only if every dependency in F follows from G.",
+        "Under F, the closure of A is {A, B, C, D, E, F}, so A -> BCD holds. The closure of C is {C, A, B, D, E}, so C -> E holds. But the closure of E under F is just {E}, so E -> F cannot be derived. Hence F does not cover G.",
+        "Under G, the closure of B is just {B}, since no dependency in G has B on the left side. So B -> CD cannot be derived from G, and G does not cover F.",
+        "Since neither set covers the other, they are not equivalent either. So the correct statement is that neither F covers G nor G covers F, which is the last option."
+      ]
+    },
+    "cs2001-2025-t3-endterm-na-q14": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Under basic timestamp ordering, a read or write is rejected when the transaction's timestamp is older than the item's write timestamp (for reads) or older than its read or write timestamp (for writes). Track the largest read and write timestamps seen for each item.",
+        "Process the schedule with TS(T1)=2, TS(T2)=6, TS(T3)=13. R3(B) and R3(C) set the read timestamps of B and C to 13. W2(A) is allowed and sets the write timestamp of A to 6.",
+        "W1(B) is rejected because T1's timestamp 2 is older than the read timestamp 13 already set on B by T3, so T1 must roll back. W2(C) is rejected because T2's timestamp 6 is older than the read timestamp 13 set on C by T3, so T2 must roll back.",
+        "R1(A) would also be rejected because the write timestamp of A is 6, which is newer than T1's timestamp 2. T3 never conflicts with a newer operation, so only T1 and T2 roll back, which matches the option saying T1 and T2 need to roll back."
+      ]
+    },
+    "cs2001-2025-t3-endterm-na-q21": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "To insert a key into a binary search tree, start at the root and compare the key with each node: go left if the key is smaller, go right if it is larger, until you reach an empty spot where the new node goes.",
+        "Start at 24. Since 88 is greater than 24, move right to 60. Since 88 is greater than 60, move right to 72. Since 88 is greater than 72, move right to 96.",
+        "At 96, 88 is smaller, so move left to 84. Since 88 is greater than 84 and 84 has no right child, 88 is placed as the right child of 84.",
+        "The nodes visited in order are 24, 60, 72, 96, 84, then the new node 88. This matches the sequence in the option that lists 24, 60, 72, 96, 84, 88."
+      ]
+    },
+    "cs2001-2025-t3-endterm-na-q19": {
+      "model": "claude-haiku-5-5",
+      "value": "6",
+      "steps": [
+        "A full recovery needs the last full backup, the most recent differential backup, and every incremental backup taken after that differential, all completed before the failure. Since the failure is on the 17th before that day's backup finishes, the latest usable backup is from the 16th.",
+        "The last full backup is on Monday the 1st. The most recent differential before the 17th is on Friday the 12th, and the Wednesday 17th differential never completed, so it cannot be used.",
+        "After the 12th differential, the incremental backups on the 13th, 14th, 15th and 16th must be loaded, which is 4 sets.",
+        "Total sets to load: 1 full + 1 differential (12th) + 4 incrementals (13th to 16th) = 6."
+      ]
+    },
+    "cs2001-2025-t3-endterm-na-q13": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c",
+        "d"
+      ],
+      "steps": [
+        "Two-phase locking can only produce conflict serializable schedules, so first test conflict serializability by building a precedence graph from conflicting operations on the same item (at least one write, different transactions, in order).",
+        "In S1, W1(C) comes before R3(C), giving T1 to T3, but R3(C) comes before the second W1(C), giving T3 to T1. This cycle means S1 is not conflict serializable, so S1 cannot be two-phase lockable either. Options a and b are wrong.",
+        "In S2, the conflicts are R2(A) before W1(A), giving T2 to T1, and W3(C) before W2(C), giving T3 to T2. The graph has no cycle, so S2 is conflict serializable. Option c is correct.",
+        "S2 can also be produced by 2PL. Lock B, read and write B, then lock A and write it for T1 only after T2 releases A. T2 locks A before its read and locks C after T3 releases it, then releases both after its last write. T3 locks and releases C at once. Every transaction locks all its items before releasing any, so option d is correct. The correct options are c and d."
+      ]
+    },
+    "cs2001-2025-t3-endterm-na-q11": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The captain is stored in the captain column of the teams table, so changing it requires an UPDATE statement with the standard form UPDATE table SET column = value WHERE condition.",
+        "The row to change is the one whose team_name is 'Mumbai Indians', so the WHERE clause must filter on team_name.",
+        "The statement 'update teams set captain = 'Hardik Pandya' where team_name = 'Mumbai Indians'' follows that form exactly. The other options are invalid: option b puts WHERE before SET, option c adds the extra keyword TABLE after UPDATE, and option d uses ALTER, which changes table structure rather than row data. So option a is the answer."
+      ]
+    },
+    "cs2001-2025-t3-endterm-na-q3": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A canonical cover is obtained by removing extraneous attributes from left and right sides, then removing any dependency that follows from the others, after splitting right sides into single attributes and merging them back where the left sides match.",
+        "No left-side attribute is extraneous: P alone or S alone does not determine Q or R, and Q, R, PS have no reducible attributes. Splitting gives Q->P, PS->Q, PS->R, R->P, R->Q, R->S.",
+        "R->P is redundant because R->Q and Q->P give R->P. Once it is removed, PS->Q is redundant because PS->R and R->Q give PS->Q. Neither R->Q nor R->S nor Q->P nor PS->R can be removed.",
+        "What remains is Q->P, PS->R, R->Q, R->S, which merges to Q->P, PS->R, R->QS. This is option a. Option b wrongly keeps PS->Q, option c keeps the redundant R->P, and option d wrongly uses S->R."
+      ]
+    }
+  }
+}

@@ -1,0 +1,184 @@
+{
+  "paperId": "se2001-2023-t3-quiz2-na",
+  "questions": {
+    "se2001-2023-t3-quiz2-na-q250": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The find command lists the paths of files whose names end in .doc under Documents. The pipe passes those path lines to grep -v, which keeps only the lines that do NOT contain the text 102421.",
+        "Because grep only sees the path text printed by find, it filters on the file name (path), not on the file contents. So option b, which mentions content, is wrong.",
+        "xargs -I{} then runs mv on each remaining path, moving those .doc files into the OfficeFiles folder. Option c is wrong because it moves the files that match, not the ones that do not match.",
+        "So the command moves all .doc files from the Documents folder whose name does not match 102421 to the OfficeFiles folder, which is option d."
+      ]
+    },
+    "se2001-2023-t3-quiz2-na-q244": {
+      "model": "claude-haiku-5-5",
+      "value": "6",
+      "steps": [
+        "Symbolic links store a path that is resolved when used, and a relative link path is resolved from the directory that contains the link. So the key is to find which real file dir1/file1_s3 points to at the moment of the echo.",
+        "After mv ../file1 ., the original file is inside dir1. Then echo 1 > ../file1 creates a new file1 in the parent directory, and echo 2 > file1 overwrites only the copy inside dir1. The parent directory's file1 therefore holds 1.",
+        "The link dir1/file1_s3 was made with the target ../file1. Written from dir1, that resolves to the parent directory's file1, so echo 6 > ./dir1/file1_s3 overwrites that file with 6, which is the file cat ./file1 reads.",
+        "The output is 6. The later cp commands only copy files into dir2 and do not change the contents of the parent file1."
+      ]
+    },
+    "se2001-2023-t3-quiz2-na-q243": {
+      "model": "claude-haiku-5-5",
+      "value": "2",
+      "steps": [
+        "Track each file as a name pointing to an inode: hard links share one inode, and symbolic links store a path that is resolved when used.",
+        "After the moves and writes, dir1/file1 holds the text 2 and the root file1 holds the text 1. The link file1_s3 inside dir1 is a symbolic link to ../file1, which means the root file1, not dir1/file1.",
+        "So echo 5 > ./dir1/file1_s3 overwrites the root file1 with 5, and dir1/file1 is left unchanged. Reading ./dir1/file1 then prints the content 2."
+      ]
+    },
+    "se2001-2023-t3-quiz2-na-q245": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "e"
+      ],
+      "steps": [
+        "The awk program keeps two sums: arr1 is indexed by NR % 2 (the line number mod 2) and arr2 is indexed by $1 % 2 (the value mod 2), and each adds the value $1. In this file each line holds its own number, so NR and $1 are equal.",
+        "Even values 2, 4, 6, 8, 10 add up to 30 and odd values 1, 3, 5, 7, 9 add up to 25. Index 0 collects the even numbers and index 1 collects the odd numbers, so arr1[0] = 30, arr1[1] = 25, arr2[0] = 30 and arr2[1] = 25.",
+        "The END block prints each key with arr1[i] minus arr2[i]. For key 0 that is 30 - 30 = 0, and for key 1 that is 25 - 25 = 0, so the output is the pair lines '0 0' and '1 0'. This matches the option showing '0 0' above '1 0', while the other options show a 1 in the second column or the wrong pairing."
+      ]
+    },
+    "se2001-2023-t3-quiz2-na-q249": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "The -n option stops sed from printing every line automatically, so only lines explicitly selected with the p command are shown. Without -n, every line of the file is printed as well.",
+        "Option a has no -n, so the whole file is printed, with lines 6 and 8 printed twice. Option d uses the range 6,8p, which prints lines 6, 7 and 8, so it shows an extra line.",
+        "Options b and c both use -n with 6p and 8p, so only lines 6 and 8 are shown. Option b writes the commands as 8p;6p, but sed reads the file in order and applies each command as it reaches the line, so line 6 still comes out before line 8.",
+        "So the correct answers are b and c."
+      ]
+    },
+    "se2001-2023-t3-quiz2-na-q241": {
+      "model": "claude-haiku-5-5",
+      "value": "1",
+      "steps": [
+        "Remember that a hard link shares the same inode as the original file, so writing through a hard link changes the file's contents everywhere, while mv keeps the inode, and a redirection to a name that no longer exists creates a brand-new file.",
+        "Trace the script: file1_h1 is a hard link to the original file1 (content 0). Then mv ../file1 . moves that inode into dir1, so file1_h1 still points to it. The command echo 1 > ../file1 creates a new file1 in the home directory with content 1, which is separate from the moved inode.",
+        "The later echo 2 > file1 runs inside dir1 and overwrites the moved inode, so the old file is now 2. The copy commands in the home directory do not change the home file1, which remains with content 1.",
+        "The question's command echo 3 > file1_h1 writes into the hard-linked inode, which is now dir1/file1, and not into the home file1. So the home file1 still holds 1, and cat ./file1 prints 1."
+      ]
+    },
+    "se2001-2023-t3-quiz2-na-q242": {
+      "model": "claude-haiku-5-5",
+      "value": "1",
+      "steps": [
+        "Track each file by its inode. Hard links share one inode, and a relative symbolic link is resolved from the directory where the link sits, so a link can point to a different file after moves or cd commands.",
+        "After mv ../file1 ., the original file (content 0, later changed to 2 in dir1) is in dir1. Then echo 1 > ../file1 creates a new file1 in the top directory with content 1, and that is the file1 which the top-level cat reads.",
+        "In the final command, ./dir1/file1_s1 does not exist, because file1_s1 is a symbolic link in the top directory, not in dir1. So the redirection creates a new regular file dir1/file1_s1 containing 4 and does not touch the top-level file1, which still holds 1.",
+        "The output of cat ./file1 is 1."
+      ]
+    },
+    "se2001-2023-t3-quiz2-na-q251": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "The task is to print only the text between the <p> and </p> tags, leaving out the lines that contain the tags themselves. A range from a line matching <p> to a line matching </p> selects the tag lines too, so each option must also filter those lines out.",
+        "Option a prints the range with sed -n '/<p>/,/<\\/p>/p' without any filter, so it outputs the <p> line, the abcd line and the </p> line. That is wrong.",
+        "Option c tries to skip the tag lines with negated addresses, but the inner range stays open through the </p> line, so the output still includes the closing tag line. That is wrong.",
+        "Option b works: inside the <p> to </p> range, it prints only lines that match neither <p> nor </p>, which leaves just the abcd line. Option d also works: awk selects the range, then grep -v \"<\" removes every line containing a tag, which again leaves only abcd. So the correct answers are b and d."
+      ]
+    },
+    "se2001-2023-t3-quiz2-na-q248": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The pattern /^[^0-9].*[0-9].*$/ matches a line only if its first character is not a digit and some digit appears later in the same line. The END block then prints FILENAME and the matched lines stored in arr, joined with \":::\".",
+        "Work through the regex: ^[^0-9] forces the first character to be a non-digit, and .*[0-9] requires a digit somewhere after it. So a line like \"abc 5\" matches, while \"5abc\" (starts with a number) and \"abc\" (no digit) do not.",
+        "The option saying lines that start with numbers is wrong because the pattern explicitly rejects lines beginning with a digit. The option saying lines that start and end with numbers is wrong for the same reason, and the one about ending with numbers is wrong because the pattern does not require the line to end in a digit.",
+        "So the program prints the filename followed by all lines that have a number in them but not at the beginning, which is option d."
+      ]
+    },
+    "se2001-2023-t3-quiz2-na-q252": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "A range pattern such as /<p>/,/<\\/p>/ prints every line from the first line containing an opening p tag through the first line containing a closing p tag, so the content lines inside the paragraphs are kept.",
+        "Options b and c print nothing useful. Their inner condition excludes every line that contains <p> or </p>, and in this file every line inside the paragraphs contains one of those tags, so no content is printed. Option c also has a malformed address (a comma after the negated pattern).",
+        "Options a and d both print the lines from the first <p> to the closing </p>, which include the text efgh and ijkl. Their second command then strips the p tags from those lines, leaving the text between them. The substitution is meant to remove the tags including the slash, so the expected result is the bare paragraph text.",
+        "So the correct commands are a and d, which are the same pipeline written with sed and awk for the range."
+      ]
+    },
+    "se2001-2023-t3-quiz2-na-q246": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The exit status of a test command is 0 when the condition is true and 1 when it is false, and $? holds the status of the last command run.",
+        "In the first line, [ a = a ] is true and [ 1 -ne 2 ] is also true, so the && gives status 0, which sets v1=0.",
+        "In the second line, [[ a = a && 1 -ne 2 ]] is a valid double-bracket test; a = a is true and 1 -ne 2 (1 is not equal to 2) is true, so the whole test is true with status 0, which sets v2=0.",
+        "So the echo prints $((0 + 0)), which is 0."
+      ]
+    },
+    "se2001-2023-t3-quiz2-na-q255": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c",
+        "d"
+      ],
+      "steps": [
+        "Think about what each part of a pipeline does: grep selects lines matching a pattern, grep -o prints only the matched text, and egrep, sed or cut can strip the leading label and colon so that only the value remains.",
+        "Options a and b fail at the first step. In option a, grep receives the pattern model and treats name as a filename, so it prints whole lines containing model, such as the model : 126 line. In option b, the pattern model_name has an underscore, but the file says model name with a space, so nothing matches.",
+        "Options c and d both first select the line model name : Intel(R) Core(TM) i5-1035G1 CPU @ 1.00GHz. Then egrep -o \":.*\" keeps only the text from the colon onwards, and that is where they differ: option c removes the colon with sed, and option d cuts at the colon with cut -d: -f2-. Both leave the same value, with a leading space before Intel, so both retrieve the model name.",
+        "Therefore the correct options are c and d."
+      ]
+    },
+    "se2001-2023-t3-quiz2-na-q239": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "The command cd - switches the shell between two directories: the current one and the previous one. Each run swaps them, so repeated runs alternate between the two.",
+        "Before the loop, the current directory is /var and the previous directory is /home/pinky, since the earlier cd /var moved the shell away from /home/pinky.",
+        "The loop runs cd - eleven times. After the first run the shell is in /home/pinky, after the second it is back in /var, and so on. An odd number of swaps leaves it in the starting-previous directory, /home/pinky.",
+        "So the final pwd prints /home/pinky."
+      ]
+    },
+    "se2001-2023-t3-quiz2-na-q254": {
+      "model": "claude-haiku-5-5",
+      "value": "3",
+      "steps": [
+        "A command ending in & runs in the background, so the script moves on immediately. Each background sleep stays alive for its full number of seconds, while echo commands finish at once.",
+        "The line echo three && echo four || echo five && echo six runs in the foreground. Since echo three and echo four both succeed, echo five is skipped and echo six runs, so this line finishes almost instantly and adds no background process.",
+        "The background jobs are sleep 1, echo two, sleep 6, sleep 2, sleep 7 and sleep 12. By 5 seconds, sleep 1, sleep 2 and echo two have finished, which leaves sleep 6, sleep 7 and sleep 12 still running.",
+        "So 3 background processes are still running after 5 seconds."
+      ]
+    },
+    "se2001-2023-t3-quiz2-na-q240": {
+      "model": "claude-haiku-5-5",
+      "value": "2",
+      "steps": [
+        "Track which inode each name refers to. The command mv ../file1 . moves the original file (the one holding 0, which also has the hard link file1_h1) into dir1, so dir1/file1 is that same inode.",
+        "After the move, echo 1 > ../file1 creates a brand-new file1 in the parent directory, and echo 2 > file1 writes into the current directory's file1, which is the moved inode. So the moved inode now holds 2, while the new root file1 holds 1.",
+        "The cp commands only copy data into dir2 and do not change dir1/file1. Therefore cat ./dir1/file1 prints the content of the moved inode, which is 2."
+      ]
+    },
+    "se2001-2023-t3-quiz2-na-q253": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "The first sed (or awk) command selects only the lines that contain both an opening <p> and a closing </p> tag. In index.html, that is just the line with mnop.",
+        "Option a and option d both use the same idea: a grep-style filter for lines containing <p>...</p>, followed by a substitution that deletes the <p> and </p> tags. The pattern <?/?p> in the extended regex matches both tags, so only mnop remains.",
+        "Options b and c use a sed range from /<p>/ to /<\\/p>/ and then print lines that do not match <p>. On this file the range is a single line that contains <p>, so the negated match prints nothing. Their syntax is also malformed (for example, a '{' followed directly by '<p>/!'), so they do not extract the content.",
+        "Options a and d are the correct answers. Each prints mnop, which is the content between <p> and </p>."
+      ]
+    }
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "paperId": "cs2001-2024-t1-quiz2-na",
+  "questions": {
+    "cs2001-2024-t1-quiz2-na-q100": {
+      "model": "claude-haiku-5-5",
+      "value": "32",
+      "steps": [
+        "A sector address is made of the bits that select the platter surface, the track and the sector. If 22 bits identify one sector, the disk holds 2^22 sectors in total.",
+        "Each surface has 128 tracks times 512 sectors per track = 2^7 x 2^9 = 2^16 sectors. So the total number of surfaces is 2^22 / 2^16 = 2^6 = 64.",
+        "Each platter has two recording surfaces, so the number of platters is 64 / 2 = 32. As a check, the capacity is 2^22 sectors x 256 bytes = 2^30 bytes = 1 GB."
+      ]
+    },
+    "cs2001-2024-t1-quiz2-na-q101": {
+      "model": "claude-haiku-5-5",
+      "value": "9",
+      "steps": [
+        "Under LRU, when the buffer is full and a block that is not in it is requested, the block that was used least recently is evicted. Count a miss each time a requested block is not already in the buffer.",
+        "The first three references (4, 5, 2) fill the empty buffer, giving 3 misses. The next reference, 5, is already in the buffer, so it is a hit and the recency order becomes 4 (oldest), 2, 5 (newest).",
+        "Each later reference to 3 evicts 4, then 4 evicts 2, then 2 evicts 5, then 5 evicts 3, then 3 evicts 4, and then 4 evicts 2. Each of these is a miss, which adds 6 more misses.",
+        "Only the single hit on the second 5 occurs among the 10 references, so the total is 3 + 6 = 9 misses."
+      ]
+    },
+    "cs2001-2024-t1-quiz2-na-q92": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "We know exactly one of D(P) and D(Q) is in 3NF and the other is in 2NF, but not which is which. So we only need one bit of information: which of the two is the 3NF one.",
+        "Test whether one of them (say D(P)) is in 3NF. If it passes, D(P) is 3NF and D(Q) must be the 2NF one. If it fails, D(P) must be the 2NF one and D(Q) is the 3NF one.",
+        "Testing 2NF on one relation would not settle it, because a 3NF relation is also in 2NF, so a pass could mean either case. Testing both for 3NF is more than needed. So the minimal correct test is whether one of them is in 3NF."
+      ]
+    },
+    "cs2001-2024-t1-quiz2-na-q103": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A binary decomposition R1, R2 is lossless exactly when the common attributes R1 ∩ R2 functionally determine all of R1 or all of R2 under the given dependencies (the closure of the common attributes must contain one whole side).",
+        "Option c splits R into R1(P,Q,R,S) and R2(S,T,U,V), with common attribute S. Compute S+: S → P, Q (from S → PQ), then Q → R, so S+ contains P, Q, R; then P → T, so T is included; then T → U, V, so U and V are included. Hence S+ contains S,T,U,V, i.e. all of R2, so the decomposition is lossless.",
+        "Option a shares R, which appears on no left side, so R+ = {R} and it is not lossless. Option b shares U, which never appears on a left side, so U+ = {U}, not lossless. Option d shares U, again U+ = {U}, not lossless. So the only lossless decomposition is option c."
+      ]
+    },
+    "cs2001-2024-t1-quiz2-na-q104": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Find the candidate keys by computing attribute closures. P+ = {P,T,U,V,S,Q,R}, which is all attributes, so P is a key. Likewise S+, T+ and V+ each cover all attributes, so S, T and V are keys too. These four single-attribute keys are the only candidate keys, so the prime attributes are P, S, T and V.",
+        "Check 2NF. Every candidate key has only one attribute, so no non-prime attribute can depend on part of a key. The relation is therefore in 2NF.",
+        "Check 3NF. The dependency Q -> R has Q as a non-superkey (Q+ = {Q,R}) and R as a non-prime attribute, so it is a transitive dependency that violates 3NF. The relation is not in 3NF, so the highest normal form is 2NF, which is option a."
+      ]
+    },
+    "cs2001-2024-t1-quiz2-na-q99": {
+      "model": "claude-haiku-5-5",
+      "value": "1",
+      "steps": [
+        "Attributes that never appear on the right side of any functional dependency must be part of every candidate key. Here A, C and D never appear on a right-hand side, so every candidate key must contain A, C and D.",
+        "Compute the closure of {A, C, D}: A gives B (A to B), so we have A, B, C, D; then CD gives E; then E gives F. The closure is {A, B, C, D, E, F}, which is all of R, so {A, C, D} is a superkey.",
+        "Since every candidate key must contain A, C and D, and {A, C, D} is already a superkey, no other set can be a minimal key. So R has exactly one candidate key, {A, C, D}, and the total number of candidate keys is 1."
+      ]
+    },
+    "cs2001-2024-t1-quiz2-na-q93": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The only attribute shared by R1(X, Y, Z) and R2(P, Q, R, S, Z) is Z, so the join matches tuples on equal Z values. Whether a join can produce many or few rows depends on whether Z is unique in R2.",
+        "Z is a key of R2: from Z → P, P → QR, R → S we get Z+ = {Z, P, Q, R, S}, which is all of R2's attributes. So no two tuples of R2 share a Z value, and each tuple of R1 can match at most one tuple of R2.",
+        "Maximum: since each of the 60 tuples of R1 joins with at most one R2 tuple, the join has at most 60 tuples, and this is reached when every Z value of R1 appears in R2.",
+        "Minimum: the join can be empty if no Z value of R1 appears among R2's Z values, which is possible because the data can be chosen that way. So the minimum is 0.",
+        "Maximum 60 and minimum 0 is option a."
+      ]
+    },
+    "cs2001-2024-t1-quiz2-na-q94": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Two rules decide this. B -> C means every B value has exactly one C value, so the two rows with B = b2 must share the same C value. A -> BC means that, for a fixed A, the (B,C) pairs and the D values must combine as a full cross product, so every (B,C) pair must appear with every D value.",
+        "Since rows 2 and 3 have B = b2, the FD forces X = c2. Option c (X = c1) breaks this, because row 3 has b2 with c2.",
+        "Option a (X=c2, Y=d1, P=b2, Q=c2) fails the MVD: the (B,C) pairs are (b1,c1) and (b2,c2) and the D values are d1 and d2, so the cross product needs (b1,c1,d2) too, which is missing. Option b (Y=d2, P=b2, Q=c2) fails in the same way, with only two distinct tuples for a required four.",
+        "Option d (X=c2, Y=d1, P=b1, Q=c1) gives the rows (a1,b1,c1,d1), (a1,b2,c2,d2), (a1,b2,c2,d1), (a1,b1,c1,d2). The FD B -> C holds, and the (B,C) pairs {(b1,c1), (b2,c2)} combine fully with {d1, d2}, so A -> BC holds. The answer is option d."
+      ]
+    },
+    "cs2001-2024-t1-quiz2-na-q95": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "A functional dependency X -> Y holds on a table instance only if any two rows that have the same value for X also have the same value for Y. A single counterexample rules it out.",
+        "CarID -> CarName holds because every CarID is unique, so no two rows share a CarID. Country -> Price also holds: both Italy rows (Ferrari and Alpha Tauri) have price 200000, and both UK rows (McLaren and Aston Martin) have price 120000, while Germany, Sweden and France each appear once.",
+        "Price -> CarName fails because the price 200000 belongs to Ferrari and Alpha Tauri, which have different names. Country -> CarName fails for the same reason: Italy maps to Ferrari and Alpha Tauri.",
+        "So the dependencies that hold on this instance are CarID -> CarName (option a) and Country -> Price (option d)."
+      ]
+    },
+    "cs2001-2024-t1-quiz2-na-q102": {
+      "model": "claude-haiku-5-5",
+      "value": "10",
+      "steps": [
+        "EXCEPT ALL keeps each row as many times as it appears on the left minus the number of times it appears on the right. Set operations like EXCEPT are evaluated left to right, so the query is (first query EXCEPT ALL second query) EXCEPT ALL third query.",
+        "The first query is the cross join of student and course projected to ID. Since there are 5 student IDs and 4 courses, every ID appears 4 times, giving 20 rows. The second and third queries each return the 5 IDs once.",
+        "After the first EXCEPT ALL, each ID appears 4 - 1 = 3 times, giving 15 rows. After the second EXCEPT ALL, each ID appears 3 - 1 = 2 times, giving 10 rows.",
+        "The fetchall result therefore has 10 rows, so the loop counts 10 and the program prints 10."
+      ]
+    },
+    "cs2001-2024-t1-quiz2-na-q98": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "In a BST, each key is placed by comparing it with the nodes on the path from the root: go left if smaller, right if larger. So an insertion order gives the correct tree only if every node lands as a child of the right parent.",
+        "Option a (46, 71, 21, 11, 35, 26, 16, 82, 93, 59, 65, 41, 51) works: 21 and 71 go to the correct sides of 46, 35 becomes the right child of 21, 26 goes left of 35, 16 goes right of 11, and 59 becomes the left child of 71 with 65 to its right and 51 to its left. Option c (46, 21, 71, 35, 11, 26, 16, 82, 93, 59, 65, 41, 51) also builds the same shape, since 35 is inserted directly under 21 before any other node in that subtree.",
+        "Option b is wrong because 26 is inserted before 35, so 26 becomes the right child of 21 and 35 is pushed below it. Option d is wrong because 65 is inserted before 59, so 65 becomes the left child of 71 and 59 ends up below 65 instead of being its parent.",
+        "So the correct insertion orders are a and c."
+      ]
+    },
+    "cs2001-2024-t1-quiz2-na-q105": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "A relation is in 2NF when no non-prime attribute depends on a proper part of a candidate key. So first find the candidate key of FormulaOne, which is (Driver_ID, Race), since its closure covers all six attributes: Driver_ID gives Driver_Name and Team_Name, Team_Name gives Team_Budget, and (Driver_ID, Race) gives Points.",
+        "Driver_ID -> Driver_Name is a violation. Driver_ID is only part of the key, and Driver_Name is a non-prime attribute that depends on it alone, which is a partial dependency.",
+        "Driver_ID -> Team_Name is also a violation for the same reason. Team_Name is non-prime and depends only on the part Driver_ID of the key.",
+        "(Driver_ID, Race) -> Points is fine because it uses the whole key, and Team_Name -> Team_Budget is not a 2NF violation because its left side is a non-prime attribute, not part of the key. That is a transitive dependency, which breaks 3NF rather than 2NF. So the answer is the options with Driver_ID -> Driver_Name and Driver_ID -> Team_Name."
+      ]
+    },
+    "cs2001-2024-t1-quiz2-na-q97": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "Find the candidate key first. The closure of {Album, Song_Name} gives Duration from the third dependency, then Artist from Song_Name, then Genre from Artist, so it covers all attributes and (Album, Song_Name) is the candidate key. Song_Name and Album are prime; Artist, Genre and Duration are non-prime.",
+        "A relation is in 2NF only if no non-prime attribute depends on a proper subset of a candidate key. Song_Name is a proper subset of the key and Song_Name -> Artist, so this is a partial dependency. The relation is therefore not in 2NF, but it is in 1NF because all values are atomic.",
+        "Option a (the relation is in 2NF) is FALSE, and option c (the relation is in 1NF) is TRUE. Option d (Song_Name -> Artist violates 2NF) is TRUE because it is the partial dependency just described.",
+        "Option b is FALSE: Artist -> Genre is a transitive dependency, not a partial one, because Artist is not a proper subset of the key. So the false statements are a and b."
+      ]
+    },
+    "cs2001-2024-t1-quiz2-na-q106": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A relation is in 2NF when no non-prime attribute depends on only part of a candidate key. Here the candidate key is (Driver_ID, Race), so any attribute that depends on Driver_ID alone, such as Driver_Name, Team_Name or Team_Budget, is a partial dependency that must be removed.",
+        "Splitting the table as in the first option gives Drivers(Driver_ID, Driver_Name), Races(Driver_ID, Race, Points) and Teams(Driver_ID, Team_Name, Team_Budget). Each table's key is either a single attribute (Driver_ID) or the full key (Driver_ID, Race), so no partial dependencies remain.",
+        "The second option still keeps Team_Name in Races, which depends only on Driver_ID, so a partial dependency survives. The third option loses Team_Name and Race information and is lossy. The fourth option ties Driver_Name to Team_Name, which is not a valid dependency, so it is also wrong.",
+        "The decomposition that achieves 2NF is option a: Drivers (Driver_ID, Driver_Name), Races (Driver_ID, Race, Points) and Teams (Driver_ID, Team_Name, Team_Budget)."
+      ]
+    }
+  }
+}

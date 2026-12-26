@@ -1,0 +1,227 @@
+{
+  "paperId": "cs2001-2024-t3-endterm-an",
+  "questions": {
+    "cs2001-2024-t3-endterm-an-q221": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Transfer rate is the amount of data read per unit time once the head is positioned, so the seek time does not affect it. Only the rotation period and the data per track matter.",
+        "At 30,000 RPM the disk makes 500 revolutions per second, so one full revolution takes 2 ms. In one revolution the head reads one full track.",
+        "One track holds 400 sectors x 128 bytes = 51,200 bytes, which is 50 KB (using 1 KB = 1024 bytes). Dividing 50 KB by the 2 ms revolution time gives 25 KB/ms.",
+        "The answer is 25 KB/ms (option b). The 50 KB/ms option comes from forgetting that a revolution takes 2 ms, and the 75 and 100 KB/ms options do not follow from these values."
+      ]
+    },
+    "cs2001-2024-t3-endterm-an-q222": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In a B+-tree of order p, every node can have at most p children, so at most p - 1 keys. The minimum fill rule (about half full) applies only to non-root nodes, so it does not limit the root.",
+        "For order 16, the maximum number of keys in any node, including the root, is 15, since a node with 16 keys would need 17 children. The root can therefore hold up to 15 keys.",
+        "If the root is an internal node, it needs at least 2 children, which means at least 1 key. A root that is a leaf can also hold just 1 key, so the minimum for the root is 1.",
+        "The answer is the option with maximum 15 and minimum 1. The option giving 8 as the minimum wrongly applies the half-full rule to the root, and the option with maximum 16 would need 17 children."
+      ]
+    },
+    "cs2001-2024-t3-endterm-an-q223": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Each index block at a level holds up to 25 entries, and each entry points to one block of the level below, so the block count at the next level up is the block count below divided by 25, rounded up.",
+        "L1 has 12,50,000 = 1,250,000 blocks. Then L2 = 1,250,000 / 25 = 50,000 blocks, and L3 = 50,000 / 25 = 2,000 blocks.",
+        "Continuing: L4 = 2,000 / 25 = 80 blocks, and L5 = 80 / 25 = 3.2, rounded up to 4 blocks. So the levels are 50000, 2000, 80 and 4, which matches the first option. The option giving 125000 at L2 is wrong because it divides by 10 instead of 25, and the option with 1 block at L5 is wrong because 80 entries need 4 blocks of 25 entries."
+      ]
+    },
+    "cs2001-2024-t3-endterm-an-q226": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recall how checkpoint-based recovery works: the system scans the log backwards to find the most recent checkpoint record, then only transactions active or committed after that point need attention.",
+        "Statement 1 is correct: transactions committed before the last checkpoint have already had their changes written to disk, so they are ignored during recovery.",
+        "Statement 2 is wrong: transactions still running at the time of failure are uncommitted, so they must be undone (rolled back), not redone. Only committed transactions are redone.",
+        "Statement 3 is correct: recovery scans backwards from the end of the log to locate the most recent checkpoint record. So only Statements 1 and 3 are correct, which is option b."
+      ]
+    },
+    "cs2001-2024-t3-endterm-an-q228": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Recovery depends on where each transaction's commit point falls relative to the checkpoint and the system failure. A transaction that committed after the checkpoint and before the failure must be redone. A transaction still active at the failure must be undone. A transaction that committed before the checkpoint needs no action.",
+        "T2 finished before the checkpoint, so it needs no action. T1 starts and commits after the checkpoint and before the failure, so it must be redone. T3 spans the checkpoint but commits before the failure, so it must be redone too. T4 and T5 are still running when the failure occurs, so both must be undone.",
+        "Option a is wrong because T1 must be redone, not ignored. Option b is correct because T4 and T5 are both incomplete at the failure. Option c is correct because T1 is redone and T4 is undone. Option d is wrong because T2 needs no action and T4 is undone, not redone. So the correct options are b and c."
+      ]
+    },
+    "cs2001-2024-t3-endterm-an-q216": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A B+ tree of order 3 holds at most 2 keys per node. Each insertion that makes a node hold 3 keys forces a split, and an internal node split can cascade upward, so track every overflow.",
+        "Inserting 55, 43 fills one leaf. Inserting 18 overflows it (split 1), giving root [43] over leaves [18] and [43, 55]. Inserting 79 overflows the leaf [43, 55, 79] (split 2), so the root becomes [43, 55].",
+        "Inserting 13 fits in the leaf [18] to make [13, 18]. Inserting 6 overflows the leaf [6, 13, 18] (split 3), pushing 13 up and making the root [13, 43, 55], which has 3 keys and overflows (split 4, an internal split that pushes 43 up to a new root).",
+        "Inserting 96 overflows the leaf [55, 79, 96] (split 5), pushing 79 up into the parent, which has room and does not split again. The total number of node splits is 5, which matches option a."
+      ]
+    },
+    "cs2001-2024-t3-endterm-an-q220": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Storage efficiency is the number of non-redundant data disks divided by the total number of disks. RAID-1 mirrors every disk, and RAID-4 uses one dedicated parity disk.",
+        "RAID-1 keeps a full copy of the data, so only half the disks hold unique data, giving 50%. Treating the 9 disks as mirrored pairs, this is the standard figure of 50%, not 100%.",
+        "RAID-4 with 9 disks has 8 data disks and 1 parity disk, so efficiency is 8/9 = 88.88%, not 50% or 100%. The pair RAID-1 = 50% and RAID-4 = 88.88% is option a."
+      ]
+    },
+    "cs2001-2024-t3-endterm-an-q227": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "In an ER diagram, a one-to-many relationship where the many side has total participation can be folded into the many-side entity: the Account table takes the Bank's ID as a foreign key, and no separate table is needed for Manages.",
+        "In the diagram, the arrow from Manages points to Bank, so each account is managed by exactly one bank while a bank manages many accounts. The double line on the Account side shows that every account must be managed by a bank, so Account is the many side with total participation.",
+        "Option a matches this: Bank(ID, Name, Address), Account(Account_no, Account_type, Balance, ID) with no table for Manages. Option b wrongly merges Bank into Account, option c drops the Bank table, and option d adds an unnecessary separate Manages table."
+      ]
+    },
+    "cs2001-2024-t3-endterm-an-q229": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "The original expression joins employee and department, then selects employees with dob after 1995-04-03 and desg_id 'HOD', then projects emp_id and name. A selection can be pushed into a join only when its attributes all come from one side, and a cascade of selections can be split into separate selections without changing the result.",
+        "Both dob and desg_id belong only to the employee relation, so pushing the whole condition into employee (option a) gives the same result, because the join with department is unchanged. Splitting the condition into two cascaded selections over the join (option c) is also equivalent, since selections commute.",
+        "Option b is not valid because desg_id is not an attribute of department, so the selection on desg_id cannot be applied to department. Option d is also invalid because dob and desg_id do not exist in department, so that selection cannot be applied there. Therefore the correct options are a and c."
+      ]
+    },
+    "cs2001-2024-t3-endterm-an-q233": {
+      "model": "claude-haiku-5-5",
+      "value": "59",
+      "steps": [
+        "In the worst case of block nested loop join, with outer relation of br blocks and inner relation of bs blocks, the block transfers are br + br * bs and the seeks are 2 * br.",
+        "The seek count gives br = 1000 / 2 = 500, which matches the given 500 outer blocks, so the formula is the right one to use.",
+        "Substituting into the transfer count: 500 + 500 * bs = 30000, so 500 * bs = 29500, which gives bs = 59 blocks in the inner relation (department)."
+      ]
+    },
+    "cs2001-2024-t3-endterm-an-q232": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "A functional dependency X → Y holds in a table if no two rows agree on X but differ on Y. To check each option, look for a pair of rows that breaks the rule.",
+        "StudentID → StudentName holds because every StudentID (001 to 007) appears only once, so no two rows share an ID. StudentName, Major → GPA also holds because no two rows share both the same name and the same major, so there is no conflict on GPA.",
+        "Major → GPA fails because the Math rows (Bob 3.6, Alice 3.7, David 3.9) share the same major but have different GPAs. StudentName → Major fails because the two Alice rows have different majors (CS and Math).",
+        "The functional dependencies that hold are: StudentID → StudentName (option a) and StudentName, Major → GPA (option b)."
+      ]
+    },
+    "cs2001-2024-t3-endterm-an-q231": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c",
+        "d"
+      ],
+      "steps": [
+        "To find patient names with a dentist appointment on 15 August 2024, the expression must link three relations: the patient's P_ID to the appointment's P_ID, the appointment's D_ID to the doctor's D_ID, and filter on Specialization = 'Dentist' and Date = '15th August 2024'.",
+        "Option a is wrong: the projection of dentist doctors shares no attribute with Patient, so it is effectively a cross product, and nothing forces the appointment's D_ID to be a dentist. Option b is wrong: its DRC has no join conditions between the Patient, Doctor and Appointment variables, so it also builds a cross product.",
+        "Option c is correct: Doctor joined with Appointment on D_ID, then selected on Specialization and Date, projected to P_ID, and joined with Patient to get P_name. Option d is correct: its TRC ties the patient, doctor and appointment tuples with the same links (a.D_ID = d.D_ID, a.P_ID = p.P_ID) and applies both filters.",
+        "Options c and d are the correct expressions, since both enforce the doctor–appointment and patient–appointment links along with the dentist and date conditions."
+      ]
+    },
+    "cs2001-2024-t3-endterm-an-q215": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Two schedules are conflict equivalent when they contain the same operations and every pair of conflicting operations (same item, different transactions, at least one write) appears in the same relative order in both. Conflict equivalence implies view equivalence, but not the reverse.",
+        "In S1 the order on item X is R1, W1, R2, W2 and on item Y is R3, W3, R1, W1. In S2 the order on X is R1, W1, R2, W2 and on Y is R3, W3, R1, W1. So every conflicting pair appears in the same order in both schedules, and the two schedules are conflict equivalent. This makes statement 1 false and statement 2 true.",
+        "Because the schedules are conflict equivalent, they are also view equivalent. Checking directly: R1(X) reads the initial value and R2(X) reads from W1(X) in both; R1(Y) reads from W3(Y) in both; R3(Y) reads the initial value in both; the final writes are W2(X) and W1(Y) in both. So statement 3 is true and statement 4 is false.",
+        "Statements 2 and 3 are correct, which is the option stating that statements 2 and 3 are correct."
+      ]
+    },
+    "cs2001-2024-t3-endterm-an-q214": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "A schedule is conflict serializable if its precedence graph has no cycle, and then it is also view serializable. So list the conflicting pairs (two operations on the same item, from different transactions, at least one a write) in the order they occur in S.",
+        "On item X, r3(X) comes before w1(X), giving the edge T3 to T1. On item Y, r2(Y) comes before w3(Y), giving the edge T2 to T3. On item Z, w2(Z) comes before both r1(Z) and w1(Z), giving the edge T2 to T1. The read-read pairs such as r1(X) with r3(X) do not conflict.",
+        "The edges are T2 to T3, T3 to T1 and T2 to T1. There is no cycle, so the precedence graph is acyclic and the schedule is conflict serializable. The equivalent serial order is T2, T3, T1.",
+        "Since the schedule is conflict serializable, it is also view serializable. So the only correct statement is that the schedule is both view serializable and conflict serializable. The cyclic-graph claim, the not-view-serializable claim and the view-but-not-conflict claim are all false."
+      ]
+    },
+    "cs2001-2024-t3-endterm-an-q219": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A bitmap index has one bit-vector per distinct value of the indexed column, and each bit-vector has one bit per record of the table. So the column must have exactly 4 distinct values, and the bitmap has 9 bit positions because the table has 9 players.",
+        "Team has only 2 distinct values, type has 3 (BATSMAN, BOWLER, ALLROUNDER), and age has many distinct values, so none of these can give 4 rows. Rating has exactly four distinct values: 6, 7, 8 and 9.",
+        "Checking the bit-vectors against rating: the first row marks records 1 and 5 (AJAY and MARTIN, both rating 7). The second row marks records 2, 3, 6 and 8 (ARIF, JAMES, RAJ and ROBIN, all rating 8). The third row marks record 4 (JHON, rating 9). The fourth row marks records 7 and 9 (RAMESH and ROSS, both rating 6). Every bit matches, so the bitmap is on the rating column."
+      ]
+    },
+    "cs2001-2024-t3-endterm-an-q225": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The EXCEPT operator returns the rows produced by the first SELECT that do not appear in the result of the second SELECT.",
+        "The first query lists every student's ID and name. The second query joins student, takes and course and filters for dept_name = 'Biology', so it returns only students who have taken at least one Biology course.",
+        "Subtracting those students from the full student list leaves students with no Biology course. Option b (who have taken Biology courses) and option c (all Biology courses) are wrong, and option d describes non-Biology courses, which the query never checks.",
+        "So the query returns the ID and name of students who have not taken any course from the Biology department, which is option a."
+      ]
+    },
+    "cs2001-2024-t3-endterm-an-q224": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "A full recovery needs the most recent full backup plus the most recent differential backup taken after it, then any incremental backups made after that differential.",
+        "The full backup is on the 1st. The most recent differential before the failure is on the 25th (Thursday), and that backup had completed before the failure. The incremental backups on the 26th to 28th come after the failure point, so they are not needed.",
+        "So only two backup sets must be loaded: the full backup from the 1st and the differential from the 25th. The answer is 2."
+      ]
+    },
+    "cs2001-2024-t3-endterm-an-q217": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Recovery uses the commit records: a transaction with a Commit record must be redone, and a transaction with no Commit record (here T1) must be undone, restoring the old values from its log entries.",
+        "T0 and T2 have Commit records, so their updates stand: A becomes 800 (T0), C becomes 1000 (T0), and D becomes 690 (T2). T1 has no Commit record, so it is undone.",
+        "Undoing T1 restores B to its oldest old value 500, from the record <T1, B, 500, 750>. Undoing T1's write <T1, D, 690, 710> sets D back to 690, which agrees with T2's committed value. So the final values are A=800, B=500, C=1000, D=690, which is the first option."
+      ]
+    },
+    "cs2001-2024-t3-endterm-an-q230": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "An operation is invalid if it breaks a constraint on the table: the primary key must be unique, NOT NULL columns cannot be empty, and CHECK conditions must hold for every row.",
+        "Option a inserts Discount = 1.5. The column is DECIMAL(4,2), which can hold 1.5, but the CHECK requires Discount <= 1, so this insert is rejected. Option b inserts Order_ID '0002', which already exists from query 2, so the primary key uniqueness is violated and the insert is rejected.",
+        "Option c is valid: Amount has no NOT NULL constraint, so NULL is allowed, and the Discount 0.25 satisfies the CHECK. Option d is valid: it updates an existing row (Order_ID '0001') to Discount 0.25, which satisfies the CHECK.",
+        "The invalid operations are a and b."
+      ]
+    }
+  }
+}

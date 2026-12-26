@@ -1,0 +1,248 @@
+{
+  "paperId": "cs2008-2023-t3-quiz1-na",
+  "questions": {
+    "cs2008-2023-t3-quiz1-na-q184": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Data leakage happens when information from the test data influences how the model is trained, so the key question is which step lets the transformers learn anything from the test set. StandardScaler and OneHotEncoder learn their parameters (means, standard deviations, category lists) during fit.",
+        "Fitting on test_data and then transforming train_data is the problem. The scaler's means and variances and the encoder's categories would be learned from the test set, and the training data would then be transformed with statistics that come from data the model should never see.",
+        "The other options are fine or harmless. Using fit_transform on train_data and transform on test_data is the standard correct pattern. Setting handle_unknown to 'ignore' is a sensible way to handle unseen categories at prediction time and does not leak test labels. Fitting the separate transformers on train_data only does not expose test information, although it does not use ColumnTransformer.",
+        "So the answer is option c, where the transformer is fitted on test_data."
+      ]
+    },
+    "cs2008-2023-t3-quiz1-na-q185": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "For a regression problem like house price prediction, the most useful EDA plots are those that show how numeric features relate to the target and how the target is spread out, such as correlation heatmaps, scatter plots, histograms and box plots.",
+        "A heatmap of the correlation matrix (option a) shows the linear relationships between numeric features and the price, which helps spot strong predictors and redundant features. A scatter plot of square footage against price (option b) directly shows how price changes with size, and grouped box plots (option d) reveal spread and outliers across bedroom counts.",
+        "A pie chart (option c) is built for showing parts of a whole across a small number of categories. Housing prices are a continuous numeric variable with many distinct values, so a pie chart cannot show their distribution meaningfully. A histogram or box plot would be far more informative, which makes option c the least useful choice."
+      ]
+    },
+    "cs2008-2023-t3-quiz1-na-q188": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Recall what the two sklearn tools do: Pipeline chains steps so that the output of one transformer feeds into the next, which is sequential processing. ColumnTransformer applies different transformers to different column subsets, each working independently on its own columns.",
+        "Statement 1 asks about applying several methods in series on one column. Chaining them one after another is exactly what Pipeline is for, so Statement 1 is true.",
+        "Statement 2 asks about applying methods to various columns in parallel. Each ColumnTransformer branch handles its own columns independently, so Statement 2 is also true. Option b and option c each reject one of these correct statements, and option a rejects both.",
+        "Both statements are true, so the answer is option d: Both statements are True."
+      ]
+    },
+    "cs2008-2023-t3-quiz1-na-q187": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "In Pandas, dropna(thresh=n) keeps only the rows that have at least n non-null values. So the choice depends on converting 'more than 3 nulls removed' into a minimum count of non-null values.",
+        "Each sample has 30 features. A row with more than 3 nulls has 4 or more nulls, so it has 26 or fewer non-null values. Rows to keep have at most 3 nulls, which means at least 30 - 3 = 27 non-null values.",
+        "So dropna(thresh=27) keeps exactly the rows with 27 or more non-null values and removes the rows with more than 3 nulls. The other options are wrong: drop(how=27) is invalid, drop(columns=['all']) drops a column named 'all' instead of rows, dropna(how='any') removes any row with even one null, and dropna(thresh=3) keeps rows with at least 3 non-nulls, which is far too lenient."
+      ]
+    },
+    "cs2008-2023-t3-quiz1-na-q183": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Think about the logical order of cleaning: first remove exact duplicate rows so they do not distort later statistics, then deal with outliers before imputing, because a mean computed with extreme values would be a poor fill-in value.",
+        "So the sequence starts with removing duplicates (step 3), then identifying and handling outliers with the IQR method (step 5), then imputing missing numeric values with the feature mean (step 2), which now uses cleaned data.",
+        "Next, one-hot encode the categorical variables (step 1), and finally standardize the numeric features with Z-score normalization (step 4), since scaling should be the last transformation applied to numeric data.",
+        "This gives 3 → 5 → 2 → 1 → 4, which is option d. Option b wrongly imputes before handling outliers and standardizes before the outlier step, and option a and option c put imputation or outlier handling in the wrong place relative to duplicates and encoding."
+      ]
+    },
+    "cs2008-2023-t3-quiz1-na-q202": {
+      "model": "claude-haiku-5-5",
+      "value": "0.33",
+      "steps": [
+        "The second column is an exact multiple of the first: 1.43 = 0.715×2, 2.86 = 0.715×4, 4.29 = 0.715×6. So the two columns are collinear and the fit only determines the combined effect w1 + 0.715·w2 on the first column.",
+        "Since y = W1·X1 + W2·X2 with W2 = (5/7)·W1, the fitted predictions depend on W1·(1 + 0.715·5/7) = W1·1.51071. The least-squares slope of y on X1 through the origin is (2·1 + 4·2 + 6·3)/(4² + 2²·... ) = Σ(X1·y)/ΣX1² = 28/56 = 0.5.",
+        "Setting W1·1.51071 = 0.5 gives W1 = 0.5 / 1.51071 ≈ 0.33097, so the coefficient for column 1 is 0.331. The minimum-norm solution that sklearn's lstsq returns gives the same value to three decimals."
+      ]
+    },
+    "cs2008-2023-t3-quiz1-na-q189": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "X has 8 samples. With test_size=0.25, ShuffleSplit gives 2 test samples and 6 training samples per split, so each split must show a training list of 6 indices and a test list of 2 indices that together cover all 8 positions without overlap.",
+        "Option a prints the feature values themselves rather than index arrays, so it cannot be the output. Option d is wrong because the code runs without error: X and y have matching lengths and ShuffleSplit accepts the arguments.",
+        "Option c fails the size check: its first split has 5 training indices and 3 test indices, which is not a 6/2 split of 8 samples.",
+        "Option b matches every requirement: each split has 6 training indices and 2 test indices, and in each split the two lists together contain 0 through 7 exactly once. So option b is the correct output."
+      ]
+    },
+    "cs2008-2023-t3-quiz1-na-q186": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "When preprocessing with a scaler, it should be fitted on the training data only, and the same fitted scaler should then be applied to the test data using transform, not fit_transform.",
+        "In line 11, mms.fit_transform(X_train) is correct: the scaler learns the min and max from the training set. In line 12, mms.fit_transform(X_test) refits the scaler on the test set, so the test data gets scaled with its own min and max instead of the training values, which is data leakage and an inconsistent scale.",
+        "Option a is wrong because MinMaxScaler needs no mandatory parameter; the default feature_range of (0, 1) is valid. Option b is wrong because random_state only makes the split reproducible and is good practice. So the incorrect step is that X_test was transformed incorrectly (it should use mms.transform(X_test)), which is option c."
+      ]
+    },
+    "cs2008-2023-t3-quiz1-na-q200": {
+      "model": "claude-haiku-5-5",
+      "value": "9.2",
+      "steps": [
+        "StandardScaler's fit method stores in var_ the population variance of each column, which divides the sum of squared deviations by n (not n-1).",
+        "The first column holds the values 0, 8, 3, 7, 7, so the mean is 25/5 = 5.",
+        "The squared deviations from the mean are 25, 9, 4, 4, 4, which sum to 46.",
+        "Dividing by n = 5 gives 46/5 = 9.2, so the printed output is 9.2."
+      ]
+    },
+    "cs2008-2023-t3-quiz1-na-q195": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "In scikit-learn, SGDRegressor is imported from sklearn.linear_model, and its learning_rate argument accepts the string 'optimal' as one of its schedule choices, with eta0 giving the initial value.",
+        "Option a imports SGDRegressor from sklearn.linear_model and passes learning_rate='optimal' with eta0=1e-3, which is valid syntax and sets the schedule to 'optimal', so it is correct.",
+        "Option b is wrong: the variable name is written as SGDRegressor_learning_rate, the parentheses turn the line into invalid syntax, and 'adaptive' is a different schedule from 'optimal'. Option c is wrong: SGDRegressor is not in sklearn.model_selection, and LinearRegressor is not a valid class name (it should be LinearRegression or SGDRegressor). Since option a is correct, 'None of these' is wrong too."
+      ]
+    },
+    "cs2008-2023-t3-quiz1-na-q190": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The score method of a fitted regressor returns the R-squared value (coefficient of determination) on the data it is given, so the answer is the R-squared of the model clf fitted on X and y.",
+        "The second Ridge(...) call is not assigned to any variable, so it does nothing. The score is computed from clf, which was fitted with alpha=0.01 and an intercept. The data is almost exactly y = first feature (rows give y = 1, 2, 3 for first features 1, 2, 3), so the fit is nearly perfect.",
+        "Centering the data gives coefficients of about 0.4988 on each feature, with intercept 2. The predictions are about 1.0025, 2 and 2.9975, so the residual sum of squares is about 1.25 x 10^-5, while the total sum of squares is 2.",
+        "R-squared is 1 - 1.25 x 10^-5 / 2, which is about 0.999994. This rounds to 0.999, so option c is correct. Option a (5) and option b (99) are not possible as an R-squared value, and option d is wrong because score is a valid method and max_iter and tol are valid Ridge parameters."
+      ]
+    },
+    "cs2008-2023-t3-quiz1-na-q182": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The groupby('StudentName') call splits the rows into one group per student, and .mean() on ['Score'] then averages the Score values inside each group.",
+        "Each student has several rows, one per subject, so the mean for that student is taken over all of that student's subject scores together.",
+        "The result is a Series indexed by StudentName with one average per student. It is not the maximum, not a list of subjects, and not a DataFrame of scores per subject. So the answer is the average score of each student across all subjects."
+      ]
+    },
+    "cs2008-2023-t3-quiz1-na-q197": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "GridSearchCV tries every combination in param_grid, scores each with cross-validation, and (with refit=True) refits the best one on the full training data. Since scoring is 'neg_mean_squared_error', a higher score is better, so the chosen model maximizes the negative MSE, which is the same as minimizing the MSE.",
+        "The grid has 2 penalty values ('l1', 'l2') and 2 max_iter values (500, 1000), giving 2 x 2 = 4 hyperparameter combinations. So the statement about 4 combinations is true, while the statement that the best model minimizes the negative MSE is wrong, because it is the score that is maximized.",
+        "With refit=True, the best hyperparameters are used to refit the estimator on the entire dataset X, y, not on a subset. So the statement saying the optimal model is refit on the entire data is true, and the one saying it is refit on only a subset is false."
+      ]
+    },
+    "cs2008-2023-t3-quiz1-na-q198": {
+      "model": "claude-haiku-5-5",
+      "value": "5",
+      "steps": [
+        "The new column Z is built by adding each string in X to the string version of the matching number in Y, so each row becomes a combined label such as apple1 or orange2. The question asks how many distinct labels appear, so duplicates must be counted once.",
+        "Row by row, Z is: apple1, orange2, apple3, banana3, banana2, orange2. The two rows that read orange2 (rows 2 and 6) are identical, so they count once.",
+        "The distinct values are apple1, orange2, apple3, banana3 and banana2, giving 5 unique values in column Z."
+      ]
+    },
+    "cs2008-2023-t3-quiz1-na-q193": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "SGDRegressor fits by repeatedly passing over the training data, and the max_iter setting caps how many epochs it runs. With tol=None, training never stops early on a convergence check, so it runs for exactly max_iter epochs.",
+        "Both models use penalty='none', so regularisation does not explain any difference in underfitting. The only difference that matters is how many passes over the data each model gets.",
+        "sgd1 is allowed 1000 epochs, which gives it plenty of time to get close to the best linear fit. sgd2 is stopped after only 5 epochs, so its weights are likely still far from converged.",
+        "The regressor more likely to underfit is sgd2, the one with max_iter=5, option b."
+      ]
+    },
+    "cs2008-2023-t3-quiz1-na-q192": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "LassoCV fits Lasso regression over a range of regularization strengths (alpha) and uses cross-validation to pick the one that generalises best, so the main purpose of this code is to choose alpha automatically rather than by hand.",
+        "Here cv=10 means 10-fold cross-validation is used only to score each candidate alpha; it does not itself reduce overfitting, and the fitted model is a single Lasso model, not an ensemble of 10 models, so the option about reducing overfitting by 10-fold CV and the ensemble option are not the right benefit.",
+        "Lasso shrinks coefficients and drives irrelevant ones to zero, so it cannot be used to maximise the number of retained features, which rules out the last option. The benefit being hoped for is therefore automatic selection of the best alpha through cross-validation, which is option a."
+      ]
+    },
+    "cs2008-2023-t3-quiz1-na-q191": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "PolynomialFeatures with interaction_only=True creates products of different features (x_i times x_j for i not equal to j) and does not create squared terms such as x_i squared. The pipeline applies this step first and then MinMaxScaler.",
+        "So any option that says the pipeline includes squared terms is wrong. That rules out the first and second options.",
+        "The third option reverses the order: the scaling happens after the polynomial step here, not before it. So it is also wrong.",
+        "The fourth option matches the behaviour: the interaction terms are generated without squared terms, then all the resulting columns are scaled to the range 0 to 1 by MinMaxScaler. Note that PolynomialFeatures also keeps the original columns, so the fourth option is the closest match rather than a perfect description."
+      ]
+    },
+    "cs2008-2023-t3-quiz1-na-q194": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "VarianceThreshold(threshold=0) removes every feature whose variance is not greater than 0, that is, every column whose values are all identical.",
+        "Column index 1 holds 0.332 in every row, so its variance is 0 and it is dropped. Column index 3 holds 1 in every row, so it is also dropped.",
+        "Columns 0, 2 and 4 each contain different values across the rows, so they have positive variance and are kept. The answer is therefore the columns at index 1 and index 3."
+      ]
+    },
+    "cs2008-2023-t3-quiz1-na-q203": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "SGDRegressor.fit learns one coefficient per input feature, so the length of reg.coef_ must equal n_features. Here X is generated with n_features = 4, so the printed array must have exactly 4 values (this assumes numpy is imported as np, which the snippet relies on for np.random.RandomState).",
+        "Option b has 5 values and option c has 3 values, so both have the wrong length for 4 features and can be ruled out.",
+        "Option d is wrong because the data is not missing: y and X are generated from the seeded random state rng, and the code runs without any data-loading error.",
+        "Option a is the only option with 4 coefficients, so it is the output of the code: [-0.02634908 0.01189399 0.0917284 0.08966849]."
+      ]
+    },
+    "cs2008-2023-t3-quiz1-na-q201": {
+      "model": "claude-haiku-5-5",
+      "value": "36",
+      "steps": [
+        "GridSearchCV tries every combination in the parameter grid, so the number of candidate combinations is the product of the number of values for each hyperparameter.",
+        "The grid has 6 alpha values (0.001, 0.01, 0.1, 1, 10, 100), 2 fit_intercept values (True, False) and 3 solver values ('auto', 'lsqr', 'sag').",
+        "Multiplying gives 6 x 2 x 3 = 36 combinations. The cv=5 setting multiplies the number of model fits to 180, but it does not change the number of combinations, so the answer is 36."
+      ]
+    },
+    "cs2008-2023-t3-quiz1-na-q199": {
+      "model": "claude-haiku-5-5",
+      "value": "8",
+      "steps": [
+        "OneHotEncoder creates one output column for every distinct value in each input column, so the output width is the sum of the number of distinct values across all columns.",
+        "The data is converted to a NumPy array. Because it mixes strings and numbers, every entry becomes a string, so the numbers are treated as categories too. The first column has three distinct values (apple, cherry, grapes) and the second column has five distinct values (120, 130, 122, 125, 70).",
+        "The transformed array therefore has 3 + 5 = 8 columns, so shape[1] prints 8."
+      ]
+    },
+    "cs2008-2023-t3-quiz1-na-q204": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "In scikit-learn, the score(X, y) method of a regressor such as SGDRegressor needs the feature matrix X and the target y as arguments, because it computes the R^2 of predictions on that data.",
+        "The question's call is reg.score() with no arguments, so Python raises a TypeError saying that X and y are missing. The fitted coefficients in the snippet are not relevant to this call, since the error happens before any value is computed.",
+        "So the code returns an error, and option d is the answer. Options a, b and c are numeric values that a score call with the data would produce, but this call never runs successfully."
+      ]
+    }
+  }
+}

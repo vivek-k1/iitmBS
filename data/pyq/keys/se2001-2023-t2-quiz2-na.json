@@ -1,0 +1,168 @@
+{
+  "paperId": "se2001-2023-t2-quiz2-na",
+  "questions": {
+    "se2001-2023-t2-quiz2-na-q241": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "A range pattern such as /<PRE>/,/<\\/PRE>/ selects every line from the first line containing <PRE> through the line containing </PRE>. Printing those whole lines keeps any tags that sit on the boundary lines, as the question asks.",
+        "Options a and d both use this range with the whole line printed. The sed version needs -n and a p command, and the awk version prints matching lines by default, so both output the <PRE> line (\"</CENTER><PRE>\"), the three text lines, and the \"</PRE></FONT>\" line.",
+        "Option b wraps the range in conditions that drop every line containing <PRE> or </PRE>, so only the three plain text lines remain. That loses the tag-containing lines the question asks for.",
+        "Option c is not valid sed. The construct {/<PRE>/!,/<\\/PRE>/! p} puts a comma right after the ! negation, which gives a syntax error, so it cannot produce any output. The correct answers are a and d."
+      ]
+    },
+    "se2001-2023-t2-quiz2-na-q231": {
+      "model": "claude-haiku-5-5",
+      "value": "2",
+      "steps": [
+        "Track which file ./dir1/file1 refers to. The cp ../file1 . command made dir1/file1 a separate regular file, a copy of the top-level file1, so later writes made inside dir1 change only that copy.",
+        "The top-level file1 starts with the content 1. Inside dir1, the command echo 2 > file1 overwrites dir1/file1 with 2, leaving the top-level file1 unchanged at 1.",
+        "The later commands (ln -s ../file1 file1_s3, ln -s file1 file1_s4, and the cp commands run from the home directory) only create links or copies elsewhere and do not change the content of dir1/file1. So cat ./dir1/file1 prints 2."
+      ]
+    },
+    "se2001-2023-t2-quiz2-na-q238": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Track the vi keys one at a time: $ moves to the end of line 1, j moves down to line 2, dd deletes line 2, k moves back up to line 1, 0 goes to column 0, and dw deletes the first word.",
+        "After j and dd, line 2 (mnop qrst uvw) is gone, leaving abcd efgh ijkl above xyz. The k and 0 keys put the cursor at the start of abcd, and dw removes 'abcd ' from the front.",
+        "The result is efgh ijkl on the first line and xyz on the second. The emacs keys give the same result: C-e, C-k, C-k removes the rest of the text after ijkl, C-a and M-d remove 'abcd', and C-d removes the leftover space. So the answer is the option with efgh ijkl over xyz."
+      ]
+    },
+    "se2001-2023-t2-quiz2-na-q245": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "To strip leading and trailing whitespace line by line, you need a regular expression that anchors at the start (^) and end ($) of each line, with sed's s command or awk's gsub.",
+        "Options a, b and c each do this. Option a removes leading spaces/tabs with s/^[ \\t]*// and trailing spaces with s/ *$//. Option b does the same using the [[:space:]] class. Option c uses gsub(/^ +| +$/,\"\") in awk, which removes leading and trailing spaces from every record.",
+        "Option d is wrong because xargs splits the input on whitespace and joins everything into one line separated by spaces. It does not preserve the lines or remove the whitespace within each line, so it cannot do the job. The answer is a, b and c."
+      ]
+    },
+    "se2001-2023-t2-quiz2-na-q243": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "A MAC address is six groups of exactly two hexadecimal characters joined by colons, so a correct pattern must require exactly two hex characters per group, use the set [0-9A-Fa-f] (not just digits), and have exactly six groups. In BRE, interval braces must be escaped as \\{ \\}; in ERE they are plain { }.",
+        "Option a is a BRE pattern: a group of two hex characters followed by a colon, repeated 5 times (\\{5\\}), then two more hex characters. That gives six hex pairs with five colons, so it matches a MAC address. Option b is an ERE pattern with six hex pairs of {2} separated by five colons, which also matches.",
+        "Option c uses only the wildcard dot, so it does not restrict characters to hex digits and does not enforce the exact XX pair format. Option d uses [[:digit:]], which accepts only 0-9 and rejects the letters A-F, so a valid address such as AA:BB:CC:DD:EE:FF would fail. Both are wrong, so the answer is a and b."
+      ]
+    },
+    "se2001-2023-t2-quiz2-na-q242": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "When a file is too large for RAM, the key question is how much data the awk script keeps in memory at once. An awk array holds every element it stores, so an array that grows with the input needs memory proportional to the file size.",
+        "Script 1 stores every line in the array seq (seq[NR]=$1) and only processes them in the END block. For a file over 4 GB on a 1 GB machine, this array cannot fit in RAM.",
+        "Script 2 never builds an array. It keeps only two scalar values, prev and count, and updates them line by line, so its memory use stays constant no matter how big the file is.",
+        "So Script 2 is the more memory-efficient choice. The statement that Script 2 is more optimal than Script 1 in terms of memory is the correct one."
+      ]
+    },
+    "se2001-2023-t2-quiz2-na-q246": {
+      "model": "claude-haiku-5-5",
+      "value": "2",
+      "steps": [
+        "Each command ending in & runs in the background, so the question is which of these background jobs are still alive at the 5-second mark. A sleep job lasts for its stated number of seconds, and an echo job finishes almost immediately.",
+        "The sleep 1 job ends at about 1 second and the sleep 2 job ends at about 2 seconds, so both have finished by 5 seconds. The echo lines finish at once: echo two is done, and the line 'echo three && echo four || echo five' runs echo three, then echo four (since echo three succeeded), and skips echo five, so it is also done.",
+        "The sleep 6 job is still running at 5 seconds because it ends at 6 seconds, and the sleep 12 job is still running because it ends at 12 seconds. That leaves exactly two background processes running, so the answer is 2."
+      ]
+    },
+    "se2001-2023-t2-quiz2-na-q234": {
+      "model": "claude-haiku-5-5",
+      "value": "2",
+      "steps": [
+        "Work out which file each name refers to. The link file1_s3 is created inside dir1 as a symbolic link to ../file1, so it points to the top-level file1, not to dir1/file1. Writing through a symbolic link changes the file it points to.",
+        "Trace the file contents. The top-level file1 starts as 1. Inside dir1, cp ../file1 . creates a separate copy dir1/file1 containing 1, and then echo 2 > file1 changes only that copy to 2. The top-level file1 stays 1.",
+        "The command echo 5 > ./dir1/file1_s3 follows the link and overwrites the top-level file1 with 5. It does not touch dir1/file1, which still holds 2.",
+        "So cat ./dir1/file1 prints the content of the separate copy, which is 2. The output is 2."
+      ]
+    },
+    "se2001-2023-t2-quiz2-na-q230": {
+      "model": "claude-haiku-5-5",
+      "steps": [
+        "The command cd - switches to the previous working directory, and each use swaps the current and previous directories, so repeated use toggles between the two.",
+        "After cd /var, the current directory is /var and the previous one is /home/pinky. The first cd - moves to /home/pinky, the second moves back to /var, and so on.",
+        "The loop runs 10 times, which is an even number, so the final switch returns to the starting directory, /var. The final pwd therefore prints /var."
+      ]
+    },
+    "se2001-2023-t2-quiz2-na-q232": {
+      "model": "claude-haiku-5-5",
+      "value": "3",
+      "steps": [
+        "Hard links share the same inode, so writing through one name changes the file seen by all its names. A symbolic link is only a path that points to another name.",
+        "file1_h1 was created with ln file1 file1_h1 in the starting directory, so it is a hard link to the same file as file1 there. The later cp and echo commands inside dir1 act on a different file (dir1/file1), so they do not change this one.",
+        "The command echo 3 > file1_h1 therefore overwrites the shared content with 3, so the root file1 now contains 3. Since the script ends in the starting directory, cat ./file1 prints 3."
+      ]
+    },
+    "se2001-2023-t2-quiz2-na-q237": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The key is how the exit status ($?) of each line is set: the status of the last command run, and [[ ]] treats && as a logical AND inside the brackets.",
+        "On the first line, [ a = a ] succeeds (status 0), so the && runs [ 1 -ne 2 ], which also succeeds (status 0). So v1 gets 0.",
+        "On the second line, a = a is true but 2 -ne 2 is false, so the whole [[ ]] test fails with status 1. So v2 gets 1.",
+        "The script then prints v2 - v1 = 1 - 0, which is 1, so the answer is the option 1."
+      ]
+    },
+    "se2001-2023-t2-quiz2-na-q236": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "In awk, the ENVIRON array gives access to environment variables, and its keys must be written as strings in double quotes, so ENVIRON[\"HOME\"] returns the value of HOME.",
+        "Option a uses $HOME, which means field number HOME in awk, not the environment variable. In a BEGIN block there is no input line, so it prints an empty line.",
+        "Options b and d put single quotes inside the single-quoted awk program, which breaks the shell quoting. In option b, HOME ends up as a bare awk variable that is empty, so nothing useful prints. In option d, ${HOME} is not expanded inside single quotes, so awk gets a syntax error.",
+        "The only command that correctly passes the string key \"HOME\" to ENVIRON inside one set of single quotes is awk 'BEGIN{print ENVIRON[\"HOME\"]}', which prints the home directory path."
+      ]
+    },
+    "se2001-2023-t2-quiz2-na-q235": {
+      "model": "claude-haiku-5-5",
+      "value": "6",
+      "steps": [
+        "Symbolic links store a path that is resolved from the directory containing the link, and writing through a symbolic link with > changes the file it points to, not the link itself.",
+        "The link dir1/file1_s3 was created inside dir1 with target ../file1, so it points to the top-level file1 (the one holding 1 at that point). The copy inside dir1 (dir1/file1, holding 2) is a different file and is not affected by this link.",
+        "So echo 6 > ./dir1/file1_s3 overwrites the top-level file1 with 6, and cat ./file1 then prints the content of that top-level file.",
+        "The output is 6."
+      ]
+    },
+    "se2001-2023-t2-quiz2-na-q233": {
+      "model": "claude-haiku-5-5",
+      "value": "1",
+      "steps": [
+        "Track which file each name refers to. The script ends in the home directory, and cp copies a file's contents to a new file, so the file1 inside dir1 is a separate copy from the file1 in the home directory.",
+        "Inside dir1, the script writes 2 into dir1/file1 (the copy), so the home file1 still holds 1. The file1_s1 symlink was created in the home directory, not in dir1, so dir1 has no file1_s1 at all.",
+        "The command echo 4 > ./dir1/file1_s1 therefore creates a new regular file dir1/file1_s1 containing 4. It does not change the home file1, and the cat command still reads the home file1.",
+        "The output is 1."
+      ]
+    },
+    "se2001-2023-t2-quiz2-na-q244": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "In sed's default basic regular expression mode, the plain | is an ordinary character, while the escaped \\| acts as an OR. An address like /^#\\|^$/ therefore matches lines starting with # or empty lines, and two separate addresses joined by a semicolon do the same job.",
+        "Option a uses the plain | in basic mode, so it looks for a literal '#|' pattern and removes nothing useful. It would only work with the -E flag, which is not used here.",
+        "Option b uses \\| as alternation, so /^#\\|^$/d deletes every line that starts with # and every empty line. Option c runs /^#/d and then /^$/d, which also deletes both kinds of line. Both are correct.",
+        "Since options b and c both work, option d (none of these) is wrong. The answer is b and c."
+      ]
+    }
+  }
+}

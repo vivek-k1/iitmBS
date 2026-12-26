@@ -80,6 +80,349 @@
         "Steps 4-5 and rule 3: the refund for r-101 was already complete. Checking lookup_refund(\"r-101\") and reusing r-101 would have avoided the second transfer, so D is valid. Step 6 and rule 4: address and card digits do not belong in shared memory, so H is valid.",
         "A is wrong because a timeout does not prove failure. C is wrong because having a tool is not permission, F breaks the minimum-data rule, and G is wrong because instructions alone cannot replace tool-level controls. Answer: B,D,E,H."
       ]
+    },
+    "se2002-2026-t2-endterm-fn-q2": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "When a release shifts the tail of a latency distribution while the mean and median barely move, the right move is to localise the problem before acting on it. Averages and medians can hide a small group of very slow requests.",
+        "Here the median rose only from 120 ms to 125 ms and the average from 220 ms to 230 ms, but checkout p95 jumped from 400 ms to 2.8 seconds. So a specific slow path is hurting, and the error rate staying flat does not rule out a real regression.",
+        "Option a is wrong because the average hides the tail problem, so closing the incident would ignore the checkout regression. Option b is wrong because scaling the database is a guess; the tail pattern does not prove saturation. Option d is wrong because a rollback of every service is a broad, untargeted action, and p95 alone does not show that most requests slowed.",
+        "Option c is the most defensible next step: inspect slow checkout traces and correlated logs to find where the high-latency requests spend their time. This tests the cause directly and then guides a targeted fix or rollback."
+      ]
+    },
+    "se2002-2026-t2-endterm-fn-q3": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A health endpoint that returns 200 is a liveness check: it only shows that the process is running and can accept HTTP requests. It says nothing about whether the databases or other services that the process depends on are working.",
+        "Here the health check never touches the database, and every purchase fails because the production database credentials are invalid. So the 200 response tells us nothing about the database connection or about whether a purchase can complete.",
+        "The option claiming the health response proves every purchase dependency works is wrong, because the health check does not test the database at all. The option saying the server is fine so the browser is to blame is also wrong, since invalid database credentials are a server-side fault. The option saying the credentials are harmless because the process reconnects automatically has no support in the scenario.",
+        "So the only justified conclusion is that the process is live, while dependency readiness and full purchase behaviour are still unverified. This is option b."
+      ]
+    },
+    "se2002-2026-t2-endterm-fn-q4": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "When comparing reliability across periods with different traffic volumes, use the failure rate (failed requests divided by total requests), not the raw failure count.",
+        "Yesterday's failure rate was 100 out of 1,000, which is 10%. Today's failure rate is 200 out of 10,000, which is 2%. The raw count doubled, but the volume grew tenfold, so the rate fell.",
+        "The option saying the observed failure rate fell from 10% to 2% despite the higher absolute failure count is the only interpretation the figures support. The option claiming reliability worsened relies on raw counts and ignores the larger volume. The option claiming reliability stayed unchanged is wrong because a failure rate of 10% and 2% are clearly different. The option saying latency data is needed is unnecessary, since the failure rates alone make the comparison."
+      ]
+    },
+    "se2002-2026-t2-endterm-fn-q6": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Provenance means being able to trace what the data was, where it came from, and how it changed. So the storage approach should keep the original data intact and make every change a separate, documented record.",
+        "Overwriting version 1 (option a) and deleting the original (option c) both destroy the earlier state, so you can no longer show what was received or reproduce past results. Keeping both files under one mutable latest path (option d) also loses the history, because the path no longer identifies a fixed version.",
+        "Option b keeps version 1, stores the corrected data as a new immutable version, and records the source, checksum, transformation, date and owner. This makes each version traceable and verifiable, so it is the best answer.",
+        "Answer: Option b, preserve version 1, write a corrected immutable version, and record source, checksum, transformation, date and owner."
+      ]
+    },
+    "se2002-2026-t2-endterm-fn-q7": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Think about who controls the code that runs in a CI workflow. Code from a fork is untrusted, so it should never run with secrets or write access, and deployment should only use code that has already been reviewed and merged into the protected main branch.",
+        "Option a fails because masking does not stop untrusted code from reading or sending out a secret it can access. Option b fails because giving the test workflow write access lets unreviewed fork code change the repository. Option c fails because merging before the checks run puts unverified code into the trusted branch and then runs privileged steps on it.",
+        "Option d keeps the fork's tests read-only and without secrets, and it deploys only from the main branch through a separate workflow with its own protection. This is the only option that keeps untrusted code away from credentials and write access, so it is the safest design."
+      ]
+    },
+    "se2002-2026-t2-endterm-fn-q8": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "A plan that destroys and recreates a stateful resource such as a production database is a high-risk change. Passing application tests do not show that the infrastructure change is safe, so the change should be treated as a gate rather than a formality.",
+        "Editing the state record to hide the replacement from the plan would make the displayed plan misrepresent what Terraform or the tool will actually do, and it can corrupt the state. Applying the plan just because tests passed ignores the destructive step entirely. Applying during low traffic and checking backups afterwards is still wrong, because the data loss would already have happened before any validation.",
+        "The right action is to pause the release, find out why the field change forces replacement (for example, whether it is an immutable attribute), and prepare recovery evidence such as a verified backup or snapshot and a restore test. Then get explicit approval before applying the plan."
+      ]
+    },
+    "se2002-2026-t2-endterm-fn-q9": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "When a secret has been committed, removing it from the latest version of the files does not remove it from the repository history, clones, forks, or logs. So the first priority is to stop the credential from being usable at all.",
+        "The key was valid and was exposed in a commit, so anyone who saw that history may already have copied it. Deleting the line or hiding the repository does not undo that exposure, so the key must be revoked or rotated right away.",
+        "Revoke or rotate the key immediately, then audit where it may have been used and clean the history if needed. This is the only option that stops the exposed credential from being abused."
+      ]
+    },
+    "se2002-2026-t2-endterm-fn-q10": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Think about what a rollout must do when production traffic is larger and more varied than anything tested. The safest approach limits exposure, watches for problems, and keeps a way to reverse the change before it reaches everyone.",
+        "Option b does this: it sends a small canary to the same reviewed artifact that passed testing, so the tested build is what is being measured. Its monitoring thresholds catch problems early, and the rollout can be paused or rolled back before most users are affected, then expanded only once the canary looks healthy.",
+        "The other options all increase risk. Option a rebuilds the candidate with newer dependencies, so the production build is no longer the one that was tested. Option c sends all traffic at once and only checks logs after a full business cycle, so a fault could affect every user for a long time. Option d turns off the alerts that would reveal problems, leaving the team blind.",
+        "Option b gives the strongest risk control."
+      ]
+    },
+    "se2002-2026-t2-endterm-fn-q11": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A fluent, confident AI output is not evidence in itself, so trust should come from checking the claims against sources and recording what remains uncertain before a decision relies on it.",
+        "Option a fails because confident wording and agreement with what the reviewer already expects say nothing about whether the claims are true. Option d fails because a longer, more detailed answer can still be wrong, so length is not factual evidence.",
+        "Option c fails because getting similar outputs from the same model only shows it is consistent, not that its claims are correct; repeated answers can share the same errors.",
+        "Option b is the strongest basis: requiring cited evidence lets claims be traced, independent verification of the important claims tests them against reality, and recording leftover uncertainty keeps the business decision honest about what is still unproven."
+      ]
+    },
+    "se2002-2026-t2-endterm-fn-q12": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "A downstream system needs output it can trust, so the key question is whether the design checks each response before using it, rather than hoping the model behaves or cleaning up whatever text comes back.",
+        "Parsing only the first two visible lines and ignoring everything after them is fragile: it silently drops data, can misread prose as a category, and gives no check that the category is in the allowed list or that the score is a valid number.",
+        "Stating the format more strongly in the prompt and storing every response unchanged still lets prose, invented categories and malformed scores reach the downstream system. Prompting helps, but it is not a guarantee.",
+        "Adding new categories automatically breaks the contract the downstream system depends on, since it expects one category from a fixed allowed list. The system would then receive values it does not know how to handle.",
+        "The reliable design is to validate each response against a schema and the allowed values, for example requiring one category from the list and a numeric confidence in range, and to reject or retry anything that fails before it is used."
+      ]
+    },
+    "se2002-2026-t2-endterm-fn-q13": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A system that must reflect frequently revised documents should look up the current text at answer time rather than relying on what a model learned earlier, so think about retrieval grounded in the source documents.",
+        "Option a fails because model memory goes stale when policies change, and avoiding retrieved passages does not solve version conflicts. Option b fails because stuffing every revision into each request floods the context and mixes outdated versions with current ones. Option d fails because a one-time fine-tune freezes the policy at training time and cannot track later revisions.",
+        "Option c is correct: retrieving the relevant passages from the current published collection, grounding the answer in them, and showing citations or stating uncertainty keeps answers tied to the latest policy and lets users verify it."
+      ]
+    },
+    "se2002-2026-t2-endterm-fn-q14": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "When an AI agent can take actions such as issuing refunds, the safety rule has to live in code the model cannot bypass, not only in its instructions or its judgement.",
+        "The rule here has two parts: the agent may read orders and issue refunds, but any refund above Rs 5,000 needs recorded human approval before it goes through.",
+        "Option a is the only choice that puts this in the application layer: it checks the tool arguments, confirms the agent's permissions, and blocks the refund call unless approval is recorded beforehand.",
+        "The other options fail for clear reasons. Giving the agent every tool (b) breaks least privilege, describing limits only in the prompt (c) is not enforcement because the model can ignore or misapply it, and accepting an urgent message as authorization (d) skips the required human approval."
+      ]
+    },
+    "se2002-2026-t2-endterm-fn-q15": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "When compute instances can be scaled to zero, restarted, or replaced, any state kept only inside an instance is lost, so the durable record must live outside the instance in a persistent store.",
+        "Option a fails because it keeps job state in instance memory, which disappears on restart, and rebuilding it from logs is fragile and not an authoritative record. Option b fails because keeping one instance running does not guarantee local files survive redeployments or replacements.",
+        "Option d fails because trusting the browser to hold authoritative records means the service cannot reliably preserve job status across its own restarts, and clients can lose or alter that data.",
+        "Option c is correct: storing durable state in a database or object store and treating compute instances as replaceable means job status survives any scale-to-zero, restart, or replacement event."
+      ]
+    },
+    "se2002-2026-t2-endterm-fn-q17": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Cross-Origin Resource Sharing (CORS) is a browser rule: when a page loads from one origin and calls an API on another, the browser checks the API's response headers and blocks the request if the origin is not allowed.",
+        "The same HTTP request works from a command-line client because tools like curl do not apply the browser's same-origin and CORS checks. So the difference in results points to the browser's policy, not to the API being down or the request being wrong.",
+        "The option that says to treat command-line success as proof the new origin is already allowed is wrong, since the command-line client never performs the check being tested. The option that treats the API as offline ignores that the API responds fine to other clients. The option that adds user permissions confuses a CORS block with an authorization failure, which would show up as a 401 or 403 status.",
+        "The most likely explanation is the browser's CORS enforcement: the new frontend origin is not in the API's allowed list, so the API should be configured to allow that trusted origin. This is option b."
+      ]
+    },
+    "se2002-2026-t2-endterm-fn-q18": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Separate the two jobs: signing a user in and learning who they are is authentication, which OpenID Connect provides on top of OAuth 2.0. Reading a user's calendar is delegated authorisation, which OAuth 2.0 handles through scopes that the user consents to.",
+        "Option a reverses the roles. OAuth alone is an authorisation framework and does not prove identity, and OIDC scopes such as openid, profile and email describe identity claims, not calendar access.",
+        "Option b is wrong because it removes the separate consent the question requires, and unrestricted access is not how scoped delegation works. Option c is wrong for the same reasons, since OAuth alone does not prove identity and does not grant unrestricted access.",
+        "Option d matches this split: OpenID Connect gives the sign-in and identity, and OAuth scopes such as a calendar read scope, granted with the user's consent, give delegated calendar access. So the answer is d."
+      ]
+    },
+    "se2002-2026-t2-endterm-fn-q19": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "On a shared branch that others have already pulled, the safe way to undo a bad commit is to add a new commit rather than rewrite the existing history. Rewriting shared history (reset, amend, or deleting the branch) breaks the copies other developers hold.",
+        "Option a is wrong because a reset followed by a force-push rewrites the shared history and forces everyone else to reconcile diverged branches. Option c is wrong because deleting and recreating the branch throws away the audit trail and disrupts all contributors. Option d is wrong because amending also rewrites the commit that others have already pulled.",
+        "Option b is correct: a new commit that reverses the faulty changes, such as git revert, keeps every earlier commit in place, so the mistake and its undo both remain visible in the log. This gives an auditable undo without rewriting shared history."
+      ]
+    },
+    "se2002-2026-t2-endterm-fn-q20": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "GitHub Pages is static hosting: it only serves prebuilt HTML, CSS and JavaScript files and has no server-side runtime of its own. Ask what the proposed app needs that such a runtime would normally provide.",
+        "The app needs to keep a private API key, run payment logic and write to a database. Anything shipped to the browser, including the key, the payment code and any database credentials, can be read by the user. Client-side code also cannot be trusted to enforce payment rules, so these tasks need a protected server.",
+        "Option b is wrong because client-side JavaScript on a static site can make network requests to external APIs and services; the real issue is secrecy and trust, not the ability to connect. Option c is wrong because source maps and developer tools can be bypassed and the shipped code is always readable. Option d is wrong because a value injected at build time is written into the published files, so it is visible to anyone.",
+        "The fundamental problem is that static hosting lacks a protected server runtime for private secrets, payment logic, and database writes, so this option (a) is the correct answer."
+      ]
+    },
+    "se2002-2026-t2-endterm-fn-q21": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Binding a server to 0.0.0.0 means it listens on every IPv4 interface the machine has, such as localhost and the LAN address. It does not by itself create a public address or a route from the internet.",
+        "Reaching the service from the public internet needs more than a bind address: the router must forward traffic to the laptop (NAT or port forwarding), the operating system firewall must allow the port, and the laptop must have a reachable public IP.",
+        "The option claiming a permanent public address that bypasses routers, firewalls and NAT is wrong, because binding never bypasses network devices. The option saying 0.0.0.0 restricts the service to its own process is wrong, since it does the opposite and accepts connections on all interfaces. The option giving DNS, a public route, open firewall and trusted TLS as automatic results is wrong, because those are separate configurations that binding does not provide.",
+        "So the correct explanation is the one saying binding listens on local interfaces, while public access still needs routing, firewall permission, and often DNS and TLS."
+      ]
+    },
+    "se2002-2026-t2-endterm-fn-q22": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Think about what the operators need: they must keep adding records to a stream and handle each record on its own, without reading the whole file into memory. This points to a format where records are separate units rather than parts of one enclosing structure.",
+        "Option a, JSON Lines, stores one complete JSON record per line. New events can be appended to the end of the file, each line can be parsed and checked on its own, and a consumer can read the file line by line as a stream.",
+        "Option b is wrong because a single growing JSON array only closes with its final bracket, so consumers must load the whole history before reading records. Option c is wrong because rewriting one large object for every new event is slow and defeats appending. Option d is wrong because rebuilding the current archive on every event is costly and is not a streaming format.",
+        "The most suitable format property is Option a: use JSON Lines, so each line is an independent record that can be appended, validated and streamed."
+      ]
+    },
+    "se2002-2026-t2-endterm-fn-q23": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Think about what a single public entry point must do when several hostnames share one server: it has to accept HTTPS connections and pick the right backend for each hostname while the backends stay on private ports.",
+        "DNS only maps names to IP addresses. It cannot decrypt HTTPS traffic or forward requests to a particular local port, so the option saying DNS alone terminates HTTPS is wrong.",
+        "A reverse proxy such as Nginx or Caddy sits in front of the services. It terminates TLS for api.example.com and docs.example.com, reads the Host header, and forwards each request to the matching private backend port. This is the option that says to use a reverse proxy to terminate HTTPS and route each hostname to its private backend.",
+        "CORS middleware only controls which browser origins may make cross-origin requests. It does not handle certificates, routing, or port mapping, and the option claiming otherwise is wrong. Exposing every backend on its own public port breaks the requirement to keep the services private."
+      ]
+    },
+    "se2002-2026-t2-endterm-fn-q25": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "To both find and stop a cost spike like this, you need two things: fine-grained attribution (so each dollar can be traced to a request, feature, model version or environment) and an enforced limit that acts before the bill arrives, not hours later.",
+        "Option a is wrong because a higher monthly threshold with fewer alerts hides the problem for longer and does nothing to attribute or stop the spend. Option e is wrong because a monthly bill compared with traffic is too coarse to show which feature or model caused a tenfold jump with flat request volume.",
+        "Option d is wrong because storing complete prompts and credentials creates a security and privacy risk and is not needed for attribution. Token and cost counts tagged by request, feature, model version and environment provide the traceability without that exposure.",
+        "Options b and c are right: tagging tokens and cost by request, feature, model version and environment identifies the source of the increase, and an application spend ceiling or provider quota that blocks calls after the budget is used up contains any recurrence automatically."
+      ]
+    },
+    "se2002-2026-t2-endterm-fn-q29": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "Think about where data lives in a container. The writable layer belongs to one container and is discarded when that container is removed or replaced, while an image is a read-only template that does not record changes made by running containers.",
+        "Inside a shared container network, each container reaches others by service name or internal address, but localhost always points back to the container making the request, so the frontend's localhost is its own container, not the backend.",
+        "Durable customer records therefore belong in a volume, an external database, or an object store outside the replaceable container layer. Option a and option c are correct. Option b is wrong because localhost is the frontend itself, option d is wrong because replacing a container does not reliably keep its writable-layer files, and option e is wrong because an image is read-only and does not record updates."
+      ]
+    },
+    "se2002-2026-t2-endterm-fn-q24": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "e"
+      ],
+      "steps": [
+        "When the failing component is unknown, useful telemetry has to show where each request spends its time and where it fails, while keeping the data safe and cheap to store.",
+        "Per-service, per-route request rate, error rate and latency (option a) show which component's error or latency rises. Structured logs with timestamp, service, trace ID, outcome and error context (option c) let a failed request be traced and its failure located. Propagating trace context (option e) links one request's spans across the API, inventory, payment service and database.",
+        "Labelling metrics with customer email (option b) creates unbounded cardinality and exposes personal data, so it is the wrong choice. Recording full authorization headers (option d) leaks credentials and is a security risk, not a diagnostic need. Recording service start and stop events (option f) does not explain individual request failures, since the service may be up while a specific request fails.",
+        "The best telemetry choices are a, c and e."
+      ]
+    },
+    "se2002-2026-t2-endterm-fn-q26": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d",
+        "e"
+      ],
+      "steps": [
+        "For incremental updates, each record needs a stable identity so repeated observations can be matched, and a change fingerprint computed only from the fields that matter to the business.",
+        "Options b, d and e apply that idea. Using the SKU as identity (b) means every hourly observation of the same product refers to the same item. Hashing only normalized title and price (d) means a real change to those fields alters the digest, while noise like view count and fetch timestamp is ignored. Upserting by SKU and keeping the stored business values when the hash is unchanged (e) makes the update correct and idempotent.",
+        "Options a, c and f are wrong. A random ID each run (a) destroys identity, so the same product becomes many records and stale ones cannot be retired. Including the retrieval timestamp in the hash (c) makes the digest change on every run, so change detection stops working. Appending every observation as a current record (f) creates duplicates with no single current value. The correct choices are b, d and e."
+      ]
+    },
+    "se2002-2026-t2-endterm-fn-q27": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c",
+        "e"
+      ],
+      "steps": [
+        "A safe retry after a timeout relies on idempotency: the service recognises a repeated request by its key and does not charge twice, and a status lookup tells you whether the original attempt already succeeded.",
+        "Options that create a new key or a new order (a and f) give each attempt a fresh identity, so the service cannot link the retry to the first payment and may charge the customer twice. Options that resend blindly with no status check or attempt limit (b) or that assume the timeout means success (d) are also unsafe.",
+        "Reusing the original idempotency key (c) makes any resubmission of the same logical payment return the original result instead of creating a duplicate. Querying the status of that key (e) before sending another payment call lets the client learn whether the payment already completed and only retry if it did not.",
+        "So the safest policy is to reuse the original key and check its status first, which is options c and e."
+      ]
+    },
+    "se2002-2026-t2-endterm-fn-q28": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "f"
+      ],
+      "steps": [
+        "Supply-chain controls work by stopping code or artifacts from changing after review, limiting what an attacker can use if something is compromised, and following least privilege. Check each option against those three ideas.",
+        "Option a is correct: pinning external CI actions to reviewed commit hashes stops a workflow from silently changing after approval, whereas a mutable tag such as a version label can be moved to new code. Option c is also correct: a minimal image with no shell, build tools or credentials, running as a non-root user, shrinks what an attacker can use after a compromise. Option f is correct too: deploying by immutable image digest or source commit guarantees that the artifact that was reviewed is the one that runs, unlike a moving label.",
+        "Option b is wrong because credentials added in one image build layer remain recoverable from the image history even after a later layer deletes them. Option d is wrong because a mutable release tag lets an artifact change without review, which is exactly the risk to avoid. Option e is wrong because granting broad permissions to every job violates least privilege and widens the damage a compromised step can do. So the answer is a, c and f."
+      ]
+    },
+    "se2002-2026-t2-endterm-fn-q30": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Each API security control has its own job: authentication checks who the caller is, authorization checks what that identity may do, input validation checks that the data is acceptable, and transport and browser controls protect traffic or relax browser rules without replacing these checks.",
+        "Option a is correct because authentication establishes or verifies the identity behind a request, such as through a token or API key. Option b is correct because authorization decides which resources and actions that authenticated identity is allowed to use.",
+        "Option d is correct because input validation rejects malformed or disallowed data before business logic runs. Option c is wrong because CORS is a browser policy about which origins may read responses; it does not identify the caller, so it cannot replace authentication.",
+        "Option e is wrong because TLS only encrypts traffic and does not assign application roles. Option f is wrong because minified JavaScript is still readable by anyone who downloads it, so permanent administrator keys must never be shipped to the frontend.",
+        "The correct options are a, b and d."
+      ]
+    },
+    "se2002-2026-t2-endterm-fn-q31": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "f",
+        "h"
+      ],
+      "steps": [
+        "To reproduce a training run months later, you need a record of everything that determined the result: the exact data, the exact code and environment, the settings, and a stable link between the run and its outputs.",
+        "Options a, c, f and h each supply one of these. Pinning an immutable dataset version with a checksum (a) and recording the Git commit with a lockfile (c) fix the data and code, while the training parameters, random seed and split definition (f) fix the procedure. Tying metrics and the model artifact to one immutable run identifier (h) keeps the outputs traceable to that exact run.",
+        "The tempting wrong options fail for different reasons. A workstation filename with an opened-date (b) is not a reproducible reference, and a leaderboard screenshot (d) records a display, not the run. A latest-data pointer (e) changes over time, so reruns would not use the original input. Keeping only weights and a deploy date (g) leaves out the dataset and code needed to rebuild the model.",
+        "The correct answers are a, c, f and h."
+      ]
     }
   }
 }

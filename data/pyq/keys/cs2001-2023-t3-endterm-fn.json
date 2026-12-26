@@ -1,0 +1,188 @@
+{
+  "paperId": "cs2001-2023-t3-endterm-fn",
+  "questions": {
+    "cs2001-2023-t3-endterm-fn-q11": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "In a binary search tree, a leaf is a node with no children, so the answer is the set of nodes that have neither a left nor a right child after all insertions are done.",
+        "Build the tree in order: 30 is the root; 20 goes left of 30; 27 goes right of 20; 86 goes right of 30; 103 goes right of 86; 25 goes left of 27; 60 goes left of 86; 90 goes left of 103; 10 goes left of 20; 15 goes right of 10.",
+        "The nodes with no children are 15 (right of 10), 25 (left of 27), 60 (left of 86) and 90 (left of 103). The nodes 10, 27, 103, 20 and 86 each have at least one child, so options c and d are wrong, and option b misses 60.",
+        "The leaf nodes are 15, 25, 60 and 90, which is option a."
+      ]
+    },
+    "cs2001-2023-t3-endterm-fn-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Recall how each RAID level places data and parity. RAID 3 stripes data at byte level with a dedicated parity disk, RAID 4 stripes at block level with a dedicated parity disk, and RAID 5 spreads parity blocks across all disks.",
+        "S1 is true: RAID 3 uses byte-level striping, and because every disk takes part in each request, it cannot serve multiple requests at the same time. S2 is also true: RAID 4 keeps one parity block per stripe, so it can rebuild data after at most one disk failure.",
+        "S3 is false: RAID 5 has no dedicated parity disk, since its parity blocks are distributed across all the disks. That is the difference from RAID 4. So the statement that is correct is the one saying S1 and S2 are correct."
+      ]
+    },
+    "cs2001-2023-t3-endterm-fn-q9": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Recovery uses the commit records: a transaction with a commit record (T0, T1) must have its new values redone, and a transaction with no commit record (T2) must have its changes undone. The checkpoint L only tells us where to start scanning; it does not change which transactions committed.",
+        "T0 committed, so its updates to A (new value 700) and C (new value 1200) are redone, giving A = 700 and C = 1200.",
+        "T1 committed, so its updates to B (new value 450) and D (new value 560) are redone. The later T1 update to D (560) is the final committed value.",
+        "T2 never committed, so its update to B (600) is undone back to its old value 450, and its earlier update to D (320) is overwritten by T1's committed value 560. This leaves B = 450 and D = 560, so the disk holds A = 700, B = 450, C = 1200, D = 560, which is option b. Option a is wrong because it keeps T2's uncommitted B = 600, option c is wrong because it does not redo T0, and option d is wrong because it keeps T2's uncommitted D = 320."
+      ]
+    },
+    "cs2001-2023-t3-endterm-fn-q10": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Good query plans push selections and projections down toward the base relations, so each relation is filtered and narrowed before the join.",
+        "In the tree with the most pushdown, the year = 2012 selection is applied to takes and the tot_cred > 7 selection is applied to student, and each side is then projected to only the attributes needed for the join and the final answer.",
+        "Option a is the only tree that is both valid and fully pushed down: the join on id followed by the top projection of name gives the names of students with tot_cred > 7 who took a course in 2012. Option b and option c apply a selection (tot_cred or year) above the join after the needed attribute was projected away, and option d applies year = 2012 above the join with no pushdown, so they are either invalid or less optimized."
+      ]
+    },
+    "cs2001-2023-t3-endterm-fn-q12": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The expression is a set difference: the first part gives all Food items from Amul, and the second part (a theta join of Items with the renamed beverage-Keventer items under the condition price <= s) gives the Amul Food items that have some Keventer beverage priced at or above them.",
+        "The subtraction therefore keeps only the Amul Food items that are NOT matched by any Keventer beverage with price >= their own price.",
+        "A Food item from Amul is not matched exactly when its price is strictly greater than every Keventer beverage price. So the result is Amul Food items priced higher than all beverage items from Keventer, which is option b. Option a has the inequality reversed, and options c and d swap the brands or categories."
+      ]
+    },
+    "cs2001-2023-t3-endterm-fn-q16": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "Read the constraints from the diagram: a single line means partial participation, a double line means total participation, and an arrow pointing to an entity means that entity is the 'one' side of the relationship. Dependents is a weak entity, and its Has relationships have arrows pointing to Managers and to Employees.",
+        "For option a, the conversion needs a table for Managers, one for Employees, and one for Dependents. The Advisor relationship (many-to-one with total participation on Employees) can be folded into Employees, and the Has relationships can be folded into Dependents. The two multivalued phone attributes each need their own table, giving 5 tables in total, so option a is true.",
+        "For option b, the Managers side of the Has relationship has only a single line, so a manager may have no dependents. Option b is false.",
+        "For option c, the Managers side of the Advisor relationship also has only a single line, so a manager need not advise any employee. Option c is false.",
+        "For option d, the arrow on the Has relationship points to Managers, so each dependent is related to at most one manager. Option d is true. The correct options are a and d."
+      ]
+    },
+    "cs2001-2023-t3-endterm-fn-q14": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Name ->> {Items, Date} means that, for each Name, the (Items, Date) pairs must be independent of Restaurant. So the Zury rows must equal the full cross product of its distinct (Items, Date) pairs and its distinct Restaurant values.",
+        "Option c gives the rows (Coffee, Your's cafe, 19-10-21), (Tea, Our's cafe, 21-10-21), (Tea, Your's cafe, 21-10-21) and (Coffee, Our's cafe, 19-10-21). The distinct (Items, Date) pairs are (Coffee, 19-10-21) and (Tea, 21-10-21), and the restaurants are Your's cafe and Our's cafe.",
+        "The cross product of those two pairs with those two restaurants has exactly 4 tuples, and all 4 appear in option c's table, so the MVD holds. Option d fails because its (Items, Date) pairs are (Coffee, 19), (Tea, 21) and (Tea, 19), which would require 6 tuples, but only 4 are present. Options a and b fail for the same reason.",
+        "The correct answer is option c: A = Coffee, B = Our's cafe, C = Your's cafe, D = 19-10-21, E = 21-10-21."
+      ]
+    },
+    "cs2001-2023-t3-endterm-fn-q7": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "To find females with pay level L1, we need the bitmap of gender = Female and the bitmap of pay_level = L1, then combine them with AND, since both conditions must hold.",
+        "The Female bitmap has 1s at rows 003, 005, 006 and 008, giving 00101101. The L1 bitmap has 1s at rows 001, 003 and 006, giving 10100100.",
+        "Combining them with AND gives 00101101 AND 10100100 = 00100100, which marks rows 003 (Hazel) and 006 (Annabeth), exactly the females with level L1. OR would include too many rows, and the other options use bitmaps for the wrong values (such as L4 or Male).",
+        "The correct option is c: 00101101 AND 10100100."
+      ]
+    },
+    "cs2001-2023-t3-endterm-fn-q8": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "To recover, you restore the most recent full backup, then the most recent differential backup, then every incremental backup taken after that differential up to the failure point.",
+        "The last full backup is on day 1 (Monday). The last differential before day 11 is on day 7 (Sunday), since the next differential is on day 19. Restoring from day 7 means the differential set is needed; the incrementals before day 7 are not needed.",
+        "The incremental backups after day 7 and up to and including day 11 are days 8, 9, 10 and 11, which is 4 sets. Adding the full backup and the differential gives 1 + 1 + 4 = 6 backup sets in total."
+      ]
+    },
+    "cs2001-2023-t3-endterm-fn-q17": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "Conflict serializability is checked with a precedence graph: draw an edge Ti to Tj when an operation of Ti conflicts with a later operation of Tj on the same item and at least one of them is a write.",
+        "In S, the only cross-transaction conflicts are on A (W2(A) before R3(A) and W3(A)) and on C (W2(C) before W1(C)). Both give edges out of T2 only: T2 to T3 and T2 to T1. The graph has no cycle, so S is conflict serializable (equivalent serial orders T2, T3, T1 or T2, T1, T3). That makes 'S is conflict serializable' correct and 'S is not conflict serializable' wrong.",
+        "To check two-phase lockability, T2 can lock A, B and C at the start, perform W2(A), then unlock A. T3 then locks A, does R3(A) and W3(A), and unlocks A. T2 does W2(B) and W2(C) and unlocks B and C, and T1 locks C, does W1(C) and unlocks it. Every transaction acquires all its locks before releasing any, so the schedule is two-phase lockable. That makes 'S can be two-phase lockable' correct and 'S cannot be two-phase lockable' wrong."
+      ]
+    },
+    "cs2001-2023-t3-endterm-fn-q15": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A lossless-join test for a decomposition is to build a tableau with one row per sub-relation, run the functional dependencies on it, and check whether some row becomes all distinguished symbols. If it does, the decomposition is lossless; if not, it is lossy.",
+        "For D1 (R1(AB), R2(BC), R3(ABDE), R4(EG)), chasing with the FDs equates the D column using B→D and the E column using AD→E. It also sets G to a distinguished symbol using E→G. However, C can never become distinguished, because the only rows agreeing on A and B share the same C symbol, and no row with B and C both distinguished has a distinguished A. So no row becomes all distinguished, and D1 is lossy.",
+        "For D2 (R1(ABC), R2(ACDE), R3(ADG)), the FDs AC→B, B→D, AD→E and E→G turn row 1 into all distinguished symbols (the B, D, E, G values are forced step by step). So D2 is lossless.",
+        "So D1 is lossy and D2 is lossless, which is the option stating that D1 is lossy and D2 is lossless."
+      ]
+    },
+    "cs2001-2023-t3-endterm-fn-q20": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "To change one specific row in SQL, the UPDATE statement needs a WHERE condition that identifies only that row, and the SET clause must list column = value pairs separated by commas.",
+        "The 19 Nov 2023 match is the only row with that date, so filtering on date = '19 Nov 2023' picks exactly the right row. Australia appears twice in the table (8 Oct and 19 Nov), so filtering on Australia would wrongly change the 8 Oct row too.",
+        "Option b is invalid because SQL does not use 'and' between SET assignments. Option d is invalid because it uses two separate SET keywords. Option c uses a column name 'opponent' that does not exist (the table calls it 'opposition') and would also match the 8 Oct row.",
+        "Option a is the only statement that is valid SQL, uses the correct column names (runs, dismissal, date), and updates only the 19 Nov 2023 row to runs = 154 and dismissal = 'Not out'."
+      ]
+    },
+    "cs2001-2023-t3-endterm-fn-q13": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A B+ tree of order 3 allows at most 2 keys per node. A node that gets a third key must split, and in a leaf the middle key is copied up while in an internal node the middle key is pushed up.",
+        "Inserting 15, 10 fills one leaf [10, 15]. Inserting 8 overflows it, giving the first split and root [10]. Inserting 20 overflows the leaf [10, 15, 20], giving the second split and root [10, 15].",
+        "Inserting 9 fits in the leaf [8, 9]. Inserting 6 overflows it to [6, 8, 9], which is the third split and pushes 8 up. That makes the root [8, 10, 15], which overflows and is split as an internal node, the fourth split, leaving root [10].",
+        "Inserting 22 overflows the leaf [15, 20, 22], the fifth split, which copies 20 up into the internal node [15, 20]. The total is 5 splits, so option a is correct."
+      ]
+    },
+    "cs2001-2023-t3-endterm-fn-q4": {
+      "model": "claude-haiku-5-5",
+      "value": "5",
+      "steps": [
+        "A schedule is conflict serializable exactly when its precedence graph has no cycle, and each serial schedule that is conflict equivalent to it corresponds to a topological ordering of that graph. T2 has no operations, so it has no edges and can be placed anywhere.",
+        "The conflicting pairs in S are: R1(A) before W3(A) gives T1 to T3; W3(A) before R4(A) gives T3 to T4; W3(B) before R5(B) gives T3 to T5; R1(C) before W4(C) gives T1 to T4; R5(D) before W4(D) gives T5 to T4. The read-read pair R1(A), R4(A) is not a conflict, so it adds no edge. The graph has no cycle, so S is conflict serializable.",
+        "The only topological order of T1, T3, T4, T5 is T1, T3, T5, T4, because T1 must come first, T3 must precede both T5 and T4, and T5 must precede T4. Since T2 can be inserted at any of the 5 positions in this order, there are 5 conflict equivalent serial schedules, so the answer is 5."
+      ]
+    },
+    "cs2001-2023-t3-endterm-fn-q3": {
+      "model": "claude-haiku-5-5",
+      "value": "70",
+      "steps": [
+        "In a worst-case nested loop join with one block of memory per relation, the outer relation is read once block by block, and each outer record triggers a full scan of the inner relation. So block transfers = (records in outer) × (blocks in inner) + (blocks in outer), and seeks = (records in outer) + (blocks in outer).",
+        "From the seek count, 2000 + br = 2600, so the outer relation (instructor) has br = 600 blocks.",
+        "Substituting into the transfer count: 2000 × bs + 600 = 140660, so 2000 × bs = 140060, which gives bs ≈ 70.03.",
+        "The number of blocks in the inner relation (department) is therefore about 70, the closest whole number. The given figures are not exactly consistent with the formula, so the answer is approximate."
+      ]
+    },
+    "cs2001-2023-t3-endterm-fn-q2": {
+      "model": "claude-haiku-5-5",
+      "value": "6",
+      "steps": [
+        "Deleting a row from Departments cascades to every Students row whose dept_ID matches, and deleting those Students rows cascades again to every Courses_Taken row whose SID matches.",
+        "Students with dept_ID C001 are SIDs 001 and 004, and students with dept_ID C002 are SIDs 002 and 007, so these four students are removed.",
+        "In Courses_Taken, the rows with SID 001 (DBMS and Operating Systems), 002 (Calculus and Algebra), 004 (DBMS) and 007 (Algebra) are removed, while the rows for SIDs 003, 005, 006, 008, 009 and 010 stay.",
+        "Six tuples are deleted from Courses_Taken, so the answer is 6."
+      ]
+    }
+  }
+}

@@ -1,0 +1,168 @@
+{
+  "paperId": "se2001-2024-t2-endterm-an",
+  "questions": {
+    "se2001-2024-t2-endterm-an-q408": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "FNR == NR is true only while reading the first file (day1.csv), so the first rule can load day1's student IDs into an array. For the second file (day2.csv), a pattern like students[$1] is true only when that ID was already stored, so the IDs present in both files are the ones printed.",
+        "Option a stores each day1 ID with a non-empty value, then prints the ID from day2 whenever it exists in the array. This gives student_id, 101, 103, 105, which matches the expected output.",
+        "Option d counts each day1 ID with students[$1]++, so the stored value is non-zero. Day2 lines then print $1 only for IDs seen on day1, giving the same student_id, 101, 103, 105 output.",
+        "Option b uses FNR != NR, so it stores day2 IDs instead and never prints anything. Option c prints the whole line $0 (for example 101,80) instead of just the ID, so its output is wrong."
+      ]
+    },
+    "se2001-2024-t2-endterm-an-q399": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In bash, unset on one array element removes only that element and leaves the other indices in place, so the array can have gaps. The += operator appends new elements to the end of an array.",
+        "After numbers+=(\"12\") the array holds 2 4 6 8 10 12 at indices 0 to 5. The command unset 'numbers[1]' removes the value 4 at index 1, leaving 2 6 8 10 12 at indices 0, 2, 3, 4, 5.",
+        "The expansion ${numbers[@]} prints every remaining element in order, so the script outputs 2 6 8 10 12, which is option b."
+      ]
+    },
+    "se2001-2024-t2-endterm-an-q400": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The > operator overwrites a file with the output of a command, while >> appends to the end of a file. Also, an error message such as cat's \"No such file or directory\" is written to standard error, which is not redirected by >>.",
+        "The first echo with > creates output.log and writes \"Start of the script\" into it. The cat itemC >> output.log command fails because itemC does not exist, so it adds nothing to the file. The error message still appears on the terminal only.",
+        "The last echo with >> appends \"End of the script\" after the existing line. The final file therefore has two lines: Start of the script, then End of the script. This matches the option showing those two lines and nothing else."
+      ]
+    },
+    "se2001-2024-t2-endterm-an-q410": {
+      "model": "claude-haiku-5-5",
+      "value": "10",
+      "steps": [
+        "The three subshells are placed in the background with &, so they all start at the same time and run in parallel rather than one after another. The wait command blocks until every background job has finished.",
+        "The three jobs take 5, 10 and 3 seconds respectively. Since they run concurrently, the wait command returns when the slowest one finishes, which is the 10-second sleep (Task 2).",
+        "So \"All tasks completed\" is printed after 10 seconds, not 5 + 10 + 3 = 18 seconds as a sequential run would take."
+      ]
+    },
+    "se2001-2024-t2-endterm-an-q402": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "In sed, a range of lines is written as start,end before the command, so the address for lines 5 to 25 is 5,25 and the substitution follows it.",
+        "Option c, sed '5,25 s/Alice/Rabbit/' file.txt, uses the address 5,25, so it replaces Alice with Rabbit on every line from 5 to 25 inclusive.",
+        "The other options fail: option a uses 5~25, which selects lines 5, 30, 55 and so on (first line plus multiples of step), not a range; option b uses 5-25, which is not valid sed addressing; option d applies the substitution only to line 5 and line 25 separately, not to the lines between them. So the answer is option c."
+      ]
+    },
+    "se2001-2024-t2-endterm-an-q397": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The function must check every line of the file, so it should start with a PASSED flag and only mark it False when a line breaks the rule. A line is valid when field 1 is letters only and field 2 is at least 8 hexadecimal characters.",
+        "Option b is wrong because it calls break on a valid line, which stops the loop early and can print PASSED even when later lines are bad. Option c is wrong because its test is inverted and only catches lines where field 1 is not alphabetic, so a line with a non-hex second field slips through. Option d has the same faulty test and never flags a line where field 1 is alphabetic but field 2 is not hex.",
+        "Option a keeps var as True, continues on every valid line, and on the first invalid line sets var to False and breaks. It then prints the file name with PASSED if var is still True, and with FAILED otherwise, which matches the requirement. So option a is the correct one."
+      ]
+    },
+    "se2001-2024-t2-endterm-an-q411": {
+      "model": "claude-haiku-5-5",
+      "value": "5",
+      "steps": [
+        "The -mtime -5 test selects files whose data was modified less than 5 days (5 x 24 = 120 hours) before the current time, rounding ages down to whole days, so a file must be at most 4 full days old.",
+        "The current time is Fri Aug 16 10:00. Age of each file: report.txt (Aug 11 08:30) is about 121.5 hours, so excluded; outline.txt (Aug 10 09:50) is about 120.2 hours, so excluded. The other five are younger than 5 days: summary.txt (Aug 12 10:00) is exactly 96 hours, notes.txt about 71 hours, plan.txt about 43 hours, draft.txt about 22 hours, and final.txt about 1 hour.",
+        "The find command also restricts to regular files (-type f) named *.txt, and all seven files qualify on those criteria, so only the age test matters. The five recent files are counted, and wc -l prints that count, so the answer is 5."
+      ]
+    },
+    "se2001-2024-t2-endterm-an-q396": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Work out the maximum marks a student can score under the stated rules, and check whether the instructions govern how marks are awarded.",
+        "Attempting 13 questions of 8 marks each gives 104 marks, but the total is capped at 100, so the cap applies to the evaluation.",
+        "Option b says the instructions are only for reference and not for evaluation, which contradicts the cap, so it is wrong. Option a is correct because the instructions are stated above and they govern the marking."
+      ]
+    },
+    "se2001-2024-t2-endterm-an-q407": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "An HTML tag starts with < and ends at the first >, so the pattern to match is a < followed by any run of characters that are not >, then a >. In sed this is written <[^>]*> and in awk it is /<[^>]*>/.",
+        "The sed command 's/<[^>]*>//g' matches every such tag and replaces it with nothing on every occurrence in the line, so the bold, anchor and href tags all disappear and the text between them stays. The awk command with gsub(/<[^>]*>/, \"\") followed by print does the same job on each line.",
+        "The option with 's/<[^>]*.//g' is wrong because the final dot matches any character instead of the closing >. On a stray < with no closing > on that line, it deletes a real character from the text, so it is not a reliable tag remover.",
+        "The option with awk using /<[^>]*.*/ is wrong because the .* removes everything from the first < to the end of the line, which deletes the actual text too. The correct commands are a and c, which both remove each tag and keep the text, giving 'A table is an arrangement of information or data,'."
+      ]
+    },
+    "se2001-2024-t2-endterm-an-q406": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "The find command lists only regular files (-type f) whose names match *.md, looking just at the immediate contents of /opt/se2001/ (mindepth 1 and maxdepth 1 mean no subdirectory recursion and no starting directory itself). A correct script must therefore loop over the entries of that directory, keep only names ending in .md, and keep only regular files.",
+        "Option a loops over /opt/se2001/*.md, which matches .md entries directly in the directory, and its test [[ -f \"$file\" ]] keeps only regular files, then echoes each one. This matches the find output exactly for ordinary file names.",
+        "Option b produces the same result by taking the list from $(ls /opt/se2001/*.md) and applying the same -f test. It works for ordinary file names, though parsing ls output is fragile and breaks on names containing spaces, so it is less robust than option a but still matches the find output in the normal case.",
+        "Options c and d are wrong because they do not check for regular files. Option c tests for directories (-d), so it prints directories rather than files, and option d prints every entry whose name ends in .md, including directories with that name. Both therefore produce output that find -type f would not produce."
+      ]
+    },
+    "se2001-2024-t2-endterm-an-q405": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "The data has two phone formats: a full one like 1-158-662-4996 (one digit, then three, three and four digits separated by hyphens) and a short one like 761-1395 or 151-8534 (three digits, a hyphen, four digits). A correct pattern must catch both, and must not match anything else in the data.",
+        "Options a and b both use the alternation of the full format OR the short format. In grep -E, an unescaped hyphen outside brackets is just a literal, so b behaves the same as a. Checking each line, the full format is taken first on Madan, Persaud, Srivas, Mahajan and Rana, and the short format catches Swami, Subram, Nirmal and Sahni, giving exactly the sample output.",
+        "Option d uses a leading word boundary with .* for the full format and a short-format alternative. Because each line holds only one phone number, the greedy .* does not run past the number, and the short alternative handles Swami, Subram, Nirmal and Sahni, so d also gives the sample output.",
+        "Option c is wrong because it only allows a single digit before the first hyphen, so it misses the short numbers such as 761-1395, 981-5610, 474-7526 and 151-8534."
+      ]
+    },
+    "se2001-2024-t2-endterm-an-q403": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c",
+        "d"
+      ],
+      "steps": [
+        "The loop runs over every item in folder1 (itemA, itemB, itemC, itemD), and for each one it checks whether that name appears in the listing of folder2, using grep -q. Only items whose names appear there get moved with mv.",
+        "folder2 contains itemC, itemD, itemE and itemF. So the test succeeds for itemC and itemD, which both exist in folder1 and folder2.",
+        "itemA and itemB do not appear in folder2, so grep finds no match and they stay in folder1. itemE and itemF are never in folder1, so the loop never sees them and they are not moved. The files moved are itemC and itemD."
+      ]
+    },
+    "se2001-2024-t2-endterm-an-q404": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "steps": [
+        "To print only matching lines, use a command that filters lines by a pattern, such as grep, sed with the -n flag and the p command, or awk with a pattern and print of the whole line ($0). Check each option against that behaviour on the six lines of input.txt.",
+        "The command grep 'apple' input.txt prints the two matching lines, \"apple pie\" and \"apple turnover\", and sed -n '/apple/p' input.txt prints the same two lines. The command awk '/apple/ {print $0}' input.txt also prints the whole of each matching line.",
+        "The command awk '{if ($0 ~ /apple/) print $1}' input.txt matches the right lines but prints only the first field, so it outputs just \"apple\" twice rather than the full lines. The command sed 's/apple/fruit/' input.txt prints every line, changing only the word apple, so it does not filter. So the answer is the first three options: a, b and c."
+      ]
+    },
+    "se2001-2024-t2-endterm-an-q401": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "To kill the non-root process using the most CPU time, remove the header line, sort by the TIME column (column 10) numerically in reverse, drop the root processes, keep the top line, and print its PID (column 2).",
+        "Option a is wrong because head -1 keeps only the header line, so the later steps have nothing left to process. Option c is wrong because sort -k10,10 -r without -n compares the TIME values as text, so a value like 9:00 would be ranked above 10:00.",
+        "Option d is wrong because it runs grep and sort before sed 1d, so sed deletes the top-ranked process rather than the header line. The header is never removed, and the wrong process can be chosen.",
+        "Option b is correct: sed 1d removes the header, sort -k10,10 -rn sorts TIME numerically from largest to smallest, grep -v '^root\\b' removes root-owned processes, head -1 keeps the top entry, and awk prints its PID for kill."
+      ]
+    }
+  }
+}

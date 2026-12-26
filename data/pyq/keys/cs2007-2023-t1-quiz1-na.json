@@ -1,0 +1,220 @@
+{
+  "paperId": "cs2007-2023-t1-quiz1-na",
+  "questions": {
+    "cs2007-2023-t1-quiz1-na-q181": {
+      "model": "claude-haiku-5-5",
+      "value": "10",
+      "steps": [
+        "The number of examples (200) does not affect the dimension of the feature space. The dimension depends only on the input dimension and the kernel degree.",
+        "A degree-2 polynomial kernel K(x, z) = (x . z + 1)^2 corresponds to all monomials of the input variables of degree 0, 1 or 2. For n input variables, the number of such monomials is C(n + 2, 2).",
+        "With n = 3, this gives C(5, 2) = 10. The terms are 1, the 3 linear terms, and the 6 quadratic terms (3 squares and 3 cross-products).",
+        "So the transformed feature space has dimension 10. The answer is 10, and the 200 examples are irrelevant."
+      ]
+    },
+    "cs2007-2023-t1-quiz1-na-q191": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In k-means++, each remaining point is chosen as the next mean with probability proportional to its squared distance D(x)^2 from the nearest existing mean. Here the only mean so far is (0,0), so the point with the largest squared distance has the highest chance.",
+        "Manhattan distances from (0,0) are: (1,2) gives 3, (3,1) gives 4, (4,7) gives 11, (-1,9) gives 10, and (4,-2) gives 6. Squared, these are 9, 16, 121, 100 and 36.",
+        "The point (4,7) has the largest squared distance, 121, out of a total of 282, so it has the highest probability (about 43%) of becoming the second cluster mean. The answer is (4,7)."
+      ]
+    },
+    "cs2007-2023-t1-quiz1-na-q192": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "In k-means++, each new center is picked with probability proportional to D(x) squared, where D(x) is the distance from a point to its nearest chosen center. Here the distance is Manhattan distance, and the second center is (4,7), the point farthest from (0,0) (Manhattan distance 11).",
+        "For the third center, compute each remaining point's distance to its nearest center among (0,0) and (4,7): (1,2) gives min(3, 8) = 3, (3,1) gives min(4, 7) = 4, (-1,9) gives min(10, 7) = 7, and (4,-2) gives min(6, 9) = 6.",
+        "Squaring these gives 9, 16, 49 and 36, which sum to 110. So the probabilities are 9/110, 16/110, 49/110 and 36/110, and the point (-1,9) has the highest chance of being chosen as the third cluster mean, with probability 49/110."
+      ]
+    },
+    "cs2007-2023-t1-quiz1-na-q173": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A kernel is a function k(x1, x2) that equals an inner product in some feature space, so the key question is whether one can always be built for a given feature map phi.",
+        "Given any transformation phi(x), define k(x1, x2) = phi(x1)^T phi(x2). This is a valid kernel, since it is an inner product of the transformed inputs and so is symmetric and positive semi-definite.",
+        "So the statement is TRUE: a kernel evaluating phi(x1)^T phi(x2) always exists. The catch in practice is only computational cost, since the kernel may be expensive to evaluate directly when phi maps to a very high-dimensional space; that does not make the statement false."
+      ]
+    },
+    "cs2007-2023-t1-quiz1-na-q177": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "With the responsibilities lambda fixed, maximizing the GMM likelihood over the parameters is the M-step. For the mean of component k, setting the derivative of the weighted log-likelihood to zero gives a responsibility-weighted average of the data points.",
+        "This gives mu_k = (sum over i of lambda_k^i times x_i) divided by (sum over i of lambda_k^i). Dividing by the total weight makes this a proper weighted mean, so the option with that formula is correct.",
+        "The option describing it as the weighted mean of the n points, with weight lambda_k^i for point i in component k, is also correct, since that is exactly this normalised weighted average. The plain mean of the n points is wrong because it ignores the weights, and the formula with 1/n times the unweighted sum is wrong for the same reason."
+      ]
+    },
+    "cs2007-2023-t1-quiz1-na-q184": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "For iid data, the log-likelihood is the sum over all points of the log of the density evaluated at each point, since the joint density is a product and the log turns that product into a sum.",
+        "For each non-negative point x_i, the density is λe^(-λx_i), so its log is ln(λ) + ln(e^(-λx_i)) = ln(λ) - λx_i. The product form in option a and the plain sum of densities in option b are the likelihood itself, not its log, and option e wrongly takes ln of x_i.",
+        "Summing this over the five points gives the log-likelihood Σ[ln(λ) - λx_i], which is option c."
+      ]
+    },
+    "cs2007-2023-t1-quiz1-na-q190": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "e"
+      ],
+      "steps": [
+        "In k-means, each point is assigned to the nearest mean, then each mean is recomputed as the average of its assigned points, and this repeats until the assignments stop changing. The points are -15, -10, 0, 5, 15, 20 and 25, with initial means -15, 0 and 5.",
+        "First assignment: -15 goes to the mean -15, -10 goes to -15 (distance 5), 0 goes to the mean 0, and 5, 15, 20 and 25 all go to the mean 5 (the nearest mean for each). Recomputing gives clusters {-15, -10} with mean -12.5, {0} with mean 0, and {5, 15, 20, 25} with mean 16.25.",
+        "Second assignment: the point 5 is now closer to the mean 0 (distance 5) than to 16.25 (distance 11.25), so it moves to the middle cluster. The clusters become {-15, -10}, {0, 5} and {15, 20, 25}, with means -12.5, 2.5 and 20.",
+        "Check again: 15 is nearest to 20, 5 and 0 are nearest to 2.5, and -10 is nearest to -12.5, so no point moves and the algorithm stops. The final cluster means are -12.5, 2.5 and 20, which is option e."
+      ]
+    },
+    "cs2007-2023-t1-quiz1-na-q183": {
+      "model": "claude-haiku-5-5",
+      "value": "20",
+      "steps": [
+        "Storage size of a dataset is the count of real numbers it holds, since each number takes one unit. So compare how many numbers D1 and D2 each contain.",
+        "D1 has 1000 data-points, each a vector in R^100, so it stores 1000 x 100 = 100000 real numbers.",
+        "D2 keeps only the scalar projections of each of the 1000 points onto the top 5 principal components, so it stores 1000 x 5 = 5000 real numbers. The principal components themselves are discarded and do not count.",
+        "The ratio size(D1)/size(D2) is 100000 / 5000 = 20."
+      ]
+    },
+    "cs2007-2023-t1-quiz1-na-q171": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Ordinary PCA is limited to at most d principal components, because the covariance matrix of d-dimensional data has only d eigenvectors. Kernel PCA works differently, so this limit need not apply.",
+        "Kernel PCA works with the 1000 x 1000 kernel (Gram) matrix, whose eigen-decomposition gives up to 1000 eigenvectors. The implicit feature space that the kernel maps to can have a dimension much larger than d, even infinite for an RBF kernel.",
+        "So k is bounded by the number of data points (1000) and not by d. Because the data has a non-linear relationship, a kernel can capture structure that needs more components than d, so k can be larger than d. The answer is Yes, option a. The option that says No wrongly applies the ordinary PCA limit to kernel PCA."
+      ]
+    },
+    "cs2007-2023-t1-quiz1-na-q170": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Principal components from standard PCA are orthonormal: each has length 1 and any two are perpendicular (dot product 0). So the third component must be a unit vector orthogonal to both given vectors.",
+        "The given vectors (1/2)(1, √2, -1) and (1/√2)(1, 0, 1) are both unit length and perpendicular to each other, so they are a valid pair. Test each option by its length and its dot products with both.",
+        "Option a, (1/2)(1, -√2, -1), has length 1 and dot product 0 with both given vectors, so it fits. Option b is the zero vector, which cannot be a unit component. Option c, (-1, 0, 1)/√2, has dot product -1/√2·... nonzero with (1, √2, -1)/2, so it is not orthogonal. Option d, (√2, -1, 0)/√3, has dot product 1/√3 with (1, 0, 1)/√2, so it is not orthogonal.",
+        "Only option a is a unit vector orthogonal to both given principal components, so it could be the third one."
+      ]
+    },
+    "cs2007-2023-t1-quiz1-na-q174": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The first principal component is the unit-length direction along which the centred data has the greatest variance, which is the eigenvector of the covariance matrix with the largest eigenvalue.",
+        "The point cloud runs from upper-left to lower-right, so its slope is negative and close to -1 (for example, it passes through about (-3, 4) and (3, -2.3)). The horizontal direction in option a and the vertical direction in option b would capture much less of the spread.",
+        "Option c, (1,1)/√2, has a positive slope of +1, so it points the wrong way. Option d, (-1,1)/√2, is a unit vector with slope -1, which matches the direction of the cloud, so it is the first principal component."
+      ]
+    },
+    "cs2007-2023-t1-quiz1-na-q176": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "In the EM algorithm, λ_k^i is the responsibility of component k for point i, the posterior probability that point i came from component k. For each point, the responsibilities over all components must add up to 1.",
+        "For x10 the responsibilities over the 3 components must sum to 1, so λ_3^10 = 1 - 0.2 - 0.5 = 0.3. This makes the statement that λ_3^10 = 0.3 true. The statement that there is a 50% chance x10 comes from the second component is also true, since λ_2^10 = 0.5 is its posterior probability for that component.",
+        "The statement that there is a 20% chance a randomly picked point comes from component 1 is false. That would be the mixing weight, the average of λ_1^i over all 100 points, which is not given by the single value λ_1^10. The statement that the sum over all 100 points of λ_3^i equals 1 is false. Responsibilities sum to 1 across components for each point, not across points; the sum over points gives the effective count of points in component 3, which is generally not 1."
+      ]
+    },
+    "cs2007-2023-t1-quiz1-na-q172": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "The principal directions of a centred data matrix are the eigenvectors of the d x d matrix X X^T, and the eigenvectors of the n x n matrix X^T X must be mapped through X to reach them.",
+        "Since X^T X alpha1 = lambda alpha1, the vector X alpha1 is an eigenvector of X X^T with the same eigenvalue lambda, because X X^T (X alpha1) = X (X^T X alpha1) = lambda (X alpha1).",
+        "Its squared length is alpha1^T X^T X alpha1 = lambda alpha1^T alpha1 = lambda, so the unit-length version is X alpha1 divided by the square root of lambda, which is the first principal component direction. The option X alpha1 / sqrt(lambda) is therefore the answer; alpha1 itself lives in n dimensions, and X alpha1 or alpha1 / sqrt(lambda) are not unit-normalised."
+      ]
+    },
+    "cs2007-2023-t1-quiz1-na-q175": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "Recall that PCA picks the unit vector w that keeps the most variance, which is the same as minimizing the reconstruction error of projecting each point onto the line spanned by w, with ||w|| = 1.",
+        "For a unit vector w, ||x_i - (x_i^T w) w||^2 = ||x_i||^2 - (x_i^T w)^2. Summing and dividing by n gives (1/n) sum ||x_i||^2 - w^T C w, where C = (1/n) sum x_i x_i^T, so minimizing the reconstruction error is the same as maximizing w^T C w.",
+        "Option a (minimize the reconstruction error under ||w|| = 1) and option b (maximize w^T C w under ||w|| = 1) both match this, so both are correct formulations.",
+        "Option c is wrong because it maximizes the reconstruction error, which is the opposite of what PCA does. Option d is wrong because minimizing w^T C w finds the direction of least variance, not the principal component."
+      ]
+    },
+    "cs2007-2023-t1-quiz1-na-q182": {
+      "model": "claude-haiku-5-5",
+      "value": "5",
+      "steps": [
+        "Each scalar projection is a single number: the dot product of a data-point with one unit principal component direction. So the number of scalar projections per data-point equals the number of principal components used.",
+        "Standard PCA on D1 gives the top 5 principal components, and the scalar projections of each point onto these 5 components form its new coordinates. Those coordinates are the only thing kept in D2, so each point in D2 is a list of 5 numbers.",
+        "Therefore each data-point in D2 belongs to R^5, so k = 5."
+      ]
+    },
+    "cs2007-2023-t1-quiz1-na-q185": {
+      "model": "claude-haiku-5-5",
+      "value": "0.33",
+      "steps": [
+        "The data follow an exponential density f(x; λ) = λe^(-λx) for x ≥ 0. For n iid points, the likelihood is the product of the densities, and maximising it is easiest on the log-likelihood: n·ln(λ) − λ·Σxᵢ.",
+        "Here n = 5 and the observed values sum to 1 + 2 + 3 + 4 + 5 = 15. So the log-likelihood is 5·ln(λ) − 15λ.",
+        "Setting the derivative to zero gives 5/λ − 15 = 0, so λ = n / Σxᵢ = 5/15 = 1/3. The second derivative −5/λ² is negative, so this is a maximum.",
+        "The maximum likelihood estimate is λ = 1/3, which is 0.333 to three decimal places."
+      ]
+    },
+    "cs2007-2023-t1-quiz1-na-q179": {
+      "model": "claude-haiku-5-5",
+      "value": "0",
+      "steps": [
+        "Every data point is a combination of the two fixed vectors u = (1,1,0,2) and v = (-1,1,3,0), so the whole dataset lies in the 2-dimensional plane spanned by u and v inside R^4. The same reasoning as a 2D plane inside R^3 applies here.",
+        "The data is already centred, because the sums of a_i and b_i are both zero, so the mean of the points is zero and PCA acts on the covariance of the points directly. The covariance matrix is then built only from u and v, so its nonzero eigenvectors lie in span{u, v}.",
+        "The vectors u and v are orthogonal (u.v = -1 + 1 + 0 + 0 = 0), so this plane has rank 2 and the data spans it. Therefore the top two principal components span exactly the same plane as the data.",
+        "Projecting each point onto that plane gives back the point itself, so the reconstruction error is 0."
+      ]
+    },
+    "cs2007-2023-t1-quiz1-na-q180": {
+      "model": "claude-haiku-5-5",
+      "value": "0.61",
+      "steps": [
+        "The Beta prior is conjugate to the Bernoulli likelihood, so the posterior is again a Beta distribution. If the prior is Beta(a, b) and the data has k ones and n - k zeros, the posterior is Beta(a + k, b + n - k), and its expectation is (a + k) / (a + b + n).",
+        "The dataset has 13 values, of which 8 are 1s and 5 are 0s. With the prior Beta(3, 2), the posterior is Beta(3 + 8, 2 + 5) = Beta(11, 7).",
+        "The posterior mean is 11 / (11 + 7) = 11 / 18 = 0.6111..., which gives p-hat = 0.611 to three decimal places."
+      ]
+    },
+    "cs2007-2023-t1-quiz1-na-q186": {
+      "model": "claude-haiku-5-5",
+      "value": "4",
+      "steps": [
+        "In the initial assignment step of k-means, each point goes to the cluster whose initial mean is nearest. Here the initial means are μ1 = -15, μ2 = 0 and μ3 = 5.",
+        "The seven points are -15, -10, 0, 5, 15, 20 and 25. Points -15 and -10 are closest to μ1, and the point 0 is closest to μ2.",
+        "The point 5 is at distance 0 from μ3. The points 15 (distance 10), 20 (distance 15) and 25 (distance 20) are closer to μ3 = 5 than to μ2 = 0 (distances 15, 20, 25), so they also join cluster 3.",
+        "Cluster 3 therefore contains the points 5, 15, 20 and 25, so the answer is 4."
+      ]
+    },
+    "cs2007-2023-t1-quiz1-na-q187": {
+      "model": "claude-haiku-5-5",
+      "value": "16.25",
+      "steps": [
+        "In k-means, each iteration assigns every point to its nearest mean and then recomputes each mean as the average of the points assigned to it. Here the seven points are -15, -10, 0, 5, 15, 20, 25, and the initial means are μ1 = -15, μ2 = 0, μ3 = 5.",
+        "Assign each point to its nearest initial mean. The points -15 and -10 go to μ1, the point 0 goes to μ2, and the points 5, 15, 20 and 25 go to μ3, since 5 is at distance 0 from μ3 and each of 15, 20, 25 is closer to μ3 (5) than to μ2 (0).",
+        "The new μ3 is the average of 5, 15, 20 and 25, which is (5 + 15 + 20 + 25) / 4 = 65 / 4 = 16.25. So the mean μ3 after the first iteration is 16.25."
+      ]
+    }
+  }
+}

@@ -1,0 +1,168 @@
+{
+  "paperId": "cs2005-2026-t1-quiz2-na",
+  "questions": {
+    "cs2005-2026-t1-quiz2-na-q15": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c",
+        "d"
+      ],
+      "steps": [
+        "To print only the people whose BMI is in a range, use a stream filter with a condition that keeps a Person object when it passes, then print the names with forEach. A map step changes the stream's element type, so it cannot be used for filtering.",
+        "Option a uses map to turn each Person into a true/false value. The forEach then gets a Boolean, which has no name field, so the code does not compile. Option b uses filter for the lower bound, but its map turns the Person stream into a Boolean stream, so p.name fails to compile.",
+        "Option c keeps people with bmi >= 18 && bmi <= 25 using a single filter, then prints their names. Options c and d both work: Option d chains two filters, one for each bound, which keeps the same Person objects and gives the same result.",
+        "Both c and d print Arjun, Meera and Sara, which are the people with BMI from 18 to 25 inclusive. So the correct options are c and d."
+      ]
+    },
+    "cs2005-2026-t1-quiz2-na-q14": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Chained exceptions work by wrapping one exception inside another: the outer exception's getMessage() returns its own message, while getCause() returns the wrapped exception, so the output depends on which of the two you print.",
+        "The first call, analyzeMatch(\"Team Tigers\"), passes the null and empty check, so it prints \"Analyzing performance for Team Tigers\" and throws nothing.",
+        "The second call, analyzeMatch(\"\"), throws a MatchDataException with \"Corrupted match data\". The catch block wraps it in a PerformanceAnalysisException with message \"Analysis failed\" and attaches it as the cause, then rethrows it.",
+        "In main, the catch block prints e.getMessage(), which is \"Analysis failed\", and then \"Reason: \" followed by e.getCause().getMessage(), which is \"Reason: Corrupted match data\". So the output is the first line, then \"Analysis failed\", then \"Reason: Corrupted match data\", which is option a."
+      ]
+    },
+    "cs2005-2026-t1-quiz2-na-q13": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Recall that Object.clone() makes a shallow copy: the new object gets copies of the field values, but reference fields such as the array flightHours point to the same array as the original, and a3 = a1 creates a second name for the same object.",
+        "a2 = a1.clone() creates a new Aircraft whose airline field refers to the same string \"Air India\" and whose flightHours refers to the same array hrs as a1. Then a2.flightHours[1] = 90 changes that shared array, so a1.flightHours[1] also becomes 90.",
+        "a3 is the same object as a1, so a3.airline = \"IndiGo\" changes a1.airline too. a2 is a separate object, so its airline stays \"Air India\", while its flightHours[1] is 90.",
+        "So the three lines print: a1 gives IndiGo 90, a2 gives Air India 90, and a3 gives IndiGo 90. This matches the first option."
+      ]
+    },
+    "cs2005-2026-t1-quiz2-na-q4": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Access modifiers decide whether a method can be called from another class. Here LinguistTest is in package analysis, while Word is in package linguistics and LinguistTest is not a subclass of Word.",
+        "LINE 1 calls showSyllables(3), which is public, so it compiles. Inside Word it calls the private getSyllables, which is allowed because both calls are within the same class.",
+        "LINE 2 calls getLanguage, which is protected. Protected members are visible only within the same package or to subclasses, so from analysis this call is a compilation error. LINE 3 calls the public getText(\"Hello\"), which compiles fine.",
+        "Only the call on LINE 2 fails to compile, so the correct option is the one saying only LINE 2 generates a compilation error."
+      ]
+    },
+    "cs2005-2026-t1-quiz2-na-q3": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The function is called with a List of MathCourse objects and also with a List of LinguisticsCourse objects, so the parameter type must accept both. In Java, generics are invariant: a List<MathCourse> is not a List<Course>, and a List<LinguisticsCourse> is not a List<Course> either.",
+        "The header with List<Course> fails because the call printCredits(m) passes a List<MathCourse>, which the compiler rejects. The header with List<LinguisticsCourse> fails for the same reason, since printCredits(m) passes a MathCourse list. The header with List<Object> also fails because List<MathCourse> is not a List<Object>, and Object has no getCredits method anyway.",
+        "The wildcard header List<? extends Course> accepts a list of any subtype of Course, so both List<MathCourse> and List<LinguisticsCourse> match. Each element retrieved with lst.get(i) is a Course, so calling getCredits() compiles and the loop prints the credits correctly.",
+        "Therefore the correct function header is: public static void printCredits(List<? extends Course> lst), which is the option with the wildcard."
+      ]
+    },
+    "cs2005-2026-t1-quiz2-na-q9": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "Map.merge(key, value, fn) puts the value if the key is absent, and otherwise replaces the existing value with fn(oldValue, newValue), so the smaller reading is kept when the function is Math.min.",
+        "The first loop copies all of observatoryA into merged with put, giving Andromeda=88, Betelgeuse=76, Cygnus=92. LINE 1 compiles without problem, since put on a TreeMap simply overwrites duplicates and there are no duplicate keys in one map anyway.",
+        "In the second loop, Betelgeuse 80 merges with 76 to give min(76, 80)=76, Cygnus 85 merges with 92 to give min(92, 85)=85, and Draco 70 is absent so it is added as 70. The final map is {Andromeda=88, Betelgeuse=76, Cygnus=85, Draco=70}, which is option b."
+      ]
+    },
+    "cs2005-2026-t1-quiz2-na-q11": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The stream first keeps only the names with more than 6 letters, then converts them to upper case, then drops the first element before printing the rest.",
+        "Of the five names, only \"premchand\" (8 letters) and \"narayan\" (7 letters) pass the filter. \"tagore\" has 6 letters, so it is removed, and \"desai\" and \"bond\" are shorter still.",
+        "After the upper-case mapping the stream holds PREMCHAND and NARAYAN. skip(1) removes PREMCHAND, so only NARAYAN is printed, which is option b."
+      ]
+    },
+    "cs2005-2026-t1-quiz2-na-q10": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Assertions are only checked when the JVM runs with -ea, and a failed assert throws an AssertionError carrying the message after the colon.",
+        "The constructor is called with maxZoom = 1000.0, currentZoom = 800.0 and aperture = 150.0. Its only assert, aperture > 0, holds, so the object is created.",
+        "adjustZoom(300.0) passes the check amount > 0. But the second assert checks currentZoom + amount <= maxZoom, which is 800 + 300 = 1100 <= 1000, and that is false. So the program throws an AssertionError with the message \"Zoom exceeds telescope limit\", and nothing is printed."
+      ]
+    },
+    "cs2005-2026-t1-quiz2-na-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Generic methods are compiled by erasure, so each type parameter is replaced by its bound (or Object if unbounded). Two methods whose erased parameter types match cannot coexist in one class.",
+        "LINE 1 is process(T) with T extends Number, which erases to process(Number). LINE 2 is process(U) with U extends Number, which also erases to process(Number). Their erasures are identical, so the compiler reports a name clash on LINE 2.",
+        "LINE 3 is process(T) with an unbounded T, which erases to process(Object). That is a different erased signature from process(Number), so LINE 3 is a valid overload and causes no error. Only LINE 2 produces the compilation error, so the program does not run and no output is printed, which rules out the output option.",
+        "Option c is the correct choice: only LINE 2 generates a compilation error. Its stated reason (same signature) is a loose description; the precise cause is that LINE 1 and LINE 2 have the same erasure."
+      ]
+    },
+    "cs2005-2026-t1-quiz2-na-q7": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Check which method each call resolves to. Java looks up an instance method on the actual object type at runtime, so a method overridden in a subclass runs the subclass version, while an inherited method that is not overridden runs the inherited code.",
+        "The variable ob is declared as MatrixOp but holds a SparseMatrixOp object. The call ob.apply() compiles because apply() is inherited from Operation, and it prints General linear operation. The call ob.compute() is defined in MatrixOp and prints Matrix computation.",
+        "The call ob.describe() at LINE 2 is overridden in SparseMatrixOp, so the runtime object runs that version and prints Sparse Matrix description. The code compiles with no ambiguity or runtime error, so the output is the three lines in option c."
+      ]
+    },
+    "cs2005-2026-t1-quiz2-na-q8": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In Java, a subclass constructor must initialise the inherited private field name through the superclass constructor, and the call to that constructor must be the first statement written as super(...) with the arguments it needs.",
+        "Planet's constructor receives n, which must be passed up to CelestialBody(String n) so that name is set and toString() prints \"Name: Kepler-452b\". Writing super(n); does exactly this, and the Planet part then sets type to \"Super-Earth\".",
+        "The other options fail: this(n); would look for a Planet constructor taking one String, which does not exist; CelestialBody(n); and super.CelestialBody(n); are not valid ways to call a constructor, so they do not compile."
+      ]
+    },
+    "cs2005-2026-t1-quiz2-na-q2": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The key idea is that a LinkedHashMap iterates its entries in insertion order, and calling put on a key that already exists only updates its value without moving the entry.",
+        "The first reading adds TEMP01 with 1500 packets, then HUMID02 with 2000 and AIRQ03 with 1200, so these keys are inserted in that order.",
+        "The fourth reading is TEMP01 again with 800 packets. getOrDefault returns 1500, so TEMP01 is updated to 1500 + 800 = 2300 while staying in first position, giving TEMP01 = 2300, HUMID02 = 2000, AIRQ03 = 1200 in that order."
+      ]
+    },
+    "cs2005-2026-t1-quiz2-na-q12": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A palindrome reads the same forwards and backwards. The stack gives back characters in reverse order when popped, and the deque gives them in forward order when polled, so comparing pop() with poll() step by step checks the palindrome, provided each comparison also removes the character from the deque.",
+        "Option a and option b are wrong because they return false when the two characters match, which is the opposite of what is needed. Option d is wrong because peek() does not remove the head, so the deque never advances and cmd1 = \"LRRL\" would wrongly return false.",
+        "Option c compares each popped stack character with the polled deque character and returns false on the first mismatch. For \"LRRL\", the pairs are L-L, R-R, R-R, L-L, so the loop ends and returns true. For \"LRLL\", the pair L-L is followed by L against R, which mismatches, so it returns false. This matches the required output, so the answer is option c."
+      ]
+    },
+    "cs2005-2026-t1-quiz2-na-q16": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c",
+        "d"
+      ],
+      "steps": [
+        "A HashMap counts occurrences correctly only if each key's current count is read safely, using a default of 0 when the key is not yet present. Calling get on a missing key returns null, and adding 1 to null throws a NullPointerException.",
+        "Option a does not compile: merge takes a key, a value and a remapping function, but m.get(i)+1 is an int, not a function. Option b fails at runtime because m.get(i) is null the first time 1 is seen, so unboxing throws a NullPointerException.",
+        "Option c works: m.getOrDefault(i, 0) + 1 gives 1 for a new key and adds 1 to an existing count. Option d also works: it puts 1 when the key is absent and puts the old count plus 1 when it is present. Both produce 1 to 2, 2 to 1, 3 to 1, and HashMap prints small Integer keys in ascending order.",
+        "So the correct options are c and d."
+      ]
+    }
+  }
+}

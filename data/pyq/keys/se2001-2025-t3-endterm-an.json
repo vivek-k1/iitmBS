@@ -1,0 +1,221 @@
+{
+  "paperId": "se2001-2025-t3-endterm-an",
+  "questions": {
+    "se2001-2025-t3-endterm-an-q3": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "The common lines of the two files are banana and cherry. A correct command must show them on screen, store them in common.txt, and leave the stored copy in uppercase, which means the uppercase conversion has to go only into the file while the screen still gets the lines.",
+        "Option b uses comm -12 on the sorted files, which prints only the lines common to both (banana, cherry). Its tee sends the lines to the screen and also to a process substitution that converts them to uppercase and writes them to common.txt, so it meets all three requirements.",
+        "Option d joins both files, sorts them and keeps only duplicated lines with uniq -d, which also gives banana and cherry. Its tee shows them on screen and writes the uppercase version to common.txt, so it is correct too.",
+        "Option a is wrong because tee's output goes into the tr pipe, so nothing appears on screen, and both tee and the final redirect write to common.txt, which makes the stored contents unreliable. Option c is wrong because diff prints the differing lines, not the common ones. So the answer is b and d."
+      ]
+    },
+    "se2001-2025-t3-endterm-an-q7": {
+      "model": "claude-haiku-5-5",
+      "value": "6",
+      "steps": [
+        "Brace expansion turns the command into separate arguments before it runs. The && and || operators are evaluated from left to right, so the command works as (mkdir && touch first) || touch second, and the second touch only runs if the first part fails.",
+        "mkdir dir-{1..5} creates five directories (dir-1 to dir-5) and returns success, so the && part continues to the first touch.",
+        "The first touch expands to dir-{1..3}/file{1..2}.txt, which gives 3 x 2 = 6 paths (dir-1/file1.txt, dir-1/file2.txt, ..., dir-3/file2.txt). All of these directories now exist, so touch creates all 6 files and returns success.",
+        "Because the first chain succeeded, the || branch is skipped and the files dir-4/file1.txt and dir-5/file2.txt are never created. The answer is 6 files."
+      ]
+    },
+    "se2001-2025-t3-endterm-an-q17": {
+      "model": "claude-haiku-5-5",
+      "value": "96",
+      "steps": [
+        "In a crontab entry, the first field is the minute. The step syntax */15 in that field means the job runs every 15 minutes, and the remaining four * fields mean every hour, every day, every month and every weekday.",
+        "Within each hour the minute field matches 0, 15, 30 and 45, so the script runs 4 times per hour. Running it at every minute of a multiple of 15 is not the same as running it every 15 seconds or once per day.",
+        "Over a full day there are 24 hours, so the script runs 24 × 4 = 96 times. The answer is 96."
+      ]
+    },
+    "se2001-2025-t3-endterm-an-q19": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "awk with FS=\"[:-]\" splits each line on either a colon or a hyphen, and NF counts the resulting fields. The awk program prints one NF value per line, and paste -s then joins those values onto one line separated by tabs.",
+        "John:25,Engineer splits only at the colon into 2 fields, and Alice-30,Doctor splits only at the hyphen into 2 fields. So awk prints 2 and 2 for those lines.",
+        "Bob:22-Artist,Canada splits at both the colon and the hyphen into 3 fields (Bob, 22, Artist,Canada), and Eve:28-Designer also gives 3 fields (Eve, 28, Designer). So awk prints 3 and 3 for those lines.",
+        "The combined output after paste -s is 2 2 3 3, which matches the option with values 2 2 3 3."
+      ]
+    },
+    "se2001-2025-t3-endterm-an-q21": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The format code %H in date prints only the hour of the day as a two-digit number in 24-hour format, so the script's HOUR variable holds just the hour, not the minutes.",
+        "At 16:59 the value of HOUR is 16, and the test [ \"$HOUR\" -ge 9 ] is true because 16 is at least 9.",
+        "The second test [ \"$HOUR\" -lt 17 ] is also true because 16 is less than 17, so the && condition succeeds and the then branch runs. The script prints Allowed deployment (option a)."
+      ]
+    },
+    "se2001-2025-t3-endterm-an-q20": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "When two branches change the same lines, Git cannot pick one version automatically. It marks the conflict in the file, and someone has to decide the final content by hand.",
+        "Check the options against that. Running git reset --hard throws away local changes, git stash only sets changes aside, and git merge --abort cancels the merge and then pushes, so none of them resolves the conflict in app.py.",
+        "The correct next step is to edit the conflicting file, remove the conflict markers, then run git add and git commit to finish the merge."
+      ]
+    },
+    "se2001-2025-t3-endterm-an-q5": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The find command searches a directory tree, here the current directory (.) and all its subdirectories, for entries that match the test given after -name, and -exec runs a command on each match.",
+        "Here the name test is \"*.sh\", so find selects every file whose name ends in .sh. For each match, {} is replaced by the file's path and mv moves that file into the Gamma/ directory.",
+        "Option a is wrong because mv with a directory as the target moves files rather than renaming them to Gamma.sh, and option c is wrong because nothing is listed. Option d is wrong because nothing is deleted and no list of names is saved. So the command finds all .sh files in the current directory and its subdirectories and moves them into the Gamma directory, which is option b."
+      ]
+    },
+    "se2001-2025-t3-endterm-an-q6": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "To get a total per student, the command must add up each student's marks across all their rows, and then sort those totals from highest to lowest. A sort on individual rows is not enough.",
+        "Option a uses awk to sum the third field into an array keyed by name, then prints each name with its total and sorts on field 2 in reverse numeric order. This gives Alice 170, Charlie 160, Bob 130, which is correct.",
+        "Option b uses sed to reduce each line to a name and a mark, then awk adds those marks per name (Alice 170, Bob 130, Charlie 160), and sort -k2 -nr orders them descending. This also gives the correct result.",
+        "Option c only prints each row and counts duplicate lines with uniq -c, so it never adds marks. Option d replaces spaces with commas and sorts individual rows by the mark column, so it never produces totals per student."
+      ]
+    },
+    "se2001-2025-t3-endterm-an-q8": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "The target lines are those where some word appears again later in the line, not right next to its first occurrence, comparing words without regard to case. That means the expected output is apple orange apple, cat jumped over cat and Dog barked dog, while banana banana and fish fish must be excluded.",
+        "Option a compares every field with every field at least two positions later, lowercasing both, so it prints the first, fourth and fifth lines and skips the two lines whose repeats are consecutive or absent. Option b uses grep -P with the -i flag, where the back-reference \\1 also matches case-insensitively, so it finds the same three lines.",
+        "Option c has no -i flag, so Dog and dog do not match and the fifth line is lost. Option d only matches consecutive repeats, so it outputs banana banana and fish fish, which are the wrong lines."
+      ]
+    },
+    "se2001-2025-t3-endterm-an-q16": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The command stat -c %U prints the name of the user who owns a file, and $USER holds the name of the user running the script. The if test checks whether those two names match.",
+        "The for loop uses the glob \"$LOG_DIR\"/*.log, so it only visits files whose names end in .log inside /var/log/myapp. Each of these is checked for ownership in turn.",
+        "The echo runs only when the owner equals alice, so the script prints just the .log files owned by alice. Option a (all files) is wrong because the glob and the ownership test filter the list, and option b (any .log file) is wrong because it ignores ownership. Option d is the reverse of the test, since it would need the owner to differ from alice."
+      ]
+    },
+    "se2001-2025-t3-endterm-an-q2": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "To list files with absolute paths, the command must print the full path from the root, such as /etc/config/httpd.conf, and it must filter to .conf files only.",
+        "Option a (ls config/*.conf) and option c (echo $(ls config | grep .conf)) both print relative names like config/httpd.conf or just httpd.conf, so they do not give absolute paths. Option d (cat config/*.conf) prints the contents of the files rather than listing their names.",
+        "Option b, find /etc/config -name \"*.conf\", searches the config folder starting from the absolute path /etc/config and matches only names ending in .conf. It prints /etc/config/httpd.conf and /etc/config/nginx.conf, which is the required output."
+      ]
+    },
+    "se2001-2025-t3-endterm-an-q15": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The ;& terminator in a bash case statement runs the commands of the next clause without testing its pattern, while ;;& only keeps testing the remaining patterns. So a match on one option can print output from the clause below it.",
+        "Entering 3 selects the third item, Restart. Its clause prints \"Service restarted\" and ends with ;&, so the Quit clause body runs next without checking the pattern.",
+        "The Quit clause then prints \"Exiting...\" and break leaves the loop, so the output is two lines: Service restarted, then Exiting... This matches the first option."
+      ]
+    },
+    "se2001-2025-t3-endterm-an-q12": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A here-document's body is expanded (variables replaced by their values) only when the delimiter word is unquoted, and not expanded when the delimiter is quoted, such as 'EOF'.",
+        "In the first block, the delimiter EOF is unquoted, so the line $VAR is expanded to hello and out1.txt contains hello. In the second block, the delimiter 'EOF' is quoted, so $VAR is written literally and out2.txt contains $VAR.",
+        "So out1.txt contains hello and out2.txt contains $VAR. The options where both files hold the same text, or where the expansion is reversed, are wrong."
+      ]
+    },
+    "se2001-2025-t3-endterm-an-q11": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "The ping summary line reads \"100% packet loss\", so the script must pull out the number before the percent sign, check whether it is greater than 0, and print the alert only in that case. A valid one-liner must also compare a plain number, not a string that still contains a % sign.",
+        "Option a extracts \"100%\" with grep and then strips the % with tr, leaving 100. It then runs bc on \"100 > 0\", which prints 1, so the (( )) test succeeds and the alert prints. This is correct.",
+        "Option b uses awk's match to capture 100 into a[1] from the \"packet loss\" line and tests a[1]>0, which is true, so the alert prints. This is correct, though it relies on gawk's three-argument match.",
+        "Option c passes \"100%\" with the percent sign still attached to [ -gt ], which causes an integer expression error, so the test fails and no alert is printed. Option d compares a[1] with the string \"0%\" instead of testing for a number greater than 0; since a[1] is 100 without a % sign, this check is wrong and would only fire when loss is exactly 0%. Both are wrong. The answer is a and b."
+      ]
+    },
+    "se2001-2025-t3-endterm-an-q10": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "d"
+      ],
+      "steps": [
+        "Ctrl+\\ with replace-all turns every apple into mango, so the file becomes mango, banana, mango, grape, mango.",
+        "Moving to the banana line and pressing Ctrl+K cuts that whole line out, leaving mango, mango, grape, mango, with banana held in the cut buffer.",
+        "Moving to the end of the file and pressing Ctrl+U twice pastes the banana line twice after the last line, giving mango, mango, grape, mango, banana, banana. This matches option d; the other options either still contain the cut banana line in the middle or drop a mango."
+      ]
+    },
+    "se2001-2025-t3-endterm-an-q13": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "When a script runs another script with bash child.sh, the child gets a new shell process and receives only the variables that were exported from the parent.",
+        "In parent.sh, VAR1 is set without export, so it is a plain shell variable and is not passed to child.sh. Inside the child it is empty, so the first line prints VAR1= with nothing after the equals sign.",
+        "VAR2 is exported with export VAR2=\"outside\", so the child inherits it and prints VAR2=outside. The output is VAR1= on one line and VAR2=outside on the next, which is option b."
+      ]
+    },
+    "se2001-2025-t3-endterm-an-q14": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "An if statement runs its then branch when the command after it exits with status 0, and grep -q prints nothing but still sets its exit status: 0 if it finds a match, non-zero otherwise.",
+        "Here echo \"Hello\" sends the text Hello into grep, which searches it for \"He\". Hello starts with He, so grep finds a match and exits with status 0, and the quiet flag -q stops it from printing anything.",
+        "The condition is therefore true, so only the then branch runs and echo \"Match\" prints Match. The option showing just Match is the correct output; the options that print Hello or No Match are wrong."
+      ]
+    },
+    "se2001-2025-t3-endterm-an-q4": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "To count matching lines case-sensitively, the command must match the exact text ERROR, without the -i flag, and then count the matches. The file has two lines containing ERROR (Disk full and Connection failed).",
+        "Option a pipes the case-sensitive grep output into wc -l, which counts the 2 matching lines. Option b uses grep -c, which prints the number of matching lines directly, so it also gives 2. Option d pipes the matches into awk, where NR in the END block is the number of input records, so it prints 2 as well.",
+        "Option c uses grep -i, which makes the match case-insensitive. That breaks the case-sensitive requirement, even though it happens to return 2 for this particular file, so it is not a valid answer. The correct options are a, b and d."
+      ]
+    },
+    "se2001-2025-t3-endterm-an-q9": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The -q option makes grep silent: it prints no lines and only sets its exit status. So the first grep in the pipeline produces no output at all, and nothing reaches the second grep.",
+        "The second grep, grep \"eve\", receives empty input, so it prints nothing and exits with status 1 (failure). The pipeline's exit status is that of its last command.",
+        "Because the pipeline failed, the && operator stops and the echo \"All lowercase usernames\" command never runs. The terminal shows no output, so the answer is the option that prints nothing."
+      ]
+    }
+  }
+}

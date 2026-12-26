@@ -1,0 +1,184 @@
+{
+  "paperId": "cs2005-2025-t2-quiz1-na",
+  "questions": {
+    "cs2005-2025-t2-quiz1-na-q107": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b",
+        "d"
+      ],
+      "steps": [
+        "Recall the difference between an interface and a specification: the interface is the syntactic view a client uses to call a component, while the specification describes what the component is meant to do. Check each option against that distinction.",
+        "Option a is correct, because an interface lists the function signatures, including their argument types and return types. Option b is also correct, because a specification captures the intended input-output behaviour of the component.",
+        "Option c is wrong. An interface says how the component is used from outside, not how it is implemented internally; hiding the implementation is one of its purposes. Option d is correct, because a good specification language has to balance abstraction (saying what, without over-committing) with enough detail to be precise.",
+        "So the statements that correctly describe interface and specification are a, b and d."
+      ]
+    },
+    "cs2005-2025-t2-quiz1-na-q108": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "An activation record holds the data for one call of a function (parameters, return value link, control link, local variables), and these records are pushed onto and popped from the call stack.",
+        "Option a is true: each recursive call pushes a new activation record for the same function, so several records of that function can be on the stack at once. Option c is also true: the return value link is the field in the record that points to where the function's return value should be stored.",
+        "Option b is false because activation records are kept on the stack, not the heap. Option d is false because a local variable lives only as long as its activation record, so it ends when that record is removed.",
+        "The true statements are a and c."
+      ]
+    },
+    "cs2005-2025-t2-quiz1-na-q97": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Variables take their methods from the actual object, not the declared type. Here obj is declared as User but the object is an Admin, so calls to login() and login(String) run the Admin versions, and each super call moves up one level in the chain.",
+        "For obj.login(), Admin.login() first calls super.login(), which is User.login(). That in turn calls super.login(), which is Account.login() and prints \"Basic login\". Then User.login() prints \"User login\" and control returns to Admin.login(), which prints \"Admin login\".",
+        "For obj.login(\"9999\"), User declares login(String), and Admin overrides it, so the Admin version runs and prints \"Admin login with code: 9999\". There is no compile error on LINE 1, since an Admin is a User and can be assigned to a User variable.",
+        "The full output is Basic login, User login, Admin login, Admin login with code: 9999, which is the first option. The second option is wrong because it leaves out the \"User login\" line. The compile error option is wrong because upcasting is legal."
+      ]
+    },
+    "cs2005-2025-t2-quiz1-na-q98": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In Java, a subclass constructor must initialise the inherited private name field by calling a superclass constructor as the first statement, using the keyword super with the arguments, so that Animal's constructor sets name to Rocky.",
+        "Writing super(n); at LINE 1 calls Animal(String n) with n = \"Rocky\", which sets name. The following line sets breed to \"Golden Retriever\", so dog.toString() gives super.toString() + \", Breed: \" + breed, which prints \"Name: Rocky, Breed: Golden Retriever\".",
+        "The other options fail. this(n); would look for a Dog constructor taking one String, which does not exist, so it will not compile. Animal(n); is not a valid call. super.Animal(n); is not valid syntax, since a constructor cannot be invoked through super. Only super(n); gives the required output."
+      ]
+    },
+    "cs2005-2025-t2-quiz1-na-q104": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Assignment between object variables copies the reference, not the object, so b1 and b2 point to the same Book. A copy constructor creates a brand-new object with the values copied at that moment.",
+        "b3 is created with new Book(b1) before any price change, so it gets its own copy with title Java and price 500. Calling b2.setPrice(600) changes the single shared object that b1 also refers to, so b1 now shows price 600.",
+        "b3 is a separate object and keeps price 500, so the output is b1 with price 600 and b3 with price 500, which is option c. Option a and option d are wrong because the change through b2 does affect b1, and option b reverses the two prices."
+      ]
+    },
+    "cs2005-2025-t2-quiz1-na-q103": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "nav.next() returns a plain Object, so the call must be cast to a type that has a show() method before show() can be invoked, and the cast type must be accessible from LibraryTest.",
+        "Option d fails to compile because Object has no show() method. Option b fails because BookShelf has no next() method, and the Book class is private so it cannot be named from LibraryTest anyway.",
+        "Option c compiles but throws a ClassCastException at runtime, since the object returned by next() is a Book, not a BookShelf.",
+        "Casting to Displayable works: Book extends Displayable, Displayable is accessible, and its abstract show() is dispatched to Book's override, printing Swami, Pyre, Palace in order. So the answer is option a."
+      ]
+    },
+    "cs2005-2025-t2-quiz1-na-q102": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "In Java, a class that implements an interface inherits the interface's default methods, so it does not need to override them. Only abstract methods must be implemented.",
+        "Circle implements Shape and does not override draw(), so it inherits the default draw() and compiles without error. The same applies to the call s1.draw() at LINE 2, which runs without a runtime error.",
+        "s1 refers to a Circle, so s1.draw() prints \"Drawing a shape\". s2 refers to a Square, which overrides draw(), so s2.draw() prints \"Drawing a square\". The program therefore prints both lines in order, which matches the option showing both lines."
+      ]
+    },
+    "cs2005-2025-t2-quiz1-na-q105": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "When a class inherits two default methods with the same name and signature from different interfaces, Java does not pick one automatically. The class must override the method itself, or the code will not compile.",
+        "Here, both Printer and Scanner provide a default void print() with no parameters. MultiFunctionDevice implements both but does not override print(), so the conflict is unresolved.",
+        "The error is reported at the class declaration on LINE 1, not at the call mfd.print() on LINE 2. So the option saying the program prints 'Printing document' or 'Scanning document' is wrong, and so is the one blaming LINE 2. The correct option is the compile error at LINE 1 because MultiFunctionDevice inherits conflicting print() methods and must override print()."
+      ]
+    },
+    "cs2005-2025-t2-quiz1-na-q101": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The array printables has static type Object[], and Object has no print() method. So an element must be cast to a type that declares print() before the call, and the cast type should work for both the Book and the Magazine objects.",
+        "Option a fails to compile because printables[i] is seen as an Object, which has no print() method. Option c casts every element to Book, so the second element (a Magazine) causes a ClassCastException. Option d casts every element to Magazine, so the first element (a Book) causes a ClassCastException.",
+        "Option b casts each element to the interface Printable, which both Book and Magazine implement. It compiles, and the call dispatches at run time to Book.print() then Magazine.print(), giving the required output."
+      ]
+    },
+    "cs2005-2025-t2-quiz1-na-q100": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The reference variable acc is declared as SavingsAccount, so the compiler only allows calls to methods that SavingsAccount (or Account) declares. The object itself is a PremiumSavingsAccount, but that does not make offerPremiumBenefits visible through acc without a cast.",
+        "Option a (acc.offerPremiumBenefits()) does not compile, because offerPremiumBenefits is declared only in PremiumSavingsAccount and not in SavingsAccount. Option b (super.offerPremiumBenefits()) does not compile either, since super refers to the superclass and is not allowed in a static method like main. Option d (PremiumSavingsAccount.offerPremiumBenefits()) tries to call an instance method through the class name, which is a compile error.",
+        "Option c casts acc to PremiumSavingsAccount, which is valid because the actual object is a PremiumSavingsAccount. The cast gives access to offerPremiumBenefits(), so the call prints \"Offering premium benefits\" as the third line of the required output."
+      ]
+    },
+    "cs2005-2025-t2-quiz1-na-q96": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A call stack holds one frame per active method call, and the frame at the top is the method that is currently running. So the question is which method is running at the deepest point of the recursion chain.",
+        "main calls methodA(3). Since 3 > 0, methodA calls methodB(2). Since 2 > 0, methodB calls methodC(1). Since 1 > 0, methodC calls methodA(0), which is the deepest point of the chain.",
+        "At methodA(0) the check x > 0 fails, so it makes no further call and returns. The deepest point is therefore reached while methodA is on top, and the answer is the option methodA(), not methodB(), methodC() or main().",
+        "The method at the top of the call stack at maximum depth is methodA(), which is option a."
+      ]
+    },
+    "cs2005-2025-t2-quiz1-na-q99": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "A switch statement runs the matching case and keeps running the following cases until it meets a break, so a missing break causes fall-through. The System.out.println() sits inside the for loop after the switch, so each loop pass ends its line.",
+        "When i = 0, case 0 prints \"Zero \" and breaks, then the line ends, giving \"Zero \" on the first line.",
+        "When i = 1, case 1 prints \"One \" with no break, so execution falls through to case 2, which prints \"Two \" and breaks; the line then ends with \"One Two \". When i = 2, case 2 prints \"Two \" and breaks, giving \"Two \" on the last line.",
+        "The output is three lines, Zero / One Two / Two, which is option a. Option b is wrong because it repeats One Two instead of printing Two alone, and options c and d wrongly show Default, which never runs since no value of i reaches the default branch."
+      ]
+    },
+    "cs2005-2025-t2-quiz1-na-q109": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "To print the Book object, System.out.println calls the no-argument toString() of Book, so the code segment must define that method and return the title followed by the author's text.",
+        "Option a works: author.toString() returns \"authored by R.K. Narayan\", so the result is \"Malgudi Days authored by R.K. Narayan\". Option c also works, because concatenating an Author object with a String implicitly calls the author's toString().",
+        "Option b is wrong because it overloads toString with a parameter instead of overriding the no-argument toString, so println prints the default object text. Option d is wrong because name is private in Author and cannot be accessed from Book, which causes a compile error.",
+        "The correct options are a and c."
+      ]
+    },
+    "cs2005-2025-t2-quiz1-na-q106": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The Manager class is a private nested class inside Department, so CompanyTest cannot name the type Manager or Department.Manager. The variable declared at LINE 1 must therefore use a type that CompanyTest can see, and it must be a supertype of Manager so the assignment compiles.",
+        "Manager extends Employee, so the method call dept.getManager() can be assigned to a variable of type Employee. Declaring it as Employee managerObj = dept.getManager(); is legal even though the returned object's class is private.",
+        "Because managerObj.show() is an overridden instance method, Java calls the runtime object's version, which is Manager's show(). This prints Manager::show(), which matches the required output.",
+        "The options using Manager or Department.Manager fail to compile because the private nested class is not accessible from CompanyTest. The option declaring Department managerObj fails because Manager is not a Department. So the correct choice is the Employee declaration."
+      ]
+    },
+    "cs2005-2025-t2-quiz1-na-q110": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "Recall three rules: a final method cannot be overridden, protected members are accessible in subclasses, and a superclass reference can hold a subclass object but a subclass reference cannot hold a superclass object without a cast.",
+        "Line 1 tries to override calculateIncome(), which Doctor declares final, so the compiler rejects it. Line 2 uses patientsTreated and consultationFee, both protected, which SpecialistDoctor can access, so Line 2 compiles fine.",
+        "Line 3 assigns a SpecialistDoctor object to a Doctor variable, which is a valid upcast, so there is no error. Line 4 assigns a new Doctor object to a SpecialistDoctor variable, which is an incompatible type and does not compile.",
+        "The correct statements are the one saying Line 1 fails because the final method cannot be overridden, and the one saying Line 4 fails because a Doctor object cannot be referenced by a SpecialistDoctor variable."
+      ]
+    }
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "paperId": "se2001-2022-t3-quiz2-na",
+  "questions": {
+    "se2001-2022-t3-quiz2-na-q275": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The field separator is a colon, so $1 is the group name and $4 is the comma-separated member list. split($4, arr, \",\") returns the number of members n, which is 0 when the list is empty.",
+        "A starts at 0 and is replaced only when n > A, so A always holds the largest member count seen so far. B is set to $1 on that same update, so B holds the group name of the group with the maximum number of users.",
+        "The test is strict (n > A), so a later group that ties the current maximum does not overwrite B. B therefore keeps the first group that reaches the maximum, not the last one, and groups with no users (n = 0) never trigger an update.",
+        "Option b identifies the right kind of group (the one with the most users), but it says last occurrence, which is slightly off. None of the options states the first occurrence exactly, so option b is the closest match."
+      ]
+    },
+    "se2001-2022-t3-quiz2-na-q274": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The script reads /etc/group with ':' as the field separator. For each line, split($4, arr, \",\") counts the comma-separated members in the fourth field, and the returned count is stored in n.",
+        "A starts at 0 and is replaced by n only when n is greater than the current A. So after all lines are read, A holds the largest member count seen in any single line.",
+        "The value of A printed in END is therefore the maximum number of users in any group, so the correct option is the one describing the maximum number of users in any group."
+      ]
+    },
+    "se2001-2022-t3-quiz2-na-q268": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The sed substitute command s/old/new/g replaces every match of old with new on each line, and the output can be redirected into a new file so the original file stays unchanged.",
+        "Option c runs sed 's/,/\\t/g' on data.csv, replacing every comma with a tab, and writes the result to data.tsv. Since the field values contain no commas, this turns each comma separator into a tab separator.",
+        "Option a only renames the file with mv and leaves the commas in place. Option b reverses the direction (tab to comma), uses the wrong input file, and overwrites data.csv. Option d uses the c (change) command, which replaces each whole matching line with a single tab instead of swapping the separators.",
+        "Option c is the only command that converts the comma separated data into a tab separated file named data.tsv."
+      ]
+    },
+    "se2001-2022-t3-quiz2-na-q273": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c"
+      ],
+      "steps": [
+        "The kill command needs a process ID (or job spec) as its argument, and killall takes a process name. So a script that finds the PID of each sleep process and kills it, or a single killall call, can clear every sleep process.",
+        "Option a works because killall sleep sends SIGTERM to every process whose name is sleep in one command. Option b is wrong because kill sleep passes the word sleep, not a PID, so kill reports an error and never stops any process.",
+        "Option c works because ps | grep sleep | head -1 | awk '{print $1}' extracts the PID of the first sleep process, and the loop repeats until no sleep processes remain. Option d is wrong because its head -1 takes the first line of the whole ps output, which is the header line or an unrelated shell process, not a sleep process.",
+        "So the scripts that kill all sleep processes are option a (killall sleep) and option c (the loop that kills the PID of each sleep process)."
+      ]
+    },
+    "se2001-2022-t3-quiz2-na-q266": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The outer loop runs i from 1 to 9. For each i, the first inner loop prints 5-i stars and the second prints i-5 stars, and echo then ends the line. A negative count prints nothing, so only the non-negative side contributes.",
+        "For i = 1 to 4, the first inner loop prints 4, 3, 2, 1 stars and the second prints nothing, so the rows are 4, 3, 2, 1 stars. For i = 5, both counts are 0 and nothing is printed, so that row is an empty line.",
+        "For i = 6 to 9, the first inner loop prints nothing and the second prints 1, 2, 3, 4 stars, so the rows are 1, 2, 3, 4 stars. The output is therefore a downward triangle of 4, 3, 2, 1 stars, a blank line, then an upward triangle of 1, 2, 3, 4 stars, which is option a."
+      ]
+    },
+    "se2001-2022-t3-quiz2-na-q276": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "e"
+      ],
+      "steps": [
+        "The first script keeps the largest group: it splits each line's member field ($4) on commas, and records the member count (A), group name (B) and member list (C) whenever the count beats the current maximum, then prints them at the end.",
+        "So the first script's output is one line of the form count, group name, comma-separated member list of the group with the most members. The second script takes that member list as $3, and for each user it looks up that user's first line in /etc/passwd.",
+        "Field 3 of a passwd line is the UID (username:x:UID:GID:...), so the second script prints the UID of each member of the largest group. Option e is therefore the correct answer."
+      ]
+    },
+    "se2001-2022-t3-quiz2-na-q279": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "The key point is that Part 3 counts results from the log file, so each count must be restricted to the current student's roll number. Check each line of Part 3 against what the script actually sets up earlier.",
+        "Line 3-a is correct: TESTCASE_DIR is still set from Line 2-a, and ls | wc -l counts the numbered test case directories. Line 3-c is also correct, because the while loop reads data.csv through the redirect, so standard input is provided. Line 3-e is fine too, since rollno, passed_tc and TOTAL_TESTCASES are all defined by that point.",
+        "Line 3-d is the mistake. grep PASS on the whole log counts every PASS line for all students, not just this student's. It should first select the lines starting with this roll number, for example grep \"^$rollno,\" $LOG_FILE | grep PASS | wc -l, and that is the corrected command given in option c."
+      ]
+    },
+    "se2001-2022-t3-quiz2-na-q267": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "Each sed command here works on single lines: the i command inserts text before a line, the c command replaces a line with new text, and the a command appends text after a line. Count how many lines each one adds or keeps.",
+        "The command 1 i ---START--- inserts one extra line before line 1, so it adds 1 line.",
+        "The command 3 c ---THREE--- replaces line 3 with one line of text, so the total line count is unchanged. The command $ a ---END--- appends one line after the last line, so it adds 1 line. Together the output has (number of lines in myfile.txt) + 1 + 0 + 1 lines, which is the number of lines in myfile.txt + 2."
+      ]
+    },
+    "se2001-2022-t3-quiz2-na-q272": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d",
+        "e"
+      ],
+      "steps": [
+        "The script runs cd a first, so the working directory becomes a. The for loop then goes through the files in a (file0 to file4), and for each one it runs grep on the listing of ../b; if grep finds nothing, the file is moved into b.",
+        "grep matches substrings, so grep file1 matches file10 in b, and grep file3 and grep file4 match the files of those names in b. Those three files therefore stay in a. file0 and file2 match nothing in b, so they are moved to b.",
+        "After the script, the working directory a holds only file1, file3 and file4. The correct options are file1, file3 and file4, while file0 and file2 have been moved away."
+      ]
+    },
+    "se2001-2022-t3-quiz2-na-q269": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "In awk, a pattern like /TODO/ selects the lines that contain TODO, and the test $0 ~ /TODO/ checks the whole line, so both forms match any line that contains the string anywhere.",
+        "Option a prints the variable TODO, which is never set, so it prints blank lines for every input line instead of the matching lines. Option c tests only the first field ($1), so it misses any TODO that appears later in the line.",
+        "Options b and d both print exactly the lines that contain TODO anywhere, so they are the two correct commands."
+      ]
+    },
+    "se2001-2022-t3-quiz2-na-q270": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The sed command with -n and the pattern '/= *\"\"\"/,/\"\"\"/ p' prints every line from a line that starts a triple-quoted string (an equals sign, optional spaces, then \"\"\") through the next line containing \"\"\". This prints the delimiter lines as well as the content.",
+        "Piping that output into grep -v '\"\"\"' removes every line containing \"\"\", which strips the opening line (ending in = \"\"\") and the closing line. Only the inner lines of each multi-line string remain.",
+        "Option a is the only one that does this. Option b uses d, which deletes the string blocks instead of printing them. Option c uses grep without -v, which keeps only the delimiter lines and drops the content. Option d has the quoting broken, so grep does not get the \"\"\" pattern and the filter does not work."
+      ]
+    },
+    "se2001-2022-t3-quiz2-na-q278": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "f"
+      ],
+      "steps": [
+        "The log file must keep every result, so each result line has to be appended with >> rather than overwritten with >. Check each flagged line in PART-2 against that rule and against the redirections it uses.",
+        "Line 2-c already gets its input from done < data.csv, and Line 2-f (bash main.sh < input.txt > /tmp/tmp_output) and Line 2-g (diff ... > /dev/null 2>&1) use correct redirections. Line 2-h correctly tests the exit status $? of diff, and Line 2-i correctly appends the PASS line with >>.",
+        "Line 2-k writes the FAIL result with a single >, which truncates log.csv every time a test fails. This wipes out earlier PASS and FAIL lines, so it is the only mistake and the fix is to use >>."
+      ]
+    }
+  }
+}

@@ -1,0 +1,250 @@
+{
+  "paperId": "cs2007-2023-t1-endterm-fn",
+  "questions": {
+    "cs2007-2023-t1-endterm-fn-q120": {
+      "model": "claude-haiku-5-5",
+      "value": "0.2",
+      "steps": [
+        "A decision stump splits the data on one feature with a single threshold and assigns a class to each side. With uniform initial weights D1(i) = 1/15 for all 15 points, the error of a stump is simply the number of misclassified points divided by 15, so we need the split with the fewest mistakes.",
+        "Splitting on X1 gives at best 5 errors: at X1 = 1 predicting blue misses one red point, and at X1 >= 2 predicting red misses the four blue points in the top row. Splitting on X2 does better.",
+        "Splitting on X2 with the threshold between X2 = 3 and X2 = 4, predicting red for X2 <= 3 and blue for X2 = 4, misclassifies only the two blue points in the X2 = 1 and X2 = 2 rows at X1 = 1, plus the one red point at X1 = 1 in the top row. That is 3 errors, and no stump does better, so the first stump's misclassification error is 3/15 = 0.2."
+      ]
+    },
+    "cs2007-2023-t1-endterm-fn-q114": {
+      "model": "claude-haiku-5-5",
+      "value": "0",
+      "steps": [
+        "For logistic regression, the probability is P(y = 1 | x) = sigmoid(w^T x) = 1 / (1 + e^(-w^T x)), so the label decision depends on the linear score w^T x compared with the threshold.",
+        "Here w^T x = (3/5)(1) + (4/5)(0) = 3/5 = 0.6, since the question gives no bias term.",
+        "The probability is sigmoid(0.6) = 1 / (1 + e^(-0.6)), which is about 0.646. This is not greater than 0.75 (equivalently, 0.6 is less than ln 3, about 1.10, which is the score needed to exceed 0.75), so the model outputs label 0."
+      ]
+    },
+    "cs2007-2023-t1-endterm-fn-q107": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "d"
+      ],
+      "steps": [
+        "In Lloyd's algorithm each point belongs to the cluster whose centroid is nearest, so each cluster's region is the set of points at least as close to its centroid as to any other centroid. This region is convex, and it contains [1,1], [4,1] and [3,3] because they are in the same cluster. So it also contains every point in the triangle with corners [1,1], [4,1] and [3,3], including its edges (ties go to this cluster).",
+        "Check [3,2]: at height y = 2 the triangle runs from the edge through [1,1] and [3,3] (x = 2) to the edge through [4,1] and [3,3] (x = 3.5), so x = 3 is inside. It is definitely in the cluster.",
+        "Check [2,2]: it lies on the edge joining [1,1] and [3,3], which is part of the triangle. Since ties go to this cluster, it is definitely in the cluster.",
+        "Check [4,2] and [0,0]: [4,2] lies to the right of the edge from [4,1] to [3,3] (at height 2 that edge is at x = 3.5), so it is outside the triangle and not guaranteed. [0,0] lies outside on the far side of [1,1], so it is not guaranteed either. The points that definitely lie in the cluster are [3,2] and [2,2]."
+      ]
+    },
+    "cs2007-2023-t1-endterm-fn-q108": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "d"
+      ],
+      "steps": [
+        "Training loss can only go down when the model's hypothesis space gets larger or when the penalty on the weights is removed, since regularization adds a cost that pulls the fit away from the unregularized least-squares optimum.",
+        "Adding a dummy feature of all ones and learning its weight w0 gives the model an intercept. If the original model had no intercept, this widens the set of functions it can fit, so the training squared error can decrease (and never increases).",
+        "L2 and L1 regularization both add a penalty term to the objective. The unregularized fit already minimises the squared error, so adding a penalty can only keep the training loss the same or make it larger, so options b and c are wrong.",
+        "A degree-2 kernel regression works with quadratic features, which form a richer model class than the linear model. Because it can represent more functions, its training squared error can be lower, so option d is correct. The answer is a and d."
+      ]
+    },
+    "cs2007-2023-t1-endterm-fn-q121": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "c",
+        "d"
+      ],
+      "steps": [
+        "AdaBoost gives every point a weight that depends only on whether the first stump classified it correctly. Correctly classified points are scaled down and misclassified points are scaled up, so two points get equal weights exactly when both were correct or both were wrong.",
+        "The best first stump is the horizontal split between x2 = 2 and x2 = 4, predicting blue above and red below. It misclassifies three points: (1,4) which is red, and (1,2) and (1,1) which are blue. With error 3/15, alpha = ln 2, so the misclassified points get weight 1/6 each and the 12 correct points get weight 1/24 each after normalising.",
+        "Check the options: (2,2) and (2,4) are both correct (1/24 each), so option a is equal. (1,1) and (1,4) are both misclassified (1/6 each), so option c is equal. (3,1) and (4,1) are both correct (1/24 each), so option d is equal. Option b pairs (2,2) at 1/24 with (1,4) at 1/6, which is not equal.",
+        "So the pairs with equal weights are options a, c and d."
+      ]
+    },
+    "cs2007-2023-t1-endterm-fn-q106": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Recall that the primal hard-margin SVM minimises (1/2)||w||^2 subject to one margin constraint y_i(w^T x_i + b) >= 1 for every training point, so the number of constraints depends on how many training points there are, not on the dimension of the input space.",
+        "The dimension R^10 only sets the length of the weight vector w (10 components plus a bias b); it does not add or remove any constraints.",
+        "The training set has 20 positive and 30 negative points, giving 20 + 30 = 50 data points in total, so there is one constraint per point and 50 constraints in all. The answer is option a: 50."
+      ]
+    },
+    "cs2007-2023-t1-endterm-fn-q122": {
+      "model": "claude-haiku-5-5",
+      "value": "0.13",
+      "steps": [
+        "AdaBoost starts with uniform weights 1/15 on the 15 points. The weight of a point after round 1 is D2(i) = D1(i) * exp(-alpha1 * y_i * h1(x_i)), where alpha1 = 0.5 * ln((1 - e1)/e1) and e1 is the weighted error of the first stump.",
+        "The best first stump splits on x2: it predicts blue (+1) for the top row (x2 = 4) and red (-1) for the other two rows. Its unweighted error is 3/15 (the red point at [1,4] and the blue points at [1,2] and [1,1]). Checking all x1 and x2 splits confirms no stump does better, since the best x1 split has 5 errors.",
+        "So e1 = 3/15 = 0.2 and alpha1 = 0.5 * ln(0.8/0.2) = 0.5 * ln 4 = ln 2, so exp(alpha1) = 2.",
+        "The point [1,1] is blue (y = +1), but the first stump predicts red (-1) there because it lies in the bottom row. It is misclassified, so its weight is multiplied by exp(alpha1) = 2. The new unnormalized weight is (1/15) * 2 = 2/15 ≈ 0.13."
+      ]
+    },
+    "cs2007-2023-t1-endterm-fn-q109": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "Entropy of a node with n points, k of them positive, is H = -p log2(p) - (1-p) log2(1-p) where p = k/n. Here n = 100, so p = k/100, and entropy is symmetric in p and 1-p, so the counts 20 and 80 give the same value.",
+        "Test p = 0.2: -0.2 log2(0.2) is about 0.4644, and -0.8 log2(0.8) is about 0.2575, so H is about 0.722. This matches the given entropy, so 20 positive points (and therefore 80 negative) works.",
+        "Test p = 0.3 (and its mirror 0.7, i.e. 30 or 70 positive): H is about 0.881, which does not match. Test p = 0.5 (50 positive): H = 1, which does not match. Test p = 0 or 1 (0 or 100 positive): H = 0, which does not match.",
+        "So the only counts that give entropy 0.722 are 20 and 80, which are options b and a."
+      ]
+    },
+    "cs2007-2023-t1-endterm-fn-q116": {
+      "model": "claude-haiku-5-5",
+      "value": "830",
+      "steps": [
+        "With no biases, each weight connects one neuron in a layer to one neuron in the next layer, so the number of weights between two consecutive layers is the product of their neuron counts.",
+        "Input to Hidden Layer-1: 10 x 20 = 200 weights. Hidden Layer-1 to Hidden Layer-2: 20 x 30 = 600 weights. Hidden Layer-2 to Output: 30 x 1 = 30 weights.",
+        "Total number of weights = 200 + 600 + 30 = 830."
+      ]
+    },
+    "cs2007-2023-t1-endterm-fn-q113": {
+      "model": "claude-haiku-5-5",
+      "value": "2.5",
+      "steps": [
+        "Standard PCA takes the variance along a principal component as the eigenvalue of the covariance matrix, which equals the mean of the squared projections of the centred data onto that direction.",
+        "All four points are scalar multiples of u, so they lie on one line through the origin. Their mean is zero, so the data is already centred. Since u has length 1 (0.25 + 0 + 0.25 + 0.25 + 0.25 = 1), the first principal component is the direction of u, and the projections of the points onto u are -2, -1, 1, 2.",
+        "The sum of the squared projections is 4 + 1 + 1 + 4 = 10. Dividing by the number of points, 4, gives the variance 10 / 4 = 2.5. This is the only nonzero eigenvalue of the covariance matrix, so it is the variance along the first principal component.",
+        "The variance along the first principal component is 2.5 (using the 1/n convention for the covariance)."
+      ]
+    },
+    "cs2007-2023-t1-endterm-fn-q100": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "c"
+      ],
+      "steps": [
+        "A kernel equals the dot product of its feature maps: k(x, y) = phi(x) . phi(y). So we need a feature map whose inner product reproduces 1 + 2x1^2 y1^2 + 2x2^2 y2^2.",
+        "Option c, phi(x) = [1, sqrt(2) x1^2, sqrt(2) x2^2], gives phi(x) . phi(y) = 1*1 + (sqrt(2) x1^2)(sqrt(2) y1^2) + (sqrt(2) x2^2)(sqrt(2) y2^2) = 1 + 2x1^2 y1^2 + 2x2^2 y2^2, which matches the kernel exactly.",
+        "The other options fail: option a gives (x1^2 + x2^2)(y1^2 + y2^2) plus 1, which has cross terms; option b gives 1 + 2x1y1 + 2x2y2, which is degree one in each variable; option d gives 1 + x1^2 y1^2 + x2^2 y2^2, missing the factor of 2. So the answer is option c."
+      ]
+    },
+    "cs2007-2023-t1-endterm-fn-q112": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Recall the bias-variance trade-off in random forests: p controls how much randomness each split has. A smaller p makes trees more different from each other, while a larger p lets each tree pick stronger splits.",
+        "Smaller p decorrelates the trees, since each tree sees a more random subset of features and so the trees vary more. This makes the statement that decreasing p reduces correlation true, and the statement that increasing p reduces correlation false.",
+        "Larger p makes each individual tree stronger, because the best split is chosen from more features, so increasing p improves individual tree performance. Decreasing p weakens individual trees, so the statement that decreasing p increases their performance is false.",
+        "The correct statements are: decreasing p reduces the correlation between trees, and increasing p increases the performance of individual trees."
+      ]
+    },
+    "cs2007-2023-t1-endterm-fn-q118": {
+      "model": "claude-haiku-5-5",
+      "value": "11",
+      "steps": [
+        "Naive Bayes predicts using the class prior and one conditional probability for each feature given each class. So count the prior parameters plus the per-class, per-feature Bernoulli parameters.",
+        "There are two classes, so only one prior is free, since P(y=0) = 1 - P(y=1). For each class there is one parameter P(x_j = 1 | y) per feature, giving 2 × 5 = 10 likelihood parameters. (Each feature's P(x_j = 0 | y) is then determined by the first.)",
+        "Adding the 1 free prior to the 10 likelihood parameters gives 1 + 10 = 11 parameters that must be estimated to predict a data point."
+      ]
+    },
+    "cs2007-2023-t1-endterm-fn-q119": {
+      "model": "claude-haiku-5-5",
+      "value": "0.66",
+      "steps": [
+        "Given the label 1, we only need the points labeled 1 and look at their first feature. The conditional probability is the count of label-1 points with first feature 0 divided by the total number of label-1 points.",
+        "The labels are 0, 1, 1, 1, 0, so three points are labeled 1: the second point [1,1,1,0,1], the third point [0,0,1,1,0] and the fourth point [0,1,0,1,0].",
+        "Among these three points, the first feature equals 0 in the third point and the fourth point, so 2 of the 3 label-1 points have first feature 0. The fifth point is labeled 0 and does not affect this count, and no smoothing is applied.",
+        "So P(first feature = 0 | label = 1) = 2/3 ≈ 0.67."
+      ]
+    },
+    "cs2007-2023-t1-endterm-fn-q110": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a",
+        "b"
+      ],
+      "steps": [
+        "Recall that training loss usually keeps falling as gradient descent continues, while validation loss falls at first and then rises once the model starts overfitting the training data.",
+        "Curve (1) falls and then turns upward near the end of the plot, which is the overfitting pattern, so it must be the validation loss. Curve (2) keeps falling and levels off near zero, which is the pattern of the training loss.",
+        "So the correct statements are that (1) is the loss on the validation dataset and (2) is the loss on the training dataset. The statements saying (1) is the training loss and (2) is the validation loss are wrong."
+      ]
+    },
+    "cs2007-2023-t1-endterm-fn-q105": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "A hard-margin linear SVM picks the separating line w.x + b = 0 that maximises the margin, which means minimising the length of w subject to every point satisfying y(w.x + b) >= 1.",
+        "The data is symmetric about the x1-axis: the + points are at (1, 1), (1, -1) and (2, 0), and the - points are at (-2, 0) and at x1 = -1 above and below the axis. So the optimal w must be horizontal, of the form (a, 0), and the best bias is b = 0.",
+        "With w = (1, 0) and b = 0, the points (1, 1) and (1, -1) give w.x = 1 and the points at x1 = -1 give w.x = -1, so all constraints hold exactly on the margin with ||w|| = 1. Any smaller a would break the constraint at (1, 1) and (1, -1).",
+        "The drawn w points diagonally, roughly along (1, 0.5), which is not horizontal and has a larger length than (1, 0). So it is not the optimal weight vector, and the statement in option b is correct."
+      ]
+    },
+    "cs2007-2023-t1-endterm-fn-q103": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b"
+      ],
+      "steps": [
+        "The perceptron learning algorithm is guaranteed to converge only if the training data is linearly separable, meaning some line strictly separates the two classes.",
+        "The positive points are (1, 2), (1, -2) and (-5, 0). The negative point (-2, 1) is exactly the midpoint of (1, 2) and (-5, 0), so the average of two positive points equals a negative point.",
+        "For any weight vector w and bias c, the two positive points give w.(1,2)+c > 0 and w.(-5,0)+c > 0, so their midpoint satisfies w.(-2,1)+c > 0. But the negative point (-2,1) needs w.(-2,1)+c < 0, a contradiction. So no separating line exists.",
+        "Because the data is not linearly separable, the perceptron never converges to a weight vector that classifies all points correctly, so option b is correct and option a is wrong."
+      ]
+    },
+    "cs2007-2023-t1-endterm-fn-q102": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "Regularization adds a penalty term weighted by lambda to the loss, and that penalty is what discourages the model from fitting noise and keeping its weights large.",
+        "If lambda is set too low, the penalty is nearly negligible, so the regularized model behaves almost like plain unregularized linear regression and can fit the training data, including its noise, very closely.",
+        "That close fit to training noise while generalising poorly is overfitting, so the answer is the option stating Overfitting; underfitting is the opposite problem, which arises when lambda is too high."
+      ]
+    },
+    "cs2007-2023-t1-endterm-fn-q101": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "With a Beta prior and Bernoulli observations, the posterior is Beta(alpha + number of ones, beta + number of zeros). So the posterior's parameters reveal how many ones were seen, once the prior's parameters are known.",
+        "The green prior peaks at p = 0.5 with height about 1.9, which matches Beta(3,3), whose peak height is 30 x 0.5^2 x 0.5^2 = 1.875. So the prior is Beta(3,3), and the posterior is Beta(3 + k, 3 + 6 - k), where k is the number of ones among the six observations.",
+        "The blue posterior peaks at about p = 0.3 with height about 3. For k = 1 the posterior is Beta(4,8), with mode (4-1)/(4+8-2) = 0.3 and peak height about 2.9, which matches the plot. Other values of k give modes that do not match, for example k = 2 gives mode 0.4 and k = 0 gives mode 0.2 with a noticeably different height.",
+        "So the dataset contains exactly one 1 (and five 0s), which is option a."
+      ]
+    },
+    "cs2007-2023-t1-endterm-fn-q104": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "a"
+      ],
+      "steps": [
+        "The perceptron updates its weight only when it makes a mistake, meaning y times the dot product of w and x is zero or negative. When it does, the new weight is w + y*x.",
+        "Here w^t = [1, 2, 3, 4] and x = [-1, 0, 1, -1] with y = 1. The dot product is w.x = (1)(-1) + (2)(0) + (3)(1) + (4)(-1) = -1 + 0 + 3 - 4 = -2.",
+        "Since y(w.x) = 1 times -2 = -2 is negative, the point is misclassified, so an update happens. This rules out option d. The new weight is w^t + y*x = [1, 2, 3, 4] + [-1, 0, 1, -1] = [0, 2, 4, 3], which is option a."
+      ]
+    },
+    "cs2007-2023-t1-endterm-fn-q117": {
+      "model": "claude-haiku-5-5",
+      "value": "0.69",
+      "steps": [
+        "The logistic loss for a point with label y in {-1, 1} is ln(1 + exp(-y * w.x)). It decreases as the margin y * w.x grows, so the loss is largest when the margin is as small as possible.",
+        "The model predicts label 1 when P(y=1 | x) >= 0.5, which is the same as w.x >= 0. So a correctly classified point has y * w.x >= 0, and the smallest allowed margin is 0. This is the point lying exactly on the decision boundary w.x = 0.",
+        "At margin 0 the loss is ln(1 + exp(0)) = ln(2), about 0.693. Any positive margin gives a smaller loss, so 0.693 is the maximum (the supremum over correctly classified points)."
+      ]
+    },
+    "cs2007-2023-t1-endterm-fn-q111": {
+      "model": "claude-haiku-5-5",
+      "optionIds": [
+        "b",
+        "c"
+      ],
+      "steps": [
+        "Recall the soft margin SVM objective: minimise (1/2)||w||^2 + C times the sum of the slack variables (the 'bribes' xi), with each xi at least 0. The constant C sets how heavily margin violations are penalised.",
+        "As C grows very large, violations become prohibitively expensive, so the slacks are forced to zero and the solution matches the hard margin SVM (when the data is separable). This makes the statement that C approaching infinity gives the hard margin SVM true. As C approaches 0, the margin term dominates and the solution does not reduce to the hard margin SVM, so that statement is false.",
+        "A smaller C puts less weight on the penalty for violations, so the optimiser favours a small ||w||, which means a wider margin; this statement is true. C cannot be negative, since a negative C would reward violations and make the objective unbounded, so the claim that C can be negative is false. The correct options are the ones about C approaching infinity and about a smaller C giving a larger margin."
+      ]
+    }
+  }
+}
