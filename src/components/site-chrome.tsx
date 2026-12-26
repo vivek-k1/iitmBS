@@ -11,6 +11,7 @@ import { FestiveFooter } from "./festive-footer";
 import type { SearchCourse } from "@/lib/types";
 import { indexText, lectureMatches, matchesQuery, norm } from "@/lib/search";
 import { browserClient } from "@/lib/supabase";
+import { formatHm, startPyqTimer } from "@/lib/pyq-time";
 
 const TOOLS = [
   { href: "/tools/calculator", label: "Grade calculator" },
@@ -463,6 +464,7 @@ export function Footer({ inline = false }: { inline?: boolean }) {
   const onCourse = /^\/courses\/[^/]+\/?$/.test(path);
   const homeWide = path === "/" || path === "";
   const [totals, setTotals] = useState<{ visitors: number; visits: number } | null>(null);
+  const [pyqSeconds, setPyqSeconds] = useState<number | null>(null);
 
   useEffect(() => {
     if (inline) return;
@@ -479,6 +481,17 @@ export function Footer({ inline = false }: { inline?: boolean }) {
     void record(courseOf(path));
     window.addEventListener("companion-course-open", onOpen);
     return () => { stop = true; window.removeEventListener("companion-course-open", onOpen); };
+  }, [path, inline]);
+
+  useEffect(() => {
+    if (inline) return;
+    const client = browserClient();
+    const visitor = visitorId();
+    if (!client || !visitor) return;
+    let stop = false;
+    void client.rpc("pyq_time_total").then(({ data }) => { if (!stop && typeof data === "number") setPyqSeconds(data); });
+    const end = path.startsWith("/practice") ? startPyqTimer(client, visitor, setPyqSeconds) : undefined;
+    return () => { stop = true; end?.(); };
   }, [path, inline]);
 
   return (
@@ -512,9 +525,9 @@ export function Footer({ inline = false }: { inline?: boolean }) {
             </div>
             {totals && (
               <div className="flex gap-2">
-                {([[totals.visitors, "visitors"], [totals.visits, "visits"]] as const).map(([n, label]) => (
+                {([[totals.visitors.toLocaleString("en-IN"), "visitors"], [totals.visits.toLocaleString("en-IN"), "visits"], ...(pyqSeconds === null ? [] : [[formatHm(pyqSeconds), "pyq time"]])] as [string, string][]).map(([n, label]) => (
                   <p key={label} className="rounded-lg border border-line bg-canvas px-2.5 py-1 text-center leading-tight">
-                    <span className="block font-serif text-base text-ink">{n.toLocaleString("en-IN")}</span>
+                    <span className="block font-serif text-base text-ink">{n}</span>
                     <span className="block text-[9px] tracking-[0.12em] text-muted">{label.toUpperCase()}</span>
                   </p>
                 ))}
