@@ -2,7 +2,7 @@
 (()=>{
   const cover=(btn,items,words)=>{if(!btn)return;btn.addEventListener('click',()=>{const h=btn.getAttribute('aria-pressed')!=='true';btn.setAttribute('aria-pressed',h);btn.textContent=words[h?1:0];items.forEach(x=>x.classList.toggle('cov',h))});
     items.forEach(x=>x.addEventListener('click',e=>{if(x.classList.contains('cov')){e.preventDefault();e.stopPropagation();x.classList.remove('cov')}},true))};
-  cover($('#chide'),$$('.csr'),['Hide formulas','Show formulas']);cover($('#mhide'),$$('.mb li'),['Hide the leaves','Show the leaves']);
+  cover($('#chide'),$$('.csr'),$('#chide')?[$('#chide').textContent,$('#chide').textContent.replace('Hide','Show')]:[]);cover($('#mhide'),$$('.mb li'),['Hide the leaves','Show the leaves']);
   $$('[data-print]').forEach(b=>b.addEventListener('click',()=>{const k='only-'+b.dataset.print;document.body.classList.add(k);const off=()=>{document.body.classList.remove(k);removeEventListener('afterprint',off);draw()};addEventListener('afterprint',off);draw();print()}));
   const mm=$('.mm'),sv=$('.mlines');
   function draw(){if(!mm)return;const o=mm.getBoundingClientRect(),h=$('.hub',mm).getBoundingClientRect();sv.setAttribute('viewBox',`0 0 ${o.width} ${o.height}`);sv.replaceChildren();if(getComputedStyle(sv).display==='none')return;
