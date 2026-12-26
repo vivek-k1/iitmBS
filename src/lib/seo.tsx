@@ -10,7 +10,7 @@ import { decodeText } from "@/lib/utils";
  */
 
 const BASE = SITE_URL.endsWith("/") ? SITE_URL : `${SITE_URL}/`;
-type PaperCard = { id: string; code: string; parseStatus: string; examType: string; solutionCount?: number | null; keyedCount?: number | null };
+type PaperCard = { id: string; code: string; parseStatus: string; examType: string; solutionCount?: number | null; keyedCount?: number | null; questionCount?: number | null };
 let papers: PaperCard[] | null = null;
 function readyPapers(code?: string) {
   const copies = (papers ? {} : JSON.parse(fs.readFileSync(path.join(process.cwd(), "data", "pyq", "copies.json"), "utf8"))) as Record<string, string>;
@@ -25,8 +25,12 @@ export const paperTotal = () => roughly(readyPapers().length);
 export function pyqFacts(names: Record<string, string>, lectures: number) {
   const ready = readyPapers(), codes = [...new Set(ready.map((paper) => paper.code))], code = "CS3002";
   const { titles, weeks } = JSON.parse(fs.readFileSync(path.join(process.cwd(), "data", "pyq", "weeks", `${code}.json`), "utf8")) as { titles: Record<string, string>; weeks: Record<string, string[]> };
+  /** The whole catalogue, review queue included: what the site has collected, for the headline numbers. */
+  const all = (JSON.parse(fs.readFileSync(path.join(process.cwd(), "data", "pyq", "catalog.json"), "utf8")) as { papers: PaperCard[] }).papers;
   return {
-    papers: ready.length, courses: codes.length, solutions: ready.reduce((sum, paper) => sum + (paper.solutionCount || 0), 0), keyed: ready.reduce((sum, paper) => sum + (paper.keyedCount || 0), 0), codes,
+    papers: ready.length, allPapers: all.length, courses: codes.length,
+    solutions: ready.reduce((sum, paper) => sum + (paper.solutionCount || 0), 0), keyed: ready.reduce((sum, paper) => sum + (paper.keyedCount || 0), 0),
+    allQuestions: all.reduce((sum, paper) => sum + (paper.questionCount || 0), 0), codes,
     lectures,
     sample: { code, name: names[code] || code, weeks: Object.keys(weeks).sort((a, b) => Number(a) - Number(b)).map((week) => ({ week, title: titles[week] || `Week ${week}`, count: weeks[week].length })) },
   };
