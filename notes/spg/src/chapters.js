@@ -10,7 +10,10 @@ module.exports=[
  desc:'Strategies for Professional Growth week 2 in English and Hinglish: the four types of communication, barriers to communication, the 10 Cs of communication and active listening.',
  intro:'[[Most miscommunication isn\u2019t about the wrong words \u2014 it\u2019s about which channel is sending which signal. ~~ Zyadatar miscommunication galat words ki wajah se nahi hoti \u2014 iska matlab hai kaunsa channel kaunsa signal bhej raha hai.]]',
  groups:[['Types of communication',['types']],['Barriers',['barriers']],['The 10 Cs and listening',['tenc']],review],demos:{}}},
-{slug:'week-3',title:'Week 3: Presentation skills',line:'Professional communication, presentations and report writing.',tex:'\\text{Present}'},
+{slug:'week-3',title:'Week 3: Presentation skills',line:'Professional communication, presentations and report writing.',tex:'\\text{Present}',ready:{
+ desc:'Strategies for Professional Growth week 3 in English and Hinglish: communication in a professional setting, professional presentations and writing a report.',
+ intro:'[[A presentation or a report is judged by what the reader or listener can do with it afterward \u2014 not by how good it felt to make. ~~ Ek presentation ya report isse judge hoti hai ki reader ya listener uske baad kya kar sakta hai \u2014 banane mein kaisa laga usse nahi.]]',
+ groups:[['Professional communication',['prof']],['Presentations',['present']],['Reports',['report']],review],demos:{}}},
 {slug:'week-4',title:'Week 4: Leadership lessons',line:'Leading yourself first, then leading others.',tex:'\\text{Lead self}'},
 {part:'Mind and money'},
 {slug:'week-5',title:'Week 5: Emotional intelligence and conflict management',line:'The 6R framework and resolving conflict at work.',tex:'\\text{6R}'},
