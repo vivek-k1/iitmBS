@@ -23,7 +23,11 @@ module.exports=[
  groups:[['Planning',['estimate','schedule','risk']],['Agile projects',['scrum']],review],
  demos:{'d-cocomo':'Person-months','d-cpm':'Which task may not be late?'},lib:['plan.js']}},
 {part:'Quiz 2: weeks 5 to 8'},
-{slug:'week-5',title:'Week 5: Software design',line:'Coupling, cohesion, object-oriented design and UML.',tex:'\\text{UML}'},
+{slug:'week-5',title:'Week 5: Software design',line:'Coupling, cohesion, object-oriented design and UML.',tex:'\\text{UML}',ready:{
+ desc:'Software engineering week 5 in English and Hinglish: coupling and cohesion, object-oriented design and UML class and sequence diagrams, with practice.',
+ intro:'[[Good design means parts that know little about each other and do one job each. Papers ask you to name the kind of coupling or cohesion, and to read a UML line. ~~ Achhe design mein hisse ek doosre ke baare mein kam jaante hain aur har ek ek hi kaam karta hai. Paper mein coupling ya cohesion ka naam batana hota hai, aur UML ki line padhni hoti hai.]]',
+ groups:[['Modules',['parts','coupling']],['Objects and UML',['oo','uml']],review],
+ demos:{'d-coup':'Which coupling is it?','d-uml':'Read the line'}}},
 {slug:'week-6',title:'Week 6: Version control and code review',line:'Git, issues and reviews.',tex:'\\text{git}'},
 {slug:'week-7',title:'Week 7: Writing good code',line:'Debugging, metrics and clean code.',tex:'\\text{clean}'},
 {slug:'week-8',title:'Week 8: Architecture and patterns',line:'Architecture styles, SOLID and design patterns.',tex:'\\text{SOLID}'},
