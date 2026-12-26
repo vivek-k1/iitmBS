@@ -103,9 +103,9 @@ function Count({ to, run }: { to: number; run: boolean }) {
 /** Site numbers. Visits come from the visit counter, rounded down to full thousands. */
 export function LandingStats({ pyq }: { pyq: PyqFacts }) {
   const [box, seen] = useSeen<HTMLElement>("0px 0px -15% 0px");
-  const [visits, setVisits] = useState(10000);
+  const [visits, setVisits] = useState(12000);
   useEffect(() => {
-    const on = (event: Event) => { const live = Number((event as CustomEvent<{ visits?: number }>).detail?.visits); if (live > 10000) setVisits(Math.floor(live / 1000) * 1000); };
+    const on = (event: Event) => { const live = Number((event as CustomEvent<{ visits?: number }>).detail?.visits); if (live > 12000) setVisits(Math.floor(live / 1000) * 1000); };
     window.addEventListener("companion-traffic", on);
     return () => window.removeEventListener("companion-traffic", on);
   }, []);
