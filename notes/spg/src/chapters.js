@@ -44,6 +44,9 @@ module.exports=[
  desc:'Strategies for Professional Growth week 10 in English and Hinglish: the systems view, becoming a systems thinker, and guidelines for systems-thinking practice.',
  intro:'[[A system\'s behaviour comes from how its parts interact, not from any one part alone. ~~ Ek system ka behaviour iska aata hai ki parts kaise interact karte hain, kisi ek part se akela nahi.]]',
  groups:[['The systems view',['view']],['Becoming a systems thinker',['becoming']],['Practice guidelines',['practice']],review],demos:{}}},
-{slug:'week-11',title:'Week 11: Engineering sense',line:'Planning, abstraction and the engineer\u2019s way of solving problems.',tex:'\\text{Abstract}'},
+{slug:'week-11',title:'Week 11: Engineering sense',line:'Planning, abstraction and the engineer\u2019s way of solving problems.',tex:'\\text{Abstract}',ready:{
+ desc:'Strategies for Professional Growth week 11 in English and Hinglish: the engineer and engineering sense, technical auditing and collaboration, and breaking down complex problems.',
+ intro:'[[Engineering sense is a way of approaching problems \u2014 plan, document, improve \u2014 open to anyone, not just engineers. ~~ Engineering sense problems ko approach karne ka tareeka hai \u2014 plan, document, improve \u2014 kisi ke bhi liye open, sirf engineers ke liye nahi.]]',
+ groups:[['Engineering sense',['sense']],['Collaboration',['collab']],['Breaking problems down',['breaking']],review],demos:{}}},
 {slug:'week-12',title:'Week 12: Personal and professional development',line:'Putting it all together for life after the degree.',tex:'\\text{PPD}'}
 ];
