@@ -27,7 +27,10 @@ module.exports=[
  desc:'Strategies for Professional Growth week 6 in English and Hinglish: elements and dimensions of culture, dealing with cross-cultural issues, and personal grooming for the workplace.',
  intro:'[[The same action can mean very different things depending on the culture reading it. ~~ Same action culture ke hisaab se bahut alag matlab rakh sakta hai jo use padh raha hai.]]',
  groups:[['Elements and dimensions',['elements']],['Dealing with issues',['dealing']],['Grooming',['grooming']],review],demos:{}}},
-{slug:'week-7',title:'Week 7: Fiscal and economic sense',line:'Personal finance, cash flow, compounding, tax and asset allocation.',tex:'A=P(1+r)^n'},
+{slug:'week-7',title:'Week 7: Fiscal and economic sense',line:'Personal finance, cash flow, compounding, tax and asset allocation.',tex:'A=P(1+r)^n',ready:{
+ desc:'Strategies for Professional Growth week 7 in English and Hinglish: personal finance basics and cash flow, compounding and inflation, and tax and asset allocation.',
+ intro:'[[Money invested early has more time to compound than the same amount invested later \u2014 that is the whole week in one line. ~~ Jaldi invest kiya hua paisa baad mein invest kiye hue same amount se zyada time compound karne ke liye paata hai \u2014 poora week ek line mein yahi hai.]]',
+ groups:[['Personal finance basics',['basics']],['Compounding',['compound']],['Tax and allocation',['plan']],review],demos:{}}},
 {slug:'week-8',title:'Week 8: Creativity and thinking skills',line:'The creative process, tools and attitude for creativity.',tex:'\\text{Creativity}'},
 {part:'Growth and systems'},
 {slug:'week-9',title:'Week 9: Cultivating a growth mindset',line:'Fixed vs growth mindset, handling rejection and the 4R framework.',tex:'\\text{4R}'},
