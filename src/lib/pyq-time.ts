@@ -6,19 +6,24 @@ export function formatHm(seconds: number) {
   return `${Math.floor(minutes / 60).toLocaleString("en-IN")}h ${String(minutes % 60).padStart(2, "0")}m`;
 }
 
-const ACTIVITY = ["pointerdown", "keydown", "scroll", "touchstart", "wheel"] as const;
-
 /**
- * Counts the seconds this visitor really spends on the site: the tab is in front,
- * the window has focus and the person did something in the last 2 minutes.
- * It reports once a minute, when the tab is hidden and when it stops.
+ * Counts the seconds this visitor spends on the site: the tab just needs to be
+ * open and visible — idle or active, doesn't matter. Reports every tick (~5s),
+ * when the tab is hidden, when it's closed, and when it stops, so even a few
+ * seconds on the site gets counted.
  */
 export function startPyqTimer(client: SupabaseClient, visitor: string, onTotal: (seconds: number) => void) {
-  let lastAction = Date.now();
+  let lastTick = Date.now();
   let pending = 0;
   let closed = false;
-  const touch = () => { lastAction = Date.now(); };
+  const tick = () => {
+    const now = Date.now();
+    const elapsed = Math.round((now - lastTick) / 1000);
+    lastTick = now;
+    if (document.visibilityState === "visible") pending += elapsed;
+  };
   const send = () => {
+    tick();
     const seconds = pending;
     if (!seconds) return;
     pending = 0;
@@ -27,17 +32,17 @@ export function startPyqTimer(client: SupabaseClient, visitor: string, onTotal: 
     });
   };
   const timer = window.setInterval(() => {
-    if (document.visibilityState === "visible" && document.hasFocus() && Date.now() - lastAction < 120_000) pending += 5;
-    if (pending >= 60) send();
+    tick();
+    if (pending > 0) send();
   }, 5000);
   const onHide = () => { if (document.visibilityState === "hidden") send(); };
-  ACTIVITY.forEach((name) => window.addEventListener(name, touch, { passive: true }));
   document.addEventListener("visibilitychange", onHide);
+  window.addEventListener("pagehide", send);
   return () => {
     closed = true;
     window.clearInterval(timer);
     send();
-    ACTIVITY.forEach((name) => window.removeEventListener(name, touch));
     document.removeEventListener("visibilitychange", onHide);
+    window.removeEventListener("pagehide", send);
   };
 }
