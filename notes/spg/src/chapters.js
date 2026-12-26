@@ -31,7 +31,10 @@ module.exports=[
  desc:'Strategies for Professional Growth week 7 in English and Hinglish: personal finance basics and cash flow, compounding and inflation, and tax and asset allocation.',
  intro:'[[Money invested early has more time to compound than the same amount invested later \u2014 that is the whole week in one line. ~~ Jaldi invest kiya hua paisa baad mein invest kiye hue same amount se zyada time compound karne ke liye paata hai \u2014 poora week ek line mein yahi hai.]]',
  groups:[['Personal finance basics',['basics']],['Compounding',['compound']],['Tax and allocation',['plan']],review],demos:{}}},
-{slug:'week-8',title:'Week 8: Creativity and thinking skills',line:'The creative process, tools and attitude for creativity.',tex:'\\text{Creativity}'},
+{slug:'week-8',title:'Week 8: Creativity and thinking skills',line:'The creative process, tools and attitude for creativity.',tex:'\\text{Creativity}',ready:{
+ desc:'Strategies for Professional Growth week 8 in English and Hinglish: what creativity is, the creative process and journey, and tools and attitude for creativity.',
+ intro:'[[Creativity almost always means recombining what already exists, not inventing from nothing. ~~ Creativity almost hamesha woh recombine karna hai jo already exist karta hai, nothing se invent karna nahi.]]',
+ groups:[['What creativity is',['what']],['The creative process',['process']],['Tools and attitude',['tools']],review],demos:{}}},
 {part:'Growth and systems'},
 {slug:'week-9',title:'Week 9: Cultivating a growth mindset',line:'Fixed vs growth mindset, handling rejection and the 4R framework.',tex:'\\text{4R}'},
 {slug:'week-10',title:'Week 10: Systems thinking',line:'The systems view and becoming a systems thinker.',tex:'\\text{Systems}'},
