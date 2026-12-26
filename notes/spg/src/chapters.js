@@ -23,7 +23,10 @@ module.exports=[
  desc:'Strategies for Professional Growth week 5 in English and Hinglish: the 6R framework for emotional intelligence, conflict management, and applying EI during conflict.',
  intro:'[[Two seconds of recognize-reframe-regulate can change how a whole conflict goes. ~~ 2 second ka recognize-reframe-regulate poore conflict ka direction badal sakta hai.]]',
  groups:[['The 6R framework',['sixr']],['Conflict management',['conflict']],['Applying it',['applied']],review],demos:{}}},
-{slug:'week-6',title:'Week 6: Cross-cultural understanding and personal grooming',line:'Elements and dimensions of culture, and grooming for the workplace.',tex:'\\text{Culture}'},
+{slug:'week-6',title:'Week 6: Cross-cultural understanding and personal grooming',line:'Elements and dimensions of culture, and grooming for the workplace.',tex:'\\text{Culture}',ready:{
+ desc:'Strategies for Professional Growth week 6 in English and Hinglish: elements and dimensions of culture, dealing with cross-cultural issues, and personal grooming for the workplace.',
+ intro:'[[The same action can mean very different things depending on the culture reading it. ~~ Same action culture ke hisaab se bahut alag matlab rakh sakta hai jo use padh raha hai.]]',
+ groups:[['Elements and dimensions',['elements']],['Dealing with issues',['dealing']],['Grooming',['grooming']],review],demos:{}}},
 {slug:'week-7',title:'Week 7: Fiscal and economic sense',line:'Personal finance, cash flow, compounding, tax and asset allocation.',tex:'A=P(1+r)^n'},
 {slug:'week-8',title:'Week 8: Creativity and thinking skills',line:'The creative process, tools and attitude for creativity.',tex:'\\text{Creativity}'},
 {part:'Growth and systems'},
