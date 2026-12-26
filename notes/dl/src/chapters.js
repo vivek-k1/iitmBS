@@ -12,8 +12,16 @@ module.exports=[
  intro:'[[A neuron that answers smoothly can be trained by following a slope. This week builds the sigmoid neuron, the loss, and the walk downhill called gradient descent. ~~ Jo neuron smooth jawab deta hai use dhalaan par chalkar train kar sakte hain. Ye week sigmoid neuron, loss aur neeche utarne wala gradient descent banata hai.]]',
  groups:[['The neuron',['harsh','sigmoid']],['Learning',['setup','descent']],['Power',['power']],['Exam numbers',['numericals']],review],
  demos:{'d-sig':'Step or sigmoid','d-gd':'Train one sigmoid neuron','d-tower':'Build the curve from towers'},lib:['plot.js']}},
-{slug:'week-3',title:'Week 3: Feedforward networks and backpropagation',line:'Layers, loss, and the chain rule that gives every gradient.',tex:'\\frac{\\partial L}{\\partial w}'},
-{slug:'week-4',title:'Week 4: Variants of gradient descent',line:'Momentum, Nesterov, stochastic and mini-batch descent.',tex:'v_t=\\gamma v_{t-1}+\\eta\\nabla L'},
+{slug:'week-3',title:'Week 3: Feedforward networks and backpropagation',line:'Layers, loss, and the chain rule that gives every gradient.',ready:{
+ desc:'Deep learning week 3 in English and Hinglish: feedforward networks, softmax and cross-entropy, backpropagation with the chain rule for output, hidden units, weights and biases, and derivatives of activation functions.',
+ intro:'[[How does a network with millions of weights find out which ones to blame? This week builds the forward pass, the loss, and backpropagation, which is the chain rule used with care. ~~ Lakhon weights wale network ko kaise pata chalta hai ki kiska blame hai? Ye week forward pass, loss aur backpropagation banata hai, jo savdhani se lagaya hua chain rule hai.]]',
+ groups:[['Network and loss',['network','output']],['Backpropagation',['backprop','activations']],['Exam numbers',['numericals']],review],
+ demos:{'d-soft':'Softmax and loss','d-chain':'Backprop on a chain'},lib:['plot.js']},tex:'\\frac{\\partial L}{\\partial w}'},
+{slug:'week-4',title:'Week 4: Variants of gradient descent',line:'Momentum, Nesterov, stochastic and mini-batch descent.',ready:{
+ desc:'Deep learning week 4 in English and Hinglish: contours, momentum, Nesterov accelerated gradient, stochastic and mini-batch gradient descent, and tips for the learning rate, with demos.',
+ intro:'[[Plain gradient descent zigzags and creeps. This week gives the walk a speed, a look ahead, and cheaper steps from small batches. ~~ Seedha gradient descent zigzag karta hai aur rengta hai. Ye week chaal ko raftaar deta hai, aage dekhna sikhata hai, aur chhote batches se sasta kadam deta hai.]]',
+ groups:[['Recap',['recap']],['Velocity methods',['momentum','nag']],['Batches and rates',['batches','tips']],['Exam numbers',['numericals']],review],
+ demos:{'d-opt':'Three walks down a valley','d-batch':'How noisy is a mini-batch?'}},tex:'v_t=\\gamma v_{t-1}+\\eta\\nabla L'},
 {part:'Weeks 5 to 8'},
 {slug:'week-5',title:'Week 5: Adaptive learning rates',line:'AdaGrad, RMSProp, Adam and learning-rate schedules.',tex:'\\text{Adam}'},
 {slug:'week-6',title:'Week 6: Regularization',line:'Overfitting, bias and variance, L2, early stopping and dropout.',tex:'L+\\tfrac{\\lambda}{2}\\|w\\|^2'},

@@ -24,7 +24,7 @@
     info.textContent=`w = ${neg(w,2)}   b = ${neg(b,2)}   ·   ${L('loss','loss')} = ${Number.isFinite(l)?l.toFixed(4):'-'}   ·   ${L('steps','steps')}: ${n}`;
     m.textContent=n===0?L('Press Step. The curve starts far from both points.','Step dabao. Curve dono points se door se shuru hota hai.')
       :l<.002?L('The curve now passes almost through both points.','Curve ab dono points ke lagbhag beech se guzar rahi hai.')
-      :eta>=8?L('A big learning rate: watch for jumps. The loss may even rise.','Bada learning rate: kudne par dhyaan do. Loss badh bhi sakta hai.')
+      :eta>=8?L('A big learning rate: the curve jumps in big steps. Here it still settles, but on a harder problem it could overshoot.','Bada learning rate: curve bade kadam se kudta hai. Yahan ye phir bhi tik jaata hai, par mushkil problem par kood sakta hai.')
       :n>=2&&l>.3?L('Still far. With a flat sigmoid the steps are small, so be patient or raise the learning rate.','Abhi door hai. Sigmoid sapaat ho to kadam chhote hote hain, sabr rakho ya learning rate badhao.'):''}
   const se=slider('learning rate',.1,20,.1,eta,v=>v.toFixed(1),v=>{eta=v});
   body('d-gd').append(se,row(btn('Step',()=>{step();draw()}),btn('Run 100',()=>{for(let i=0;i<100;i++)step();draw()}),btn('Reset',reset)),pic,info,m);

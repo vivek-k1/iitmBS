@@ -1,0 +1,88 @@
+
+<!-- Own text and examples. -->
+<section id="network">
+<h2>The feedforward network</h2>
+<p>[[A feedforward network stacks layers of neurons. Information flows one way, from the input layer through the hidden layers to the output layer, with no loops. Every neuron of a layer is connected to every neuron of the next one. ~~ Feedforward network mein neurons ki layers ek ke upar ek hoti hain. Jaankari ek hi taraf behti hai, input layer se hidden layers ke raaste output layer tak, koi loop nahi. Ek layer ka har neuron agli layer ke har neuron se juda hota hai.]]</p>
+<p>[[For layer $i$ there are two steps. First the pre-activation, a weighted sum plus a bias, then the activation $g$: ~~ Layer $i$ mein do step hote hain. Pehle pre-activation, weighted sum plus bias, phir activation $g$:]]</p>
+<div class="key">$$\mathbf a_i=\mathbf b_i+W_i\,\mathbf h_{i-1},\qquad \mathbf h_i=g(\mathbf a_i),\qquad \mathbf h_0=\mathbf x$$</div>
+<p>[[The last layer uses an output function $O$ instead of $g$, so $\hat{\mathbf y}=O(\mathbf a_L)$. A network with $L$ layers has $L$ matrices $W$ and $L$ bias vectors $\mathbf b$, and these are all the parameters. ~~ Aakhri layer $g$ ki jagah output function $O$ lagati hai, yaani $\hat{\mathbf y}=O(\mathbf a_L)$. $L$ layers ke network mein $L$ matrices $W$ aur $L$ bias vectors $\mathbf b$ hote hain, aur yahi saare parameters hain.]]</p>
+<div class="ex ana"><h4>[[Comparison: a relay of messages ~~ Misaal: sandesh ki relay]]</h4><p>[[Think of a chain of offices in a government department. Each office receives files from the one before, adds its own opinion with its own weight, and passes a summary on. Nobody sends a file back. The last office gives the final answer. ~~ Sarkaari vibhaag ke daftaron ki zanjeer socho. Har daftar pichhle se files leta hai, apni raay apne weight ke saath jodta hai, aur summary aage bhejta hai. Koi file peeche nahi bhejta. Aakhri daftar final jawab deta hai.]]</p></div>
+<p>[[Number of parameters: a layer from $m$ neurons to $n$ neurons has $m\times n$ weights and $n$ biases. ~~ Parameters ki ginti: $m$ neurons se $n$ neurons tak ki layer mein $m\times n$ weights aur $n$ biases hote hain.]]</p>
+</section>
+
+<section id="output">
+<h2>Output function and loss</h2>
+<p>[[The right output function and loss depend on what you predict. ~~ Sahi output function aur loss is par nirbhar karte hain ki kya predict kar rahe ho.]]</p>
+<div class="scroll"><table><thead><tr><th>[[Task ~~ Kaam]]</th><th>[[Output function ~~ Output function]]</th><th>[[Loss ~~ Loss]]</th></tr></thead><tbody>
+<tr><td>[[a real number, such as a price ~~ ek real number, jaise keemat]]</td><td>[[linear, $\hat y=\mathbf w\cdot\mathbf h+b$ ~~ linear, $\hat y=\mathbf w\cdot\mathbf h+b$]]</td><td>[[squared error ~~ squared error]]</td></tr>
+<tr><td>[[one class out of several ~~ kai classes mein se ek]]</td><td>softmax</td><td>[[cross-entropy ~~ cross-entropy]]</td></tr></tbody></table></div>
+<p>[[Softmax turns any list of numbers into probabilities that are positive and add up to 1: ~~ Softmax numbers ki kisi bhi list ko probabilities mein badal deta hai jo positive hain aur jinka jod 1 hai:]]</p>
+<div class="key">$$\hat y_j=\frac{e^{a_j}}{\sum_k e^{a_k}}$$</div>
+<p>[[If the true class is $\ell$, the cross-entropy loss only looks at the probability given to it: ~~ Sahi class $\ell$ ho to cross-entropy loss sirf usi ko mili probability dekhta hai:]]</p>
+<div class="key">$$L=-\log \hat y_\ell$$</div>
+<p>[[If the network gives the true class probability 1, the loss is 0. If it gives 0.01, the loss is large (about 4.6). The loss punishes confident mistakes very hard. ~~ Network sahi class ko probability 1 de to loss 0. 0.01 de to loss bada (lagbhag 4.6). Loss pakki galti ko bahut sakht saza deta hai.]]</p>
+<div class="demo" id="d-soft"><h4>[[Softmax and loss ~~ Softmax aur loss]]</h4><p class="hint">[[Move the three scores and choose the true class. Watch the probabilities, the loss and the gradient. ~~ Teeno scores hilao aur sahi class chuno. Probabilities, loss aur gradient dekho.]]</p><div class="body"></div></div>
+{{Q:first}}
+{{M:output}}
+</section>
+
+<section id="backprop">
+<h2>Backpropagation</h2>
+<h3 id="intuition">[[The idea ~~ Idea]]</h3>
+<p>[[Gradient descent needs $\partial L/\partial w$ for every weight, in every layer. Backpropagation is the cheap way to get all of them: it is nothing but the chain rule, applied from the output backwards, reusing what was already computed. ~~ Gradient descent ko har layer ke har weight ka $\partial L/\partial w$ chahiye. Backpropagation sabko sasta nikaalne ka tareeka hai: ye chain rule hi hai, output se peeche ki taraf lagaya hua, jo pehle nikal chuka use dobara use karta hua.]]</p>
+<div class="ex ana"><h4>[[Comparison: who spoilt the dosa? ~~ Misaal: dosa kisne bigaada?]]</h4><p>[[A customer says the dosa was bad. The owner asks the chef, the chef asks about the batter, and the batter-maker checks the rice and dal ratio. The complaint moves backwards, and each person gets a share of the blame in proportion to how much their work counted for the final taste. That share is the gradient. ~~ Customer kehta hai dosa kharab tha. Maalik chef se poochta hai, chef batter ke baare mein, aur batter wala chawal-daal ka anupaat dekhta hai. Shikayat peeche ki taraf jaati hai, aur har kisi ko blame ka hissa milta hai, jitna uska kaam final swaad ke liye zaroori tha. Wahi hissa gradient hai.]]</p></div>
+<h3 id="output-grad">[[Gradient at the output ~~ Output par gradient]]</h3>
+<p>[[For softmax with cross-entropy, the gradient with respect to the output pre-activation is very simple: ~~ Softmax aur cross-entropy ke liye output pre-activation ka gradient bahut seedha hai:]]</p>
+<div class="key">$$\frac{\partial L}{\partial a_{L,j}}=\hat y_j-\mathbb 1[j=\ell]$$</div>
+<p>[[For the true class this is $\hat y_\ell-1$ (negative, so the score is pushed up), and for every other class it is $\hat y_j$ (positive, so the score is pushed down). ~~ Sahi class ke liye ye $\hat y_\ell-1$ hai (negative, isliye score upar dhakela jaata hai), aur baaki har class ke liye $\hat y_j$ (positive, isliye score neeche).]]</p>
+<h3 id="hidden-grad">[[Going back through the layers ~~ Layers ke peeche jaana]]</h3>
+<p>[[For a layer $i$, once $\partial L/\partial\mathbf a_i$ is known, three things follow: ~~ Layer $i$ ke liye $\partial L/\partial\mathbf a_i$ pata ho to teen cheezein milti hain:]]</p>
+<div class="key">$$\frac{\partial L}{\partial W_i}=\frac{\partial L}{\partial\mathbf a_i}\,\mathbf h_{i-1}^{T},\qquad \frac{\partial L}{\partial\mathbf b_i}=\frac{\partial L}{\partial\mathbf a_i},\qquad \frac{\partial L}{\partial\mathbf h_{i-1}}=W_i^{T}\,\frac{\partial L}{\partial\mathbf a_i}$$</div>
+<p>[[and then one step more, through the activation of the layer before: ~~ aur phir ek step aur, pichhli layer ki activation ke raaste:]]</p>
+<div class="key">$$\frac{\partial L}{\partial\mathbf a_{i-1}}=\frac{\partial L}{\partial\mathbf h_{i-1}}\odot g'(\mathbf a_{i-1})$$</div>
+<p>[[The symbol $\odot$ means multiply entry by entry. Each hidden unit gets the blame of the next layer, sent back through the same weights that carried its signal forward. ~~ $\odot$ ka matlab entry-by-entry guna. Har hidden unit ko agli layer ka blame milta hai, unhi weights se wapas bheja hua jinse uska signal aage gaya tha.]]</p>
+<h3 id="pseudo">[[The algorithm ~~ Algorithm]]</h3>
+<ol>
+<li>[[Forward: compute and store every $\mathbf a_i$ and $\mathbf h_i$, up to $\hat{\mathbf y}$ and the loss. ~~ Forward: har $\mathbf a_i$ aur $\mathbf h_i$ nikaalo aur sambhal ke rakho, $\hat{\mathbf y}$ aur loss tak.]]</li>
+<li>[[Output: $\partial L/\partial\mathbf a_L$. ~~ Output: $\partial L/\partial\mathbf a_L$.]]</li>
+<li>[[For $i=L$ down to 1: get $\partial L/\partial W_i$ and $\partial L/\partial\mathbf b_i$, then pass the gradient on to layer $i-1$. ~~ $i=L$ se 1 tak: $\partial L/\partial W_i$ aur $\partial L/\partial\mathbf b_i$ nikaalo, phir gradient layer $i-1$ ko do.]]</li>
+<li>[[Update every weight: $W_i\leftarrow W_i-\eta\,\partial L/\partial W_i$. ~~ Har weight update karo: $W_i\leftarrow W_i-\eta\,\partial L/\partial W_i$.]]</li>
+</ol>
+<p>[[The cost of the backward pass is about the same as the forward pass, so one training step costs only about twice a prediction, however many weights there are. ~~ Backward pass ka kharcha lagbhag forward pass jitna hai, isliye ek training step prediction se bas do guna mehnga hai, chahe kitne bhi weights hon.]]</p>
+<div class="demo" id="d-chain"><h4>[[Backprop on a chain of two neurons ~~ Do neurons ki zanjeer par backprop]]</h4><p class="hint">[[$x\to h=\sigma(w_1x)\to\hat y=\sigma(w_2h)$ with loss $\tfrac12(\hat y-y)^2$. Change the numbers. The chain-rule gradients are checked against a tiny nudge of the weight. ~~ $x\to h=\sigma(w_1x)\to\hat y=\sigma(w_2h)$, loss $\tfrac12(\hat y-y)^2$. Numbers badlo. Chain-rule gradients ko weight ko zara hilakar check kiya gaya hai.]]</p><div class="body"></div></div>
+{{M:backprop}}
+</section>
+
+<section id="activations">
+<h2>Derivatives of activations</h2>
+<p>[[Backprop multiplies by $g'(a)$ at every hidden layer, so you must know it. Write it in terms of the output $h=g(a)$, which is already stored. ~~ Backprop har hidden layer par $g'(a)$ se guna karta hai, isliye ise jaanna zaroori hai. Ise output $h=g(a)$ ke roop mein likho, jo pehle se store hai.]]</p>
+<div class="scroll"><table><thead><tr><th>[[Activation ~~ Activation]]</th><th>$g(a)$</th><th>$g'(a)$</th></tr></thead><tbody>
+<tr><td>sigmoid</td><td>$\dfrac{1}{1+e^{-a}}$</td><td>$h\,(1-h)$</td></tr>
+<tr><td>tanh</td><td>$\dfrac{e^{a}-e^{-a}}{e^{a}+e^{-a}}$</td><td>$1-h^2$</td></tr>
+<tr><td>ReLU</td><td>$\max(0,a)$</td><td>[[1 if $a>0$, else 0 ~~ $a>0$ ho to 1, nahi to 0]]</td></tr></tbody></table></div>
+<p>[[Sigmoid slope is at most $0.25$ and tanh slope at most 1. In a deep stack the product of many such numbers can shrink to almost nothing, which is the vanishing gradient problem of weeks 7 and 10. ~~ Sigmoid ki dhalaan zyada se zyada $0.25$ aur tanh ki 1. Gehre stack mein aise kai numbers ka guna lagbhag zero ho sakta hai, yahi week 7 aur 10 ki vanishing gradient problem hai.]]</p>
+</section>
+
+<section id="numericals">
+<h2>Exam-style numbers</h2>
+<ul>
+<li>[[Softmax: exponentiate every score, divide by the sum. ~~ Softmax: har score ka exponent lo, sum se bhaag do.]]</li>
+<li>[[Cross-entropy is the natural log of the probability of the true class, with a minus sign. ~~ Cross-entropy sahi class ki probability ka natural log hai, minus sign ke saath.]]</li>
+<li>[[Output gradient: $\hat y_j$ minus 1 for the true class, $\hat y_j$ for the others. ~~ Output gradient: sahi class ke liye $\hat y_j$ minus 1, baaki ke liye $\hat y_j$.]]</li>
+<li>[[Count parameters layer by layer: inputs times outputs, plus outputs. ~~ Parameters layer-by-layer gino: inputs guna outputs, plus outputs.]]</li>
+</ul>
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

@@ -1,0 +1,78 @@
+
+<!-- Own text and examples. -->
+<section id="recap">
+<h2>Recap and contours</h2>
+<p>[[Plain gradient descent repeats $w\leftarrow w-\eta\nabla L$. It works, but it can be painfully slow: where the surface is almost flat the gradient is tiny, so the steps are tiny. ~~ Seedha gradient descent $w\leftarrow w-\eta\nabla L$ dohrata hai. Chalta hai, par bahut dheema ho sakta hai: jahan surface lagbhag sapaat ho wahan gradient chhota, isliye kadam bhi chhote.]]</p>
+<p>[[A contour plot shows a loss surface from above. Every curve joins points of equal loss. Closely packed curves mean a steep slope, far apart curves mean a gentle one. Gradient descent always steps at a right angle to the contour it stands on. ~~ Contour plot loss surface ko upar se dikhata hai. Har curve barabar loss ke points jodta hai. Paas-paas ke curves matlab khadi dhalaan, door-door ke curves matlab halki dhalaan. Gradient descent hamesha us contour ke 90 degree par kadam rakhta hai jis par wo khada hai.]]</p>
+<p>[[In a long narrow valley, the contours are thin ellipses. The steep walls dominate the gradient, so the steps bounce from wall to wall while the real progress along the valley floor is slow. The three methods of this week mostly fix this. ~~ Lambi sankri ghati mein contours patli ellipses hote hain. Khadi deewarein gradient par haavi hoti hain, isliye kadam deewar se deewar toh uchhalte hain aur ghati ke farsh par asli pragati dheemi. Is week ke teeno tareeke zyadatar yahi theek karte hain.]]</p>
+</section>
+
+<section id="momentum">
+<h2>Momentum</h2>
+<div class="ex ana"><h4>[[Comparison: a loaded truck on a ghat road ~~ Misaal: ghat ki sadak par bhara hua truck]]</h4><p>[[A truck going downhill does not stop at every bump. It remembers its speed. The same slope in the same direction, step after step, makes it faster. A small bump to the side is shrugged off. Momentum gives the weights a speed, called the velocity $v$. ~~ Dhalaan par utarta truck har gaddhe par nahi rukta. Use apni raftaar yaad rehti hai. Ek hi taraf lagataar wahi dhalaan use tez karti hai. Side ka chhota gaddha wo jhel jaata hai. Momentum weights ko raftaar deta hai, jise velocity $v$ kehte hain.]]</p></div>
+<div class="key">$$v_t=\gamma\,v_{t-1}+\eta\,\nabla w_t,\qquad w_{t+1}=w_t-v_t$$</div>
+<p>[[The number $\gamma$ between 0 and 1 says how much of the old velocity is kept. With $\gamma=0$ this is plain gradient descent. With $\gamma=0.9$ the velocity is a running total of recent gradients, with old ones fading: ~~ 0 aur 1 ke beech ka $\gamma$ batata hai ki purani velocity ka kitna hissa rakhna hai. $\gamma=0$ par ye seedha gradient descent hai. $\gamma=0.9$ par velocity haal ke gradients ka chalta hua jod hai, purane dheere-dheere ghat-te hue:]]</p>
+<div class="key">$$v_t=\eta\sum_{\tau=0}^{t}\gamma^{\tau}\,\nabla w_{t-\tau}$$</div>
+<ul>
+<li>[[On the gentle floor of the valley, the gradients all point the same way, so they add up and the steps grow. ~~ Ghati ke halke farsh par saare gradients ek hi taraf, isliye jud jaate hain aur kadam bade hote hain.]]</li>
+<li>[[Across the valley, the gradients flip sign every step, so they cancel and the zigzag shrinks. ~~ Ghati ke aar-paar gradients har kadam par sign badalte hain, isliye kat jaate hain aur zigzag chhota hota hai.]]</li>
+<li>[[The price: the weights can run past the minimum and have to turn back, so there are some U-turns before they settle. ~~ Keemat: weights minimum ke aage nikal sakte hain aur wapas mudna padta hai, isliye tikne se pehle kuch U-turn aate hain.]]</li>
+</ul>
+{{Q:first}}
+{{M:momentum}}
+</section>
+
+<section id="nag">
+<h2>Nesterov accelerated gradient</h2>
+<p>[[Momentum first looks at the slope where it stands, then adds the old velocity. Nesterov looks ahead: it first makes the move the old velocity would make, and measures the slope there. ~~ Momentum pehle wahan ki dhalaan dekhta hai jahan wo khada hai, phir purani velocity jodta hai. Nesterov aage dekhta hai: pehle wo chaal chalta hai jo purani velocity chalti, aur wahan ki dhalaan naapta hai.]]</p>
+<div class="key">$$w_{\text{look}}=w_t-\gamma\,v_{t-1},\qquad v_t=\gamma\,v_{t-1}+\eta\,\nabla L(w_{\text{look}}),\qquad w_{t+1}=w_t-v_t$$</div>
+<div class="ex ana"><h4>[[Comparison: looking at the turn before braking ~~ Misaal: brake dabane se pehle mod dekhna]]</h4><p>[[A careful driver does not wait to be on the bend before reacting. He sees the bend ahead and eases off in time. NAG does the same: if the look-ahead point is already past the minimum, its gradient points back and the step shrinks early, so there is less overshoot and fewer U-turns. ~~ Samajhdaar driver mod par pahunchkar react nahi karta. Wo aage ka mod dekh leta hai aur waqt par raftaar kam karta hai. NAG yahi karta hai: look-ahead point minimum ke aage nikal chuka ho to uska gradient peeche ki taraf hota hai aur kadam pehle hi chhota ho jaata hai, isliye overshoot aur U-turn kam.]]</p></div>
+<div class="demo" id="d-opt"><h4>[[Three walks down a valley ~~ Ghati mein teen chaal]]</h4><p class="hint">[[A narrow valley, steep across and gentle along. Pick the method and compare the paths. Raise the learning rate until plain descent breaks. ~~ Sankri ghati, aar-paar khadi aur saath mein halki. Tareeka chuno aur raaste compare karo. Learning rate itna badhao ki seedha descent toot jaye.]]</p><div class="body"></div></div>
+{{M:nag}}
+</section>
+
+<section id="batches">
+<h2>Stochastic and mini-batch descent</h2>
+<p>[[The true gradient adds up the loss over all $N$ training points. For a million points, one step costs a million forward and backward passes. ~~ Asli gradient saare $N$ training points ka loss jodta hai. Das lakh points ho to ek kadam ke liye das lakh forward aur backward pass.]]</p>
+<div class="scroll"><table><thead><tr><th>[[Method ~~ Tareeka]]</th><th>[[Points per update ~~ Ek update mein points]]</th><th>[[Updates per epoch ~~ Ek epoch mein updates]]</th></tr></thead><tbody>
+<tr><td>[[batch ~~ batch]]</td><td>$N$</td><td>1</td></tr>
+<tr><td>[[stochastic (SGD) ~~ stochastic (SGD)]]</td><td>1</td><td>$N$</td></tr>
+<tr><td>[[mini-batch ~~ mini-batch]]</td><td>$B$</td><td>$N/B$</td></tr></tbody></table></div>
+<p>[[One epoch is one pass over the whole data. SGD updates after every single point: cheap and quick, but each gradient is noisy, so the path wanders. Mini-batch takes a small group of $B$ points, commonly 32, 64 or 128: the average of the group is much less noisy, and a GPU computes it in about the same time as for one point. ~~ Ek epoch matlab poore data par ek pass. SGD har ek point ke baad update karta hai: sasta aur tez, par har gradient shor-bhara hai, isliye raasta bhatakta hai. Mini-batch $B$ points ka chhota samooh leta hai, aam taur par 32, 64 ya 128: samooh ka average kaafi kam shor-bhara hai, aur GPU use lagbhag ek point jitne waqt mein nikaal deta hai.]]</p>
+<div class="ex ana"><h4>[[Comparison: an exit poll ~~ Misaal: exit poll]]</h4><p>[[To know how a state voted, you do not count every ballot. You ask a sample of voters at the booths. A bigger sample is closer to the truth, but the error shrinks only slowly: a sample 4 times bigger halves it. ~~ Rajya ne kaise vote diya ye jaanne ke liye har parchi nahi ginte. Booth par voters ka sample poochte ho. Bada sample sach ke zyada paas hai, par error dheere ghat-ta hai: 4 guna bada sample error ko aadha karta hai.]]</p></div>
+<div class="demo" id="d-batch"><h4>[[How noisy is a mini-batch? ~~ Mini-batch kitna shor-bhara?]]</h4><p class="hint">[[Choose $N$ and $B$. See how many updates one epoch has and how noisy each gradient is. ~~ $N$ aur $B$ chuno. Dekho ek epoch mein kitne updates hain aur har gradient kitna shor-bhara hai.]]</p><div class="body"></div></div>
+{{M:batches}}
+</section>
+
+<section id="tips">
+<h2>Setting the learning rate</h2>
+<ul>
+<li>[[Try values on a log scale, such as 0.0001, 0.001, 0.01, 0.1, and look at the loss curve. Falling slowly means too small, jumping or growing means too large. ~~ Log scale par values try karo, jaise 0.0001, 0.001, 0.01, 0.1, aur loss curve dekho. Dheere girta hai to bahut chhota, kudta ya badhta hai to bahut bada.]]</li>
+<li>[[Decay the rate while training: step decay (halve it every few epochs), exponential decay $\eta_0e^{-kt}$, or $\eta_0/(1+kt)$. Big steps early, small steps near the minimum. ~~ Training ke dauran rate ghatao: step decay (kuch epochs mein aadha), exponential decay $\eta_0e^{-kt}$, ya $\eta_0/(1+kt)$. Shuru mein bade kadam, minimum ke paas chhote.]]</li>
+<li>[[Momentum: start with $\gamma=0.5$ and raise it to 0.9 or 0.99 once the training is stable. ~~ Momentum: $\gamma=0.5$ se shuru karo aur training sthir hone par 0.9 ya 0.99 tak badhao.]]</li>
+<li>[[Line search: at every step try several values of $\eta$ and keep the one with the lowest loss. It picks a good step, but each trial costs a forward pass. ~~ Line search: har kadam par kai $\eta$ try karo aur sabse kam loss wala rakho. Achha kadam milta hai, par har try mein ek forward pass lagta hai.]]</li>
+</ul>
+</section>
+
+<section id="numericals">
+<h2>Exam-style numbers</h2>
+<ul>
+<li>[[Momentum: update $v$ first, then subtract it. New $v=\gamma v_{old}+\eta g$. ~~ Momentum: pehle $v$ update karo, phir use ghatao. Naya $v=\gamma v_{old}+\eta g$.]]</li>
+<li>[[NAG: the gradient is evaluated at $w-\gamma v_{old}$, not at $w$. ~~ NAG: gradient $w-\gamma v_{old}$ par nikalte hain, $w$ par nahi.]]</li>
+<li>[[Updates per epoch: $N/B$. ~~ Ek epoch mein updates: $N/B$.]]</li>
+</ul>
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>
