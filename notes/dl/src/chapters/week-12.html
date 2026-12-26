@@ -1,0 +1,71 @@
+
+<!-- Own text and examples. -->
+<section id="selfattn">
+<h2>Self-attention</h2>
+<p>[[Attention (week 11) let a decoder look at an encoder's states. Self-attention asks the same question within one sequence: let every position look at every other position in the same sentence, so each word's representation can mix in whichever other words matter for it. ~~ Attention (week 11) decoder ko encoder ki states dekhne deta tha. Self-attention wahi sawaal ek hi sequence ke andar poochhta hai: har position ko usi vaakya ki har doosri position dekhne do, taaki har shabd ki representation usi mein doosre zaroori shabdon ko mila sake.]]</p>
+<ul>
+<li>[[In "the animal didn't cross the street because it was too tired", self-attention lets "it" pull in information from "animal" directly, however far apart they sit in the sentence. ~~ "The animal didn't cross the street because it was too tired" mein, self-attention "it" ko "animal" se seedhe jaankari khinchne deta hai, vaakya mein wo kitne bhi door ho.]]</li>
+<li>[[Unlike an RNN, every position is reachable in one step, not one step at a time through a chain of hidden states. This also makes the computation for all positions parallel, not sequential. ~~ RNN ke uljat, har position ek hi step mein pahunch mein hai, hidden states ki chain mein ek-ek step karke nahi. Isse sab positions ka hisaab bhi ek saath ho sakta hai, kram mein nahi.]]</li>
+</ul>
+{{Q:first}}
+{{M:selfattn}}
+</section>
+
+<section id="qkv">
+<h2>Query, key, value</h2>
+<p>[[Each token's embedding is projected, with three learned weight matrices, into a query, a key and a value: ~~ Har token ki embedding ko, teen seekhe gaye weight matrices se, ek query, ek key aur ek value mein project kiya jaata hai:]]</p>
+<div class="key">$$q=W_Qx,\quad k=W_Kx,\quad v=W_Vx,\qquad \mathrm{Attention}(Q,K,V)=\mathrm{softmax}\!\Big(\frac{QK^\top}{\sqrt{d_k}}\Big)V$$</div>
+<ul>
+<li>[[Query: what this position is looking for. Key: what each position (including itself) offers, matched against every query. Value: what is actually passed on once a position is attended to. ~~ Query: ye position kya dhoondh raha hai. Key: har position (khud sameth) kya pesh karta hai, har query se milaaya jaata hai. Value: ek baar position par attention diya jaaye to asal mein kya aage bhejna hai.]]</li>
+<li>[[The scores $QK^\top$ grow with the dimension $d_k$: each extra coordinate adds another term to the dot product. Dividing by $\sqrt{d_k}$ keeps the scores in a range where softmax has useful gradients instead of saturating into a near one-hot vector. ~~ Scores $QK^\top$ dimension $d_k$ ke saath badhte hain: har extra coordinate dot product mein ek aur term jodta hai. $\sqrt{d_k}$ se baantne se scores us range mein rehte hain jahan softmax ke gradients kaam ke hote hain, na ki ek lagbhag one-hot vector mein saturate ho jaayen.]]</li>
+</ul>
+<div class="ex ana"><h4>[[Comparison: a library catalogue ~~ Misaal: library ka catalogue]]</h4><p>[[The query is what you ask the librarian. The key is the label on every book's spine, checked against your question. The value is the actual book you walk away with once a spine matches well enough. ~~ Query wo hai jo aap librarian se poochte ho. Key har kitaab ki spine par likha label hai, jo aapke sawaal se milaaya jaata hai. Value wo asli kitaab hai jo aap le jaate ho jab koi spine kaafi achhi tarah milti hai.]]</p></div>
+<div class="demo" id="d-scale"><h4>[[Why divide by √d ~~ √d se kyun baanta jaata hai]]</h4><p class="hint">[[A toy query and key where every coordinate is 0.5 and 0.6. Change the dimension d and compare the raw dot product with the scaled score. ~~ Ek toy query aur key jinka har coordinate 0.5 aur 0.6 hai. Dimension d badlo aur raw dot product ko scaled score se compare karo.]]</p><div class="body"></div></div>
+{{M:qkv}}
+</section>
+
+<section id="multihead">
+<h2>Multi-head attention</h2>
+<p>[[One attention computation can only learn one notion of "what matters". Multi-head attention runs several of them in parallel, each with its own $W_Q,W_K,W_V$, then concatenates their outputs and mixes them with one more learned matrix: ~~ Ek attention hisaab sirf ek hi tarah ka "kya zaroori hai" seekh sakta hai. Multi-head attention inme se kai ek saath chalaata hai, har ek ke apne $W_Q,W_K,W_V$ ke saath, phir unke outputs ko jod kar ek aur seekhe gaye matrix se milaata hai:]]</p>
+<div class="key">$$\mathrm{head}_i=\mathrm{Attention}(QW_Q^i,KW_K^i,VW_V^i),\qquad \mathrm{MultiHead}=\mathrm{concat}(\mathrm{head}_1,\dots,\mathrm{head}_h)W_O$$</div>
+<ul>
+<li>[[Different heads tend to specialise: one might track nearby words, another a subject and its verb far apart, another punctuation or position. ~~ Alag heads aksar apna kaam bant lete hain: ek najdeeki shabdon ko track karta hai, doosra ek subject aur uske door wale verb ko, teesra punctuation ya position ko.]]</li>
+<li>[[With model dimension $d_{model}$ split across $h$ heads, each head works in dimension $d_k=d_{model}/h$, so the total compute is about the same as one big head &mdash; the benefit is variety, not extra size. ~~ Model dimension $d_{model}$ ko $h$ heads mein baantne par, har head $d_k=d_{model}/h$ dimension mein kaam karta hai, isliye kul hisaab lagbhag ek bade head jitna hi hota hai &mdash; faayda size ka nahi, vividhta ka hai.]]</li>
+</ul>
+<div class="demo" id="d-multihead"><h4>[[Different heads, different patterns ~~ Alag heads, alag patterns]]</h4><p class="hint">[[Four toy positions in one sentence. Pick a head and see which positions it attends to from position 3. ~~ Ek vaakya mein chaar toy positions. Ek head chuno aur dekho position 3 se wo kaunse positions par attention deta hai.]]</p><div class="body"></div></div>
+{{M:multihead}}
+</section>
+
+<section id="positions">
+<h2>Positional encoding</h2>
+<p>[[Self-attention treats the input as a set: swap two positions' tokens (and their encodings) and the attention scores among the swapped pair are unchanged, so without help the model cannot tell "dog bites man" from "man bites dog". A positional encoding is added to each token's embedding to inject order. ~~ Self-attention input ko ek set ki tarah leta hai: do positions ke tokens (aur unki encodings) badal do, to badle hue jode ke beech attention scores nahi badalte, isliye bina madad ke model "dog bites man" aur "man bites dog" mein farq nahi kar sakta. Order jodne ke liye har token ki embedding mein ek positional encoding jod diya jaata hai.]]</p>
+<div class="key">$$PE_{(pos,2i)}=\sin\!\Big(\frac{pos}{10000^{2i/d}}\Big),\qquad PE_{(pos,2i+1)}=\cos\!\Big(\frac{pos}{10000^{2i/d}}\Big)$$</div>
+<ul>
+<li>[[Each position gets its own fixed pattern of sines and cosines at different frequencies, added to its token embedding before the first attention layer. ~~ Har position ko alag-alag frequencies ke sine aur cosine ka apna tay pattern milta hai, jo pehle attention layer se pehle uski token embedding mein jod diya jaata hai.]]</li>
+<li>[[Because these are fixed functions (not learned), the model can also generalise to sentence lengths it has not seen in training. Some models instead learn a position embedding per slot, which works well but does not extend past the trained length as cleanly. ~~ Ye fixed functions hain (seekhe nahi gaye), isliye model training mein na dekhi gayi vaakya lambaai ke liye bhi kaam kar sakta hai. Kuch models har slot ke liye ek seekha hua position embedding use karte hain, jo achha kaam karta hai par training lambaai se aage utni safaai se nahi badhta.]]</li>
+</ul>
+{{M:positions}}
+</section>
+
+<section id="numericals">
+<h2>Exam-style numbers</h2>
+<ul>
+<li>[[Scaled dot-product attention: $\mathrm{softmax}\big(QK^\top/\sqrt{d_k}\big)V$. ~~ Scaled dot-product attention: $\mathrm{softmax}\big(QK^\top/\sqrt{d_k}\big)V$.]]</li>
+<li>[[Per-head dimension with $h$ heads: $d_k=d_{model}/h$. ~~ $h$ heads ke saath per-head dimension: $d_k=d_{model}/h$.]]</li>
+<li>[[Raw dot product of two length-$d$ vectors of constant entries $a,b$: $abd$. After scaling: $ab\sqrt{d}$. ~~ Length-$d$ ke do constant-entry ($a,b$) vectors ka raw dot product: $abd$. Scaling ke baad: $ab\sqrt{d}$.]]</li>
+</ul>
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>
