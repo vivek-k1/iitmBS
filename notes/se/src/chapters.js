@@ -28,7 +28,11 @@ module.exports=[
  intro:'[[Good design means parts that know little about each other and do one job each. Papers ask you to name the kind of coupling or cohesion, and to read a UML line. ~~ Achhe design mein hisse ek doosre ke baare mein kam jaante hain aur har ek ek hi kaam karta hai. Paper mein coupling ya cohesion ka naam batana hota hai, aur UML ki line padhni hoti hai.]]',
  groups:[['Modules',['parts','coupling']],['Objects and UML',['oo','uml']],review],
  demos:{'d-coup':'Which coupling is it?','d-uml':'Read the line'}}},
-{slug:'week-6',title:'Week 6: Version control and code review',line:'Git, issues and reviews.',tex:'\\text{git}'},
+{slug:'week-6',title:'Week 6: Version control and code review',line:'Git, issues and reviews.',tex:'\\text{git}',ready:{
+ desc:'Software engineering week 6 in English and Hinglish: Git add, commit and push, branches and merge conflicts, issues and code review, with a demo.',
+ intro:'[[Where is my change right now, and who can see it? This week is about working on one code base with other people. ~~ Mera badlaav abhi kahan hai, aur use kaun dekh sakta hai? Ye week doosron ke saath ek hi code par kaam karne ke baare mein hai.]]',
+ groups:[['Git',['git','branches']],['Working together',['issues','review']],review],
+ demos:{'d-git':'Where is my change?'}}},
 {slug:'week-7',title:'Week 7: Writing good code',line:'Debugging, metrics and clean code.',tex:'\\text{clean}'},
 {slug:'week-8',title:'Week 8: Architecture and patterns',line:'Architecture styles, SOLID and design patterns.',tex:'\\text{SOLID}'},
 {part:'End term: weeks 9 to 12'},

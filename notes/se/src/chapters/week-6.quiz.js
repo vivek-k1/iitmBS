@@ -1,0 +1,16 @@
+module.exports=({group,num,mcq,multiq,mc})=>{
+mc('reject','[[Your push is rejected because a teammate pushed first. What do you do? ~~ Tumhara push reject hua kyunki teammate ne pehle push kiya. Kya karoge?]]',[
+ ['[[Pull, solve conflicts if there are any, push again ~~ Pull, conflict ho to suljhao, phir push]]',1,'[[Right. Then your history holds both. ~~ Sahi. Phir tumhari history mein dono hain.]]'],['[[Push with force ~~ Force ke saath push]]',0,'[[That throws away the work of your teammate. ~~ Isse teammate ka kaam mit jaata hai.]]'],['[[Delete the repository and clone again ~~ Repository delete karke phir clone]]',0,'[[Your own commits would be lost. ~~ Tumhare apne commits chale jaayenge.]]'],['[[Commit once more ~~ Ek aur commit]]',0,'[[The server is still ahead. ~~ Server phir bhi aage hai.]]']],
+ '[[What does the server have that you lack? ~~ Server ke paas kya hai jo tumhare paas nahi?]]','[[Bring their commit in first, then send yours. ~~ Pehle unka commit lo, phir apna bhejo.]]');
+group('[[Git ~~ Git]]');
+mcq('Add, commit, push','git','[[You committed, and your laptop breaks. Your team cannot find the change. Which step was missing? ~~ Tumne commit kiya, aur laptop kharab ho gaya. Team ko badlaav nahi mil raha. Kaunsa kadam chhoota?]]',[
+ ['git push',1,'[[Right, a commit is only on your own computer. ~~ Sahi, commit sirf tumhare computer par hota hai.]]'],['git add',0,'[[Without it there would be no commit. ~~ Uske bina commit hi nahi hota.]]'],['git pull',0,'[[That brings changes to you. ~~ Wo badlaav tumhare paas laata hai.]]'],['git status',0,'[[That only shows the state. ~~ Wo sirf haalat dikhata hai.]]']],
+ '[[Which command leaves your computer? ~~ Kaunsi command computer se bahar jaati hai?]]','[[Only push sends commits to the server. ~~ Sirf push commits ko server par bhejta hai.]]');
+mcq('Merge conflicts','branches','[[When does a merge conflict happen? ~~ Merge conflict kab hota hai?]]',[
+ ['[[Both branches changed the same lines ~~ Dono branches ne same lines badli]]',1,'[[Right, a person must choose. ~~ Sahi, insaan ko chunna padta hai.]]'],['[[Two branches exist ~~ Do branches hain]]',0,'[[That is everyday life. ~~ Ye to roz ki baat hai.]]'],['[[Two people changed different files ~~ Do logon ne alag files badli]]',0,'[[Git joins that by itself. ~~ Git ise khud jod deta hai.]]'],['[[A commit message is missing ~~ Commit message nahi hai]]',0,'[[Then there is no commit at all. ~~ Tab commit hi nahi hota.]]']],
+ '[[What can Git not decide alone? ~~ Git akele kya tay nahi kar sakta?]]','[[Two different texts for the same place. ~~ Ek hi jagah ke do alag text.]]');
+group('[[Working together ~~ Saath kaam]]');
+multiq('Code review','review','[[Which are good habits? ~~ Kaunsi achhi aadatein hain?]]',[
+ ['[[Small pull requests ~~ Chhote pull requests]]',1],['[[Giving a reason with each comment ~~ Har comment ke saath wajah]]',1],['[[Discussing every space by hand ~~ Har space par haath se behas]]',0],['[[Approving at once, to be friendly ~~ Dosti mein turant approve karna]]',0]],
+ '[[What can a tool do better than a person? ~~ Kaunsa kaam tool insaan se behtar karta hai?]]','[[Formatting belongs to a tool, and an approval without reading helps nobody. ~~ Formatting tool ka kaam hai, aur bina padhe approval kisi ke kaam ka nahi.]]');
+};
