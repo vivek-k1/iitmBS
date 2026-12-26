@@ -6,6 +6,7 @@ import { noteUrl, useLastRead } from "./use-last-read";
 
 /** Course page, Dashboard tab: start the notes or carry on where you stopped. */
 export function CourseNotesCard({ set }: { set: NoteSet }) {
+  const hasCheats = set.chapters.some((c) => c.cheat);
   const at = useLastRead(useMemo(() => [set], [set]))[set.slug];
   return (
     <div className="panel grid gap-5 p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:p-6">
@@ -16,6 +17,7 @@ export function CourseNotesCard({ set }: { set: NoteSet }) {
       </div>
       <div className="flex flex-wrap items-center gap-2 sm:justify-end">
         <a href={noteUrl(set.slug, "", "chapters")} className="rounded-full border border-line px-4 py-2 text-sm hover:bg-hover">All chapters</a>
+        {hasCheats && <a href={noteUrl(set.slug, "", "cheats")} className="rounded-full border border-line px-4 py-2 text-sm hover:bg-hover">Cheat sheets</a>}
         <a href={at ? noteUrl(set.slug, at.page, at.place) : noteUrl(set.slug)} className="rounded-full bg-accent px-5 py-2 text-sm text-on-accent">{at ? "Continue" : "Open notes"}</a>
       </div>
     </div>
