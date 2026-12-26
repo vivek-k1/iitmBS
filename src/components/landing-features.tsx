@@ -10,7 +10,7 @@ import { describeAttempt } from "./pyq/pyq-progress-card";
 import { useSeen } from "./reveal";
 
 /** Counted from the site's own data when it is built. */
-export type PyqFacts = { papers: number; courses: number; solutions: number; lectures: number; codes: string[]; sample: { code: string; name: string; weeks: WeekCount[] } };
+export type PyqFacts = { papers: number; courses: number; solutions: number; keyed: number; lectures: number; codes: string[]; sample: { code: string; name: string; weeks: WeekCount[] } };
 /** 1742 becomes "1,700+". */
 export const rounded = (count: number) => `${(Math.floor(count / 100) * 100).toLocaleString("en-IN")}+`;
 
@@ -20,7 +20,7 @@ const STAY = 2000;
 export function LandingFeatures({ pyq }: { pyq: PyqFacts }) {
   const { code, name, weeks } = pyq.sample;
   const items: { title: string; text: string; href: string; go: string; icon: typeof Timer; demo: ReactNode }[] = [
-    { title: "Past papers, solved", text: `${rounded(pyq.papers)} papers from ${pyq.courses} courses with answer keys, and step by step solutions for ${rounded(pyq.solutions)} questions.`, href: "/practice", go: "Open past papers", icon: BookOpenCheck, demo: <SolutionDemo /> },
+    { title: "Past papers, solved", text: `${rounded(pyq.papers)} papers from ${pyq.courses} courses, with answers for ${rounded(pyq.keyed)} questions and step by step solutions for ${rounded(pyq.solutions)}.`, href: "/practice", go: "Open past papers", icon: BookOpenCheck, demo: <SolutionDemo /> },
     { title: "Week wise PYQs", text: `Past questions sorted by week and topic. Revise week 3 with only week 3 questions. Shown: ${name}.`, href: `/practice/?code=${code}&exam=weekwise`, go: "See a course by week", icon: CalendarRange, demo: <WeekDemo weeks={weeks} /> },
     { title: "Learn, or sit the exam", text: "Learning mode checks each answer at once. Exam mode runs the clock and gives a score at the end.", href: "/practice", go: "Pick a paper", icon: Timer, demo: <ModeDemo /> },
     { title: "Ask AI", text: "Stuck on a question? Ask about it in English or Hinglish. Free with Google sign-in, 20 questions a day.", href: "/practice", go: "Try it on a question", icon: Sparkles, demo: <AskDemo /> },
@@ -116,7 +116,7 @@ export function LandingStats({ pyq }: { pyq: PyqFacts }) {
         <p className="font-serif text-5xl leading-none tracking-tight text-accent sm:text-6xl"><Count to={visits} run={seen} /></p>
         <p className="mt-2 text-sm text-ink">visits and counting. Thank you!</p>
       </div>
-      {([[pyq.papers, "past papers"], [pyq.solutions, "solved questions"], [pyq.lectures, "lectures"]] as const).map(([value, label], i) => (
+      {([[pyq.papers, "past papers"], [pyq.keyed, "solved questions"], [pyq.lectures, "lectures"]] as const).map(([value, label], i) => (
         <div key={label} className={i === 2 ? "max-lg:col-span-2" : ""}>
           <p className="font-serif text-3xl leading-none text-heading sm:text-4xl"><Count to={floor(value)} run={seen} /></p>
           <p className="mt-2 text-sm text-muted">{label}</p>
