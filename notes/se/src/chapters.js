@@ -44,6 +44,10 @@ module.exports=[
  groups:[['Architecture',['architecture']],['Principles',['solid']],['Patterns',['patterns']],review],
  demos:{'d-solid':'Which letter is broken?','d-pattern':'Name the pattern','d-factory':'A new way to pay'},lib:['sorter.js']}},
 {part:'End term: weeks 9 to 12'},
-{slug:'week-9',title:'Week 9: Software testing',line:'Levels, black box, white box and TDD.',tex:'\\text{test}'},
+{slug:'week-9',title:'Week 9: Software testing',line:'Levels, black box, white box and TDD.',tex:'\\text{test}',ready:{
+ desc:'Software engineering week 9 in English and Hinglish: levels of testing, equivalence classes, boundary values, statement, branch and path coverage, stubs and drivers.',
+ intro:'[[Which tests, written how, and how do you know they are enough? Papers ask for equivalence classes, coverage and the right integration approach. ~~ Kaunse tests, kaise likhe, aur kaise pata chale ki kaafi hain? Paper mein equivalence classes, coverage aur sahi integration approach poochte hain.]]',
+ groups:[['Kinds of tests',['levels','black']],['Code coverage',['white']],['Putting it together',['integration']],review],
+ demos:{'d-cover':'One test, all lines'},lib:['cover.js']}},
 {slug:'week-10',title:'Week 10: Deployment and monitoring',line:'Deployment strategies, hosting, continuous integration and monitoring.',tex:'\\text{CI}'},
 {slug:'week-11',title:'Week 11: Teams and engineers',line:'Team roles, communication and decisions.',tex:'\\text{team}'}];
