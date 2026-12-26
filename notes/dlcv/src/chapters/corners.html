@@ -1,0 +1,82 @@
+<!-- Sources: course slides "From edges to blobs and corners" and "Scale space, image pyramids and filter banks"; Harris and Stephens 1988; Shi and Tomasi 1994; Lindeberg, Feature detection with automatic scale selection, IJCV 1998; Szeliski chapter 7.
+Scale of a disc: normalised LoG response sigma^2 |∇²G * I| at the centre is largest at sigma = r / sqrt(2). Check: M=[[4,1],[1,3]], k=.05: det 11, trace 7, R = 11 - 2.45 = 8.55. -->
+<section id="why">
+<h2>What makes a good point?</h2>
+<h3 id="aperture">Shift a small window</h3>
+<p>Look at the picture through a small window and move it a little. In the sky nothing changes, whichever way you go. On an edge nothing changes along it, but much changes across it. On a corner every direction changes the view. So a corner is the only one of the three whose position is fixed in both directions, and the only one you can find again for certain.</p>
+<p>Measure the change with the sum of squared differences for a shift $(u,v)$ over the window:</p>
+<div class="key">$$E(u,v)=\sum_{x,y}w(x,y)\,\big[I(x+u,y+v)-I(x,y)\big]^2$$</div>
+<div class="demo" id="d-win"><h4>Move the little window</h4><p class="hint">Put the window on the sky, an edge and a corner. The map on the right shows how much each shift changes the view.</p><div class="body"></div></div>
+{{M:why}}
+</section>
+<section id="harris">
+<h2>The Harris detector</h2>
+<h3 id="structure">The structure matrix</h3>
+<p>Trying all shifts at all pixels would be slow. For small shifts the difference is well described by the gradient, $I(x+u,y+v)-I(x,y)\approx I_xu+I_yv$. Put this in, and the change depends on one small matrix, the <b>structure matrix</b> or second-moment matrix:</p>
+<div class="key">$$E(u,v)\approx\begin{pmatrix}u&v\end{pmatrix}M\begin{pmatrix}u\\v\end{pmatrix},\qquad M=\sum_{x,y}w\begin{pmatrix}I_x^2&I_xI_y\\I_xI_y&I_y^2\end{pmatrix}$$</div>
+<p>Its two eigenvalues say how much changes in the best and in the worst direction. Both small: flat. One large: edge. Both large: corner.</p>
+<h3 id="response">The response</h3>
+<p>Harris and Stephens avoided the eigenvalues. The determinant is their product and the trace is their sum:</p>
+<div class="key">$$R=\det M-k\,(\operatorname{tr}M)^2=\lambda_1\lambda_2-k(\lambda_1+\lambda_2)^2,\qquad k\approx0.04\text{ to }0.06$$</div>
+<p>$R$ is large and positive at corners, negative at edges, and near zero in flat areas. Shi and Tomasi use the smaller eigenvalue directly, $\min(\lambda_1,\lambda_2)$. In both cases keep only local maxima above a threshold.</p>
+<div class="ex"><h4>One matrix</h4><p>Let $M=\begin{pmatrix}5&2\\2&4\end{pmatrix}$ and $k=0.05$. Then $\det M=20-4=16$ and $\operatorname{tr}M=9$, so $R=16-0.05\cdot81=11.95$. Positive: a corner.</p></div>
+<div class="demo" id="d-harris"><h4>Harris on the street</h4><p class="hint">Raise the threshold. Which points survive longest?</p><div class="body"></div></div>
+<h3 id="invariance">What it survives</h3>
+<p>Turn the picture and the eigenvalues stay, so corners are found again. Add a constant to the brightness and the derivatives stay. Multiply the brightness, and $R$ changes, so a fixed threshold finds more or fewer points. Enlarge the picture, and a corner may become a smooth bend that fits no small window: the Harris detector does not survive a change of scale.</p>
+<h3 id="straight">How straight is a line of edge pixels?</h3>
+<p>The same kind of matrix answers another question. An edge detector gives a chain of pixels. Does it follow a straight line, such as a wall, or a curve? Take the <b>positions</b> of the $n$ pixels instead of their gradients, subtract the mean position, and add up:</p>
+<div class="key">$$S=\sum_{i}\begin{pmatrix}(x_i-\bar x)^2&(x_i-\bar x)(y_i-\bar y)\\(x_i-\bar x)(y_i-\bar y)&(y_i-\bar y)^2\end{pmatrix}$$</div>
+<p>The larger eigenvalue ($\lambda_1$) is the spread along the main direction, the smaller one ($\lambda_2$) the spread across it. On a perfect line nothing lies beside it, so $\lambda_2=0$. The eigenvector of $\lambda_1$ is the direction of the line. Two measures are in use:</p>
+<div class="key">$$\frac{\lambda_2}{\lambda_1}\ \ (0\text{ for a line}),\qquad\frac{\lambda_1-\lambda_2}{\lambda_1+\lambda_2}\ \ (1\text{ for a line})$$</div>
+<p>They say the same thing in opposite directions, and some texts swap the names of the eigenvalues. Look at the formula in front of you before you read a number as "straight". Dividing $S$ by $n$ changes both eigenvalues by the same factor, so neither measure changes.</p>
+<div class="ex"><h4>Five pixels</h4><p>The pixels $(0,0),(1,0),(2,1),(3,1),(4,1)$ have the mean $(2,\,0.6)$. The sums are $\sum\tilde x^2=10$, $\sum\tilde y^2=1.2$ and $\sum\tilde x\tilde y=3$. Half the trace is 5.6, the root is $\sqrt{4.4^2+3^2}=5.325$, so $\lambda_1=10.925$ and $\lambda_2=0.275$. The ratio is 0.025: nearly straight.</p></div>
+<div class="demo" id="d-straight"><h4>Straight or bent?</h4><p class="hint">Bend the chain, then only turn it. Which of the two changes the measure?</p><div class="body"></div></div>
+{{M:harris}}
+{{Q:harrisq}}
+{{Q:straightq}}
+{{Q:eigq}}
+</section>
+<section id="scale">
+<h2>Blobs and scale</h2>
+<h3 id="space">Scale space</h3>
+<p>How large should the window be? It depends on the thing you look for. Instead of one answer, compute all: blur the picture with a growing $\sigma$ and stack the results. This stack is the <b>scale space</b> $L(x,y,\sigma)=G_\sigma*I$. As $\sigma$ grows, details vanish, and the Gaussian guarantees that no new ones appear.</p>
+<h3 id="blob">The Laplacian finds blobs</h3>
+<p>A <b>blob</b> is a patch that is brighter or darker than what surrounds it. The Laplacian of Gaussian has the form of an upside-down hat and answers most strongly to a blob of matching size. Its values shrink as $\sigma$ grows, so they are multiplied by $\sigma^2$ before comparing:</p>
+<div class="key">$$\sigma^2\,\big|\nabla^2G_\sigma*I\big|\quad\text{is largest at}\quad \sigma=\frac{r}{\sqrt2}\ \text{ for a disc of radius }r$$</div>
+<p>So the $\sigma$ with the strongest answer tells you the size of the thing. This is <b>automatic scale selection</b>. If the picture is taken from half the distance, the best $\sigma$ doubles, and the same patch is found in both.</p>
+<div class="demo" id="d-blob"><h4>The best size for a blob</h4><p class="hint">For which σ does the response peak when the radius is 14?</p><div class="body"></div></div>
+{{M:scale}}
+<h3 id="mser">Regions that stay when the threshold moves</h3>
+<p>Another way to find patches needs no blur. Turn the picture into black and white with a threshold, and raise it from 0 to 255. Dark areas appear, grow and merge. Most of them change all the time. An area whose size hardly changes over many thresholds is a <b>maximally stable extremal region</b> (MSER): a dark letter on a white sign, for example. These regions may have any shape. If the camera looks from the side, the region is squeezed in the same way as the thing itself, so it is found again even then. They are weak in blurred pictures, where no border is sharp.</p>
+{{Q:blobq}}
+</section>
+<section id="cases">
+<h2>Where it matters</h2>
+<h3 id="stabil">Steady video</h3>
+<p>To remove the shake from a video, software picks a few hundred corners in each frame, finds them in the next one, and works out how the camera moved. Then it shifts the frames against this motion. Points on edges would slide along the edge and give a wrong motion, which is exactly why Shi and Tomasi called their paper "Good features to track".</p>
+<h3 id="cells">Counting cells</h3>
+<p>Under a microscope, stained cell nuclei are dark blobs of similar size. A Laplacian of Gaussian at the matching scale, followed by a search for local maxima, counts them without any training data. It fails where cells touch, because two neighbours look like one longer blob. For such pictures learned segmentation is better.</p>
+{{Q:trackq}}
+</section>
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Why is a corner better than an edge for matching?</h4>
+<p>Its position is fixed in two directions. Along an edge all patches look alike, so I know only the distance across it. This is the aperture problem.</p></div>
+<div class="qa"><h4>What do the eigenvalues of the structure matrix mean?</h4>
+<p>They are the change of the patch in the direction of most and of least change. Two small ones mean flat, one large one means an edge, two large ones mean a corner. The Harris response combines them through determinant and trace, so I do not have to compute them.</p></div>
+<div class="qa"><h4>Is the Harris detector scale invariant?</h4>
+<p>No. The window has a fixed size. Zoom in and a corner becomes a curve. To get scale invariance I search over sigma, for example with the normalised Laplacian, and take the scale where the response has a maximum.</p></div>
+<div class="qa"><h4>Why multiply the Laplacian with sigma squared?</h4>
+<p>Derivatives of a more strongly blurred picture are smaller. Without the factor the finest scale would always win. With it, responses at different scales can be compared.</p></div>
+<div class="qa"><h4>How would you get evenly spread points?</h4>
+<p>Plain thresholds put all points on a textured corner of the picture. I would divide the picture into cells and take the best few in each, or keep a point only if it is the strongest within a certain radius.</p></div>
+</section>
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

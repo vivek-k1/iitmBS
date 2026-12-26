@@ -1,0 +1,92 @@
+<!-- Sources: course slides "Generative adversarial networks", "GAN improvements"; Goodfellow et al, NeurIPS 2014 (V, D* = p/(p+q), C(G) = -log 4 + 2 JS); Radford et al, DCGAN, ICLR 2016; Salimans et al 2016 (IS, minibatch, feature matching); Arjovsky et al, WGAN 2017; Gulrajani et al, WGAN-GP 2017; Karras et al, Progressive GAN, ICLR 2018; StyleGAN, CVPR 2019 (mapping network of 8 FC layers, 512 to 512); Heusel et al, FID and TTUR 2017; Mirza and Osindero 2014; Nightingale and Farid, PNAS 2022 (synthetic faces: 48 % accuracy; rated more trustworthy). -->
+<section id="game">
+<h2>The game</h2>
+<h3 id="players">Generator and discriminator</h3>
+<p>The <b>generator</b> $G$ turns random noise $\mathbf z$ into a picture. The <b>discriminator</b> $D$ gets a picture and says how probable it is that it is real. They train against each other:</p>
+<div class="key">$$\min_G\max_D\;V(D,G)=\mathbb E_{\mathbf x\sim p_{\text{data}}}[\ln D(\mathbf x)]+\mathbb E_{\mathbf z\sim p_z}[\ln(1-D(G(\mathbf z)))]$$</div>
+<p>$D$ wants to give 1 to real and 0 to generated pictures. $G$ wants $D(G(\mathbf z))$ to be large. $G$ never sees a real picture. All it knows comes from the gradient that passes through $D$. One alternates: a few steps for $D$ with $G$ fixed, then one step for $G$ with $D$ fixed.</p>
+<h3 id="optimal">Where it ends</h3>
+<p>For a fixed $G$ with distribution $p_g$ the best discriminator is</p>
+<div class="key">$$D^\star(\mathbf x)=\frac{p_{\text{data}}(\mathbf x)}{p_{\text{data}}(\mathbf x)+p_g(\mathbf x)}$$</div>
+<p>Put it in, and the value of the game becomes $-\ln4+2\,\text{JS}(p_{\text{data}}\Vert p_g)$. So the generator makes the Jensen-Shannon divergence small. At the end $p_g=p_{\text{data}}$, and $D$ answers $\frac12$ everywhere: it can only guess. At the beginning $D(G(\mathbf z))$ is near 0, because the forgeries are obvious.</p>
+<div class="demo" id="d-game"><h4>Forger against detective</h4><p class="hint">Let both train. What does the discriminator say at the end?</p><div class="body"></div></div>
+{{M:game}}
+{{Q:dstarq}}
+{{Q:halfq}}
+</section>
+<section id="trouble">
+<h2>What goes wrong</h2>
+<h3 id="satur">A detective who is too good</h3>
+<p>If $D$ rejects every forgery with certainty, $\ln(1-D(G(\mathbf z)))$ is flat and $G$ learns nothing. The usual remedy is the <b>non-saturating</b> loss: let $G$ maximise $\ln D(G(\mathbf z))$ instead. The aim is the same, but the gradient is strong exactly when the forgeries are bad.</p>
+<h3 id="collapse">Mode collapse</h3>
+<p>If the generator finds one picture that fools $D$, it can keep making this one. The pictures look good, but all alike. This is <b>mode collapse</b>. $D$ learns to reject this picture, $G$ jumps to the next one, and they chase each other in circles. A remedy is to show $D$ how varied a batch is: <b>minibatch standard deviation</b> adds the spread within the batch as an extra map. Real batches are varied, so a uniform one gives itself away.</p>
+<h3 id="noconv">No loss to look at</h3>
+<p>The two losses pull against each other and say little about quality. They do not fall steadily, even when the pictures get better. So one looks at samples and at scores such as FID.</p>
+{{M:trouble}}
+{{Q:collq}}
+</section>
+<section id="stable">
+<h2>Making it stable</h2>
+<h3 id="dcgan">DCGAN</h3>
+<p>DCGAN (2016) collected rules that made convolutional GANs work: strided and transposed convolutions instead of pooling, batch normalisation, ReLU in the generator and leaky ReLU in the discriminator, no large fully connected layers. It also showed that the noise has structure: "man with glasses" minus "man" plus "woman" gave a woman with glasses.</p>
+<h3 id="wgan">Wasserstein GAN</h3>
+<p>If real and generated pictures do not overlap at all, the JS divergence is constant, $\ln2$, however far apart they are. No gradient tells $G$ which way to go. The <b>Wasserstein</b> or earth mover's distance asks how much earth one must move how far, and it falls steadily as the two come closer. The discriminator becomes a <b>critic</b> that gives any number instead of a probability:</p>
+<div class="key">$$W(p,q)=\max_{\lVert f\rVert_L\le1}\;\mathbb E_{\mathbf x\sim p}[f(\mathbf x)]-\mathbb E_{\mathbf x\sim q}[f(\mathbf x)]$$</div>
+<p>The condition says that $f$ must not be steeper than 1. The first version cut off large weights to achieve this, later ones punish gradients whose norm is not 1 (gradient penalty). The critic's loss now follows the quality of the pictures.</p>
+{{M:stable}}
+{{Q:wgq}}
+</section>
+<section id="style">
+<h2>Control and size</h2>
+<h3 id="cgan">Conditional GAN</h3>
+<p>Give the class or a text to both players, and you can order what you want: $G(\mathbf z,y)$ and $D(\mathbf x,y)$. $D$ must then also reject a good picture of the wrong class.</p>
+<h3 id="grow2">Progressive growing</h3>
+<p><b>Progressive GAN</b> starts with $4\times4$ pixels and adds layers step by step until $1024\times1024$. First the rough layout, then the details. Training is faster and more stable, because at each stage only a little is new.</p>
+<h3 id="stylegan">StyleGAN</h3>
+<p>StyleGAN changes how the noise comes in. A mapping network of eight fully connected layers turns $\mathbf z$ into a style vector $\mathbf w$ of the same length, 512. The picture grows from a learned constant, and at every resolution $\mathbf w$ sets the scale and shift of the feature maps (adaptive instance normalisation). Coarse levels control pose and shape, fine ones colour and texture. Extra noise at each level places freckles and single hairs.</p>
+{{M:style}}
+{{Q:styleq}}
+</section>
+<section id="evalg">
+<h2>How good are the pictures?</h2>
+<h3 id="is">Inception Score</h3>
+<p>Two wishes: each picture should clearly show something, so $p(y\mid\mathbf x)$ of a trained classifier is sharp, and together they should be varied, so the mean $p(y)$ is even. The <b>Inception Score</b> combines both, $\exp\big(\mathbb E_{\mathbf x}\,\text{KL}(p(y\mid\mathbf x)\Vert p(y))\big)$, and larger is better. It never looks at real pictures.</p>
+<h3 id="fid">FID</h3>
+<p>The <b>Fréchet Inception Distance</b> compares real and generated pictures in the feature space of an Inception network. Both sets are described by mean and covariance:</p>
+<div class="key">$$\text{FID}=\lVert\boldsymbol\mu_r-\boldsymbol\mu_g\rVert^2+\text{tr}\big(\Sigma_r+\Sigma_g-2(\Sigma_r\Sigma_g)^{1/2}\big)$$</div>
+<p>Smaller is better, and 0 means equal statistics. Its limits: it takes the features for normally distributed, it depends on the number of pictures (few give a value that is too high), on the resize function, and on a network that was trained on everyday photos. A generator that memorised the training set would get a perfect score.</p>
+<div class="demo" id="d-fid"><h4>Two ways to fail</h4><p class="hint">Make the generated points sharp but uniform, then varied but wrong. Which one does FID punish?</p><div class="body"></div></div>
+{{M:evalg}}
+{{Q:fidq}}
+{{Q:fidlim}}
+</section>
+<section id="cases">
+<h2>Where it matters</h2>
+<h3 id="faces">Faces nobody has</h3>
+<p>In a study from 2022, people had to tell faces made with StyleGAN2 from real ones. They were right in 48 per cent of the cases, no better than a coin, and rated the artificial faces as slightly more trustworthy. Such faces have been used for fake profiles in networks. Detectors exist, but they are trained on known generators and often fail with new ones. Provenance, signed information about where a picture comes from, is the other approach.</p>
+<h3 id="stay">What GANs are still used for</h3>
+<p>For pictures from text, diffusion models have taken over. The adversarial idea lives on: a discriminator sharpens the output of the autoencoder inside latent diffusion, it helps to shrink a diffusion model to one or a few steps, and small GANs run in real time where many steps are too slow.</p>
+{{Q:fakeq}}
+</section>
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Explain the GAN objective.</h4>
+<p>The discriminator maximises the log probability of telling real from generated pictures, the generator minimises it. With the best discriminator the game measures the Jensen-Shannon divergence between the data and the generator. In practice the generator uses the non-saturating version, because the original has hardly any gradient at the start.</p></div>
+<div class="qa"><h4>How do you recognise mode collapse?</h4>
+<p>The samples look alike although the noise differs. I would look at many samples at once, compare the variety with real data, for example the share of classes, and use recall for generative models. FID rises too, but does not tell the reason.</p></div>
+<div class="qa"><h4>Why does WGAN help?</h4>
+<p>The earth mover's distance changes smoothly even if the two distributions do not overlap, so there is always a useful gradient. And the critic's loss follows the quality. The price is the condition on the slope, which costs time.</p></div>
+<div class="qa"><h4>What does FID not see?</h4>
+<p>Memorised training pictures, small errors that the Inception features ignore, and anything outside the world of everyday photos. It is also biased for small samples. I would report the number of pictures, the resize method, and add other measures and human judgement.</p></div>
+<div class="qa"><h4>GAN or diffusion?</h4>
+<p>Diffusion is more stable, covers the data better and takes text well, but needs several passes. A GAN gives a picture in one pass. For a narrow task in real time I might still choose a GAN or a distilled diffusion model.</p></div>
+</section>
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

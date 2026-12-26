@@ -1,0 +1,75 @@
+<!-- Sources: course slides "Video understanding using CNNs and RNNs"; Lucas and Kanade 1981; Horn and Schunck 1981; Dosovitskiy et al, FlowNet 2015; Teed and Deng, RAFT, ECCV 2020; Karpathy et al, Large-scale video classification, CVPR 2014 (Sports-1M; single-frame almost as good); Simonyan and Zisserman, Two-stream, NeurIPS 2014; Donahue et al, LRCN, CVPR 2015; Tran et al, C3D 2015; Carreira and Zisserman, I3D/Kinetics, CVPR 2017; Tran et al, R(2+1)D, CVPR 2018; Feichtenhofer et al, SlowFast, ICCV 2019; Bertasius et al, TimeSformer, ICML 2021; Goyal et al, Something-Something 2017.
+Lucas-Kanade matrix is the structure matrix of the corners chapter. -->
+<section id="flow">
+<h2>Optical flow</h2>
+<h3 id="const">A pixel keeps its brightness</h3>
+<p><b>Optical flow</b> gives each pixel an arrow: where did it go from one frame to the next? The starting point is an assumption: a point keeps its brightness while it moves. For small motions $(u,v)$ this leads to one equation for each pixel:</p>
+<div class="key">$$I_x\,u+I_y\,v+I_t=0$$</div>
+<p>$I_x$ and $I_y$ are the derivatives in the picture and $I_t$ is the change from frame to frame. One equation and two unknowns: at one pixel only the motion across the edge can be found. This is the <b>aperture problem</b>, known from the search for corners.</p>
+<h3 id="lk">Lucas and Kanade</h3>
+<p>Assume that all pixels in a small window move alike. Then there are many equations, and least squares solves them:</p>
+<div class="key">$$\begin{pmatrix}\sum I_x^2&\sum I_xI_y\\\sum I_xI_y&\sum I_y^2\end{pmatrix}\begin{pmatrix}u\\v\end{pmatrix}=-\begin{pmatrix}\sum I_xI_t\\\sum I_yI_t\end{pmatrix}$$</div>
+<p>The matrix is the structure matrix of the Harris detector. If it has two large eigenvalues, the flow is reliable, which means: at corners. For larger motions one starts on a small copy of the picture and refines on larger ones (pyramid). Today networks such as RAFT compute the flow for every pixel. They compare all pairs of places and improve the result step by step.</p>
+<div class="demo" id="d-flow"><h4>Which way does it move?</h4><p class="hint">Look through the round hole at a moving pattern. Can you tell the true direction for stripes?</p><div class="body"></div></div>
+{{M:flow}}
+{{Q:flowq}}
+{{Q:apq2}}
+</section>
+<section id="late">
+<h2>Picture networks for video</h2>
+<h3 id="frame">One frame is a strong baseline</h3>
+<p>In 2014 a team around Andrej Karpathy trained CNNs on a million sports videos and found something sobering: networks that saw several frames were hardly better than one that saw a single frame. A swimming pool gives away the swimming. So always test a single-frame model first, and use data in which motion matters.</p>
+<h3 id="cnnlstm">CNN plus LSTM</h3>
+<p>A CNN turns each frame into a vector, and an LSTM reads the vectors in order. For one label per video take the last state or an average, for a label per frame every state. The CNN can be pretrained on pictures. Its weakness: the vectors hold little about fine motion between two frames.</p>
+<h3 id="twostream">Two streams</h3>
+<p>The <b>two-stream</b> network has one CNN for a single colour frame (what is there) and a second one for a stack of flow fields (how it moves), for example $L=10$ frames with $2L=20$ channels. Their answers are averaged. For years this was the best, although computing the flow took more time than the networks.</p>
+<div class="demo" id="d-order"><h4>One frame or many?</h4><p class="hint">For which actions is one frame enough? Decide before you click.</p><div class="body"></div></div>
+{{M:late}}
+{{Q:streamq}}
+</section>
+<section id="conv3">
+<h2>Convolution in time</h2>
+<h3 id="c3d">3D convolution</h3>
+<p>Add time as a third direction. A filter of $t\times k\times k$ slides over frames, rows and columns and can respond to a motion directly. It costs more weights:</p>
+<div class="key">$$\#\text{weights}=t\cdot k^2\cdot C_{\text{in}}\cdot C_{\text{out}}$$</div>
+<p><b>I3D</b> "inflates" a pretrained picture network: copy each $k\times k$ filter $t$ times along time and divide by $t$. A video of one repeated frame then gives the same result as the picture network, so the knowledge from pictures is a good start.</p>
+<h3 id="r21d">First space, then time</h3>
+<p><b>(2+1)D</b> splits the filter in two: $1\times k\times k$ in space, then $t\times1\times1$ in time, with a nonlinearity in between. It is the same trick as for separable filters.</p>
+<h3 id="slowfast">Slow and fast</h3>
+<p><b>SlowFast</b> has two paths. The slow one sees few frames with many channels and learns what is there. The fast one sees many frames with few channels and learns the motion. It is cheap because it is thin: about a fifth of the computing.</p>
+<h3 id="vidtr">Transformers</h3>
+<p>Cut the video into small blocks of space and time and use them as tokens. Attention between all of them would be too expensive, since a few seconds give thousands of tokens. So one alternates: attention within a frame, then attention over time at the same place.</p>
+{{M:conv3}}
+{{Q:c3q}}
+{{Q:inflq}}
+</section>
+<section id="cases">
+<h2>Where it matters</h2>
+<h3 id="something">Pretending to pick something up</h3>
+<p>To force networks to look at motion, a data set was filmed in which the objects do not matter: "pushing something from left to right", "pretending to put something down". Here single-frame models fail, and the order of the frames decides. If your task is of this kind, a benchmark full of sports tells you little.</p>
+<h3 id="budget">Two hours of video, one answer</h3>
+<p>A film has about 170,000 frames. No model looks at all of them. Usual ways are a few frames per second, spread evenly, or a cheap first pass that picks interesting moments. What falls between the chosen frames is invisible: a system that looks once per second misses a fall that takes half a second.</p>
+{{Q:samplq}}
+</section>
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>How would you start a video classification project?</h4>
+<p>With a single-frame model and with averaging the predictions of a few frames. This shows how much the pictures alone reveal. Only if the order matters would I go on to a 3D or transformer model pretrained on video.</p></div>
+<div class="qa"><h4>What does optical flow assume, and when does it fail?</h4>
+<p>That a point keeps its brightness, that motions are small, and that neighbours move alike. It fails with changes of light, reflections, blank surfaces, fast motion and at the borders of objects, where something is covered or uncovered.</p></div>
+<div class="qa"><h4>3D convolution or CNN plus LSTM?</h4>
+<p>A 3D convolution sees fine motion between neighbouring frames, an LSTM sees long developments but only through the vectors of single frames. For short actions I prefer the first, for long sequences features of a video model with a sequence model on top.</p></div>
+<div class="qa"><h4>Why inflate 2D filters?</h4>
+<p>Labelled video is rare and training is expensive. Inflated filters start with the knowledge of a picture network and give the same output for a still video. From there they learn motion.</p></div>
+<div class="qa"><h4>How do you split video data for testing?</h4>
+<p>By source: whole films, people or cameras go to one side only. Neighbouring frames are nearly equal. If they end up on both sides, the test measures memory.</p></div>
+</section>
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

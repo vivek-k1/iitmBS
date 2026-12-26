@@ -1,0 +1,104 @@
+<!-- Sources: course slides "Linear filtering, correlation and convolution"; Szeliski chapter 3; Forsyth and Ponce chapter 4; Tomasi and Manduchi, Bilateral filtering for gray and color images, ICCV 1998.
+Notation: correlation (I ⊗ h)[y,x] = sum h[j,i] I[y+j, x+i]; convolution flips the kernel. Separable speed-up for k x k: k^2 / (2k) = k/2, so 3.5 for k = 7. Two Gaussians: sigma^2 add; 1.2 and 1.6 give 2.0. -->
+<section id="corr">
+<h2>Correlation and convolution</h2>
+<h3 id="slide">A weighted sum in a window</h3>
+<p>Take a small grid of weights, the <b>kernel</b> or filter $h$. Lay it over the picture, multiply each weight with the pixel under it, and add everything up. The sum is one output pixel. Move on by one and repeat. This is <b>cross-correlation</b>:</p>
+<div class="key">$$(I\otimes h)[y,x]=\sum_{j}\sum_{i}h[j,i]\;I[y+j,\,x+i]$$</div>
+<div class="demo" id="d-slide"><h4>Slide the window</h4><p class="hint">Click a pixel of the picture to put the window there. What will the sum be when the window stands on the edge?</p><div class="body"></div></div>
+<h3 id="flip">Convolution flips the kernel</h3>
+<p><b>Convolution</b> does the same with the kernel turned by 180 degrees, that is, flipped in both directions:</p>
+<div class="key">$$(I*h)[y,x]=\sum_{j}\sum_{i}h[j,i]\;I[y-j,\,x-i]$$</div>
+<p>For a kernel that looks the same after half a turn, such as a Gaussian, there is no difference. For an edge kernel the sign changes. The flip buys useful rules. Convolution is <b>commutative</b>, $a*b=b*a$, and <b>associative</b>, $(a*b)*c=a*(b*c)$, so two filters can be combined into one before the picture is touched. Correlation has neither property in general.</p>
+<div class="ex"><h4>What to hand to a library</h4><p>Most deep-learning libraries compute correlation and call it convolution. To get a true convolution with $h=[4,\,1,\,-2]$, hand over the flipped kernel $[-2,\,1,\,4]$.</p></div>
+<p>Both are <b>linear</b> and <b>shift invariant</b>: a sum of pictures gives the sum of the results, and a shifted picture gives the shifted result. Every operation with these two properties can be written as a convolution.</p>
+<h3 id="template">Finding a pattern</h3>
+<p>Correlation can search. Use a small picture, the <b>template</b>, as the kernel, and the sum is large where the picture looks like it. But it is also large wherever the picture is simply bright. The <b>normalised</b> version removes this: subtract the mean from the window and from the template, and divide by the length of both. The result lies between −1 and 1, and 1 means equal up to brightness and contrast. It still fails if the thing is larger, smaller or turned.</p>
+{{M:corr}}
+{{Q:flipq}}
+</section>
+<section id="kernels">
+<h2>What the weights do</h2>
+<h3 id="smooth">Box and Gaussian</h3>
+<p>If all nine weights are $\frac19$, each output is the mean of its neighbourhood: the <b>box filter</b>. It smooths, but its hard border leaves streaks. The <b>Gaussian</b> gives near pixels more weight than far ones:</p>
+<div class="key">$$G_\sigma(x,y)=\frac{1}{2\pi\sigma^2}\,e^{-\frac{x^2+y^2}{2\sigma^2}}$$</div>
+<p>The spread ($\sigma$) sets the scale: structures much smaller than $\sigma$ disappear. A kernel of width about $6\sigma$ holds almost all of the weight.</p>
+<h3 id="sums">Read the sum of the weights</h3>
+<p>If the weights add up to 1, the brightness stays. If they add up to 0, flat areas become 0 and only changes are left: such a kernel finds edges. The kernel with a single 1 in the middle changes nothing, and a single 1 beside the middle shifts the picture by one pixel.</p>
+<h3 id="sharp">Sharpening</h3>
+<p>What a blur removes is the detail. Add this detail back with a factor and the picture looks sharper: $I+\alpha\,(I-G_\sigma*I)$. Noise is detail too, so it grows as well.</p>
+<div class="demo" id="d-kern"><h4>Build your own kernel</h4><p class="hint">Click the weights to change them. What must they add up to if the brightness of the picture should stay?</p><div class="body"></div></div>
+<h3 id="gabor">Stripes: Gabor filters</h3>
+<p>A <b>Gabor filter</b> is a wave inside a Gaussian window. It answers to stripes of one width in one direction:</p>
+<div class="key">$$g(x,y)=\exp\Big(-\frac{x'^2+\gamma^2y'^2}{2\sigma^2}\Big)\cos\Big(2\pi\frac{x'}{\lambda}+\psi\Big)$$</div>
+<p>Here $x'$ and $y'$ are the coordinates turned by an angle ($\theta$), $\lambda$ is the width of a stripe pair, $\psi$ shifts the wave, and $\gamma$ makes the window longer or rounder. With $\psi=0$ the filter answers to a bright line, with $\psi=90°$ to an edge. Cells in the first visual area of the brain react in a similar way, and so do many filters that a CNN learns in its first layer.</p>
+<p>Several directions and widths together form a <b>filter bank</b>. For <b>texture</b>, take the mean and the spread of each response over an area. Grass, bricks and water then have different lists of numbers, although no single pixel tells them apart.</p>
+<div class="demo" id="d-gabor"><h4>Turn the stripes</h4><p class="hint">Turn the filter. Which parts of the scene answer at 0, and which at 90 degrees?</p><div class="body"></div></div>
+{{M:kern}}
+{{Q:sumq}}
+</section>
+<section id="cost">
+<h2>Cheaper filters</h2>
+<h3 id="separ">Separable kernels</h3>
+<p>A $k\times k$ kernel needs $k^2$ multiplications per pixel. Some kernels are the product of a column and a row, $h=u\,v^\top$. Then you can filter with the row first and with the column afterwards, which takes only $2k$:</p>
+<div class="key">$$\frac{1}{16}\begin{pmatrix}1&2&1\\2&4&2\\1&2&1\end{pmatrix}=\frac14\begin{pmatrix}1\\2\\1\end{pmatrix}\cdot\frac14\begin{pmatrix}1&2&1\end{pmatrix},\qquad\text{speed-up}=\frac{k^2}{2k}=\frac k2$$</div>
+<p>The test is simple: a kernel is separable exactly when its matrix has rank 1, which means that every row is a multiple of one row. Box, Gaussian and Sobel kernels pass. The Laplacian does not.</p>
+<div class="demo" id="d-sep"><h4>Two short passes or one long one</h4><p class="hint">How much work does a wide blur take? Guess the ratio for width 21 before you move the slider.</p><div class="body"></div></div>
+<h3 id="twice">Blurring twice</h3>
+<p>Two Gaussian blurs after each other are one larger Gaussian blur. The variances add up, not the spreads:</p>
+<div class="key">$$\sigma=\sqrt{\sigma_1^2+\sigma_2^2}$$</div>
+<p>Blurring with $\sigma=3$ and then with $\sigma=4$ equals one blur with $\sigma=5$, not 7.</p>
+{{M:cost}}
+{{Q:twiceq}}
+</section>
+<section id="border">
+<h2>At the border</h2>
+<h3 id="outsize">Padding and output size</h3>
+<p>A $k\times k$ window does not fit around the outermost pixels. Either the picture shrinks, or you invent pixels outside (<b>padding</b>): zeros, copies of the border, or a mirror image. Zeros darken the edge of a blurred picture. With $p$ pixels of padding on each side and steps of $s$ (the <b>stride</b>), an input of length $n$ gives</p>
+<div class="key">$$n_{\text{out}}=\left\lfloor\frac{n+2p-k}{s}\right\rfloor+1$$</div>
+<p>To keep the size with stride 1, choose $p=\frac{k-1}{2}$. This is why kernels usually have an odd width.</p>
+{{M:border}}
+{{Q:outq}}
+</section>
+<section id="nonlin">
+<h2>Filters that are not linear</h2>
+<h3 id="median">Median filter</h3>
+<p>One white speck in a dark area pulls the mean up. The <b>median</b> of the window ignores it, because one extreme value does not change which value is in the middle. The median removes salt-and-pepper noise and keeps edges, and it cannot be written as a convolution.</p>
+<h3 id="bilateral">Bilateral filter</h3>
+<p>A Gaussian blurs across edges because it asks only how near a pixel is. The <b>bilateral filter</b> also asks how similar its value is:</p>
+<div class="key">$$J(p)=\frac1{W_p}\sum_q G_{\sigma_s}(\lVert p-q\rVert)\;G_{\sigma_r}(|I_p-I_q|)\;I_q$$</div>
+<p>Pixels on the other side of an edge have very different values, get almost no weight, and the edge stays. The normaliser $W_p$ is the sum of the weights. It differs from pixel to pixel, so this is not a convolution either.</p>
+<div class="demo" id="d-nonlin"><h4>Salt, pepper and edges</h4><p class="hint">Which filter removes the specks and keeps the outline of the house?</p><div class="body"></div></div>
+{{M:nonlin}}
+{{Q:medq}}
+</section>
+<section id="cases">
+<h2>Where it matters</h2>
+<h3 id="hubble">Hubble: undoing a blur</h3>
+<p>The main mirror of the Hubble telescope, launched in 1990, had been ground to a slightly wrong shape. Every star was smeared in the same way, which means the telescope convolved the sky with a known kernel. Until astronauts installed correcting optics in December 1993, astronomers used deconvolution to undo part of the smear in software. The limit was noise: what a blur has pushed below the noise cannot be computed back.</p>
+<h3 id="phones">Portrait mode</h3>
+<p>A phone lens is too small to blur a background by itself. Portrait mode estimates which pixels belong to the person, then filters only the rest, with a kernel that grows with the distance. Where hair and background mix, the estimate fails, and you see a halo: the filter averaged across the border.</p>
+{{Q:haloq}}
+</section>
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>What is the difference between convolution and correlation, and does it matter for a CNN?</h4>
+<p>Convolution flips the kernel before the weighted sum. The flip makes it commutative and associative. In a CNN the weights are learned, so the network simply learns the flipped kernel and the result is the same. It matters when I load fixed kernels or compare with a signal-processing library.</p></div>
+<div class="qa"><h4>How would you check whether a kernel is separable?</h4>
+<p>I look at its rank. If all rows are multiples of one row, it is an outer product. For a numerical kernel I would compute the singular values: one that is not zero means separable, one that dominates means that a separable kernel is a good approximation.</p></div>
+<div class="qa"><h4>Why Gaussian and not box?</h4>
+<p>The box has sharp borders, so it treats a pixel just inside and one just outside completely differently and lets some fine patterns through. The Gaussian falls off smoothly, is the same in all directions, is separable, and repeated blurs stay Gaussian. If speed is everything, a few box filters after each other come close to it.</p></div>
+<div class="qa"><h4>When do you use a median instead of a mean?</h4>
+<p>When the noise consists of a few extreme values, such as dead pixels or transmission errors. For fine Gaussian noise the mean or a Gaussian is better. The median also rounds off thin lines and corners, so I would not use it before measuring them.</p></div>
+<div class="qa"><h4>A blurred image has a dark frame. Why?</h4>
+<p>It was padded with zeros, so near the border the average includes black. Padding with copied or mirrored border pixels avoids it, or dividing by the sum of the weights that lie inside.</p></div>
+</section>
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

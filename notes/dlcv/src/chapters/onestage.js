@@ -1,0 +1,17 @@
+/* Which cell is responsible? */
+(()=>{
+  const S0=imScene(144,96),V=imView(144,96,'Scene with a grid',470),m=say(),O=[['house',imBox(S0,3),'--b'],['tree',imBox(S0,4),'--g'],['car',imBox(S0,5),'--o'],['person',imBox(S0,6),'--r']];let s=7,b=2,c=20;
+  function draw(){V.draw(S0.rgb);const w=144/s,h=96/s,L=O.map(([n,q,k])=>{const cx=(q[0]+q[2])/2,cy=(q[1]+q[3])/2;return{n,q,k,cx,cy,i:Math.floor(cx/w),j:Math.floor(cy/h)}}),seen=new Set(),dup=[];L.forEach(l=>{const t=l.i+','+l.j;if(seen.has(t))dup.push(l.n);seen.add(t)});
+    V.sv.replaceChildren(...Array.from({length:s-1},(_,i)=>S('path',{d:`M${(i+1)*w} 0V96M0 ${(i+1)*h}H144`,stroke:'#fff','stroke-width':.4,opacity:.8})),...L.flatMap(l=>[S('rect',{x:l.i*w,y:l.j*h,width:w,height:h,fill:`var(${l.k})`,'fill-opacity':.45}),S('rect',{x:l.q[0],y:l.q[1],width:l.q[2]-l.q[0],height:l.q[3]-l.q[1],fill:'none',stroke:`var(${l.k})`,'stroke-width':1.2}),S('circle',{cx:l.cx,cy:l.cy,r:1.8,fill:'#fff',stroke:`var(${l.k})`,'stroke-width':1})]));
+    const e=L[2],f=v=>v.toFixed(2);m.textContent=`Output: ${s} × ${s} × (5 · ${b} + ${c}) = ${(s*s*(5*b+c)).toLocaleString('en-GB')} numbers. The car belongs to the cell in column ${e.i+1}, row ${e.j+1}, with x = ${f(e.cx/w-e.i)}, y = ${f(e.cy/h-e.j)}, w = ${f((e.q[2]-e.q[0])/144)}, h = ${f((e.q[3]-e.q[1])/96)}. `+(dup.length?`Trouble: ${dup.join(' and ')} falls into a cell that is already taken, and a cell has only one class.`:'Every object has its own cell.')}
+  body('d-grid').append(V.n,slider('Grid S',1,16,1,s,v=>v+' × '+v,v=>{s=v;draw()}),slider('Boxes per cell B',1,5,1,b,v=>String(v),v=>{b=v;draw()}),slider('Classes C',1,80,1,c,v=>String(v),v=>{c=v;draw()}),m);draw();
+})();
+/* Drowned by easy examples */
+(()=>{
+  const pic=svg(460,190,'Loss against probability for several gamma'),bar=svg(460,70,'Shares of the total loss'),m=say();let g=0,ne=100000,pe=.95;const no=20,po=.3,F=(p,q)=>-((1-p)**q)*Math.log(p);
+  function draw(){const X=p=>40+p*400,Y=l=>160-Math.min(1,l/4)*145,c=q=>{const L=[];for(let p=.015;p<=1;p+=.01)L.push(X(p).toFixed(1)+' '+Y(F(p,q)).toFixed(1));return'M'+L.join('L')};
+    pic.replaceChildren(S('path',{class:'axis',d:'M40 10V160H445'}),...[0,1,2,5].map(q=>S('path',{class:'ln',fill:'none',style:'opacity:.45',d:c(q)})),S('path',{class:'c-o',fill:'none',d:c(g)}),S('circle',{cx:X(pe),cy:Y(F(pe,g)),r:5,class:'f-b'}),S('circle',{cx:X(po),cy:Y(F(po,g)),r:5,class:'f-o'}),S('text',{x:445,y:180,class:'tick','text-anchor':'end'},'probability of the true answer'),S('text',{x:46,y:18,class:'tick'},'loss'));
+    const a=ne*F(pe,g),b=no*F(po,g),s=b/(a+b);bar.replaceChildren(S('rect',{x:0,y:10,width:440*(1-s),height:24,class:'f-b'}),S('rect',{x:440*(1-s),y:10,width:Math.max(1,440*s),height:24,class:'f-o'}),S('text',{x:0,y:54,class:'cb'},`background ${((1-s)*100).toFixed(s>.99||s<.01?2:0)} %`),S('text',{x:440,y:54,class:'co','text-anchor':'end'},`objects ${(s*100).toFixed(s<.01?2:0)} %`));
+    m.textContent=`γ = ${g.toFixed(1)}. ${ne.toLocaleString('en-GB')} background places, each right with ${pe}, give a total loss of ${a.toFixed(a<10?2:0)}. The ${no} objects, right with only ${po}, give ${b.toFixed(1)}. `+(s<.1?'The network hears almost nothing but background.':s<.5?'The objects can be heard now.':'The objects outweigh the background.')}
+  body('d-focal').append(el('div',{style:'max-width:540px'},pic,bar),slider('γ',0,5,.1,g,v=>v.toFixed(1),v=>{g=v;draw()}),slider('Probability for easy background',.8,.99,.01,pe,v=>v.toFixed(2),v=>{pe=v;draw()}),m);draw();
+})();

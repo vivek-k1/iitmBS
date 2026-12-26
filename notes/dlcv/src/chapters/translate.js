@@ -1,0 +1,19 @@
+/* What a Gram matrix remembers */
+(()=>{
+  const S0=imScene(144,96),b=24,n=24,V=imView(144,96,'Picture, possibly shuffled',420),G=el('div',{}),D=el('div',{}),m=say(),N=['red','green','blue','│','─'];let R=imRnd(1),o=Array.from({length:n},(_,i)=>i),ref=null;
+  const gram=rgb=>{const g=imMap(rgb[0],(v,i)=>0),L=imNew(144,96,(x,y)=>{const i=y*144+x;return .3*rgb[0].d[i]+.59*rgb[1].d[i]+.11*rgb[2].d[i]}),F=[...rgb,imMap(imCorr(L,imSX),v=>Math.abs(v)),imMap(imCorr(L,imSY),v=>Math.abs(v))];return F.map(a=>F.map(c=>a.d.reduce((s,v,i)=>s+v*c.d[i],0)/a.d.length))};
+  function draw(){const P=S0.rgb.map(c=>imNew(144,96,(x,y)=>{const s=o[(y/b|0)*6+(x/b|0)];return c.d[((s/6|0)*b+y%b)*144+(s%6)*b+x%b]}));V.draw(P);const g=gram(P);if(!ref)ref=g;const mx=Math.max(...ref.flat());
+    G.replaceChildren(el('div',{class:'scroll'},el('table',{class:'nums',style:'min-width:0;font-size:14px'},el('thead',{},el('tr',{},el('th',{text:''}),...N.map(t=>el('th',{text:t})))),el('tbody',{},...g.map((r,i)=>el('tr',{},el('th',{text:N[i]}),...r.map(v=>el('td',{text:v.toFixed(3),style:`background:color-mix(in srgb,var(--b) ${(v/mx*45).toFixed(0)}%,transparent)`}))))))));
+    const d=Math.sqrt(g.flat().reduce((s,v,i)=>s+(v-ref.flat()[i])**2,0)/ref.flat().reduce((s,v)=>s+v*v,0)),c=Math.sqrt(P.reduce((s,ch,k)=>s+ch.d.reduce((t,v,i)=>t+(v-S0.rgb[k].d[i])**2,0),0)/S0.rgb.reduce((s,ch)=>s+ch.d.reduce((t,v)=>t+v*v,0),0));
+    D.replaceChildren(imDl([['Difference of the pictures',(c*100).toFixed(1)+' %'],['Difference of the Gram matrices',(d*100).toFixed(1)+' %']]));m.textContent=c<.001?'Five simple channels: three colours, upright edges (│) and level edges (─). A style loss compares only this table.':'House and car are torn to pieces, but the matrix has hardly changed. The small rest comes from new edges between the blocks. For the style loss both pictures are nearly the same.'}
+  body('d-gram').append(el('div',{class:'imr'},el('div',{style:'flex:1 1 260px'},V.n),el('div',{style:'flex:1 1 260px'},G)),D,row(btn('Shuffle the blocks',()=>{for(let i=n-1;i>0;i--){const j=Math.floor(R()*(i+1));[o[i],o[j]]=[o[j],o[i]]}draw()}),btn('Put them back',()=>{o=o.map((_,i)=>i);draw()},'btn quiet')),m);draw();
+})();
+/* Which copy is better? */
+(()=>{
+  const S0=imScene(144,96),R=imRnd(6),row2=el('div',{class:'imr'}),D=el('div',{}),m=say(),mse=P=>P.reduce((s,c,k)=>s+c.d.reduce((t,v,i)=>t+(Math.min(1,Math.max(0,v))-S0.rgb[k].d[i])**2,0)/c.d.length,0)/3;
+  const K={'Blurred':()=>S0.rgb.map(c=>imBlur(c,1.6)),'Moved by 2 pixels':()=>S0.rgb.map(c=>imNew(144,96,(x,y)=>imPix(c,x-2,y))),'A little brighter':()=>S0.rgb.map(c=>imMap(c,v=>Math.min(1,v+.12))),'Noise':()=>S0.rgb.map(c=>imNoise(c,.09,11))};
+  const names=Object.keys(K),im=names.map(k=>K[k]()),ps=im.map(P=>10*Math.log10(1/mse(P)));let a=0,b=1,shown=false;const A=imView(144,96,'First copy',330),B=imView(144,96,'Second copy',330);
+  function draw(){A.draw(im[a]);B.draw(im[b]);D.replaceChildren(...(shown?[imDl([[names[a]+', PSNR',ps[a].toFixed(1)+' dB'],[names[b]+', PSNR',ps[b].toFixed(1)+' dB']])]:[]));m.textContent=!shown?'Which one is closer to a good photo of the scene?':Math.abs(ps[a]-ps[b])<.7?'The measure sees almost no difference between the two.':(()=>{const w=ps[a]>ps[b]?a:b,l=w===a?b:a;return `PSNR prefers "${names[w].toLowerCase()}" by ${Math.abs(ps[a]-ps[b]).toFixed(1)} dB over "${names[l].toLowerCase()}". `+(names[l]==='Moved by 2 pixels'?'To the eye the moved copy is perfect. Pixel by pixel it is wrong at every edge.':names[l]==='A little brighter'?'To the eye brightness hardly matters. PSNR counts it at every pixel.':'Here the eye would probably agree.')})()}
+  const next=()=>{const L=[[0,1],[0,2],[3,1],[3,2],[0,3]],i=L.findIndex(p=>p[0]===a&&p[1]===b);[a,b]=L[(i+1)%L.length];shown=false;draw()};
+  body('d-psnr').append(imPair(['Left copy',A.n],['Right copy',B.n]),row(btn('Show the numbers',()=>{shown=true;draw()}),btn('Next pair',next,'btn quiet')),D,m);draw();
+})();

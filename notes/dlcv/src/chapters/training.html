@@ -1,0 +1,88 @@
+<!-- Sources: course slides "Gradient descent and variants"; Polyak 1964; Nesterov 1983; Duchi et al AdaGrad 2011; Tieleman and Hinton RMSProp 2012; Kingma and Ba, Adam, ICLR 2015; Loshchilov and Hutter, AdamW, ICLR 2019; Goyal et al, Accurate, large minibatch SGD: training ImageNet in 1 hour, 2017.
+Convention for momentum: v_t = beta v_{t-1} + g_t, w = w - eta v_t (as in PyTorch). Adam bias correction m/(1-beta1^t). -->
+<section id="gd">
+<h2>Gradient descent</h2>
+<h3 id="step">One step downhill</h3>
+<p>The gradient $\mathbf g=\nabla L(\mathbf w)$ points uphill. Take a step against it, scaled with the <b>learning rate</b> ($\eta$):</p>
+<div class="key">$$\mathbf w_t=\mathbf w_{t-1}-\eta\,\mathbf g_t$$</div>
+<p>If $\eta$ is too small, training takes forever. If it is too large, each step overshoots the valley and the loss grows. For a parabola with curvature $c$, steps beyond $\eta=2/c$ diverge, so the steepest direction of the landscape sets the limit for all.</p>
+<h3 id="batches">Batches</h3>
+<p>The exact gradient needs all training pictures for one single step. <b>Stochastic gradient descent</b> uses one picture, and <b>mini-batch</b> training uses a few dozen to a few thousand. A mini-batch gradient is right on average and noisy in detail. The noise shrinks with the square root of the batch size: four times the pictures halve it. One pass over all training data is an <b>epoch</b>.</p>
+<div class="demo" id="d-sgd"><h4>Noise from small batches</h4><p class="hint">Which batch size gets close to the minimum after 200 pictures? And after 2,000?</p><div class="body"></div></div>
+<h3 id="saddle">Valleys, saddles and flat places</h3>
+<p>Where the gradient is zero there need not be a valley. At a <b>saddle point</b> the loss rises in some directions and falls in others, like a mountain pass. The eigenvalues of the Hessian, the matrix of second derivatives, tell the cases apart: all positive means a minimum, all negative a maximum, mixed signs a saddle.</p>
+<p>With millions of weights it is unlikely that the loss rises in every single direction at once. So most points with zero gradient and a high loss are saddles, not bad valleys. They are not traps, because there is a way down, but the ground near them is flat and plain gradient descent crawls. The noise of small batches and momentum help to leave them.</p>
+{{M:gd}}
+{{Q:iterq}}
+</section>
+<section id="mom">
+<h2>Momentum</h2>
+<h3 id="ball">A heavy ball</h3>
+<p>In a long narrow valley, gradient descent bounces between the walls and hardly moves along the floor. <b>Momentum</b> keeps a running sum of past gradients. The bounces cancel, the steady direction adds up:</p>
+<div class="key">$$\mathbf v_t=\beta\,\mathbf v_{t-1}+\mathbf g_t,\qquad \mathbf w_t=\mathbf w_{t-1}-\eta\,\mathbf v_t$$</div>
+<p>With $\beta=0.9$ and a gradient that stays the same, $\mathbf v$ grows to $\frac{1}{1-\beta}=10$ times the gradient. Momentum therefore works like a larger learning rate in steady directions.</p>
+<div class="ex"><h4>Two steps by hand</h4><p>$\beta=0.9$, $\eta=0.1$, $w_0=2$, $v_0=0$, gradients 1 and 3. Then $v_1=1$, $w_1=1.9$, $v_2=0.9+3=3.9$, $w_2=1.9-0.39=1.51$.</p></div>
+<p>Some books write $\mathbf v_t=\beta\mathbf v_{t-1}+\eta\,\mathbf g_t$ or $(1-\beta)\,\mathbf g_t$. The idea is the same, but the same $\eta$ then means a different step, so check which form is meant.</p>
+<h3 id="nesterov">Nesterov: look ahead</h3>
+<p>The ball will roll on anyway. <b>Nesterov</b> momentum computes the gradient where the ball will be, at $\mathbf w_{t-1}-\eta\beta\mathbf v_{t-1}$, and corrects earlier. It brakes sooner when the slope turns up again.</p>
+{{M:mom}}
+{{Q:momq}}
+</section>
+<section id="adapt">
+<h2>Adaptive steps</h2>
+<h3 id="ada">AdaGrad and RMSProp</h3>
+<p>One learning rate for all weights is a compromise. <b>AdaGrad</b> divides the step of each weight by the root of the sum of its squared gradients. Weights that rarely get a gradient take large steps. But the sum only grows, and the steps shrink until nothing moves. <b>RMSProp</b> forgets: it uses a running average instead of a sum.</p>
+<div class="key">$$s_t=\rho\,s_{t-1}+(1-\rho)\,g_t^2,\qquad w_t=w_{t-1}-\frac{\eta}{\sqrt{s_t}+\epsilon}\,g_t$$</div>
+<h3 id="adam">Adam</h3>
+<p><b>Adam</b> joins both ideas: a running average of the gradient (momentum) and one of its square (scale).</p>
+<div class="key">$$m_t=\beta_1m_{t-1}+(1-\beta_1)g_t,\qquad v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^2$$</div>
+<p>Both start at 0 and are too small at first. Dividing by the weight collected so far corrects this:</p>
+<div class="key">$$\hat m_t=\frac{m_t}{1-\beta_1^t},\qquad\hat v_t=\frac{v_t}{1-\beta_2^t},\qquad w_t=w_{t-1}-\eta\,\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon}$$</div>
+<p>The usual values are $\beta_1=0.9$, $\beta_2=0.999$, $\epsilon=10^{-8}$. In the first step $\hat m/\sqrt{\hat v}=g/|g|$, so every weight moves by $\eta$, whether its gradient is tiny or huge.</p>
+<h3 id="adamw">AdamW</h3>
+<p>Weight decay pulls all weights a little towards 0. If it is added to the gradient, Adam divides it by $\sqrt{\hat v}$ as well, and weights with large gradients are hardly decayed. <b>AdamW</b> applies the decay separately from the gradient step. It is the usual choice for transformers. For CNNs, SGD with momentum is still a strong choice.</p>
+<div class="demo" id="d-race"><h4>Four walkers in one valley</h4><p class="hint">The valley is twenty times steeper across than along. Who reaches the star first, and who bounces?</p><div class="body"></div></div>
+{{M:adapt}}
+{{Q:adamq}}
+</section>
+<section id="rate">
+<h2>Learning rate schedules</h2>
+<h3 id="sched">Large first, small later</h3>
+<p>Early on large steps save time. Near the minimum they keep the noise alive. So the rate falls during training: in steps (divide by 10 after some epochs), or along half a <b>cosine</b>:</p>
+<div class="key">$$\eta_t=\eta_{\min}+\tfrac12(\eta_{\max}-\eta_{\min})\Big(1+\cos\frac{\pi t}{T}\Big)$$</div>
+<p>A <b>warm-up</b> does the opposite for the first few hundred steps: it starts small and grows, because the first gradients of an untrained network are wild and the averages of Adam are still unreliable.</p>
+<h3 id="findlr">Finding a good rate</h3>
+<p>The learning rate matters more than the choice of optimiser. Raise it from very small to very large within a few hundred steps and plot the loss. Choose a value somewhat below the point where the loss starts to rise.</p>
+{{M:rate}}
+{{Q:cosq}}
+</section>
+<section id="cases">
+<h2>Where it matters</h2>
+<h3 id="hour">ImageNet in one hour</h3>
+<p>In 2017 a Facebook team trained a ResNet-50 on ImageNet in one hour with 256 graphics cards and batches of 8,192 pictures, at the same accuracy as with small batches. Two rules made it work. If the batch grows by a factor, multiply the learning rate by the same factor, because fewer steps must cover the same way. And warm up first, because the large rate is too much for a fresh network. Beyond that batch size the accuracy began to fall.</p>
+<h3 id="surf">Why ravines appear at all</h3>
+<p>If one input runs from 0 to 1 and another from 0 to 1,000, the loss is far more sensitive to the weight of the second. That is a ravine made by the data. Scaling the inputs to mean 0 and spread 1 costs one line and removes it before any optimiser has to cope with it.</p>
+{{Q:scaleq}}
+</section>
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>What does momentum do?</h4>
+<p>It sums past gradients with a decay. Directions that keep their sign add up, and directions that flip cancel. So the path along a ravine speeds up and the bouncing across it calms down. It also carries the weights across flat places.</p></div>
+<div class="qa"><h4>Explain Adam to someone who knows SGD.</h4>
+<p>Adam keeps two running averages for each weight: the mean gradient and the mean squared gradient. The step is the first divided by the root of the second. So each weight gets a step of about the learning rate, scaled down if its gradient is noisy. A correction makes up for the start at zero.</p></div>
+<div class="qa"><h4>Why does Adam need a bias correction?</h4>
+<p>Both averages start at 0. After the first step, m is only a tenth of the gradient and v a thousandth of its square. Without the correction the quotient would be wrong by a factor of about three in the first step.</p></div>
+<div class="qa"><h4>SGD or Adam?</h4>
+<p>For CNNs on pictures, SGD with momentum and a good schedule often generalises at least as well, but needs more tuning. For transformers I start with AdamW, because gradients differ a lot between layers. I would say which one I used and compare both if it matters.</p></div>
+<div class="qa"><h4>The loss suddenly stops being a number. What do you do?</h4>
+<p>Lower the learning rate first. Then look for the source: a logarithm of 0, a division by 0, broken inputs, or 16-bit numbers that overflow. Clipping the gradient norm protects against single wild batches, and a warm-up helps if it happens at the start.</p></div>
+</section>
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

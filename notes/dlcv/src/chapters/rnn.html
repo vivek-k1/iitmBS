@@ -1,0 +1,100 @@
+<!-- Sources: course slides "Recurrent neural networks: an introduction", "Backpropagation in RNNs", "LSTMs and GRUs"; Hochreiter and Schmidhuber, LSTM, 1997; Bengio et al 1994; Pascanu et al 2013 (clipping); Cho et al 2014 (GRU); Goodfellow ch. 10; Graves et al 2009 handwriting; Holtzman et al, nucleus sampling 2020.
+Counts: LSTM 4 (n_h (n_x + n_h) + n_h): n_x 32, n_h 64 gives 24,832. GRU 3 of the same (one bias per gate). GRU convention here: h = (1-z) h_{t-1} + z h~ (Cho uses the opposite for z). -->
+<section id="cell">
+<h2>The recurrent cell</h2>
+<h3 id="unroll">One step, used again and again</h3>
+<p>A recurrent network (RNN) keeps a <b>hidden state</b> $\mathbf h_t$. At every step it mixes the old state with the new input ($\mathbf x_t$) and may give an output:</p>
+<div class="key">$$\mathbf h_t=\tanh(U\mathbf x_t+W\mathbf h_{t-1}+\mathbf b),\qquad\mathbf y_t=\text{softmax}(V\mathbf h_t+\mathbf c)$$</div>
+<p>The matrices $U$, $W$ and $V$ are the same at every step. This is weight sharing over time, as a convolution shares over places. So the network takes sequences of any length, and the number of weights does not depend on the length. Drawn step beside step, the network is <b>unrolled</b>: a deep network with one layer per step.</p>
+<div class="ex"><h4>Counting weights</h4><p>Inputs of length 50, a state of 80, outputs of 10 classes. $U$ has $50\cdot80=4\,000$ weights, $W$ has $80\cdot80=6\,400$, and $V$ has $80\cdot10=800$. Together 11,200, plus 90 biases, for a sequence of 5 steps or of 5,000.</p></div>
+<h3 id="patterns">Patterns of input and output</h3>
+<div class="scroll"><table><thead><tr><th>Pattern</th><th>Example</th></tr></thead><tbody><tr><td>one to many</td><td>a picture in, a caption out</td></tr><tr><td>many to one</td><td>a review in, positive or negative out</td></tr><tr><td>many to many, in step</td><td>an action for every video frame</td></tr><tr><td>many to many, delayed</td><td>translation: first read, then write (encoder and decoder)</td></tr></tbody></table></div>
+<p>A <b>bidirectional</b> RNN reads the sequence from both sides and joins both states. It needs the whole sequence in advance, so it cannot be used live.</p>
+<h3 id="stacked">Stacked layers</h3>
+<p>A <b>stacked</b> RNN feeds the states of one layer to the next. Only the first layer sees the input of length $n_x$. Every further layer gets the states of the layer below, so its input has the length $n_h$. For two layers of the plain cell, without biases:</p>
+<div class="key">$$\underbrace{n_h(n_x+n_h)}_{\text{first layer}}+\underbrace{n_h(n_h+n_h)}_{\text{second layer}}$$</div>
+<p>For an LSTM multiply by 4, for a GRU by 3, and add the biases. With $n_x=50$ and $n_h=80$ the plain layers have $80\cdot130=10\,400$ and $80\cdot160=12\,800$ weights. In a bidirectional network each direction has its own weights, and a layer above it receives vectors of length $2n_h$.</p>
+{{M:cell}}
+{{Q:rnnw}}
+{{Q:stackq2}}
+{{Q:patq}}
+</section>
+<section id="bptt">
+<h2>Learning through time</h2>
+<h3 id="chain2">Backpropagation through time</h3>
+<p>Unroll the network and apply backpropagation as usual. Since the weights are shared, their gradients from all steps are added. The way from step $t$ back to step $k$ is a product:</p>
+<div class="key">$$\frac{\partial\mathbf h_t}{\partial\mathbf h_k}=\prod_{i=k+1}^{t}\text{diag}\big(\tanh'(\mathbf z_i)\big)\,W$$</div>
+<h3 id="vanish2">Vanishing and exploding</h3>
+<p>The same matrix is multiplied again and again. If its effect in some direction is a factor below 1, the gradient shrinks exponentially with the distance, and since $\tanh'\le1$ makes it smaller still, this is the usual case. The network then learns nothing from things long ago. If the factor is above 1, the gradient can explode.</p>
+<p>Exploding is easy to treat: <b>clip</b> the gradient. If its norm is above a limit ($\tau$), scale it down and keep the direction: $\mathbf g\leftarrow\tau\,\mathbf g/\lVert\mathbf g\rVert$. Vanishing is harder. Careful starting values (an identity or orthogonal $W$), ReLU, and above all gates help. <b>Truncated</b> backpropagation goes back only a fixed number of steps to save time and memory.</p>
+<div class="demo" id="d-van"><h4>How far back does the gradient reach?</h4><p class="hint">Set the factor to 0.9. After how many steps is less than one per cent left?</p><div class="body"></div></div>
+{{M:bptt}}
+{{Q:clipq}}
+{{Q:reachq}}
+</section>
+<section id="lstm">
+<h2>LSTM</h2>
+<h3 id="gates">A separate lane for memory</h3>
+<p>The <b>long short-term memory</b> adds a second state, the <b>cell state</b> $\mathbf c_t$. It runs through time almost untouched. Three gates, values between 0 and 1 from a sigmoid, decide what is erased, what is written, and what is shown:</p>
+<div class="key">$$\begin{aligned}\mathbf f_t&=\sigma(W_f[\mathbf h_{t-1},\mathbf x_t]+\mathbf b_f)&&\text{forget}\\\mathbf i_t&=\sigma(W_i[\mathbf h_{t-1},\mathbf x_t]+\mathbf b_i)&&\text{input}\\\mathbf o_t&=\sigma(W_o[\mathbf h_{t-1},\mathbf x_t]+\mathbf b_o)&&\text{output}\\\tilde{\mathbf c}_t&=\tanh(W_c[\mathbf h_{t-1},\mathbf x_t]+\mathbf b_c)&&\text{candidate}\end{aligned}$$</div>
+<div class="key">$$\mathbf c_t=\mathbf f_t\odot\mathbf c_{t-1}+\mathbf i_t\odot\tilde{\mathbf c}_t,\qquad\mathbf h_t=\mathbf o_t\odot\tanh(\mathbf c_t)$$</div>
+<p>Why does this help? The old cell state is multiplied by $\mathbf f_t$ and not by a matrix. As long as the forget gate is near 1, the gradient passes along this lane nearly unchanged. It is the same idea as the shortcut in a ResNet: add instead of overwrite. The gradient can still fade, but the network decides when.</p>
+<h3 id="lstmcount">How many weights?</h3>
+<p>There are four blocks (three gates and the candidate), each with a matrix for the input, one for the state, and a bias:</p>
+<div class="key">$$4\,\big(n_h(n_x+n_h)+n_h\big)$$</div>
+<div class="demo" id="d-gate"><h4>Open and close the gates</h4><p class="hint">Store a value and keep it for six steps. Which gate must be open, and which closed?</p><div class="body"></div></div>
+{{M:lstm}}
+{{Q:lstmq}}
+{{Q:cellq2}}
+</section>
+<section id="gru">
+<h2>GRU</h2>
+<h3 id="twogates">Two gates, one state</h3>
+<p>The <b>gated recurrent unit</b> has no separate cell state. The <b>update gate</b> ($\mathbf z$) decides how much is new, and the <b>reset gate</b> ($\mathbf r$) how much of the past enters the candidate:</p>
+<div class="key">$$\tilde{\mathbf h}_t=\tanh\big(W[\mathbf r_t\odot\mathbf h_{t-1},\mathbf x_t]\big),\qquad\mathbf h_t=(1-\mathbf z_t)\odot\mathbf h_{t-1}+\mathbf z_t\odot\tilde{\mathbf h}_t$$</div>
+<p>Erasing and writing are coupled: what is written replaces what was there. With three blocks instead of four, a GRU has a quarter fewer weights than an LSTM of the same size. Neither is better in general. Some books and libraries swap the roles of $\mathbf z$ and $1-\mathbf z$, so look at the formula and not only at the name.</p>
+<div class="demo" id="d-gru"><h4>Read the drawing of a GRU</h4><p class="hint">Drawings often come without names. Start with the tanh: what is the only thing it can be?</p><div class="body"></div></div>
+<p>Three hints find the parts in any drawing. The only tanh is the candidate. The sigmoid whose output is multiplied with the old state <b>before</b> the tanh is the reset gate. The sigmoid whose output is used twice, once as it is and once as $1-\mathbf z$, is the update gate.</p>
+{{M:gru}}
+{{Q:gruq}}
+</section>
+<section id="decode">
+<h2>Producing a sequence</h2>
+<h3 id="teacher">Teacher forcing</h3>
+<p>When an RNN writes a caption, each word it gives becomes the next input. In training one feeds the true previous word instead (<b>teacher forcing</b>). This is quick and stable, but the network never practises going on after its own mistakes.</p>
+<h3 id="search">Greedy, beam, sampling</h3>
+<p><b>Greedy</b> search takes the most probable word each time and may miss a better sentence. <b>Beam search</b> keeps the best few partial sentences. For variety one <b>samples</b>: top-k draws from the $k$ most probable words after scaling their probabilities to a sum of 1. A temperature $T$ divides the logits before the softmax: below 1 more daring choices get rarer, above 1 more frequent.</p>
+<div class="demo" id="d-samp"><h4>Choosing the next word</h4><p class="hint">Set k = 1. What is left of the randomness?</p><div class="body"></div></div>
+{{M:decode}}
+{{Q:topkq}}
+</section>
+<section id="cases">
+<h2>Where it matters</h2>
+<h3 id="hand">Reading handwriting</h3>
+<p>In connected handwriting nobody knows where one letter ends. Around 2009 bidirectional LSTMs from the group of Jürgen Schmidhuber won several competitions in reading handwriting. They read the line step by step and could give a "blank" at every step, so no one had to mark the borders of the letters in the training data. The same recipe served speech recognition for years. For most of these tasks transformers have taken over.</p>
+<h3 id="small2">Where recurrent networks stay</h3>
+<p>An RNN needs the same small amount of memory at every step, however long the sequence is. For a sensor on a machine or a wake word on a watch this counts more than the last per cent of accuracy. Newer models with a linear recurrence, called state space models, take up this advantage and avoid the slow step-by-step training.</p>
+{{Q:rtq}}
+</section>
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Why do plain RNNs forget?</h4>
+<p>The gradient from a distant step is a product of many factors, one per step. If they are below 1 on average, it shrinks exponentially, so the loss hardly reacts to early inputs and the weights do not learn to use them. The forward signal fades in the same way.</p></div>
+<div class="qa"><h4>How does an LSTM fix this, and does it fix it completely?</h4>
+<p>It keeps a cell state that is updated by addition and scaled by a forget gate. With the gate near 1 the gradient passes almost unchanged. It is not complete: over hundreds of steps gates below 1 still add up, and exploding gradients still need clipping.</p></div>
+<div class="qa"><h4>LSTM or GRU?</h4>
+<p>I would try both. The GRU has fewer weights and trains a bit faster, the LSTM can keep its memory separate from what it shows. Differences are usually small compared with those from data and tuning.</p></div>
+<div class="qa"><h4>Why have transformers replaced RNNs in many tasks?</h4>
+<p>An RNN must work step by step, so training cannot use parallel hardware well, and everything about the past must fit into one vector. Attention lets every position look at every other directly. The price is that the cost grows with the square of the length.</p></div>
+<div class="qa"><h4>What is the difference between clipping by value and by norm?</h4>
+<p>Clipping by value cuts every component on its own and changes the direction. Clipping by norm shortens the whole vector and keeps the direction, which is why it is usual.</p></div>
+</section>
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

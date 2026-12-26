@@ -1,0 +1,88 @@
+<!-- Sources: course slides "CNNs for object detection", parts 1 and 2; Girshick et al, R-CNN, CVPR 2014 (about 2000 proposals, 47 s per image with VGG16 on GPU); Girshick, Fast R-CNN, ICCV 2015; Ren et al, Faster R-CNN, NeurIPS 2015 (k = 9, 5 fps with VGG, anchors positive IoU > 0.7 or best, negative < 0.3, 256 anchors per image); He et al, Mask R-CNN, 2017 (RoIAlign); Lin et al, FPN, CVPR 2017.
+Anchors: H x W x k. 80^2+40^2+20^2 = 8400 places x 9 = 75,600. -->
+<section id="rcnn">
+<h2>R-CNN</h2>
+<h3 id="overfeat">First try: slide a network</h3>
+<p><b>OverFeat</b> (2013) used one CNN for three tasks: naming, locating and detecting. It ran the classifier over the whole picture at several sizes. Since neighbouring windows share most of their pixels, it turned the fully connected layers into convolutions and computed the shared part only once. A second head predicted a box at each place, and boxes that agreed were merged. Many windows still held nothing but background.</p>
+<h3 id="proposals">Propose, then classify</h3>
+<p>A classifier needs a cut-out. Trying all windows is too much, so R-CNN (2014) starts with <b>region proposals</b>. Selective search merges similar neighbouring patches step by step and gives about 2,000 boxes that may hold an object, of whatever kind. How likely a box is to hold any object at all is called its <b>objectness</b>. Each box is cut out, warped to the same size, sent through a CNN, and classified by a linear classifier. A regressor corrects the box.</p>
+<h3 id="slow">Where the time goes</h3>
+<p>Two thousand forward passes for one picture, although the boxes overlap and show the same pixels again and again. With a VGG network one picture took 47 seconds. And the three parts, CNN, classifiers and regressors, were trained one after the other.</p>
+{{M:rcnn}}
+</section>
+<section id="fast">
+<h2>Fast R-CNN</h2>
+<h3 id="once">One pass for all boxes</h3>
+<p>Turn the order round: run the CNN once over the whole picture, then cut the boxes out of the <b>feature map</b>. All proposals share the expensive part. Class and box correction come from one network with one common loss, trained together.</p>
+<h3 id="roipool">RoI pooling</h3>
+<p>The fully connected layers expect a fixed size, but the boxes have all sizes. <b>RoI pooling</b> (region of interest) divides each box into a fixed grid, for example $7\times7$, and takes the maximum in each cell. To do so it rounds twice: the box to whole cells of the feature map, and the grid lines as well. With a stride of 16, rounding by half a cell is an error of 8 pixels in the picture.</p>
+<p><b>RoI Align</b>, from Mask R-CNN, does not round. It reads the map at exact places by bilinear interpolation. For boxes the gain is small, for masks it is large.</p>
+<div class="demo" id="d-roi"><h4>RoI pooling against RoI Align</h4><p class="hint">Move the box in small steps. How often does each method notice?</p><div class="body"></div></div>
+{{M:fast}}
+{{Q:roiq}}
+</section>
+<section id="faster">
+<h2>Faster R-CNN</h2>
+<h3 id="rpn">The proposals become a network too</h3>
+<p>Now selective search was the slowest part: about two seconds on a processor. Faster R-CNN lets the feature map propose the regions itself. A small network, the <b>region proposal network</b> (RPN), slides over the map with a $3\times3$ convolution. At each place it answers two questions for several boxes of fixed shape: is there an object, and how should the box be moved?</p>
+<h3 id="anchors">Anchors</h3>
+<p>These fixed shapes are the <b>anchors</b>: usually three sizes times three aspect ratios, so $k=9$ at each place. A map of $H\times W$ has</p>
+<div class="key">$$H\cdot W\cdot k\ \text{anchors},\qquad\text{at each place }2k\text{ object scores and }4k\text{ box numbers}$$</div>
+<p>In training an anchor is positive if its IoU with a true box is above 0.7 (or the best for that box), and negative below 0.3. Those in between are ignored. The best proposals, after NMS, go to the second stage, which is Fast R-CNN. Both stages share the backbone.</p>
+<div class="demo" id="d-anchor"><h4>Anchors on the car</h4><p class="hint">Which size and shape gives the best start for the car, and which for the person?</p><div class="body"></div></div>
+{{M:faster}}
+{{Q:anchorq}}
+{{Q:rpnq}}
+</section>
+<section id="regress">
+<h2>Box regression and loss</h2>
+<h3 id="deltas">Predict corrections, not coordinates</h3>
+<p>The network does not predict pixels. It predicts how the anchor ($x_a,y_a,w_a,h_a$, centre and size) has to change:</p>
+<div class="key">$$t_x=\frac{x-x_a}{w_a},\quad t_y=\frac{y-y_a}{h_a},\quad t_w=\ln\frac w{w_a},\quad t_h=\ln\frac h{h_a}$$</div>
+<p>The shift is measured in anchor widths and the size as a logarithm. So the numbers are small and alike for near and far objects, and a width can never become negative.</p>
+<div class="ex"><h4>Decode a box</h4><p>Anchor centre $(100,80)$, size $64\times32$. Predicted $t=(0.25,\,-0.5,\,0.2,\,0)$. Then $x=100+0.25\cdot64=116$, $y=80-0.5\cdot32=64$, $w=64\,e^{0.2}=78.2$, $h=32$.</p></div>
+<h3 id="multi">Two losses in one</h3>
+<p>Cross-entropy for the class, and a <b>smooth L1</b> loss for the box, which is square near 0 and linear far out, so that a wild box does not dominate:</p>
+<div class="key">$$L=L_{\text{cls}}(p,u)+\lambda\,[u\ge1]\,L_{\text{box}}(t,v),\qquad\text{smooth}_{L1}(x)=\begin{cases}\frac12x^2&|x|&lt;1\\|x|-\frac12&\text{otherwise}\end{cases}$$</div>
+<p>The bracket $[u\ge1]$ switches the box loss off for background. A background box has no true box, so there is nothing to correct. If a mini-batch contains 40 foreground and 88 background samples, the box loss is computed 40 times.</p>
+{{M:regress}}
+{{Q:fgq}}
+{{Q:decq}}
+</section>
+<section id="fpn">
+<h2>Feature pyramid networks</h2>
+<h3 id="topdown">Small objects need fine maps</h3>
+<p>Deep maps know much but are coarse, and a small object disappears in one cell. Early maps are fine but know only edges. A <b>feature pyramid network</b> (FPN) joins them: it goes back from the deepest map upwards, enlarges it by 2 each time, and adds the map of the same size from the backbone after a $1\times1$ convolution. Now every level is both fine enough for its objects and rich in meaning. Large objects are found on coarse levels, small ones on fine levels, with one anchor size per level.</p>
+{{M:fpn}}
+{{Q:fpnq}}
+</section>
+<section id="cases">
+<h2>Where it matters</h2>
+<h3 id="accuracy">When accuracy counts more than speed</h3>
+<p>Two-stage detectors are still common where pictures are analysed offline: counting animals on aerial photos, finding cracks in bridges, marking cells. There a second per picture is no problem, and the second look at each region helps with small and crowded objects. For live video the methods of the next chapter are usual.</p>
+<h3 id="removed">Removing the slowest part</h3>
+<p>The three papers follow a pattern worth copying. Each measured where the time went and replaced exactly this part: first the repeated forward passes, then the proposals on the processor. The rest stayed. Within two years the time per picture fell from 47 seconds to about 0.2 on the hardware of that time.</p>
+{{Q:profileq}}
+</section>
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Explain the step from R-CNN to Fast to Faster R-CNN.</h4>
+<p>R-CNN ran the CNN for each of 2,000 proposals. Fast R-CNN runs it once and cuts the proposals from the feature map with RoI pooling, trained with one loss. Faster R-CNN replaces selective search by a region proposal network that shares the features, so the whole detector is one network.</p></div>
+<div class="qa"><h4>What are anchors for?</h4>
+<p>They are starting boxes of fixed size and shape at every place of the map. The network only says how good each is and how to correct it. That is easier than predicting a box from nothing. Their sizes must suit the data, and this is their weakness.</p></div>
+<div class="qa"><h4>Why RoI Align?</h4>
+<p>RoI pooling rounds the box to the grid of the feature map, twice. With a stride of 16 that shifts things by several pixels. For classes it hardly matters, for masks and exact boxes it does. RoI Align reads the values between the cells by interpolation.</p></div>
+<div class="qa"><h4>Why is the width predicted as a logarithm?</h4>
+<p>It makes the target relative, so that doubling and halving are equally far from zero, and the exponential keeps the width positive.</p></div>
+<div class="qa"><h4>Your detector misses small objects. What do you do?</h4>
+<p>I check whether they survive the resizing at all, and use larger input or tiles. Then an FPN with a fine level, anchors that match their sizes, and more training pictures with small objects. I look at the AP for small objects separately, because the total hides it.</p></div>
+</section>
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

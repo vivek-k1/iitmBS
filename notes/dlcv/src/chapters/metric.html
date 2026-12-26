@@ -1,0 +1,84 @@
+<!-- Sources: course slides "CNNs for human understanding: faces" and "Zero-shot, few-shot learning"; Chopra, Hadsell and LeCun 2005/2006 (contrastive loss); Schroff et al, FaceNet, CVPR 2015 (128 numbers, triplet loss, semi-hard negatives); Deng et al, ArcFace, CVPR 2019; Taigman et al, DeepFace, 2014; Buolamwini and Gebru, Gender Shades, 2018 (34.7 % against 0.8 %); NIST FRVT part 3 (NISTIR 8280), 2019; ACLU, Williams v. City of Detroit (arrest January 2020, settlement 28 June 2024).
+Demo with thresholds: distances of equal pairs N(0.6, 0.15), of different ones N(1.35, 0.12). -->
+<section id="embed">
+<h2>Points instead of classes</h2>
+<h3 id="why3">When classes do not work</h3>
+<p>A classifier has one output for each class. For faces this would mean: a new output for each new customer, new training, and only a few pictures of each person. So one trains a network that turns a picture into a vector, an <b>embedding</b>, and compares vectors. A new person needs only one photo and no training.</p>
+<h3 id="siam">Siamese networks</h3>
+<p>For training one compares two pictures. Both go through the <b>same</b> network with the same weights, two twins, hence the name. The weights must be shared: with different networks the same picture would get two different points, and distances would mean nothing. The vectors are usually scaled to length 1. Then distance and cosine say the same: $\lVert\mathbf u-\mathbf v\rVert^2=2-2\cos\theta$.</p>
+{{M:embed}}
+{{Q:shareq2}}
+{{Q:cosq}}
+</section>
+<section id="losses">
+<h2>Three losses</h2>
+<h3 id="contr">Contrastive loss</h3>
+<p>For a pair with distance $d$ and $y=1$ for the same person:</p>
+<div class="key">$$\mathcal L=y\,d^2+(1-y)\,\max(0,\,m-d)^2$$</div>
+<p>Equal pairs are pulled together. Different ones are pushed apart, but only until the <b>margin</b> $m$. Without it the network would push for ever.</p>
+<p>Take care with the label. Many texts, and the original paper of 2006, use $y=0$ for equal pairs and put a factor $\frac12$ before each part: $(1-y)\frac12d^2+y\,\frac12\max(0,m-d)^2$. It is the same idea, but the numbers differ. Read first what $y=1$ stands for.</p>
+<h3 id="trip">Triplet loss</h3>
+<p>Take an <b>anchor</b> $a$, a <b>positive</b> $p$ of the same person and a <b>negative</b> $n$ of another one. The negative must be farther away than the positive, by at least $m$:</p>
+<div class="key">$$\mathcal L=\max\big(0,\;d(a,p)-d(a,n)+m\big)$$</div>
+<p>Here only the order counts, not the absolute distance.</p>
+<h3 id="hard">Which triplets?</h3>
+<p>Most random triplets already have a loss of 0 and teach nothing. So one looks for difficult ones. The very hardest are often wrong labels and let the training collapse. A good choice is <b>semi-hard</b>: the negative is farther away than the positive, but still within the margin.</p>
+<div class="demo" id="d-trip"><h4>Pull and push</h4><p class="hint">Drag the points or let them learn. Where does the loss become 0?</p><div class="body"></div></div>
+<h3 id="angular">Classification with a margin</h3>
+<p>Many good face networks are trained as classifiers after all, with features and class weights of length 1. The output is then the cosine of the angle between them. <b>ArcFace</b> adds a margin to the angle of the right class, $\cos(\theta+m)$, which makes the task harder, so that each person gets a tight cone. <b>CosFace</b> subtracts the margin from the cosine instead, $\cos\theta-m$, and SphereFace multiplies the angle, $\cos(m\theta)$. All three then multiply by a fixed number ($s$, often 64) before the softmax, because cosines between −1 and 1 are too small for clear probabilities. Afterwards the classification layer is thrown away and the embedding is kept.</p>
+{{M:losses}}
+{{Q:tripq}}
+{{Q:contrq}}
+{{Q:semiq}}
+</section>
+<section id="faces">
+<h2>From photo to face vector</h2>
+<h3 id="pipe">Four steps</h3>
+<ol><li><b>Find</b> the face with a detector.</li><li><b>Align</b> it: eyes, nose and mouth are brought to fixed places.</li><li><b>Embed</b> it: a CNN or ViT gives, for example, 128 or 512 numbers.</li><li><b>Compare</b> with stored vectors.</li></ol>
+<p>Often a test for a living person is added (<b>liveness</b>), or else a printed photo would open the door.</p>
+{{M:faces}}
+</section>
+<section id="verify">
+<h2>Verification and identification</h2>
+<h3 id="one">One to one, one to many</h3>
+<p><b>Verification</b> asks: is this the person he or she claims to be? One comparison, as when unlocking a phone. <b>Identification</b> asks: who is this? The picture is compared with all $N$ entries of a list. That is a much harder question.</p>
+<h3 id="rates">Two errors, one threshold</h3>
+<p>If the distance is below the threshold, the pair counts as a match. The <b>false match rate</b> (FMR) is the share of different people accepted, the <b>false non-match rate</b> (FNMR) the share of equal pairs rejected. A stricter threshold lowers the first and raises the second. With $N$ entries the false matches add up:</p>
+<div class="key">$$P(\text{at least one false match})=1-(1-\text{FMR})^N\approx N\cdot\text{FMR}\ \ (\text{if small})$$</div>
+<p>An FMR of one in a million sounds safe. In a list of ten million people it means about ten false hits for every search.</p>
+<div class="demo" id="d-thr"><h4>Where to draw the line</h4><p class="hint">Find a threshold for a phone. Then use the same one for a list with a million people.</p><div class="body"></div></div>
+{{M:verify}}
+{{Q:fmrq}}
+{{Q:idq}}
+</section>
+<section id="cases">
+<h2>Where it matters</h2>
+<h3 id="williams">A wrong hit and thirty hours in custody</h3>
+<p>In January 2020 Robert Williams was arrested in front of his family near Detroit. A face search with a poor still from a shop camera had suggested his old driving licence photo. A witness then picked him from a set of photos, but she had only seen the video. He was innocent. In June 2024 the city settled his lawsuit, with $300,000 and new rules: no arrest based only on a face match, or on a line-up that directly follows from one.</p>
+<p>The search did what it always does: it returned the most similar person in the list. It cannot say "nobody" by itself. The mistake lay in treating a list of similar faces as evidence.</p>
+<h3 id="shades">Not equally good for all</h3>
+<p>In 2018 Joy Buolamwini and Timnit Gebru tested three commercial systems that estimated gender from a face. For men with lighter skin the error was at most 0.8 per cent, for women with darker skin up to 34.7 per cent. The average had hidden this. It is a lesson for every classifier: report errors for each group, not only the mean.</p>
+{{Q:groupq}}
+</section>
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Why not simply classify the people?</h4>
+<p>The number of people is large and changes, and there are few pictures of each. With an embedding a new person is added by storing one vector. The network itself stays unchanged.</p></div>
+<div class="qa"><h4>Explain the triplet loss.</h4>
+<p>It compares an anchor with a picture of the same class and one of another. The loss is 0 if the other one is farther away by at least the margin. The choice of the triplets is decisive, since most of them are too easy after a short time.</p></div>
+<div class="qa"><h4>How do you choose the threshold?</h4>
+<p>From the costs of both errors. I would measure both rates on data like those in use, set the false match rate that can be accepted, and read off the threshold. For a search in a list I would use the number of entries in the calculation.</p></div>
+<div class="qa"><h4>Verification or identification: what changes?</h4>
+<p>Verification compares with one claimed identity, identification with all entries. The chance of a false match grows with the length of the list. The same network can be excellent for phones and useless for a search in a large crowd.</p></div>
+<div class="qa"><h4>What would you check before using face recognition?</h4>
+<p>Whether it is needed and allowed at all, error rates for each group, picture quality in the real place, a test for living faces, what happens after a false match, and who decides. A hit should be a hint for a person, not a decision.</p></div>
+</section>
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

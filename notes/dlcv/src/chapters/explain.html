@@ -1,0 +1,87 @@
+<!-- Sources: course slides "Explaining CNNs" (visualisation, early methods, CAM, recent methods); Zeiler and Fergus 2014; Simonyan et al 2014 (saliency); Springenberg 2015 (guided backprop); Zhou et al, CAM, CVPR 2016; Selvaraju et al, Grad-CAM, ICCV 2017; Chattopadhay et al, Grad-CAM++, WACV 2018; Sundararajan et al, Integrated gradients, ICML 2017; Adebayo et al, Sanity checks for saliency maps, NeurIPS 2018; Lapuschkin et al, Nature Communications 2019; Szegedy 2014.
+Grad-CAM weight: alpha_k = 1/Z sum_ij dy^c/dA^k_ij. The Fisher-vector classifier (not the deep network) used the source tag for the horse class; about a fifth of the VOC horse pictures had it. -->
+<section id="filters2">
+<h2>Filters and activations</h2>
+<h3 id="first">Looking at weights</h3>
+<p>The filters of the first layer work directly on pixels, so they can be shown as small pictures: stripes in all directions and patches of colour. From the second layer on this no longer helps, because the inputs are feature maps and not colours.</p>
+<h3 id="maxact">Which pictures excite a neuron?</h3>
+<p>For deeper layers, run many pictures through the network and collect the patches that make one neuron answer most strongly. You find neurons for circles, for fur, for writing, for faces, although nobody labelled faces. One can also create such a picture: start from noise and change the <b>pixels</b> by gradient ascent until the neuron answers strongly, with a penalty that keeps the picture natural. Exaggerating what a layer already sees in a photo gives the images known as Deep Dream.</p>
+<h3 id="tsne">A map of the last layer</h3>
+<p>The last layer gives each picture a vector with, say, 2,048 numbers. To see how the network sorts pictures, squeeze these vectors into two dimensions. <b>PCA</b> keeps the directions with the largest spread. <b>t-SNE</b> keeps neighbours: it turns distances into probabilities, "would this one choose that one as a neighbour?", and moves points in the plane until the same probabilities appear there. The <b>perplexity</b> says roughly how many neighbours count.</p>
+<p>Such maps look convincing, so read them with care. Only the neighbourhood means something. The size of a group, the distance between two groups and its place on the page do not. Another perplexity or another random start gives another map, and even pure noise can fall into groups.</p>
+{{M:filters2}}
+</section>
+<section id="occl">
+<h2>Occlusion</h2>
+<h3 id="cover">Cover a part and watch</h3>
+<p>The most honest question needs no gradients. Slide a grey square over the picture and record the score of the class at every position. Where the score drops, the network was looking. It is slow, because each position needs a forward pass, and it depends on the size and colour of the square. But it tests what really happens when a part is missing.</p>
+<div class="demo" id="d-occ"><h4>Cover and watch</h4><p class="hint">Two classifiers both say "car". Which one is right for the wrong reason?</p><div class="body"></div></div>
+{{M:occl}}
+{{Q:occq}}
+</section>
+<section id="grads">
+<h2>Gradients on the picture</h2>
+<h3 id="saliency">Saliency maps</h3>
+<p>Backpropagation can go on past the first layer, down to the pixels. The <b>saliency map</b> shows how strongly the score $y^c$ reacts to a small change of each pixel:</p>
+<div class="key">$$M[y,x]=\max_{\text{channel}}\left|\frac{\partial y^c}{\partial I[y,x]}\right|$$</div>
+<p>One backward pass is enough. The maps are noisy. <b>SmoothGrad</b> averages the maps of several slightly noisy copies of the picture.</p>
+<h3 id="guided">Three rules for the ReLU</h3>
+<p>What passes a ReLU on the way back? Plain backpropagation blocks where the <b>input</b> was negative. The deconvolution method blocks where the <b>gradient</b> is negative. <b>Guided backpropagation</b> blocks in both cases, which gives crisp drawings of outlines. They look convincing, but they say little about the class: the outlines are nearly the same for "cat" and "dog".</p>
+{{M:grads}}
+{{Q:guidedq}}
+</section>
+<section id="cam">
+<h2>Class activation maps</h2>
+<h3 id="camold">CAM</h3>
+<p>The last convolution layer still knows where things are and already knows what they are. If the network ends with global average pooling and one linear layer, the class score is $y^c=\sum_kw_k^c\cdot\text{mean}(A^k)$. Use the same weights on the maps themselves, and you see where the score comes from: $\sum_kw_k^cA^k$. This is a <b>CAM</b>. It needs exactly this architecture.</p>
+<h3 id="gradcam">Grad-CAM</h3>
+<p><b>Grad-CAM</b> gets the weights from gradients, so it works for any CNN and without retraining. The weight of a map is the average gradient of the score with respect to it:</p>
+<div class="key">$$\alpha_k^c=\frac1Z\sum_i\sum_j\frac{\partial y^c}{\partial A_{ij}^k},\qquad L^c=\text{ReLU}\Big(\sum_k\alpha_k^cA^k\Big)$$</div>
+<p>The ReLU keeps only what speaks <b>for</b> the class. The map is as small as the last feature maps, often $7\times7$, and is enlarged to the size of the picture, so it shows a region and no outlines.</p>
+<div class="ex"><h4>Two small maps</h4><p>$A^1=\begin{pmatrix}2&0\\1&0\end{pmatrix}$ with gradients that average 0.5, and $A^2=\begin{pmatrix}0&3\\0&1\end{pmatrix}$ with an average of $-1$. The sum is $\begin{pmatrix}1&-3\\0.5&-1\end{pmatrix}$, and after the ReLU $\begin{pmatrix}1&0\\0.5&0\end{pmatrix}$. The left side speaks for the class.</p></div>
+<div class="demo" id="d-cam"><h4>Build a Grad-CAM</h4><p class="hint">Choose a class and look at the weights. Which maps get a negative one?</p><div class="body"></div></div>
+<h3 id="campp">Grad-CAM++</h3>
+<p>If a picture holds several objects of the class, or one that covers a small area, the plain average favours the maps with a large footprint. <b>Grad-CAM++</b> weights the pixels before averaging, so that small regions count as much as large ones.</p>
+{{M:cam}}
+{{Q:camq}}
+{{Q:layerq}}
+</section>
+<section id="ig">
+<h2>Integrated gradients</h2>
+<h3 id="path">Add up along a path</h3>
+<p>A gradient says what a small change does. If a neuron is saturated, a small change does nothing, although the pixel was decisive. <b>Integrated gradients</b> go from a neutral picture $\mathbf x'$ (often black) to the real one and collect the gradients on the way:</p>
+<div class="key">$$\text{IG}_i=(x_i-x_i')\int_0^1\frac{\partial F(\mathbf x'+a(\mathbf x-\mathbf x'))}{\partial x_i}\,da,\qquad\sum_i\text{IG}_i=F(\mathbf x)-F(\mathbf x')$$</div>
+<p>The shares add up to the difference of the scores, so nothing is lost or invented (completeness). The result depends on the neutral picture. With a black one, black pixels can never be important.</p>
+{{M:ig}}
+{{Q:igq}}
+</section>
+<section id="cases">
+<h2>Where it matters</h2>
+<h3 id="hans">The horse and the watermark</h3>
+<p>Researchers in Berlin examined a classifier that recognised horses very well on a standard data set. Their heatmaps lit up in the lower left corner. About a fifth of the horse photos carried the tag of one website there, and the classifier (an older method, not a deep network) read the tag. Copied onto the photo of a car, the tag turned it into a horse. They named the effect after Clever Hans, a horse that seemed to calculate and in fact watched its owner.</p>
+<h3 id="sanity">When the map ignores the network</h3>
+<p>In 2018 Julius Adebayo and colleagues made a simple test: replace the learned weights by random ones, layer by layer, and see whether the explanation changes. Gradients and Grad-CAM changed. Guided backpropagation hardly did. It had been showing the edges of the picture and not the reasons of the network. A plausible picture is no proof.</p>
+{{Q:sanityq}}
+</section>
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>How does Grad-CAM work, and which layer do you use?</h4>
+<p>I take the gradient of the class score for the last convolution layer, average it over each map to get one weight per map, add the weighted maps and keep the positive part. The last layer is the usual choice because it combines meaning with a rough place.</p></div>
+<div class="qa"><h4>What is the difference between CAM and Grad-CAM?</h4>
+<p>CAM uses the weights of the linear layer after global average pooling, so it needs that architecture. Grad-CAM replaces them by averaged gradients and works for any CNN. For networks of the CAM type both give the same map up to a factor.</p></div>
+<div class="qa"><h4>A Grad-CAM lies on the object. Can you trust the model now?</h4>
+<p>Not from that alone. It shows where, not what about it. The network could use the background colour inside the region. I would test with occlusion and with changed pictures, look at many examples, above all at mistakes, and check the explanation method with random weights.</p></div>
+<div class="qa"><h4>Why not simply use the raw gradient?</h4>
+<p>It is noisy and it measures sensitivity, not contribution. A pixel can matter a lot while its gradient is almost zero, because the network is saturated there. Integrated gradients deal with this.</p></div>
+<div class="qa"><h4>Who needs explanations?</h4>
+<p>Developers, to find shortcuts in the data. Experts who use the system, to judge a single case. People affected by a decision, and regulators. They need different things, and a heatmap mostly serves the first group.</p></div>
+</section>
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

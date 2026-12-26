@@ -1,0 +1,91 @@
+<!-- Sources: course slides "Variational autoencoders", "VAEs and disentanglement"; Kingma and Welling, Auto-encoding variational Bayes, ICLR 2014; Higgins et al, beta-VAE, ICLR 2017; Locatello et al, ICML 2019; van den Oord et al, VQ-VAE, NeurIPS 2017; Bourlard and Kamp 1988 (linear autoencoder and PCA); Lucas et al, Don't blame the ELBO, NeurIPS 2019 (linear VAE and posterior collapse).
+Linear VAE closed form used in the demo: direction with data variance lam, noise s2: active if lam > beta s2; variance of the code means 1 - beta s2/lam, posterior variance beta s2/lam.
+VQ-VAE: 128*128*3*8 bits / (32*32*9 bits) = 42.7. -->
+<section id="ae">
+<h2>Autoencoders</h2>
+<h3 id="gap">Encoder, code, decoder</h3>
+<p>An <b>encoder</b> turns the picture $\mathbf x$ into a short code $\mathbf z$, a <b>decoder</b> rebuilds $\hat{\mathbf x}$ from it. The loss is the difference, $\lVert\mathbf x-\hat{\mathbf x}\rVert^2$. No labels are needed. If the code is shorter than the picture, the network has to find out what is typical and leave out the rest.</p>
+<h3 id="pca">Linear means PCA</h3>
+<p>If encoder and decoder are linear and the loss is squared, the best autoencoder spans the same space as the first $k$ <b>principal components</b>. The axes themselves may differ. Nonlinear layers can follow curved shapes and need fewer numbers for the same error.</p>
+<div class="demo" id="d-pca"><h4>How narrow can the gap be?</h4><p class="hint">How many of the 64 numbers per block do you need before you no longer see a difference?</p><div class="body"></div></div>
+<h3 id="denoise2">Other ways to prevent copying</h3>
+<p>If the code is wide, the network could simply copy. Two remedies: a <b>denoising</b> autoencoder gets a damaged picture and must return the clean one. A <b>sparse</b> one is punished for each active code number.</p>
+{{M:ae}}
+{{Q:pcaq}}
+</section>
+<section id="vaes">
+<h2>From codes to a model</h2>
+<h3 id="holes">Why a plain autoencoder cannot invent</h3>
+<p>Take a random code and decode it: usually you get rubbish. The codes of real pictures lie anywhere, with holes between them, and the decoder never learned what belongs into the holes. The <b>variational autoencoder</b> (VAE) puts order into the code space. The encoder gives not a point but a small cloud, a normal distribution with mean $\boldsymbol\mu(\mathbf x)$ and spread $\boldsymbol\sigma(\mathbf x)$, and all clouds together are to look like a standard normal distribution. Then one can draw $\mathbf z\sim\mathcal N(0,I)$ and decode.</p>
+{{M:vaes}}
+</section>
+<section id="elbo">
+<h2>The loss</h2>
+<h3 id="elbodef">A bound from below</h3>
+<p>The probability $p(\mathbf x)$ would need an integral over all codes. Nobody can compute it, but there is a lower bound, the <b>ELBO</b> (evidence lower bound):</p>
+<div class="key">$$\ln p(\mathbf x)\;\ge\;\underbrace{\mathbb E_{q(\mathbf z\mid\mathbf x)}[\ln p(\mathbf x\mid\mathbf z)]}_{\text{rebuild well}}-\underbrace{\text{KL}\big(q(\mathbf z\mid\mathbf x)\,\Vert\,p(\mathbf z)\big)}_{\text{stay near the prior}}$$</div>
+<p>The gap between both sides is $\text{KL}(q(\mathbf z\mid\mathbf x)\Vert p(\mathbf z\mid\mathbf x))$, which is never negative. One maximises the ELBO, that is, one minimises its negative.</p>
+<h3 id="klterm">The KL term in numbers</h3>
+<p>For normal distributions with independent components it has a closed form:</p>
+<div class="key">$$\text{KL}=\tfrac12\sum_j\big(\mu_j^2+\sigma_j^2-\ln\sigma_j^2-1\big)$$</div>
+<div class="ex"><h4>One component</h4><p>$\mu=1$, $\sigma=0.5$: $\frac12(1+0.25-\ln0.25-1)=\frac12(0.25+1.386)=0.818$. With $\mu=0$, $\sigma=1$ it is 0, and then the code says nothing about the picture.</p></div>
+<h3 id="repar">The reparametrisation trick</h3>
+<p>The code is drawn at random, and a draw has no derivative. The trick: draw the noise outside of the network and only shift and scale it:</p>
+<div class="key">$$\mathbf z=\boldsymbol\mu(\mathbf x)+\boldsymbol\sigma(\mathbf x)\odot\boldsymbol\epsilon,\qquad\boldsymbol\epsilon\sim\mathcal N(0,I)$$</div>
+<p>Now $\mathbf z$ is an ordinary function of $\boldsymbol\mu$ and $\boldsymbol\sigma$, and backpropagation works.</p>
+{{M:elbo}}
+{{Q:klvq}}
+{{Q:reparq}}
+</section>
+<section id="beta">
+<h2>The balance</h2>
+<h3 id="blur">Why the pictures are soft</h3>
+<p>The clouds of different pictures overlap. For a code that could belong to several pictures, the squared error is smallest for their mean, and a mean of pictures is blurred. GANs do not have this problem, because their judge rejects blurred pictures.</p>
+<h3 id="betav">β-VAE and disentanglement</h3>
+<p>A factor $\beta$ in front of the KL term moves the balance. With $\beta>1$ the code gets less room, and often single numbers then stand for single properties: one for the angle, one for the size, one for the colour. This is called <b>disentanglement</b>. Several scores measure it, for example the mutual information gap (MIG). A large study in 2019 showed that without any hint about the factors it cannot be guaranteed: the result depended more on the random start than on the method.</p>
+<p>If $\beta$ is too large, or the decoder manages without the code, the code goes silent: $q(\mathbf z\mid\mathbf x)=p(\mathbf z)$ for every picture. This is <b>posterior collapse</b>.</p>
+<div class="demo" id="d-lat"><h4>The pull towards the middle</h4><p class="hint">Raise β slowly. Which direction of the code falls silent first?</p><div class="body"></div></div>
+{{M:beta}}
+{{Q:betaq}}
+</section>
+<section id="vq">
+<h2>VQ-VAE</h2>
+<h3 id="codebook">A dictionary of codes</h3>
+<p>The <b>VQ-VAE</b> uses whole numbers as codes. The encoder gives a small map of vectors. Each is replaced by the nearest entry $\mathbf e_k$ of a learned <b>codebook</b>, and only its number is kept:</p>
+<div class="key">$$k=\arg\min_j\lVert\mathbf z_e-\mathbf e_j\rVert_2,\qquad\mathbf z_q=\mathbf e_k$$</div>
+<p>Choosing the nearest has no derivative, so the gradient of the decoder is copied straight to the encoder (<b>straight-through</b>). Two further terms bring the codebook to the encoder outputs and keep the encoder near its entries. A picture of $128\times128$ pixels becomes $32\times32$ numbers from 1 to 512, about 43 times fewer bits.</p>
+<p>Now a picture is a sequence of symbols, like a text. A second, autoregressive model or a transformer learns which symbols follow each other, and draws new pictures.</p>
+{{M:vq}}
+{{Q:vqq}}
+{{Q:bitq}}
+</section>
+<section id="cases">
+<h2>Where it matters</h2>
+<h3 id="anom">Finding the unusual</h3>
+<p>Train an autoencoder on pictures of faultless parts only. A scratch is new to it, so it rebuilds the part without the scratch, and the difference shows where it is. This works without a single picture of a defect. The trap: a network that is too strong rebuilds the scratch too, and one that is too weak leaves differences at every edge. Detectors that compare features of a pretrained network are usually better today.</p>
+<h3 id="inside">The hidden helper</h3>
+<p>Hardly anyone uses a VAE to draw pictures by itself now. But most picture generators contain one: it squeezes the picture into a small map, the diffusion model works there, and the decoder brings the result back to pixels. Small letters and distant faces often go wrong in this decoder, not in the large model.</p>
+{{Q:anomq}}
+</section>
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>What is the difference between an autoencoder and a VAE?</h4>
+<p>An autoencoder maps a picture to a point and only learns to rebuild it. A VAE maps it to a distribution and keeps all of these near a known prior. So one can draw codes from the prior and decode them, and the loss is a bound on the likelihood.</p></div>
+<div class="qa"><h4>Explain the reparametrisation trick.</h4>
+<p>Drawing a random number inside the network blocks the gradient. One draws standard noise outside and computes z as mean plus spread times noise. The randomness is then an input, and the gradient reaches mean and spread.</p></div>
+<div class="qa"><h4>Why are pictures from VAEs blurred?</h4>
+<p>Several pictures can lead to the same code, and the squared error is smallest for their mean. Better decoders, a perceptual or adversarial loss, or discrete codes help.</p></div>
+<div class="qa"><h4>What is posterior collapse, and what do you do?</h4>
+<p>The encoder gives the prior for every input, and the decoder ignores the code. I would look at the KL of each dimension, raise the weight of the KL term slowly from zero, guarantee a minimum of information, or weaken the decoder.</p></div>
+<div class="qa"><h4>What does a VQ-VAE do about the missing gradient?</h4>
+<p>The choice of the nearest entry is not differentiable. In the backward pass the gradient at the decoder's input is copied to the encoder's output. A commitment loss keeps both close, so that the copy is a good approximation.</p></div>
+</section>
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

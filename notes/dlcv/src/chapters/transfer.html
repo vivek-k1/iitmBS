@@ -1,0 +1,70 @@
+<!-- Sources: course slides "Finetuning in CNNs"; Yosinski et al, How transferable are features in deep neural networks?, NeurIPS 2014; Kornblith et al, Do better ImageNet models transfer better?, CVPR 2019; Raghu et al, Transfusion, NeurIPS 2019; Howard and Ruder ULMFiT 2018 (gradual unfreezing, discriminative rates); Kumar et al, Fine-tuning can distort pretrained features, ICLR 2022; Esteva et al, Nature 2017 (129,450 images, Inception v3 pretrained on ImageNet, 757 training classes); Hu et al, LoRA, ICLR 2022. -->
+<section id="why">
+<h2>Why it works</h2>
+<h3 id="general">From general to special</h3>
+<p>The first layers of a network trained on photos contain edge and colour detectors. They are useful for nearly any picture. Later layers combine them to textures, parts and finally to the classes of the training task. So the early layers transfer well, the last ones hardly at all.</p>
+<p>In 2014 Jason Yosinski and colleagues measured this. They cut networks at different depths, moved the lower part to another task, and trained the rest. The further apart the tasks, the more it cost to take over upper layers. But even features from a distant task were better than random ones as a start.</p>
+{{M:why}}
+</section>
+<section id="head">
+<h2>Use it as it is</h2>
+<h3 id="extract">Feature extraction</h3>
+<p>Remove the last layer (the <b>head</b>), freeze everything else (the <b>backbone</b>), and train a new linear layer for your classes. The backbone turns each picture into a vector, and these vectors can be computed once and stored. With a few hundred pictures this is often the best you can do, and it is a strong baseline in any case.</p>
+<div class="ex"><h4>How little is trained</h4><p>A ResNet-50 has about 25.6 million parameters and gives vectors of length 2048. A new head for 12 classes has $2048\cdot12+12=24\,588$ parameters, a thousandth of the network.</p></div>
+<p>Prepare your pictures exactly as in the original training: size, mean, standard deviation, channel order. Otherwise the frozen layers see something they never learned.</p>
+{{M:head}}
+{{Q:headq}}
+</section>
+<section id="tune">
+<h2>Fine-tuning</h2>
+<h3 id="forget">Do not break it in the first hour</h3>
+<p>With more data, let the backbone learn too. The danger is <b>catastrophic forgetting</b>. The new head starts at random, its first errors are large and meaningless, and they send large gradients into layers that were good. Three habits prevent this:</p>
+<ol><li>Train the head first with the backbone frozen. Then unfreeze.</li><li>Use a small learning rate for the backbone, ten to a hundred times smaller than for the head.</li><li>Lower it further towards the input (layer-wise rates), or unfreeze from the top down, one block after the other.</li></ol>
+<div class="key">$$\theta_{\text{backbone}}\leftarrow\theta_{\text{backbone}}-\eta_b\nabla L,\qquad\theta_{\text{head}}\leftarrow\theta_{\text{head}}-\eta_h\nabla L,\qquad\eta_b\ll\eta_h$$</div>
+<div class="demo" id="d-lr"><h4>How fast may the old layers move?</h4><p class="hint">Try the same rate for all layers. Then freeze the backbone. Where in between is the best result?</p><div class="body"></div></div>
+<h3 id="bnft">Batch normalisation again</h3>
+<p>If your pictures are large, a batch may hold only two or four of them. Statistics from so few are noisy. The usual way out is to keep the stored averages of the pretrained network, and often its $\gamma$ and $\beta$ as well, frozen during fine-tuning.</p>
+<h3 id="adapter">Small additions</h3>
+<p>For very large models one often leaves all old weights untouched and trains only small additions. <b>LoRA</b> adds to a weight matrix the product of two thin ones, $W+BA$, with a rank of 4 to 64. Only $A$ and $B$ are trained and stored.</p>
+{{M:tune}}
+{{Q:forgetq}}
+{{Q:loraq}}
+</section>
+<section id="choose">
+<h2>Choosing a plan</h2>
+<h3 id="grid2">How much data, how similar?</h3>
+<div class="scroll"><table><thead><tr><th></th><th>Similar pictures</th><th>Very different pictures</th></tr></thead><tbody><tr><th>Little data</th><td>train the head only</td><td>head on features from earlier layers, strong augmentation, look for a closer pretrained model</td></tr><tr><th>Much data</th><td>fine-tune everything gently</td><td>fine-tune everything, or even train anew, and compare</td></tr></tbody></table></div>
+<p>Always run the linear head first. It takes minutes, shows whether the data and labels are in order, and tells you how much fine-tuning really brings.</p>
+<div class="demo" id="d-plan"><h4>Which plan for which data?</h4><p class="hint">Decide before you click.</p><div class="body"></div></div>
+{{M:choose}}
+</section>
+<section id="cases">
+<h2>Where it matters</h2>
+<h3 id="skin">Skin lesions, 2017</h3>
+<p>A Stanford team fine-tuned an Inception network that had been trained on everyday photos. They used 129,450 pictures of skin conditions and compared the result with 21 dermatologists on two tasks with biopsy-proven pictures, where it did about as well as they did. Cats and cars had prepared the network for skin. It was a test on selected pictures, not a trial in a clinic, and the authors said so.</p>
+<h3 id="transfusion">When ImageNet helps less than you think</h3>
+<p>A study by Maithra Raghu and colleagues in 2019 looked at retinal photos and chest X-rays with large data sets. Starting from ImageNet brought little in the final accuracy there, and small networks trained from random weights did nearly as well. What stayed was faster training, and a clearer gain when data were scarce. "Pretrained" is a good first guess, not a law.</p>
+{{Q:medq2}}
+</section>
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>You have 500 labelled pictures and a week. What do you do?</h4>
+<p>I would take a pretrained backbone, freeze it and train a linear head as a baseline, with cross-validation because the set is small. Then careful fine-tuning with augmentation and a small rate for the backbone. In parallel I would look at the errors, since better labels or 200 more pictures of the hard cases often bring more than another model.</p></div>
+<div class="qa"><h4>What is catastrophic forgetting and how do you prevent it?</h4>
+<p>Training on the new task overwrites weights the network needs. I train the head first, use small rates for the old layers, unfreeze step by step, and stop early. If the old task must still work, I mix in old data or train only small adapters.</p></div>
+<div class="qa"><h4>Why freeze batch norm statistics?</h4>
+<p>With tiny batches the mean and variance are noise, and they differ from the stored values used at test time. The pretrained averages come from over a million pictures. If my pictures look very different and the batches are large, I would update them instead.</p></div>
+<div class="qa"><h4>When would you train from scratch?</h4>
+<p>When the input is not a photo at all, such as spectra with thirteen channels, and I have a lot of data, or when licences forbid the pretrained weights. Even then I would first try self-supervised pretraining on my own unlabelled data.</p></div>
+<div class="qa"><h4>Which layer do you take the features from?</h4>
+<p>Usually the one before the classifier. If the new pictures are very different, an earlier layer may be better, because the last ones are shaped by the old classes. I would test two or three with a linear head.</p></div>
+</section>
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

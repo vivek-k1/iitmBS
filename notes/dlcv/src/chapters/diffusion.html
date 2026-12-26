@@ -1,0 +1,97 @@
+<!-- Not in the older slides: from the papers. Ho, Jain and Abbeel, DDPM, NeurIPS 2020 (T=1000, beta 1e-4 to 0.02); Song, Meng and Ermon, DDIM, ICLR 2021; Dhariwal and Nichol, Diffusion models beat GANs, 2021 (classifier guidance); Ho and Salimans, Classifier-free diffusion guidance, 2022; Rombach et al, Latent diffusion, CVPR 2022 (512x512x3 to 64x64x4); Peebles and Xie, DiT, ICCV 2023; Lipman et al, Flow matching, ICLR 2023; Esser et al, 2024 (rectified flow transformers); Carlini et al, Extracting training data from diffusion models, USENIX Security 2023 (350,000 most duplicated captions, 175 M images, 94 extracted); Nichol and Dhariwal 2021 (cosine schedule).
+alpha-bar at t=1000 for the linear schedule: 4.04e-5. 512*512*3/(64*64*4) = 48. -->
+<section id="fwd">
+<h2>Forwards: adding noise</h2>
+<h3 id="step">One small step</h3>
+<p>Take a clean picture $\mathbf x_0$ and make it a little weaker and a little noisier, $T$ times, usually $T=1000$. The <b>schedule</b> $\beta_1,\dots,\beta_T$ says how much noise each step adds:</p>
+<div class="key">$$q(\mathbf x_t\mid\mathbf x_{t-1})=\mathcal N\big(\sqrt{1-\beta_t}\,\mathbf x_{t-1},\;\beta_t I\big)$$</div>
+<p>There is nothing to learn in this direction. At the end almost pure noise is left.</p>
+<h3 id="linsched">A linear schedule</h3>
+<p>The first models raised $\beta$ evenly from $\beta_1=0.0001$ to $\beta_T=0.02$ in $T=1000$ steps. The sum of evenly spaced values is their number times the mean of the first and the last:</p>
+<div class="key">$$\sum_{t=1}^{T}\beta_t=T\cdot\frac{\beta_1+\beta_T}{2}=1000\cdot0.01005=10.05$$</div>
+<p>The sum tells you whether the schedule is long enough. For small $\beta$ the part of the picture that is left has about the square $e^{-\sum\beta}$, here $e^{-10.05}\approx0.00004$, so practically nothing. With a tenth of the steps and the same values, $e^{-1.005}\approx0.37$ would remain, and the end would still show the scene. Fewer steps need larger $\beta$.</p>
+<h3 id="jump">Jump to any step</h3>
+<p>Many small normal steps make one large normal step. With $\alpha_t=1-\beta_t$ and $\bar\alpha_t=\alpha_1\alpha_2\cdots\alpha_t$ you get to step $t$ at once:</p>
+<div class="key">$$\mathbf x_t=\sqrt{\bar\alpha_t}\,\mathbf x_0+\sqrt{1-\bar\alpha_t}\,\boldsymbol\epsilon,\qquad\boldsymbol\epsilon\sim\mathcal N(0,I)$$</div>
+<p>The squares of the two factors add up to 1, so the overall spread stays the same.</p>
+<div class="ex"><h4>Three steps</h4><p>$\beta=0.1,\ 0.2,\ 0.3$ gives $\alpha=0.9,\ 0.8,\ 0.7$ and $\bar\alpha_3=0.504$. The picture has the factor $\sqrt{0.504}=0.71$ and the noise $\sqrt{0.496}=0.70$.</p></div>
+<div class="demo" id="d-noise2"><h4>Drown a picture in noise</h4><p class="hint">At which step do you lose the house? At which one the last trace of the scene?</p><div class="body"></div></div>
+{{M:fwd}}
+{{Q:abarq}}
+{{Q:xtq}}
+</section>
+<section id="train2">
+<h2>Training: guess the noise</h2>
+<h3 id="simple">A very simple loss</h3>
+<p>Choose a picture, a random step $t$ and random noise $\boldsymbol\epsilon$. Mix them to $\mathbf x_t$. A network gets $\mathbf x_t$ and $t$ and must say which noise was added:</p>
+<div class="key">$$\mathcal L=\mathbb E_{\mathbf x_0,\,t,\,\boldsymbol\epsilon}\;\big\lVert\boldsymbol\epsilon-\boldsymbol\epsilon_\theta(\mathbf x_t,t)\big\rVert^2$$</div>
+<p>This is ordinary regression: no opponent as in a GAN, no collapse. It comes from the same lower bound as the VAE, with the noisy pictures as codes and an encoder that is fixed. The network is a <b>U-Net</b> with attention or, more and more often, a transformer on patches (<b>DiT</b>). One network serves all steps and gets $t$ as an additional input.</p>
+<p>From the noise follows a guess of the clean picture: $\hat{\mathbf x}_0=(\mathbf x_t-\sqrt{1-\bar\alpha_t}\,\boldsymbol\epsilon_\theta)/\sqrt{\bar\alpha_t}$. For large $t$ this guess is a blurred mean of everything possible.</p>
+{{M:train2}}
+{{Q:x0q}}
+</section>
+<section id="rev">
+<h2>Backwards: making a picture</h2>
+<h3 id="ddpm">DDPM</h3>
+<p>Start with pure noise $\mathbf x_T$. In each step take away a part of the guessed noise and add a little fresh noise, except in the last step:</p>
+<div class="key">$$\mathbf x_{t-1}=\frac1{\sqrt{\alpha_t}}\Big(\mathbf x_t-\frac{\beta_t}{\sqrt{1-\bar\alpha_t}}\,\boldsymbol\epsilon_\theta(\mathbf x_t,t)\Big)+\sigma_t\mathbf z$$</div>
+<p>Why not remove all the noise at once? Because the guess from far away is only a mean. After a small step it can be corrected. First the layout appears, then the details.</p>
+<h3 id="ddim">Fewer steps</h3>
+<p><b>DDIM</b> leaves out the fresh noise: guess the clean picture, then mix it with the same guessed noise at the next lower level. The way becomes deterministic, and one can jump over steps. Instead of 1,000 passes 20 to 50 are enough. Better solvers and <b>distillation</b>, where a student learns to do several steps in one, bring it down to between one and eight.</p>
+<div class="demo" id="d-rev"><h4>From noise to data</h4><p class="hint">Let 400 points of noise wander to the data. How few steps are enough? What does strong guidance do?</p><div class="body"></div></div>
+{{M:rev}}
+{{Q:revq}}
+</section>
+<section id="guide">
+<h2>Guidance: getting what you ask for</h2>
+<h3 id="clsg">Classifier guidance</h3>
+<p>To get a picture of class $y$, one can train a classifier on noisy pictures and push each step into the direction in which it becomes surer of $y$: the gradient $\nabla_{\mathbf x_t}\ln p(y\mid\mathbf x_t)$, multiplied by a scale. The drawback: a second network that has to understand noise.</p>
+<h3 id="cfg">Classifier-free guidance</h3>
+<p>Simpler and usual today: one network learns both. In training the condition $c$ (class or text) is left out now and then, in about one case out of ten. When drawing one runs it twice, with and without the condition, and exaggerates the difference:</p>
+<div class="key">$$\hat{\boldsymbol\epsilon}=\boldsymbol\epsilon_\theta(\mathbf x_t)+w\,\big(\boldsymbol\epsilon_\theta(\mathbf x_t,c)-\boldsymbol\epsilon_\theta(\mathbf x_t)\big)$$</div>
+<p>$w=0$ ignores the condition, $w=1$ is the plain conditional model, $w>1$ exaggerates. Usual are 3 to 8. More guidance means a closer match with the text and less variety, and at very large values garish colours. (Some papers write $(1+w)$ in front of the conditional part. Then 0 is the plain conditional model.)</p>
+{{M:guide}}
+{{Q:cfgq}}
+{{Q:cfgw}}
+</section>
+<section id="latent">
+<h2>Latent diffusion and text</h2>
+<h3 id="ldm">Working in a small space</h3>
+<p>A picture of $512\times512$ pixels has 786,432 numbers, and most of them are fine texture. <b>Latent diffusion</b> (the basis of Stable Diffusion) first squeezes the picture with a VAE to $64\times64\times4=16{,}384$ numbers, 48 times fewer. The diffusion runs there, and the decoder makes pixels of the result.</p>
+<h3 id="text">From words to pictures</h3>
+<p>A text encoder turns the words into vectors. In every block cross-attention lets the places of the picture ask the words: queries from the picture, keys and values from the text. Further inputs can be added in the same way, such as edges or a pose with ControlNet.</p>
+<h3 id="flowm">Flow matching</h3>
+<p>Many newer models learn a straight way. Mix $\mathbf x_t=(1-t)\,\mathbf x_0+t\,\boldsymbol\epsilon$ with $t$ between 0 and 1, and let the network predict the direction $\mathbf v=\boldsymbol\epsilon-\mathbf x_0$. The loss is just as simple, the way is less curved, and fewer steps are needed.</p>
+{{M:latent}}
+{{Q:latq}}
+</section>
+<section id="cases">
+<h2>Where it matters</h2>
+<h3 id="memor">Pictures it knows by heart</h3>
+<p>Do these models copy? A team led by Nicholas Carlini tested this with Stable Diffusion in 2023. They took the 350,000 captions that occurred most often in the training data, made 500 pictures for each, 175 million in all, and searched for near copies. With a strict measure they found 94. That is rare, but it happens, and mostly with pictures that were in the data many times. Removing duplicates is therefore the first protection. For private data such as medical scans even a rare copy is too much.</p>
+<h3 id="labels3">Provenance</h3>
+<p>Since artificial pictures can no longer be recognised by eye, two technical aids are spreading: signed data about the origin of a file, as in the C2PA standard, and invisible watermarks that survive resizing. Signed data get lost when a platform removes them, and watermarks exist only in pictures from generators that add them. A missing mark proves nothing.</p>
+{{Q:memq}}
+</section>
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Explain diffusion models in one minute.</h4>
+<p>A fixed process adds noise to pictures until nothing is left. A network learns to predict the added noise, which is simple regression. To make a picture, one starts with noise and removes the predicted part step by step. Text enters through cross-attention, and guidance strengthens its effect.</p></div>
+<div class="qa"><h4>Why are diffusion models easier to train than GANs?</h4>
+<p>There is one network and one fixed regression target, no game between two. The loss falls steadily, and because every training picture counts, the model covers the data instead of settling on a few pictures. The price is several passes per picture.</p></div>
+<div class="qa"><h4>What does the guidance scale do?</h4>
+<p>It exaggerates the difference between the prediction with and without the condition. A larger scale gives a better match with the text and less variety. Too large a value gives oversaturated pictures. It also doubles the number of network passes.</p></div>
+<div class="qa"><h4>How do you make sampling faster?</h4>
+<p>Fewer steps with DDIM or higher-order solvers, a smaller latent space, distillation to a few steps, straight paths with flow matching, and a cheaper network. I would first measure how quality falls with the number of steps.</p></div>
+<div class="qa"><h4>How would you check for memorised training pictures?</h4>
+<p>Remove duplicates before training. Afterwards generate many pictures for frequent captions and compare them with the training set, by nearest neighbours in a good feature space, and look at the closest pairs by eye.</p></div>
+</section>
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

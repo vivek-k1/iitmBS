@@ -1,0 +1,74 @@
+<!-- Sources: course slides "Zero-shot, one-shot, few-shot learning"; Vinyals et al, Matching networks, NeurIPS 2016; Snell et al, Prototypical networks, NeurIPS 2017; Finn et al, MAML, ICML 2017; Chen et al, A closer look at few-shot classification, ICLR 2019; Tian et al, Rethinking few-shot image classification, ECCV 2020; Lampert et al, attributes, CVPR 2009; Xian et al, Zero-shot learning: the good, the bad and the ugly, CVPR 2017 (harmonic mean); Van Horn et al, iNaturalist, CVPR 2018. -->
+<section id="episodes">
+<h2>The task</h2>
+<h3 id="nway">N-way, K-shot</h3>
+<p>There are many pictures of <b>base classes</b> and only a few of <b>new classes</b>. A test consists of small tasks, called <b>episodes</b>. In an $N$-way $K$-shot episode one gets $N$ new classes with $K$ labelled pictures each, the <b>support set</b>, and must sort further pictures, the <b>query set</b>. For 5-way 1-shot these are five pictures in all, and guessing gives 20 per cent.</p>
+<p>The classes of the test must not occur in training. And one reports the mean over hundreds of episodes with its uncertainty, because a single one depends strongly on which pictures were drawn.</p>
+<h3 id="whyfail">Why not simply train?</h3>
+<p>A network with millions of weights learns five pictures by heart at once. The knowledge must come from elsewhere: from a feature space in which pictures of the same kind already lie close together.</p>
+{{M:episodes}}
+{{Q:supq}}
+</section>
+<section id="proto2">
+<h2>Compare instead of train</h2>
+<h3 id="protonet">Prototypical networks</h3>
+<p>Turn every support picture into a vector and take the mean for each class, its <b>prototype</b>. A new picture belongs to the nearest one:</p>
+<div class="key">$$\mathbf c_k=\frac1K\sum_{i:\,y_i=k}f(\mathbf x_i),\qquad p(y=k\mid\mathbf x)=\frac{e^{-\lVert f(\mathbf x)-\mathbf c_k\rVert^2}}{\sum_je^{-\lVert f(\mathbf x)-\mathbf c_j\rVert^2}}$$</div>
+<p>For a new class nothing has to be trained: one computes a mean. The network $f$ itself is trained on many episodes made of base classes. <b>Matching networks</b> compare with every single support picture instead of the mean, weighted like attention.</p>
+<div class="ex"><h4>By hand</h4><p>Support vectors of class A: $(1,1)$ and $(3,1)$, so $\mathbf c_A=(2,1)$. Class B: $(5,4)$ and $(5,6)$, so $\mathbf c_B=(5,5)$. The query $(3,3)$ has the squared distances $1+4=5$ and $4+4=8$: class A, with the probability $1/(1+e^{-3})=0.95$.</p></div>
+<div class="demo" id="d-prot"><h4>One picture or five?</h4><p class="hint">Draw new support pictures again and again. How much does the result vary with one, how much with five?</p><div class="body"></div></div>
+{{M:proto2}}
+{{Q:protoq}}
+</section>
+<section id="meta">
+<h2>Learning to learn, and plain fine-tuning</h2>
+<h3 id="maml">MAML</h3>
+<p><b>MAML</b> looks for a starting point from which a few steps of gradient descent lead to a good solution for every new task. The inner loop takes a step on the support set, $\theta'=\theta-\alpha\nabla\mathcal L_{\text{support}}(\theta)$, the outer loop changes $\theta$ so that $\theta'$ does well on the query set.</p>
+<h3 id="base2">The strong baseline</h3>
+<p>Around 2020 several groups found something sobering. An ordinary classifier trained on all base classes, whose features are then used with a simple linear layer, was as good as most clever methods. <b>Good features</b> count more than the trick on top. So one starts today with a large pretrained network, compares by nearest prototype, and fine-tunes a little, for example with adapters, if there are more than a few pictures.</p>
+{{M:meta}}
+{{Q:mamlq}}
+</section>
+<section id="zero">
+<h2>Zero-shot</h2>
+<h3 id="attrs">Classes made of properties</h3>
+<p>"An okapi is brown, has striped legs like a zebra and a long neck." With this you would recognise one. In <b>zero-shot learning</b> a class is given only by a description. In the classic version by a list of <b>attributes</b>: a network learns to predict attributes from pictures of known classes, and the new class is the one whose list fits best. Instead of attributes one can use word vectors, so that nobody has to write lists.</p>
+<h3 id="gzsl">The generalised setting</h3>
+<p>In real life a picture can show a known <b>or</b> an unknown class. Then models almost always choose a known one, because they were trained only on these. One reports the accuracy for both kinds and their <b>harmonic mean</b>:</p>
+<div class="key">$$H=\frac{2\,A_{\text{seen}}\,A_{\text{unseen}}}{A_{\text{seen}}+A_{\text{unseen}}}$$</div>
+<p>It is high only if both are high. Today the usual way to zero-shot recognition is a model trained on pictures and text together. The next chapter shows it.</p>
+<div class="demo" id="d-attr"><h4>Described, never seen</h4><p class="hint">Change what the network believes to see. Which unknown animal does it name, and when is it a close call?</p><div class="body"></div></div>
+{{M:zero}}
+{{Q:attrq}}
+{{Q:harmq}}
+</section>
+<section id="cases">
+<h2>Where it matters</h2>
+<h3 id="rare">Most classes are rare</h3>
+<p>In nature photos sent in by volunteers a few species make up most of the pictures, and thousands have hardly any. This <b>long tail</b> is the normal case, not the exception: in shops, in factories, among diseases. A model with a high mean accuracy may never name a single rare species. One should report the accuracy per class, and for the tail use prototypes, balanced sampling or a loss that gives rare classes more weight.</p>
+<h3 id="newpart">A new product every week</h3>
+<p>A factory cannot collect a thousand pictures of each new part. With a good feature network five to twenty photos are enough to start, taken in the real light and from the real camera. The vectors are stored in a list, and new parts are added without training. This makes it easy to undo mistakes, too: one deletes an entry.</p>
+{{Q:tailq2}}
+</section>
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>What does 5-way 1-shot mean?</h4>
+<p>Each test task has five new classes with one labelled picture each. The model must sort further pictures into these five. Guessing gives 20 per cent. The result is averaged over many random tasks.</p></div>
+<div class="qa"><h4>How do prototypical networks work?</h4>
+<p>Each class is represented by the mean of the vectors of its few examples. A new picture gets the class of the nearest mean. Only the feature network is trained, on tasks that look like the test.</p></div>
+<div class="qa"><h4>What is the difference between few-shot and transfer learning?</h4>
+<p>Both use knowledge from other data. Transfer learning usually retrains the network with hundreds of examples, few-shot learning works with one to about twenty and often without any training. The border is fluid.</p></div>
+<div class="qa"><h4>Why is generalised zero-shot learning harder?</h4>
+<p>Known classes compete with unknown ones, and the model prefers what it was trained on. Without a correction it hardly ever names an unknown class. The harmonic mean shows this at once.</p></div>
+<div class="qa"><h4>You have ten pictures per class. What do you do?</h4>
+<p>Take a strong pretrained network, compute prototypes, and use this as a baseline. Then try a linear layer with strong regularisation, and compare on pictures from the real place. I would repeat it with several random choices, because the variance is large.</p></div>
+</section>
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

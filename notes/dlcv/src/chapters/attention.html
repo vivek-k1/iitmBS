@@ -1,0 +1,107 @@
+<!-- Sources: course slides "Attention models in vision", "Image captioning", "Visual QA", "Self-attention and transformers"; Bahdanau et al 2015; Xu et al, Show, attend and tell, ICML 2015 (hard attention trained with REINFORCE / variational bound); Vinyals et al, Show and tell 2015; Antol et al, VQA 2015; Goyal et al, VQA v2 2017; Vaswani et al, Attention is all you need, NeurIPS 2017; Rohrbach et al, Object hallucination in image captioning, EMNLP 2018.
+Parameters of multi-head attention without bias: 4 d^2, 512 -> 1,048,576, whatever the number of heads. -->
+<section id="bottle">
+<h2>The bottleneck</h2>
+<h3 id="onevec">One vector for everything</h3>
+<p>The first networks that wrote captions had two parts. A CNN, the encoder, turned the picture into one vector. An RNN, the decoder, wrote the sentence from it. But one vector must hold everything: the car, its colour, the person, the tree. And the decoder has to use the same summary for every word.</p>
+<h3 id="align">Alignment scores</h3>
+<p><b>Attention</b> keeps all parts of the input: for a sentence the states of the encoder $\mathbf h_j$, for a picture the vectors of the places on a feature map. At each step $t$ the decoder state $\mathbf s_{t-1}$ is compared with every part. The scores ($e_{tj}$) go through a softmax and become weights, and the <b>context</b> is the weighted mean:</p>
+<div class="key">$$e_{tj}=\text{score}(\mathbf s_{t-1},\mathbf h_j),\qquad\alpha_{tj}=\frac{e^{e_{tj}}}{\sum_ke^{e_{tk}}},\qquad\mathbf c_t=\sum_j\alpha_{tj}\,\mathbf h_j$$</div>
+<p>So there is a new context for each output word. The weights are learned with the rest. Nobody tells the network where to look.</p>
+<h3 id="scores">Ways to compute the score</h3>
+<p>The score function measures how well the state of the decoder ($\mathbf s$) fits a part of the input ($\mathbf h$). Several have been used, and their names appear in many papers:</p>
+<div class="scroll"><table class="nums"><thead><tr><th>Name</th><th>Score</th><th>Learned</th></tr></thead><tbody><tr><td>Content-based</td><td>$\cos(\mathbf s,\mathbf h)=\frac{\mathbf s^\top\mathbf h}{\lVert\mathbf s\rVert\,\lVert\mathbf h\rVert}$</td><td>nothing</td></tr><tr><td>Additive</td><td>$\mathbf v^\top\tanh(W[\mathbf s;\mathbf h])$</td><td>$\mathbf v$, $W$</td></tr><tr><td>Location-based</td><td>$\alpha_{t}=\text{softmax}(W\mathbf s)$</td><td>$W$</td></tr><tr><td>General</td><td>$\mathbf s^\top W\mathbf h$</td><td>$W$</td></tr><tr><td>Dot product</td><td>$\mathbf s^\top\mathbf h$</td><td>nothing</td></tr><tr><td>Scaled dot product</td><td>$\mathbf s^\top\mathbf h/\sqrt n$</td><td>nothing</td></tr></tbody></table></div>
+<p><b>Additive</b> attention (Bahdanau) is a small network with one hidden layer. $[\mathbf s;\mathbf h]$ means that both vectors are joined, so they may differ in length. A dot product needs equal lengths, but it is much faster, because all scores come from one matrix product. The <b>general</b> form (Luong) puts a matrix between them. The <b>location-based</b> form does not look at the parts at all: the decoder alone decides which position to read.</p>
+<div class="ex"><h4>Additive attention by hand</h4><p>Let $\mathbf s=(1,0)$, $\mathbf h=(0,1)$, $\mathbf v=(1,2)$ and $W=\begin{pmatrix}1&0&0&1\\0&1&-1&0\end{pmatrix}$. Joined, the input is $(1,0,0,1)$. Then $W[\mathbf s;\mathbf h]=(2,0)$, the tanh gives $(0.964,\,0)$, and the score is $1\cdot0.964+2\cdot0=0.964$. Do this for each part, then apply the softmax to all scores.</p></div>
+{{M:bottle}}
+{{Q:nameq}}
+{{Q:addq}}
+</section>
+<section id="soft">
+<h2>Soft and hard attention</h2>
+<h3 id="softhard">Look at all of it a little, or at one place</h3>
+<p>For captions the feature map gives, say, $14\times14=196$ places with one vector each. <b>Soft attention</b> takes the weighted mean of all of them. It is smooth, so ordinary backpropagation works. <b>Hard attention</b> draws one place at random with the probabilities $\alpha$ and looks only there. It needs less computing afterwards, but drawing has no derivative. It is trained with REINFORCE, a method from reinforcement learning, whose gradient is right on average and noisy.</p>
+<p><b>Global</b> attention looks at all places, <b>local</b> attention only at a window around a predicted one.</p>
+<div class="demo" id="d-cap"><h4>A caption that looks around</h4><p class="hint">Go through the words. Where do the weights go for a word such as "a"?</p><div class="body"></div></div>
+<h3 id="bleu">Comparing a caption with human ones</h3>
+<p><b>BLEU</b> counts how many words and short word groups of the caption also occur in the sentences people wrote. Each word counts at most as often as in a reference sentence, or else "a a a a" would get full marks. This is the <b>clipped precision</b> $p_n$ for groups of $n$ words. The score is the geometric mean of $p_1$ to $p_4$, times a penalty for captions of length $c$ that are shorter than the reference of length $r$:</p>
+<div class="key">$$\text{BLEU}=\min\big(1,\,e^{1-r/c}\big)\cdot\big(p_1\,p_2\,p_3\,p_4\big)^{1/4}$$</div>
+<p>BLEU sees only equal words. "A man rides a bike" and "someone is cycling" have nothing in common for it. CIDEr gives rare words more weight, and METEOR accepts synonyms.</p>
+<h3 id="vqa">Questions about pictures</h3>
+<p>In <b>visual question answering</b> (VQA) the question decides where to look: "what is on the road?" An early lesson: many questions can be answered without the picture. "What colour is the banana?" is nearly always "yellow". Data sets were therefore rebuilt so that for each question there are two similar pictures with different answers. <b>Visual dialog</b> goes on over several questions, and words such as "it" refer to earlier ones.</p>
+{{M:soft}}
+{{Q:softq}}
+{{Q:bleuq}}
+{{Q:hardq}}
+</section>
+<section id="selfatt">
+<h2>Self-attention</h2>
+<h3 id="qkv">Query, key, value</h3>
+<p>In <b>self-attention</b> the parts of the input look at each other. The input is a sequence of vectors, the <b>tokens</b>. Each token $\mathbf x_i$ is multiplied by three learned matrices and gets three roles:</p>
+<ul><li><b>Query</b> $\mathbf q_i=\mathbf x_iW^Q$: what am I looking for?</li><li><b>Key</b> $\mathbf k_i=\mathbf x_iW^K$: what do I offer?</li><li><b>Value</b> $\mathbf v_i=\mathbf x_iW^V$: what do I pass on?</li></ul>
+<p>Every query is compared with every key. In matrix form:</p>
+<div class="key">$$\text{Attention}(Q,K,V)=\text{softmax}\Big(\frac{QK^\top}{\sqrt{d_k}}\Big)V$$</div>
+<p>Why divide by $\sqrt{d_k}$? The dot product of two random vectors of length $d_k$ with spread 1 has a spread of $\sqrt{d_k}$. Without the division the softmax would be nearly 0 or 1 for long vectors, and its gradient would vanish.</p>
+<div class="ex"><h4>One output by hand</h4><p>Let $\mathbf q_1=(1,1)$, keys $\mathbf k_1=(1,0)$ and $\mathbf k_2=(1,2)$, values $\mathbf v_1=(4,0)$ and $\mathbf v_2=(0,2)$, $d_k=2$. Scores 1 and 3, divided by $\sqrt2$: 0.707 and 2.121. The softmax gives 0.196 and 0.804. The output is $0.196\,(4,0)+0.804\,(0,2)=(0.78,\,1.61)$.</p></div>
+<div class="demo" id="d-att"><h4>Attention by hand</h4><p class="hint">Turn the query. When does the output come almost entirely from one value?</p><div class="body"></div></div>
+<h3 id="square">The cost</h3>
+<p>With $n$ tokens there are $n^2$ scores. Twice as many tokens mean four times the work and memory. This is why pixels are not used as tokens: a picture of $64\times64$ would already need $4096^2\approx17$ million scores.</p>
+{{M:selfatt}}
+{{Q:handq}}
+{{Q:scaleq2}}
+</section>
+<section id="heads">
+<h2>Several heads, and positions</h2>
+<h3 id="multihead">Multi-head attention</h3>
+<p>One set of weights can follow only one kind of relation. <b>Multi-head</b> attention runs $h$ smaller ones side by side, each with $d_k=d/h$, joins the results and multiplies them by an output matrix. Counting $W^Q$, $W^K$, $W^V$ and the output matrix, all of size $d\times d$ and without bias:</p>
+<div class="key">$$\#\text{parameters}=4d^2,\qquad\text{independent of }h$$</div>
+<h3 id="pos">Positional encoding</h3>
+<p>Swap two tokens, and self-attention gives the same outputs, swapped as well. It does not know the order. So a vector for the position is added to each token at the beginning, either learned or made of sine and cosine waves of different length:</p>
+<div class="key">$$PE_{(p,2i)}=\sin\frac{p}{10000^{2i/d}},\qquad PE_{(p,2i+1)}=\cos\frac{p}{10000^{2i/d}}$$</div>
+<div class="demo" id="d-pos"><h4>Without positions, order is lost</h4><p class="hint">Swap the tokens with and without position vectors. What changes in the output?</p><div class="body"></div></div>
+{{M:heads}}
+{{Q:mhq}}
+</section>
+<section id="block">
+<h2>The transformer</h2>
+<h3 id="enc">Encoder block</h3>
+<p>A block has two steps, each with a shortcut and layer normalisation: self-attention, where the tokens exchange information, and a small network of two layers (<b>feed-forward</b>, MLP) that works on each token alone, usually four times as wide in the middle. Stack such blocks, and you have the encoder. There is no recurrence and no convolution, so all tokens are processed at the same time.</p>
+<h3 id="dec">Decoder block</h3>
+<p>The decoder writes a sequence. Its self-attention is <b>masked</b>: a token may look only at earlier ones, because the later ones are not known when writing. To do so, the scores of the later ones are set to $-\infty$ before the softmax. A second attention, <b>cross-attention</b>, takes the queries from the decoder and the keys and values from the encoder. This is where the picture enters the sentence.</p>
+<h3 id="anatomy">The whole drawing</h3>
+<p>Encoder and decoder look alike at first sight. Three things tell the parts of the decoder apart: its first attention is masked, its second one receives arrows from the encoder, and only the decoder ends in a layer that chooses a word.</p>
+<div class="demo" id="d-tf"><h4>Read the drawing of a transformer</h4><p class="hint">Find the only place where the arrows from the encoder arrive. What must it be?</p><div class="body"></div></div>
+{{M:block}}
+{{Q:maskq2}}
+{{Q:crossq}}
+</section>
+<section id="cases">
+<h2>Where it matters</h2>
+<h3 id="halluc">The bench that was not there</h3>
+<p>In 2018 a group measured how often caption models name objects that are not in the picture. They found that models with better scores in the usual comparison with human sentences did not always invent less. A living room calls for a sofa, so the model writes "sofa". The language part completes what usually belongs together. Measuring words is not the same as measuring truth, and the problem has stayed with today's large models.</p>
+<h3 id="blind">Descriptions for blind people</h3>
+<p>Phones and social networks describe pictures automatically for people who use a screen reader. A wrong description is worse than a short one here, because the listener cannot check it. Good systems therefore say how sure they are, or name only what they are sure of: "may be a photo of two people outdoors".</p>
+{{Q:hallq}}
+</section>
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Explain query, key and value.</h4>
+<p>Each token makes three vectors. The query says what it looks for, the key what it can be found by, and the value what it hands over. The match of a query with all keys gives weights, and the output is the weighted sum of the values. It is like a search in which all results are mixed according to how well they fit.</p></div>
+<div class="qa"><h4>Why divide by the root of d?</h4>
+<p>The variance of a dot product grows with the length of the vectors. Large scores push the softmax to 0 and 1, where its gradient is almost zero. Dividing brings the spread back to about 1.</p></div>
+<div class="qa"><h4>Soft or hard attention?</h4>
+<p>Soft attention is a weighted mean, so it can be trained with backpropagation, and it is the usual one. Hard attention picks one place, is cheaper when it looks at high resolution, but needs a sampling-based gradient with high variance.</p></div>
+<div class="qa"><h4>Are attention weights an explanation?</h4>
+<p>Only a hint. They show where information was taken from in one layer, not what was done with it. Different weights can give the same answer. I would check with changes to the input.</p></div>
+<div class="qa"><h4>What is the cost of self-attention, and what can one do about it?</h4>
+<p>Time and memory for the scores grow with the square of the number of tokens. One can use larger patches, attention within windows, fewer keys, or efficient implementations that never store the full matrix.</p></div>
+</section>
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

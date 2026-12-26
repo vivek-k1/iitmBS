@@ -1,0 +1,97 @@
+<!-- Sources: course slides "Image segmentation" (classic) and "CNNs for segmentation"; Shi and Malik, Normalized cuts 2000; Achanta SLIC 2012; Long et al, FCN, CVPR 2015; Ronneberger et al, U-Net, MICCAI 2015; Badrinarayanan et al, SegNet, PAMI 2017; Chen et al, DeepLab, PAMI 2018; He et al, Mask R-CNN; Kirillov et al, Panoptic segmentation, CVPR 2019 (PQ); Isensee et al, nnU-Net, Nature Methods 2021. Dice = 2 IoU / (1 + IoU). -->
+<section id="kinds">
+<h2>Three tasks</h2>
+<h3 id="three">Semantic, instance, panoptic</h3>
+<ul><li><b>Semantic</b> segmentation gives each pixel a class. Two cars that touch become one area "car".</li><li><b>Instance</b> segmentation gives each object its own mask. Two cars are car 1 and car 2, and the sky is left out.</li><li><b>Panoptic</b> segmentation does both: things that can be counted get instances, stuff such as sky and road gets a class.</li></ul>
+<p>The output for $C$ classes is a block of $H\times W\times C$ scores. The class with the highest score at a pixel wins.</p>
+<div class="demo" id="d-kinds"><h4>Three kinds of answer</h4><p class="hint">Which one do you need to count the cars, and which one to find free road?</p><div class="body"></div></div>
+{{M:kinds}}
+{{Q:kindq}}
+</section>
+<section id="classic">
+<h2>Before deep learning</h2>
+<h3 id="oldways">Regions that look alike</h3>
+<p>Older methods group pixels without knowing what they show. <b>Thresholds</b> split by brightness. <b>Region growing</b> starts at a seed and adds similar neighbours. The <b>watershed</b> treats the gradient as a landscape and floods it. <b>k-means</b> and <b>mean shift</b> cluster colours. <b>Graph cuts</b> see pixels as nodes and cut where neighbours differ most. <b>Superpixels</b> (SLIC) stop halfway and give a few hundred small, even patches.</p>
+<p>They need no training and still help when the light is controlled. But similarity is not meaning: a shirt with stripes falls apart, and a white cat in snow disappears.</p>
+{{M:classic}}
+</section>
+<section id="fcn">
+<h2>Fully convolutional networks</h2>
+<h3 id="conv1">A classifier that slides by itself</h3>
+<p>A fully connected layer on a $7\times7$ map is the same as a convolution with a $7\times7$ kernel. Replace all of them, and a classifier takes pictures of any size and gives a coarse map of class scores instead of a single answer. This is the <b>fully convolutional network</b> (FCN).</p>
+<h3 id="up">Back to full size</h3>
+<p>With a total stride of 32 a picture of $512$ pixels becomes a map of 16. It must be enlarged: by bilinear interpolation, by a transposed convolution whose weights are learned, or by <b>unpooling</b>, which puts each value back to the place where max pooling had found it (SegNet stores these places). Enlarging alone gives blurred outlines, because the exact border was lost on the way down. So FCN adds the scores of finer, earlier maps.</p>
+{{M:fcn}}
+{{Q:upq}}
+</section>
+<section id="unet">
+<h2>U-Net</h2>
+<h3 id="u">Down, up, and across</h3>
+<p>U-Net takes this idea to its end. An <b>encoder</b> goes down in steps, halving the size and doubling the channels, and learns what is there. A <b>decoder</b> goes up the same steps. At each level a <b>skip connection</b> hands over the encoder map of the same size, and the two are <b>joined</b> along the channels, not added. The decoder thus knows what from below and where from the side.</p>
+<p>It was made for cell pictures in 2015 and trained on only 30 labelled pictures, with strong elastic deformation as augmentation. It is still the standard in medicine, and it returns in diffusion models.</p>
+<div class="demo" id="d-skip"><h4>With and without shortcuts</h4><p class="hint">Go deeper. Which objects are lost first without the skip connections?</p><div class="body"></div></div>
+{{M:unet}}
+{{Q:unetq}}
+</section>
+<section id="dilate">
+<h2>Wide view without shrinking</h2>
+<h3 id="aspp">Dilated convolution and DeepLab</h3>
+<p>The other way out: do not shrink so much. <b>Dilated</b> convolutions keep the size and widen the view by leaving gaps. DeepLab uses several rates side by side (atrous spatial pyramid pooling, ASPP) to see small and large surroundings at once, plus one value for the whole picture. The price is memory, because the maps stay large.</p>
+{{M:dilate}}
+</section>
+<section id="maskr">
+<h2>Mask R-CNN</h2>
+<h3 id="maskbranch">A third branch</h3>
+<p>For instances, <b>Mask R-CNN</b> extends Faster R-CNN: next to class and box, a small convolutional branch predicts a mask of $28\times28$ inside each box, one for each class. Two decisions mattered. RoI Align instead of RoI pooling keeps the pixels in place. And each mask uses its own sigmoid, so classes do not compete: the class branch says what it is, the mask branch only which pixels belong to it.</p>
+<div class="key">$$L=L_{\text{cls}}+L_{\text{box}}+L_{\text{mask}}$$</div>
+{{M:maskr}}
+{{Q:maskq}}
+</section>
+<section id="loss2">
+<h2>Losses and metrics</h2>
+<h3 id="metrics">IoU and Dice for pixels</h3>
+<p>Per-pixel accuracy misleads. If a tumour covers 1 per cent of the picture, "no tumour" is right for 99 per cent of the pixels. So one compares the sets of pixels, prediction $A$ and truth $B$:</p>
+<div class="key">$$\text{IoU}=\frac{|A\cap B|}{|A\cup B|},\qquad\text{Dice}=\frac{2|A\cap B|}{|A|+|B|}=\frac{2\,\text{IoU}}{1+\text{IoU}}$$</div>
+<p>Dice is never smaller than IoU. Both put two results in the same order for a single picture. <b>mIoU</b> is the mean over the classes.</p>
+<h3 id="diceloss">Training for overlap</h3>
+<p>Cross-entropy for each pixel is the basis. With small objects one adds a <b>Dice loss</b>, $1-\frac{2\sum p_ig_i+\epsilon}{\sum p_i+\sum g_i+\epsilon}$ with probabilities $p_i$ and truth $g_i$, or weights the rare class. Dice loss does not care about background that is predicted right, so it cannot be fooled by it.</p>
+<div class="demo" id="d-dice"><h4>Accuracy against Dice</h4><p class="hint">Predict nothing at all. What does each number say?</p><div class="body"></div></div>
+<h3 id="pq">Panoptic quality</h3>
+<p>A panoptic result must find each object <b>and</b> draw it well. A predicted area and a true one count as a pair (TP) if they have the same class and an IoU above 0.5. Then no area can belong to two pairs. The rest are false alarms (FP) and misses (FN). For each class:</p>
+<div class="key">$$PQ=\underbrace{\frac{\sum_{TP}\text{IoU}}{TP}}_{\text{segmentation quality}}\times\underbrace{\frac{TP}{TP+\frac12FP+\frac12FN}}_{\text{recognition quality}}$$</div>
+<p>The first factor says how well the found areas fit, the second is the F1 score of finding them. The result is averaged over the classes.</p>
+{{M:loss2}}
+{{Q:diceq}}
+{{Q:pqq}}
+{{Q:convq}}
+</section>
+<section id="cases">
+<h2>Where it matters</h2>
+<h3 id="nnunet">The recipe beats the architecture</h3>
+<p>nnU-Net, published in 2021, uses a plain U-Net and puts all its effort into the rest: it reads the properties of a data set and sets patch size, resolution, normalisation and training accordingly by fixed rules. Without manual tuning it did better than most specialised methods on 23 public data sets of medical pictures. Many new architectures had been compared with badly tuned U-Nets.</p>
+<h3 id="calls">Your face without the room</h3>
+<p>Background blur in a video call is segmentation into two classes, person and rest, many times per second on a laptop. The network sees a small version of the picture, and a filter guided by the full picture sharpens the edge. If each frame is treated alone, the outline flickers, so the last mask is handed to the network as an additional input.</p>
+{{Q:nnq}}
+</section>
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Why does U-Net need skip connections?</h4>
+<p>On the way down the exact place of borders is lost through pooling. The deep layers know what is there but not where it ends. The skips hand the fine maps of the encoder to the decoder, which can then draw sharp borders.</p></div>
+<div class="qa"><h4>Semantic or instance segmentation for counting?</h4>
+<p>Instance, or detection. With semantic segmentation touching objects merge into one area. If objects hardly ever touch, semantic segmentation plus connected areas can be enough and is simpler.</p></div>
+<div class="qa"><h4>Your model has 99 per cent pixel accuracy and doctors are not satisfied. Why?</h4>
+<p>The structure is probably tiny, so background dominates the accuracy. I would report Dice or IoU for the class, the number of missed lesions, and the distance between the borders, and look at the worst cases rather than at the mean.</p></div>
+<div class="qa"><h4>Addition or concatenation in skips?</h4>
+<p>ResNet and FCN add, which keeps the number of channels and forces both maps into the same meaning. U-Net concatenates, so that the next convolution decides how to combine them, at the price of more memory.</p></div>
+<div class="qa"><h4>How do you get along with few labelled masks?</h4>
+<p>Pretrained encoder, strong augmentation including elastic deformation, training on patches, and a tool such as Segment Anything to draw masks faster. Then I would let experts correct the cases in which the model is least sure.</p></div>
+</section>
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

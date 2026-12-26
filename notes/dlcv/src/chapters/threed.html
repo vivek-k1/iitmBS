@@ -1,0 +1,85 @@
+<!-- Additional topic, not in the course slides. Qi et al, PointNet, CVPR 2017 (max pooling, T-Net); Eigen et al 2014 (scale-invariant loss); Ranftl et al, MiDaS, 2020; Yang et al, Depth Anything, CVPR 2024; Mildenhall et al, NeRF, ECCV 2020 (64 + 128 samples, 8 layers of 256, 640k rays per picture, 1-2 days per scene); Kerbl et al, 3D Gaussian splatting, SIGGRAPH 2023 (real time at 1080p); Park et al, DeepSDF 2019; Mescheder et al, Occupancy networks 2019; Maturana and Scherer, VoxNet 2015.
+NeRF evaluations: 640,000 rays * (64 + 192) = 163.84 M. Voxels: 128^3 = 2,097,152; 256^3 = 16,777,216. -->
+<section id="repr">
+<h2>How to write down a shape</h2>
+<h3 id="forms">Five ways</h3>
+<div class="scroll"><table><thead><tr><th>Form</th><th>What is stored</th><th>Good</th><th>Bad</th></tr></thead><tbody><tr><td>Depth map</td><td>a distance for each pixel</td><td>like a picture, any CNN works</td><td>only what is visible from one side</td></tr><tr><td>Point cloud</td><td>a list of points</td><td>comes straight from laser scanners</td><td>no surface, no order</td></tr><tr><td>Voxels</td><td>a grid of small cubes</td><td>3D convolution works</td><td>memory grows with the cube of the resolution</td></tr><tr><td>Mesh</td><td>corners and triangles</td><td>compact, made for rendering</td><td>awkward for networks</td></tr><tr><td>Implicit function</td><td>a network $f(x,y,z)$</td><td>any resolution</td><td>must be asked point by point</td></tr></tbody></table></div>
+<p>An implicit function answers a question about a point: inside or outside (occupancy), or how far to the surface (<b>signed distance</b>, negative inside). The surface is where the distance is 0.</p>
+{{M:repr}}
+{{Q:voxq}}
+</section>
+<section id="mono">
+<h2>Depth from one picture</h2>
+<h3 id="cues">What gives it away</h3>
+<p>One picture fits infinitely many scenes: a toy car close by looks like a real one far away. People and networks use experience: known sizes, perspective, what covers what, texture that gets finer with distance. A network learns this from pictures with measured depth.</p>
+<h3 id="scale3">Relative and metric</h3>
+<p>Because the scale cannot be seen, many models give only <b>relative</b> depth: right up to an unknown factor and shift. The loss then ignores both. This has a great advantage: one can mix data from laser scanners, stereo cameras and films. Models trained on millions of pictures now give good relative depth for almost any photo. For distances in metres they need the focal length and further training.</p>
+<div class="demo" id="d-walk"><h4>Step to the side</h4><p class="hint">Move the camera with the known depth. What appears in the holes?</p><div class="body"></div></div>
+{{M:mono}}
+{{Q:scaleq3}}
+</section>
+<section id="points">
+<h2>Networks for point clouds</h2>
+<h3 id="pointnet">PointNet</h3>
+<p>A point cloud is a set. The same shape may come as a list in any order, so the answer must not depend on the order. <b>PointNet</b> (2017) does it with one idea: treat every point alone with the same small network, then take the <b>maximum</b> over all points in each channel:</p>
+<div class="key">$$f(\{\mathbf x_1,\dots,\mathbf x_n\})=\gamma\Big(\max_{i=1,\dots,n}h(\mathbf x_i)\Big)$$</div>
+<p>The maximum does not care about the order. Neither would a sum or a mean. Only the points that supply a maximum count, at most as many as there are channels. The others can be removed without any change, which makes the network robust to missing points. What it lacks is a sense of neighbourhood. PointNet++ and transformers for points add this.</p>
+{{M:points}}
+{{Q:permq}}
+{{Q:critq}}
+</section>
+<section id="nerf">
+<h2>Neural radiance fields</h2>
+<h3 id="field">A scene inside a network</h3>
+<p>A <b>NeRF</b> (2020) stores one scene in the weights of a small network. It gets a place and a viewing direction and returns a colour $\mathbf c$ and a density $\sigma$, how much light is stopped there. It is trained with nothing but photos whose camera positions are known.</p>
+<h3 id="volren">Volume rendering</h3>
+<p>For each pixel a ray goes into the scene. One takes samples along it, with distance $\delta_i$ between them. Each stops the share $a_i=1-e^{-\sigma_i\delta_i}$ of the light that reaches it. The <b>transmittance</b> $T_i$ is what is left after all samples in front:</p>
+<div class="key">$$C=\sum_{i}T_i\,a_i\,\mathbf c_i,\qquad T_i=\prod_{j<i}(1-a_j)$$</div>
+<div class="ex"><h4>Three samples</h4><p>$a=(0.1,\ 0.6,\ 0.9)$. Then $T=(1,\ 0.9,\ 0.36)$, and the weights are $0.1,\ 0.54,\ 0.324$. Together 0.964: the remaining 3.6 per cent of the light go through. The second sample decides most of the colour.</p></div>
+<p>Everything is differentiable. The error between the computed and the photographed colour flows back into the network. Places where several photos agree on a colour become dense.</p>
+<div class="demo" id="d-ray"><h4>Along one ray</h4><p class="hint">Make the fog in front denser. When does the red wall disappear?</p><div class="body"></div></div>
+<h3 id="posenc">Fine detail</h3>
+<p>Fed with plain coordinates, the network learns only a soft picture. If each coordinate is first turned into sine and cosine waves of growing frequency, it learns sharp details. You know this trick from the positions in a transformer.</p>
+<p>The price: about 640,000 rays with 256 evaluations each, 164 million passes for one picture, and in the first version one to two days of training for each scene.</p>
+{{M:nerf}}
+{{Q:transq}}
+{{Q:nerfq}}
+</section>
+<section id="splat">
+<h2>Gaussian splatting</h2>
+<h3 id="blobs">Millions of small clouds</h3>
+<p>In 2023 a different way took over. The scene consists of millions of small, soft ellipsoids (<b>Gaussians</b>), each with position, shape, colour and opacity. To draw a picture they are projected to the image plane, sorted by depth and laid over each other with the same formula as above. No network has to be asked, so this runs in real time in full HD. The start is the point cloud from structure from motion. During training, Gaussians are split, copied or removed where needed.</p>
+<p>It needs much more memory than a NeRF, often hundreds of megabytes, and like NeRF it knows nothing about what no camera has seen.</p>
+{{M:splat}}
+{{Q:splatq}}
+</section>
+<section id="cases">
+<h2>Where it matters</h2>
+<h3 id="lidar">Laser or cameras?</h3>
+<p>Cars that drive by themselves measure depth in different ways. A laser scanner gives exact distances also at night but few points on far objects, and costs more. Cameras are cheap and see colours and signs, but the depth has to be computed or guessed, and the guess is weakest for things never seen in training. A flat picture of a road painted on a wall fools a single camera. A laser is not impressed by it. Many systems therefore combine both.</p>
+<h3 id="walk">Scenes from a phone</h3>
+<p>Estate agents, museums and online maps let you walk through places that were only filmed. Where it fails is typical: mirrors and glass, because the same place has a different colour from each side in ways the model cannot explain, moving people, and corners that were not filmed. A good capture goes around the object in circles with much overlap and constant light.</p>
+{{Q:wallq}}
+</section>
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Why does PointNet use max pooling?</h4>
+<p>The points have no order, so the result must be the same for every permutation. A symmetric function such as the maximum gives this. It also makes the network robust, because only the critical points determine the result.</p></div>
+<div class="qa"><h4>Explain NeRF.</h4>
+<p>A small network maps a place and a viewing direction to colour and density. For a pixel one samples along the ray and adds up the colours, weighted by density and by the light that still gets through. The difference to real photos trains the network. In this way one gets new views of the scene.</p></div>
+<div class="qa"><h4>NeRF or Gaussian splatting?</h4>
+<p>Splatting renders in real time and trains in minutes, and it is easy to edit. It needs more memory. NeRF is compact and continuous. For viewing scenes I would choose splatting today.</p></div>
+<div class="qa"><h4>Why can one camera not give the scale?</h4>
+<p>If the whole scene and all distances are enlarged by the same factor, the picture stays the same. One needs a known length, a second camera at a known distance, or knowledge about usual sizes.</p></div>
+<div class="qa"><h4>Voxels or points for laser data?</h4>
+<p>Points keep the exact positions and are sparse. Voxels allow fast convolutions, but most of them are empty. In practice one uses sparse voxels or pillars, which combine both.</p></div>
+</section>
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

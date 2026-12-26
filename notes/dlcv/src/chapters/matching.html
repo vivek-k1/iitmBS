@@ -1,0 +1,89 @@
+<!-- Sources: course slides "Feature matching", "Hough transform", "Bag-of-words and VLAD", "Image descriptor matching", "Pyramid matching"; Fischler and Bolles, RANSAC, 1981; Lowe 2004 (ratio 0.8 rejects 90 % of false, under 5 % of correct matches); Sivic and Zisserman, Video Google, ICCV 2003; Jegou et al, VLAD, CVPR 2010; Lazebnik et al, Spatial pyramid matching, CVPR 2006; Grauman and Darrell 2005.
+RANSAC failure probability (1 - w^n)^k. Example: 20 points, 5 inliers, n = 2, k = 2: (1 - 1/16)^2 = 0.8789 (drawing with replacement). VLAD size K x d. -->
+<section id="pairs">
+<h2>From descriptors to pairs</h2>
+<h3 id="nearest">Nearest neighbour</h3>
+<p>For each descriptor in the first picture, look for the most similar one in the second, usually by Euclidean distance. This always finds something, even if the point is not visible in the second picture at all. So a nearest neighbour is only a suggestion.</p>
+<h3 id="ratio">The ratio test</h3>
+<p>A fixed limit on the distance does not work well, because some descriptors are common and others rare. Lowe compares the best distance ($d_1$) with the second best ($d_2$):</p>
+<div class="key">$$\frac{d_1}{d_2}<0.8$$</div>
+<p>If the best match is right, the second best is some unrelated point and clearly worse. If two candidates are almost equally good, as with the windows of a facade, nobody knows which one is right, and the point is dropped. A second simple check is to match in both directions and keep only pairs that choose each other.</p>
+{{M:pairs}}
+{{Q:ratioq}}
+</section>
+<section id="ransac">
+<h2>RANSAC</h2>
+<h3 id="outliers">Why least squares fails</h3>
+<p>Some matches are still wrong. Fitting a model to all of them by least squares does not help, because one gross error pulls the whole fit towards it. The errors are squared, so the wrong points shout loudest.</p>
+<h3 id="loop">Guess, count, repeat</h3>
+<p><b>RANSAC</b> (random sample consensus) turns this around:</p>
+<ol><li>Draw the smallest number of points ($n$) that fixes the model: 2 for a line, 4 pairs for a homography.</li><li>Fit the model to these points.</li><li>Count how many other points agree with it within a tolerance. These are the <b>inliers</b>.</li><li>Repeat, and keep the model with the most inliers.</li><li>At the end, fit it once more to all its inliers with least squares.</li></ol>
+<h3 id="howmany">How many tries?</h3>
+<p>Let $w$ be the share of inliers. A sample is clean with probability $w^n$. All $k$ samples contain at least one wrong point with probability</p>
+<div class="key">$$(1-w^n)^k$$</div>
+<p>To succeed with probability $p$, solve for $k$:</p>
+<div class="key">$$k=\frac{\log(1-p)}{\log(1-w^n)}$$</div>
+<div class="ex"><h4>A homography with half the matches wrong</h4><p>With $w=0.5$ and $n=4$ a sample is clean in $0.5^4=0.0625$ of the cases. For $p=0.99$ this needs $\log0.01/\log0.9375=71.4$, so 72 tries. The number of points does not appear in the formula, only their quality.</p></div>
+<div class="demo" id="d-ransac"><h4>Fit a line through a mess</h4><p class="hint">Least squares gives the dashed line. How many random samples does RANSAC need to find the real one?</p><div class="body"></div></div>
+{{M:ransac}}
+{{Q:ransacq}}
+{{Q:failq}}
+</section>
+<section id="hough">
+<h2>The Hough transform</h2>
+<h3 id="vote">Let every point vote</h3>
+<p>Another way to find a line among many points: each point votes for all lines that pass through it. A line is written with its angle ($\theta$) and its distance from the origin ($\rho$), because slope and intercept fail for vertical lines:</p>
+<div class="key">$$\rho=x\cos\theta+y\sin\theta$$</div>
+<p>A single point gives a wave in the plane of $(\theta,\rho)$. Points on one line give waves that cross in one place. Count the votes in a grid, and the highest cells are the lines.</p>
+<div class="demo" id="d-hough"><h4>Points vote for lines</h4><p class="hint">Click a cell in the right picture. Which line does the brightest one stand for?</p><div class="body"></div></div>
+<h3 id="hvr">Hough or RANSAC?</h3>
+<p>Hough finds several lines at once and does not mind gaps or noise. But its grid grows with every parameter: a line has two, a circle three, an ellipse five. RANSAC copes with models of many parameters and finds one at a time.</p>
+{{M:hough}}
+{{Q:houghq}}
+</section>
+<section id="bow">
+<h2>Searching many pictures</h2>
+<h3 id="words">Bag of visual words</h3>
+<p>Matching a photo point by point with a million others takes too long. The way out comes from text search. Cluster millions of descriptors with k-means; each of the $K$ cluster centres is a <b>visual word</b>. For a new picture, assign each descriptor to its nearest word and count. The picture is now a histogram of length $K$, however many descriptors it had:</p>
+<div class="key">$$\text{1000 descriptors of length 128}\;\longrightarrow\;\text{one vector of length }K$$</div>
+<p>Words that occur everywhere say little, so they get a small weight, as in text search (tf-idf). An inverted file lists for each word the pictures that contain it, and only these need to be compared.</p>
+<div class="demo" id="d-bow"><h4>A picture as a word count</h4><p class="hint">Shuffle the parts of the picture. What does the histogram notice?</p><div class="body"></div></div>
+<h3 id="vlad">VLAD: what is left over</h3>
+<p>Counting throws away how well a descriptor fits its word. <b>VLAD</b> adds up the differences between the descriptors and their word:</p>
+<div class="key">$$\mathbf v_k=\sum_{\mathbf x\,\to\,\mathbf c_k}(\mathbf x-\mathbf c_k),\qquad\text{length }K\cdot d$$</div>
+<p>With far fewer words, 64 instead of tens of thousands, it describes a picture better than counts do.</p>
+<h3 id="spatial">Bring the layout back</h3>
+<p>A bag has no order: sky below and grass above would look the same. <b>Spatial pyramid matching</b> divides the picture into $1\times1$, $2\times2$ and $4\times4$ fields, makes a histogram in each, and joins them. That is 21 histograms. Matches in small fields count more than matches in the whole picture. Two histograms are compared by their overlap, the sum of the smaller value in each bin (histogram intersection).</p>
+{{M:bow}}
+{{Q:bowq}}
+</section>
+<section id="cases">
+<h2>Where it matters</h2>
+<h3 id="pano">The panorama in your phone</h3>
+<p>Panorama software, in the form that Brown and Lowe described in 2007, uses this chapter from beginning to end: describe points, find neighbours, use RANSAC to fit a homography, and decide from the number of inliers whether two photos belong together at all. It could even sort a mixed folder into its panoramas without help.</p>
+<h3 id="loop2">Have I been here before?</h3>
+<p>A robot that maps a building drifts: small errors add up, and after a long loop its map no longer closes. A bag of visual words tells it quickly which earlier picture looks like the current one. RANSAC then confirms the match, and the whole map is corrected at once. A false match here bends the map badly, which is why the geometric check is never skipped.</p>
+{{Q:loopq}}
+</section>
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>When is RANSAC better than least squares?</h4>
+<p>When the data contain gross errors. Least squares uses every point, and squared errors give the wrong ones the most influence. RANSAC looks for the largest group that agrees and ignores the rest. Afterwards I would refine the result with least squares on this group.</p></div>
+<div class="qa"><h4>How do you choose the number of iterations?</h4>
+<p>From the share of inliers, the sample size and the success probability I want: k is log(1 − p) over log(1 − w to the n). Since I do not know w, I start with a pessimistic value and lower the number whenever a better model shows a higher share.</p></div>
+<div class="qa"><h4>What does the ratio test do, and when does it hurt?</h4>
+<p>It accepts a match only if the best candidate is clearly better than the second. That removes ambiguous points. On repeated patterns such as windows or tiles it also removes many correct matches, and then I need geometry to decide.</p></div>
+<div class="qa"><h4>How does VLAD differ from a bag of words?</h4>
+<p>The bag counts how many descriptors fall to each word. VLAD sums how they differ from it, so it keeps direction and distance. It is longer per word, K times d, but needs far fewer words.</p></div>
+<div class="qa"><h4>What replaced these methods?</h4>
+<p>For describing whole pictures, embeddings from trained networks. For matching points, learned detectors and matchers such as SuperPoint and SuperGlue. RANSAC is still there at the end in most systems, because geometry has to be checked either way.</p></div>
+</section>
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

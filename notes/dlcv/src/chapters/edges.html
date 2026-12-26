@@ -1,0 +1,77 @@
+<!-- Sources: course slides "Edge detection"; Canny, A computational approach to edge detection, IEEE PAMI 1986; Marr and Hildreth 1980; Szeliski chapter 7.
+Order: smooth, gradient magnitude and direction, non-maximum suppression across the edge (along the gradient), double threshold, hysteresis. High threshold up: fewer false positives, more false negatives. Large sigma: coarse edges only. -->
+<section id="grad">
+<h2>The gradient</h2>
+<h3 id="deriv">Derivatives on a grid</h3>
+<p>Walk along one row of a picture and note the brightness. In flat areas it stays, at the border of the house it jumps. The derivative is large at the jump and near zero elsewhere. On a grid the derivative is a difference of neighbours, $\frac{I[y,x+1]-I[y,x-1]}{2}$, which is a correlation with $\frac12(-1,0,1)$.</p>
+<p>The <b>Sobel</b> kernels take this difference and smooth a little across it. $I_x$ reacts to vertical edges and $I_y$ to horizontal ones:</p>
+<div class="key">$$S_x=\begin{pmatrix}-1&0&1\\-2&0&2\\-1&0&1\end{pmatrix},\qquad S_y=\begin{pmatrix}-1&-2&-1\\0&0&0\\1&2&1\end{pmatrix}$$</div>
+<h3 id="magdir">Strength and direction</h3>
+<p>Together they form the <b>gradient</b> $\nabla I=(I_x,I_y)$. It points where the brightness rises fastest, which is straight across the edge, not along it.</p>
+<div class="key">$$|\nabla I|=\sqrt{I_x^2+I_y^2},\qquad \theta=\operatorname{atan2}(I_y,I_x)$$</div>
+<div class="ex"><h4>One pixel</h4><p>All three rows of a patch read 20, 30, 50. Then $I_x=1\cdot(50-20)+2\cdot(50-20)+1\cdot(50-20)=120$ and $I_y=0$. The strength is 120 and the gradient points to the right. The edge itself runs from top to bottom.</p></div>
+<h3 id="smoothfirst">Smooth first</h3>
+<p>Noise makes neighbours differ everywhere, so the raw derivative of a noisy row is a mess. Blur first, then differentiate. Both are convolutions, so the order of combining does not matter, and one filter is enough: the derivative of a Gaussian.</p>
+<div class="key">$$\frac{\partial}{\partial x}(G_\sigma*I)=\left(\frac{\partial G_\sigma}{\partial x}\right)*I$$</div>
+<div class="demo" id="d-line"><h4>One row of the picture</h4><p class="hint">Add noise, then blur. Which edges come back first?</p><div class="body"></div></div>
+{{M:grad}}
+{{Q:sobelq}}
+</section>
+<section id="second">
+<h2>Second derivatives</h2>
+<h3 id="log">Laplacian of Gaussian</h3>
+<p>Where the first derivative has a peak, the second one crosses zero. The <b>Laplacian</b> adds the second derivatives in both directions, $\nabla^2I=I_{xx}+I_{yy}$, and with a blur built in it becomes the <b>Laplacian of Gaussian</b> (LoG). Edges are its zero crossings.</p>
+<p>One kernel does the whole job, and the crossings form closed lines. But it gives no direction, it is even more sensitive to noise, and it cuts corners. It can be approximated by the difference of two Gaussians (DoG), which is cheaper and returns in the search for keypoints.</p>
+{{M:second}}
+{{Q:logq}}
+</section>
+<section id="canny">
+<h2>The Canny detector</h2>
+<h3 id="goals">What a good detector must do</h3>
+<p>John Canny wrote down three wishes in 1986: find the real edges and only these, place them where they are, and answer once for each edge. His method is still the usual one.</p>
+<h3 id="steps">The five steps</h3>
+<ol>
+<li><b>Smooth</b> with a Gaussian.</li>
+<li><b>Gradient</b>: compute strength and direction at every pixel.</li>
+<li><b>Non-maximum suppression</b>: compare each pixel with its two neighbours along the gradient, that is, across the edge. Keep it only if it is the strongest. Thick ridges become lines of one pixel.</li>
+<li><b>Double threshold</b>: above the high threshold a pixel is strong, between the two it is weak, below the low one it is dropped.</li>
+<li><b>Hysteresis</b>: a weak pixel is kept only if a chain of weak pixels links it to a strong one.</li>
+</ol>
+<p>One threshold alone has to choose: high, and outlines break into pieces, or low, and noise comes in. With two, a strong part of an outline vouches for its faint continuation.</p>
+<div class="demo" id="d-canny"><h4>Canny, step by step</h4><p class="hint">Go through the steps. Which one makes the lines thin, and which one rescues faint outlines?</p><div class="body"></div></div>
+<h3 id="tune">Three knobs</h3>
+<p>A larger $\sigma$ removes noise and fine detail, and only coarse edges remain, slightly out of place. A higher high threshold gives fewer false edges and misses more real ones. The low threshold is often set to between a third and a half of the high one.</p>
+{{M:canny}}
+{{Q:threshq}}
+{{Q:nmsq}}
+</section>
+<section id="cases">
+<h2>Where it matters</h2>
+<h3 id="lanes">Lane lines</h3>
+<p>Early lane assistants looked for pairs of bright-to-dark edges in the lower part of the picture and fitted lines through them. That works on a clean motorway. Shadows, tar seams and old markings are edges too, and in snow the lines are gone. An edge detector says where something changes, not what it is. Today a network marks the lane, but the fitted line that comes afterwards is much the same.</p>
+<h3 id="factory">Measuring parts</h3>
+<p>In factories edges are still first choice for measuring. A part lies in front of a bright plate, the camera and the light never move, and the position of an edge can be found to a fraction of a pixel by fitting a curve to the peak of the gradient. No training data are needed, and the error can be stated.</p>
+{{Q:sceneq}}
+</section>
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Walk me through the Canny detector.</h4>
+<p>Smooth with a Gaussian to suppress noise. Compute the gradient strength and direction. Thin the ridges by keeping only pixels that are the maximum along the gradient. Sort the rest into strong, weak and nothing with two thresholds. Finally keep weak pixels that are connected to strong ones.</p></div>
+<div class="qa"><h4>Along which direction does non-maximum suppression compare?</h4>
+<p>Along the gradient, which is perpendicular to the edge. If I compared along the edge, I would delete neighbours that belong to the same edge and get dots instead of a line.</p></div>
+<div class="qa"><h4>How do you choose sigma?</h4>
+<p>By the size of the detail I need. A small sigma keeps fine texture and noise, a large one leaves only the big outlines and shifts them a little, mostly at corners. I would look at a few typical pictures, and if both scales matter, run it at several.</p></div>
+<div class="qa"><h4>Do CNNs still use edges?</h4>
+<p>The first layer of many trained CNNs contains filters that look like oriented edge and colour detectors. Nobody put them there, they came out of the training. So the idea is alive, but the later layers decide which edges matter for the task.</p></div>
+<div class="qa"><h4>When would you use Canny instead of a network today?</h4>
+<p>When the scene is controlled, I need exact positions, there are no labels, and I must explain the result, as in measuring parts. In open scenes edges alone do not tell objects from shadows, and I would use a learned method.</p></div>
+</section>
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

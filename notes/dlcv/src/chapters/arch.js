@@ -1,0 +1,17 @@
+/* Errors and sizes */
+(()=>{
+  const D=[['AlexNet',2012,61.1,56.5,8,.71],['VGG-16',2014,138.4,71.6,16,15.5],['GoogLeNet',2014,6.6,69.8,22,1.5],['ResNet-18',2015,11.7,69.8,18,1.8],['ResNet-50',2015,25.6,76.1,50,4.1],['ResNet-152',2015,60.2,78.3,152,11.5],['DenseNet-121',2017,8,74.4,121,2.8]],pic=svg(460,270,'Accuracy against size'),m=say();let ax=0,c=3;
+  function draw(){const k=ax?5:2,mx=ax?17:150,X=v=>50+v/mx*390,Y=v=>230-(v-54)/28*205;pic.replaceChildren(S('path',{class:'axis',d:'M50 12V230H450'}),...[60,70,80].map(v=>S('text',{x:44,y:Y(v)+5,class:'tick','text-anchor':'end'},String(v))),S('text',{x:448,y:262,class:'tick','text-anchor':'end'},ax?'billion MACs':'million parameters'),S('text',{x:56,y:20,class:'tick'},'top-1 accuracy, %'),...(ax?[5,10,15]:[50,100,150]).map(v=>S('text',{x:X(v),y:246,class:'tick','text-anchor':'middle'},String(v))),
+      ...D.flatMap((d,i)=>{const g=S('g',{class:'knob',tabindex:0,role:'button','aria-label':d[0]});g.append(S('circle',{cx:X(d[k]),cy:Y(d[3]),r:i===c?9:6.5,class:i===c?'f-o':'f-b'}));g.addEventListener('click',()=>{c=i;draw()});g.addEventListener('keydown',e=>{if(e.key==='Enter'){c=i;draw()}});return[g,...(i===c?[S('text',{x:X(d[k])+(X(d[k])>330?-13:13),y:Y(d[3])+(d[3]>75?24:5),class:'lab strong','text-anchor':X(d[k])>330?'end':'start'},d[0])]:[])]}));
+    const d=D[c];m.textContent=`${d[0]} (${d[1]}): ${d[4]} layers, ${d[2]} million parameters, ${d[5]} billion MACs, top-1 accuracy ${d[3]} per cent for a single crop.`}
+  body('d-err').append(imTabs('Horizontal axis',['Parameters','Operations'],i=>{ax=i;draw()}),el('div',{style:'max-width:540px'},pic),m);draw();
+})();
+/* With and without a shortcut */
+(()=>{
+  const pic=svg(460,200,'Size of the gradient in each layer'),m=say(),n=24;let L=20,sc=.8;
+  const run=res=>{const R=imRnd(5),J=[];let x=Array.from({length:n},()=>imNorm(R));for(let l=0;l<L;l++){const W=Array.from({length:n},()=>Array.from({length:n},()=>imNorm(R)*sc*(res?.35:1)/Math.sqrt(n))),z=W.map(w=>w.reduce((s,v,i)=>s+v*x[i],0));J.push([W,z.map(v=>1-Math.tanh(v)**2)]);x=z.map((v,i)=>Math.tanh(v)+(res?x[i]:0))}let g=Array.from({length:n},()=>imNorm(R)/Math.sqrt(n));const o=[Math.hypot(...g)];for(let l=L-1;l>=0;l--){const[W,d]=J[l],h=new Array(n).fill(0);for(let i=0;i<n;i++)for(let j=0;j<n;j++)h[j]+=W[i][j]*d[i]*g[i];g=res?h.map((v,i)=>v+g[i]):h;o.unshift(Math.hypot(...g))}return o};
+  function draw(){const a=run(false),b=run(true),X=i=>56+i/L*380,Y=v=>14+Math.max(0,Math.min(1,(1-Math.log10(v+1e-12))/9))*150,p=o=>'M'+o.map((v,i)=>X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('L');
+    pic.replaceChildren(S('path',{class:'axis',d:'M56 10V168H440'}),S('path',{class:'c-o',fill:'none',d:p(a)}),S('path',{class:'c-b',fill:'none',d:p(b)}),...[['1',1],['10⁻⁴',1e-4],['10⁻⁸',1e-8]].map(([t,v])=>S('text',{x:50,y:Y(v)+5,class:'tick','text-anchor':'end'},t)),S('text',{x:56,y:190,class:'tick'},'first layer'),S('text',{x:440,y:190,class:'tick','text-anchor':'end'},'last layer'),S('text',{x:436,y:140,class:'cb','text-anchor':'end'},'with shortcuts'),S('text',{x:436,y:160,class:'co','text-anchor':'end'},'plain'));
+    m.textContent=`Gradient that reaches the first layer: ${imPow(a[0])} without and ${imPow(b[0],2)} with shortcuts. `+(a[0]<1e-3?'The plain network has almost lost it.':'At this depth both still get something.')}
+  body('d-res').append(el('div',{style:'max-width:540px'},pic),slider('Number of layers',2,60,1,L,v=>String(v),v=>{L=v;draw()}),slider('Weight scale',.4,1.1,.05,sc,v=>v.toFixed(2),v=>{sc=v;draw()}),m);draw();
+})();

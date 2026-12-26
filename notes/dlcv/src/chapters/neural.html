@@ -1,0 +1,108 @@
+<!-- Sources: course slides "Neural networks: a review", "Feedforward neural networks and backpropagation"; Goodfellow, Bengio, Courville, Deep Learning, 2016, chapters 6 and 8; Rumelhart, Hinton, Williams 1986; Nair and Hinton 2010 (ReLU); LeCun et al 1998 (cheque reading).
+Check: w=2, x=1, b=-2, sigma, t=1: z=0, y=.5, dL/dw = 2(y-t) y(1-y) x = -0.25. tanh(x) = 2 sigma(2x) - 1. -->
+<section id="neuron">
+<h2>One neuron</h2>
+<h3 id="sum">Weighted sum, then a bend</h3>
+<p>A neuron multiplies each input ($x_i$) by a weight ($w_i$), adds a bias ($b$), and passes the sum through an activation function ($a$):</p>
+<div class="key">$$z=\mathbf w^\top\mathbf x+b,\qquad h=a(z)$$</div>
+<p>The weights say which inputs count and in which direction, the bias shifts the point where the neuron begins to respond. Compare this with a filter: a filter at one place is exactly such a weighted sum of pixels.</p>
+<div class="ex"><h4>By hand</h4><p>Inputs $(2,-1,3)$, weights $(0.5,\,1,\,-0.2)$, bias 0.4. Then $z=1-1-0.6+0.4=-0.2$. A ReLU gives 0, a sigmoid gives $\frac1{1+e^{0.2}}=0.450$.</p></div>
+<h3 id="mcp">Where it began: the threshold neuron</h3>
+<p>In 1943 Warren McCulloch and Walter Pitts described a neuron with inputs of 0 or 1 and no learned weights. It <b>fires</b> (gives 1) when enough inputs are on:</p>
+<div class="key">$$y=\begin{cases}1&\text{if }\sum_ix_i\ge\theta\\0&\text{otherwise}\end{cases}$$</div>
+<p>The threshold ($\theta$) alone decides what it computes. An input can also be <b>inhibitory</b>: if it is on, the neuron stays silent, whatever the others say.</p>
+<div class="scroll"><table class="nums"><thead><tr><th>Function</th><th>Inputs</th><th>Threshold</th></tr></thead><tbody><tr><td>AND of $n$ inputs</td><td>all normal</td><td>$n$</td></tr><tr><td>OR</td><td>all normal</td><td>1</td></tr><tr><td>At least two of three</td><td>all normal</td><td>2</td></tr><tr><td>NOT</td><td>one inhibitory</td><td>0</td></tr><tr><td>NOR</td><td>all inhibitory</td><td>0</td></tr><tr><td>$x_1$ and not $x_2$</td><td>$x_2$ inhibitory</td><td>1</td></tr><tr><td>XOR</td><td></td><td>impossible with one neuron</td></tr></tbody></table></div>
+<h3 id="plearn">The perceptron learns</h3>
+<p>Frank Rosenblatt's <b>perceptron</b> (1958) gave each input a weight and a rule to find it. Its activation is a step: 1 if $\mathbf w^\top\mathbf x\ge0$, else 0. The bias is the weight of an extra input that is always 1. Go through the examples, and change the weights only after a mistake:</p>
+<div class="key">$$\mathbf w\leftarrow\mathbf w+(t-y)\,\mathbf x$$</div>
+<p>If the answer should be 1 and was 0, the input is added, in the opposite case it is subtracted. If a line can separate the classes, the rule finds one after a finite number of mistakes. If not, it never comes to rest. Its step has the slope 0 almost everywhere, so gradient descent cannot train it. That is why later networks use a smooth or at least sloping activation function.</p>
+<h3 id="linear">What one neuron can not do</h3>
+<p>The border between "on" and "off" is where $\mathbf w^\top\mathbf x+b=0$: a straight line, or a plane in more dimensions. AND and OR can be separated by one line. For XOR, where exactly one of two inputs is on, no line exists. This was known in the 1960s and slowed the field down for years, although two layers already solve it.</p>
+<div class="demo" id="d-xor"><h4>One line is not enough</h4><p class="hint">Try to separate the four points with one neuron. Then switch the hidden layer on.</p><div class="body"></div></div>
+{{M:neuron}}
+{{Q:mcpq}}
+{{Q:plq}}
+{{Q:zq}}
+</section>
+<section id="activ">
+<h2>Activation functions</h2>
+<h3 id="which">The usual ones</h3>
+<div class="scroll"><table class="nums"><thead><tr><th>Name</th><th>Formula</th><th>Range</th><th>Derivative</th></tr></thead><tbody>
+<tr><td>Sigmoid</td><td>$\sigma(z)=\frac{1}{1+e^{-z}}$</td><td>0 to 1</td><td>$\sigma(1-\sigma)\le0.25$</td></tr>
+<tr><td>tanh</td><td>$2\sigma(2z)-1$</td><td>−1 to 1</td><td>$1-\tanh^2z\le1$</td></tr>
+<tr><td>ReLU</td><td>$\max(0,z)$</td><td>from 0</td><td>0 or 1</td></tr>
+<tr><td>Leaky ReLU</td><td>$\max(0.01z,z)$</td><td>all</td><td>0.01 or 1</td></tr>
+<tr><td>Softplus</td><td>$\ln(1+e^z)$</td><td>above 0</td><td>$\sigma(z)$</td></tr></tbody></table></div>
+<p>Without an activation function, layers collapse: $W_2(W_1\mathbf x)=(W_2W_1)\mathbf x$ is again one linear layer, however many you stack.</p>
+<h3 id="sat">Saturation and dead neurons</h3>
+<p>For large $|z|$ the sigmoid is flat and its derivative almost 0. The neuron is <b>saturated</b>, and no blame passes through it. Even at best the derivative is 0.25, so ten layers shrink a gradient by at least $0.25^{10}$, about one millionth. The ReLU passes gradients unchanged when it is on, and it is cheap. Its weakness is the other side: a neuron that is off for every input gets no gradient and never comes back. The leaky version keeps a small slope there.</p>
+<div class="demo" id="d-act"><h4>Activation functions</h4><p class="hint">Move the input to 4. Which functions still have a slope worth mentioning?</p><div class="body"></div></div>
+{{M:activ}}
+{{Q:satq}}
+</section>
+<section id="layers">
+<h2>Layers</h2>
+<h3 id="matrixform">A layer is a matrix</h3>
+<p>Many neurons that look at the same inputs form a layer. Written with a matrix, each layer is one line:</p>
+<div class="key">$$\mathbf h^{(l)}=a\big(W^{(l)}\mathbf h^{(l-1)}+\mathbf b^{(l)}\big)$$</div>
+<p>A layer from $n$ inputs to $m$ neurons has $n\cdot m$ weights and $m$ biases. A network with one wide enough hidden layer can approximate any continuous function on a bounded region (universal approximation). This says that suitable weights exist, not that training will find them, and depth usually needs far fewer neurons.</p>
+{{M:layers}}
+{{Q:paramq}}
+</section>
+<section id="loss">
+<h2>Measuring the mistake</h2>
+<h3 id="softmax">Softmax and cross-entropy</h3>
+<p>For classification the last layer gives one number per class, the <b>logits</b> ($z_c$). Softmax turns them into probabilities, and the <b>cross-entropy</b> loss is the negative logarithm of the probability given to the true class ($t$):</p>
+<div class="key">$$p_c=\frac{e^{z_c}}{\sum_je^{z_j}},\qquad L=-\ln p_t$$</div>
+<p>If the network gives the right class a probability of 1, the loss is 0. If it gives it 0.01, the loss is 4.6. A confident mistake is expensive. The gradient is as simple as it can be: $\frac{\partial L}{\partial z_c}=p_c-1$ for the true class and $p_c$ for the others.</p>
+<p>For numbers instead of classes one uses the squared error, $L=(y-t)^2$.</p>
+<h3 id="codesoft">In code</h3>
+<p>In PyTorch, <code>softmax(z, dim=1)</code> makes each <b>row</b> of a batch of shape (pictures, classes) add up to 1. With <code>dim=0</code> each column would add up to 1, across the pictures, which is meaningless here but raises no error. <code>nn.CrossEntropyLoss</code> takes the raw logits and applies the softmax itself. If you apply it before, too, training still runs, but the loss cannot reach 0 and learning gets slow.</p>
+{{M:loss}}
+{{Q:dimq}}
+{{Q:ceq}}
+</section>
+<section id="back">
+<h2>Backpropagation</h2>
+<h3 id="chain">The chain rule, from the end</h3>
+<p>How should one weight in the first layer change? It acts on the loss only through everything behind it. The chain rule multiplies the derivatives along the way. <b>Backpropagation</b> does this from the loss backwards and keeps the partial results, so all gradients together cost only about as much as a few forward passes.</p>
+<p>For each neuron define its share of the blame, $\delta=\frac{\partial L}{\partial z}$. Then two rules are enough:</p>
+<div class="key">$$\delta^{(l)}=\big(W^{(l+1)\top}\delta^{(l+1)}\big)\odot a'(\mathbf z^{(l)}),\qquad \frac{\partial L}{\partial W^{(l)}}=\delta^{(l)}\,\mathbf h^{(l-1)\top}$$</div>
+<div class="ex"><h4>One neuron, one step</h4><p>Take $y=\sigma(wx+b)$ with $w=1$, $x=2$, $b=-2$ and target $t=0$, loss $(y-t)^2$. Forward: $z=0$, $y=0.5$, $L=0.25$. Backward: $\frac{\partial L}{\partial y}=2(0.5-0)=1$, $\frac{\partial y}{\partial z}=0.5\cdot0.5=0.25$, $\frac{\partial z}{\partial w}=2$. Together $1\cdot0.25\cdot2=0.5$. The weight must go down.</p></div>
+<h3 id="branches">Where paths meet, gradients add</h3>
+<p>If a value is used in several places, its gradient is the sum of what comes back from each. This rule will explain shared weights in convolutions, recurrent networks, and the shortcut of a ResNet.</p>
+<div class="demo" id="d-bp"><h4>Follow the blame</h4><p class="hint">Change a weight in the first layer. Which gradients change with it?</p><div class="body"></div></div>
+{{M:back}}
+{{Q:gradq}}
+{{Q:branchq}}
+</section>
+<section id="cases">
+<h2>Where it matters</h2>
+<h3 id="cheques">Reading cheques</h3>
+<p>In the 1990s a team at Bell Labs around Yann LeCun trained networks with backpropagation to read handwritten digits. Their system was put into cheque-reading machines and, according to the authors, read several million cheques per day. It was a small network by today's measure, about 60,000 parameters, but it learned its filters from data instead of having them designed.</p>
+<h3 id="autodiff">You no longer write the backward pass</h3>
+<p>PyTorch and similar libraries record every operation of the forward pass and apply the chain rule automatically. What remains is to understand it: why memory grows with depth (all intermediate values are kept for the way back), why <code>optimizer.zero_grad()</code> is needed (gradients are added up), and why a forgotten <code>detach()</code> sends blame to places where it does not belong.</p>
+{{Q:zerogradq}}
+</section>
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Explain backpropagation without a formula.</h4>
+<p>The network makes a prediction and we measure how wrong it is. Then we go backwards: each layer is told how the loss would react to its output, and works out how the loss would react to its weights and to its input. The part for the input is passed on to the layer before. Nothing is computed twice, which is why it is fast.</p></div>
+<div class="qa"><h4>Why do we need nonlinear activations?</h4>
+<p>Because a stack of linear layers is one linear layer. Without a bend between them the network could draw only straight borders, whatever its depth.</p></div>
+<div class="qa"><h4>ReLU or sigmoid?</h4>
+<p>ReLU, or a relative of it, in hidden layers: its gradient is 1 when it is on, so it does not shrink over many layers, and it is cheap. A sigmoid belongs at the output if I need independent yes-or-no probabilities.</p></div>
+<div class="qa"><h4>Why cross-entropy and not squared error for classification?</h4>
+<p>With a sigmoid or softmax in front, the squared error has almost no gradient when the network is confidently wrong. The logarithm in the cross-entropy cancels the flat part, and the gradient is simply prediction minus target.</p></div>
+<div class="qa"><h4>How do you check a gradient you derived yourself?</h4>
+<p>With a numerical test. I change one weight by a small step in both directions, compare the difference of the losses divided by twice the step with my gradient, in double precision. If they agree to several digits, it is right.</p></div>
+</section>
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

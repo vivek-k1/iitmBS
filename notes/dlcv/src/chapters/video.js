@@ -1,0 +1,17 @@
+/* Which way does it move? */
+(()=>{
+  const N=80,V=imView(N,N,'Moving pattern seen through a round hole',280),D=el('div',{}),m=say();let k=0,a=20,t=0,run=null;const pat=[(x,y)=>.5+.45*Math.sin((x*.8+y*.6)*.75),(x,y)=>(Math.floor(x/9)+Math.floor(y/9))%2?.15:.9,(x,y)=>{const R=imRnd(((Math.floor(x/5)*73+Math.floor(y/5)*151)|0)+99);return R()}];
+  const fr=s=>{const u=Math.cos(a*Math.PI/180)*.8,v=Math.sin(a*Math.PI/180)*.8;return imBlur(imNew(N,N,(x,y)=>pat[k](x-u*s+500,y-v*s+500)),.8)};
+  function est(){const A=fr(t),B=fr(t+1),G=imGrad(A);let xx=0,xy=0,yy=0,xt=0,yt=0;for(let y=20;y<60;y++)for(let x=20;x<60;x++){const i=y*N+x,p=G.gx.d[i]/8,q=G.gy.d[i]/8,d=B.d[i]-A.d[i];xx+=p*p;xy+=p*q;yy+=q*q;xt+=p*d;yt+=q*d}const T=(xx+yy)/2,q=Math.sqrt(((xx-yy)/2)**2+xy*xy),l2=T-q,l1=T+q;let u,v;if(l2>l1*.02){const d=xx*yy-xy*xy;u=-(yy*xt-xy*yt)/d;v=-(xx*yt-xy*xt)/d}else{const g=Math.hypot(xx,xy)>Math.hypot(xy,yy)?[xx,xy]:[xy,yy],n=Math.hypot(...g),e=[g[0]/n,g[1]/n],s=-(e[0]*xt+e[1]*yt)/l1;u=s*e[0];v=s*e[1]}return{u,v,l1,l2}}
+  function draw(){V.draw(imNew(N,N,(x,y)=>Math.hypot(x-40,y-40)<34?fr.c.d[y*N+x]:.55))}
+  function upd(txt){fr.c=fr(t);draw();const e=est(),ar=(u,v,c)=>S('path',{d:`M40 40l${(u*28).toFixed(1)} ${(v*28).toFixed(1)}`,stroke:`var(${c})`,'stroke-width':2.2}),w=[Math.cos(a*Math.PI/180)*.8,Math.sin(a*Math.PI/180)*.8];V.sv.replaceChildren(ar(...w,'--g'),ar(e.u,e.v,'--o'));const an=(Math.atan2(e.v,e.u)*180/Math.PI+360)%360,df=Math.abs(((an-a+540)%360)-180);
+    D.replaceChildren(imDl([['True direction (green)',a+'°'],['Estimate in the window (orange)',an.toFixed(0)+'°'],['Eigenvalues',e.l1.toFixed(1)+' and '+e.l2.toFixed(1)]]));m.textContent=e.l2<=e.l1*.02?'Stripes: only the motion across them can be measured. The orange arrow always points across the stripes. This is the aperture problem.':df<12?'With structure in two directions the estimate is right.':'The estimate is rough here.'}
+  const pl=btn('Play',()=>{if(run){clearInterval(run);run=null;pl.textContent='Play';return}pl.textContent='Stop';run=setInterval(()=>{t+=1;fr.c=fr(t);draw()},60)});
+  body('d-flow').append(imTabs('Pattern',['Stripes','Chess board','Speckles'],i=>{k=i;upd()}),el('div',{class:'imr'},V.n,el('div',{style:'flex:1 1 220px'},D)),slider('True direction',0,355,5,a,v=>v+'°',v=>{a=v;upd()}),row(pl),m);V.n.style.flex='0 1 280px';upd();
+})();
+/* One frame or many? */
+(()=>{
+  const A=[['swims in a pool',1,'The water gives it away.'],['opens a door',0,'Played backwards it is closing the door.'],['plays the piano',1,'Piano and hands are visible in every frame.'],['puts a cup on the table',0,'Picking it up looks the same in a single frame.'],['rides a horse',1,'Horse and rider are enough.'],['sits down',0,'Standing up has the same frames in reverse order.'],['nods',0,'One frame shows only a head.'],['plays football',1,'Pitch, ball and shirts are enough.']];let i=0,ok=0,n=0,done=false;const q=el('p',{style:'font-size:21px;margin:8px 0'}),m=say();
+  const draw=()=>{q.textContent='A person '+A[i][0]+'.';m.textContent=n?`${ok} of ${n} right so far.`:'Is one frame enough to name this action?'},ans=v=>{if(done)return;done=true;n++;const g=v===A[i][1];ok+=g;m.textContent=(g?'Right. ':'Not quite. ')+A[i][2]+' '+(A[i][1]?'One frame is enough.':'The order of the frames decides.')};
+  body('d-order').append(q,row(btn('One frame is enough',()=>ans(1),'btn quiet'),btn('The order matters',()=>ans(0),'btn quiet')),row(btn('Next action',()=>{i=(i+1)%A.length;done=false;draw()})),m);draw();
+})();

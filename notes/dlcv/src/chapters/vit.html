@@ -1,0 +1,84 @@
+<!-- Not in the older slides: from the papers. Dosovitskiy et al, An image is worth 16x16 words, ICLR 2021 (ViT-B: 12 layers, d 768, MLP 3072, 12 heads, 86 M; JFT-300M); Touvron et al, DeiT, ICML 2021; Liu et al, Swin transformer, ICCV 2021 (window 7, shift 3, patch merging, cost formulas); Raghu et al, Do vision transformers see like CNNs?, NeurIPS 2021; Darcet et al, Registers, ICLR 2024.
+Counts: patch projection 16*16*3*768 + 768 = 590,592. Tokens 224/16 = 14 -> 196 + 1. One encoder block ViT-B with bias: attention 4*(768^2+768) = 2,362,368; MLP 768*3072+3072 + 3072*768+768 = 4,722,432; two norms 3072; sum 7,087,872. -->
+<section id="patch">
+<h2>From pixels to tokens</h2>
+<h3 id="tiles">Patches as words</h3>
+<p>Pixels are too many to be tokens. The <b>vision transformer</b> (ViT) cuts the picture into square patches of side $P$:</p>
+<div class="key">$$N=\frac{H\cdot W}{P^2}\ \text{patches, each a vector of length }P^2\cdot C$$</div>
+<p>With $224\times224$ pixels and $P=16$ there are $14\cdot14=196$ patches, each with $16\cdot16\cdot3=768$ numbers.</p>
+<h3 id="project">The way into the encoder</h3>
+<ol><li><b>Cut</b> the picture into patches and flatten each.</li><li><b>Project</b> each with one shared matrix $E$ to the width $D$ of the model. This is the same as a convolution with kernel $P$ and stride $P$.</li><li>Put a learned <b>class token</b> in front. It belongs to no patch and collects what is needed for the answer.</li><li><b>Add</b> a learned position vector to each token.</li><li>Send everything through the transformer <b>encoder</b>.</li><li>Take the class token from the last layer and classify it with a small <b>head</b>.</li></ol>
+<div class="key">$$\mathbf z_0=[\mathbf x_{\text{class}};\,\mathbf x_1E;\,\dots;\,\mathbf x_NE]+E_{\text{pos}}$$</div>
+<div class="demo" id="d-patch"><h4>From picture to tokens</h4><p class="hint">Halve the patch size. What happens to the number of tokens, and what to the attention?</p><div class="body"></div></div>
+{{M:patch}}
+{{Q:tokq}}
+{{Q:orderq}}
+</section>
+<section id="enc2">
+<h2>Inside the encoder</h2>
+<h3 id="blockcount">One block, counted</h3>
+<p>All blocks have the same shape. Nothing gets smaller on the way: the number of tokens and their width stay the same from the first block to the last, unlike in a CNN. For ViT-Base ($D=768$, 12 blocks, 12 heads, MLP 3072), with biases:</p>
+<div class="scroll"><table class="nums"><thead><tr><th>Part</th><th>Parameters</th></tr></thead><tbody><tr><td>Attention: Q, K, V, output</td><td>$4(768^2+768)=2\,362\,368$</td></tr><tr><td>MLP: up and down</td><td>$2\cdot768\cdot3072+3072+768=4\,722\,432$</td></tr><tr><td>Two layer norms</td><td>$4\cdot768=3\,072$</td></tr><tr><td>One block</td><td>$7\,087\,872$</td></tr></tbody></table></div>
+<p>Twelve blocks make 85 million, plus the embedding. Two thirds of it sit in the MLPs. Unlike the attention scores, the weights do not depend on the number of patches; only the position vectors do.</p>
+<h3 id="resol">A different resolution</h3>
+<p>If the model is used with larger pictures, there are more patches than position vectors. The learned vectors are arranged as a grid and enlarged by interpolation. Fine-tuning at a higher resolution usually helps.</p>
+{{M:enc2}}
+{{Q:embq}}
+</section>
+<section id="bias">
+<h2>What a ViT does not know</h2>
+<h3 id="inductive">Inductive bias</h3>
+<p>A CNN is born with two assumptions: neighbours belong together, and a pattern means the same everywhere. A ViT has to learn both. Only cutting into patches says anything about the plane. In exchange every patch can look at every other one from the first layer on.</p>
+<p>This shows in the amount of data. Trained on ImageNet alone, with 1.3 million pictures, the first ViT was a few points behind a ResNet of similar size. After pretraining on 300 million pictures it was ahead. Assumptions help while data are scarce and hold you back when there are plenty.</p>
+{{M:bias}}
+{{Q:dataq}}
+</section>
+<section id="deit">
+<h2>With less data: DeiT</h2>
+<h3 id="distil">A CNN as a teacher</h3>
+<p>A few months later <b>DeiT</b> showed that ImageNet alone is enough, with two means. Strong augmentation and regularisation do most of it. In addition a trained CNN acts as a teacher: next to the class token there is a <b>distillation token</b> that learns to give the teacher's answer. In this way some of the CNN's assumptions reach the transformer.</p>
+{{M:deit}}
+</section>
+<section id="swin">
+<h2>Swin: windows and stages</h2>
+<h3 id="window2">Attention in windows</h3>
+<p>Detection and segmentation need fine maps and large pictures, and there the $N^2$ of global attention hurts. The <b>Swin transformer</b> computes attention only inside windows of $M\times M$ patches, usually $M=7$. The cost then grows in proportion to the number of patches:</p>
+<div class="key">$$\text{global: }4ND^2+2N^2D\qquad\text{windows: }4ND^2+2M^2ND$$</div>
+<h3 id="shift">Shifted windows</h3>
+<p>Windows alone would never talk to each other. So every second block shifts the grid by half a window. Patches that were separated before now share a window.</p>
+<h3 id="merge">Getting coarser</h3>
+<p>Between the stages, $2\times2$ neighbouring patches are joined to one with twice as many channels. So Swin has maps from fine to coarse like a CNN and can be used in the same places, for example with a feature pyramid. All blocks of a plain ViT, in contrast, have the same size and number of tokens.</p>
+<div class="demo" id="d-swin"><h4>Windows that shift</h4><p class="hint">Click a patch. After how many blocks can it receive something from the far corner?</p><div class="body"></div></div>
+{{M:swin}}
+{{Q:winq}}
+</section>
+<section id="cases">
+<h2>Where it matters</h2>
+<h3 id="oneback">One backbone for many tasks</h3>
+<p>The strongest reason to use a ViT today is not a table of accuracies but what exists for it. Most large pretrained models, for pictures and text together, for segmentation or from self-supervision, are ViTs. Text and picture use the same kind of block, so they can be joined easily. And patches can be left out, which makes training with masked pictures cheap.</p>
+<h3 id="registers">Strange bright patches</h3>
+<p>In 2023 researchers saw that large ViTs produce a few tokens with very large values, mostly on dull background such as sky. The network seemed to use these places as scratch paper for global information, which spoiled its maps. The repair was simple: give it a few additional empty tokens, called registers. The maps became clean. A look at the inside had shown what the accuracy did not.</p>
+{{Q:regq}}
+</section>
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Walk me through a ViT.</h4>
+<p>The picture is cut into patches of 16 by 16. Each is flattened and projected to a vector. A class token is put in front, position vectors are added, and a transformer encoder processes the sequence. The class token at the end goes to a linear classifier.</p></div>
+<div class="qa"><h4>Why does a ViT need more data than a CNN?</h4>
+<p>It lacks the built-in assumptions that neighbours belong together and that patterns mean the same everywhere. It has to learn them. With large pretraining sets or strong augmentation this is no longer a drawback.</p></div>
+<div class="qa"><h4>What happens if you halve the patch size?</h4>
+<p>Four times as many tokens and sixteen times as many attention scores. The number of weights stays almost the same. Accuracy usually improves, above all for small things, but it costs far more to compute.</p></div>
+<div class="qa"><h4>ViT or Swin for detection?</h4>
+<p>Swin gives maps at several scales and scales linearly with the picture, so it fits directly into detectors. Later work showed that a plain ViT with good pretraining and a simple pyramid can compete too. I would decide by the pretrained weights that are available.</p></div>
+<div class="qa"><h4>Is the class token necessary?</h4>
+<p>No. One can average all patch tokens instead and gets about the same accuracy with an adapted learning rate. It was taken over from language models.</p></div>
+</section>
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

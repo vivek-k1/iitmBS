@@ -1,0 +1,84 @@
+<!-- Sources: course slides "CNNs for object detection"; Everingham et al, PASCAL VOC, IJCV 2010 (11-point until 2007, all-point later); Lin et al, Microsoft COCO, ECCV 2014 (AP averaged over IoU .50:.05:.95, 101 recall points; small < 32^2, large > 96^2); Bodla et al, Soft-NMS, ICCV 2017; Rezatofighi et al, GIoU, CVPR 2019; Viola and Jones 2001.
+Checks: boxes (0,0,12,12) and (4,4,16,16): 64/224 = 0.2857. (2,2,10,12),(6,5,14,15): 28/132=0.2121. -->
+<section id="task">
+<h2>What a detector gives</h2>
+<h3 id="output">Class, box, confidence</h3>
+<p>For each object it finds, a detector gives a class, a confidence between 0 and 1, and a <b>bounding box</b>: the smallest upright rectangle around the object. A box is written either with two corners, $(x_1,y_1,x_2,y_2)$, or with centre, width and height, $(c_x,c_y,w,h)$. Mixing up the two is a classic mistake, because both are four numbers.</p>
+<h3 id="window">The old way: sliding windows</h3>
+<p>Before deep learning one moved a window over the picture, at many sizes, and asked a classifier at each place. The face detector of Viola and Jones (2001) made this fast enough for a camera: simple bright-dark features (Haar-like features) computed with an integral image, and a cascade that throws out most windows after a glance. The weakness remains in all dense methods: almost every window shows background.</p>
+{{M:task}}
+</section>
+<section id="iou">
+<h2>Intersection over union</h2>
+<h3 id="formula">Overlap as one number</h3>
+<p>How well does a predicted box fit the true one? Divide the area they share by the area they cover together:</p>
+<div class="key">$$\text{IoU}(A,B)=\frac{|A\cap B|}{|A\cup B|}=\frac{|A\cap B|}{|A|+|B|-|A\cap B|}$$</div>
+<p>It is 1 for equal boxes and 0 for separate ones, and it does not change when the whole picture is enlarged. An IoU of 0.5 looks better than it sounds: two equal squares shifted by a third of their width against each other have it.</p>
+<div class="ex"><h4>By hand</h4><p>$A=(1,1,7,7)$ and $B=(4,3,10,9)$ with corners. The overlap runs from $x=4$ to $7$ and from $y=3$ to $7$: $3\cdot4=12$. Both areas are 36. So $\text{IoU}=\frac{12}{36+36-12}=0.2$. If one of the two sides were negative, the overlap would be 0.</p></div>
+<div class="demo" id="d-iou"><h4>Drag a box</h4><p class="hint">Bring the IoU to exactly 0.5. How different do the boxes look?</p><div class="body"></div></div>
+{{M:iou}}
+{{Q:iouq}}
+</section>
+<section id="nms">
+<h2>Non-maximum suppression</h2>
+<h3 id="greedy">One object, one box</h3>
+<p>Detectors look at many places, so one car gets a dozen overlapping boxes. <b>Non-maximum suppression</b> (NMS) keeps the best:</p>
+<ol><li>Sort the boxes of one class by confidence.</li><li>Take the best one and keep it.</li><li>Delete all others whose IoU with it is above a threshold, often 0.5.</li><li>Go on with the best of the rest until none is left.</li></ol>
+<h3 id="nmsfail">Where it fails</h3>
+<p>Two people who stand close together also overlap. With a low threshold the second one is deleted, with a high one duplicates remain. <b>Soft-NMS</b> does not delete but lowers the confidence, the more the boxes overlap. NMS is done separately for each class, so a person on a bicycle keeps both boxes.</p>
+<div class="demo" id="d-nms"><h4>Too many boxes</h4><p class="hint">Find a threshold that keeps both cars and no duplicate.</p><div class="body"></div></div>
+{{M:nms}}
+{{Q:nmsq2}}
+</section>
+<section id="pr">
+<h2>Precision and recall</h2>
+<h3 id="counts">Right, wrong, missed</h3>
+<p>A detection is a <b>true positive</b> if its class is right and its IoU with a true box that has not been taken yet reaches the threshold. Otherwise it is a <b>false positive</b>, and so is a second box on the same object. A true box that nobody found is a <b>false negative</b>.</p>
+<div class="key">$$\text{precision}=\frac{TP}{TP+FP},\qquad\text{recall}=\frac{TP}{TP+FN}$$</div>
+<p>Precision asks: of what I reported, how much is right? Recall asks: of what is there, how much did I find? Lower the confidence you demand, and recall can only rise, while precision usually falls. Correct background is not counted, because there are infinitely many places without an object.</p>
+{{M:pr}}
+{{Q:prq}}
+</section>
+<section id="map2">
+<h2>Average precision</h2>
+<h3 id="ap">The area under the curve</h3>
+<p>Go down the list of all detections of a class, sorted by confidence over all pictures, and note precision and recall after each. This gives the precision-recall curve. <b>Average precision</b> (AP) is the area under it. The curve zigzags, so at each recall one takes the best precision that is still reached at this recall or a higher one:</p>
+<div class="key">$$\text{AP}=\frac1{11}\sum_{r\in\{0,\,0.1,\dots,1\}}\max_{\tilde r\ge r}\,p(\tilde r)$$</div>
+<p>This is the older rule with 11 points. Newer ones use the whole area or 101 points, so always say which one you use. If a recall is never reached, the precision there counts as 0.</p>
+<h3 id="mean">Mean average precision</h3>
+<p><b>mAP</b> is the mean of the APs over all classes. A rare class counts as much as a frequent one. The number depends on the IoU threshold: AP<sub>50</sub> asks for 0.5 only. The <b>COCO</b> metric averages over ten thresholds from 0.5 to 0.95, which rewards exact boxes, and it is also given for small, medium and large objects.</p>
+<div class="demo" id="d-ap"><h4>From a ranked list to AP</h4><p class="hint">Swap a right and a wrong detection. At which end of the list does it hurt more?</p><div class="body"></div></div>
+{{M:map2}}
+{{Q:apq}}
+{{Q:mapq}}
+</section>
+<section id="cases">
+<h2>Where it matters</h2>
+<h3 id="cost">The threshold is a decision</h3>
+<p>mAP judges the whole list, but a product has to pick one confidence threshold. A car that misses a pedestrian and one that brakes for a plastic bag are both wrong, at very different prices. A tool that marks suspicious spots for a radiologist may report too much, because a person looks again. So choose the point on the curve from the cost of the two mistakes, not from the best mean.</p>
+<h3 id="labels">Labels are not exact either</h3>
+<p>Two people who draw boxes around the same bird do not agree to the pixel, and small objects suffer most: one pixel of difference changes the IoU of a 10-pixel box by a lot and that of a 300-pixel box hardly at all. Improvements in the third digit of an mAP are therefore often within the noise of the labels.</p>
+{{Q:smallq}}
+</section>
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Explain mAP to a product manager.</h4>
+<p>For every kind of object, we sort the detections by how sure the model is and check how many are right as we go down the list. That gives one score per kind, high if the model is right when it is sure and misses little. mAP is the average over all kinds. It is good for comparing models, but it does not say how often users will see a mistake at our setting.</p></div>
+<div class="qa"><h4>Why IoU and not the distance between the corners?</h4>
+<p>A distance in pixels means something different for a coin and for a bus. IoU is relative to the size and combines position and shape in one number. Its weakness is that it is 0 for all boxes that do not touch, near or far. Variants such as GIoU deal with that when it is used as a loss.</p></div>
+<div class="qa"><h4>How do you choose the NMS threshold?</h4>
+<p>On validation data, by looking at crowded scenes as well as single objects. In crowds I raise it or use Soft-NMS, since people overlap. If duplicates are the main error, I lower it.</p></div>
+<div class="qa"><h4>Your mAP went up but customers complain more. How is that possible?</h4>
+<p>mAP averages over classes and over all confidences. The gain can come from a class nobody uses or from the low-confidence end of the list. I would look at precision and recall at the threshold in use, per class, and at the pictures customers send.</p></div>
+<div class="qa"><h4>Two boxes on one car, both with an IoU of 0.8. How are they counted?</h4>
+<p>The one with the higher confidence is the true positive. The second is a false positive, because every true box can be used only once.</p></div>
+</section>
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

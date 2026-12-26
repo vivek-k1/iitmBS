@@ -1,0 +1,6 @@
+const mem={yolo:'The cell with the centre answers.',ssd:'Fine maps for small things, coarse maps for large ones.',focal:'What is easy hardly counts.',later:'Anchors go, then NMS goes.'};
+module.exports={mem,
+sheet:[['Outputs',[['YOLO output','one class set per cell','S\\times S\\times(5B+C)','yolo','grid3'],['Score of a box','confidence and class','\\text{conf}\\cdot p(c)','yolo','grid3'],['SSD boxes','all maps','\\sum_lH_lW_lk_l','ssd','multimap']]],
+['Imbalance',[['Focal loss','usual γ is 2','-\\alpha_t(1-p_t)^\\gamma\\ln p_t','focal','fl'],['Hard negatives','SSD','\\text{negative}:\\text{positive}\\le3:1','ssd','ohem']]]],
+mistakes:['Giving every box its own class set in the first YOLO.','Forgetting the confidence among the five numbers.','Using p instead of 1 minus p in the focal factor.','Trusting published speeds that leave out resizing and NMS.','Reading YOLO version numbers as a quality scale.'],
+map:['One-stage detectors',[['l','YOLO','yolo',[['the grid','grid3'],['limits','limits'],['loss','yololoss']]],['l','SSD','ssd',[['several maps','multimap'],['hard negatives','ohem']]],['r','Focal loss','focal',[['imbalance','imbalance'],['the formula','fl']]],['r','Later','later',[['no anchors','anchorfree'],['YOLO family','family']]],['r','Where it matters','cases',[['a crash','tempe'],['real time','speed']]]]]};

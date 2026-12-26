@@ -1,0 +1,6 @@
+const mem={pose:'One bright spot for each joint.',crowd:'Every head sums to one.',track:'Predict, match, update.'};
+module.exports={mem,
+sheet:[['People',[['Target heatmap','one per joint','e^{-\\lVert\\mathbf x-\\mathbf x_j\\rVert^2/2\\sigma^2}','pose','heat'],['Joint','brightest place','\\arg\\max_{\\mathbf x}H_j(\\mathbf x)','pose','heat'],['OKS','mean over labelled joints','\\overline{e^{-d_i^2/(2s^2k_i^2)}}','pose','oks'],['Count','density map','\\sum_{\\mathbf x}D(\\mathbf x)','crowd','density']]],
+['Tracking',[['Prediction','constant speed','x_{t+1}=x_t+v_t','track','sort'],['Matching','Hungarian method','\\max\\sum\\text{IoU}','track','sort'],['MOTA','all mistakes','1-\\tfrac{FN+FP+IDSW}{GT}','track','mota']]]],
+mistakes:['Reading a coordinate without looking at the height of the peak.','Using top-down methods for large crowds.','Counting boxes instead of tracks.','Judging a tracker by MOTA alone.','Taking an angle in the picture for an angle in space.'],
+map:['Pose and tracking',[['l','Pose','pose',[['heatmaps','heat'],['top-down, bottom-up','tdbu'],['OKS','oks']]],['l','Crowds','crowd',[['density maps','density']]],['r','Tracking','track',[['three steps','sort'],['scores','mota']]],['r','Where it matters','cases',[['sport','sport'],['visitors','turnstile']]]]]};

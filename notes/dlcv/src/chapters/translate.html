@@ -1,0 +1,90 @@
+<!-- Sources: course slides "Applications of generative models in images" (style transfer, image translation, super-resolution, inpainting); Gatys, Ecker and Bethge, CVPR 2016; Johnson et al, Perceptual losses, ECCV 2016; Isola et al, pix2pix, CVPR 2017 (lambda 100, 70x70 PatchGAN, dropout as noise); Zhu et al, CycleGAN, ICCV 2017 (lambda 10); Ledig et al, SRGAN, CVPR 2017; Zhang et al, LPIPS, CVPR 2018; Zhang et al, ControlNet, ICCV 2023; Brooks et al, InstructPix2Pix, CVPR 2023; Cohen, Luck and Honari, MICCAI 2018; Chu, Zhmoginov and Sandler, CycleGAN, a master of steganography, 2017; Blau and Michaeli, Perception-distortion tradeoff, CVPR 2018. -->
+<section id="gram">
+<h2>Style transfer</h2>
+<h3 id="cont2">Content and style</h3>
+<p>Take your photo and a painting. The result should show the <b>content</b> of the photo in the <b>style</b> of the painting. In 2015 Leon Gatys and colleagues found that a trained classifier can measure both. Content is where which features occur: compare the deep feature maps directly. Style is which features occur <b>together</b>, no matter where.</p>
+<h3 id="gramdef">The Gram matrix</h3>
+<p>Write a layer with $C$ channels as a matrix $F$, one row for each channel, one column for each place. The Gram matrix multiplies each pair of channels and adds up over all places:</p>
+<div class="key">$$G_{ij}=\sum_{k}F_{ik}F_{jk},\qquad G=FF^\top\in\mathbb R^{C\times C}$$</div>
+<p>The sum over the places removes the position. A large $G_{ij}$ says: channel $i$ and channel $j$ like to be active in the same places, for example "blue" and "swirl". The style loss compares the Gram matrices of several layers, and the total loss is a weighted sum of both:</p>
+<div class="key">$$\mathcal L=\alpha\,\mathcal L_{\text{content}}+\beta\,\mathcal L_{\text{style}}$$</div>
+<p>In the first version no network is trained at all. One starts with a picture and changes its <b>pixels</b> by gradient descent. This takes minutes. Later a network was trained that does it in one pass.</p>
+<div class="demo" id="d-gram"><h4>What a Gram matrix remembers</h4><p class="hint">Shuffle the blocks of the picture. What happens to the picture, and what to the matrix?</p><div class="body"></div></div>
+{{M:gram}}
+{{Q:gramq}}
+{{Q:shufq}}
+</section>
+<section id="pairs">
+<h2>With pairs: pix2pix</h2>
+<h3 id="pix">Input, output, judge</h3>
+<p>Suppose there are pairs: a map and the aerial photo of the same place, a drawing and the finished shoe. <b>pix2pix</b> trains a conditional GAN. The generator is a U-Net that gets the input picture, and the discriminator sees input and output together:</p>
+<div class="key">$$\mathcal L=\mathcal L_{\text{cGAN}}(G,D)+\lambda\,\mathbb E\,\lVert\mathbf y-G(\mathbf x)\rVert_1$$</div>
+<p>Why both? The $L_1$ part keeps the answer close to the true one but blurs everything that is uncertain. The adversarial part demands sharp details.</p>
+<h3 id="patchgan">Judging in patches</h3>
+<p>The $L_1$ part takes care of the large shapes. So the judge only needs to look at details: <b>PatchGAN</b> gives a verdict for every patch of $70\times70$ pixels and takes the mean. It has fewer weights and works for pictures of any size.</p>
+{{M:pairs}}
+{{Q:l1q}}
+</section>
+<section id="cycle">
+<h2>Without pairs: CycleGAN</h2>
+<h3 id="there">There and back again</h3>
+<p>There is no photo of the same horse as a zebra. <b>CycleGAN</b> needs only two piles of pictures, $X$ and $Y$. It trains two generators, $G:X\to Y$ and $F:Y\to X$, each with its own discriminator. But a judge that only asks "does it look like a zebra?" would accept any zebra. So a second demand is added: going there and back must lead to the start.</p>
+<div class="key">$$\mathcal L_{\text{cyc}}=\mathbb E\,\lVert F(G(\mathbf x))-\mathbf x\rVert_1+\mathbb E\,\lVert G(F(\mathbf y))-\mathbf y\rVert_1$$</div>
+<p>This works well for colour and texture and badly for shape. A cat does not become a dog in this way, because the outline would have to change.</p>
+<h3 id="stego">A hidden message</h3>
+<p>In 2017 researchers noticed something odd in a CycleGAN between aerial photos and maps. The way back restored details that were not visible on the map at all, such as the structures on roofs. The network had hidden them in the map as faint high-frequency noise. It fulfilled the loss in a way nobody had intended.</p>
+{{M:cycle}}
+{{Q:cycq}}
+</section>
+<section id="superr">
+<h2>Super-resolution</h2>
+<h3 id="many">One small picture, many large ones</h3>
+<p>When a picture is made smaller, detail is lost for good. Countless large pictures lead to the same small one. A network cannot bring back what was there. It fills in what is <b>typical</b>.</p>
+<h3 id="psnr">Measuring: PSNR and its rivals</h3>
+<p>The classic measure compares pixel by pixel. For values from 0 to $\text{MAX}$:</p>
+<div class="key">$$\text{PSNR}=10\log_{10}\frac{\text{MAX}^2}{\text{MSE}}\ \text{dB}$$</div>
+<p>Whoever trains with the squared error gets the best PSNR and a blurred picture: the mean of all possible answers. <b>SSIM</b> compares brightness, contrast and structure in small windows. <b>LPIPS</b> compares deep features and agrees best with human judgement. <b>SRGAN</b> therefore trains with a <b>perceptual loss</b>, the difference of deep feature maps, plus a discriminator. It has a lower PSNR and looks better. One cannot have the best of both: beyond a certain point accuracy and natural looks work against each other.</p>
+<div class="demo" id="d-psnr"><h4>Which copy is better?</h4><p class="hint">Judge by eye first, then look at the numbers.</p><div class="body"></div></div>
+{{M:superr}}
+{{Q:psnrq}}
+{{Q:psnrw}}
+</section>
+<section id="edit">
+<h2>Filling holes, editing</h2>
+<h3 id="inpaint">Inpainting</h3>
+<p>Cut out a part and let the network fill the hole so that it fits the rest. It is trained with holes cut into complete pictures. With a diffusion model one starts with noise in the hole and, in every step, puts back the known part with the matching amount of noise.</p>
+<h3 id="control">Editing with diffusion models</h3>
+<ul><li><b>Image to image:</b> add noise to your picture only up to a middle step and go back with a new text. Less noise keeps more of the original.</li><li><b>ControlNet:</b> a copy of the encoder gets edges, depth or a pose and steers the frozen large model.</li><li><b>Editing by instruction:</b> "make it winter". Models trained on examples of picture, instruction and result need only one sentence.</li></ul>
+{{M:edit}}
+{{Q:strq}}
+</section>
+<section id="cases">
+<h2>Where it matters</h2>
+<h3 id="tumour">Tumours that appear and vanish</h3>
+<p>Turning one kind of scan into another would be useful: fewer scans for the patient. In 2018 Joseph Cohen and colleagues tested what happens if the data are unbalanced. They trained CycleGAN and similar models to change one kind of brain MRI into another. If the target pile contained mostly pictures with tumours, the model added tumours to healthy brains. If it contained mostly healthy ones, it removed them. The results looked perfect. A loss that compares distributions makes the output look like the target pile, whatever was in the input.</p>
+<h3 id="evidence">Sharper is not truer</h3>
+<p>The same holds for a number plate or a face "enhanced" from ten pixels. The result is a plausible invention. It must not be used as evidence. What helps honestly is more information: several frames of a video that show the same thing from slightly different places.</p>
+{{Q:tumq}}
+</section>
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Why does the Gram matrix describe style?</h4>
+<p>It holds how strongly each pair of feature channels occurs together, summed over all places. Where something is gets lost, which textures and colours go together stays. That is close to what we call style.</p></div>
+<div class="qa"><h4>pix2pix or CycleGAN?</h4>
+<p>If there are aligned pairs, pix2pix, since the target is known and training is easier. Without pairs CycleGAN, with the risk that content is changed. With a few pairs I would use them in addition or fine-tune a pretrained model.</p></div>
+<div class="qa"><h4>Why does a network trained with the squared error give blurred pictures?</h4>
+<p>Many sharp pictures fit the input. The squared error is smallest for their mean, and the mean of many sharp pictures is blurred. A perceptual or adversarial loss chooses one of them.</p></div>
+<div class="qa"><h4>Which measure would you use for super-resolution?</h4>
+<p>At least two: PSNR or SSIM for accuracy and LPIPS or a study with people for appearance. For measurements in science or medicine accuracy counts more, for photos the appearance.</p></div>
+<div class="qa"><h4>Where would you not use such a model?</h4>
+<p>Where an invented detail can do harm: diagnosis without a check of the original, evidence, measurement. There I would show the original next to it and mark the result as computed.</p></div>
+</section>
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

@@ -1,0 +1,84 @@
+<!-- Sources: course slides "Self-supervised learning"; Doersch, Gupta and Efros, ICCV 2015 (relative patches, chromatic aberration); Noroozi and Favaro 2016 (jigsaw); Zhang et al 2016 (colour); Gidaris et al, RotNet, 2018; van den Oord et al, CPC, 2018 (InfoNCE); Chen et al, SimCLR, ICML 2020 (batch 4096 gives 8190 negatives); He et al, MoCo, CVPR 2020; Grill et al, BYOL 2020; Caron et al, DINO, ICCV 2021; He et al, MAE, CVPR 2022 (mask 75 %); Oquab et al, DINOv2, 2023; Tolan et al 2024 (canopy height). -->
+<section id="pretext">
+<h2>Pretext tasks</h2>
+<h3 id="tasks">The answer is already there</h3>
+<p>Change a picture in a way you know, and let the network find out what you did. It needs no human labels, and to solve the task it must learn something about the world:</p>
+<ul><li><b>Rotation:</b> turned by 0, 90, 180 or 270 degrees? One has to know that trees grow upwards.</li><li><b>Relative position:</b> does this patch lie left of that one, or above it?</li><li><b>Jigsaw:</b> put shuffled tiles in order.</li><li><b>Colour:</b> guess the colours of a grey picture.</li><li><b>Inpainting:</b> fill a hole.</li></ul>
+<p>Afterwards one throws the task away and keeps the features. They are the start for the real task, for which there are few labels.</p>
+<h3 id="fringe">Networks cheat</h3>
+<p>In the first work on relative positions the network found a shortcut nobody had thought of. Lenses bend colours slightly differently towards the edge of a picture. From this faint colour fringe it could read where a patch came from, without looking at the content. The authors had to remove the colour information. A good pretext task has no such shortcut.</p>
+{{M:pretext}}
+{{Q:pretq}}
+</section>
+<section id="simclr">
+<h2>Contrastive learning</h2>
+<h3 id="views">Two views of one picture</h3>
+<p><b>SimCLR</b> (2020) makes two random versions of each picture: other crop, other colours, blur. Both versions of the same picture are a <b>positive pair</b> and should get similar vectors, all other pictures in the batch are <b>negatives</b>. The network must find what stays the same when crop and colour change, and this is mostly the object.</p>
+<h3 id="nce">InfoNCE</h3>
+<p>With $s_{ij}$ as the cosine similarity and the <b>temperature</b> $\tau$ the loss for a pair is a softmax cross-entropy: find your partner among all others.</p>
+<div class="key">$$\ell_{ij}=-\ln\frac{\exp(s_{ij}/\tau)}{\sum_{k\ne i}\exp(s_{ik}/\tau)}$$</div>
+<div class="ex"><h4>By hand</h4><p>Partner 0.9, two negatives with 0.5 and 0.1, $\tau=0.5$. The exponents are 1.8, 1.0 and 0.2, their exponentials 6.05, 2.72 and 1.22. The loss is $-\ln(6.05/9.99)=0.50$.</p></div>
+<p>A small temperature makes the loss look mainly at the most similar negatives. A batch of $N$ pictures gives $2N$ views, so each has one partner and $2N-2$ negatives.</p>
+<div class="demo" id="d-nce"><h4>Who belongs together?</h4><p class="hint">Change the colours of the second view. How much harder is it to find the partner?</p><div class="body"></div></div>
+<h3 id="moco">Many negatives without a huge batch</h3>
+<p>SimCLR needs thousands of pictures in one batch. <b>MoCo</b> keeps the vectors of earlier batches in a queue. So that these still fit, they come from a second encoder that follows the first one slowly, as a moving average: $\theta_k\leftarrow m\,\theta_k+(1-m)\,\theta_q$ with $m=0.999$.</p>
+{{M:simclr}}
+{{Q:nceq}}
+{{Q:negq}}
+{{Q:augq}}
+</section>
+<section id="noneg">
+<h2>Without negatives</h2>
+<h3 id="byol">Learning from yourself</h3>
+<p>If one only demands that both views agree, there is a trivial solution: the same vector for every picture, <b>collapse</b>. Negatives prevent this. <b>BYOL</b> manages without them: a student predicts the output of a teacher, the teacher is a moving average of the student, and no gradient flows into the teacher.</p>
+<h3 id="dino">DINO</h3>
+<p><b>DINO</b> trains a ViT in this way. The teacher sees large crops, the student also small ones, and both must give the same distribution. Centring and sharpening the teacher's output prevents collapse. A surprise was that the attention of such a network outlines objects, although nobody ever showed it a mask. DINOv2, trained on 142 million selected pictures, gives features that can be used for many tasks without any fine-tuning.</p>
+{{M:noneg}}
+{{Q:collapseq}}
+</section>
+<section id="mae">
+<h2>Masked pictures</h2>
+<h3 id="maes">Masked autoencoder</h3>
+<p>Language models learn by filling gaps. For pictures this works too, but one has to hide much more, because neighbouring pixels say almost the same. The <b>masked autoencoder</b> (MAE) hides 75 per cent of the patches. A large ViT encodes only the visible ones, which makes training three times faster or more. A small decoder rebuilds the hidden pixels, and the loss counts only there. Afterwards the decoder is thrown away.</p>
+<div class="demo" id="d-mae"><h4>Three quarters are missing</h4><p class="hint">Raise the share of hidden patches. From where on do you need knowledge of the world to fill the gaps?</p><div class="body"></div></div>
+{{M:mae}}
+{{Q:maeq}}
+</section>
+<section id="judge">
+<h2>How good are the features?</h2>
+<h3 id="probe">Three tests</h3>
+<ul><li><b>Linear probe:</b> freeze the network, train only one linear layer. It shows what the features already contain.</li><li><b>k nearest neighbours:</b> no training at all, only distances.</li><li><b>Fine-tuning:</b> train everything, often with only 1 or 10 per cent of the labels. It shows how good a start the features are.</li></ul>
+<p>The order can differ: MAE is weaker in the linear probe and strong after fine-tuning, contrastive methods the other way round.</p>
+{{M:judge}}
+{{Q:probeq}}
+</section>
+<section id="cases">
+<h2>Where it matters</h2>
+<h3 id="trees">The height of all trees</h3>
+<p>How high are the trees on Earth? Aircraft with lasers have measured this only in a few regions. In 2024 a group from Meta and the World Resources Institute trained a ViT without labels on 18 million satellite pictures. Then the few laser measurements were enough to learn the height, and the result was a map with a resolution of about one metre. This is the typical use: endless raw pictures, few and expensive measurements.</p>
+<h3 id="clinic">Microscopes and X-rays</h3>
+<p>In medicine every label costs the time of a specialist, while archives are full of pictures. Networks that first learn from the archive need far fewer labelled cases. But the views must suit the subject: for photos a change of colour is harmless, in a stained tissue sample the colour can be the finding itself.</p>
+{{Q:stainq}}
+</section>
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>What is self-supervised learning?</h4>
+<p>Learning with a target that is computed from the data themselves, such as a hidden part or a second view. It needs no human labels. The features are then used for real tasks with few labels.</p></div>
+<div class="qa"><h4>Explain InfoNCE.</h4>
+<p>It is a cross-entropy in which the right class is the partner of the picture and the wrong classes are the other pictures of the batch. The similarities are divided by a temperature. The loss is small if the partner is clearly the most similar one.</p></div>
+<div class="qa"><h4>Why do augmentations matter so much?</h4>
+<p>They define what the network must ignore. If two views differ in colour, the features lose colour. This helps for objects and harms where colour is the answer. Without strong augmentation the network matches views by simple traits such as the colour histogram.</p></div>
+<div class="qa"><h4>How do methods without negatives avoid collapse?</h4>
+<p>By an asymmetry: the teacher gets no gradient and follows slowly, there is an additional predictor, or the outputs are centred and sharpened. If one of these is missing, all vectors can fall together. I would watch the spread of the vectors in training.</p></div>
+<div class="qa"><h4>Why does MAE hide 75 per cent and BERT only 15?</h4>
+<p>Pictures have much more redundancy. With little hidden, one could fill the gaps by continuing lines and colours. With 75 per cent the network has to understand what is shown.</p></div>
+</section>
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

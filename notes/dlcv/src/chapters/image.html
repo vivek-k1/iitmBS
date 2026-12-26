@@ -1,0 +1,108 @@
+<!-- Sources: course slides "Image formation" and "Image representation" (point, local and global operations; contrast stretching; histogram equalisation), "Image sampling and interpolation"; Szeliski, Computer Vision: Algorithms and Applications, 2nd ed. 2022, chapters 2 and 3; Gonzalez and Woods, Digital Image Processing, 4th ed.
+Computed: 640 x 480 x 3 = 921,600 bytes; 256 x 256 x 3 = 196,608; 128 x 96 x 3 x 4 = 147,456. Grey weights 0.299, 0.587, 0.114 (ITU-R BT.601). -->
+<section id="why">
+<h2>Why seeing is hard</h2>
+<h3 id="gap">The gap between numbers and meaning</h3>
+<p>You look at a street and see a car. The computer gets several hundred thousand numbers, and none of them says "car". Move the sun, the camera or the car, and nearly every number changes while the meaning stays the same. Computer vision is the work of closing this gap: from numbers that change to a meaning that does not.</p>
+<p>The same few questions return throughout: what is in the picture (classification), where it is (detection), which pixels belong to it (segmentation), and what happens next (video). All of them start from the same array.</p>
+{{M:gap}}
+</section>
+<section id="array">
+<h2>Pixels and channels</h2>
+<h3 id="pixel">A grid of samples</h3>
+<p>A digital image is a grid. Each cell, a <b>pixel</b>, stores how much light arrived there. The value was measured at a point (sampling) and rounded to one of a fixed number of levels (quantisation). With 8 bits there are $2^8=256$ levels, from 0 for black to 255 for white.</p>
+<p>We write $I[y,x]$ for the pixel in row $y$ and column $x$. The origin is at the top left, so $y$ grows downwards. That is the order of rows and columns in an array, and the opposite of the order in a school graph.</p>
+<div class="demo" id="d-zoom"><h4>Closer and closer</h4><p class="hint">Zoom in until the picture falls apart into numbers. At which point do you stop seeing a car?</p><div class="body"></div></div>
+<h3 id="channels">Colour is three pictures</h3>
+<p>A colour image has three <b>channels</b>: red, green and blue. A sensor pixel measures only one of them behind a small colour filter, and the other two are filled in from its neighbours (demosaicing). To get one grey value, the channels are added with weights that follow the eye, which is most sensitive to green:</p>
+<div class="key">$$Y=0.299\,R+0.587\,G+0.114\,B$$</div>
+<p>Libraries disagree about the layout. Most image files are read as height, width, channels. PyTorch expects channels first, with the batch in front: $N\times C\times H\times W$. OpenCV reads colours as blue, green, red. Both are frequent causes of a model that runs but predicts nonsense.</p>
+<h3 id="spaces">Other ways to write a colour</h3>
+<p>Red, green and blue suit screens, but not every task. If a shadow falls on a red car, all three numbers change. Other <b>colour spaces</b> separate brightness from colour:</p>
+<div class="scroll"><table><thead><tr><th>Space</th><th>Channels</th><th>Used for</th></tr></thead><tbody><tr><td>HSV</td><td>hue (angle on the colour circle), saturation, value (largest of the three)</td><td>picking a colour whatever the light, changing colours</td></tr><tr><td>YCbCr</td><td>brightness $Y$, two colour differences</td><td>JPEG and video</td></tr><tr><td>CIELAB</td><td>lightness, green to red, blue to yellow</td><td>comparing colours as people see them</td></tr></tbody></table></div>
+<p>In HSV with values from 0 to 1, $V=\max(R,G,B)$ and $S=\frac{\max-\min}{\max}$. Hue is an angle, so 359 and 1 degree are neighbours. A threshold for "red" must accept both ends.</p>
+<p>The eye sees fine brightness patterns, but only coarse colour patterns. JPEG and video use this: in the format 4:2:0 both colour channels are stored at half the width and half the height. Instead of 3 numbers per pixel this takes $1+\frac14+\frac14=1.5$, and hardly anyone notices.</p>
+<h3 id="numpy">Pictures as NumPy arrays</h3>
+<p>Three habits of NumPy cause most surprises.</p>
+<ul><li><b>View or copy.</b> A slice such as <code>b = a[10:20]</code> is a view: it shares the memory, and a change in <code>b</code> changes <code>a</code>. Selecting with a list or a condition, <code>a[a &gt; 200]</code>, makes a copy. <code>flatten()</code> always copies, while <code>ravel()</code> and <code>reshape()</code> give a view if they can. When in doubt, write <code>.copy()</code>.</li><li><b>Overflow.</b> With 8 bits, 250 + 10 is not 260 but 4. The numbers start again after 255. Convert to float before you calculate.</li><li><b>Broadcasting.</b> <code>img - mean</code> with the shapes (H, W, 3) and (3,) subtracts one mean per channel. Shapes are compared from the right: two sizes fit if they are equal or one of them is 1.</li></ul>
+{{M:array}}
+{{Q:viewq}}
+{{Q:hsvq}}
+</section>
+<section id="size">
+<h2>How much memory?</h2>
+<h3 id="bytes">Count the bytes</h3>
+<p>An uncompressed image needs one number for each pixel and channel:</p>
+<div class="key">$$\text{bytes}=H\cdot W\cdot C\cdot\frac{\text{bits per value}}{8}$$</div>
+<div class="ex"><h4>From file to network</h4><p>A picture of $320\times240$ pixels in colour with 8 bits takes $320\cdot240\cdot3=230\,400$ bytes. Turned into 32-bit floating-point numbers for a network, each value needs 4 bytes instead of 1, so the same picture takes $921\,600$ bytes.</p></div>
+<p>A JPEG file is often ten times smaller than this. It is decoded back to the full array before anything is computed, so the size of the file says nothing about the memory a network needs.</p>
+{{M:size}}
+{{Q:bytesq}}
+</section>
+<section id="point">
+<h2>Operations on single pixels</h2>
+<h3 id="ops">Point, local, global</h3>
+<p>Image operations are sorted by how much of the input one output pixel looks at.</p>
+<div class="scroll"><table><thead><tr><th>Kind</th><th>One output pixel depends on</th><th>Examples</th></tr></thead><tbody>
+<tr><td>Point</td><td>the same pixel only</td><td>brightness, contrast, threshold</td></tr>
+<tr><td>Local</td><td>a small neighbourhood</td><td>moving average, Gaussian blur, median</td></tr>
+<tr><td>Global</td><td>the whole image</td><td>Fourier transform</td></tr></tbody></table></div>
+<h3 id="contrast">Contrast stretching and gamma</h3>
+<p>A dull picture uses only part of the range. <b>Linear contrast stretching</b> maps its darkest value to 0 and its brightest to 255:</p>
+<div class="key">$$I'=\frac{I-I_{\min}}{I_{\max}-I_{\min}}\cdot 255$$</div>
+<p>A <b>gamma</b> curve, $I'=I^{\gamma}$ for values between 0 and 1, brightens the shadows when $\gamma&lt;1$ and darkens them when $\gamma>1$. It leaves 0 and 1 where they are.</p>
+<h3 id="hist">Histogram equalisation</h3>
+<p>A <b>histogram</b> counts how many pixels have each value. Equalisation replaces a value by the share of pixels that are not brighter than it. Crowded ranges are pulled apart, empty ranges are pushed together. The mapping is computed from the whole histogram, and it is then applied to each pixel separately.</p>
+<div class="demo" id="d-point"><h4>One rule for every pixel</h4><p class="hint">The picture was taken too dark. Which rule brings back the most detail, and what does it do to the histogram?</p><div class="body"></div></div>
+{{M:point}}
+{{Q:stretchq}}
+</section>
+<section id="geo">
+<h2>Moving the pixels</h2>
+<h3 id="matrix">Transformations as matrices</h3>
+<p>Point operations change values. <b>Geometric transformations</b> change places. With one extra coordinate set to 1, a shift, a rotation, a scaling and a shear all become a multiplication with one matrix:</p>
+<div class="key">$$\begin{pmatrix}x'\\y'\\1\end{pmatrix}=\begin{pmatrix}a&b&t_x\\c&d&t_y\\0&0&1\end{pmatrix}\begin{pmatrix}x\\y\\1\end{pmatrix}$$</div>
+<p>Each kind has a number of values that you may choose freely, its <b>degrees of freedom</b>. The more there are, the fewer properties of the picture survive.</p>
+<div class="scroll"><table class="nums"><thead><tr><th>Transformation</th><th>in 2D</th><th>in 3D</th><th>Still true afterwards</th></tr></thead><tbody>
+<tr><td>Translation</td><td>2</td><td>3</td><td>orientation, lengths</td></tr>
+<tr><td>Rigid</td><td>3</td><td>6</td><td>lengths</td></tr>
+<tr><td>Similarity</td><td>4</td><td>7</td><td>angles</td></tr>
+<tr><td>Affine</td><td>6</td><td>12</td><td>parallel lines</td></tr>
+<tr><td>Projective</td><td>8</td><td>15</td><td>straight lines</td></tr></tbody></table></div>
+<p>An affine map in $n$ dimensions has an $n\times n$ matrix and a shift of length $n$, which makes $n^2+n$ numbers: 6 in the plane and 12 in space. A projective map has $(n+1)^2-1$, because multiplying the whole matrix by a factor changes nothing.</p>
+<div class="demo" id="d-warp"><h4>Move the corners by a matrix</h4><p class="hint">Shear the picture. Which lines stay parallel?</p><div class="body"></div></div>
+<h3 id="interp">Interpolation</h3>
+<p>To fill the new picture, go through its pixels and ask where each one came from. This place usually lies between pixels. <b>Nearest neighbour</b> copies the closest one and leaves blocks. <b>Bilinear</b> interpolation mixes the four around it, weighted by how near they are. Bicubic uses sixteen and keeps edges sharper.</p>
+{{M:geo}}
+{{Q:dofq}}
+</section>
+<section id="cases">
+<h2>Where it matters</h2>
+<h3 id="ct">CT scans: more than 256 greys</h3>
+<p>A CT scanner stores about 4,000 levels per pixel, far more than a screen shows or an eye can tell apart. Radiologists therefore pick a window: a range of values that is stretched to the full grey scale, one for bone, one for lung, one for brain. This is contrast stretching with chosen ends. A network that is trained on pictures exported with one window has never seen what lies outside it, so the window belongs to the data set description.</p>
+<h3 id="resize">The same resize, different numbers</h3>
+<p>A paper from 2022 compared how common libraries shrink images. Several of them skipped the blur that must come first, so their small pictures contained patterns that were not in the original. The quality score of image generators (FID) moved by amounts that would count as progress in a paper, only because of the resize function. Training and deployment should use the same code for preparing pictures, not only the same model.</p>
+{{Q:pipeq}}
+</section>
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Your model works in the notebook and fails in the app. The weights are identical. What do you check first?</h4>
+<p>The preparation of the image. I would save one array just before the model in both places and compare them: channel order (RGB or BGR), layout (channels first or last), value range (0 to 255 or 0 to 1), the mean and standard deviation, and the resize method. If the arrays agree, I look further.</p></div>
+<div class="qa"><h4>Why convert to grey with unequal weights?</h4>
+<p>Because the eye does not weigh colours equally. Green contributes most to the brightness we see and blue least. A plain average would make a blue and a yellow area of the same average look equally bright on paper, which they are not. For a network the choice matters less, as long as it is the same everywhere.</p></div>
+<div class="qa"><h4>What does histogram equalisation gain, and when would you not use it?</h4>
+<p>It spreads the values so that detail in a crowded range becomes visible. It also amplifies noise in flat areas and changes brightness in a way that depends on the whole picture, so two photos of the same object may no longer match. For local detail I would use a version that works on tiles with a limit on the contrast (CLAHE).</p></div>
+<div class="qa"><h4>Why go backwards from the output to the input when warping?</h4>
+<p>Going forwards, some output pixels are hit twice and others never, which leaves holes. Going backwards, every output pixel gets exactly one place in the input, and interpolation supplies a value there.</p></div>
+<div class="qa"><h4>How many point pairs do you need for an affine transformation in the plane?</h4>
+<p>Three that do not lie on one line. There are six unknowns, and each pair of points gives two equations. In practice I would use many more and fit them with a robust method, because some pairs will be wrong.</p></div>
+</section>
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

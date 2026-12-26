@@ -1,0 +1,84 @@
+<!-- Sources: course slides "Recent CNN architectures"; Howard et al, MobileNets, 2017; Sandler et al, MobileNetV2, CVPR 2018; Zhang et al, ShuffleNet, 2018; Xie et al, ResNeXt, 2017; Hu et al, Squeeze-and-excitation, CVPR 2018; Tan and Le, EfficientNet, ICML 2019 (alpha 1.2, beta 1.1, gamma 1.15; alpha beta^2 gamma^2 about 2); Liu et al, ConvNeXt, CVPR 2022.
+Checks: 64 -> 128, k 3: 576 + 8192 = 8768. 32 -> 64: 288 + 2048 = 2336. D_F=10, M=256, N=512, k=7: standard 6,422,528 weights, 642,252,800 MACs; depthwise 12,544 and 1,254,400; pointwise 131,072 and 13,107,200. -->
+<section id="dws">
+<h2>Depthwise separable convolution</h2>
+<h3 id="split">Two jobs, two layers</h3>
+<p>A normal convolution does two things at once: it looks at neighbours, and it mixes channels. Do them one after the other:</p>
+<ul><li><b>Depthwise</b>: one $k\times k$ filter for each input channel. Each looks at its own channel only.</li><li><b>Pointwise</b>: a $1\times1$ convolution that mixes the channels.</li></ul>
+<h3 id="saving">What it saves</h3>
+<p>Let the input have $M$ channels, the output $N$, and the map $D\times D$ places:</p>
+<div class="key">$$\underbrace{k^2MN}_{\text{standard}}\quad\text{against}\quad\underbrace{k^2M}_{\text{depthwise}}+\underbrace{MN}_{\text{pointwise}},\qquad\text{ratio}=\frac1N+\frac1{k^2}$$</div>
+<p>Multiply both by $D^2$ to get the MACs; the ratio stays. For $k=3$ and many channels it is close to $\frac19$.</p>
+<div class="ex"><h4>Numbers</h4><p>$M=48$, $N=96$, $k=3$, map $20\times20$. Standard: $9\cdot48\cdot96=41\,472$ weights and 16.6 million MACs. Depthwise: $9\cdot48=432$. Pointwise: $48\cdot96=4\,608$. Together $5\,040$ weights and 2.0 million MACs, about an eighth.</p></div>
+<div class="demo" id="d-dws"><h4>Standard against depthwise separable</h4><p class="hint">Which part of the separable version is the expensive one? Does a larger kernel change that?</p><div class="body"></div></div>
+{{M:dws}}
+{{Q:dwsq}}
+</section>
+<section id="mobile">
+<h2>MobileNet</h2>
+<h3 id="v1">Version 1</h3>
+<p>MobileNet (2017) is a stack of such pairs, each followed by batch normalisation and ReLU. On ImageNet it lost about one per cent of accuracy against the same network with standard convolutions, with roughly a ninth of the work. A width factor thins all layers equally: with $\alpha=0.5$ half the channels remain, and work and weights fall to about a quarter.</p>
+<h3 id="v2">Version 2: inverted residuals</h3>
+<p>A ResNet bottleneck is wide, thin, wide. MobileNetV2 turns it round: the shortcut connects thin layers, and in between the block expands the channels sixfold, filters them depthwise, which is cheap, and shrinks them again. The last layer has <b>no</b> ReLU. In a thin layer a ReLU would delete information that no other channel holds (linear bottleneck).</p>
+{{M:mobile}}
+{{Q:invresq}}
+</section>
+<section id="groups">
+<h2>Groups in between</h2>
+<h3 id="grouped">Grouped convolution and shuffle</h3>
+<p>Between the two extremes lies the <b>grouped convolution</b>. Divide the channels into $g$ groups and convolve each on its own. This takes $\frac{k^2MN}g$ weights. With $g=1$ it is the standard convolution, with $g=M=N$ the depthwise one. ResNeXt uses 32 groups in the middle of a bottleneck and gains accuracy at the same cost.</p>
+<p>Groups never exchange information. ShuffleNet therefore reorders the channels between two grouped layers, so that each new group gets some from every old one.</p>
+{{M:groups}}
+{{Q:groupq}}
+</section>
+<section id="se">
+<h2>Squeeze and excitation</h2>
+<h3 id="gate">Which channels matter here?</h3>
+<p>For a beach photo other filters are useful than for a street. A <b>squeeze-and-excitation</b> block lets the picture itself decide. Squeeze: average each channel over all places, which gives $C$ numbers. Excite: two small fully connected layers and a sigmoid turn them into $C$ weights between 0 and 1. Then each channel is multiplied by its weight:</p>
+<div class="key">$$\mathbf s=\sigma\big(W_2\,\text{ReLU}(W_1\mathbf z)\big),\qquad z_c=\frac1{HW}\sum_{y,x}U_c[y,x],\qquad\tilde U_c=s_cU_c$$</div>
+<p>With a reduction by $r=16$ the two layers have $\frac{2C^2}{r}$ weights and almost no extra work. This is a first form of attention, over channels instead of places.</p>
+<div class="demo" id="d-se"><h4>Turn the channels up and down</h4><p class="hint">Three channels answer to three things. Which weights make the car stand out?</p><div class="body"></div></div>
+{{M:se}}
+{{Q:seq}}
+</section>
+<section id="scale">
+<h2>Scaling up</h2>
+<h3 id="compound">EfficientNet: all three together</h3>
+<p>If you have more computing power, you can make a network deeper, wider, or feed it larger pictures. Each alone soon stops helping. <b>EfficientNet</b> raises all three in a fixed ratio with one factor ($\phi$):</p>
+<div class="key">$$\text{depth}=\alpha^\phi,\quad\text{width}=\beta^\phi,\quad\text{resolution}=\gamma^\phi,\qquad\alpha\cdot\beta^2\cdot\gamma^2\approx2$$</div>
+<p>Width and resolution count squared, because both sides of a layer and both sides of the picture grow. With the condition above, each step of $\phi$ doubles the work. The authors found $\alpha=1.2$, $\beta=1.1$, $\gamma=1.15$ by a small search on the base network, which had itself been found by an automatic search.</p>
+<h3 id="convnext">ConvNeXt: learning from the rival</h3>
+<p>In 2022 a team took a ResNet and changed it step by step in the direction of a vision transformer: modern training, $7\times7$ depthwise filters, inverted bottlenecks, layer normalisation, fewer activations. The result, a pure CNN, was as good as the transformers of its time. Part of their lead had come from these choices and not from attention.</p>
+{{M:scale}}
+{{Q:compq}}
+</section>
+<section id="cases">
+<h2>Where it matters</h2>
+<h3 id="macs2">Few MACs, still slow</h3>
+<p>MACs are easy to count, but time on a real chip is something else. Depthwise layers fetch many numbers from memory and compute little with each. On a graphics card an EfficientNet can therefore be slower than a ResNet with several times as many MACs. Always measure the latency on the device you will use, with the batch size you will use.</p>
+<h3 id="phone2">On the device or in the cloud</h3>
+<p>Unlocking by face, live translation of signs and background blur run on the phone itself. This saves the way to a server, works without a network and keeps the pictures private. The price is that one model must run on thousands of kinds of phone. Teams therefore ship several sizes and pick one by the speed of the device.</p>
+{{Q:latq}}
+</section>
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Explain depthwise separable convolution and its cost.</h4>
+<p>It splits a convolution into one spatial filter per channel and a 1 by 1 convolution that mixes channels. The cost falls from k² M N to k² M plus M N per place, a ratio of 1/N + 1/k². With 3 by 3 kernels this is eight to nine times cheaper. It can express less, so accuracy falls slightly.</p></div>
+<div class="qa"><h4>Why is there no ReLU after the last layer of a MobileNetV2 block?</h4>
+<p>The layer is thin. A ReLU sets negative values to zero, and with few channels that information is stored nowhere else. In the wide middle part the other channels can make up for it, so the ReLU is safe there.</p></div>
+<div class="qa"><h4>Two models have the same MACs. Which one is faster?</h4>
+<p>I cannot tell from that. It depends on memory access, on how well the layers run in parallel, and on the library. I would measure both on the target device and look at the slow cases, not only the mean.</p></div>
+<div class="qa"><h4>What does squeeze-and-excitation add?</h4>
+<p>A weight for every channel, computed from the picture itself. It costs little and usually adds about a point of accuracy. It looks at channels only. Where something is does not enter, because the squeeze averages over all places.</p></div>
+<div class="qa"><h4>You must halve the latency of a detector. Where do you start?</h4>
+<p>I would measure which layers take the time. Then the cheap changes: smaller input pictures, half precision or 8-bit numbers, a compiled runtime. Next a lighter backbone. I would check accuracy for small objects after each step, since they suffer first from a smaller input.</p></div>
+</section>
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

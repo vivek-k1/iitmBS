@@ -1,0 +1,91 @@
+<!-- Not in the older slides except in short: from the papers. Radford et al, CLIP, ICML 2021 (400 M pairs, zero-shot 76.2 % on ImageNet, equal to ResNet-50; prompt "a photo of a {label}."; ensemble of 80 prompts); Hessel et al, CLIPScore, EMNLP 2021 (2.5 * max(cos,0)); Zhai et al, SigLIP, ICCV 2023; Li et al, BLIP, ICML 2022 (ITC, ITM, LM; CapFilt); Li et al, BLIP-2, ICML 2023 (32 queries of 768); Yu et al, CoCa, 2022; Alayrac et al, Flamingo 2022; Liu et al, LLaVA, NeurIPS 2023; Goh et al, Multimodal neurons, Distill 2021 (typographic attack: apple with label iPod); Yuksekgonul et al, When and why vision-language models behave like bags of words, ICLR 2023; Thrush et al, Winoground, CVPR 2022. -->
+<section id="clips">
+<h2>CLIP</h2>
+<h3 id="two">Two encoders, one space</h3>
+<p><b>CLIP</b> (2021) has an encoder for pictures, a ViT or a CNN, and one for text, a transformer. Both give vectors of the same length, scaled to 1. A picture and the sentence that belongs to it should point in the same direction.</p>
+<h3 id="pairs2">Training with a matrix</h3>
+<p>Take a batch of $N$ pairs and compute the cosine of every picture with every text: $N^2$ values. The $N$ on the diagonal belong together, the $N^2-N$ others do not. Each row is a question with $N$ answers: which text belongs to this picture? Each column asks the other way round. The loss is the mean of both cross-entropies:</p>
+<div class="key">$$\mathcal L=\tfrac12\big(\mathcal L_{\text{image}\to\text{text}}+\mathcal L_{\text{text}\to\text{image}}\big),\qquad p_{ij}=\frac{e^{\cos_{ij}/\tau}}{\sum_ke^{\cos_{ik}/\tau}}$$</div>
+<p>It is InfoNCE with a sentence as the second view. The temperature is learned as well. The original used batches of 32,768 pairs. <b>SigLIP</b> replaces the softmax with a separate yes-or-no question for each pair, so that no row has to be summed up and smaller batches work too.</p>
+<div class="demo" id="d-mat"><h4>The matrix of pairs</h4><p class="hint">Let it learn. What happens on the diagonal, and what beside it?</p><div class="body"></div></div>
+{{M:clips}}
+{{Q:matq}}
+{{Q:lossq2}}
+</section>
+<section id="zshot">
+<h2>Classes by name</h2>
+<h3 id="prompt">Zero-shot classification</h3>
+<p>Write a sentence for each class, "a photo of a dog", "a photo of a cat", and turn them into vectors. A new picture gets the class with the largest cosine. The text vectors play the part of the last layer of a classifier, but nobody trained it. In this way CLIP reached 76 per cent on ImageNet, as much as a ResNet-50 trained on 1.28 million labelled pictures, and it broke down far less on drawings or other unusual versions of the classes.</p>
+<p>The wording matters. "Crane" alone can be a bird or a machine, "a photo of a crane, a type of bird" is clear. The mean over many wordings adds a few points.</p>
+<div class="demo" id="d-zs"><h4>Classes by name</h4><p class="hint">Move the frame over the scene. Then switch off the right answer. What does the model say now?</p><div class="body"></div></div>
+<h3 id="clipscore">CLIPScore</h3>
+<p>The same cosine can judge captions without a human reference: $\text{CLIPScore}=2.5\cdot\max(\cos,0)$. It is also used to test whether a generated picture fits its text. It has all the weaknesses of CLIP itself.</p>
+{{M:zshot}}
+{{Q:zsq}}
+{{Q:scoreq2}}
+</section>
+<section id="limits">
+<h2>What CLIP does not understand</h2>
+<h3 id="bag">A bag of words</h3>
+<p>"The horse eats the grass" and "the grass eats the horse" get nearly the same vector. For the training it was enough to know <b>which</b> things occur, not who does what to whom. It is similar with counting, with left and right, and with "not": "a photo without a dog" fits pictures of dogs quite well.</p>
+<h3 id="typo">Fooled by a note</h3>
+<p>Researchers stuck a note with the word "iPod" on an apple. CLIP then saw an iPod. In its training pictures, written words often said what was to be seen, so it reads along, and believes what it reads.</p>
+{{M:limits}}
+{{Q:bagq}}
+</section>
+<section id="blips">
+<h2>BLIP: match, check, write</h2>
+<h3 id="three">Three losses</h3>
+<p>CLIP can compare but not speak. <b>BLIP</b> (2022) trains one text transformer in three roles that share most of their weights:</p>
+<div class="scroll"><table><thead><tr><th>Role</th><th>Attention in the text</th><th>Looks at the picture?</th><th>Loss</th></tr></thead><tbody><tr><td>Text encoder</td><td>in both directions</td><td>no</td><td><b>ITC</b>: contrastive, like CLIP</td></tr><tr><td>Encoder with picture</td><td>in both directions</td><td>by cross-attention</td><td><b>ITM</b>: do they match, yes or no?</td></tr><tr><td>Decoder with picture</td><td>only backwards (causal)</td><td>by cross-attention</td><td><b>LM</b>: write the caption</td></tr></tbody></table></div>
+<p>ITC is fast and sorts roughly. ITM looks closely at difficult pairs that ITC finds similar. LM teaches writing.</p>
+<div class="demo" id="d-blip"><h4>Read the drawing of BLIP</h4><p class="hint">In which column do the words never look at the picture? Which loss fits that?</p><div class="body"></div></div>
+<h3 id="capfilt">Cleaning its own data</h3>
+<p>Sentences from the web often do not describe the picture. BLIP writes its own captions for the pictures, lets its matching part throw out bad ones, old and new, and then trains again on the cleaned set.</p>
+<h3 id="blip2">BLIP-2 and the Q-Former</h3>
+<p><b>BLIP-2</b> takes a finished picture encoder and a finished language model, both <b>frozen</b>, and trains only a bridge: the <b>Q-Former</b>. 32 learned queries fetch by cross-attention what matters from the picture and hand 32 vectors to the language model, in place of 257 patch vectors. This is cheap, since only the bridge is trained.</p>
+<h3 id="coca">CoCa</h3>
+<p><b>CoCa</b> joins both goals in one pass: the first half of the decoder sees only text and is used for the contrastive loss, the second half looks at the picture and writes.</p>
+{{M:blips}}
+{{Q:itmq}}
+{{Q:qfq}}
+</section>
+<section id="vlm">
+<h2>Assistants that see</h2>
+<h3 id="llava">Picture tokens for a language model</h3>
+<p>The common design today is simple. A picture encoder gives patch vectors, a small projection turns them into tokens, and the language model reads them like words before the question. LLaVA showed in 2023 that two linear layers as projection and good examples of dialogues are enough. Current systems read documents, point at things, and work with several pictures and video.</p>
+<h3 id="tasks2">Tasks</h3>
+<p>Captioning, questions about pictures, finding the picture for a text (<b>retrieval</b>), pointing at what a phrase means (<b>grounding</b>), reading documents. The known weak points are invented objects, counting, exact positions, and too much trust in the question: "What colour is the dog?" gets an answer even if there is no dog.</p>
+{{M:vlm}}
+{{Q:vlmq}}
+</section>
+<section id="cases">
+<h2>Where it matters</h2>
+<h3 id="search2">Searching your own photos</h3>
+<p>"Beach at sunset with a red umbrella": photo apps find this without anyone having entered keywords. All picture vectors are computed once and stored. The search sentence becomes a vector, and the nearest pictures are shown. This is probably the most frequent use of the idea, together with cleaning huge data sets, where pairs with a low cosine are thrown out.</p>
+<h3 id="names">The choice of names</h3>
+<p>With zero-shot classes, whoever writes the list has power over the result. The authors of CLIP tested this themselves with photos of faces: when offensive or criminal categories were on the list, the model used them, and not equally often for all groups. When a category "child" was added, wrong labels for young people fell clearly. So the list of classes is a part of the model and must be tested like one.</p>
+{{Q:listq}}
+</section>
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>How does CLIP learn?</h4>
+<p>Two encoders turn pictures and texts into vectors. In a batch, matching pairs should have a high cosine and all others a low one. This is a cross-entropy over the rows and the columns of the matrix. The supervision comes from sentences on the web, not from class labels.</p></div>
+<div class="qa"><h4>How do you classify with CLIP without training?</h4>
+<p>I write a sentence for each class, compute the text vectors once, and compare the picture vector with them. The largest cosine wins. Good wordings and the mean over several help. With a few labelled pictures I would add a linear layer on the features.</p></div>
+<div class="qa"><h4>What does BLIP have that CLIP has not?</h4>
+<p>It can write. Besides the contrastive loss it has a matching loss with cross-attention for fine differences and a language loss for captions. It also cleans its training data with its own captions and filter.</p></div>
+<div class="qa"><h4>Why does the Q-Former exist?</h4>
+<p>It connects a frozen picture encoder with a frozen language model. A few learned queries collect what is needed, so the language model has to read only 32 vectors, and only the bridge is trained.</p></div>
+<div class="qa"><h4>How would you test a vision-language model for a product?</h4>
+<p>On my own pictures and questions, including those without an answer, with counting, negation and text in the picture. I would measure invented objects separately, repeat with other wordings, and check groups of people for unequal errors.</p></div>
+</section>
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

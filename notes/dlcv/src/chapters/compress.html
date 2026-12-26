@@ -1,0 +1,89 @@
+<!-- Sources: course slides "Pruning and model compression" and "Neural architecture search"; Han, Mao and Dally, Deep compression, ICLR 2016 (AlexNet 240 MB to 6.9 MB, VGG-16 552 MB to 11.3 MB); Frankle and Carbin, Lottery ticket hypothesis, ICLR 2019; Hinton, Vinyals and Dean, 2015; Jacob et al, Integer-arithmetic-only inference, CVPR 2018; Zoph and Le, ICLR 2017; Liu, Simonyan and Yang, DARTS, ICLR 2019; Pham et al, ENAS, ICML 2018; Li and Talwalkar, Random search and reproducibility for NAS, UAI 2019; Hooker et al, Characterising bias in compressed models, 2020.
+Demo: softmax classifier trained in the browser on 900 patches of drawn scenes, 6 classes, about 95 % on 600 patches of other scenes. -->
+<section id="cost">
+<h2>What costs what?</h2>
+<h3 id="three3">Memory, operations, time</h3>
+<ul><li><b>Memory of the weights:</b> number of weights times bytes per weight. 25 million weights with 32 bits are 100 MB, with 8 bits 25 MB.</li><li><b>Operations</b> (MACs, FLOPs): how often is something multiplied and added?</li><li><b>Latency:</b> how long does one picture really take, on this device? For 30 pictures a second everything together must stay below 33 milliseconds.</li></ul>
+<p>Operations are only a rough guide to the time. Fetching numbers from memory takes more time and energy than multiplying them, and some layers do not suit a certain chip. So one measures on the <b>real device</b>, with the slowest cases, not only the mean.</p>
+{{M:cost}}
+{{Q:memq2}}
+{{Q:fpsq}}
+</section>
+<section id="prune">
+<h2>Pruning</h2>
+<h3 id="mag">Cut the weak connections</h3>
+<p>Many weights are close to 0 and contribute little. <b>Magnitude pruning</b> sets the smallest to 0, trains the rest a little further, and repeats. In this way classic networks lost around 90 per cent of their weights without losing accuracy.</p>
+<h3 id="struct">Single weights or whole channels</h3>
+<p><b>Unstructured</b> pruning takes out single weights. The file gets smaller, but ordinary hardware multiplies by the zeros all the same. <b>Structured</b> pruning removes whole channels, filters or heads. The network is then really narrower and faster everywhere, but it loses accuracy sooner.</p>
+<h3 id="lottery">The lottery ticket</h3>
+<p>In 2019 Frankle and Carbin found something remarkable: take a large network, train it, prune it, and set the remaining weights back to their <b>first random values</b>. This small network can often be trained alone to the same accuracy. With new random values it does worse. The large network seems to contain a small one that was lucky from the start.</p>
+{{M:prune}}
+{{Q:sparseq}}
+{{Q:structq}}
+</section>
+<section id="quant">
+<h2>Quantisation</h2>
+<h3 id="map2">From 32 bits to 8</h3>
+<p>Instead of floating-point numbers one stores whole numbers, together with a <b>scale</b> $s$ and a <b>zero point</b> $z$:</p>
+<div class="key">$$q=\text{round}\Big(\frac ws\Big)+z,\qquad\hat w=s\,(q-z),\qquad s=\frac{w_{\max}-w_{\min}}{2^b-1}$$</div>
+<p>The error of a weight is at most $s/2$. A single outlier makes $s$ large and spoils the accuracy of all others. So one often uses a scale of its own for each channel, or cuts off extreme values.</p>
+<div class="ex"><h4>With 8 bits</h4><p>Weights from $-1$ to $1.55$: $s=2.55/255=0.01$. The weight 0.437 becomes 44 steps, that is 0.44. Error 0.003.</p></div>
+<h3 id="ptq">Afterwards or during training</h3>
+<p><b>Post-training quantisation</b> needs only a few hundred pictures to measure the range of the activations. If too much is lost, <b>quantisation-aware training</b> rounds already in training, and the gradient is passed on as if nothing had been rounded, the straight-through trick that you know from the codebooks.</p>
+<div class="demo" id="d-shrink"><h4>Shrink a real classifier</h4><p class="hint">How far can you go before the accuracy breaks? Try pruning and rounding, each alone and together.</p><div class="body"></div></div>
+{{M:quant}}
+{{Q:scaleq4}}
+{{Q:roundq}}
+</section>
+<section id="distil2">
+<h2>Distillation</h2>
+<h3 id="soft2">Learn from the doubts of a teacher</h3>
+<p>A large network (the <b>teacher</b>) looks at a picture of a cat and says: cat 0.9, lynx 0.08, lorry 0.0001. The label says only "cat". But that the picture looks a bit like a lynx and not at all like a lorry is valuable knowledge. A small network (the <b>student</b>) learns from the full distribution. To make the small values visible, one divides the scores by a <b>temperature</b> $T>1$:</p>
+<div class="key">$$p_i=\frac{e^{z_i/T}}{\sum_je^{z_j/T}},\qquad\mathcal L=\lambda\,\mathcal L_{\text{label}}+(1-\lambda)\,T^2\,\text{KL}(p^{\text{teacher}}\Vert p^{\text{student}})$$</div>
+<p>The factor $T^2$ balances the gradients, which get smaller with $T$. For the teacher one needs no labels, so pictures without labels can be used too.</p>
+<div class="demo" id="d-temp"><h4>What a teacher whispers</h4><p class="hint">Raise the temperature. Which class does the teacher find second most likely?</p><div class="body"></div></div>
+{{M:distil2}}
+{{Q:tempq}}
+{{Q:whyq}}
+</section>
+<section id="nas">
+<h2>Architecture search</h2>
+<h3 id="parts3">Three parts</h3>
+<ul><li><b>Search space:</b> which building blocks may be used and how may they be connected?</li><li><b>Strategy:</b> how is the next candidate chosen? At random, by evolution, by reinforcement learning, or by gradient.</li><li><b>Estimate:</b> how good is a candidate, without training it to the end?</li></ul>
+<p>The first work in 2017 trained 12,800 networks on 800 graphics cards. Later ones share the weights among all candidates (<b>ENAS</b>, one large network that contains all of them) or make the choice smooth: <b>DARTS</b> mixes all operations on an edge with softmax weights, trains weights and mixture by gradient, and keeps the strongest operation in the end.</p>
+<div class="key">$$\bar o(\mathbf x)=\sum_{o}\frac{e^{\alpha_o}}{\sum_{o'}e^{\alpha_{o'}}}\,o(\mathbf x)$$</div>
+<h3 id="random2">Compare with chance</h3>
+<p>In a good search space simple random search is often nearly as good as a clever method. Much of the success lies in the space that people have designed. A fair comparison therefore always includes random search with the same budget. The most useful searches put the measured time on the target device into the goal.</p>
+{{M:nas}}
+{{Q:dartsq}}
+</section>
+<section id="cases">
+<h2>Where it matters</h2>
+<h3 id="deepc">A network that fits into the cache</h3>
+<p>In 2016 Song Han and colleagues joined three steps: prune, let weights share a few values, and store these with a short code. AlexNet shrank from 240 to 6.9 megabytes, VGG-16 from 552 to 11.3, both without a loss of accuracy. That was attractive less for storage than for energy: a network that stays in the fast memory on the chip need not fetch every number from outside.</p>
+<h3 id="hidden">The mean stays, some lose</h3>
+<p>Sara Hooker and colleagues looked at what compressed networks get wrong. The mean accuracy hardly changed. But the errors were not spread evenly: rare groups and unusual pictures lost far more than the rest. A network that is made smaller forgets first what it saw seldom. So after every step one should compare per class and per group, and not only the total.</p>
+{{Q:hiddenq}}
+</section>
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Your model is four times too slow. What do you do first?</h4>
+<p>Measure where the time goes, on the target device, including loading and preprocessing. Often something simple helps: smaller input, a better runtime, 8 bits. Then a smaller architecture or distillation. Pruning single weights rarely makes it faster.</p></div>
+<div class="qa"><h4>Why does unstructured pruning often not speed anything up?</h4>
+<p>The matrices keep their size, and ordinary hardware multiplies the zeros too. One needs special libraries or chips and very high sparsity. Removing whole channels makes the matrices smaller.</p></div>
+<div class="qa"><h4>Explain quantisation to 8 bits.</h4>
+<p>The range of the values is divided into 255 equal steps, and each value is stored as a step number, with a scale and a zero point. This needs a quarter of the memory and allows fast integer arithmetic. The error depends on the range, so outliers do harm.</p></div>
+<div class="qa"><h4>Why does a student learn better from a teacher than from labels?</h4>
+<p>The teacher's distribution says how similar the classes are and how clear a picture is. That is more information per picture. It also smooths wrong labels. And one can use unlabelled pictures.</p></div>
+<div class="qa"><h4>What do you check after compression?</h4>
+<p>Accuracy per class and per group, calibration, agreement with the original model on real data, latency with the slowest cases, and memory on the device.</p></div>
+</section>
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

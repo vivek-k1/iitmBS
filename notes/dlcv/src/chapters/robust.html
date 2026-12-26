@@ -1,0 +1,95 @@
+<!-- Sources: course slides "Adversarial robustness"; Szegedy et al 2014; Goodfellow, Shlens and Szegedy, FGSM, ICLR 2015; Madry et al, PGD, ICLR 2018; Carlini and Wagner 2017; Eykholt et al, Robust physical-world attacks, CVPR 2018 (stop sign classifier: 100 % of lab pictures, 84.8 % of video frames for the sticker attack); Athalye, Carlini and Wagner, Obfuscated gradients, ICML 2018; Ilyas et al, Not bugs but features, NeurIPS 2019; Cohen et al, randomised smoothing, ICML 2019; Hendrycks and Dietterich, ImageNet-C, ICLR 2019; Zech et al, PLOS Medicine 2018 (AUC 0.931 inside, 0.815 outside; hospital recognised 99.95 %); Guo et al, Calibration, ICML 2017; Beede et al, CHI 2020 (Thailand, 11 clinics).
+Demo classifier: accuracy 95 %, eps 0.04 about 70 %, eps 0.1 about 6 %; random signs at 0.1: 95 %. -->
+<section id="adv">
+<h2>Adversarial examples</h2>
+<h3 id="invis">Changes nobody sees</h3>
+<p>Add to a picture of a panda a pattern no stronger than the smallest brightness step of a screen, and a good network sees a gibbon, with 99 per cent confidence. Such <b>adversarial examples</b> were found in 2013. Random noise of the same strength does nothing. The pattern has to be computed.</p>
+<h3 id="fgsm">FGSM: one step</h3>
+<p>In training one changes the weights so that the loss falls. For an attack one leaves the weights and changes the <b>picture</b> so that the loss rises. The <b>fast gradient sign method</b> moves every pixel by the same small amount $\varepsilon$ in the direction that does harm:</p>
+<div class="key">$$\mathbf x_{\text{adv}}=\mathbf x+\varepsilon\cdot\text{sign}\big(\nabla_{\mathbf x}\mathcal L(\mathbf x,y)\big)$$</div>
+<h3 id="why4">Why does it work?</h3>
+<p>For a linear score $\mathbf w^\top\mathbf x$ this step changes the result by $\varepsilon\sum_i|w_i|$. Each pixel adds only a tiny amount, but with 150,000 pixels it adds up. The more dimensions, the smaller the step may be. That this works for deep networks shows that they behave almost linearly in small surroundings.</p>
+<div class="demo" id="d-adv"><h4>Fool a real classifier</h4><p class="hint">Raise ε with the computed pattern, then with random noise of the same strength.</p><div class="body"></div></div>
+{{M:adv}}
+{{Q:fgsmq}}
+{{Q:sumq}}
+</section>
+<section id="kinds">
+<h2>Kinds of attack</h2>
+<h3 id="pgd">Stronger: PGD</h3>
+<p>One step is crude. <b>Projected gradient descent</b> takes many small steps and, after each, cuts everything back to the allowed box $\lVert\mathbf x_{\text{adv}}-\mathbf x\rVert_\infty\le\varepsilon$. It is the usual test for robustness.</p>
+<h3 id="boxes2">What the attacker knows</h3>
+<ul><li><b>White box:</b> everything, including weights and gradients. FGSM and PGD belong here.</li><li><b>Black box:</b> only answers to queries. The gradient can be estimated from many queries. Or one attacks a model of one's own: adversarial examples often <b>transfer</b> to other networks.</li></ul>
+<p><b>Targeted</b> attacks want a certain wrong answer, <b>untargeted</b> ones any wrong answer. <b>Poisoning</b> starts earlier: the attacker slips changed pictures into the training data, for example with a small mark that later opens a back door.</p>
+<h3 id="phys">In the real world</h3>
+<p>Can an attack survive print, distance and angle? In 2018 a group put black and white stickers on a stop sign. Their classifier read a speed limit in all pictures taken in the laboratory and in 84.8 per cent of the frames filmed from a moving car. It was a classifier for cropped signs, not the complete system of a car. But it showed that the problem does not stay in the computer.</p>
+{{M:kinds}}
+{{Q:whiteq}}
+{{Q:pgdq}}
+</section>
+<section id="defend">
+<h2>Defence</h2>
+<h3 id="advtr">Adversarial training</h3>
+<p>What works best is to train with attacked pictures. In every step one first looks for the worst change and then makes the loss for it small:</p>
+<div class="key">$$\min_\theta\;\mathbb E\Big[\max_{\lVert\boldsymbol\delta\rVert_\infty\le\varepsilon}\mathcal L(\mathbf x+\boldsymbol\delta,y;\theta)\Big]$$</div>
+<p>It costs many times the computing, lowers the accuracy on clean pictures by some points, and protects mainly against the kind of attack used in training.</p>
+<h3 id="false2">False security</h3>
+<p>Many proposed defences only hid the gradient, by rounding or random changes. In 2018 six of nine such defences presented at one conference were fully broken and a seventh partly, by attacks that worked around the hidden gradient. The rule since then: attack your own defence with an attacker who knows it. For small changes there are methods with a <b>proof</b>, such as randomised smoothing.</p>
+{{M:defend}}
+{{Q:defq}}
+</section>
+<section id="shift2">
+<h2>New places, new cameras</h2>
+<h3 id="domain">Domain shift</h3>
+<p>Most failures need no enemy. The model was trained on pictures from one world and is used in another: other camera, other light, other country, rain. The test set came from the same world and noticed nothing. One can measure it with pictures that are changed on purpose (noise, blur, fog, JPEG) or, better, with data from a place that was completely left out.</p>
+<h3 id="short2">Shortcuts</h3>
+<p>Networks take the easiest way to a low loss. If all cows in training stand on grass, "green" helps to recognise cows, and a cow on a beach is not found. The network does not know that this is cheating.</p>
+<h3 id="help">What helps</h3>
+<ul><li>More variety in the data, on purpose from the hard conditions.</li><li>Strong augmentation that fits the expected changes.</li><li>Pretrained features from large, varied data.</li><li>Splitting train and test by place, camera or patient, not at random.</li><li>Watching the inputs in use and raising an alarm if they change.</li></ul>
+<div class="demo" id="d-corr"><h4>New conditions</h4><p class="hint">Which change hurts this classifier most? Guess first.</p><div class="body"></div></div>
+{{M:shift2}}
+{{Q:splitq}}
+</section>
+<section id="calib">
+<h2>Too much confidence</h2>
+<h3 id="ece">Calibration</h3>
+<p>If a model says "90 per cent" a hundred times, it should be right about ninety times. Then it is <b>calibrated</b>. Modern networks are usually too sure. One sorts the answers by confidence into bins and compares:</p>
+<div class="key">$$\text{ECE}=\sum_b\frac{n_b}{n}\,\big|\,\text{accuracy}_b-\text{confidence}_b\big|$$</div>
+<p>A simple remedy is <b>temperature scaling</b>: divide all scores by one number $T$ that is chosen on validation data. The answers stay the same, only the confidence gets more honest.</p>
+<h3 id="unknown">"I don't know"</h3>
+<p>A softmax always spreads 100 per cent over the known classes, even for a picture of something completely different. A useful system needs a way out: a threshold below which a person decides, or a test whether the input resembles the training data.</p>
+{{M:calib}}
+{{Q:eceq}}
+{{Q:tscq}}
+</section>
+<section id="cases">
+<h2>Where it matters</h2>
+<h3 id="zechs">X-rays that gave away the hospital</h3>
+<p>In 2018 John Zech and colleagues trained a network on 158,323 chest X-rays to find pneumonia. On pictures from the hospitals of the training it reached an AUC of 0.931, on those of another hospital 0.815. A second experiment explained part of it: from a picture alone a network could tell the hospital in 99.95 per cent of the cases, for example from metal marks and the position. Since pneumonia was much more frequent in one of the hospitals, "which hospital?" was a good answer to "is this pneumonia?".</p>
+<h3 id="clinics">Good in the laboratory, difficult in the clinic</h3>
+<p>Google tested a system for eye disease in eleven clinics in Thailand. In the laboratory it was as good as specialists. On site the rooms were often too bright and the pictures too dark, so that the system rejected them, and people had to come back or travel to another clinic. Slow internet held up the queue. The model had not become worse. The place had not been part of the test.</p>
+{{Q:hospq}}
+{{Q:siteq}}
+</section>
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>What is an adversarial example, and why does it exist?</h4>
+<p>An input with a tiny computed change that flips the answer. Networks behave almost linearly in small surroundings, and many tiny contributions over thousands of pixels add up. Some of the patterns they use are also real but invisible to people.</p></div>
+<div class="qa"><h4>How do you test a defence?</h4>
+<p>With an attacker who knows it and adapts to it, with strong methods such as PGD with many steps and restarts, and also without gradients. If the accuracy rises although the changes get larger, something is wrong with the test.</p></div>
+<div class="qa"><h4>Your model is good in the test and bad in use. What do you do?</h4>
+<p>Compare the inputs: camera, light, size, preprocessing. Look at the errors, sort them by condition, and check for shortcuts with heat maps and by covering parts. Then collect data from the place of use and split by place in future.</p></div>
+<div class="qa"><h4>What is calibration good for?</h4>
+<p>Decisions depend on probabilities, for example whether a person has to check. If the model says 99 per cent and is right in 80, the threshold is worthless. Temperature scaling on validation data often helps, but not reliably after a shift of the data.</p></div>
+<div class="qa"><h4>What belongs in a check before a vision system goes into use?</h4>
+<p>Data from the real place, errors per group, behaviour with unusual inputs, confidence, speed, a plan for the case that it is wrong, a responsible person, and monitoring afterwards.</p></div>
+</section>
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

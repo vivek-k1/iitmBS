@@ -1,0 +1,79 @@
+<!-- Sources: course slides "CNNs for object detection", part 2; Redmon et al, YOLO, CVPR 2016 (S=7, B=2, C=20: 7x7x30 = 1470; 45 fps; lambda_coord 5, lambda_noobj .5); Liu et al, SSD, ECCV 2016 (8732 default boxes, 300x300, hard negative mining 3:1); Lin et al, Focal loss, ICCV 2017 (alpha .25, gamma 2, about 100k locations); Redmon and Farhadi, YOLOv2/v3; Tian et al, FCOS, ICCV 2019; Zhou et al, CenterNet 2019; Wang et al, YOLOv10 (NMS-free) 2024. NTSB HAR-19/03 for the crash. -->
+<section id="yolo">
+<h2>YOLO: you only look once</h2>
+<h3 id="grid3">A grid that answers</h3>
+<p>YOLO (2016) lays a grid of $S\times S$ cells over the picture. The cell that contains the <b>centre</b> of an object is responsible for it. Each cell predicts $B$ boxes with five numbers each, $(x,y,w,h)$ and a confidence, and one set of $C$ class probabilities:</p>
+<div class="key">$$\text{output}=S\times S\times(5B+C)$$</div>
+<div class="ex"><h4>Size of the output</h4><p>With $S=8$, $B=3$ and $C=10$ this is $8\cdot8\cdot(15+10)=1\,600$ numbers, all from one forward pass.</p></div>
+<p>The position is given inside the cell, the size relative to the whole picture. The final score of a box is its confidence times the class probability. NMS then removes duplicates, for instance where a large object covers several cells.</p>
+<div class="demo" id="d-grid"><h4>Which cell is responsible?</h4><p class="hint">Make the grid coarser. When do two objects fall into the same cell?</p><div class="body"></div></div>
+<h3 id="limits">Strengths and limits</h3>
+<p>The first version ran at 45 pictures per second. Because it sees the whole picture, it mistakes background for objects less often than Fast R-CNN. But each cell has only one set of class probabilities, so a flock of small birds in one cell is lost, and its boxes were less exact.</p>
+<h3 id="yololoss">The loss</h3>
+<p>Everything is one regression with squared errors. Two factors keep the balance: errors of position count five times, and the confidence of empty cells only half. The network predicts $\sqrt w$ and $\sqrt h$, so that the same error in pixels costs more for a small box than for a large one.</p>
+{{M:yolo}}
+{{Q:yoloq}}
+{{Q:cellq}}
+</section>
+<section id="ssd">
+<h2>SSD: many maps</h2>
+<h3 id="multimap">Predict on several scales</h3>
+<p>The <b>single shot detector</b> (SSD) predicts from several maps of the backbone, from fine to coarse, with a few default boxes of different shape at each place. Fine maps find small objects, coarse ones large objects. With an input of $300\times300$ this makes 8,732 boxes, and only a handful of them hold an object.</p>
+<h3 id="ohem">Hard negative mining</h3>
+<p>If all background boxes took part in the loss, they would drown the rest. SSD sorts them by their loss and keeps only the hardest, at most three for each positive box.</p>
+{{M:ssd}}
+{{Q:ssdq}}
+</section>
+<section id="focal">
+<h2>RetinaNet and focal loss</h2>
+<h3 id="imbalance">A hundred thousand easy examples</h3>
+<p>Why were one-stage detectors less accurate? The authors of RetinaNet found the cause in the background. A dense detector judges about 100,000 places per picture. Nearly all are easy background with a small loss each, but the sum of many small losses is large. It hides the few objects. Two-stage detectors do not have this problem, because their first stage throws most of the background away.</p>
+<h3 id="fl">Turn the volume down</h3>
+<p>Let $p_t$ be the probability given to the true answer. <b>Focal loss</b> multiplies the cross-entropy by a factor that vanishes for easy cases:</p>
+<div class="key">$$FL(p_t)=-\alpha_t\,(1-p_t)^\gamma\,\ln p_t$$</div>
+<p>With $\gamma=0$ it is the ordinary cross-entropy. With the usual $\gamma=2$, a place that is judged right with $p_t=0.9$ counts $(0.1)^2=0.01$ times as much, and one with $p_t=0.5$ counts 0.25 times as much. The factor $\alpha_t$ balances the two classes in addition.</p>
+<div class="demo" id="d-focal"><h4>Drowned by easy examples</h4><p class="hint">Raise γ from 0. When do the few objects outweigh the background?</p><div class="body"></div></div>
+<p>RetinaNet itself is simple: a ResNet with a feature pyramid and two small branches, one for the class and one for the box. With this loss it was the first one-stage detector to beat the two-stage ones of its time.</p>
+{{M:focal}}
+{{Q:flq}}
+</section>
+<section id="later">
+<h2>What came next</h2>
+<h3 id="anchorfree">Without anchors</h3>
+<p>Anchors must be chosen by hand for each data set. <b>Anchor-free</b> detectors predict directly from each place. FCOS lets every place inside an object give its distances to the four sides of the box. CenterNet looks for the centre of each object as a peak in a heatmap and reads the size there, which makes NMS nearly unnecessary.</p>
+<h3 id="family">The YOLO family</h3>
+<p>Version 2 took over anchors and batch normalisation, version 3 predictions on three scales. Later versions come from different groups, so a higher number is not simply an improved copy of the one before. Most newer ones have no anchors, use heavy augmentation, and come in sizes from "nano" to "extra large". Some, such as YOLOv10, are trained so that NMS is not needed. Licences differ too: some may not be used in closed products without paying.</p>
+<div class="scroll"><table><thead><tr><th>Detector</th><th>Idea</th><th>Weak point</th></tr></thead><tbody><tr><td>YOLO</td><td>one grid, one pass</td><td>small objects in groups</td></tr><tr><td>SSD</td><td>several maps, default boxes</td><td>fine maps know little</td></tr><tr><td>RetinaNet</td><td>pyramid and focal loss</td><td>slower than YOLO</td></tr><tr><td>FCOS, CenterNet</td><td>no anchors</td><td>two centres at one place</td></tr></tbody></table></div>
+{{M:later}}
+</section>
+<section id="cases">
+<h2>Where it matters</h2>
+<h3 id="tempe">A crash in Tempe</h3>
+<p>In March 2018 a test car of Uber killed a woman who was pushing a bicycle across a dark road in Arizona. The report of the American safety board describes the software in detail. The system noticed her 5.6 seconds before the impact. But it took her for a vehicle, then for something else, then for a bicycle, and each change of class started the prediction of her path anew. The design did not consider people who cross outside a crossing. As the main cause the report names the driver, who was looking at her phone. It also blames the company's weak safety culture.</p>
+<p>The lesson for detectors: one flickering class per frame is not enough. What counts is the whole chain, from detection over tracking to the decision, and what happens when the system is unsure.</p>
+<h3 id="speed">How fast is real time?</h3>
+<p>At 30 pictures per second there are 33 milliseconds for everything: reading the camera, resizing, the network, NMS, and drawing. Published speeds often count the network alone, in batches, on a strong card. And speed alone does not make a system quick: a tracker that waits for three detections before it believes them adds three frames of delay.</p>
+{{Q:flickerq}}
+</section>
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>One stage or two?</h4>
+<p>One stage if it must run live or on a small device. Two stages if accuracy on small or crowded objects matters more than time. The gap has become small, so I would test one of each on my own pictures at the speed I need.</p></div>
+<div class="qa"><h4>What problem does focal loss solve?</h4>
+<p>The imbalance between background and objects in dense detectors. Tens of thousands of easy background places add up to more loss than a few objects. The factor (1 − p) to the gamma makes easy cases almost free, so training concentrates on the hard ones.</p></div>
+<div class="qa"><h4>How does YOLO turn detection into regression?</h4>
+<p>It divides the picture into a grid. The cell with the centre of an object must predict its box, a confidence and the class. The whole output is one tensor of fixed size, compared with the target in one loss.</p></div>
+<div class="qa"><h4>Why the square root of width and height?</h4>
+<p>An error of five pixels is minor for a bus and large for a bird. The root is steeper for small values, so the same error costs more there. Logarithmic targets and IoU losses are later answers to the same problem.</p></div>
+<div class="qa"><h4>Your detector runs at 25 frames per second instead of 30. What do you try?</h4>
+<p>I measure the parts. Often resizing, copying to the card or NMS takes as long as the network. Then smaller input, half precision, a compiled model, or a smaller variant. And I ask whether every frame needs detection, since a tracker can fill the frames in between.</p></div>
+</section>
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

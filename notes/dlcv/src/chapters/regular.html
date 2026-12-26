@@ -1,0 +1,96 @@
+<!-- Sources: course slides "Regularization in neural networks", "Improvements in training"; Srivastava et al, Dropout, JMLR 2014; Ioffe and Szegedy, Batch normalization, ICML 2015; Santurkar et al, How does batch normalization help optimization?, NeurIPS 2018; Glorot and Bengio 2010; He et al 2015; Zhang et al, mixup, ICLR 2018; Zhang et al, Understanding deep learning requires rethinking generalization, ICLR 2017; Ba et al, Layer normalization 2016; Wu and He, Group normalization 2018; Krogh and Hertz 1992. -->
+<section id="over">
+<h2>Overfitting</h2>
+<h3 id="gap2">Two losses</h3>
+<p>Split the data in three. The <b>training set</b> fits the weights. The <b>validation set</b> chooses between models and settings. The <b>test set</b> is used once at the end. If the training loss falls while the validation loss rises, the network is learning the training pictures by heart: it <b>overfits</b>. If both stay high, it underfits.</p>
+<p>Choose settings on the test set, and it becomes a second training set. Its number then looks better than what users will get.</p>
+<div class="demo" id="d-fit"><h4>A curve that knows too much</h4><p class="hint">Raise the degree. At which one is the error on new points smallest?</p><div class="body"></div></div>
+{{M:over}}
+{{Q:splitq}}
+</section>
+<section id="penal">
+<h2>Penalties on the weights</h2>
+<h3 id="l2">L2 and L1</h3>
+<p>Add a price for large weights to the loss. The factor $\lambda$ sets how strict it is:</p>
+<div class="key">$$L_{\text{total}}=L+\frac\lambda2\lVert\mathbf w\rVert_2^2\qquad\text{or}\qquad L_{\text{total}}=L+\lambda\lVert\mathbf w\rVert_1$$</div>
+<p>The <b>L2</b> penalty adds $\lambda\mathbf w$ to the gradient, so each step first shrinks the weight by the factor $1-\eta\lambda$. This is <b>weight decay</b>. Weights get small, but rarely exactly 0. The <b>L1</b> penalty pulls with the same force whatever the size, so small weights end at 0: the result is sparse.</p>
+<h3 id="early">Early stopping</h3>
+<p>Watch the validation loss, keep the weights of the best epoch, and stop when nothing has improved for a while (the patience). It costs nothing and keeps the weights close to their small starting values, similar to an L2 penalty.</p>
+{{M:penal}}
+{{Q:decayq}}
+</section>
+<section id="drop">
+<h2>Dropout</h2>
+<h3 id="mask">Switch neurons off at random</h3>
+<p>In each training step, set every neuron of a layer to 0 with some probability. No neuron can rely on a certain other one, so the network spreads its knowledge. It is also like training a huge number of thinner networks that share weights, and averaging them at the end.</p>
+<p>At test time all neurons are on, so their sum would be larger than in training. There are two ways to correct this. With a <b>keep probability</b> $q$:</p>
+<div class="key">$$\text{classic: at test time }\;h\cdot q\qquad\qquad\text{inverted: in training }\;\frac{h}{q}\ \text{ if kept, else }0$$</div>
+<p>Libraries use the <b>inverted</b> form, because nothing has to be done at test time. In PyTorch <code>nn.Dropout(p)</code> takes the probability of dropping, so $q=1-p$.</p>
+{{M:drop}}
+{{Q:dropq}}
+</section>
+<section id="aug">
+<h2>More data from the same data</h2>
+<h3 id="augment">Augmentation</h3>
+<p>A mirrored car is a car. Shift, crop, mirror, turn, change the light, and each picture becomes many. The label must survive: a mirrored car is fine, a mirrored letter "b" is a "d", and a turned "6" is a "9".</p>
+<div class="demo" id="d-aug"><h4>One picture, many pictures</h4><p class="hint">Which of these changes would be wrong for reading road signs?</p><div class="body"></div></div>
+<h3 id="mix">Mixup and label smoothing</h3>
+<p><b>Mixup</b> trains on blends of two pictures and blends the labels in the same way, $\tilde{\mathbf x}=\lambda\mathbf x_i+(1-\lambda)\mathbf x_j$ and $\tilde{\mathbf y}=\lambda\mathbf y_i+(1-\lambda)\mathbf y_j$. The network learns to change its answer gradually between classes. <b>Label smoothing</b> asks for 0.9 instead of 1 and spreads the rest over the other classes. Both make overconfident answers rarer.</p>
+{{M:aug}}
+{{Q:augq}}
+</section>
+<section id="init">
+<h2>Starting values</h2>
+<h3 id="zeros">Not zero, not large</h3>
+<p>If all weights start equal, all neurons of a layer get the same gradient and stay equal for ever. So they start at random. But how large? Each layer multiplies the spread of the signal by a factor, and over twenty layers a factor of 0.7 leaves almost nothing, while 1.4 gives a flood.</p>
+<h3 id="xavier">Xavier and He</h3>
+<p>With $n_{\text{in}}$ inputs the variance of the sum is $n_{\text{in}}\operatorname{Var}(w)$ times that of the inputs. Keep it at 1:</p>
+<div class="key">$$\text{Xavier: }\operatorname{Var}(w)=\frac{2}{n_{\text{in}}+n_{\text{out}}}\qquad\text{He: }\operatorname{Var}(w)=\frac{2}{n_{\text{in}}}$$</div>
+<p>Xavier suits tanh. A ReLU deletes half of the signal, and the factor 2 in He's rule makes up for that.</p>
+<p>An <b>orthogonal</b> starting matrix goes a step further. It only turns a vector and keeps its length exactly, so a deep stack of linear layers neither shrinks nor enlarges the signal. It is used in recurrent networks, where the same matrix is applied many times.</p>
+<div class="demo" id="d-init"><h4>Signals through twenty layers</h4><p class="hint">Find a scale at which the signal neither dies nor explodes. Does it match the rule?</p><div class="body"></div></div>
+{{M:init}}
+{{Q:heq}}
+</section>
+<section id="norm">
+<h2>Normalisation layers</h2>
+<h3 id="bn">Batch normalisation</h3>
+<p>Starting values help only at the start. <b>Batch normalisation</b> keeps the signal in range all the time. For each channel it computes mean and variance over the mini-batch, rescales, and then lets the network choose a new scale ($\gamma$) and shift ($\beta$):</p>
+<div class="key">$$\hat x=\frac{x-\mu_B}{\sqrt{\sigma_B^2+\epsilon}},\qquad y=\gamma\,\hat x+\beta$$</div>
+<p>At test time there may be only one picture, so running averages of $\mu$ and $\sigma^2$ from training are used. Forgetting to switch (<code>model.eval()</code>) is a classic mistake. Batch normalisation allows larger learning rates and adds a little noise that acts as regularisation. The inventors explained the gain by a steadier distribution of the inputs of each layer ("internal covariate shift"). Later experiments speak more for a smoother loss landscape.</p>
+<h3 id="others2">Layer, instance and group</h3>
+<p>With two pictures in a batch, mean and variance are guesses. The relatives do not need the batch:</p>
+<div class="scroll"><table><thead><tr><th>Norm</th><th>Statistics over</th><th>Typical use</th></tr></thead><tbody><tr><td>Batch</td><td>all pictures and places, one channel</td><td>CNNs with large batches</td></tr><tr><td>Layer</td><td>all channels of one picture (in transformers, of one token)</td><td>transformers, RNNs</td></tr><tr><td>Instance</td><td>all places of one channel of one picture</td><td>style transfer</td></tr><tr><td>Group</td><td>a group of channels of one picture</td><td>detection with small batches</td></tr></tbody></table></div>
+{{M:norm}}
+{{Q:bnq}}
+</section>
+<section id="cases">
+<h2>Where it matters</h2>
+<h3 id="random">Networks can learn noise</h3>
+<p>In 2017 Chiyuan Zhang and colleagues replaced the labels of a picture data set by random ones. The usual networks still reached a training error of 0. They had memorised everything, because there was no rule to find. So a low training error proves nothing, and the good results on real data are not explained by a lack of capacity.</p>
+<h3 id="ruler">The ruler in the photo</h3>
+<p>Dermatologists often put a ruler beside a spot that worries them. Researchers who trained a network on such photos reported that pictures with rulers were more likely to be called malignant. No weight decay prevents this, because the ruler is a rule, only the wrong one. Regularisation limits memorising. It does not check what is learned.</p>
+{{Q:rulerq}}
+</section>
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>How do you see overfitting, and what do you do?</h4>
+<p>The training loss keeps falling while the validation loss rises. First I would get more or more varied data, including augmentation. Then weight decay, dropout, early stopping, or a smaller network. If I have few labels, a pretrained network is usually the biggest win.</p></div>
+<div class="qa"><h4>Why does L1 give sparse weights and L2 not?</h4>
+<p>The pull of L2 is proportional to the weight, so it fades as the weight shrinks. The pull of L1 stays the same down to zero, and a weight whose use for the loss is weaker than this pull ends exactly there.</p></div>
+<div class="qa"><h4>What is different about batch norm in training and at test time?</h4>
+<p>In training it uses the mean and variance of the current batch and updates running averages. At test time it uses the running averages, so the answer for a picture does not depend on what else is in the batch.</p></div>
+<div class="qa"><h4>Your batch size is 2 because the pictures are huge. What about batch norm?</h4>
+<p>The statistics from two pictures are very noisy, and they differ from the running averages used later. I would use group normalisation, or freeze the pretrained statistics, or synchronise them across cards.</p></div>
+<div class="qa"><h4>Why not start all weights at zero?</h4>
+<p>Then all neurons of a layer compute the same and receive the same gradient. They never become different, so the layer is as good as a single neuron. Random values break this symmetry.</p></div>
+</section>
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

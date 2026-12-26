@@ -1,0 +1,80 @@
+<!-- Sources: course slides "Deep generative models: an introduction", "Beyond VAEs and GANs"; Goodfellow, NIPS 2016 tutorial (taxonomy); van den Oord et al, Pixel recurrent neural networks, ICML 2016; PixelCNN 2016; Dinh et al, RealNVP, ICLR 2017; Kingma and Dhariwal, Glow, NeurIPS 2018; Theis et al, A note on the evaluation of generative models, ICLR 2016.
+KL(Bern(.9)||Bern(.1)) = .9 ln 9 + .1 ln(1/9) = .8 ln 9 = 1.758. -->
+<section id="gen">
+<h2>What a generative model learns</h2>
+<h3 id="gendis">Generative and discriminative</h3>
+<p>A <b>discriminative</b> model learns $p(y\mid\mathbf x)$: given the picture, what is the label? It only needs the border between the classes. A <b>generative</b> model learns $p(\mathbf x)$, how likely each picture is, or $p(\mathbf x\mid y)$ for each class. With it one can draw new pictures, fill in missing parts, notice unusual ones, and, by Bayes' rule, classify as well.</p>
+<h3 id="family2">The family tree</h3>
+<div class="scroll"><table><thead><tr><th>Family</th><th>Density</th><th>Drawing a picture</th><th>Weak point</th></tr></thead><tbody><tr><td>Autoregressive (PixelCNN)</td><td>exact</td><td>pixel by pixel, slow</td><td>speed</td></tr><tr><td>Flows</td><td>exact</td><td>one pass</td><td>strict architecture</td></tr><tr><td>VAE</td><td>a lower bound</td><td>one pass</td><td>soft pictures</td></tr><tr><td>GAN</td><td>none (implicit)</td><td>one pass</td><td>unstable training</td></tr><tr><td>Diffusion</td><td>a lower bound</td><td>many passes</td><td>speed</td></tr></tbody></table></div>
+<p><b>Explicit</b> models give a number for $p(\mathbf x)$, exactly or approximately. <b>Implicit</b> models only give samples.</p>
+{{M:gen}}
+{{Q:famq}}
+</section>
+<section id="kl">
+<h2>Comparing distributions</h2>
+<h3 id="kldef">KL divergence</h3>
+<p>How far is the model $q$ from the truth $p$? The <b>Kullback-Leibler divergence</b> measures the average surprise that comes from believing in $q$ while $p$ is true:</p>
+<div class="key">$$\text{KL}(p\,\Vert\,q)=\sum_xp(x)\ln\frac{p(x)}{q(x)}\;\ge\;0$$</div>
+<p>It is 0 only if both agree. It is <b>not symmetric</b>, $\text{KL}(p\Vert q)\neq\text{KL}(q\Vert p)$ in general, and so it is not a distance. Training by maximum likelihood is the same as making $\text{KL}(p\Vert q)$ small. If $q$ gives almost no probability to something that occurs, the price is huge, so the model spreads out and covers everything. The other direction punishes $q$ for inventing things and lets it leave some out.</p>
+<div class="ex"><h4>Two coins</h4><p>$p$ shows heads with 0.8, $q$ with 0.5. $\text{KL}(p\Vert q)=0.8\ln1.6+0.2\ln0.4=0.193$. The other way round it is $0.5\ln0.625+0.5\ln2.5=0.223$.</p></div>
+<h3 id="js">Jensen-Shannon</h3>
+<p>The <b>Jensen-Shannon divergence</b> compares both with their mean, $\text{JS}=\frac12\text{KL}(p\Vert m)+\frac12\text{KL}(q\Vert m)$ with $m=\frac{p+q}2$. It is symmetric and never above $\ln2$. It returns in the theory of GANs.</p>
+<div class="demo" id="d-kl"><h4>Two distributions, two distances</h4><p class="hint">Fit one hill to two. Which position does each direction of the KL prefer?</p><div class="body"></div></div>
+{{M:kl}}
+{{Q:klq}}
+</section>
+<section id="auto">
+<h2>Autoregressive models</h2>
+<h3 id="chain3">One pixel after the other</h3>
+<p>Every joint probability can be split by the chain rule. Put the pixels in an order, row by row, and predict each from those before it:</p>
+<div class="key">$$p(\mathbf x)=\prod_{i=1}^{n}p(x_i\mid x_1,\dots,x_{i-1})$$</div>
+<p>Each factor is a classification into 256 brightness values with an ordinary cross-entropy. <b>PixelRNN</b> uses recurrent layers over the rows. <b>PixelCNN</b> uses <b>masked convolutions</b>: weights that would look at the present or a later pixel are set to 0. In training all pixels are known, so all factors are computed at once. When drawing, each pixel must wait for the one before. A colour picture of $64\times64$ needs 12,288 steps.</p>
+<div class="demo" id="d-auto"><h4>Pixel by pixel</h4><p class="hint">Cover the lower half and let the model go on. What does it know, and what not?</p><div class="body"></div></div>
+<p>The same idea with words instead of pixels is a language model. With picture tokens instead of pixels it is still in use today.</p>
+{{M:auto}}
+{{Q:stepq}}
+{{Q:maskcq}}
+</section>
+<section id="flow2">
+<h2>Normalising flows</h2>
+<h3 id="change">Bend, but do not tear</h3>
+<p>Start with simple noise $\mathbf z$ from a normal distribution and transform it step by step with functions that can be undone, $\mathbf x=f(\mathbf z)$. Where $f$ stretches space, the density gets thinner. The <b>change of variables</b> says by how much:</p>
+<div class="key">$$p_X(\mathbf x)=p_Z\big(f^{-1}(\mathbf x)\big)\left|\det\frac{\partial f^{-1}(\mathbf x)}{\partial\mathbf x}\right|$$</div>
+<p>So the likelihood is exact, drawing takes one pass, and each picture has exactly one code $\mathbf z$. The price: every layer must be invertible, input and output have the same size, and the determinant must be cheap.</p>
+<h3 id="coupling">Coupling layers</h3>
+<p>The trick of RealNVP: split the input in two halves. Copy one, and change the other with a scale and a shift that are computed from the first: $\mathbf y_2=\mathbf x_2\odot e^{s(\mathbf x_1)}+t(\mathbf x_1)$. To undo it, compute $s$ and $t$ again from the unchanged half. The networks $s$ and $t$ need not be invertible, and the logarithm of the determinant is just the sum of the $s$ values.</p>
+<div class="demo" id="d-flow2"><h4>Bend a distribution</h4><p class="hint">Switch the coupling layers on one by one. What stays the same in every step?</p><div class="body"></div></div>
+{{M:flow2}}
+{{Q:cvq}}
+{{Q:invq2}}
+</section>
+<section id="cases">
+<h2>Where it matters</h2>
+<h3 id="ood">Likely is not the same as normal</h3>
+<p>It seems natural to detect strange inputs with $p(\mathbf x)$: a low probability means "never seen before". In 2019 Eric Nalisnick and colleagues tested this. A flow trained on small photos of animals and vehicles gave pictures of house numbers a <b>higher</b> likelihood than its own training pictures. The numbers are smooth, and smooth pictures are likely for such a model. A good likelihood does not mean that the model understands the content.</p>
+<h3 id="audio">From pixels to sound</h3>
+<p>WaveNet used the autoregressive idea for speech, one sample after the other, many thousands per second. It sounded far better than what came before and was at first far too slow to use. The solution was a second model, a flow, that learned from the first one and gave all samples at once. A slow exact teacher and a fast student: this pair returns with diffusion models.</p>
+{{Q:oodq}}
+</section>
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>What is the difference between generative and discriminative models?</h4>
+<p>A discriminative model learns the probability of the label given the input, a generative one the distribution of the inputs, possibly for each class. For pure classification the first is usually better with enough data. The second can create, fill gaps and work with missing labels.</p></div>
+<div class="qa"><h4>Why is the KL divergence not a distance?</h4>
+<p>It is not symmetric and it violates the triangle inequality. The direction also matters in practice: one direction makes the model cover all of the data, the other lets it settle on a part.</p></div>
+<div class="qa"><h4>Why are autoregressive models slow at drawing but not in training?</h4>
+<p>In training all previous pixels are known, so all predictions run in parallel with masked convolutions. When drawing, each pixel is needed before the next can be predicted.</p></div>
+<div class="qa"><h4>What restricts normalising flows?</h4>
+<p>Every layer must be invertible with a cheap determinant, and the dimension must stay the same. So one cannot compress to a small code, and one needs many layers. In exchange the likelihood is exact and the encoding is unique.</p></div>
+<div class="qa"><h4>Would you use the likelihood to detect unusual inputs?</h4>
+<p>Not by itself. It is dominated by low-level properties such as smoothness. I would use features of a trained network, compare with a reference model, and test with realistic unusual inputs.</p></div>
+</section>
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

@@ -1,0 +1,77 @@
+<!-- Beyond the lectures in part. Sources: course slides "Image formation" (pinhole, perspective, thin lens); Szeliski chapters 2, 8, 11, 12; Hartley and Zisserman, Multiple View Geometry, 2nd ed. 2004.
+Formulas: x = f X/Z + cx; Z = f B / d; depth error dZ = Z^2 / (f B) * dd. Homography valid for a plane or for pure rotation of the camera; 8 dof, 4 point pairs. Mars rovers: stereo cameras and visual odometry (Maimone, Cheng, Matthies, 2007). -->
+<section id="pinhole">
+<h2>The pinhole camera</h2>
+<h3 id="project">Divide by the distance</h3>
+<p>Light from a point travels in a straight line through a tiny hole and lands on the sensor. Let the hole be the origin, let the camera look along $Z$, and let the sensor lie at the <b>focal length</b> ($f$). Similar triangles then give the place in the picture of a point $(X,Y,Z)$:</p>
+<div class="key">$$x=f\,\frac XZ,\qquad y=f\,\frac YZ$$</div>
+<p>Everything about perspective is in the division by $Z$. Twice as far away means half as large. Parallel rails meet at the horizon. And all points on one line through the hole land on the same pixel, so a single picture cannot tell a small near object from a large far one.</p>
+<div class="demo" id="d-pin"><h4>Size against distance</h4><p class="hint">Move the person back to twice the distance. By how much do you have to change the focal length to get the old size?</p><div class="body"></div></div>
+<h3 id="lens">Why a lens</h3>
+<p>A hole lets in very little light. A lens gathers more, but it makes only one distance perfectly sharp. A wide opening gives a bright picture with a blurred background, a narrow one keeps near and far sharp and needs a longer exposure, in which moving things smear.</p>
+{{M:pinhole}}
+{{Q:pinq}}
+</section>
+<section id="params">
+<h2>From the world to pixels</h2>
+<h3 id="intrinsic">Inside: the camera matrix</h3>
+<p>Pixels are counted from the top left corner, not from the middle, and the focal length is given in pixels. Both go into the <b>intrinsic</b> matrix $K$, with the image centre $(c_x,c_y)$:</p>
+<div class="key">$$\lambda\begin{pmatrix}u\\v\\1\end{pmatrix}=\underbrace{\begin{pmatrix}f&0&c_x\\0&f&c_y\\0&0&1\end{pmatrix}}_{K}\;\big[R\;|\;\mathbf t\big]\begin{pmatrix}X\\Y\\Z\\1\end{pmatrix}$$</div>
+<p>The factor $\lambda$ is the depth. Dividing the first two rows by the third performs the projection.</p>
+<h3 id="extrinsic">Outside: rotation and translation</h3>
+<p>The <b>extrinsic</b> part $[R\,|\,\mathbf t]$ says where the camera stands: three numbers for the rotation and three for the shift. Finding $K$ from pictures of a known pattern, such as a chessboard, is <b>calibration</b>. Real lenses also bend straight lines near the border, and a few more numbers describe this distortion.</p>
+{{M:params}}
+{{Q:kq}}
+</section>
+<section id="homog">
+<h2>Homographies</h2>
+<h3 id="plane">When two pictures are linked by one matrix</h3>
+<p>In two cases a single $3\times3$ matrix maps every point of one picture to its place in the other: when the scene is a flat surface, or when the camera only turned and did not move. This matrix is a <b>homography</b>:</p>
+<div class="key">$$\lambda\,\mathbf x'=H\,\mathbf x,\qquad H\in\mathbb R^{3\times3},\ 8\text{ degrees of freedom}$$</div>
+<p>Each pair of points gives two equations, so four pairs are enough, no three of them on one line. Homographies straighten a photographed document, put an advert on a football pitch, and join a panorama. If you walk sideways while taking the panorama, near and far things shift by different amounts, and no single matrix fits.</p>
+{{M:homog}}
+{{Q:homq}}
+</section>
+<section id="stereo">
+<h2>Depth from two pictures</h2>
+<h3 id="disparity">Disparity</h3>
+<p>Put two equal cameras side by side at a distance $B$, the <b>baseline</b>. A near point sits at clearly different places in the two pictures, a far one at almost the same. This shift is the <b>disparity</b> ($d$):</p>
+<div class="key">$$d=x_{\text{left}}-x_{\text{right}}=\frac{f\,B}{Z}\qquad\Rightarrow\qquad Z=\frac{f\,B}{d}$$</div>
+<p>The mountain has disparity 0. An error of one pixel in $d$ matters little nearby and very much far away, because the error of the depth grows with the square of the distance:</p>
+<div class="key">$$\Delta Z\approx\frac{Z^2}{f\,B}\,\Delta d$$</div>
+<div class="demo" id="d-stereo"><h4>Depth from two pictures</h4><p class="hint">At which distance does an error of one pixel become larger than two metres?</p><div class="body"></div></div>
+<h3 id="epipolar">Where to search</h3>
+<p>For a pixel in the left picture, the partner can lie only on one line in the right picture, the <b>epipolar line</b>. With two parallel cameras it is simply the same row. So the search has one dimension instead of two. It still fails on blank walls, where all candidates look alike, on repeated patterns, and at places that only one camera can see.</p>
+{{M:stereo}}
+{{Q:stereoq}}
+</section>
+<section id="cases">
+<h2>Where it matters</h2>
+<h3 id="mars">Driving on Mars</h3>
+<p>The Mars rovers Spirit and Opportunity landed in 2004 with pairs of cameras on their masts and bodies. A signal takes minutes to reach Mars, so nobody can steer live. From stereo pairs the rover computed the depth of the ground and found rocks and slopes. By following points through the pictures it also measured how far it had really moved, because wheels slip in sand (visual odometry).</p>
+<h3 id="hawkeye">Lines on a tennis court</h3>
+<p>Ball-tracking systems in tennis and cricket use several calibrated cameras around the field. Each camera gives a line on which the ball must lie, and where the lines cross is the ball. Everything rests on calibration: if a camera moves by a hair, all its lines point to the wrong place, so the known lines of the court are used to check it.</p>
+{{Q:calibq}}
+</section>
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>What is lost when a 3D scene becomes a picture, and how can you get it back?</h4>
+<p>The depth. All points on one ray land on the same pixel. It comes back with a second view and known geometry (stereo, a moving camera), with active sensors such as lidar, or as an estimate from experience, which is what single-image depth networks do.</p></div>
+<div class="qa"><h4>Explain intrinsic and extrinsic parameters.</h4>
+<p>Intrinsic ones belong to the camera: focal length in pixels, image centre, lens distortion. They stay when I carry the camera around. Extrinsic ones say where it stands and where it looks: three for rotation, three for translation. They change with every move.</p></div>
+<div class="qa"><h4>When can you stitch two photos with a homography?</h4>
+<p>When the camera only rotated about its centre, or when the scene is flat or so far away that it looks flat. If the camera moved past near objects, they shift against the background, and the panorama shows ghosts.</p></div>
+<div class="qa"><h4>A wider baseline gives better depth. Why not make it as wide as possible?</h4>
+<p>The depth error falls with the baseline, but the two views differ more. More points are hidden in one of them, patches look different, and near objects leave the common field of view. It is a compromise that depends on the working distance.</p></div>
+<div class="qa"><h4>Your stereo camera gives holes on a white wall. What now?</h4>
+<p>Matching needs texture. I can project a pattern of dots, as some depth cameras do, add another sensor, or fill the holes under the assumption that the surface is smooth, and mark these values as uncertain.</p></div>
+</section>
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

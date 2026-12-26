@@ -1,0 +1,81 @@
+<!-- Not in the older slides: from the papers. Carion et al, DETR, ECCV 2020 (N=100 queries, 500 epochs, AP_S lower, AP_L higher than Faster R-CNN); Zhu et al, Deformable DETR, ICLR 2021; Zhang et al, DINO (detector), ICLR 2023; Zhao et al, RT-DETR, CVPR 2024; Xie et al, SegFormer 2021; Cheng et al, MaskFormer 2021, Mask2Former 2022; Kirillov et al, Segment Anything, ICCV 2023 (SA-1B: 11 M images, 1.1 B masks); Ravi et al, SAM 2, 2024; Carion et al, SAM 3, arXiv 2511.16719. Kuhn 1955. -->
+<section id="detrs">
+<h2>DETR</h2>
+<h3 id="set">Detection as a set</h3>
+<p>The objects of a picture form a set: there is no order, and nothing occurs twice. <b>DETR</b> (detection transformer, 2020) predicts this set directly. A CNN gives a feature map, its places become tokens with position vectors, and a transformer encoder lets them exchange information. The decoder gets $N=100$ learned vectors, the <b>object queries</b>. Each looks at the picture by cross-attention and at the other queries by self-attention, and answers with a class and a box, or with "no object".</p>
+<p>A fixed number of answers, no anchors, no proposals, no NMS. The queries agree among themselves who takes which object.</p>
+{{M:detrs}}
+{{Q:queryq}}
+</section>
+<section id="match">
+<h2>Matching</h2>
+<h3 id="hungarian">One truth, one query</h3>
+<p>For the loss one has to know which answer belongs to which true object. DETR looks for the best one-to-one assignment. The true list is filled up with "no object" to $N$ entries, and the <b>Hungarian method</b> finds the permutation with the lowest total cost:</p>
+<div class="key">$$\hat\sigma=\arg\min_{\sigma}\sum_{i=1}^{N}\mathcal L_{\text{match}}\big(y_i,\hat y_{\sigma(i)}\big),\qquad\mathcal L_{\text{match}}=-\hat p(c_i)+\lambda_1\lVert b_i-\hat b\rVert_1+\lambda_2\,\mathcal L_{\text{GIoU}}$$</div>
+<p>Then comes the usual loss for the matched pairs: cross-entropy for the class, L1 and <b>generalised IoU</b> for the box. All queries without a partner learn "no object". Two queries on the same car do not pay: only one gets the credit, the other is punished. This is why no NMS is needed.</p>
+<div class="demo" id="d-hung"><h4>Who answers for which object?</h4><p class="hint">Choose the pairs yourself. Which query is left over, and what does it learn?</p><div class="body"></div></div>
+{{M:match}}
+{{Q:hungq}}
+{{Q:nmsq3}}
+</section>
+<section id="better">
+<h2>Weaknesses and repairs</h2>
+<h3 id="small3">Slow to train, weak on small objects</h3>
+<p>DETR found large objects better than Faster R-CNN and small ones worse. The reason is the coarse map: attention over all places costs the square of their number, so only the map with stride 32 could be used, and there a small object is less than one cell. It also needed 500 passes over the data, because the attention starts out spread over the whole picture and finds its places slowly.</p>
+<h3 id="deform">Deformable attention</h3>
+<p><b>Deformable DETR</b> lets each query look at a few places only, whose positions it learns itself, on several maps at once. This brings back small objects and trains about ten times faster. Later versions help the training by feeding noisy true boxes as additional queries. With RT-DETR the family reached real time.</p>
+{{M:better}}
+{{Q:smallq2}}
+</section>
+<section id="maskf">
+<h2>Transformers for segmentation</h2>
+<h3 id="segformer">SegFormer</h3>
+<p>SegFormer joins a transformer encoder with maps from fine to coarse and a decoder that consists of a few linear layers. The encoder already sees the whole picture, so the decoder can be simple.</p>
+<h3 id="maskcls">MaskFormer: masks with a name</h3>
+<p>FCN and U-Net ask each pixel: which class are you? <b>MaskFormer</b> asks, like DETR, a fixed number of queries. Each gives one mask and one class for the whole mask. The same model then handles semantic, instance and panoptic segmentation, only the training labels differ. <b>Mask2Former</b> limits the attention of a query to the area of its present mask, which makes it learn faster.</p>
+{{M:maskf}}
+{{Q:maskfq}}
+</section>
+<section id="sam">
+<h2>Segment Anything</h2>
+<h3 id="promptable">A model you can point at</h3>
+<p><b>Segment Anything</b> (SAM, 2023) has no list of classes. It gets a picture and a <b>prompt</b>: a click, a box or a rough mask, and returns the mask of the thing meant. Three parts: a large ViT encodes the picture once, a small encoder turns the prompt into tokens, and a light decoder brings both together in about 50 milliseconds. So you can click as often as you like without encoding the picture again.</p>
+<p>A click on a shirt may mean the shirt or the person. SAM therefore gives three masks, for the whole, a part and a detail, each with an estimate of its quality.</p>
+<h3 id="engine">The data engine</h3>
+<p>The model and its data grew together. First people drew masks with the help of the model, then the model marked the easy things and people the rest, and finally it worked alone. The result, SA-1B, has 1.1 billion masks in 11 million pictures. SAM works on many kinds of pictures it was never trained for, but it does not say what a thing is.</p>
+<div class="demo" id="d-sam"><h4>Point and cut out</h4><p class="hint">Click the wheel, then the car body. Which of the three masks did you mean?</p><div class="body"></div></div>
+<h3 id="later2">SAM 2 and SAM 3</h3>
+<p>SAM 2 (2024) follows an object through a video with a memory of earlier frames. SAM 3 (November 2025) takes a concept, either a short phrase such as "yellow school bus" or an example, and finds, cuts out and follows everything that fits.</p>
+{{M:sam}}
+{{Q:samq}}
+</section>
+<section id="cases">
+<h2>Where it matters</h2>
+<h3 id="label2">Faster labels</h3>
+<p>Drawing a mask by hand takes a minute or more, correcting a proposed one a few clicks. This is where SAM changed daily work most: in labelling tools for medicine, farming and satellites. The masks still need a person who checks them, because SAM cuts out neatly what does not matter as well, and thin structures or faint borders in medical pictures are hard for it.</p>
+<h3 id="handwork">Less handwork, more patience</h3>
+<p>DETR has a lesson beyond detection. Removing anchors and NMS made the method simpler to describe and to extend, but the knowledge in them had to be learned instead, with ten times the training. The versions that won in practice brought some of the old knowledge back: several scales, local attention, good starting places. Throwing out handwork is worth it if one knows what it was doing.</p>
+{{Q:labelq}}
+</section>
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Why does DETR not need NMS?</h4>
+<p>In training each true object is matched with exactly one query, and every other query is punished for claiming it. The queries see each other through self-attention in the decoder, so they learn to share the objects out. Duplicates are not removed afterwards, they are avoided.</p></div>
+<div class="qa"><h4>What is an object query?</h4>
+<p>A learned vector that asks the picture for one object. After training different queries prefer different regions and box sizes. The number of queries is the largest number of objects the model can report.</p></div>
+<div class="qa"><h4>Why was DETR weak on small objects?</h4>
+<p>It worked on one coarse map, since global attention over a fine map is too expensive. On a stride of 32 a small object leaves hardly a trace. Deformable attention on several maps repaired this.</p></div>
+<div class="qa"><h4>How is SAM different from Mask R-CNN?</h4>
+<p>Mask R-CNN finds and names objects of the classes it was trained on, without help. SAM needs a prompt, knows no names, but cuts out almost anything. For naming one combines it with a detector or with CLIP. SAM 3 takes phrases directly.</p></div>
+<div class="qa"><h4>How would you use SAM in a labelling project?</h4>
+<p>To propose masks from boxes or clicks and let people correct them. I would measure the time saved and compare a sample with masks drawn from scratch, since people tend to accept proposals too easily.</p></div>
+</section>
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

@@ -1,0 +1,81 @@
+<!-- Sources: course slides "Image in the frequency domain" and "Image sampling and interpolation", "Scale space, image pyramids and filter banks"; Szeliski chapter 3; Burt and Adelson, The Laplacian pyramid as a compact image code, 1983; Zhang, Making convolutional networks shift-invariant again, ICML 2019; Karras et al, Alias-free generative adversarial networks, NeurIPS 2021.
+Facts: transform of a Gaussian is a Gaussian, sigma_f = 1/(2 pi sigma). Pyramid total N^2 (1 + 1/4 + ...) = 4/3 N^2. -->
+<section id="waves">
+<h2>A picture as a sum of waves</h2>
+<h3 id="fourier">The Fourier transform</h3>
+<p>Think of a striped pattern whose brightness rises and falls like a sine wave. It has a direction, a <b>frequency</b> (how many stripes fit into the picture), an amplitude (how strong the stripes are) and a phase (where they start). Every picture can be written as a sum of such patterns. The <b>Fourier transform</b> finds the amplitude and the phase of each one:</p>
+<div class="key">$$F[u,v]=\sum_{y=0}^{H-1}\sum_{x=0}^{W-1}I[y,x]\;e^{-2\pi i\left(\frac{ux}{W}+\frac{vy}{H}\right)}$$</div>
+<p>The result is a second picture of the same size, the spectrum. Its centre holds the slowest wave, frequency 0, which is the sum of all pixels. Slow waves lie near the centre and carry large areas. Fast waves lie far out and carry edges, texture and noise. Nothing is lost: the inverse transform gives the picture back.</p>
+<h3 id="phase">Amplitude and phase</h3>
+<p>One usually shows only the amplitudes, on a logarithmic scale, because a few of them are enormous. Yet it is the phase that holds the places of the edges. Combine the amplitudes of one photo with the phases of another, and you recognise the second one.</p>
+<div class="demo" id="d-spec"><h4>Keep only some of the waves</h4><p class="hint">Keep 5 per cent of the radius. What is left: the car or only its place?</p><div class="body"></div></div>
+{{M:waves}}
+{{Q:dcq}}
+</section>
+<section id="filterf">
+<h2>Filters in this view</h2>
+<h3 id="theorem">The convolution theorem</h3>
+<p>Here is the reason to change the view. A convolution in the picture is a plain multiplication of the spectra:</p>
+<div class="key">$$\mathcal F(I*h)=\mathcal F(I)\cdot\mathcal F(h)$$</div>
+<p>So each filter simply decides how much of each wave it lets through. For large kernels this is also faster: two transforms and one multiplication cost about $N^2\log N$ steps for an $N\times N$ picture, whatever the width of the kernel.</p>
+<h3 id="passes">Low pass and high pass</h3>
+<p>A <b>low-pass</b> filter keeps slow waves: box and Gaussian blur. A <b>high-pass</b> filter keeps fast waves: derivatives such as Sobel, and the Laplacian. Sharpening strengthens the fast waves and keeps the slow ones. A band-pass filter keeps a range in the middle; the difference of two Gaussians is one.</p>
+<p>The transform of a Gaussian is again a Gaussian, and wide becomes narrow: the more you blur, the fewer waves survive. The transform of a box has side lobes, so some fast waves slip through. These are the streaks that a box blur leaves.</p>
+<h3 id="noise">Why derivatives need a blur first</h3>
+<p>In natural pictures the amplitudes fall roughly in proportion to one over the frequency, while pixel noise is equally strong at all frequencies. Among the fast waves noise therefore wins. A derivative strengthens exactly these, so it amplifies noise. That is why every edge detector smooths first.</p>
+{{M:filterf}}
+{{Q:passq}}
+</section>
+<section id="alias">
+<h2>When sampling goes wrong</h2>
+<h3 id="nyquist">The Nyquist rule</h3>
+<p>To record a wave you need more than two samples per period. The highest frequency that a grid can hold is half its sampling rate:</p>
+<div class="key">$$f_{\text{sampling}}>2\,f_{\max}$$</div>
+<p>A faster wave does not disappear. It shows up as a slower one that was never there: <b>aliasing</b>. A striped shirt shimmers on television, and wheels in films seem to turn backwards.</p>
+<h3 id="anti">Blur before you shrink</h3>
+<p>Keeping every second pixel halves the sampling rate, so all waves above the new limit must go first. The rule is: blur, then take every second pixel. Blurring afterwards does not help, because then the false pattern is already in the picture and looks like any other.</p>
+<div class="demo" id="d-alias"><h4>A false pattern</h4><p class="hint">Rings get finer towards the outside. Take only every third pixel and look for new rings.</p><div class="body"></div></div>
+{{M:alias}}
+{{Q:nyq}}
+</section>
+<section id="pyramid">
+<h2>Image pyramids</h2>
+<h3 id="gauss">Gaussian pyramid</h3>
+<p>Repeat "blur, then halve" and you get a stack of smaller and smaller pictures, the <b>Gaussian pyramid</b>. A filter of fixed size then finds small things on the large picture and large things on the small one. The whole stack costs little:</p>
+<div class="key">$$N^2\left(1+\tfrac14+\tfrac1{16}+\dots\right)=\tfrac43N^2$$</div>
+<h3 id="laplace">Laplacian pyramid</h3>
+<p>Each step throws detail away. The <b>Laplacian pyramid</b> keeps it: a level is the picture minus the enlarged next coarser level. Together with the smallest picture, the differences give back the original exactly. Blending two photos level by level hides the seam, because each scale is mixed over its own width.</p>
+<div class="demo" id="d-pyr"><h4>Build a pyramid</h4><p class="hint">Go down level by level. Where does the person disappear, and where the house?</p><div class="body"></div></div>
+{{M:pyramid}}
+{{Q:pyrq}}
+</section>
+<section id="cases">
+<h2>Where it matters</h2>
+<h3 id="shift">Networks that flicker</h3>
+<p>Shift a photo by a single pixel and the score of a network can change a lot. Richard Zhang showed in 2019 that one reason is classical: pooling and strided convolutions sample without blurring first. Adding a small blur before each sampling step made several ImageNet networks both steadier and slightly more accurate. A year of theory from the 1940s fixed a detail of networks from the 2010s.</p>
+<h3 id="gan">Hair that sticks to the screen</h3>
+<p>In videos made with StyleGAN2, fine texture such as hair stayed glued to places on the screen while the face moved. The authors traced it to aliasing inside the generator and rebuilt it so that every step respects the sampling rule (StyleGAN3, 2021). The still pictures were about as good as before, but the texture now moved with the face.</p>
+{{Q:strideq}}
+</section>
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>What does a Gaussian blur do in the frequency domain?</h4>
+<p>It multiplies the spectrum with another Gaussian, so it dampens fast waves smoothly and keeps slow ones. The wider the blur in the picture, the narrower the Gaussian in the spectrum. There are no side lobes, which is why it leaves no streaks, unlike a box.</p></div>
+<div class="qa"><h4>Why must you blur before shrinking?</h4>
+<p>The smaller grid can hold only waves up to half its sampling rate. Faster ones are not removed by dropping pixels, they turn into slower ones that look real. A blur takes them out before that. Afterwards nobody can tell the false pattern from a true one.</p></div>
+<div class="qa"><h4>When is filtering with the Fourier transform worth it?</h4>
+<p>For large kernels. Direct filtering costs k squared per pixel, or 2k if separable, while the transform costs about the logarithm of the size, whatever the kernel. For the small kernels of a CNN direct computation wins easily.</p></div>
+<div class="qa"><h4>What is the difference between a Gaussian and a Laplacian pyramid?</h4>
+<p>The Gaussian pyramid stores smaller and smaller blurred copies. The Laplacian pyramid stores what is lost between two neighbouring levels, plus the smallest copy, so the original can be rebuilt. The first is for searching at several sizes, the second for editing, blending and compression.</p></div>
+<div class="qa"><h4>Where does aliasing appear in a CNN?</h4>
+<p>Wherever the grid gets coarser: max pooling with stride 2 and strided convolutions. The effect is that small shifts of the input change the output more than they should. A blur before sampling reduces it.</p></div>
+</section>
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

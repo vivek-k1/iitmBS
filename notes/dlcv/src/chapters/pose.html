@@ -1,0 +1,71 @@
+<!-- Beyond the lectures in part: course slides (older version) "CNNs for human understanding: human pose and crowds". Sources: Toshev and Szegedy, DeepPose, CVPR 2014; Newell et al, Stacked hourglass, ECCV 2016; Cao et al, OpenPose / PAF, CVPR 2017; Sun et al, HRNet, CVPR 2019; COCO keypoints (17, OKS); Bewley et al, SORT, ICIP 2016; Wojke et al, DeepSORT, ICIP 2017; Zhang et al, ByteTrack, ECCV 2022; Bernardin and Stiefelhagen, MOTA 2008; Luiten et al, HOTA 2021; Zhang et al, MCNN, CVPR 2016; van Schaik et al / COVID crowd excluded.
+OKS = mean exp(-d^2 / (2 s^2 k^2)). MOTA = 1 - (FN+FP+IDSW)/GT. -->
+<section id="pose">
+<h2>Human pose</h2>
+<h3 id="heat">Heatmaps instead of coordinates</h3>
+<p>Pose estimation finds the joints of a person: shoulders, elbows, wrists and so on, 17 of them in the COCO data set. One could let a network predict two numbers for each joint. It works better to predict a <b>heatmap</b> for each joint: a picture that is bright where the joint probably is. The target is a small Gaussian around the true place, and the answer is the brightest pixel:</p>
+<div class="key">$$H^\star_j(\mathbf x)=\exp\Big(-\frac{\lVert\mathbf x-\mathbf x_j\rVert^2}{2\sigma^2}\Big),\qquad\hat{\mathbf x}_j=\arg\max_{\mathbf x}H_j(\mathbf x)$$</div>
+<p>A heatmap fits a convolution, because nearby places get similar answers. And it can express doubt: two bright spots mean "left or right wrist, I am not sure".</p>
+<div class="demo" id="d-heat"><h4>A joint as a heatmap</h4><p class="hint">Cover the joint. Does the single coordinate tell you that the network is guessing?</p><div class="body"></div></div>
+<h3 id="tdbu">Top-down or bottom-up</h3>
+<p><b>Top-down</b>: detect each person, cut out the box, find the joints inside. It is exact, but the time grows with the number of people, and a missed box is a missed person. <b>Bottom-up</b>: find all joints of all people at once, then sort them to persons. OpenPose learns <b>part affinity fields</b> for this, small arrows that point along each limb and tell which elbow belongs to which shoulder. The time hardly depends on the number of people.</p>
+<h3 id="oks">How good is a pose?</h3>
+<p>Five pixels of error are little for a person who fills the picture and much for one far away. <b>Object keypoint similarity</b> (OKS) therefore divides the error of each joint ($d_i$) by the size of the person ($s$) and by a constant for the joint ($k_i$), because hips are harder to place than eyes:</p>
+<div class="key">$$\text{OKS}=\frac{\sum_i[v_i>0]\;e^{-d_i^2/(2s^2k_i^2)}}{\sum_i[v_i>0]}$$</div>
+<p>Only labelled joints ($v_i>0$) count. OKS then plays the role that IoU plays for boxes.</p>
+{{M:pose}}
+{{Q:oksq}}
+{{Q:tdq}}
+</section>
+<section id="crowd">
+<h2>Counting crowds</h2>
+<h3 id="density">A map whose sum is the count</h3>
+<p>In a dense crowd people cover each other, and detectors fail. So one gives up single persons and predicts a <b>density map</b>. In training each head is a small Gaussian with a sum of 1. The sum over the whole map, or over any part of it, is then the number of people there. Heads far away are smaller, which is why such networks use filters of several sizes.</p>
+{{M:crowd}}
+{{Q:densq}}
+</section>
+<section id="track">
+<h2>Tracking</h2>
+<h3 id="sort">Tracking by detection</h3>
+<p>A video gives new boxes in every frame. Which box is the same car as before? Most trackers repeat three steps:</p>
+<ol><li><b>Predict</b> where each known object should be now. A Kalman filter keeps position and speed together with their uncertainty.</li><li><b>Match</b> predictions and new boxes so that the total IoU is as large as possible. The Hungarian method finds the best assignment.</li><li><b>Update</b> matched tracks, start new ones for boxes left over, and end tracks that have not been seen for some frames.</li></ol>
+<p>This simple scheme is called SORT. It loses people who disappear behind others. <b>DeepSORT</b> adds an appearance vector from a small network, so that a person who comes back is recognised. <b>ByteTrack</b> uses the weak detections too: a box with low confidence that lies exactly where a track is expected is probably real.</p>
+<div class="demo" id="d-track"><h4>Predict, match, update</h4><p class="hint">Let the two people cross. When are their numbers swapped?</p><div class="body"></div></div>
+<h3 id="mota">Scores for trackers</h3>
+<p>MOTA counts three kinds of mistake, missed objects, false alarms and swapped identities (IDSW), relative to all true objects ($GT$) over all frames:</p>
+<div class="key">$$\text{MOTA}=1-\frac{FN+FP+IDSW}{GT}$$</div>
+<p>It is dominated by the detector, because swaps are rare. Newer scores such as HOTA weigh detection and identity equally.</p>
+{{M:track}}
+{{Q:motaq}}
+{{Q:swapq}}
+</section>
+<section id="cases">
+<h2>Where it matters</h2>
+<h3 id="sport">Joints in sport and physiotherapy</h3>
+<p>From the joints one can compute angles: how deep is the squat, does the knee fall inwards? Apps do this with the camera of a phone. The limits are clear: one camera has no depth, so an arm that points at the camera looks short, and loose clothes hide the hip. For a hint it is enough. For a diagnosis laboratories still use markers and several cameras.</p>
+<h3 id="turnstile">Counting visitors</h3>
+<p>Shops count people at the door with a camera on the ceiling and a line on the floor. A track that crosses the line counts once. Detection alone would count the same person in every frame. The view from above avoids that people cover each other. Good systems keep only the numbers and not the pictures.</p>
+{{Q:lineq}}
+</section>
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Why heatmaps instead of regressing the coordinates?</h4>
+<p>A heatmap keeps the spatial structure, so a convolution can predict it locally. It can show several candidates and doubt. The price is a limited resolution, which one repairs with an offset or by fitting the peak.</p></div>
+<div class="qa"><h4>Top-down or bottom-up for a football stadium?</h4>
+<p>Bottom-up, since the time does not grow with the number of people. For a few people where every pixel counts, such as a physiotherapy app, top-down.</p></div>
+<div class="qa"><h4>How does the Kalman filter help a tracker?</h4>
+<p>It predicts where the object will be, so the search is limited, and it bridges a few frames without a detection. It weighs prediction against measurement by their uncertainty, so a jumpy box does not make a jumpy track.</p></div>
+<div class="qa"><h4>Your tracker swaps identities in crowds. What do you do?</h4>
+<p>First I look at whether the detector loses people, because gaps cause most swaps. Then I add appearance features, use the weak detections as well, and tune how long a lost track survives. I would measure the swaps separately, not only MOTA.</p></div>
+<div class="qa"><h4>What about privacy?</h4>
+<p>Pose and counts can be computed on the camera, and only numbers leave it. Appearance vectors for finding people again are biometric data in many cases, and in the EU this is strictly regulated. I would ask whether the task needs identity at all.</p></div>
+</section>
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

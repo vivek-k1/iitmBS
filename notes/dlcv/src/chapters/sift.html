@@ -1,0 +1,87 @@
+<!-- Sources: course slides "Feature detectors: SIFT and variants", "Other feature spaces"; Lowe, Distinctive image features from scale-invariant keypoints, IJCV 2004 (peak 0.8, contrast 0.03, edge ratio r=10, 4x4x8, clip 0.2, orientation 36 bins); Bay et al, SURF 2006 (64 values, Hessian box filters); Dalal and Triggs, HOG, CVPR 2005 (64x128 window, 8x8 cells, 2x2 blocks, 9 bins, 7x15x36 = 3780); Ojala LBP 2002; Rublee ORB 2011 (256 bits).
+US patent 6,711,293 expired March 2020. -->
+<section id="detect">
+<h2>Finding keypoints</h2>
+<h3 id="dog">Difference of Gaussians</h3>
+<p>David Lowe's <b>scale-invariant feature transform</b> (SIFT) starts where the last chapter ended: search over place and scale. Instead of the Laplacian it uses the difference of two neighbouring blurs, which is nearly the same and comes for free once the blurs are there:</p>
+<div class="key">$$D(x,y,\sigma)=L(x,y,k\sigma)-L(x,y,\sigma)\approx(k-1)\,\sigma^2\nabla^2G*I$$</div>
+<p>The blurs are computed in octaves. When $\sigma$ has doubled, the picture is halved and the series starts again. A pixel is a candidate if it is larger or smaller than all 26 neighbours: 8 on its own level and 9 on each of the levels above and below.</p>
+<h3 id="local">Clean up the candidates</h3>
+<p>A Taylor expansion of $D$ around the candidate finds the peak between the pixels and between the scales. Peaks with low contrast are dropped, because noise moves them. Peaks on edges are dropped as well, because they can slide. The test uses the $2\times2$ Hessian of $D$ and asks for the ratio ($r$) of its eigenvalues, usually with a limit of 10:</p>
+<div class="key">$$\frac{(\operatorname{tr}H)^2}{\det H}<\frac{(r+1)^2}{r}$$</div>
+{{M:detect}}
+{{Q:nbq}}
+</section>
+<section id="orient">
+<h2>Orientation</h2>
+<h3 id="hist36">Which way is up?</h3>
+<p>Around each keypoint, collect the gradient directions in a histogram with 36 bins of 10 degrees. Strong gradients count more, and near ones more than far ones. The highest peak becomes the orientation of the keypoint. If a second peak reaches 80 per cent of it, a second keypoint is created at the same place with that orientation.</p>
+<p>From now on everything is measured relative to this direction. If the photo is turned, the direction turns with it, and the description stays the same.</p>
+<div class="demo" id="d-ori"><h4>Which way is up?</h4><p class="hint">Turn the patch by 60 degrees. What happens to the histogram?</p><div class="body"></div></div>
+{{M:orient}}
+</section>
+<section id="desc">
+<h2>The descriptor</h2>
+<h3 id="cells">128 numbers</h3>
+<p>Take a window of $16\times16$ samples around the keypoint, turned to its orientation and scaled to its size. Divide it into $4\times4$ cells. In each cell build a histogram of gradient directions with 8 bins:</p>
+<div class="key">$$4\times4\ \text{cells}\;\times\;8\ \text{directions}=128\ \text{numbers}$$</div>
+<p>A histogram forgets where inside its cell a gradient was. That is intended: if the viewpoint moves a little, gradients shift by a pixel or two, and the histograms hardly change.</p>
+<h3 id="light">Against changes of light</h3>
+<p>A constant added to the brightness disappears in the gradient. A factor disappears when the vector is scaled to length 1. Strong reflections are tamed by cutting every value at 0.2 and scaling again.</p>
+<div class="demo" id="d-desc"><h4>Build a descriptor</h4><p class="hint">Change the light, then shift the patch by two pixels. Which change moves the descriptor more?</p><div class="body"></div></div>
+{{M:desc}}
+{{Q:invq}}
+</section>
+<section id="others">
+<h2>Relatives</h2>
+<h3 id="surf">SURF and ORB: faster</h3>
+<p><b>SURF</b> replaces the Gaussian derivatives by box filters. With an integral image, a table of running sums, the sum over any box takes four look-ups, whatever its size. The descriptor has 64 numbers. <b>ORB</b> goes further: it compares the brightness of 256 fixed pairs of points and stores one bit for each. Two such strings are compared by counting the bits that differ (Hamming distance), which a processor does almost for free.</p>
+<h3 id="integral">The integral image</h3>
+<p>The trick behind SURF deserves a closer look. Each entry of the <b>integral image</b> ($J$) holds the sum of all pixels above and to the left of it, itself included. One pass builds the table:</p>
+<div class="key">$$J[y,x]=I[y,x]+J[y-1,x]+J[y,x-1]-J[y-1,x-1]$$</div>
+<p>Entries outside the table count as 0. The last term is subtracted because this part was added twice. After that, the sum over any rectangle, from the rows $y_1$ to $y_2$ and the columns $x_1$ to $x_2$, takes four entries:</p>
+<div class="key">$$\text{sum}=J[y_2,x_2]-J[y_1-1,x_2]-J[y_2,x_1-1]+J[y_1-1,x_1-1]$$</div>
+<p>It does not matter whether the rectangle has nine pixels or a million. The way back works too: a single pixel is a rectangle of size one, so the same four entries around it give its value back.</p>
+<div class="ex"><h4>By hand</h4><p>The picture $\begin{pmatrix}2&1&3\\4&0&1\\1&5&2\end{pmatrix}$ has the integral image $\begin{pmatrix}2&3&6\\6&7&11\\7&13&19\end{pmatrix}$. The lower right block of $2\times2$ pixels is $0+1+5+2=8$. From the table: $19-6-7+2=8$.</p></div>
+<div class="demo" id="d-int"><h4>Any box in four look-ups</h4><p class="hint">Click two corners of a box in the left table. Which four entries of the right table are used?</p><div class="body"></div></div>
+<h3 id="hog">HOG: a description of a whole window</h3>
+<p><b>Histograms of oriented gradients</b> are not tied to keypoints. A window of $64\times128$ pixels is covered with cells of $8\times8$, each with a histogram of 9 directions. Blocks of $2\times2$ cells are normalised together and overlap by one cell. This gives $7\cdot15$ blocks with $4\cdot9$ values each, so 3,780 numbers. With a linear classifier behind it, HOG was the standard way to find pedestrians before deep learning.</p>
+<h3 id="lbp">LBP: texture as bits</h3>
+<p>A <b>local binary pattern</b> compares a pixel with its eight neighbours and writes 1 where the neighbour is at least as bright. The eight bits form a number from 0 to 255, and a histogram of these numbers describes a texture. Any change of light that keeps the order of brightness leaves the code unchanged.</p>
+<div class="scroll"><table class="nums"><thead><tr><th>Method</th><th>Length</th><th>Compared by</th><th>Good for</th></tr></thead><tbody><tr><td>SIFT</td><td>128 floats</td><td>Euclidean distance</td><td>exact matching</td></tr><tr><td>SURF</td><td>64 floats</td><td>Euclidean distance</td><td>faster matching</td></tr><tr><td>ORB</td><td>256 bits</td><td>Hamming distance</td><td>phones, robots</td></tr><tr><td>HOG</td><td>3,780 floats</td><td>classifier</td><td>a window</td></tr><tr><td>LBP</td><td>up to 256 counts</td><td>histogram distance</td><td>texture</td></tr></tbody></table></div>
+{{M:others}}
+{{Q:intq}}
+{{Q:backq2}}
+{{Q:hogq}}
+{{Q:lbpq}}
+</section>
+<section id="cases">
+<h2>Where it matters</h2>
+<h3 id="rome">Building Rome in a day</h3>
+<p>In 2009 a team from the University of Washington, Cornell and Microsoft downloaded holiday photos of Rome from Flickr and rebuilt the city in 3D from them. SIFT found and described points in 150,000 photos taken by strangers with all sorts of cameras. The matching and the reconstruction took less than a day on 500 processor cores.</p>
+<h3 id="patent">A patent, and what it did</h3>
+<p>SIFT was patented in the United States. Companies had to pay for a licence, and OpenCV kept it in a separate module. This was one reason to invent free alternatives such as ORB. The patent ran out in March 2020 and SIFT moved into the main OpenCV library. Before you put a method into a product, check its licence as well as its accuracy.</p>
+{{Q:patentq}}
+</section>
+<section id="interview">
+<h2>Questions you may be asked</h2>
+<div class="qa"><h4>Explain SIFT in one minute.</h4>
+<p>It blurs the picture at many scales and takes differences of neighbouring blurs. Extreme values over place and scale are candidates. It refines them, drops weak ones and those on edges, gives each an orientation from the gradients around it, and describes the turned and scaled patch by 16 histograms of 8 directions. The result is a vector of 128 numbers of length 1.</p></div>
+<div class="qa"><h4>Which step gives which invariance?</h4>
+<p>The search over scales gives scale invariance. The orientation gives rotation invariance. Gradients remove a constant change of brightness, and normalising removes a factor. Histograms over cells give tolerance to small shifts and changes of viewpoint, up to a limit.</p></div>
+<div class="qa"><h4>Why histograms instead of the raw patch?</h4>
+<p>Raw pixels must line up exactly. If the patch is shifted by one pixel, the difference is large, although it shows the same thing. A histogram per cell keeps the rough layout and forgets the exact place.</p></div>
+<div class="qa"><h4>Would you still use SIFT today?</h4>
+<p>Yes, for geometry: panoramas, 3D reconstruction, aligning pictures. It needs no training and its behaviour is well understood. Learned detectors and matchers do better with strong changes of light or viewpoint. For recognising objects I would use a network.</p></div>
+<div class="qa"><h4>How does ORB get away with 256 bits?</h4>
+<p>It stores only which of two points is brighter, for fixed pairs. This is quick to compute and to compare, and it survives changes of light that keep the order. It is less distinctive than SIFT, so more matches have to be checked afterwards.</p></div>
+</section>
+<section id="map"><h2>How it fits together</h2>{{MAP}}</section>
+<section id="cheat"><h2>Cheat sheet</h2>{{SHEET}}</section>
+<section id="check"><h2>Check yourself</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

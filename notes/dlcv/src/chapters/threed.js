@@ -1,0 +1,20 @@
+/* Step to the side: forward warping with a depth map */
+(()=>{
+  const W=144,H=96,S0=imScene(W,H),Z=imNew(W,H),hor=54;{const zc=[60,0,0,16,11,6,5];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=S0.lab[y*W+x];Z.d[y*W+x]=c===1||c===2?Math.min(40,5*(H-hor)/Math.max(1,y-hor+2)):zc[c]}}
+  const V=imView(W,H,'New view',470),A=imView(W,H,'Depth: light is near',230),B=imView(W,H,'Seen from above',230),m=say();let s=0,fill=false;
+  function draw(){const P=S0.rgb.map(()=>imNew(W,H,()=>-1)),zb=new Float32Array(W*H).fill(1e9);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,z=Z.d[i],X=Math.round(x-s*60/z);if(X<0||X>=W)continue;const j=y*W+X;if(z<zb[j]){zb[j]=z;P.forEach((p,k)=>p.d[j]=S0.rgb[k].d[i])}}
+    let holes=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const j=y*W+x;if(zb[j]<1e9)continue;holes++;if(fill){let a=x,b=x;while(a>=0&&zb[y*W+a]>1e8)a--;while(b<W&&zb[y*W+b]>1e8)b++;const u=a>=0?y*W+a:-1,v=b<W?y*W+b:-1,q=u<0?v:v<0?u:Z.d[0]&&zb[u]>zb[v]?u:v;if(q>=0)P.forEach((p,k)=>p.d[j]=p.d[q])}else P.forEach((p,k)=>p.d[j]=[.98,.45,.05][k])}
+    V.draw(P);A.draw(imMap(Z,z=>Math.min(1,4.6/z)));m.textContent=s===0?'The original view. Now step to the right or left.':`Near things move more than far ones: that is parallax. ${(holes/W/H*100).toFixed(1)} per cent of the new view was hidden before`+(fill?' and has been filled with the background next to it. This is a guess.':', shown in orange. No depth map can know what is there.')}
+  const bt=btn('Fill the holes',()=>{fill=!fill;bt.setAttribute('aria-pressed',fill);draw()},'btn quiet');bt.setAttribute('aria-pressed','false');
+  body('d-walk').append(V.n,slider('Step of the camera',-1.5,1.5,.1,0,v=>neg(v,1),v=>{s=v;draw()}),row(bt),imPair(['Depth: light is near',A.n]),m);draw();
+})();
+/* Along one ray */
+(()=>{
+  const pic=svg(460,230,'Density and weights along a ray'),D=el('div',{}),m=say(),n=40,del=.25;let fog=.05,wall=4;
+  function draw(){const sg=[],col=[];for(let i=0;i<n;i++){const t=(i+.5)*del;if(t<2.5){sg.push(0);col.push([1,1,1])}else if(t<5.5){sg.push(fog);col.push([.6,.68,.78])}else if(t>=7&&t<7.6){sg.push(wall);col.push([.82,.2,.18])}else{sg.push(0);col.push([1,1,1])}}
+    let T=1,C=[0,0,0],wf=0,ww=0;const w=sg.map((s,i)=>{const a=1-Math.exp(-s*del),v=T*a;col[i].forEach((c,k)=>C[k]+=v*c);if(i*del<6)wf+=v;else ww+=v;const r={T,v};T*=1-a;return r}),bg=[.93,.93,.9];C=C.map((c,k)=>c+T*bg[k]);const X=i=>20+i*10.6,mx=Math.max(.05,...w.map(o=>o.v)),h=(v,b,H)=>b-v*H;
+    pic.replaceChildren(S('path',{class:'axis',d:'M20 95H446M20 205H446'}),...sg.map((s,i)=>s?S('rect',{x:X(i),y:h(Math.min(1,s/4),95,68),width:9.4,height:Math.min(1,s/4)*68+.01,fill:`rgb(${col[i].map(c=>c*255|0)})`}):''),...w.map((o,i)=>S('rect',{x:X(i),y:h(o.v/mx,205,66),width:9.4,height:o.v/mx*66,class:'f-o'})),S('path',{class:'c-b',fill:'none',d:'M'+w.map((o,i)=>`${(X(i)+4.7).toFixed(1)} ${h(o.T,205,66).toFixed(1)}`).join('L')}),S('text',{x:20,y:16,style:'font-size:13px'},'density σ'),S('text',{x:20,y:122,class:'co',style:'font-size:13px'},'weight of each sample'),S('text',{x:180,y:122,class:'cb',style:'font-size:13px'},'light left T'),S('text',{x:446,y:222,'text-anchor':'end',class:'mut',style:'font-size:12px'},'distance from the camera →'));
+    D.replaceChildren(el('div',{style:'display:flex;gap:12px;align-items:center;margin:6px 0'},el('div',{style:`width:56px;height:56px;border:1px solid var(--rule);background:rgb(${C.map(c=>Math.round(c*255))})`}),el('span',{text:'Colour of the pixel'})),imDl([['Share of the fog',(wf*100).toFixed(0)+' %'],['Share of the wall',(ww*100).toFixed(0)+' %'],['Background behind it',(T*100).toFixed(0)+' %']]));
+    m.textContent=ww>.7?'The wall takes most of the weight, although the fog lies in front of it.':ww>.3?'Fog and wall mix.':wf>.6?'The fog swallows the light before it reaches the wall. The wall is still there, but it has hardly any weight.':'The wall is so thin that you see through it.'}
+  body('d-ray').append(el('div',{style:'max-width:540px'},pic),slider('Density of the fog',0,2,.05,fog,v=>v.toFixed(2),v=>{fog=v;draw()}),slider('Density of the wall',0,4,.1,wall,v=>v.toFixed(1),v=>{wall=v;draw()}),D,m);draw();
+})();

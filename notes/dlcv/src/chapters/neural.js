@@ -1,0 +1,32 @@
+const neF={Sigmoid:[z=>1/(1+Math.exp(-z)),z=>{const s=1/(1+Math.exp(-z));return s*(1-s)}],tanh:[Math.tanh,z=>1-Math.tanh(z)**2],ReLU:[z=>Math.max(0,z),z=>z>0?1:0],'Leaky ReLU':[z=>z>0?z:.01*z,z=>z>0?1:.01],Softplus:[z=>Math.log(1+Math.exp(z)),z=>1/(1+Math.exp(-z))]};
+/* Activation functions */
+(()=>{
+  const pic=svg(460,220,'Activation function and its derivative'),T=el('div',{}),m=say();let k='Sigmoid',z=1;
+  function draw(){const[f,d]=neF[k],X=v=>230+v*36,Y=v=>150-v*42,p=g=>{const L=[];for(let v=-6;v<=6;v+=.05)L.push(X(v).toFixed(1)+' '+Math.max(4,Y(g(v))).toFixed(1));return'M'+L.join('L')};
+    pic.replaceChildren(S('path',{class:'axis',d:'M10 150H450M230 6V210'}),S('path',{class:'c-b',fill:'none',d:p(f)}),S('path',{class:'c-o',fill:'none',d:p(d)}),S('circle',{cx:X(z),cy:Math.max(4,Y(f(z))),r:5,class:'f-b'}),S('circle',{cx:X(z),cy:Y(d(z)),r:5,class:'f-o'}),S('text',{x:14,y:20,class:'cb'},'function'),S('text',{x:14,y:40,class:'co'},'derivative'),...[-4,-2,2,4].map(v=>S('text',{x:X(v),y:168,class:'tick','text-anchor':'middle'},neg(v,0))),S('text',{x:222,y:Y(1)+5,class:'tick','text-anchor':'end'},'1'));
+    T.replaceChildren(el('div',{class:'scroll'},el('table',{class:'nums',style:'min-width:0'},el('thead',{},el('tr',{},...['Function','Value','Derivative','Derivative over 10 layers'].map(t=>el('th',{text:t})))),el('tbody',{},...Object.entries(neF).map(([n,[a,b]])=>el('tr',{},el('td',{text:n}),el('td',{text:neg(a(z),3)}),el('td',{text:b(z).toFixed(3)}),el('td',{text:imPow(b(z)**10)})))))));
+    m.textContent=Math.abs(z)>3?`At z = ${neg(z,1)} sigmoid and tanh are flat: almost no gradient passes. ${z>0?'The ReLU still passes all of it.':'The ReLU is off, and only its leaky version lets a little through.'}`:`At z = ${neg(z,1)} every function ${z>0?'has a slope':'except the plain ReLU has a slope'}. The last column shows what happens when ten layers multiply.`}
+  body('d-act').append(imTabs('Function',Object.keys(neF),i=>{k=Object.keys(neF)[i];draw()}),el('div',{style:'max-width:520px'},pic),slider('Input z',-6,6,.1,z,v=>neg(v,1),v=>{z=v;draw()}),T,m);draw();
+})();
+/* One line is not enough */
+(()=>{
+  const pic=svg(260,250,'Four points and the border of the network'),m=say(),P=[[0,0],[0,1],[1,0],[1,1]],G={XOR:[0,1,1,0],AND:[0,0,0,1],OR:[0,1,1,1]};let g='XOR',hid=false,w1=1,w2=1,b=-.5;const X=v=>60+v*140,Y=v=>190-v*140;
+  const out=(x,y)=>hid?(Math.max(0,x+y)-2*Math.max(0,x+y-1)>.5?1:0):(w1*x+w2*y+b>0?1:0);
+  function draw(){const cells=[],n=26;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=-.35+i/n*1.7,y=-.35+j/n*1.7;cells.push(S('rect',{x:X(x)-1,y:Y(y)-1-240/n,width:240/n+.6,height:240/n+.6,style:`fill:var(${out(x+.03,y+.03)?'--ot':'--bt'})`}))}
+    let ok=0;const D=P.map(([x,y],i)=>{const t=G[g][i],r=out(x,y)===t;ok+=r;return S('g',{},undefined)});
+    pic.replaceChildren(...cells,...P.flatMap(([x,y],i)=>{const t=G[g][i],r=out(x,y)===t;return[S('circle',{cx:X(x),cy:Y(y),r:13,class:t?'f-o':'f-b',stroke:r?'none':'var(--r)','stroke-width':5}),S('text',{x:X(x),y:Y(y)+5,'text-anchor':'middle',fill:'#fff','font-size':14,'font-weight':600},String(t))]}));
+    s1.hidden=s2.hidden=s3.hidden=hid;m.textContent=`${ok} of 4 points are right. `+(hid?(g==='XOR'?'Two hidden ReLU neurons, x+y and x+y−1, bend the border into a stripe. That is XOR.':'This hidden layer was set for XOR.'):ok===4?'One line does it.':g==='XOR'?'With one line three is the most you can get.':'Move the line.')}
+  const s1=slider('Weight 1',-2,2,.1,w1,v=>neg(v,1),v=>{w1=v;draw()}),s2=slider('Weight 2',-2,2,.1,w2,v=>neg(v,1),v=>{w2=v;draw()}),s3=slider('Bias',-2.5,2.5,.1,b,v=>neg(v,1),v=>{b=v;draw()});
+  body('d-xor').append(imTabs('Task',Object.keys(G),i=>{g=Object.keys(G)[i];draw()}),imTabs('Network',['One neuron','With a hidden layer'],i=>{hid=!!i;draw()}),el('div',{style:'max-width:280px'},pic),s1,s2,s3,m);draw();
+})();
+/* Follow the blame */
+(()=>{
+  const pic=svg(470,260,'A small network with values and gradients'),m=say(),W={a:.5,b:-.4,c:.3,d:.8,e:1,f:-.6};const x=[1,2],t=1,lr=.5;let steps=0;
+  const sg=z=>1/(1+Math.exp(-z)),run=()=>{const z1=W.a*x[0]+W.c*x[1],z2=W.b*x[0]+W.d*x[1],h1=sg(z1),h2=sg(z2),z=W.e*h1+W.f*h2,y=sg(z),L=(y-t)**2,dz=2*(y-t)*y*(1-y),d1=dz*W.e*h1*(1-h1),d2=dz*W.f*h2*(1-h2);return{h1,h2,y,L,g:{e:dz*h1,f:dz*h2,a:d1*x[0],c:d1*x[1],b:d2*x[0],d:d2*x[1]},dz,d1,d2}};
+  function draw(){const r=run(),N={x1:[50,70],x2:[50,190],h1:[220,70],h2:[220,190],y:[380,130]},E=[['x1','h1','a',.32],['x1','h2','b',.3],['x2','h1','c',.3],['x2','h2','d',.32],['h1','y','e',.5],['h2','y','f',.5]];
+    pic.replaceChildren(...E.flatMap(([p,q,k,f])=>{const A=N[p],B=N[q],X=A[0]+(B[0]-A[0])*f,Y=A[1]+(B[1]-A[1])*f;return[S('path',{class:'ln',d:`M${A[0]} ${A[1]}L${B[0]} ${B[1]}`,'stroke-width':1+Math.abs(W[k])*2}),S('text',{x:X,y:Y-5,'text-anchor':'middle',class:'cb',style:'font-size:12.5px;paint-order:stroke;stroke:var(--bg);stroke-width:4px'},neg(W[k])),S('text',{x:X,y:Y+11,'text-anchor':'middle',class:'co',style:'font-size:12.5px;paint-order:stroke;stroke:var(--bg);stroke-width:4px'},neg(r.g[k],3))]}),
+      ...[['x1',x[0]],['x2',x[1]],['h1',r.h1],['h2',r.h2],['y',r.y]].flatMap(([k,v])=>[S('circle',{cx:N[k][0],cy:N[k][1],r:23,style:'fill:var(--bg);stroke:var(--b);stroke-width:2'}),S('text',{x:N[k][0],y:N[k][1]+5,'text-anchor':'middle',class:'cb',style:'font-size:13px'},Number.isInteger(v)?String(v):v.toFixed(2))]),S('text',{x:50,y:28,class:'tick','text-anchor':'middle'},'inputs'),S('text',{x:220,y:28,class:'tick','text-anchor':'middle'},'hidden'),S('text',{x:380,y:88,class:'tick','text-anchor':'middle'},'output'),S('text',{x:380,y:178,class:'tick','text-anchor':'middle'},'target 1'));
+    m.textContent=`Loss ${r.L.toFixed(4)}${steps?` after ${steps} step${steps>1?'s':''}`:''}. Blue: weights and values. Orange: gradient of the loss for each weight. Negative means that raising this weight lowers the loss. The first layer gets less blame, because two sigmoids lie in between.`}
+  const sl=[['a','First layer, x₁ to upper neuron'],['e','Second layer, upper neuron']].map(([k,n])=>[k,slider(n,-3,3,.1,W[k],v=>neg(v,1),v=>{W[k]=v;steps=0;draw()})]);
+  body('d-bp').append(el('div',{style:'max-width:560px'},pic),...sl.map(s=>s[1]),row(btn('One gradient step',()=>{const g=run().g;for(const k in W)W[k]-=lr*g[k];steps++;sl.forEach(([k,s])=>s.set(+W[k].toFixed(1)));draw()}),btn('50 steps',()=>{for(let i=0;i<50;i++){const g=run().g;for(const k in W)W[k]-=lr*g[k]}steps+=50;sl.forEach(([k,s])=>s.set(+W[k].toFixed(1)));draw()},'btn quiet')),m);draw();
+})();
