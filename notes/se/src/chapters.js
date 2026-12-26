@@ -33,7 +33,11 @@ module.exports=[
  intro:'[[Where is my change right now, and who can see it? This week is about working on one code base with other people. ~~ Mera badlaav abhi kahan hai, aur use kaun dekh sakta hai? Ye week doosron ke saath ek hi code par kaam karne ke baare mein hai.]]',
  groups:[['Git',['git','branches']],['Working together',['issues','review']],review],
  demos:{'d-git':'Where is my change?'}}},
-{slug:'week-7',title:'Week 7: Writing good code',line:'Debugging, metrics and clean code.',tex:'\\text{clean}'},
+{slug:'week-7',title:'Week 7: Writing good code',line:'Debugging, metrics and clean code.',tex:'\\text{clean}',ready:{
+ desc:'Software engineering week 7 in English and Hinglish: debugging strategies and tools, cyclomatic complexity, clean code and code smells, with demos.',
+ intro:'[[Something is wrong: how do you find it, how do you measure how tangled the code is, and how do you keep it readable? ~~ Kuch galat hai: kaise dhoondhoge, code kitna uljha hai ye kaise naapoge, aur use padhne layak kaise rakhoge?]]',
+ groups:[['Debugging',['debugging']],['Code quality',['metrics','clean']],review],
+ demos:{'d-debug':'Which way do you take?','d-cc':'Count the paths of a function'},lib:['sorter.js']}},
 {slug:'week-8',title:'Week 8: Architecture and patterns',line:'Architecture styles, SOLID and design patterns.',tex:'\\text{SOLID}'},
 {part:'End term: weeks 9 to 12'},
 {slug:'week-9',title:'Week 9: Software testing',line:'Levels, black box, white box and TDD.',tex:'\\text{test}'},
