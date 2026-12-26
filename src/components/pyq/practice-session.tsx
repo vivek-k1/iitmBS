@@ -2,9 +2,11 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Bookmark, Check, ChevronLeft, Flag, Lightbulb, NotebookPen, Pencil, Sparkles, X } from "lucide-react";
+import { Bookmark, Check, ChevronLeft, ClipboardList, Flag, Lightbulb, NotebookPen, Pencil, Sparkles, X } from "lucide-react";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { goBack } from "@/lib/go-back";
+import type { CheatSheets } from "@/lib/notes";
+import { noteUrl } from "../notes/use-last-read";
 import { pyqAsset } from "@/lib/pyq/assets";
 import { loadPractice, sourcePaperId, touchLists, updateMistakes } from "@/lib/pyq/collect";
 import { deleteDrawings, questionKey, redoDrawing, setActiveDrawing, undoDrawing, type Brush } from "@/lib/pyq/drawings";
@@ -93,7 +95,7 @@ function answerKeyLabel(source?: string) {
   return "Answer key";
 }
 
-export function PracticeSession({ paperId, card, fresh = false, startAt = "" }: { paperId: string; card: CatalogPaper | null; fresh?: boolean; startAt?: string }) {
+export function PracticeSession({ paperId, card, fresh = false, startAt = "", cheats }: { paperId: string; card: CatalogPaper | null; fresh?: boolean; startAt?: string; cheats?: CheatSheets }) {
   const [paper, setPaper] = useState<PyqPaper | null>(null);
   const [missing, setMissing] = useState(false);
   const [mode, setMode] = useState<Mode>("learn");
@@ -108,6 +110,14 @@ export function PracticeSession({ paperId, card, fresh = false, startAt = "" }: 
   const [hints, setHints] = useState<Record<string, number>>({});
   const [filter, setFilter] = useState("all");
   const [draw, setDraw] = useState(false);
+  const cheatSet = paper ? cheats?.[paper.code] : undefined;
+  const [weekIds, setWeekIds] = useState<Record<string, string[]> | null>(null);
+  useEffect(() => {
+    if (!paper || !cheatSet) return;
+    let live = true;
+    void loadWeeks(paper.code).then((data) => { if (live && data) setWeekIds(data.weeks); });
+    return () => { live = false; };
+  }, [paper, cheatSet]);
   /** Question whose rough sheet is open. With one question on screen the sheet follows it. */
   const [sheet, setSheet] = useState<string | null>(null);
   const [brush, setBrush] = useState<Brush>({ tool: "pen", color: "#3b82f6", size: 2.5 });
@@ -510,6 +520,7 @@ export function PracticeSession({ paperId, card, fresh = false, startAt = "" }: 
     ...(phase === "exam" ? [{ label: "Keyboard shortcuts", onSelect: () => setDialog("keys") }] : []),
     ...(paper.driveFileId && !/^(mix|review|week)-/.test(paperId) ? [{ label: "Open original PDF", href: pdfHref(paper.driveFileId) }] : []),
   ];
+  const cheatWeek = (question && weekIds && Object.entries(weekIds).find(([, ids]) => ids.includes(question.questionId))?.[0]) || /^week-.+-(\d+)$/.exec(paperId)?.[1];
   const sheetQuestion = phase === "exam" && mode === "learn" && sheet ? (scroll && scored.find((item) => item.questionId === sheet)) || question : null;
   // Text, shapes and moving belong to the rough sheet; on the question those fall back to the pen.
   const questionBrush: Brush = ["pen", "fade", "eraser"].includes(brush.tool) ? brush : { ...brush, tool: "pen" };
@@ -544,6 +555,7 @@ export function PracticeSession({ paperId, card, fresh = false, startAt = "" }: 
             </div>
             {mode === "learn" && <button type="button" className={`min-h-9 rounded-full border px-3 text-xs ${scroll ? "border-accent bg-accent/10" : "border-line hover:bg-hover"}`} onClick={() => setScroll((value) => !value)}>{scroll ? "One question" : "Reading view"}</button>}
             {mode === "learn" && <button type="button" aria-pressed={draw} aria-label="Draw on the question" title="Draw on the question (D)" className={`${scroll ? "" : "max-sm:hidden"} inline-flex min-h-9 min-w-9 items-center justify-center gap-1.5 rounded-full border text-xs sm:px-3 ${draw ? "border-accent bg-accent text-on-accent" : "border-line hover:bg-hover"}`} onClick={() => setDraw((on) => !on)}><Pencil aria-hidden="true" className="size-3.5" /><span className="max-sm:hidden">Draw</span></button>}
+            {mode === "learn" && cheatSet && <a href={noteUrl(cheatSet.slug, cheatWeek && cheatSet.weeks.includes(cheatWeek) ? `week-${cheatWeek}-cheat` : "")} target="_blank" rel="noopener" title="Open the cheat sheet for this question's week in a new tab" className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border border-line px-3 text-xs hover:bg-hover"><ClipboardList aria-hidden="true" className="size-3.5" /><span>Cheat sheet</span></a>}
             {mode === "cbt" && <Clock remain={remain} deadline={deadline} paused={paused} onPause={togglePause} onExpire={submit} />}
             {mode === "cbt" && <button type="button" className="hidden min-h-9 rounded-full border border-line px-3 text-xs text-muted hover:bg-hover sm:block" onClick={() => setDialog("clock")}>Reset</button>}
           </div>

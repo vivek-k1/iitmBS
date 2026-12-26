@@ -18,7 +18,7 @@ export type PracticeLink = { label: string; url: string; desc?: string; auth?: s
 /** `weeks`: the past questions of this course are sorted into weeks. */
 export type PracticeCourse = { code: string; stem: string; name: string; weeks: boolean; links: PracticeLink[]; notes?: PracticeNotes };
 /** Interactive notes of the course, and the weeks that have a chapter of their own. */
-export type PracticeNotes = { slug: string; weeks: string[] };
+export type PracticeNotes = { slug: string; weeks: string[]; cheats?: string[] };
 export type PracticeLevel = { id: string; label: string; codes: string[] };
 
 const TABS = [["papers", "Papers"], ["weekwise", "Week wise"], ["mistakes", "My mistakes"], ["search", "Search"]] as const;

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BookOpen } from "lucide-react";
+import { BookOpen, ClipboardList } from "lucide-react";
 import { useEffect, useState } from "react";
 import { PYQ_SYNC_EVENT } from "@/lib/pyq/sync";
 import { attemptKey, bestKey } from "@/lib/pyq/types";
@@ -51,6 +51,7 @@ export function WeekList({ code, data, notes }: { code: string; data: CourseWeek
             <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
               <Link href={href} aria-label={`${weekLabel(data, week)}, ${status}`} className="text-sm font-medium text-accent after:absolute after:inset-0 after:rounded-2xl after:content-['']">{status}</Link>
               {notes?.weeks.includes(week) && <a href={noteUrl(notes.slug, `week-${week}`)} aria-label={`Notes, ${weekLabel(data, week)}`} className="relative z-10 -my-1.5 ml-auto inline-flex min-h-9 items-center gap-1 rounded-full border border-line bg-surface px-3 text-xs text-ink hover:border-accent"><BookOpen aria-hidden="true" className="size-3.5" />Notes</a>}
+              {notes?.cheats?.includes(week) && <a href={noteUrl(notes.slug, `week-${week}-cheat`)} aria-label={`Cheat sheet, ${weekLabel(data, week)}`} className="relative z-10 -my-1.5 inline-flex min-h-9 items-center gap-1 rounded-full border border-line bg-surface px-3 text-xs text-ink hover:border-accent"><ClipboardList aria-hidden="true" className="size-3.5" />Cheat sheet</a>}
               {(resume || best) && <Link href={`${href}&fresh=1`} aria-label={`Start again, ${weekLabel(data, week)}`} className="relative z-10 -mx-1 rounded px-1 py-1 text-xs text-muted hover:bg-surface hover:text-ink">Start again</Link>}
             </div>
           </li>

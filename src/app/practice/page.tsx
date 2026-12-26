@@ -27,9 +27,9 @@ export default function PracticePage() {
   const sorted = new Set(fs.readdirSync(path.join(process.cwd(), "data", "pyq", "weeks")).map((file) => file.replace(/\.json$/, "")));
   for (const course of loadCourses()) {
     if (course.kind === "project") continue;
-    const notes = notesByCode(course.code), noteWeeks = (notes?.chapters || []).flatMap((chapter) => /^week-(\d+)$/.exec(chapter.slug)?.[1] || []);
+    const notes = notesByCode(course.code), noteWeeks = (notes?.chapters || []).flatMap((chapter) => /^week-(\d+)$/.exec(chapter.slug)?.[1] || []), cheatWeeks = (notes?.chapters || []).flatMap((chapter) => (chapter.cheat ? /^week-(\d+)$/.exec(chapter.slug)?.[1] || [] : []));
     courses[course.code] = {
-      ...(notes && noteWeeks.length ? { notes: { slug: notes.slug, weeks: noteWeeks } } : {}),
+      ...(notes && noteWeeks.length ? { notes: { slug: notes.slug, weeks: noteWeeks, cheats: cheatWeeks } } : {}),
       code: course.code,
       stem: course.stem,
       name: decodeText(course.title),

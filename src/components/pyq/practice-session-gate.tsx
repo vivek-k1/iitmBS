@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { PracticeSession } from "@/components/pyq/practice-session";
+import type { CheatSheets } from "@/lib/notes";
 
-export function PracticeSessionGate() {
+export function PracticeSessionGate({ cheats }: { cheats?: CheatSheets }) {
   const params = useSearchParams();
   const paperId = (params.get("paper") || "").trim();
 
@@ -19,5 +20,5 @@ export function PracticeSessionGate() {
     );
   }
 
-  return <PracticeSession key={paperId} paperId={paperId} card={null} fresh={params.get("fresh") === "1"} startAt={params.get("q") || ""} />;
+  return <PracticeSession key={paperId} paperId={paperId} card={null} fresh={params.get("fresh") === "1"} startAt={params.get("q") || ""} cheats={cheats} />;
 }
