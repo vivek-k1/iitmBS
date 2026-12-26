@@ -1,0 +1,66 @@
+
+<!-- Own text and examples. -->
+<section id="seq2seq">
+<h2>Encoder-decoder (seq2seq)</h2>
+<p>[[Translation, summarising and captioning all turn one sequence into another sequence of a different length. A sequence-to-sequence (seq2seq) model uses two RNNs for this: an encoder that reads the whole input and a decoder that writes the output one token at a time. ~~ Anuvaad, summary banana aur caption dena, sab ek sequence ko doosri, alag lambaai ki sequence mein badalte hain. Sequence-to-sequence (seq2seq) model iske liye do RNNs use karta hai: ek encoder jo poora input padhta hai aur ek decoder jo output ek-ek token karke likhta hai.]]</p>
+<div class="key">$$\underbrace{h_1,\dots,h_n}_{\text{encoder reads }x_1,\dots,x_n}\ \longrightarrow\ c=h_n\ \longrightarrow\ \underbrace{s_t=f(s_{t-1},y_{t-1},c),\ \ y_t\sim\mathrm{softmax}(\cdot)}_{\text{decoder writes }y_1,\dots,y_m}$$</div>
+<ul>
+<li>[[The encoder's last hidden state $h_n$ becomes the context vector $c$: a fixed-size summary of the entire input, handed once to the decoder. ~~ Encoder ki aakhri hidden state $h_n$ context vector $c$ ban jaati hai: poore input ka ek tay-size saar, jo decoder ko ek baar diya jaata hai.]]</li>
+<li>[[The decoder is itself a recurrent network. At each step it takes the previous output $y_{t-1}$ and its own previous state $s_{t-1}$, conditioned on $c$, and produces the next token. ~~ Decoder khud ek recurrent network hai. Har step par wo pichhla output $y_{t-1}$ aur apni pichhli state $s_{t-1}$ leta hai, $c$ par conditioned, aur agla token banata hai.]]</li>
+<li>[[During training, the decoder is fed the true previous word ($y_{t-1}$ from the reference sentence) rather than its own guess &mdash; this is teacher forcing, and it keeps early training stable. At inference there is no reference, so the decoder's own last prediction is fed back in, one word at a time, until it emits an end token. ~~ Training ke dauran decoder ko sahi pichhla shabd (reference sentence ka $y_{t-1}$) diya jaata hai, uska apna anumaan nahi &mdash; ise teacher forcing kehte hain, aur ye shuruaati training sthir rakhta hai. Inference par koi reference nahi hota, isliye decoder ka apna aakhri anumaan hi wapas feed hota hai, ek-ek shabd karke, jab tak wo ek end token na de.]]</li>
+</ul>
+{{Q:first}}
+<div class="ex ana"><h4>[[Comparison: a guide translating a speech ~~ Misaal: speech ka anuvaad karta guide]]</h4><p>[[The encoder is like listening to the whole speech once and forming one mental summary. The decoder then speaks the translation sentence by sentence from that single summary, never going back to re-hear the original. ~~ Encoder poori speech ek baar sunne aur ek hi mental summary banane jaisa hai. Decoder phir usi summary se anuvaad vaakya-dar-vaakya bolta hai, asli ko dobara sunne wapas nahi jaata.]]</p></div>
+{{M:seq2seq}}
+</section>
+
+<section id="bottleneck">
+<h2>The bottleneck</h2>
+<p>[[Squeezing an entire sentence, however long, into one fixed-size vector $c$ is the model's only channel from input to output. A ten-word sentence and a hundred-word sentence are both compressed into the same number of numbers. ~~ Poore vaakya ko, kitna bhi lamba ho, ek hi tay-size vector $c$ mein dabana hi model ka input se output tak ka ek-mat raasta hai. Das-shabd aur sau-shabd ka vaakya dono ek hi sankhya ke numbers mein daba diye jaate hain.]]</p>
+<ul>
+<li>[[As the sentence gets longer, more has to fit into the same-size $c$, so detail from early words is the first to be lost. Translation quality falls off with sentence length. ~~ Vaakya jitna lamba hota hai, utna hi zyada usi size ke $c$ mein fit karna padta hai, isliye shuru ke shabdon ki jaankari sabse pehle kho jaati hai. Vaakya lambaai ke saath anuvaad ki gunavatta girti hai.]]</li>
+<li>[[A bigger $c$ (more hidden units) helps a little, but the real fix is to stop forcing everything through one vector at all &mdash; which is what attention does next. ~~ Bada $c$ (zyada hidden units) thoda madad karta hai, par asli ilaaj ye hai ki sab kuch ek hi vector se guzarna band kiya jaaye &mdash; yahi attention aage karta hai.]]</li>
+</ul>
+<div class="ex ana"><h4>[[Comparison: summarising a whole film in one line ~~ Misaal: poori film ek line mein]]</h4><p>[[Asked to describe a two-hour film in one sentence, you keep the broad plot and drop most of the early scenes' detail. Asked about scene three specifically, you would rather go back and look at it directly than rely on that one sentence. ~~ Do ghante ki film ko ek vaakya mein bataane ko kaha jaaye, to aap moti kahani rakhte ho aur shuru ke scenes ki zyadatar jaankari chhod dete ho. Agar scene teen ke baare mein poochha jaaye, to aap us ek vaakya par bharosa karne ke bajaaye seedhe wapas scene dekhna pasand karoge.]]</p></div>
+<div class="demo" id="d-bottleneck"><h4>[[Quality versus sentence length ~~ Vaakya lambaai ke saath gunavatta]]</h4><p class="hint">[[Solid: a fixed context vector of size C. Dashed: with attention, which does not squeeze everything through one vector. Change C and see how little it helps the solid curve. ~~ Solid: size C ka ek tay context vector. Dashed: attention ke saath, jo sab kuch ek vector se nahi guzarta. C badlo aur dekho solid curve ko kitni kam madad milti hai.]]</p><div class="body"></div></div>
+{{M:bottleneck}}
+</section>
+
+<section id="attention">
+<h2>Attention</h2>
+<p>[[Attention lets the decoder look at every encoder hidden state at every output step, not just the last one. At step $t$ it scores how well each source position $j$ matches the decoder's current state, turns the scores into weights that add to 1, and blends the encoder states accordingly: ~~ Attention decoder ko har output step par encoder ki har hidden state dekhne deta hai, sirf aakhri wali nahi. Step $t$ par wo score karta hai ki har source position $j$ decoder ki abhi ki state se kitna milta hai, scores ko aise weights mein badalta hai jo 1 tak jodte hain, aur usi hisaab se encoder states ko milaata hai:]]</p>
+<div class="key">$$e_{t,j}=\mathrm{score}(s_{t-1},h_j),\qquad \alpha_{t,j}=\frac{\exp(e_{t,j})}{\sum_k\exp(e_{t,k})},\qquad c_t=\sum_j\alpha_{t,j}\,h_j$$</div>
+<ul>
+<li>[[The weights $\alpha_{t,j}$ are a softmax over the source positions, so for a fixed $t$ they are all non-negative and add to 1. ~~ Weights $\alpha_{t,j}$ source positions par ek softmax hain, isliye tay $t$ ke liye ye sab non-negative hain aur 1 tak jodte hain.]]</li>
+<li>[[The context vector $c_t$ is different at every decoder step, built fresh from whichever source words matter most right now &mdash; this is exactly the fix for the bottleneck. ~~ Context vector $c_t$ har decoder step par alag hota hai, jo abhi sabse zaroori source shabdon se taaza banta hai &mdash; yahi bottleneck ka ilaaj hai.]]</li>
+<li>[[Additive (Bahdanau) scoring: $e_{t,j}=v^\top\tanh(W_s s_{t-1}+W_h h_j)$. Dot-product (Luong) scoring: $e_{t,j}=s_{t-1}^\top h_j$, simpler and often just as good. ~~ Additive (Bahdanau) scoring: $e_{t,j}=v^\top\tanh(W_s s_{t-1}+W_h h_j)$. Dot-product (Luong) scoring: $e_{t,j}=s_{t-1}^\top h_j$, saral aur aksar utna hi achha.]]</li>
+<li>[[Plotting $\alpha_{t,j}$ for every $t$ and $j$ gives an alignment map: it tends to run roughly along the diagonal for languages with similar word order. ~~ Har $t$ aur $j$ ke liye $\alpha_{t,j}$ plot karne se ek alignment map milta hai: milte-julte word order wali bhashaon ke liye ye lagbhag diagonal ke saath chalta hai.]]</li>
+</ul>
+<div class="ex ana"><h4>[[Comparison: glancing back at the page ~~ Misaal: panne par wapas nazar]]</h4><p>[[Translating a sentence line by line, you keep glancing back at whichever part of the source sentence you are translating right now, instead of relying only on a summary you formed earlier. ~~ Vaakya ka line-dar-line anuvaad karte waqt, aap baar-baar us hisse par nazar daalte ho jo abhi anuvaad kar rahe ho, uss summary par bharosa karne ke bajaaye jo pehle banaai thi.]]</p></div>
+<div class="demo" id="d-attn"><h4>[[Where the decoder looks ~~ Decoder kahan dekhta hai]]</h4><p class="hint">[[Five toy source words, each with a hidden-state value h. Pick a decoder step t and see which source words it weighs most, and the resulting context vector. ~~ Paanch toy source shabd, har ek ki hidden-state value h hai. Ek decoder step t chuno aur dekho wo kaunse source shabdon ko sabse zyada weight deta hai, aur banta context vector.]]</p><div class="body"></div></div>
+{{M:attention}}
+</section>
+
+<section id="numericals">
+<h2>Exam-style numbers</h2>
+<ul>
+<li>[[Attention weights for a fixed $t$ sum to 1: $\sum_j\alpha_{t,j}=1$. ~~ Ek tay $t$ ke liye attention weights 1 tak jodte hain: $\sum_j\alpha_{t,j}=1$.]]</li>
+<li>[[Context vector: $c_t=\sum_j\alpha_{t,j}h_j$, a weighted average of the encoder states. ~~ Context vector: $c_t=\sum_j\alpha_{t,j}h_j$, encoder states ka ek weighted average.]]</li>
+<li>[[Softmax over two scores: $\alpha_1=\dfrac{e^{e_1}}{e^{e_1}+e^{e_2}}$. ~~ Do scores par softmax: $\alpha_1=\dfrac{e^{e_1}}{e^{e_1}+e^{e_2}}$.]]</li>
+<li>[[Dot-product score: $e_{t,j}=s_{t-1}^\top h_j$. ~~ Dot-product score: $e_{t,j}=s_{t-1}^\top h_j$.]]</li>
+</ul>
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>
