@@ -502,7 +502,7 @@ export function Footer({ inline = false }: { inline?: boolean }) {
       <div className="rounded-xl border border-accent/25 bg-surface px-4 py-2.5">
         <div className="flex flex-wrap items-baseline gap-x-3">
           <p className="font-serif text-base leading-none text-ink">IITMBS</p>
-          <p className="text-xs text-muted">Built and kept by Vikash & Vivek</p>
+          <p className="text-xs text-muted">Built and kept by Vikash & <a href="https://vivek-k1.github.io" target="_blank" rel="noreferrer" className="text-accent underline underline-offset-2 hover:no-underline">Vivek</a></p>
         </div>
         <nav className="-ml-2 mt-1 flex flex-wrap gap-x-0.5" aria-label="Site">
           {FOOTER_LINKS.map((item) => {
@@ -522,7 +522,7 @@ export function Footer({ inline = false }: { inline?: boolean }) {
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <div>
               <p className="font-serif text-xl leading-none text-heading">IITMBS</p>
-              <p className="mt-1 text-xs text-muted">Built and kept by Vikash & Vivek</p>
+              <p className="mt-1 text-xs text-muted">Built and kept by Vikash & <a href="https://vivek-k1.github.io" target="_blank" rel="noreferrer" className="text-accent underline underline-offset-2 hover:no-underline">Vivek</a></p>
             </div>
             {totals && (
               <div className="flex gap-2">
