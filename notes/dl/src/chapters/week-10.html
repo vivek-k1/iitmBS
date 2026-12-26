@@ -1,0 +1,81 @@
+
+<!-- Own text and examples. -->
+<section id="rnn">
+<h2>Recurrent neural networks</h2>
+<p>[[A feed-forward network takes a fixed-size input. Text, speech and prices come as sequences of any length, and the order matters: "dog bites man" is not "man bites dog". A recurrent network reads one element at a time and carries a memory, the hidden state $h_t$, from step to step: ~~ Feed-forward network ek tay size ka input leta hai. Text, awaaz aur daam kisi bhi lambaai ke sequences ki tarah aate hain, aur kram maayne rakhta hai: "dog bites man" aur "man bites dog" ek nahi. Recurrent network ek-ek element padhta hai aur ek yaaddasht, hidden state $h_t$, ek step se doosre tak le jaata hai:]]</p>
+<div class="key">$$h_t=\tanh(W h_{t-1}+U x_t+b),\qquad y_t=\mathrm{softmax}(V h_t+c)$$</div>
+<ul>
+<li>[[The same $W$, $U$, $V$ are used at every time step, so the network handles any length with a fixed number of parameters. ~~ Har time step par wahi $W$, $U$, $V$ use hote hain, isliye network kisi bhi lambaai ko tay parameters ke saath sambhalta hai.]]</li>
+<li>[[Unrolling draws the loop as a long chain of copies of the same cell, one per time step. ~~ Unrolling loop ko ek hi cell ki copies ki lambi chain ki tarah banata hai, har time step ke liye ek.]]</li>
+<li>[[Common shapes: many-to-one (a review to a sentiment), one-to-many (an image to a caption), many-to-many with aligned outputs (a tag for every word), and sequence to sequence (translation). ~~ Aam roop: many-to-one (review se sentiment), one-to-many (image se caption), aligned outputs wala many-to-many (har shabd ka tag), aur sequence to sequence (anuvaad).]]</li>
+</ul>
+{{Q:first}}
+<div class="ex ana"><h4>[[Comparison: reading a story ~~ Misaal: kahani padhna]]</h4><p>[[While you read a story you do not remember every word. You keep a running summary in your head and update it after each sentence. The hidden state is that summary, and it has fixed size however long the story is. ~~ Kahani padhte waqt aapko har shabd yaad nahi rehta. Aap apne dimaag mein chalta hua saar rakhte ho aur har vaakya ke baad use badalte ho. Hidden state wahi saar hai, aur kahani kitni bhi lambi ho uska size tay rehta hai.]]</p></div>
+<div class="demo" id="d-rnn"><h4>[[How long does one input stay remembered? ~~ Ek input kitni der yaad rehta hai?]]</h4><p class="hint">[[A single scalar unit gets one input of 1 at the first step and nothing afterwards. The line is the hidden state over the next steps. Change the recurrent weight w. ~~ Ek scalar unit ko pehle step par 1 ka ek input milta hai aur uske baad kuch nahi. Rekha aage ke steps mein hidden state hai. Recurrent weight w badlo.]]</p><div class="body"></div></div>
+{{M:rnn}}
+</section>
+
+<section id="bptt">
+<h2>Backpropagation through time</h2>
+<p>[[To train, unroll the network over the whole sequence and backpropagate through the copies, which is backpropagation through time (BPTT). Because the weights are shared, the gradient of $W$ is the sum of its contributions from every time step. ~~ Train karne ke liye network ko poore sequence par unroll karo aur copies ke beech se backpropagate karo, yaani backpropagation through time (BPTT). Weights share hone ke kaaran $W$ ka gradient har time step ke yogdaan ka jod hota hai.]]</p>
+<p>[[The loss at step $t$ depends on an early step $k$ through a chain of Jacobians: ~~ Step $t$ ka loss ek pehle ke step $k$ par Jacobians ki chain ke zariye nirbhar hai:]]</p>
+<div class="key">$$\frac{\partial h_t}{\partial h_k}=\prod_{j=k+1}^{t}\frac{\partial h_j}{\partial h_{j-1}}=\prod_{j=k+1}^{t}\mathrm{diag}\big(1-h_j^2\big)\,W$$</div>
+<ul>
+<li>[[The same $W$ is multiplied again and again. If its largest singular value is below 1 (and $1-h^2\le1$ shrinks it further), the product vanishes: the network forgets what happened long ago. If it is above 1, the product explodes. ~~ Wahi $W$ baar-baar guna hota hai. Agar uski sabse badi singular value 1 se kam hai (aur $1-h^2\le1$ use aur ghatata hai), to product vanish ho jaata hai: network bahut pehle ki baat bhool jaata hai. Agar 1 se zyada hai to product phat jaata hai.]]</li>
+<li>[[Exploding gradients are fixed by gradient clipping: if $\lVert g\rVert>c$, replace $g$ by $c\,g/\lVert g\rVert$. The direction is kept and the step is capped. ~~ Exploding gradients ka ilaaj gradient clipping hai: agar $\lVert g\rVert>c$ ho to $g$ ko $c\,g/\lVert g\rVert$ se badal do. Disha wahi rehti hai aur step ki seema tay ho jaati hai.]]</li>
+<li>[[Vanishing gradients need a different design, which is what LSTM and GRU provide. ~~ Vanishing gradients ke liye alag banaavat chahiye, jo LSTM aur GRU deti hain.]]</li>
+<li>[[Truncated BPTT backpropagates only through the last few dozen steps, to save memory and time. ~~ Truncated BPTT sirf pichhle kuch darjan steps tak backpropagate karta hai, memory aur waqt bachane ke liye.]]</li>
+</ul>
+<div class="demo" id="d-bptt"><h4>[[Gradient reaching an early step ~~ Pehle ke step tak pahunchta gradient]]</h4><p class="hint">[[The line shows how much of the gradient survives after going back t steps when each step multiplies it by w. Add clipping to see how the cap tames the exploding case. ~~ Rekha dikhati hai ki har step par w se guna hote hue t step peeche jaane ke baad gradient kitna bachta hai. Clipping jodo aur dekho ki exploding case par cap kaise kaabu rakhta hai.]]</p><div class="body"></div></div>
+{{M:bptt}}
+</section>
+
+<section id="lstm">
+<h2>LSTM</h2>
+<p>[[The long short-term memory cell keeps a separate cell state $c_t$ that runs through time like a conveyor belt, changed only by small, controlled edits. Three gates, each a sigmoid between 0 and 1, decide the edits: ~~ Long short-term memory cell ek alag cell state $c_t$ rakhti hai jo conveyor belt ki tarah waqt ke saath chalti hai aur sirf chhote, niyantrit badlaavon se badalti hai. Teen gates, har ek 0 aur 1 ke beech ka sigmoid, badlaav tay karte hain:]]</p>
+<div class="key">$$\begin{aligned}f_t&=\sigma(W_f[h_{t-1},x_t]+b_f)&&\text{forget}\\ i_t&=\sigma(W_i[h_{t-1},x_t]+b_i)&&\text{input}\\ \tilde c_t&=\tanh(W_c[h_{t-1},x_t]+b_c)&&\text{candidate}\\ c_t&=f_t\odot c_{t-1}+i_t\odot\tilde c_t\\ o_t&=\sigma(W_o[h_{t-1},x_t]+b_o)&&\text{output}\\ h_t&=o_t\odot\tanh(c_t)\end{aligned}$$</div>
+<ul>
+<li>[[Forget gate: how much of the old cell state to keep. Input gate: how much of the new candidate to write. Output gate: how much of the cell to show as $h_t$. ~~ Forget gate: purani cell state ka kitna rakhna hai. Input gate: naye candidate ka kitna likhna hai. Output gate: cell ka kitna $h_t$ ke roop mein dikhana hai.]]</li>
+<li>[[The route from $c_{t-1}$ to $c_t$ has slope $f_t$. When the forget gate is near 1 the gradient flows back almost unchanged, so the long-range memory does not vanish. ~~ $c_{t-1}$ se $c_t$ tak ke raaste ki dhalaan $f_t$ hai. Forget gate 1 ke paas ho to gradient lagbhag jyon ka tyon peeche behta hai, isliye lambi doori ki yaaddasht vanish nahi hoti.]]</li>
+<li>[[With $n$ hidden units and $m$ inputs, each of the four blocks has $n(n+m)+n$ parameters, so an LSTM has $4n(n+m+1)$. ~~ $n$ hidden units aur $m$ inputs ke saath chaaron blocks mein har ek ke $n(n+m)+n$ parameters hain, isliye LSTM ke $4n(n+m+1)$ hote hain.]]</li>
+</ul>
+<div class="ex ana"><h4>[[Comparison: a notebook with an eraser ~~ Misaal: rabad wali copy]]</h4><p>[[The cell state is a notebook. The forget gate decides how much of the old page to rub out. The input gate decides how much of today's note to write. The output gate decides what to read out loud. Because most of the page stays untouched, old notes survive many steps. ~~ Cell state ek copy hai. Forget gate tay karta hai ki purane panne ka kitna mitana hai. Input gate tay karta hai ki aaj ka kitna note likhna hai. Output gate tay karta hai ki zor se kya padhna hai. Panne ka zyadatar hissa chhua nahi jaata, isliye purane note kai steps tak bache rehte hain.]]</p></div>
+<div class="demo" id="d-gate"><h4>[[A cell that remembers ~~ Yaad rakhne wala cell]]</h4><p class="hint">[[One unit stores a 1 at the first step, then receives nothing. The line is the cell state when the forget gate is held at f. Compare it with the plain RNN of the first demo. ~~ Ek unit pehle step par 1 store karti hai, phir kuch nahi milta. Rekha cell state hai jab forget gate f par ruka ho. Pehle demo ke plain RNN se tulna karo.]]</p><div class="body"></div></div>
+{{M:lstm}}
+</section>
+
+<section id="gru">
+<h2>GRU</h2>
+<p>[[The gated recurrent unit merges the cell and hidden state and uses two gates, update $z_t$ and reset $r_t$: ~~ Gated recurrent unit cell aur hidden state ko mila deti hai aur do gates use karti hai, update $z_t$ aur reset $r_t$:]]</p>
+<div class="key">$$z_t=\sigma(W_z[h_{t-1},x_t]),\ \ r_t=\sigma(W_r[h_{t-1},x_t]),\ \ \tilde h_t=\tanh(W[r_t\odot h_{t-1},x_t]),\ \ h_t=(1-z_t)\odot h_{t-1}+z_t\odot\tilde h_t$$</div>
+<ul>
+<li>[[The update gate mixes the old state and the new candidate, so when $z_t$ is near 0 the state is copied forward and the gradient passes through. ~~ Update gate purani state aur naye candidate ko milata hai, isliye $z_t$ 0 ke paas ho to state seedhi aage copy hoti hai aur gradient nikal jaata hai.]]</li>
+<li>[[The reset gate decides how much of the past to use when proposing the candidate. ~~ Reset gate tay karta hai ki candidate banate waqt guzre hue ka kitna use karna hai.]]</li>
+<li>[[A GRU has three blocks, so $3n(n+m+1)$ parameters, about a quarter fewer than an LSTM. It often performs about the same. ~~ GRU mein teen blocks hain, isliye $3n(n+m+1)$ parameters, LSTM se lagbhag ek chauthai kam. Aksar uska pradarshan lagbhag barabar hota hai.]]</li>
+</ul>
+{{M:gru}}
+</section>
+
+<section id="numericals">
+<h2>Exam-style numbers</h2>
+<ul>
+<li>[[Plain RNN parameters: $n(n+m+1)$. LSTM: $4n(n+m+1)$. GRU: $3n(n+m+1)$. ~~ Plain RNN ke parameters: $n(n+m+1)$. LSTM: $4n(n+m+1)$. GRU: $3n(n+m+1)$.]]</li>
+<li>[[LSTM cell state: $c_t=f\,c_{t-1}+i\,\tilde c$. ~~ LSTM cell state: $c_t=f\,c_{t-1}+i\,\tilde c$.]]</li>
+<li>[[Gradient through $t$ steps with a constant factor $w$: $w^t$. ~~ Ek hi factor $w$ ke saath $t$ steps ka gradient: $w^t$.]]</li>
+<li>[[Gradient clipping: $g\leftarrow c\,g/\lVert g\rVert$ when $\lVert g\rVert>c$. ~~ Gradient clipping: $\lVert g\rVert>c$ par $g\leftarrow c\,g/\lVert g\rVert$.]]</li>
+</ul>
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>
