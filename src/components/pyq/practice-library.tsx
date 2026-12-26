@@ -11,6 +11,7 @@ import { indexText, matchesQuery } from "@/lib/search";
 import { byNewest, ExamChoices, examsOf, PaperList, usePyqCatalog } from "./paper-list";
 import { WeekList } from "./week-list";
 import { newsUnseen, WhatsNew } from "./whats-new";
+import { PyqLeaderboard } from "./leaderboard";
 import { loadWeeks, readyWeeks, type CourseWeeks } from "@/lib/pyq/weeks";
 import type { CatalogPaper } from "@/lib/pyq/types";
 
@@ -158,6 +159,7 @@ export function PracticeLibrary({ courses, levels }: { courses: Record<string, P
         ) : tab === "papers" ? (
           <>
             {exams.length > 1 && <ExamChoices exams={exams} value={chosen} onChange={setExam} />}
+            <PyqLeaderboard code={subject.code} user={user} />
             <div className="mt-3"><PaperList papers={visible} /></div>
             <MixCard code={subject.code} exam={chosen} keyedCount={keyedCount} />
           </>

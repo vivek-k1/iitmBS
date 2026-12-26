@@ -84,6 +84,31 @@ export function LectureDemo() {
   );
 }
 
+export function LeaderboardDemo() {
+  const rows: [string, number, number][] = [["Aisha R.", 92, 88], ["Rahul K.", 81, 95], ["You", 74, 79]];
+  return (
+    <div aria-hidden="true" className="space-y-1.5 text-xs">
+      {rows.map(([name, solved, acc], i) => (
+        <div key={name} className="demo-stagger flex items-center gap-2 rounded-xl border border-line bg-surface px-2.5 py-1.5" style={{ animationDelay: `${i * 110}ms` }}>
+          <span className={`grid size-5 shrink-0 place-items-center rounded-full text-[10px] ${i === 0 ? "bg-accent text-on-accent" : "bg-hover text-muted"}`}>{i + 1}</span>
+          <span className="min-w-0 flex-1 truncate text-ink">{name}</span>
+          <span className="mono shrink-0 text-muted">{solved} solved · {acc}%</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function CheatDemo() {
+  return (
+    <div aria-hidden="true" className="space-y-1.5 text-xs">
+      <p className="demo-stagger rounded-lg bg-hover px-2.5 py-1.5 text-ink"><span className="font-medium">Variance</span> <span className="mono text-muted">Var(X) = E[X²] − (E[X])²</span></p>
+      <p className="demo-stagger rounded-lg bg-hover px-2.5 py-1.5 text-ink" style={{ animationDelay: "120ms" }}><span className="font-medium">Branch coverage</span> <span className="text-muted">every edge in the CFG, once</span></p>
+      <p className="demo-late flex items-center gap-1.5 text-muted"><Sparkles className="size-3.5 text-accent" />Every week, one formula sheet</p>
+    </div>
+  );
+}
+
 export function GradeDemo() {
   return (
     <div aria-hidden="true" className="flex items-center justify-center gap-6 text-xs">
