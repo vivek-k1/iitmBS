@@ -75,7 +75,9 @@ for (const { slug, code } of sets) {
     if (c.part) part = c.part;
     else if (c.ready) chapters.push({ slug: c.slug, title: c.title, line: c.line, part, cheat: fs.existsSync(path.join(work, "src", "chapters", `${c.slug}.sheet.js`)) && fs.readFileSync(path.join(work, "src", "chapters", `${c.slug}.html`), "utf8").includes("{{SHEET}}") });
   }
-  fs.writeFileSync(path.join(out, "chapters.json"), JSON.stringify({ key: require(path.join(work, "src", "site.js")).key, chapters }));
+  // Notes that put their chapters under weeks have these pages for the whole course.
+  const pages = Object.entries({ "cheat-all": "Cheat sheet", interview: "Interview", advanced: "Advanced" }).flatMap(([slug, title]) => (require(path.join(work, "src", "site.js")).weeks && fs.existsSync(path.join(out, slug)) ? [{ slug, title }] : []));
+  fs.writeFileSync(path.join(out, "chapters.json"), JSON.stringify({ key: require(path.join(work, "src", "site.js")).key, chapters, pages }));
   fs.mkdirSync(path.dirname(stamp), { recursive: true });
   fs.writeFileSync(stamp, key);
   fs.rmSync(work, { recursive: true, force: true });

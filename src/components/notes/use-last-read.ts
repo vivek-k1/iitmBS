@@ -13,7 +13,7 @@ export function noteUrl(slug: string, page = "", place = "") {
 export type LastRead = { page: string; title: string; place: string };
 
 /** Where the reader stopped in each set of notes, saved by the notes themselves on this device. */
-export function useLastRead(sets: Pick<NoteSet, "slug" | "key" | "chapters">[]) {
+export function useLastRead(sets: Pick<NoteSet, "slug" | "key" | "chapters" | "pages">[]) {
   const [last, setLast] = useState<Record<string, LastRead>>({});
   useEffect(() => {
     const read = () => {
@@ -21,7 +21,7 @@ export function useLastRead(sets: Pick<NoteSet, "slug" | "key" | "chapters">[]) 
       for (const set of sets) {
         try {
           const saved = JSON.parse(localStorage.getItem(`${set.key}-last`) || "null");
-          const chapter = Array.isArray(saved) && set.chapters.find((c) => c.slug === saved[0]);
+          const chapter = Array.isArray(saved) && [...set.chapters, ...(set.pages || [])].find((c) => c.slug === saved[0]);
           if (chapter) found[set.slug] = { page: chapter.slug, title: chapter.title, place: String(saved[2] || "") };
         } catch { /* nothing saved, or storage is off */ }
       }

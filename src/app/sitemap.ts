@@ -11,7 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const base = SITE_URL.endsWith("/") ? SITE_URL : `${SITE_URL}/`;
   return [
     ...PAGES.map((path) => ({ url: base + path })),
-    ...loadNotes().flatMap((set) => ["", ...set.chapters.map((c) => `${c.slug}/`)].map((page) => ({ url: `${base}notes/${set.slug}/${page}` }))),
+    ...loadNotes().flatMap((set) => ["", ...[...set.chapters, ...(set.pages || [])].map((c) => `${c.slug}/`)].map((page) => ({ url: `${base}notes/${set.slug}/${page}` }))),
     ...loadCourses().map((course) => ({ url: `${base}courses/${course.stem}/` })),
   ];
 }

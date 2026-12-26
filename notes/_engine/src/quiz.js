@@ -28,6 +28,8 @@ const one=(x,pre,label,own)=>`<div class="qz${own?' in':''}" data-type="${x.type
    else inp=`<fieldset><legend class="sr">${x.type==='mc'?'Choose one':'Tick all that apply'}</legend>`+v.o.map((o,j)=>`<label class="opt"><input type="${x.type==='mc'?'radio':'checkbox'}" name="${id}" value="${j}" data-ok="${o[1]}"${o[2]?` data-m="${o[2].replace(/"/g,'&quot;')}"`:''}><span>${o[0]}</span></label>`).join('')+'</fieldset>';
    return`<form class="var"${i?' hidden':''} novalidate>${v.q}${inp}${btn(own&&x.vars.length>1)}<p class="hintt" hidden>${v.h}</p><div class="fb" role="status"></div><div class="sol" hidden>${v.s}</div></form>`}).join('')+'</div></div>';
 return{links:Q.filter(x=>x.link).map(x=>x.link),
+ // questions about parts that left the chapter: take them out of the self-check and put them on the other page
+ take(out){let n=0;const L=Q.filter(x=>x.link&&out(x.link)),rest=Q.filter(x=>!L.includes(x)).filter((x,i,a)=>!x.group||a[i+1]&&!a[i+1].group);Q.length=0;Q.push(...rest);return L.map(x=>one(x,'t'+(++n),'Question',true)).join('')},
  end(){let n=0;return Q.map(x=>x.group?`<h3 class="qg">${x.group}</h3>`:one(x,'q'+(++n),n,false)).join('')},
  inline(key){if(!I[key])throw Error('no question '+key);used.add(key);return I[key].map((x,i)=>one(x,`i-${key}${i}`,'Question',true)).join('')},
  unused:()=>Object.keys(I).filter(k=>!used.has(k))};

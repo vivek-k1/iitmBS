@@ -17,7 +17,9 @@ export function CourseNotesCard({ set }: { set: NoteSet }) {
       </div>
       <div className="flex flex-wrap items-center gap-2 sm:justify-end">
         <a href={noteUrl(set.slug, "", "chapters")} className="rounded-full border border-line px-4 py-2 text-sm hover:bg-hover">All chapters</a>
-        {hasCheats && <a href={noteUrl(set.slug, "", "cheats")} className="rounded-full border border-line px-4 py-2 text-sm hover:bg-hover">Cheat sheets</a>}
+        {set.pages?.length
+          ? set.pages.map((page) => <a key={page.slug} href={noteUrl(set.slug, page.slug)} className="rounded-full border border-line px-4 py-2 text-sm hover:bg-hover">{page.title}</a>)
+          : hasCheats && <a href={noteUrl(set.slug, "", "cheats")} className="rounded-full border border-line px-4 py-2 text-sm hover:bg-hover">Cheat sheets</a>}
         <a href={at ? noteUrl(set.slug, at.page, at.place) : noteUrl(set.slug)} className="rounded-full bg-accent px-5 py-2 text-sm text-on-accent">{at ? "Continue" : "Open notes"}</a>
       </div>
     </div>

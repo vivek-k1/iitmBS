@@ -3,7 +3,7 @@
   const cover=(btn,items,words)=>{if(!btn)return;btn.addEventListener('click',()=>{const h=btn.getAttribute('aria-pressed')!=='true';btn.setAttribute('aria-pressed',h);btn.textContent=words[h?1:0];items.forEach(x=>x.classList.toggle('cov',h))});
     items.forEach(x=>x.addEventListener('click',e=>{if(x.classList.contains('cov')){e.preventDefault();e.stopPropagation();x.classList.remove('cov')}},true))};
   cover($('#chide'),$$('.csr'),$('#chide')?[$('#chide').textContent,$('#chide').textContent.replace('Hide','Show')]:[]);cover($('#mhide'),$$('.mb li'),['Hide the leaves','Show the leaves']);
-  $$('[data-print]').forEach(b=>b.addEventListener('click',()=>{const k='only-'+b.dataset.print;document.body.classList.add(k);const off=()=>{document.body.classList.remove(k);removeEventListener('afterprint',off);draw()};addEventListener('afterprint',off);draw();print()}));
+  $$('[data-print]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.print.split(' ').map(x=>'only-'+x);document.body.classList.add(...k);const off=()=>{document.body.classList.remove(...k);removeEventListener('afterprint',off);draw()};addEventListener('afterprint',off);draw();print()}));
   const mm=$('.mm'),sv=$('.mlines');
   function draw(){if(!mm)return;const o=mm.getBoundingClientRect(),h=$('.hub',mm).getBoundingClientRect();sv.setAttribute('viewBox',`0 0 ${o.width} ${o.height}`);sv.replaceChildren();if(getComputedStyle(sv).display==='none')return;
     const curve=(x1,y1,x2,y2,c,w)=>{const m=(x1+x2)/2;sv.append(S('path',{d:`M${x1-o.left} ${y1-o.top}C${m-o.left} ${y1-o.top} ${m-o.left} ${y2-o.top} ${x2-o.left} ${y2-o.top}`,class:c,'stroke-width':w}))};
@@ -52,7 +52,7 @@
     const o=!s.classList.contains('open');open(s,o);if(s.classList.contains('part'))keep();if(o&&s.classList.contains('sec'))location.hash=$('a',r).hash}));
   /* while reading, only the highlight changes: nothing opens, closes or scrolls by itself */
   let tick=false,cur=null;
-  const spy=()=>{tick=false;const past=scrollY>150;$('.where').hidden=!past;document.body.classList.toggle('past',past);$('.rp').style.transform=`scaleX(${Math.min(1,scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight))})`;let c=heads[0];for(const h of heads)if(h.getBoundingClientRect().top<140)c=h;if(!c)return;const a=map.get(c.id);if(a===cur)return;cur=a;links.forEach(x=>x.removeAttribute('aria-current'));a.setAttribute('aria-current','true');const sh=$('.row a',a.closest('.sec'));$('.where span').textContent=sh.firstChild.textContent;try{localStorage.setItem('rl-last',JSON.stringify([document.body.dataset.chapter,$('h1').textContent,c.id,a.textContent]))}catch(e){}const ns=a.closest('.sec');secs.forEach(s=>s.classList.toggle('here',s===ns))};
+  const spy=()=>{tick=false;const past=scrollY>150;$('.where').hidden=!past;document.body.classList.toggle('past',past);$('.rp').style.transform=`scaleX(${Math.min(1,scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight))})`;const H=heads.filter(h=>h.offsetParent);let c=H[0];for(const h of H)if(h.getBoundingClientRect().top<140)c=h;if(!c){if(cur){cur.removeAttribute('aria-current');cur=null;secs.forEach(s=>s.classList.remove('here'))}return}const a=map.get(c.id);if(a===cur)return;cur=a;links.forEach(x=>x.removeAttribute('aria-current'));a.setAttribute('aria-current','true');const sh=$('.row a',a.closest('.sec'));$('.where span').textContent=sh.firstChild.textContent;try{localStorage.setItem('rl-last',JSON.stringify([document.body.dataset.chapter,$('h1').textContent,c.id,a.textContent]))}catch(e){}const ns=a.closest('.sec');secs.forEach(s=>s.classList.toggle('here',s===ns))};
   addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(spy)}},{passive:true});
   /* going to another chapter keeps the clicked line where it was */
   const mark=a=>{try{sessionStorage.setItem('rl-side',JSON.stringify([a.getAttribute('href'),a.getBoundingClientRect().top]))}catch(e){}};
@@ -93,5 +93,7 @@
   // long formulas inside a line of text, on very narrow screens
   const I=$$('main p mjx-container,main li mjx-container').filter(m=>!m.matches('[display=true],.opt *,.csf *,.scroll *'));let iw=0;
   const line=()=>{if(innerWidth===iw||innerWidth>460&&!iw)return;iw=innerWidth;I.forEach(m=>m.style.fontSize='');const R=I.map(m=>{const p=m.closest('p,li'),w=m.getBoundingClientRect().width;return w?(p.getBoundingClientRect().right-p.getBoundingClientRect().left-(m.closest('li')===p?2:0))/w:1});I.forEach((m,i)=>{if(R[i]<1)m.style.fontSize=Math.max(.7,R[i]*.99)*100+'%'})};line();addEventListener('resize',line);
+  /* formulas inside a closed solution have no width: measure again when something opens */
+  const again=()=>requestAnimationFrame(()=>{if(innerWidth>460)return;iw=0;line()});document.addEventListener('toggle',again,true);$('main').addEventListener('click',e=>{if(e.target.closest('.solb,.hintb,.newb,form button'))again()});
   const ro=new ResizeObserver(e=>fit(e.map(x=>x.target)));B.forEach(b=>{ro.observe(b);b.addEventListener('scroll',()=>edge(b),{passive:true})});
 })();
