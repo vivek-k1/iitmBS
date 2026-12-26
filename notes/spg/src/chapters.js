@@ -19,7 +19,10 @@ module.exports=[
  intro:'[[Leadership starts before anyone reports to you, and it starts with leading yourself. ~~ Leadership tab shuru hoti hai jab koi aapko report bhi nahi karta, aur yeh khud ko lead karne se shuru hoti hai.]]',
  groups:[['What leadership is',['intro']],['Leading yourself',['self']],['Leading others',['others']],review],demos:{}}},
 {part:'Mind and money'},
-{slug:'week-5',title:'Week 5: Emotional intelligence and conflict management',line:'The 6R framework and resolving conflict at work.',tex:'\\text{6R}'},
+{slug:'week-5',title:'Week 5: Emotional intelligence and conflict management',line:'The 6R framework and resolving conflict at work.',tex:'\\text{6R}',ready:{
+ desc:'Strategies for Professional Growth week 5 in English and Hinglish: the 6R framework for emotional intelligence, conflict management, and applying EI during conflict.',
+ intro:'[[Two seconds of recognize-reframe-regulate can change how a whole conflict goes. ~~ 2 second ka recognize-reframe-regulate poore conflict ka direction badal sakta hai.]]',
+ groups:[['The 6R framework',['sixr']],['Conflict management',['conflict']],['Applying it',['applied']],review],demos:{}}},
 {slug:'week-6',title:'Week 6: Cross-cultural understanding and personal grooming',line:'Elements and dimensions of culture, and grooming for the workplace.',tex:'\\text{Culture}'},
 {slug:'week-7',title:'Week 7: Fiscal and economic sense',line:'Personal finance, cash flow, compounding, tax and asset allocation.',tex:'A=P(1+r)^n'},
 {slug:'week-8',title:'Week 8: Creativity and thinking skills',line:'The creative process, tools and attitude for creativity.',tex:'\\text{Creativity}'},
