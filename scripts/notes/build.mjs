@@ -73,7 +73,7 @@ for (const { slug, code } of sets) {
   const chapters = [];
   for (const c of require(path.join(work, "src", "chapters.js"))) {
     if (c.part) part = c.part;
-    else if (c.ready) chapters.push({ slug: c.slug, title: c.title, line: c.line, part });
+    else if (c.ready) chapters.push({ slug: c.slug, title: c.title, line: c.line, part, cheat: fs.existsSync(path.join(work, "src", "chapters", `${c.slug}.sheet.js`)) && fs.readFileSync(path.join(work, "src", "chapters", `${c.slug}.html`), "utf8").includes("{{SHEET}}") });
   }
   fs.writeFileSync(path.join(out, "chapters.json"), JSON.stringify({ key: require(path.join(work, "src", "site.js")).key, chapters }));
   fs.mkdirSync(path.dirname(stamp), { recursive: true });

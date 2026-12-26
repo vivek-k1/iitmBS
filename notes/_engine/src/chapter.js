@@ -35,7 +35,7 @@
         show(f,ok,ok?'Open the solution to compare your reasons.':extra&&miss?'One of your ticks does not belong, and one is missing.':extra?'At least one of your ticks does not belong.':'What you ticked is right, but something is missing.');mark(q,ok)}})})});
   const reset=(q,k)=>{state.delete(q);q.classList.remove('ok','no');$$('.var',q).forEach((f,i,a)=>{f.reset();f.hidden=i!==k%a.length;$('.hintt',f).hidden=$('.sol',f).hidden=true;$('.solb',f).textContent='Show solution';const b=$('.fb',f);b.className='fb';b.replaceChildren();$$('.opt',f).forEach(l=>l.classList.remove('right','wrong'));$$('[aria-invalid]',f).forEach(i=>i.removeAttribute('aria-invalid'))})};
   all.forEach(q=>$$('.newb',q).forEach((b,i,a)=>b.addEventListener('click',()=>{reset(q,i+1);a[(i+1)%a.length].focus()})));
-  $('#qagain').addEventListener('click',()=>{v++;end.replaceChildren();qs.forEach(q=>reset(q,v));$('#check').scrollIntoView()});
+  $('#qagain')?.addEventListener('click',()=>{v++;end.replaceChildren();qs.forEach(q=>reset(q,v));$('#check').scrollIntoView()});
 })();
 
 /* contents */
@@ -52,19 +52,19 @@
     const o=!s.classList.contains('open');open(s,o);if(s.classList.contains('part'))keep();if(o&&s.classList.contains('sec'))location.hash=$('a',r).hash}));
   /* while reading, only the highlight changes: nothing opens, closes or scrolls by itself */
   let tick=false,cur=null;
-  const spy=()=>{tick=false;const past=scrollY>150;$('.where').hidden=!past;document.body.classList.toggle('past',past);$('.rp').style.transform=`scaleX(${Math.min(1,scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight))})`;let c=heads[0];for(const h of heads)if(h.getBoundingClientRect().top<140)c=h;const a=map.get(c.id);if(a===cur)return;cur=a;links.forEach(x=>x.removeAttribute('aria-current'));a.setAttribute('aria-current','true');const sh=$('.row a',a.closest('.sec'));$('.where span').textContent=sh.firstChild.textContent;try{localStorage.setItem('rl-last',JSON.stringify([document.body.dataset.chapter,$('h1').textContent,c.id,a.textContent]))}catch(e){}const ns=a.closest('.sec');secs.forEach(s=>s.classList.toggle('here',s===ns))};
+  const spy=()=>{tick=false;const past=scrollY>150;$('.where').hidden=!past;document.body.classList.toggle('past',past);$('.rp').style.transform=`scaleX(${Math.min(1,scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight))})`;let c=heads[0];for(const h of heads)if(h.getBoundingClientRect().top<140)c=h;if(!c)return;const a=map.get(c.id);if(a===cur)return;cur=a;links.forEach(x=>x.removeAttribute('aria-current'));a.setAttribute('aria-current','true');const sh=$('.row a',a.closest('.sec'));$('.where span').textContent=sh.firstChild.textContent;try{localStorage.setItem('rl-last',JSON.stringify([document.body.dataset.chapter,$('h1').textContent,c.id,a.textContent]))}catch(e){}const ns=a.closest('.sec');secs.forEach(s=>s.classList.toggle('here',s===ns))};
   addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(spy)}},{passive:true});
   /* going to another chapter keeps the clicked line where it was */
   const mark=a=>{try{sessionStorage.setItem('rl-side',JSON.stringify([a.getAttribute('href'),a.getBoundingClientRect().top]))}catch(e){}};
   $$('a',tree).forEach(a=>{if(a.getAttribute('href')[0]!=='#')a.addEventListener('click',()=>mark(a))});
-  const first=()=>{const h=location.hash.slice(1),a=map.get(h);if(a){const s=a.closest('.sec');if($('.tw',s))open(s,true)}else if(!h&&$('.tw',secs[0]))open(secs[0],true);
+  const first=()=>{const h=location.hash.slice(1),a=map.get(h);if(a){const s=a.closest('.sec');if($('.tw',s))open(s,true)}else if(!h&&secs[0]&&$('.tw',secs[0]))open(secs[0],true);
     let m=null;try{m=JSON.parse(sessionStorage.getItem('rl-side'));sessionStorage.removeItem('rl-side')}catch(e){}
     const file=ROOT+document.body.dataset.chapter+EXT,own=$('.cur>.row a',tree);
-    if(m&&m[0].split('#')[0]===file){const t=map.get(m[0].split('#')[1])||own;nav.scrollTop+=t.getBoundingClientRect().top-m[1]}
-    else{const r=own.getBoundingClientRect(),n=nav.getBoundingClientRect();if(innerWidth>=1080&&r.bottom>n.bottom-120)nav.scrollTop+=r.top-n.top-90}};
+    if(m&&m[0].split('#')[0]===file){const t=map.get(m[0].split('#')[1])||own;if(t)nav.scrollTop+=t.getBoundingClientRect().top-m[1]}
+    else if(own){const r=own.getBoundingClientRect(),n=nav.getBoundingClientRect();if(innerWidth>=1080&&r.bottom>n.bottom-120)nav.scrollTop+=r.top-n.top-90}};
   spy();first();
   const tb=$('#menu'),mainEl=$('main'),lab=o=>{tb.setAttribute('aria-expanded',o);$('span',tb).textContent=o?'Close':'Contents';mainEl.inert=o},close=()=>{document.body.classList.remove('nav');lab(false)};addEventListener('resize',()=>{if(innerWidth>=1080&&document.body.classList.contains('nav'))close()});
-  tb.addEventListener('click',()=>{const o=document.body.classList.toggle('nav');lab(o);if(o){const c=$('.cur .here',tree)||$('.cur',tree);nav.scrollTop+=c.getBoundingClientRect().top-160}});nav.addEventListener('click',e=>{if(e.target.closest('a')&&!e.target.closest('.tog'))close()});
+  tb.addEventListener('click',()=>{const o=document.body.classList.toggle('nav');lab(o);if(o){const c=$('.cur .here',tree)||$('.cur',tree);if(c)nav.scrollTop+=c.getBoundingClientRect().top-160}});nav.addEventListener('click',e=>{if(e.target.closest('a')&&!e.target.closest('.tog'))close()});
   addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('nav')){close();tb.focus()}});
   /* search: every heading with the text that belongs to it */
   const box=$('#find'),hits=$('#hits'),idx=heads.map(h=>{const parts=[];let n=h.tagName==='SECTION'?h.firstElementChild:h.nextElementSibling;const name=h.tagName==='SECTION'?$('h2',h).textContent:h.textContent;
@@ -77,7 +77,7 @@
   addEventListener('keydown',e=>{if(e.key==='/'&&!e.target.matches('input')){e.preventDefault();if(innerWidth<1080&&!document.body.classList.contains('nav'))tb.click();box.focus()}});
   /* ticks for solved sections, kept in this browser */
   const K='rl-solved-'+document.body.dataset.chapter,qs=$$('.qz'),name=q=>$('input',q).id||$('input',q).name;let done=new Set();try{done=new Set(JSON.parse(localStorage.getItem(K)||'[]'))}catch(e){}
-  const bar=el('p',{class:'pg qp',role:'status'});$('#quiz').before(bar);
+  const bar=el('p',{class:'pg qp',role:'status'});$('#quiz')?.before(bar);
   const paint=()=>{let any=false;secs.forEach(s=>{const S0=document.getElementById($('a',s).hash.slice(1)),q=$$('.qz',S0),ok=q.length>0&&q.every(x=>done.has(name(x)));any=any||ok;s.classList.toggle('solved',ok);let t=$('.row .sr',s);if(ok&&!t)$('.row a',s).append(el('span',{class:'sr',text:', all questions solved'}));else if(!ok&&t)t.remove()});$('#prog').hidden=!any;const z=$$('#quiz .qz'),k=z.filter(x=>done.has(name(x))).length;bar.hidden=!k;bar.replaceChildren(el('i',{'aria-hidden':'true',style:`--p:${k/z.length}`}),`${k} of ${z.length} questions solved`)};
   document.addEventListener('solved',e=>{done.add(name(e.target));try{localStorage.setItem(K,JSON.stringify([...done]))}catch(x){}paint()});
   $('#clear').addEventListener('click',()=>{done.clear();try{localStorage.removeItem(K)}catch(e){}paint()});paint();
