@@ -1,6 +1,7 @@
 "use client";
 
 import { CoursePracticePapers } from "@/components/pyq/paper-list";
+import { PyqLeaderboard } from "@/components/pyq/leaderboard";
 import Link from "next/link";
 import { SiteLink } from "@/components/site-link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -571,6 +572,7 @@ export function CourseHub({ course, calendar, termName, examDates, oppes = [], e
                 <h2 className="text-2xl">Previous year questions</h2>
               </div>
               <p className="mt-1 text-sm text-muted">Past quiz, end term and OPPE papers for {course.code}.</p>
+              <PyqLeaderboard code={course.code} user={user} />
               <CoursePracticePapers code={course.code} />
               <h3 className="mt-6 font-sans text-lg font-semibold text-heading">Past paper sources</h3>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
