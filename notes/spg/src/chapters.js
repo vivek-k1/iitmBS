@@ -40,7 +40,10 @@ module.exports=[
  desc:'Strategies for Professional Growth week 9 in English and Hinglish: fixed vs growth mindset, handling rejection and negative self-talk, and the 4R framework.',
  intro:'[[One word \u2014 "yet" \u2014 changes a limit into a point on a path. ~~ Ek word \u2014 "abhi tak" \u2014 ek limit ko path ke ek point mein badal deta hai.]]',
  groups:[['Fixed vs growth',['fixed']],['Rejection and self-talk',['rejection']],['The 4R framework',['fourr']],review],demos:{}}},
-{slug:'week-10',title:'Week 10: Systems thinking',line:'The systems view and becoming a systems thinker.',tex:'\\text{Systems}'},
+{slug:'week-10',title:'Week 10: Systems thinking',line:'The systems view and becoming a systems thinker.',tex:'\\text{Systems}',ready:{
+ desc:'Strategies for Professional Growth week 10 in English and Hinglish: the systems view, becoming a systems thinker, and guidelines for systems-thinking practice.',
+ intro:'[[A system\'s behaviour comes from how its parts interact, not from any one part alone. ~~ Ek system ka behaviour iska aata hai ki parts kaise interact karte hain, kisi ek part se akela nahi.]]',
+ groups:[['The systems view',['view']],['Becoming a systems thinker',['becoming']],['Practice guidelines',['practice']],review],demos:{}}},
 {slug:'week-11',title:'Week 11: Engineering sense',line:'Planning, abstraction and the engineer\u2019s way of solving problems.',tex:'\\text{Abstract}'},
 {slug:'week-12',title:'Week 12: Personal and professional development',line:'Putting it all together for life after the degree.',tex:'\\text{PPD}'}
 ];
