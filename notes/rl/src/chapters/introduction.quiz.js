@@ -94,4 +94,21 @@ mc('brain','The monkey has learned that the light predicts juice. This time the 
 // real cases and interview
 mc('lesson',"Why did the boxes for the last moves hold fewer beads?",[["To save beads",0,"He had enough of them. Think about what one bead changes."],["So that a result changes the last moves more than the first ones",1,"One bead out of few is a large share."],["Because there are no choices left at the end",0,"There are fewer, but the choice can still lose the game."],["So that the machine explores more at the end",0,"It is the other way round: with few beads it settles quickly."]],"What share of a box is one bead?","The end of a game says most about the last moves. With few beads they learn fast, and the early moves learn slowly. This is a simple answer to the question of who gets the credit.");
 mc('first',"“What is reinforcement learning?” Which beginning is strongest?",[["“It is the third kind of machine learning, after supervised and unsupervised learning.”",0,"True, but it does not say what is special about it."],["“An agent learns from the consequences of its own actions, and those actions also decide what it sees next.”",1,"This names both features that make it different."],["“It is what AlphaGo used to win at Go.”",0,"A nice example, but no explanation."],["“It uses neural networks to maximise a reward.”",0,"It does not need a neural network."]],"What do the other kinds of learning not have?","Consequences instead of answers, and data that depend on the own behaviour. An example such as Go fits well as the second sentence.");
+// worked problems: the same kind with a twist
+mc('p_reason','Statement: an RL agent has to explore. Reason: a reward tells only how good the chosen action was. What is correct?',[
+ ['Both are true, and the reason explains the statement.',1,'Nothing is said about the actions it did not take, so it has to try them.'],
+ ['Both are true, but the reason does not explain the statement.',0,'Put “because” between them. The sentence makes sense.'],
+ ['The statement is true and the reason is false.',0,'This is what evaluative feedback means, so the reason is true.'],
+ ['The statement is false and the reason is true.',0,'Without exploring it never learns about the other actions.']],
+ 'Judge each sentence alone first. Then read them with “because”.','A label would tell you about every action at once. A reward speaks about one action only. That is why the agent must try the others.');
+mc('p_length','X started and moves next. The board is, row by row: X O X, empty O empty, empty X O. Both play as well as they can. After how many moves in total does the game end?',[
+ ['After 7 moves, with a win for X.',0,'Look for a line that X can finish now. There is none.'],
+ ['After 8 moves, with a win for O.',0,'X can close the only open line of O in time.'],
+ ['After 9 moves, with a draw.',1,'Nobody can force a win, so the board fills up.'],
+ ['After 3 moves, with a draw.',0,'Three moves are still to come. The length counts all moves from the start.']],
+ 'Count the marks first. Then look for lines that can still be won.','Six moves have been made, so three cells are free: middle left, middle right and bottom left. The only line that is still open for O is the middle row. X takes middle left, which closes it and threatens the left column. O blocks at bottom left, and X fills the last cell.');
+nm('p_tdchain',[[.5,.1],[.5,.4],[.6,.5]],(v,a)=>{const b=v+a*(1-v),y=v+a*(b-v);return{
+ q:`<p>All positions start at $${v}$, and a win has the value $1$. The step size is $${a}$. The same game is played twice: A, then B, then a win, all greedy. What is $V(A)$ after the second game? Give three decimals.</p>`,a:y,tol:.0011,
+ w:[[v,'That is the value after the first game. In the second game B has already changed.'],[b,'That is the value of B after the first game.'],[v+a*(b-v)*2,'Only one of the two games moves A.']],
+ h:'Find the new value of B after game 1. Then move A towards it.',s:`<p>After game 1, $V(B)=${v}+${a}(1-${v})=${r(b,3)}$. In game 2, $V(A)=${v}+${a}(${r(b,3)}-${v})=${f3(y)}$.</p>`}});
 };

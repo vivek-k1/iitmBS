@@ -1,5 +1,5 @@
 /* continue where you stopped, progress of each chapter and of the whole course */
-(()=>{let any=0;$$('.pg').forEach(p=>{let k=0;try{k=JSON.parse(localStorage.getItem('rl-solved-'+p.dataset.slug)||'[]').length}catch(e){}const n=+p.dataset.n;if(!k)return;k=Math.min(k,n);any+=k;p.hidden=false;if(k===n){p.classList.add('full');p.textContent=`All ${n} questions solved`}else p.append(el('i',{'aria-hidden':'true',style:`--p:${k/n}`}),`${k} of ${n} questions solved`)});
+(()=>{let any=0;$$('.wk .pg,#rooms .pg').forEach(p=>{let k=0;try{k=JSON.parse(localStorage.getItem('rl-solved-'+p.dataset.slug)||'[]').length}catch(e){}const n=+p.dataset.n;if(!k)return;k=Math.min(k,n);if(p.closest('.wk'))any+=k;p.hidden=false;if(k===n){p.classList.add('full');p.textContent=`All ${n} questions solved`}else p.append(el('i',{'aria-hidden':'true',style:`--p:${k/n}`}),`${k} of ${n} questions solved`)});
   const a=$('#all'),n=+a.dataset.n;if(any){a.hidden=false;a.append(el('i',{'aria-hidden':'true',style:`--p:${any/n}`}),`${any} of ${n} questions solved in the whole course`)}
   try{const l=JSON.parse(localStorage.getItem('rl-last'));if(l){const g=$('#go');g.href=l[0]+'.html#'+l[2];g.textContent='Continue reading';const s=$('#stop');s.hidden=false;s.textContent=`You stopped in ${l[1]}${l[3]&&l[3]!==l[1]?', at “'+l[3]+'”':''}.`}}catch(e){}})();
 /* search over all chapters */
@@ -38,7 +38,7 @@ function mkWorld(W){const N=W.C*W.R,room=new Int8Array(N).fill(-1),at=W.at.map((
 
 /* the agent learns the way to the chosen chapter */
 (()=>{
-  const L=$$('.weeks a'),info=L.map(a=>({href:a.getAttribute('href'),t:$('.wt b',a).textContent,l:$('.wt b+span',a).textContent,p:$('h3',a.closest('.grp')).textContent})),Z=44,box=$('#world'),stat=$('#stat'),still=matchMedia('(prefers-reduced-motion:reduce)').matches,small=matchMedia('(max-width:960px)');
+  const L=$$('#rooms a'),info=L.map(a=>({href:a.getAttribute('href'),t:$('.wt b',a).textContent,l:$('.wt b+span',a).textContent,p:$('h3',a.closest('.grp')).textContent})),Z=44,box=$('#world'),stat=$('#stat'),still=matchMedia('(prefers-reduced-motion:reduce)').matches,small=matchMedia('(max-width:960px)');
   let w,pic,cells,tiles,path,dot,rocks,D,on=!still,seen2=true,lap=0,done=false,goal=17,start=0,tick=0;
   try{const l=JSON.parse(localStorage.getItem('rl-last')),i=l?info.findIndex(x=>x.href===l[0]+'.html'):-1;if(i>0)start=i}catch(e){}if(start===17)goal=0;
   const xy=s=>[4+s%w.W.C*Z,4+Math.floor(s/w.W.C)*Z],mid=s=>xy(s).map(v=>v+Z/2);
@@ -50,7 +50,7 @@ function mkWorld(W){const N=W.C*W.R,room=new Int8Array(N).fill(-1),at=W.at.map((
     tiles=w.at.map((s,i)=>{const[x,y]=xy(s),[cx]=mid(s),k=S('g',{class:'wc',role:'button',tabindex:0,'aria-label':`${i+1}, ${info[i].t}`});k.append(S('rect',{x:x+5,y:y+5,width:Z-10,height:Z-10,rx:6}),S('text',{x:cx,y:y+Z/2+5,class:'no','text-anchor':'middle'},i+1),...(small.matches&&SHORT[i].length>13?SHORT[i].split(' '):[SHORT[i]]).map((t,j)=>S('text',{x:cx,y:y+Z+(small.matches?13:16)+j*16,class:'wl','text-anchor':'middle'},t)));if(!$('.pg',L[i]).hidden)k.classList.add('done');
       const f=e=>{e.stopPropagation();choose(i)};k.addEventListener('click',f);k.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f(e)}});return k});
     dot=S('g',{class:'wa'});dot.append(S('circle',{r:13,class:'bd'}),S('circle',{cx:-4.5,cy:-2,r:4,class:'ey'}),S('circle',{cx:4.5,cy:-2,r:4,class:'ey'}),S('circle',{cx:-4.5,cy:-2,r:2,class:'pu'}),S('circle',{cx:4.5,cy:-2,r:2,class:'pu'}));
-    pic.append(g,v,path,rocks,wl,...W.rooms.map(([x,y],i)=>S('text',{x:4+x*Z+9,y:4+y*Z+19,class:'wn1'},$$('.grp h3')[i].textContent)),...tiles,dot);
+    pic.append(g,v,path,rocks,wl,...W.rooms.map(([x,y],i)=>S('text',{x:4+x*Z+9,y:4+y*Z+19,class:'wn1'},$$('#rooms .grp h3')[i].textContent)),...tiles,dot);
     pic.addEventListener('click',e=>{const m=pic.getScreenCTM().inverse(),x=(e.clientX*m.a+m.e-4)/Z,y=(e.clientY*m.d+m.f-4)/Z,s=Math.floor(y)*W.C+Math.floor(x);if(x>=0&&y>=0&&x<W.C&&y<W.R&&w.room[s]>=0)rock(s)});
     box.replaceChildren(pic);fresh()}
   function fresh(){w.reset();D=w.dist(w.goal);lap=0;done=false;path.setAttribute('d','');stat.textContent=on?'First try: it knows nothing, so it looks everywhere.':'The agent knows nothing yet. Press “Let it learn”.';card();draw()}

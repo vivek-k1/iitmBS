@@ -97,4 +97,36 @@ mc('cut','The agent explores in step 5 of an episode. Why does Q-learning with t
 // real cases and interview
 mc('lesson',"In TD-Gammon all rewards are 0 until the end. What do the traces move back during the game?",[["Nothing, they wait for the end",0,"Then it would be Monte Carlo."],["The changes in the prediction from move to move",1,"If the outlook gets better, the earlier positions get some of the credit."],["The numbers on the dice",0,"They belong to the environment."],["The moves of the opponent",0,"These only change the position."]],"What is the TD error if the reward is 0?","Without a reward, the error is the change in the estimate. Each such change is shared with the earlier positions, less with older ones.");
 mc('first',"“When would you look several steps ahead instead of one?” Which beginning is strongest?",[["“Always, more is better.”",0,"Long returns are noisy."],["“When rewards come late, because one step carries the news back too slowly.”",1,"It names the situation and the reason."],["“Never, one step is simpler.”",0,"Simple, but often very slow."],["“When the network is large.”",0,"That is not what decides it."]],"What is slow about one step?","Late rewards speak for more steps, noisy rewards for fewer. The best number lies in between and is found by testing.");
+// worked problems: the same kind with a twist
+nm('p_nstep',[[[1,3,2],[4,6],.5,2,2],[[0,0,8],[1,5],.9,1,2],[[4,-2,1],[3,7],1,5,2]],(R,V,g,v,n)=>{const G=R[0]+g*R[1]+g*g*V[1];return{
+ q:`<p>The next rewards are $${R.join(',\\ ')}$. The values of the next two states are $${V.join(',\\ ')}$, and $V(S_t)=${v}$. With $\\gamma=${g}$, what is the TD error of the two-step return?</p>`,a:G-v,
+ w:[[G,'That is the return. Subtract the current value.'],[R[0]+g*V[0]-v,'That is the one-step error.'],[R[0]+g*R[1]+g*V[1]-v,'The value needs two discounts.'],[R[0]+g*R[1]+g*g*V[0]-v,'Use the value of the state after two steps.']],
+ h:'Two rewards, then the value of the second next state with two discounts.',s:`<p>$G^{(2)}=${R[0]}+${g}\\times${par(R[1])}+${r(g*g)}\\times${V[1]}=${r(G)}$, and $${r(G)}-${v}=${r(G-v)}$.</p>`}});
+nm('p_lam',[[[4,8,6],.5],[[10,0,5],.4],[[2,2,12],.9]],(G,l)=>{const w=[1-l,(1-l)*l,l*l],y=G.reduce((s,x,i)=>s+x*w[i],0);return{
+ q:`<p>An episode ends after three steps. Its returns are $G^{(1)}=${G[0]}$, $G^{(2)}=${G[1]}$ and $G^{(3)}=${G[2]}$, which is the full return. What is the lambda return for $\\lambda=${l}$?</p>`,a:y,
+ w:[[G[0]*w[0]+G[1]*w[1]+G[2]*(1-l)*l*l,'The weights must add up to 1. The full return gets all that is left.'],[(G[0]+G[1]+G[2])/3,'The returns do not have equal weights.'],[G[2],'That holds only when lambda is 1.']],
+ h:'Weights: 1 − λ, then (1 − λ)λ, and the rest is λ².',s:`<p>The weights are $${w.map(x=>r(x,3)).join(',\\ ')}$. The sum is $${r(y,3)}$.</p>`}});
+nm('p_geo',[[6,.5,.5],[20,.9,.5],[8,.8,.75]],(c,q,l)=>{const y=(1-l)*c/(1-l*q);return{
+ q:`<p>$G^{(n)}=${c}\\times${q}^{\\,n-1}$ for all $n$, and $\\lambda=${l}$. What is the lambda return?</p>`,a:y,
+ w:[[c/(1-l*q),'Multiply by one minus lambda.'],[(1-l)*c/(1-l),'The returns shrink too. Put both powers together.'],[c,'That is the one-step return.']],
+ h:'(1 − λ) × first return ÷ (1 − λ × ratio).',s:`<p>$\\dfrac{${r(1-l)}\\times${c}}{1-${r(l*q,3)}}=${r(y)}$</p>`}});
+nm('p_trace',[['ABAC',.5,1,'A',0],['ABAC',.5,1,'A',1],['AABB',.9,1,'B',0]],(S,l,g,X,rep)=>{const run=R=>{let e=0;for(const c of S){e*=l*g;if(c===X)e=R?1:e+1}return e},y=run(rep),z=run(!rep);return{
+ q:`<p>The agent visits ${S.split('').join(', ')} and then reaches the end. $\\gamma\\lambda=${l}$. What is the trace of ${X} at the last update, with ${rep?'replacing':'accumulating'} traces?</p>`,a:y,
+ w:[[z,rep?'That is the accumulating trace.':'That is the replacing trace.'],...(X===S[S.length-1]?[]:[[y/l,'Let the trace fade once more for the last visit.']]),[S.split('').filter(c=>c===X).length,'Older visits count less.']],
+ h:'Shrink all traces at each visit, then add 1 to (or set to 1) the visited state.',s:`<p>${S.split('').reduce(([e,L],c)=>{e*=l*g;if(c===X)e=rep?1:e+1;return[e,[...L,`$${r(e,3)}$`]]},[0,[]])[1].join(', then ')}.</p>`}});
+nm('p_credit',[[.5,2,4,3],[.8,.5,10,2],[.9,1,-5,2]],(gl,a10,d,k)=>{const a=a10/10,y=a*d*gl**k;return{
+ q:`<p>A state was visited once, $${k}$ steps before the current one. $\\gamma\\lambda=${gl}$ and $\\alpha=${a}$. The current TD error is $${d}$. By how much does the value of this state change? Give three decimals.</p>`,a:y,tol:.0011,
+ w:[[a*d,'That is the change of the current state. This one has a smaller trace.'],[d*gl**k,'Multiply by the step size.'],[a*d*gl**(k-1),`The trace has faded ${k} times.`]],
+ h:'Step size × error × trace.',s:`<p>The trace is $${gl}^{${k}}=${r(gl**k,3)}$, so the change is $${a}\\times${par(d)}\\times${r(gl**k,3)}=${f3(y)}$.</p>`}});
+nm('p_chance',[[.5,.5,1.2],[.6,.9,2],[.3,.9,3]],(p,l,c)=>{const e=n=>l*(1-l**n)/(1-l);let n=1;while(e(n)<=c&&n<60)n++;const ok=n<60,y=ok?p**(n-1):0;return{
+ q:`<p>The same chain, but staying has the probability $${p}$ and $\\lambda=${l}$. With which probability is the trace of $s_0$ above $${c}$ at the end?${ok?' Give three decimals.':''}</p>`,a:y,tol:.0011,
+ w:[[p**n,'The first visit is certain. It needs one stay less.'],...(ok?[]:[[p,'Look at the largest value that the trace can reach.']])],
+ h:'Write down the trace after 1, 2, 3, … visits and one more fading.',s:ok?`<p>After $n$ visits the trace at the end is ${[1,2,3,4].slice(0,Math.max(n,2)).map(k=>`$${r(e(k),3)}$`).join(', ')}. So $n\\ge${n}$ is needed, and that has the probability $${p}^{${n-1}}=${f3(y)}$.</p>`:`<p>Even after endless visits the trace is only $${l}\\times\\dfrac{1}{1-${l}}=${r(l/(1-l))}$ at the end. So it never gets above $${c}$, and the probability is $0$.</p>`}});
+nm('p_path',[[12,4],[5,8],[20,1]],(T,n)=>({
+ q:`<p>A path to the goal has $${T}$ steps without repeats. All values are $0$, and only the last step pays. How many pairs change after the first episode with $${n}$-step SARSA?</p>`,a:Math.min(T,n),
+ w:[[T===Math.min(T,n)?n:T,T<n?'There are only as many pairs as steps.':'That would be Monte Carlo.'],[Math.max(T-n,0)||-1,'These are the pairs that do not change.']],
+ h:'A pair changes if the goal is at most n steps ahead.',s:`<p>The last $${n}$ steps, but not more than the path has: $\\min(${T},${n})=${Math.min(T,n)}$.</p>`}));
+multi('p_judge2','Which statements about TD(λ) are true?',[
+ ['With λ = 0 it is TD(0).',1,''],['A larger λ gives more weight to longer returns.',1,''],['It needs a model.',0,'It uses only steps that were taken.'],['A state that was visited long ago gets the same credit as the last one.',0,'Its trace has faded, unless λ and γ are both 1.'],['With accumulating traces a trace can be larger than 1.',1,'']],
+ 'Think of the two views: weights of returns, and traces of states.','λ moves between the one-step return and the full return. Several visits add up in an accumulating trace.');
 };

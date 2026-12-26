@@ -65,6 +65,35 @@
 {{Q:glie}}
 </section>
 
+<section id="practice">
+<h2>Worked problems</h2>
+<p>Try each problem on paper before you open the solution. The question after it is the same kind with a twist.</p>
+
+<h3 id="p-sarsa">One transition, three targets</h3>
+<p>In state $s$ the agent took $a_2$, with $Q(s,a_2)=8$. The reward was $3$. In $s^\prime$ the values are $5,\ 9,\ 4$. The step size is $0.1$, and $\gamma=0.95$. The policy is epsilon-greedy with $\varepsilon=0.3$, and it chose $a_1$ next. What is the new $Q(s,a_2)$ with SARSA, with Q-learning and with Expected SARSA?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>SARSA uses the action that was chosen: target $3+0.95\times5=7.75$. New value: $8+0.1(7.75-8)=7.975$.</li><li>Q-learning uses the largest value: target $3+0.95\times9=11.55$. New value: $8+0.1\times3.55=8.355$.</li><li>Expected SARSA uses the average under the policy. The probabilities are $0.1,\ 0.8,\ 0.1$, so the average is $0.5+7.2+0.4=8.1$. Target: $3+0.95\times8.1=10.695$. New value: $8.2695$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>The value of the action in $s$ is updated, never a value in $s^\prime$. And the current largest value in $s$ plays no role.</p></div>
+{{Q:p_sarsa}}
+
+<h3 id="p-bug">Find the mistakes in the code</h3>
+<p>Somebody writes the inner loop of SARSA like this. What is wrong?</p><ol><li>Take action $A$, observe $R$ and $S^\prime$.</li><li>Choose $A^\prime$ from $S^\prime$ with the epsilon-greedy policy.</li><li>$S\leftarrow S^\prime,\ A\leftarrow A^\prime$</li><li>$Q(S,A)\leftarrow Q(S,A)-\alpha\,[R+\gamma Q(S^\prime,A^\prime)-Q(S,A)]$</li></ol>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Lines 1 and 2 are right. SARSA needs $A^\prime$ before the update.</li><li>Lines 3 and 4 are in the wrong order. After line 3, $S$ and $A$ are already the next pair, so the wrong entry is changed.</li><li>The sign in line 4 is wrong. With a minus, the estimate moves away from the target.</li><li>Correct: first $Q(S,A)\leftarrow Q(S,A)+\alpha[R+\gamma Q(S^\prime,A^\prime)-Q(S,A)]$, then move on.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>A minus sign can be right, but only if the bracket is turned round as well: $Q-\alpha[Q-\text{target}]$.</p></div>
+{{Q:p_bug}}
+
+<h3 id="p-edge">The square next to the pit</h3>
+<p>The agent stands at “?”. The cells marked × cost $100$, the goal G pays $10$, and every other step costs $1$. SARSA has been trained with $\varepsilon=0.1$ all the time. Which way does its greedy policy go at “?”, and which way would Q-learning go?</p><table class="cells"><tbody><tr><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td class="me">?</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td class="pit">×</td><td class="pit">×</td><td></td><td></td><td></td><td></td></tr><tr><td class="pit">×</td><td class="pit">×</td><td></td><td></td><td></td><td class="end">G</td></tr></tbody></table>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>The shortest way goes right, along the edge of the pit.</li><li>SARSA learns the values of the policy that it really follows, mistakes included. On the edge, one step in forty goes down into the pit. That is an expected loss of about $0.1/4\times100=2.5$ for each step.</li><li>At “?” this risk is the same whatever the agent chooses. Going right means one more step on the edge, which costs about $2.5$. Going up first means a detour of two steps, which costs $2$. So the agent goes up.</li><li>Q-learning learns the values of the greedy policy, which never slips. It goes right.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>The choice depends on $\varepsilon$. With $0.05$ the risk costs only about $1.25$, and going right is better. So SARSA’s way is not a mistake. It is the better one as long as the agent keeps exploring. If $\varepsilon$ shrinks to 0, SARSA ends on the short way too.</p></div>
+{{Q:p_edge}}
+
+<h3 id="p-order">When is the next action chosen?</h3>
+<p>In SARSA, is $A^\prime$ chosen before or after $Q(S,A)$ is updated? Is it the action that is then taken? How is it in Q-learning?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>The target contains $Q(S^\prime,A^\prime)$, so $A^\prime$ must be known before the update.</li><li>The same $A^\prime$ is then really taken. It is not chosen a second time.</li><li>Q-learning needs only $\max_a Q(S^\prime,a)$. It chooses its next action after the update, with the new values.</li><li>So the two can behave differently even with $\varepsilon=0$: if $S^\prime=S$, the update may change which action is best.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>SARSA is on-policy control. “TD prediction” would only judge a policy and never improve it.</p></div>
+{{Q:p_order}}
+</section>
+
 <section id="cases">
 <h2>Where it was used</h2>
 <h3 id="story">Three keep the ball, two want it</h3>

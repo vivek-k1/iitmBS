@@ -45,8 +45,8 @@ $$\sum_{n=1}^{\infty}\alpha_n=\infty\qquad\text{and}\qquad\sum_{n=1}^{\infty}\al
 {{M:converge}}
 <p>The first keeps the steps large enough to overcome a bad start. The second makes them small enough to settle. The choice $1/n$ meets both. A constant meets only the first, so with noisy rewards its estimates never settle.</p>
 <div class="warn"><h4>Common mistake</h4><p>Failing the second condition does not make a constant step size a bad choice. On a drifting problem you want the estimate to keep moving. Most RL problems drift in effect, because the agent’s own policy keeps changing.</p></div>
-<details class="more"><summary>A constant step size without the starting bias</summary>
-<p>Use the step size $\beta_n=\alpha/\bar o_n$, where the trace ($\bar o_n$) starts at $\bar o_0=0$ and follows $\bar o_n=\bar o_{n-1}+\alpha(1-\bar o_{n-1})$. On the first update $\bar o_1=\alpha$, so $\beta_1=1$ and the starting estimate is thrown away. Later $\bar o_n\to1$ and the step size approaches $\alpha$.</p></details>
+<adv><h3 id="unbiased">A constant step size without the starting bias</h3>
+<p>Use the step size $\beta_n=\alpha/\bar o_n$, where the trace ($\bar o_n$) starts at $\bar o_0=0$ and follows $\bar o_n=\bar o_{n-1}+\alpha(1-\bar o_{n-1})$. On the first update $\bar o_1=\alpha$, so $\beta_1=1$ and the starting estimate is thrown away. Later $\bar o_n\to1$ and the step size approaches $\alpha$.</p></adv>
 {{Q:initial}}
 </section>
 
@@ -87,12 +87,12 @@ $$\sum_{n=1}^{\infty}\alpha_n=\infty\qquad\text{and}\qquad\sum_{n=1}^{\infty}\al
 <p>With $\varepsilon$ fixed above zero, every arm is tried infinitely often, so every estimate converges to its true value and the greedy arm is eventually the best one. The same holds for softmax if the temperature does not fall too fast. Cool it too quickly and it freezes onto whichever arm looks best at that moment.</p>
 
 {{Q:softmax}}
-<h3 id="optimistic">Optimistic starting values</h3>
+<adv><h3 id="optimistic">Optimistic starting values</h3>
 <p>Start every estimate far too high, for example at 5 when true values lie near 0. Whichever arm is tried first disappoints, so the agent moves on to another. Even a purely greedy agent then tries every arm several times.</p>
 <p>The push to explore is temporary. Once the optimism has worn off it does not come back, so this trick suits stationary problems only.</p>
 {{M:optimistic}}
 
-{{Q:optimistic}}
+{{Q:optimistic}}</adv>
 <h3 id="testbed">The 10-armed testbed</h3>
 <p>To compare methods fairly, run each one on 2000 random bandits with 10 arms for 1000 steps. The true values come from a normal distribution with mean 0 and variance 1, and each reward adds noise with variance 1.</p>
 <div class="demo wide" id="d-race"><h4>Race the methods</h4><p class="hint">The page simulates all 2000 bandits in your browser. Switch methods on and off, and change what is measured.</p><div class="body"></div></div>
@@ -204,6 +204,65 @@ $$A_a=I+\sum_{\text{pulls of }a}x\,x^{\top},\qquad \hat\theta_a=A_a^{-1}\!\!\sum
 <g class="ln"><path d="M182 50H261" marker-end="url(#ah)"/><path d="M437 50H516" marker-end="url(#ah)"/></g>
 <g class="t-mid"><text x="222" y="106">add a state</text><text x="477" y="106">let actions change the state</text></g></svg>
 <figcaption>A contextual bandit learns a policy, like full RL, but each action affects only the immediate reward, like a bandit.</figcaption></figure>
+</section>
+
+<section id="practice">
+<h2>Worked problems</h2>
+<p>Try each problem on paper before you open the solution. The question after it is the same kind with a twist.</p>
+
+<h3 id="p-random">Which steps were surely random?</h3>
+<p>Four arms, sample averages, all estimates start at $0$, and the agent is epsilon-greedy. At which steps was the choice surely random?</p><div class="scroll"><table class="nums"><thead><tr><th>Step</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody><tr><th>Arm</th><td>1</td><td>2</td><td>2</td><td>2</td><td>3</td></tr><tr><th>Reward</th><td>−1</td><td>1</td><td>−2</td><td>2</td><td>0</td></tr></tbody></table></div>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Write the estimates before each step. Step 1: $(0,0,0,0)$. All tie, so arm 1 may be greedy.</li><li>Step 2: $(-1,0,0,0)$. Arm 2 is one of the best three. It may be greedy.</li><li>Step 3: $(-1,1,0,0)$. Arm 2 is the best. It may be greedy.</li><li>Step 4: $(-1,-0.5,0,0)$. Arms 3 and 4 are best, but arm 2 was chosen. This was surely random.</li><li>Step 5: $(-1,\tfrac13,0,0)$. Arm 2 is best, but arm 3 was chosen. This was surely random too. The answer is steps 4 and 5.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>A greedy choice can also come from the random draw. So you can only say “surely random” or “possibly random”, never “surely greedy”.</p></div>
+{{Q:p_random}}
+
+<h3 id="p-trace">Read everything from one table of pulls</h3>
+<p>Three arms, sample averages, epsilon-greedy with $\varepsilon=0.3$ over all arms. Find the probability of each arm at step 7. Then arm 2 is pulled at step 7. How large must its reward be to become the best arm?</p><div class="scroll"><table class="nums"><thead><tr><th>Step</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead><tbody><tr><th>Arm</th><td>1</td><td>2</td><td>3</td><td>3</td><td>2</td><td>1</td></tr><tr><th>Reward</th><td>2</td><td>1</td><td>4</td><td>2</td><td>2</td><td>2</td></tr></tbody></table></div>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Averages: arm 1 has $(2+2)/2=2$, arm 2 has $(1+2)/2=1.5$, arm 3 has $(4+2)/2=3$.</li><li>Every arm gets $\varepsilon/3=0.1$ from the random draw. The best arm gets $1-\varepsilon=0.7$ more. So the probabilities are $0.1,\ 0.1,\ 0.8$.</li><li>After a reward $x$, arm 2 has the average $(1+2+x)/3$.</li><li>It must be larger than $3$: $(3+x)/3>3$, so $x>6$. With $x=6$ the two arms tie.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>The best arm does not get $1-\varepsilon$. The random draw can land on it as well, so it gets $1-\varepsilon+\varepsilon/k$.</p></div>
+{{Q:p_trace}}
+
+<h3 id="p-soft">Softmax with logarithms</h3>
+<p>Three arms, sample averages, softmax with temperature $1$. The rewards so far are $\ln2$ (arm 1), $\ln1$ (arm 2), $\ln4$ (arm 3), $\ln16$ (arm 3), $\ln1$ (arm 2), $\ln2$ (arm 1). What is the probability of arm 2? Arm 2 is now pulled and pays $\ln4$. Which arm is the most likely next?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Averages: arm 1 has $\ln2$. Arm 2 has $0$. Arm 3 has $\tfrac12(\ln4+\ln16)=\tfrac12\ln64=\ln8$.</li><li>The exponential undoes the logarithm. The weights are $2,\ 1,\ 8$, and their sum is $11$.</li><li>The probability of arm 2 is $1/11\approx0.091$.</li><li>After the new reward, arm 2 has $\tfrac13\ln4\approx0.46$. Arm 3 still has $\ln8\approx2.08$, so arm 3 stays the most likely.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>The average of $\ln4$ and $\ln16$ is not $\ln10$. Sums of logarithms are products inside: $\ln4+\ln16=\ln64$.</p></div>
+{{Q:p_soft}}
+
+<h3 id="p-ucb">Upper confidence bounds after 100 plays</h3>
+<p>Which arm does UCB1 play next, if its bonus is $\sqrt{2\ln t/N}$?</p><div class="scroll"><table class="nums"><thead><tr><th>Arm</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead><tbody><tr><th>Estimate</th><td>2.5</td><td>2.8</td><td>2.9</td><td>2.6</td></tr><tr><th>Pulls</th><td>25</td><td>24</td><td>36</td><td>15</td></tr></tbody></table></div>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Add up the pulls: $t=100$, so $2\ln t=9.210$. This part is the same for all arms.</li><li>Bonuses: $\sqrt{9.210/25}=0.607$, $\sqrt{9.210/24}=0.619$, $\sqrt{9.210/36}=0.506$, $\sqrt{9.210/15}=0.784$.</li><li>Scores: $3.107,\ 3.419,\ 3.406,\ 3.384$.</li><li>Arm 2 wins. It has neither the best estimate nor the largest bonus.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Check which constant the problem uses. With the bonus $\sqrt{\ln t/N}$ the scores are $2.929,\ 3.238,\ 3.258,\ 3.154$, and arm 3 would win.</p></div>
+{{Q:p_ucb}}
+
+<h3 id="p-limit">How often is the best arm played in the end?</h3>
+<p>Five arms have fixed true values, and one is the best. An epsilon-greedy agent with $\varepsilon=0.1$ runs for ever. How often does it play the best arm in the end? How often would softmax with a constant temperature play it?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Every arm is pulled without end, so all averages reach the true values. The greedy arm is then the best arm.</li><li>Its share is $1-\varepsilon+\varepsilon/k=0.9+0.02=0.92$.</li><li>Softmax ends at $e^{q_*(a)/\tau}/\sum_b e^{q_*(b)/\tau}$. This depends on the true values, so there is no single number.</li><li>Its two limits are worth knowing. For $\tau\to0$ it becomes greedy. For $\tau\to\infty$ all arms become equally likely.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Epsilon-greedy with a constant $\varepsilon$ learns the best arm but never plays it all the time. Its share reaches 1 only if $\varepsilon$ shrinks to 0.</p></div>
+{{Q:p_limit}}
+
+<h3 id="p-budget">Many arms or few?</h3>
+<p>There are $10{,}000$ pulls. Half of the arms pay about $10$ on average and half about $100$, with little noise. Compare UCB1 with epsilon-greedy ($\varepsilon=0.1$), first for $10{,}000$ arms, then for $10$.</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>UCB1 starts by playing every arm once. With $10{,}000$ arms this uses up the whole budget, so its average is about $55$.</li><li>Epsilon-greedy finds an arm that pays 100 within a few pulls. After that it earns about $0.9\times100+0.1\times55=95.5$ per pull. It wins clearly.</li><li>With $10$ arms, UCB1 needs only $10$ pulls for the first round. The gap of $90$ is far larger than any bonus, so it hardly ever returns to a bad arm and earns almost $100$.</li><li>Epsilon-greedy still wastes $5\%$ of its pulls on bad arms and stays at about $95.5$. Now UCB1 wins.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>No method is best for every bandit. Compare the number of arms with the number of pulls first.</p></div>
+{{Q:p_budget}}
+
+<h3 id="p-context">What is the context worth?</h3>
+<p>With probability $0.7$ the case is A, otherwise B. In case A, action 1 pays $10$ and action 2 pays $20$. In case B, action 1 pays $90$ and action 2 pays $80$. What is the best average reward without seeing the case, and with seeing it?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Without the case you must fix one action. Action 1 earns $0.7\times10+0.3\times90=34$. Action 2 earns $0.7\times20+0.3\times80=38$. The best is $38$.</li><li>With the case you choose each time: action 2 in A and action 1 in B.</li><li>This earns $0.7\times20+0.3\times90=41$. Seeing the case is worth $3$ per step.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Do not average the two actions. Without context the agent still learns which single action is better.</p></div>
+{{Q:p_context}}
+
+<h3 id="p-back">Find a missing reward</h3>
+<p>One arm has the constant step size $\alpha=0.2$ and the starting estimate $Q_1=-5$. The rewards are $-8$, then $x$, then $-10$. The estimate afterwards is $-6.224$. What was $x$, and how much weight does $Q_1$ still have?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>First update: $-5+0.2(-8+5)=-5.6$.</li><li>Second update: $0.8\times(-5.6)+0.2x=-4.48+0.2x$.</li><li>Third update: $0.8(-4.48+0.2x)+0.2(-10)=-5.584+0.16x$.</li><li>Set this equal to $-6.224$: $0.16x=-0.64$, so $x=-4$.</li><li>The weight of $Q_1$ is $(1-\alpha)^3=0.8^3=0.512$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>It is easier to write each update as $(1-\alpha)\,\text{old}+\alpha\,\text{reward}$. Then no sign gets lost.</p></div>
+{{Q:p_back}}
+
+<h3 id="p-judge">Judge statements about exploration</h3>
+<p>Which of these are true?</p><ul><li>(a) An $(\varepsilon,\delta)$-PAC method returns an arm within $\varepsilon$ of the best with probability $1-\delta$.</li><li>(b) The bonus of an arm that is not chosen hardly changes once $t$ is large.</li><li>(c) An agent could use lower confidence bounds in the same way as upper ones.</li><li>(d) UCB is better than epsilon-greedy because it does not sample clearly bad arms again and again.</li></ul>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>(a) is false as written. The guarantee says <em>at least</em> $1-\delta$.</li><li>(b) is true. The bonus grows only with $\sqrt{\ln t}$. Its growth between two steps goes to 0.</li><li>(c) is false. A lower bound is high for arms that are well known. The agent would stay with the first good arm and stop exploring.</li><li>(d) is true. The bonus of a bad arm must first grow back before it is tried again. Epsilon-greedy tries it at a constant rate.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Look for the small words: at least, exactly, always, never, only. They decide most statements of this kind.</p></div>
+{{Q:p_judge}}
 </section>
 
 <section id="cases">

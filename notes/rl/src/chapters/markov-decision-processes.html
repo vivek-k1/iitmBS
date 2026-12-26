@@ -152,6 +152,77 @@ $$\begin{aligned}G_4&=2\\ G_3&=3+0.5\times2=4\\ G_2&=6+0.5\times4=8\\ G_1&=2+0.5
 {{Q:optimal}}
 </section>
 
+<section id="practice">
+<h2>Worked problems</h2>
+<p>Try each problem on paper before you open the solution. The question after it is the same kind with a twist.</p>
+
+<h3 id="p-tail">A return with a constant tail</h3>
+<p>A task pays $1,2,3$ and after that $1$ on every step for ever. With $\gamma=0.9$, what is the return from the start?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>The first three rewards: $1+0.9\times2+0.81\times3=5.23$.</li><li>The tail seen from its own start: $1+\gamma+\gamma^2+\cdots=1/(1-0.9)=10$.</li><li>The tail starts three steps later, so it counts $0.9^3\times10=7.29$.</li><li>Together: $5.23+7.29=12.52$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>The power on the tail is the number of rewards that come before it.</p></div>
+{{Q:p_tail}}
+
+<h3 id="p-cycle">A return that repeats</h3>
+<p>The rewards $3,3,-1$ repeat for ever, and $\gamma=0.9$. What is the return?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>One round is worth $3+0.9\times3-0.81=4.89$.</li><li>After the round, everything starts again three steps later: $G=4.89+0.9^3\,G$.</li><li>Solve for $G$: $G=\dfrac{4.89}{1-0.729}\approx18.04$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Divide by $1-\gamma^3$, not by $1-\gamma$. The exponent is the length of a round.</p></div>
+{{Q:p_cycle}}
+
+<h3 id="p-grow">Rewards that grow</h3>
+<p>The reward at step $t$ is $R_t=2t$ for $t=1,2,3,\dots$ What is $G_0$ for $\gamma=0.2$ and for $\gamma=0.8$?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Write it out: $G_0=2+4\gamma+6\gamma^2+\cdots=2(1+2\gamma+3\gamma^2+\cdots)$.</li><li>The sum in brackets is the derivative of $1+\gamma+\gamma^2+\cdots=\dfrac1{1-\gamma}$, which is $\dfrac1{(1-\gamma)^2}$.</li><li>So $G_0=\dfrac{2}{(1-\gamma)^2}$. This gives $2/0.64=3.125$ and $2/0.04=50$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>The rewards grow without limit, and the return is still finite. Discounting by a power beats growth by a constant amount.</p></div>
+{{Q:p_grow}}
+
+<h3 id="p-grid">The return along the shortest path</h3>
+<p>In a grid every step pays $0$, and the step into the goal pays $10$. Then the episode ends. The shortest path has $10$ steps, and $\gamma=0.8$. What is the return from the start on this path?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Number the rewards. $R_1$ to $R_9$ are $0$, and $R_{10}=10$.</li><li>$R_1$ has the factor $\gamma^0$, so $R_{10}$ has the factor $\gamma^9$.</li><li>$G_0=0.8^9\times10\approx1.342$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>The exponent is one less than the number of steps. And do not forget the goal’s own reward: $0.134$ would be right only if it paid $1$.</p></div>
+{{Q:p_grid}}
+
+<h3 id="p-short">Which rewards make the agent hurry?</h3>
+<p>A maze has one exit. Which of these lead to the shortest way out?</p><ul><li>(a) $-1$ per step, $\gamma=1$</li><li>(b) $+1$ at the exit, $0$ otherwise, $\gamma=0.9$</li><li>(c) $+1$ at the exit, $0$ otherwise, $\gamma=1$</li><li>(d) $+1$ at the exit, $0$ otherwise, $\gamma=0$</li></ul>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Write the return of a path with $n$ steps in each case.</li><li>(a) $G=-n$. Fewer steps are better. It works.</li><li>(b) $G=0.9^{\,n-1}$. Fewer steps are better. It works, and so does every $\gamma$ between 0 and 1.</li><li>(c) $G=1$ for every $n$. All ways are equally good, so it does not work.</li><li>(d) $G=0$ unless the exit is one step away. Everywhere else all actions look the same, so it does not work.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Do not argue with feelings such as “the exit is attractive”. Write $G$ as a function of the length $n$ and see whether it falls.</p></div>
+{{Q:p_short}}
+
+<h3 id="p-loops">Two loops and one discount</h3>
+<p>In state S you choose a loop. The left loop pays $1$, then $0$, and returns to S. The right loop pays $0$, then $2$, and returns to S. For which $\gamma$ are both equally good?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Both loops have length 2, so each return is one round divided by $1-\gamma^2$.</li><li>Left: $\dfrac{1}{1-\gamma^2}$. Right: $\dfrac{2\gamma}{1-\gamma^2}$.</li><li>They are equal when $1=2\gamma$, so $\gamma=0.5$.</li><li>For a larger $\gamma$ the later, bigger reward wins. For a smaller one the early reward wins.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>The common factor cancels only because both loops are equally long. With different lengths you need both denominators.</p></div>
+{{Q:p_loops}}
+
+<h3 id="p-vq">From $q$ to $v$ and back</h3>
+<p>In a state, $q_\pi=(1,4,-1)$ and the policy chooses with probabilities $(0.2,0.5,0.3)$. Find $v_\pi$ and the advantages. A colleague gives you a table with $q_\pi=(1,4,-1)$ and advantages $(-1,2,0)$. Can it be right?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>$v_\pi(s)=0.2\times1+0.5\times4+0.3\times(-1)=1.9$.</li><li>The advantage is $a_\pi(s,a)=q_\pi(s,a)-v_\pi(s)$, so it is $(-0.9,\ 2.1,\ -2.9)$.</li><li>Check: weighted with the policy, the advantages add up to $0$: $0.2(-0.9)+0.5(2.1)+0.3(-2.9)=0$.</li><li>In the colleague’s table $q-a$ is $2,\ 2,\ -1$. It must be the same number for every action, namely $v_\pi(s)$. So the table is wrong.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>The plain average of the $q$ values is $v_\pi$ only when all actions are equally likely.</p></div>
+{{Q:p_vq}}
+
+<h3 id="p-compare">Is one policy better than another?</h3>
+<p>Three policies have the values $v_1=(3,5,2)$, $v_2=(3,4,2)$ and $v_3=(4,1,2)$ in three states. Which statements about “better” can you make?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>A policy is at least as good as another only if its value is at least as high in <em>every</em> state.</li><li>$v_1$ against $v_2$: $3\ge3,\ 5\ge4,\ 2\ge2$. Policy 1 is better.</li><li>$v_1$ against $v_3$: higher in state 2, lower in state 1. Neither is better. The same holds for 2 and 3.</li><li>There is still an optimal policy. It is at least as good as all three in every state, so its values are at least $(4,5,2)$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Do not add the values up. A larger sum does not make a policy better in this sense.</p></div>
+{{Q:p_compare}}
+
+<h3 id="p-count">Count the states</h3>
+<p>A robot moves on a $3\times4$ grid with one wall cell. It carries a parcel or not, and its battery shows a level from $0$ to $3$. The episode ends when the battery is at $0$. How many states are there in which the robot still acts?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>List what the next state and the reward depend on: cell, parcel, battery.</li><li>Count each part: $12-1=11$ cells, $2$ for the parcel, and $3$ battery levels in which the robot still acts.</li><li>Multiply: $11\times2\times3=66$.</li><li>Last, remove combinations that cannot occur. Here there are none.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Terminal states are easy to count by accident. Read whether the question asks for all states or only for those in which the agent acts.</p></div>
+{{Q:p_count}}
+
+<h3 id="p-markov">Is this state enough?</h3>
+<p>A delivery robot has a battery for $50$ moves. The battery is changed whenever it drops off a parcel. Its position is known. Which of these is a Markov state: (a) the cell, (b) the cell and the total number of moves, (c) the cell and the battery level, (d) the cell and the moves since the last drop-off?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Ask what the future depends on: where the robot is, and how many moves the battery still allows.</li><li>(a) is not enough. Two robots in the same cell can have a full and an empty battery.</li><li>(b) is not enough either. After 60 moves in total you do not know when the battery was changed.</li><li>(c) is enough. (d) is enough too, because the battery level is $50$ minus these moves.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Markov does not mean that nothing from the past matters. It means that whatever matters is written in the state.</p></div>
+{{Q:p_markov}}
+
+<h3 id="p-wait">Waiting for a random exit</h3>
+<p>In state S you stay with probability $0.9$ and leave with probability $0.1$ on each step. Leaving pays $1$ and staying pays $0$. What is $v(S)$ for $\gamma=1$ and for $\gamma=0.9$?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Write the value as the average over the two outcomes: $v=0.1\times1+0.9\,(0+\gamma v)$.</li><li>For $\gamma=1$: $v=0.1+0.9v$, so $0.1v=0.1$ and $v=1$. You leave some day for sure, and waiting costs nothing.</li><li>For $\gamma=0.9$: $v=0.1+0.81v$, so $v=0.1/0.19\approx0.526$. Now waiting costs.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>The value for $\gamma=1$ is not $0.1$. That is only the chance to leave on the next step.</p></div>
+{{Q:p_wait}}
+</section>
+
 <section id="cases">
 <h2>What happened in practice</h2>
 <h3 id="story">The boat that did not want to win</h3>

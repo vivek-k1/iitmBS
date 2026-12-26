@@ -118,6 +118,65 @@ $$\nabla J(\theta)\ \propto\ \mathbb E_\pi\big[\,G_t\,\nabla\ln\pi(A_t\mid S_t,\
 <ul><li>All rewards are negative: without a baseline even the best action is pushed down whenever it is taken.</li><li>The reward equals the baseline: nothing changes.</li><li>An action already has a probability near 1: its score is near 0, so the policy hardly moves any more, even if it is wrong.</li><li>Gradient methods find the top of a hill, not always the highest one.</li></ul>
 </section>
 
+<section id="practice">
+<h2>Worked problems</h2>
+<p>Try each problem on paper before you open the solution. The question after it is the same kind with a twist.</p>
+
+<h3 id="p-bern">A coin with one parameter</h3>
+<p>A policy takes action $1$ with probability $\theta$ and action $0$ with $1-\theta$. Find $\nabla\ln\pi$ for both actions. Then $\theta=0.5$, the agent takes action 1 and gets $-4$. What is the new $\theta$ with step size $0.01$, without a baseline?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Action 1: $\pi=\theta$, so $\nabla\ln\pi=1/\theta$.</li><li>Action 0: $\pi=1-\theta$, so $\nabla\ln\pi=-1/(1-\theta)$.</li><li>Both together: $\dfrac{a-\theta}{\theta(1-\theta)}$. Put in $a=1$ and $a=0$ to check.</li><li>Update: $\theta=0.5+0.01\times(-4)\times\tfrac{1}{0.5}=0.42$.</li><li>In the lectures the step size is often $\rho\,\theta(1-\theta)$. The fraction then cancels, and the rule is $\theta\leftarrow\theta+\rho\,R\,(a-\theta)$. With $\rho=0.01$ this gives $0.5-0.04\times0.5=0.48$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Read which step size is given. A constant $\alpha$ keeps the denominator, $\rho$ does not. And check whether $\theta$ or $1-\theta$ is asked for.</p></div>
+{{Q:p_bern}}
+
+<h3 id="p-soft2">One softmax update for all arms</h3>
+<p>Five arms have the preferences $\theta_i=1$. Arm 2 is pulled and pays $-4$. $\alpha=0.1$, no baseline. What are the new preferences? What if it had paid $+4$?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>All preferences are equal, so every arm has the probability $0.2$. The number $1$ does not matter.</li><li>The arm that was pulled: $1+0.1\times(-4)\times(1-0.2)=0.68$.</li><li>All others: $1+0.1\times(-4)\times(0-0.2)=1.08$.</li><li>The changes add up to $0$: $-0.32+4\times0.08=0$.</li><li>With $+4$ all signs turn round: $1.32$ and $0.92$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>The others change too, although they were not pulled. If only the chosen one is updated, you have used the wrong gradient.</p></div>
+{{Q:p_soft2}}
+
+<h3 id="p-gauss2">A step for a continuous action</h3>
+<p>The action comes from a normal distribution with mean $\mu=2$ and $\sigma=1$. The agent tried $a=4$ and got the reward $4$. What is the gradient estimate for $\mu$, and where does $\mu$ go with $\alpha=0.05$?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>$\ln\pi$ contains $-\dfrac{(a-\mu)^2}{2\sigma^2}$. Its derivative with respect to $\mu$ is $\dfrac{a-\mu}{\sigma^2}$.</li><li>Here: $(4-2)/1=2$. Times the reward: $2\times4=8$.</li><li>New mean: $2+0.05\times8=2.4$. It moves towards the action that was tried, because the reward was positive.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Divide by $\sigma^2$, not by $\sigma$. A narrow distribution gives large steps.</p></div>
+{{Q:p_gauss2}}
+
+<h3 id="p-sign">Better or worse than usual?</h3>
+<p>A softmax policy has three actions. The agent takes action 1, and the reward is below the baseline. In which direction does each preference go? What happens in the long run if the baseline is far above every possible reward?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>$R-b<0$. The chosen action has the factor $1-\pi_1>0$, so $\theta_1$ falls.</li><li>The others have the factor $-\pi_i<0$. Minus times minus is plus, so $\theta_2$ and $\theta_3$ rise.</li><li>With a huge baseline, whatever is chosen gets pushed down, whether it was good or bad. The rewards hardly matter any more.</li><li>With a usual step size, the policy then no longer finds the best action. Over many runs, every action wins about equally often, as if by chance. Only very small steps would let the rewards show through.</li><li>A short answer that is often given is “the policy becomes uniform”. A simulation with three arms shows something else for a single run: the preferences wander, and in the end the policy is almost sure of one arm, but a random one.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>The baseline does not change the average gradient. It changes how strongly single steps scatter. So a bad baseline can ruin learning.</p></div>
+{{Q:p_sign}}
+
+<h3 id="p-free">Why the baseline does no harm</h3>
+<p>One state, two actions with probabilities $0.4$ and $0.6$, rewards $10$ and $12$, softmax. Compute the average gradient for $\theta_1$ without a baseline and with $b=11$. Look at the single samples too.</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Gradients of $\ln\pi$ for $\theta_1$: $1-0.4=0.6$ if action 1 is taken, $-0.4$ if action 2 is taken.</li><li>Without a baseline the samples are $10\times0.6=6$ and $12\times(-0.4)=-4.8$. The average is $0.4\times6+0.6\times(-4.8)=-0.48$.</li><li>With $b=11$ the samples are $-0.6$ and $-0.4$. The average is $0.4\times(-0.6)+0.6\times(-0.4)=-0.48$.</li><li>The average is the same, since $0.4\times0.6+0.6\times(-0.4)=0$. But the samples now point the same way, instead of jumping between $6$ and $-4.8$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>This works for any baseline that does not depend on the action, also for a rough estimate of $v(s)$. If $b$ depends on the action, the sum is no longer $0$, and the gradient becomes biased.</p></div>
+{{Q:p_free}}
+
+<h3 id="p-vector">The size of a step</h3>
+<p>$G_0=10$, $b(s_0)=4$, $\nabla\ln\pi(a_0\mid s_0)=(1.5,\,-2)$ and $\alpha=0.02$. What is the change of the parameters, and how long is this vector?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>$G_0-b=6$.</li><li>Change: $0.02\times6\times(1.5,\,-2)=(0.18,\,-0.24)$.</li><li>Length: $\sqrt{0.18^2+0.24^2}=0.3$. Or shorter: $0.12\times\sqrt{1.5^2+2^2}=0.12\times2.5=0.3$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Take all factors in front of the vector first. Then you need only one root.</p></div>
+{{Q:p_vector}}
+
+<h3 id="p-logistic">A policy with two actions and features</h3>
+<p>The preferences satisfy $h(1)-h(0)=\theta^{\top}x$, and the policy is softmax. Show what $P=\pi(1)$ is. Then $\theta=(0,0)$, $x=(1,2)$, the agent takes action 0, the return is $5$ and $\alpha=0.1$. What is the new $\theta$?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Divide top and bottom by $e^{h(1)}$: $P=\dfrac{e^{h(1)}}{e^{h(1)}+e^{h(0)}}=\dfrac{1}{1+e^{-\theta^{\top}x}}$. This is the logistic function.</li><li>The gradient is $\nabla\ln\pi(a)=(a-P)\,x$: $(1-P)x$ for action 1 and $-Px$ for action 0.</li><li>Here $P=0.5$. Change: $0.1\times5\times(0-0.5)\times(1,2)=(-0.25,\,-0.5)$.</li><li>$\theta^{\top}x$ falls to $-1.25$, so $P$ falls to $0.223$. Action 0 paid well, so it becomes more likely.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>The step is large when the action was a surprise: $a-P$ is near $1$ or $-1$. If the policy is already sure, it is near $0$.</p></div>
+{{Q:p_logistic}}
+
+<h3 id="p-form">Which formula is the theorem?</h3>
+<p>Which of these is the policy gradient theorem? What is wrong with the others?</p><ul><li>(a) $\nabla J\propto\sum_s\mu(s)\sum_a q_\pi(s,a)\,\nabla\pi(a\mid s)$</li><li>(b) $\nabla J\propto\sum_s\mu(s)\sum_a q_\pi(s,a)\,\ln\pi(a\mid s)$</li><li>(c) $\nabla J\propto\sum_s\mu(s)\,v_\pi(s)\sum_a\nabla\pi(a\mid s)$</li></ul>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>(a) is the theorem. It contains no gradient of $\mu(s)$, and that is its point.</li><li>(b) has no gradient at all.</li><li>(c) is always $0$: the probabilities add up to $1$, so their gradients add up to $0$. This is also why a baseline changes nothing.</li><li>To sample (a), multiply and divide by $\pi$. Then $q_\pi\,\nabla\pi/\pi=q_\pi\,\nabla\ln\pi$ can be averaged over actions that are really taken.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>With $\nabla\pi$ you sum over all actions. With $\nabla\ln\pi$ you average over sampled actions. Do not mix the two.</p></div>
+{{Q:p_form}}
+
+<h3 id="p-why2">Judge statements about policy gradients</h3>
+<p>Which are true?</p><ul><li>(a) They need a value function to choose actions.</li><li>(b) They can end in a local optimum.</li><li>(c) They work with continuous actions.</li><li>(d) It is a good idea to use a larger step size whenever the reward was high.</li></ul>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>(a) is false. The policy itself gives the probabilities. A value function may help while learning.</li><li>(b) is true. They climb a hill. Other reasons for a poor result: stopped too early, or the chosen form cannot express the best policy.</li><li>(c) is true, for example with a normal distribution. No maximum over actions is needed.</li><li>(d) is false. The reward is already a factor in the update. If the step size depends on it as well, the average direction is no longer the gradient.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>The return of REINFORCE is an unbiased sample only if the episode was played with the current policy.</p></div>
+{{Q:p_why2}}
+</section>
+
 <section id="cases">
 <h2>Where it is used</h2>
 <h3 id="story">REINFORCE with millions of actions</h3>

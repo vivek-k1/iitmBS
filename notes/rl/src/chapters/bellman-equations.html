@@ -113,6 +113,59 @@ $$v=\frac{R}{1-\gamma^n}$$
 {{Q:cliff}}
 </section>
 
+<section id="practice">
+<h2>Worked problems</h2>
+<p>Try each problem on paper before you open the solution. The question after it is the same kind with a twist.</p>
+
+<h3 id="p-name">Name the expression</h3>
+<p>What is each of these equal to?</p><ul><li>(a) $\sum_{s^\prime,r}p(s^\prime,r\mid s,a)\big[r+\gamma\sum_{a^\prime}\pi(a^\prime\mid s^\prime)\,q_\pi(s^\prime,a^\prime)\big]$</li><li>(b) $\sum_a\pi(a\mid s)\sum_{s^\prime,r}p(s^\prime,r\mid s,a)\big[r+\gamma v_\pi(s^\prime)\big]$</li><li>(c) $\sum_{s^\prime,r}p(s^\prime,r\mid s,a)\big[r+\gamma v_*(s^\prime)\big]$</li><li>(d) $\max_a q_*(s,a)$</li></ul>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Look at what stays free. A letter that is summed or maximised is gone. In (a) and (c), $s$ and $a$ are free, so the result is a $q$. In (b) and (d), only $s$ is free, so it is a $v$.</li><li>Look at what stands behind $\gamma$. A policy average or $v_\pi$ means “follow $\pi$”. A maximum or $v_*$ means “act best”.</li><li>(a) In the bracket, $\sum_{a^\prime}\pi\,q_\pi$ is $v_\pi(s^\prime)$. So this is $q_\pi(s,a)$.</li><li>(b) is $v_\pi(s)$, (c) is $q_*(s,a)$, and (d) is $v_*(s)$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>If a policy is deterministic, the outer sum disappears. Then $\sum_{s^\prime,r}p(s^\prime,r\mid s,\pi(s))[r+\gamma v_\pi(s^\prime)]$ is $v_\pi(s)$, and it is $q_\pi(s,\pi(s))$ as well.</p></div>
+{{Q:p_name}}
+
+<h3 id="p-tree">Values on a small tree</h3>
+<p>A mouse starts at the first fork. In every fork it goes left with probability $0.4$ and right with $0.6$. Left leads to a fork with cheese ($4$) on the left and grapes ($2$) on the right. Right leads to a fork with nothing ($0$) on the left and a carrot ($2$) on the right. There is no discount. What is the value of the start?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Begin at the ends. The left fork is worth $0.4\times4+0.6\times2=2.8$.</li><li>The right fork is worth $0.4\times0+0.6\times2=1.2$.</li><li>The start is worth $0.4\times2.8+0.6\times1.2=1.84$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Do not average the four rewards. Each path has its own probability, for example $0.4\times0.4$ for the cheese.</p></div>
+{{Q:p_tree}}
+
+<h3 id="p-loop">One state that can stay</h3>
+<p>There is no discount. From A you stay in A with probability $0.2$ and reward $-8$, go to B with $0.5$ and reward $0$, or end with $0.3$ and reward $-10$. From B the episode ends, with reward $10$ (probability $0.8$) or $-10$ (probability $0.2$). Find $v(A)+v(B)$.</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Start with the state that does not depend on others: $v(B)=0.8\times10+0.2\times(-10)=6$.</li><li>Write the equation of A, with $v(A)$ on both sides: $v(A)=0.2(-8+v(A))+0.5(0+6)+0.3(-10)$.</li><li>Collect: $v(A)=-1.6+0.2v(A)$, so $0.8\,v(A)=-1.6$ and $v(A)=-2$.</li><li>The sum is $-2+6=4$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>The loop belongs in the equation. If you leave out $0.2\,v(A)$, you assume that the episode ends when you stay.</p></div>
+{{Q:p_loop}}
+
+<h3 id="p-table">A table of transitions</h3>
+<p>There is one action per state, and T is the end. Find $v(s_0)$ for $\gamma=0.8$.</p><div class="scroll"><table class="nums"><thead><tr><th>From</th><th>To</th><th>Probability</th><th>Reward</th></tr></thead><tbody><tr><th>$s_0$</th><td>$s_1$</td><td>0.5</td><td>2</td></tr><tr><th>$s_0$</th><td>$s_2$</td><td>0.5</td><td>2</td></tr><tr><th>$s_1$</th><td>$s_1$</td><td>0.5</td><td>0</td></tr><tr><th>$s_1$</th><td>$s_3$</td><td>0.5</td><td>0</td></tr><tr><th>$s_2$</th><td>$s_3$</td><td>0.5</td><td>1</td></tr><tr><th>$s_2$</th><td>T</td><td>0.5</td><td>1</td></tr><tr><th>$s_3$</th><td>T</td><td>1</td><td>1</td></tr></tbody></table></div>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Order the states from the end: $s_3$, then $s_2$ and $s_1$, then $s_0$.</li><li>$v(s_3)=1$, because the end is worth $0$.</li><li>$v(s_2)=1+0.8(0.5\times1+0.5\times0)=1.4$.</li><li>$v(s_1)=0.8(0.5\,v(s_1)+0.5\times1)$, so $0.6\,v(s_1)=0.4$ and $v(s_1)=0.667$.</li><li>$v(s_0)=2+0.8(0.5\times0.667+0.5\times1.4)=2.827$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>The reward does not have to be discounted, but every next value does. Without the discount you would get $3.25$.</p></div>
+{{Q:p_table}}
+
+<h3 id="p-square">Four cells and a random walk</h3>
+<p>Cell 4 is the end. Every step costs $1$, and there is no discount. In each cell the agent goes up, down, left or right with equal probability. A step out of the grid leaves it where it is. What are the values?</p><table class="cells"><tbody><tr><td>1</td><td class="end">4<br>end</td></tr><tr><td>2</td><td>3</td></tr></tbody></table>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Use symmetry first. Cells 1 and 3 both touch the end, so $v(1)=v(3)$.</li><li>Cell 1: two of the four directions leave the grid. $v(1)=-1+\tfrac14\big(2v(1)+v(2)+0\big)$, so $\tfrac12v(1)=-1+\tfrac14v(2)$.</li><li>Cell 2: $v(2)=-1+\tfrac14\big(2v(2)+v(1)+v(3)\big)$, so $\tfrac12v(2)=-1+\tfrac12v(1)$ and $v(2)=v(1)-2$.</li><li>Put it in: $\tfrac12v(1)=-1+\tfrac14v(1)-\tfrac12$, so $v(1)=v(3)=-6$ and $v(2)=-8$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>A step against the wall still costs $1$ and still counts as a transition. Leaving it out makes the values too good.</p></div>
+{{Q:p_square}}
+
+<h3 id="p-short2">Optimal values with an uncertain step</h3>
+<p>States 1, 2 and 3 lie in a row, and 3 is the end. Every step costs $1$, and $\gamma=0.9$. The action “right” works with probability $0.8$ in state 1 and $0.9$ in state 2. Otherwise you stay. The only other action is to stay. Find $v_*(2)$ and $v_*(1)$.</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Staying on purpose costs $1$ and brings nothing, so “right” is best in both states. This removes the maximum.</li><li>$v_*(2)=-1+0.9\big(0.9\times0+0.1\,v_*(2)\big)$, so $0.91\,v_*(2)=-1$ and $v_*(2)=-1.099$.</li><li>$v_*(1)=-1+0.9\big(0.8\,v_*(2)+0.2\,v_*(1)\big)$, so $0.82\,v_*(1)=-1.791$ and $v_*(1)=-2.184$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>First decide which action is best, then solve linear equations. If you are not sure, solve for one choice and check with $q_*$ that no other action is better.</p></div>
+{{Q:p_short2}}
+
+<h3 id="p-battery">The value of the wrong action</h3>
+<p>A robot has a high (H) or a low (L) battery, and $\gamma=0.9$. <em>Pick</em> in H pays $3$ and leads to H with $0.6$ and to L with $0.4$. <em>Charge</em> in L costs $1$ and leads to H. <em>Pick</em> in L pays $3$ and stays in L with probability $0.75$. With $0.25$ the battery dies: this costs $8$ and leads to H. The best policy picks in H and charges in L. What is $q_*(L,\text{pick})$?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Write the equations of the best policy: $v(H)=3+0.9\big(0.6v(H)+0.4v(L)\big)$ and $v(L)=-1+0.9v(H)$.</li><li>Put the second into the first: $v(H)=2.64+0.864\,v(H)$, so $v(H)=19.412$ and $v(L)=16.471$.</li><li>Now take the other action once and continue with the best policy: the battery lasts and gives $3+0.9\times16.471=17.824$, or it dies and gives $-8+0.9\times19.412=9.471$.</li><li>So the value is $0.75\times17.824+0.25\times9.471=15.736$. It is below $v(L)=16.471$, so charging is right.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>In $q_*(s,a)$ only the first action is $a$. After that the robot acts in the best way again. It does not go on picking.</p></div>
+{{Q:p_battery}}
+
+<h3 id="p-third">What the maximum tells you</h3>
+<p>A state has three actions. Two of them have the optimal values $1$ and $2$. The optimal value of the state is $2$. What do you know about the third action?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>$v_*(s)=\max_a q_*(s,a)$, so no action can be above $2$.</li><li>The action with value $2$ already reaches the maximum. So the third one can be anything up to $2$.</li><li>If it is exactly $2$ too, then two actions are best, and any mix of the two is optimal as well.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Deterministic optimal policies always exist in a finite MDP. But not all optimal policies are deterministic: ties allow mixtures.</p></div>
+{{Q:p_third}}
+</section>
+
 <section id="cases">
 <h2>Where it is used</h2>
 <h3 id="story">What does the Bellman equation say on fourth down?</h3>

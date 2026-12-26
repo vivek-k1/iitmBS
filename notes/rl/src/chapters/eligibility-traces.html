@@ -98,12 +98,65 @@ $$\delta=R+\gamma\,Q(S',A')-Q(S,A),\qquad Q(s,a)\leftarrow Q(s,a)+\alpha\,\delta
 <p>After the first success, one-step SARSA has changed a single pair: the last one. It needs many more episodes to carry the news back to the start. With traces, the whole last part of the path learns at once. On average over 3,000 runs, the second episode took about 430 steps with one-step SARSA and 17 with $\lambda=0.9$.</p>
 {{M:maze}}
 {{Q:pairs}}
-<h3 id="qlambda">Q-learning with traces</h3>
+<adv><h3 id="qlambda">Q-learning with traces</h3>
 <p>Here you need more care. Q-learning learns about the greedy policy. An exploring action is not something that the greedy policy would do. So what follows it says nothing about the actions before it.</p>
 <p>The solution is simple. As soon as the agent takes an action that is not greedy, all traces are set to 0. An action that ties for the best counts as greedy. This method is called Watkins’s Q($\lambda$).</p>
 {{M:cut}}
 <p>The price: if the agent explores a lot, the traces are cut all the time and do not reach far back.</p>
-{{Q:cut}}
+{{Q:cut}}</adv>
+</section>
+
+<section id="practice">
+<h2>Worked problems</h2>
+<p>Try each problem on paper before you open the solution. The question after it is the same kind with a twist.</p>
+
+<h3 id="p-nstep">A return with n steps</h3>
+<p>From time $t$ the rewards are $2,\ 0,\ 4,\ 1$, and then the episode ends. The current values of the next three states are $5,\ 3,\ 6$, and $V(S_t)=4$. With $\gamma=0.5$, find the one-step, two-step and four-step returns, and the error of the two-step return.</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>One step: $G^{(1)}=2+0.5\times5=4.5$.</li><li>Two steps: $G^{(2)}=2+0.5\times0+0.25\times3=2.75$. The value belongs to the state after the second reward.</li><li>Four steps reach the end, so no value is added: $G^{(4)}=2+0+0.25\times4+0.125\times1=3.125$. This is the Monte Carlo return.</li><li>Error of the two-step return: $2.75-4=-1.25$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>The value has the same number of discounts as there are rewards before it: $\gamma^n V(S_{t+n})$. Not $\gamma V$, and not $V(S_{t+1})$.</p></div>
+{{Q:p_nstep}}
+
+<h3 id="p-lam">A lambda return by hand</h3>
+<p>An episode has the returns $G^{(1)}=1$, $G^{(2)}=2$ and $G^{(n)}=3$ for all $n\ge3$. What is the lambda return for $\lambda=0.2$?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>The weights are $(1-\lambda)\lambda^{n-1}$: first $0.8$, then $0.8\times0.2=0.16$.</li><li>All later returns are equal, so take their weights together. What is left is $1-0.8-0.16=0.04=\lambda^2$.</li><li>$0.8\times1+0.16\times2+0.04\times3=1.24$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>If a short episode ends after $T-t$ steps, the last return gets all remaining weight $\lambda^{T-t-1}$, without the factor $1-\lambda$. The return before it still has $(1-\lambda)\lambda^{T-t-2}$.</p></div>
+{{Q:p_lam}}
+
+<h3 id="p-geo">A sum that never ends</h3>
+<p>The returns shrink like $G^{(n)}=10\times0.9^{\,n-1}$. What is the lambda return for $\lambda=0.8$?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Write the sum: $(1-0.8)\sum_{n\ge1}0.8^{\,n-1}\times10\times0.9^{\,n-1}$.</li><li>Put the two powers together: $0.8\times0.9=0.72$.</li><li>Geometric series: $\sum0.72^{\,n-1}=1/(1-0.72)=3.571$.</li><li>$0.2\times10\times3.571=7.14$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Check the limits. For $\lambda=0$ only $G^{(1)}=10$ counts. For $\lambda\to1$ the weight moves to the long returns.</p></div>
+{{Q:p_geo}}
+
+<h3 id="p-trace">Traces at the end of an episode</h3>
+<p>The agent visits $s_0,\ s_1,\ s_1,\ s_2$ and then reaches the end. $\gamma=1$ and $\lambda=0.8$. What are the traces when the last update is made? What changes with replacing traces?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Every step does two things: all traces shrink by $\gamma\lambda=0.8$, then the visited state gets $+1$.</li><li>Make a table with one row per visit.<div class="scroll"><table class="nums"><thead><tr><th>Visit</th><th>$e(s_0)$</th><th>$e(s_1)$</th><th>$e(s_2)$</th></tr></thead><tbody><tr><th>$s_0$</th><td>1</td><td>0</td><td>0</td></tr><tr><th>$s_1$</th><td>0.8</td><td>1</td><td>0</td></tr><tr><th>$s_1$</th><td>0.64</td><td>1.8</td><td>0</td></tr><tr><th>$s_2$</th><td>0.512</td><td>1.44</td><td>1</td></tr></tbody></table></div></li><li>With replacing traces, the second visit sets $e(s_1)$ to $1$ and not to $1.8$. At the end it is $0.8$.</li><li>A state that was never visited has the trace $0$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>The state closest to the end does not have to have the largest trace. Here $s_1$ has $1.44$, because it was visited twice. With replacing traces the last state always has the largest one.</p></div>
+{{Q:p_trace}}
+
+<h3 id="p-credit">One reward, many updates</h3>
+<p>Same episode as before. All values are $0$, every reward is $0$ except the last one, which is $10$. The step size is $0.1$. Which values change, and how? How would TD(0) do it?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>The first three TD errors are $0$, so nothing changes until the last step.</li><li>The last error is $\delta=10+0-0=10$.</li><li>Every state gets $\alpha\,\delta\,e(s)=1\times e(s)$. So $V(s_0)=0.512$, $V(s_1)=1.44$, $V(s_2)=1$.</li><li>TD(0) changes only the last state: $V(s_2)=1$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>One error is shared by all states. The trace decides how large each share is.</p></div>
+{{Q:p_credit}}
+
+<h3 id="p-chance">How large can the trace get?</h3>
+<p>From $s_0$ the agent stays with probability $0.9$ and goes on to $s_1$ with $0.1$. From $s_1$ it reaches the end. $\gamma=1$, $\lambda=0.9$, accumulating traces. With which probability is the trace of $s_0$ above $3$ at the end?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>After $n$ visits to $s_0$ the trace is $1+0.9+\dots+0.9^{\,n-1}=\dfrac{1-0.9^n}{0.1}$.</li><li>The visit to $s_1$ lets it fade once more: $9\,(1-0.9^n)$.</li><li>It is above $3$ if $0.9^n<\tfrac23$. $0.9^3=0.729$ is too large, $0.9^4=0.656$ is enough. So $n\ge4$.</li><li>At least four visits means staying three times: $0.9^3=0.729$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>The first visit is certain, because the episode starts there. Four visits need three stays, not four.</p></div>
+{{Q:p_chance}}
+
+<h3 id="p-path">Which steps learn from the goal?</h3>
+<p>An agent walks $16$ steps to the goal. Only the last step pays something, and all values were $0$. How many pairs of state and action change after this first episode, with one-step SARSA, with $10$-step SARSA, with SARSA($\lambda$) and with Monte Carlo? No pair occurs twice.</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>One step: only the last pair sees the reward. $1$ pair.</li><li>$10$ steps: a pair is changed if the goal lies at most $10$ steps ahead. These are the last $10$ pairs.</li><li>SARSA($\lambda$) with $0<\lambda<1$: all $16$ pairs, but the early ones only a little.</li><li>Monte Carlo: all $16$ pairs, and with $\gamma=1$ all by the same amount.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>If you see a picture with the changed pairs, count the arrows. Their number is $n$, as long as the path is longer.</p></div>
+{{Q:p_path}}
+
+<h3 id="p-judge2">Judge statements about TD(λ)</h3>
+<p>Which are true?</p><ul><li>(a) TD(λ) uses a weighted average of all $n$-step returns.</li><li>(b) With $\lambda=1$ it can update only at the end of an episode.</li><li>(c) Traces are set to $0$ at the start of each episode.</li><li>(d) Traces are the forward view of TD(λ).</li></ul>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>(a) is true. The weights are $(1-\lambda)\lambda^{n-1}$.</li><li>(b) is false. With traces it behaves like Monte Carlo but updates after every step.</li><li>(c) is true. Setting them to $0$ only once, at the start of learning, would give credit to states of the episode before.</li><li>(d) is false. They are the backward view. The lambda return is the forward view.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>No value of $\lambda$ is always the fastest. Values in between are often good, but this depends on the problem.</p></div>
+{{Q:p_judge2}}
 </section>
 
 <section id="cases">

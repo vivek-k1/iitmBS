@@ -73,8 +73,8 @@
 {{M:dilemma}}
 
 {{Q:dilemma}}
-<h3 id="evolution">Methods without values</h3>
-<p>Evolutionary methods, such as genetic algorithms, solve RL problems without a value function. They run several fixed policies, keep the best, and vary them. They use only the final outcome: if a player wins, all of its behaviour gets the credit, even moves that never occurred. Value-function methods learn during the game and credit the states actually visited, which is usually far more efficient. Evolutionary methods remain useful when the space of policies is small or when the agent cannot sense the full state.</p>
+<adv><h3 id="evolution">Methods without values</h3>
+<p>Evolutionary methods, such as genetic algorithms, solve RL problems without a value function. They run several fixed policies, keep the best, and vary them. They use only the final outcome: if a player wins, all of its behaviour gets the credit, even moves that never occurred. Value-function methods learn during the game and credit the states actually visited, which is usually far more efficient. Evolutionary methods remain useful when the space of policies is small or when the agent cannot sense the full state.</p></adv>
 </section>
 
 <section id="ttt">
@@ -123,13 +123,13 @@ $$V(s)=\begin{cases}1 & \text{X has three in a row}\\ 0 & \text{O has three in a
 <p>An untrained player gives every square 0.50, except one that wins at once. That is already enough to win about 8 games in 10 against a random opponent. After some thousands of games the numbers separate, and it wins nearly all of them. It has learned to beat that partner, not a perfect player, so careful play can still draw or even win.</p>
 <p>If the step size is reduced properly over time, and all positions keep coming up, the values converge, for a fixed opponent, to the true probabilities of winning under optimal play. If it is kept above zero, the player can also follow an opponent who slowly changes.</p>
 
-<h3 id="ttt-more">What the example teaches</h3>
+<adv><h3 id="ttt-more">More about the tic-tac-toe player</h3>
 <dl class="terms qa">
 <dt>What if it plays against itself?</dt><dd>Both sides keep improving, so there are no fixed weaknesses to exploit. Play should approach perfect play, where every game is drawn. That is a different policy from the one learned against a weak opponent.</dd>
 <dt>Should symmetric positions share a value?</dt><dd>Sharing makes learning faster. But if the opponent plays badly only in one corner, symmetric positions really do have different values, and sharing hides that.</dd>
 <dt>Would a purely greedy player do better?</dt><dd>It could do worse. It may settle on a mediocre move early and never find the better one.</dd>
 <dt>What if it also learned from exploratory moves?</dt><dd>The values would converge to the chance of winning while exploration continues. Without those updates, they describe greedy play. If exploration never stops, the first set matches what really happens, so it can lead to more wins.</dd>
-</dl>
+</dl></adv>
 <p>The method also reaches far beyond this game. It applies to tasks without an opponent, to tasks that never end, and to state spaces far too large for a table once a neural network does the generalising. The player looks one move ahead using the rules, but it has no model of its opponent, so with respect to the opponent it is model-free.</p>
 {{Q:model}}
 </section>
@@ -145,13 +145,13 @@ $$V(s)=\begin{cases}1 & \text{X has three in a row}\\ 0 & \text{O has three in a
 <li>Behaviour must be personalised, and nobody could label the right choice for each user.</li>
 <li>The aim is to go beyond human knowledge, through self-play or by improving a known heuristic.</li></ul>
 <p>RL is one tool among many. In many robots only one skill is learned with RL, such as a kick, and classical methods handle the rest.</p>
-<h3 id="landmarks">Landmark systems</h3>
+<adv><h3 id="landmarks">Landmark systems</h3>
 <div class="scroll"><table><thead><tr><th>System</th><th>Years</th><th>Why it matters</th></tr></thead><tbody>
 <tr><th>TD-Gammon</th><td>1992 to 1995</td><td>Learned backgammon by self-play with temporal-difference learning and came close to the best human players.</td></tr>
 <tr><th>DQN on Atari</th><td>2013 to 2015</td><td>Learned many games from raw pixels with one architecture, and others could reproduce it.</td></tr>
 <tr><th>AlphaGo</th><td>2016</td><td>Beat Lee Sedol 4 to 1 at Go, where brute-force search is hopeless.</td></tr>
 <tr><th>AlphaZero</th><td>2017</td><td>One algorithm for Go, chess and shogi, trained by self-play with no human games.</td></tr>
-<tr><th>ChatGPT</th><td>2022</td><td>Human feedback supplied the reward used to improve a language model.</td></tr></tbody></table></div>
+<tr><th>ChatGPT</th><td>2022</td><td>Human feedback supplied the reward used to improve a language model.</td></tr></tbody></table></div></adv>
 <h3 id="brain">Temporal differences in the brain</h3>
 <p>A monkey sees a light, presses a button and gets juice a moment later, while electrodes record its dopamine neurons.</p>
 <figure class="fig">
@@ -163,6 +163,29 @@ $$V(s)=\begin{cases}1 & \text{X has three in a row}\\ 0 & \text{O has three in a
 <figcaption>A sketch of the response, not recorded data. The burst moves from the reward to the signal that predicts it, and a missing reward shows as a dip.</figcaption></figure>
 <p>The temporal-difference error shows the same three patterns: it is large when a reward is a surprise, zero when the reward was predicted, and negative when a predicted reward fails to come. This match is why the method is taken seriously as a model of learning in the brain.</p>
 {{Q:brain}}
+</section>
+
+<section id="practice">
+<h2>Worked problems</h2>
+<p>Try each problem on paper before you open the solution. The question after it is the same kind with a twist.</p>
+
+<h3 id="p-reason">A statement and a reason</h3>
+<p>Statement: reinforcement learning is a kind of unsupervised learning. Reason: the agent gets no labels that tell it the correct action. Is each one true, and does the second explain the first?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Cover the reason and judge the statement alone. Unsupervised learning looks for structure in data. RL maximises a reward. The statement is false.</li><li>Cover the statement and judge the reason alone. The agent gets a reward and never the correct action. The reason is true.</li><li>Ask whether one explains the other only when both are true. Put “because” between them and read the sentence aloud. Here you can stop after step 2: false statement, true reason.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Two true sentences do not always make an explanation. “RL must explore” and “rewards can be random” are both true. But an agent has to explore even when rewards are fixed, because it only sees the result of the action it took.</p></div>
+{{Q:p_reason}}
+
+<h3 id="p-length">How long does the game last?</h3>
+<p>X moves next to win, O to stop it. X started, both play as well as they can, and it is O’s turn. After how many moves in total does the game end?</p><div class="scroll"><table class="nums"><thead><tr><th></th><th>left</th><th>middle</th><th>right</th></tr></thead><tbody><tr><th>top</th><td>X</td><td></td><td>X</td></tr><tr><th>middle</th><td>O</td><td>X</td><td></td></tr><tr><th>bottom</th><td>O</td><td></td><td></td></tr></tbody></table></div>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Count the marks: three X and two O. Five moves have been made, and O plays the sixth.</li><li>List the threats of X. The top row needs top middle. The diagonal from top left needs bottom right. The other diagonal is closed by O at bottom left.</li><li>O has no line of its own to finish, since the left column holds an X. It can block only one of the two threats.</li><li>X completes the other line with move 7. The game ends after $7$ moves.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Do not count only the moves that are still to come. The length of an episode counts from the first move.</p></div>
+{{Q:p_length}}
+
+<h3 id="p-tdchain">Two updates in a row</h3>
+<p>All positions start at $V=0.5$, and a won position has $V=1$. The step size is $0.2$. In one game the player makes greedy moves through positions A, B and then a win. Updates are made after every move. What are $V(A)$ and $V(B)$ after this game, and after a second game with the same moves?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Game 1, move from A to B: $V(A)=0.5+0.2(0.5-0.5)=0.5$. Nothing changes, because B looks no better than A.</li><li>Game 1, move from B to the win: $V(B)=0.5+0.2(1-0.5)=0.6$.</li><li>Game 2, move from A to B: $V(A)=0.5+0.2(0.6-0.5)=0.52$. The new value of B is used.</li><li>Game 2, move from B to the win: $V(B)=0.6+0.2(1-0.6)=0.68$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>The good news travels back one position per game. After the first game $V(A)$ has not moved at all. That is not an error.</p></div>
+{{Q:p_tdchain}}
 </section>
 
 <section id="cases">
@@ -189,7 +212,7 @@ $$V(s)=\begin{cases}1 & \text{X has three in a row}\\ 0 & \text{O has three in a
 <details class="more"><summary>A team wants to use reinforcement learning for its product. What do you ask first?</summary>
 <p>"What is the decision, and does it change what happens next? What exactly is the reward, and could it be earned in a way nobody wants? How many tries can we afford, and what does a bad one cost? And what does a simple rule achieve? Without that comparison I could not say whether the effort was worth it."</p></details>
 <h3 id="project">Something small to build</h3>
-<div class="ex"><h4>An evening project</h4><p>Write the tic-tac-toe player from this chapter in about 80 lines, with a table of values. Plot the share of wins against a random opponent after every 500 games. Then let it learn against an opponent that plays perfectly, and explain why the curve looks different.</p></div>
+<div class="ex"><h4>An evening project</h4><p>Write the tic-tac-toe player with values in about 80 lines, with a table of values. Plot the share of wins against a random opponent after every 500 games. Then let it learn against an opponent that plays perfectly, and explain why the curve looks different.</p></div>
 {{Q:first}}
 </section>
 

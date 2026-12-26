@@ -116,6 +116,59 @@ $$Q(s,o)\leftarrow Q(s,o)+\alpha\big[R+\gamma\,U(s',o)-Q(s,o)\big]$$
 {{Q:best}}
 </section>
 
+<section id="practice">
+<h2>Worked problems</h2>
+<p>Try each problem on paper before you open the solution. The question after it is the same kind with a twist.</p>
+
+<h3 id="p-oreturn">What an option brings in</h3>
+<p>An option runs for $3$ steps and gets the rewards $2,\ 1,\ 3$. It stops in a state whose best option value is $10$. $\gamma=0.9$. What is the reward of the option, and what is the target for its value?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Discount inside the option: $2+0.9\times1+0.81\times3=5.33$.</li><li>What comes afterwards is three steps away: $0.9^3\times10=7.29$.</li><li>Target: $5.33+7.29=12.62$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>The power is the number of steps the option took. $\gamma\times10$ would treat the whole option as one step.</p></div>
+{{Q:p_oreturn}}
+
+<h3 id="p-smdp">The SMDP update and its formula</h3>
+<p>Which rule is Q-learning with options? $\tau$ is the number of steps, $R_o$ the discounted reward of the option.</p><ul><li>(a) $Q\leftarrow Q+\alpha[R_o+\gamma\max_{o^\prime}Q(s^\prime,o^\prime)-Q]$</li><li>(b) $Q\leftarrow Q+\alpha[R_o+\gamma^{\tau}\max_{o^\prime}Q(s^\prime,o^\prime)-Q]$</li><li>(c) $Q\leftarrow Q-\alpha[R_o+\gamma^{\tau}\max_{o^\prime}Q(s^\prime,o^\prime)-Q]$</li></ul><p>Then $Q(s,o)=8$, $R_o=5.33$, $\tau=3$, the best next value is $10$, $\gamma=0.9$ and $\alpha=0.5$. Do the update.</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>(a) discounts only once. It is right only for $\tau=1$.</li><li>(c) has the wrong sign and moves away from the target.</li><li>(b) is right.</li><li>Target: $5.33+0.729\times10=12.62$. New value: $8+0.5(12.62-8)=10.31$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>The update happens once, when the option has stopped, and only for the state in which it began.</p></div>
+{{Q:p_smdp}}
+
+<h3 id="p-intra">Learning while the option runs</h3>
+<p>A corridor has the states 1 to 6. The option $o$ always goes right and stops only in state 6. $Q(2,o)=2.5$, $Q(3,o)=3.5$, and the best value in state 3 is $4.2$. The step from 2 to 3 paid $1$. $\gamma=0.9$, $\alpha=0.2$. Do one intra-option update. What if the option stopped in state 3 with probability $0.5$?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>The option does not stop in state 3, so $\beta(3)=0$. The next value is $Q(3,o)=3.5$. The $4.2$ belongs to another option, and the agent is not free to choose it now.</li><li>Error: $1+0.9\times3.5-2.5=1.65$. New value: $2.5+0.2\times1.65=2.83$.</li><li>With $\beta(3)=0.5$ the next value is $0.5\times3.5+0.5\times4.2=3.85$.</li><li>Error: $1+0.9\times3.85-2.5=1.965$. New value: $2.5+0.2\times1.965=2.893$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>The maximum counts only with the probability of stopping. Taking it always would be Q-learning with single steps.</p></div>
+{{Q:p_intra}}
+
+<h3 id="p-joint">A Bellman equation for actions that take time</h3>
+<p>An option ends in X after $1$ step with probability $0.5$ and in Y after $3$ steps with probability $0.5$. $v(X)=4$ and $v(Y)=20$, there are no rewards on the way, and $\gamma=0.5$. What is the option worth? Why does the equation need $p(s^\prime,\tau\mid s,o)$?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Each outcome is a pair of place and time: $0.5\times0.5\times4=1$ and $0.5\times0.5^3\times20=1.25$.</li><li>Together: $2.25$.</li><li>With separate probabilities you would allow “Y after 1 step”, which never happens: average value $12$, average factor $0.3125$, product $3.75$. That is wrong.</li><li>So: $v_*(s)=\max_o\sum_{s^\prime,\tau}p(s^\prime,\tau\mid s,o)\,[R+\gamma^{\tau}v_*(s^\prime)]$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Two things are easy to miss: the power $\gamma^{\tau}$ stands inside the sum, and the sum runs over $\tau$ as well.</p></div>
+{{Q:p_joint}}
+
+<h3 id="p-fixed">What if every option takes the same time?</h3>
+<p>All options last exactly $\tau$ steps. Do ordinary Q-learning (with $\gamma$) and SMDP Q-learning (with $\gamma^{\tau}$) then always find the same policy? Test it: option A pays $5$ and ends the episode. Option B pays $0$ and leads to a state with value $8$. $\gamma=0.7$ and $\tau=2$.</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>With $\gamma$: B is worth $0.7\times8=5.6$. That is more than $5$, so B wins.</li><li>With $\gamma^2=0.49$: B is worth $3.92$. Now A wins.</li><li>So the policies can differ, although $\tau$ is the same everywhere. A constant $\tau$ works like a smaller discount.</li><li>Only for $\tau=1$ are the two methods identical.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>“The same time everywhere” does not cancel out. It would cancel only if no reward depended on when it comes.</p></div>
+{{Q:p_fixed}}
+
+<h3 id="p-memory">Markov or not?</h3>
+<p>Options in a grid. Which are Markov?</p><ul><li>(a) In $s_1$ go right, in $s_2$ go down, in every other cell go up.</li><li>(b) Go right once, then ten steps left.</li><li>(c) Follow the wall on your right until you see a door.</li><li>(d) Search for $20$ steps, then give up.</li></ul>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Ask for each: is the current state enough to know the next move and the moment to stop?</li><li>(a) yes. It is a table from cells to moves.</li><li>(b) no. You have to know how many steps you have already made.</li><li>(c) yes, if the state contains the position and the direction you look in.</li><li>(d) no. The moment to stop depends on the time since the start. It is semi-Markov.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Every Markov option is also a semi-Markov option, one that makes no use of its memory. The reverse is not true.</p></div>
+{{Q:p_memory}}
+
+<h3 id="p-doors">Two doors</h3>
+<p>Room 1 and room 2 are joined by door A and door B. The agent starts in room 1, $4$ steps from A and $6$ steps from B. The goal is in room 2, $7$ steps from A and $1$ step from B. The hierarchy is “go to room 2”, then “go to the goal”. Which way do the recursively, the hierarchically and the flat optimal policy take?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Recursively optimal: each part is solved for itself. The nearest way into room 2 is door A. Then $7$ more steps. Total: $4+7=11$.</li><li>Hierarchically optimal: the best result that the hierarchy allows. “Go to room 2” may use door B, because this helps the second part. Total: $6+1=7$.</li><li>Flat optimal: no hierarchy at all. Here it is $7$ too.</li><li>In general, the total reward satisfies: recursive $\le$ hierarchical $\le$ flat.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>If the goal lies near door A, all three are equal. A difference appears only where the best end of one part is a bad start for the next.</p></div>
+{{Q:p_doors}}
+
+<h3 id="p-hrl">When the hierarchy itself is in the way</h3>
+<p>The hierarchy says: first zone A, then zone B, then the goal. The shortest way through both zones takes $13$ steps. A teleporter outside of both zones leads to the goal in $6$ steps. Which policies can use it? Which kind of optimality gives the skills that are easiest to reuse?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>The flat policy is free: $6$ steps.</li><li>The hierarchically and the recursively optimal policies must pass through A and B. So the best they can do is $13$.</li><li>Reuse: a recursively optimal skill does not know what comes next. It fits into any task that contains the same part.</li><li>A hierarchically optimal skill is tuned to what follows. It does better here, but it may be wrong in the next task.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>A hierarchy makes learning easier by leaving things out. What it leaves out cannot be found, not even with endless training.</p></div>
+{{Q:p_hrl}}
+</section>
+
 <section id="cases">
 <h2>Where it is used</h2>
 <h3 id="story">“I spilled my drink, can you help?”</h3>

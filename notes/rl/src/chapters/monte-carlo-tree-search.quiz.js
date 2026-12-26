@@ -93,4 +93,31 @@ mc('play','Your program should win, so it counts a win as 1 and a loss as 0. At 
 // real cases and interview
 mc('lesson',"Why is the tree search left out when the system is used?",[["It gives worse decisions than the network",0,"During training it is the teacher."],["An encoder must decide quickly, and the network has already learned from the search",1,"Most of its knowledge is in the network by then."],["Because the rules of video are unknown",0,"The model for the search was learned."],["Because MuZero has no policy",0,"It has one, and it is what is used in the end."]],"Compare the time for one decision with 200 simulations and with one pass through a network.","200 simulations per frame would be too slow for a service like this. The policy network answers at once and has learned to imitate the search.");
 mc('first',"“How would you write a program for a new board game?” Which beginning is strongest?",[["“I would train a deep network on ten million games.”",0,"Where would the games come from? And that is a big first step."],["“I would program the rules and start with plain tree search. It needs no other knowledge.”",1,"It gives a playing program soon, and a measure for everything later."],["“I would list all positions.”",0,"For most games there are far too many."],["“I would ask good players for rules.”",0,"Possible, but slow, and hard for a new game."]],"What do you have for a new game?","You have the rules, so you have a simulator. That is enough for a first opponent. After that a learned network can guide the search.");
+// worked problems: the same kind with a twist
+mc('p_four','A round of tree search has just added a new node. What happens next?',[
+ ['The numbers on the path are updated.',0,'First a result is needed.'],['A simple policy plays on from there to the end.',1,'Its result is then carried back up.'],['The best child of the root is chosen as the move.',0,'That happens when all rounds are over.'],['Selection starts again at the root.',0,'First come the simulation and the backup.']],
+ 'Selection, expansion, …','The order is selection, expansion, simulation, backup.');
+{const f=(Q,N,c)=>{const n=N.reduce((a,b)=>a+b);return Q.map((q,i)=>q+c*Math.sqrt(Math.log(n)/N[i]))};
+nm('p_uct',[[[.5,.4],[30,10],.5],[[.7,.6],[8,2],.2],[[3,2.5],[15,5],1]],(q,N,c)=>{const n=N[0]+N[1],s=f(q,N,c),y=Math.max(...s),k=s.indexOf(y);return{
+ q:`<p>Two actions have the averages $${q.join(',\\ ')}$ and the visits $${N.join(',\\ ')}$. The rule is $Q+c\\sqrt{\\ln N(s)/N(s,a)}$ with $c=${c}$. What is the score of the action that is selected? Give two decimals.</p>`,a:y,tol:.011,
+ w:[[s[1-k],'That is the other action. The larger score wins.'],[q[k],'Add the bonus.'],[q[k]+c*Math.log(n)/N[k],'Take the square root.']],
+ h:`N(s) = ${n} and ln ${n} = ${Math.log(n).toFixed(3)}.`,s:`<p>Scores: $${q[0]}+${r(s[0]-q[0],3)}=${r(s[0],3)}$ and $${q[1]}+${r(s[1]-q[1],3)}=${r(s[1],3)}$. Action ${k+1} is selected.</p>`}});}
+nm('p_back2',[[1,2,8,1,4,2],[0,3,6,.5,3,3],[2,0,4,1,9,5]],(r1,r2,G,g,n,q)=>{const l=r2+g*G,u=r1+g*l,y=q+(u-q)/(n+1);return{
+ q:`<p>The rewards on the way down were $${r1}$ and $${r2}$, the simulation returned $${G}$, and $\\gamma=${g}$. The upper action had $N=${n}$ and $Q=${q}$. What is its new average?</p>`,a:y,
+ w:[[q+(l-q)/(n+1),'That uses the return of the lower action. Add the upper reward.'],[u,'That is the return of this round. Put it into the average.'],[q+(u-q)/n,'Count the new visit as well.']],
+ h:'Return from the back, then the running average with N + 1.',s:`<p>Lower return: $${r2}+${g}\\times${G}=${r(l)}$. Upper return: $${r1}+${g}\\times${r(l)}=${r(u)}$. New average: $${q}+\\dfrac{${r(u)}-${q}}{${n+1}}=${r(y)}$.</p>`}});
+nm('p_roll',[[5,20,10],[3,100,50],[18,10,8]],(a,n,k)=>({
+ q:`<p>There are $${a}$ actions, and each one gets $${n}$ simulations of at most $${k}$ steps, counting the first action. A game lasts $10$ moves. How many simulated steps are needed at most for the whole game?</p>`,a:a*n*k*10,tol:.5,
+ w:[[a*n*k,'That is for one move. The agent plans again before every move.'],[n*k*10,'Every action gets its own simulations.']],
+ h:'Actions × simulations × steps × moves.',s:`<p>$${a}\\times${n}\\times${k}\\times10=${a*n*k*10}$</p>`}));
+nm('p_cut',[[.5,1,.1],[.9,2,1],[.8,1,.05]],(g,R,e)=>{const y=Math.ceil(Math.log(e*(1-g)/R)/Math.log(g)-1e-9);return{
+ q:`<p>No reward is larger than $${R}$ in size, and $\\gamma=${g}$. After how many steps can you stop a simulation so that the mistake is at most $${e}$? Give the smallest whole number.</p>`,a:y,tol:.4,
+ w:[[Math.ceil(Math.log(e/R)/Math.log(g)),'The rest is a whole series of rewards. Divide by 1 − γ.'],[y-1,'Round up, not down.']],
+ h:'γ to the power k, times the largest reward, divided by (1 − γ), must be at most the allowed mistake.',s:`<p>$\\dfrac{${g}^k\\times${R}}{1-${g}}\\le${e}$ gives $${g}^k\\le${r(e*(1-g)/R,4)}$, so $k\\ge${r(Math.log(e*(1-g)/R)/Math.log(g))}$ and $k=${y}$.</p>`}});
+mc('p_count2','An action at the root has 3 visits and the average 0.9. Another one has 400 visits and the average 0.7. Time is up. Which one do you take?',[
+ ['The first one, because its average is higher.',0,'Three simulations say very little.'],['The second one, because its value is well known and good.',1,'Tree search also spent most of its time there for a reason.'],['Either, the difference is small.',0,'The difference in reliability is large.'],['A random one.',0,'You have information, so use it.']],
+ 'How sure are you of each average?','Many visits mean that the action kept looking good while others were tried. The most visited action is the usual choice.');
+multi('p_treejudge','What describes Monte Carlo tree search?',[
+ ['It plans when it is time to move.',1,''],['It stores all states of its simulations.',0,'Only the nodes near the root are stored.'],['Its tree is deeper where the moves look promising.',1,''],['It works without knowledge about good and bad positions.',1,'The rules are enough.'],['It needs the exact transition probabilities.',0,'A simulator that gives samples is enough.']],
+ 'Aheuristic, anytime, asymmetric.','It needs only a simulator, it can stop at any time, and it looks deeper where it pays off.');
 };

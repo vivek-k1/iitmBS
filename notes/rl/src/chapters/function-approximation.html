@@ -102,7 +102,7 @@ $$\delta=R+\gamma\max_a\hat q(S',a,\mathbf w)-\hat q(S,A,\mathbf w),\qquad\mathb
 {{Q:step}}
 </section>
 
-<section id="triad">
+<adv><section id="triad">
 <h2>When learning explodes</h2>
 <h3 id="good">What works</h3>
 <p>With linear features and data from the policy itself, TD settles down, if the step sizes are suitable. But in general it does not reach the best possible weights, the ones with the smallest average squared error. How far off it ends depends on the features and on the discount: with $\gamma$ close to 1 it can be a lot. Monte Carlo does approach the best ones, but it is often slower. With a table both reach the true values.</p>
@@ -117,8 +117,55 @@ $$\delta=R+\gamma\max_a\hat q(S',a,\mathbf w)-\hat q(S,A,\mathbf w),\qquad\mathb
 <p>Learning can explode when three things come together:</p>
 <ol><li>Function approximation: states share weights.</li><li>Bootstrapping: the target contains your own guess.</li><li>Off-policy data: it does not come from the policy you learn about.</li></ol>
 {{M:triad}}
-<p>Without any one of them there are safe methods. With all three there is no guarantee. It does not always go wrong, but it can. Q-learning with a neural network has all three. The next chapter is about how to make it work anyway.</p>
+<p>Without any one of them there are safe methods. With all three there is no guarantee. It does not always go wrong, but it can. Q-learning with a neural network has all three. The chapter on <a href="deep-q-networks.html">deep Q-networks</a> shows how to make it work anyway.</p>
 {{Q:triad}}
+</section></adv>
+
+<section id="practice">
+<h2>Worked problems</h2>
+<p>Try each problem on paper before you open the solution. The question after it is the same kind with a twist.</p>
+
+<h3 id="p-lin">One step with three features</h3>
+<p>$\mathbf w=(0.5,\,-0.2,\,0.3)$. The state has the features $(1,2,3)$ and the next state $(2,0,1)$. The reward is $4$, $\gamma=0.9$ and $\alpha=0.1$. Do one step of semi-gradient TD(0).</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Values: $\hat v(S)=0.5-0.4+0.9=1$ and $\hat v(S^\prime)=1+0+0.3=1.3$.</li><li>Error: $\delta=4+0.9\times1.3-1=4.17$.</li><li>The step is $\alpha\,\delta=0.417$ times the features of $S$: $(0.417,\ 0.834,\ 1.251)$.</li><li>New weights: $(0.917,\ 0.634,\ 1.551)$. Their sum is $3.102$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Multiply by the features of the old state $S$. The features of $S^\prime$ are used only for its value.</p></div>
+{{Q:p_lin}}
+
+<h3 id="p-matrix">One row of weights per action</h3>
+<p>The features are the position. Row $i$ of the matrix holds the weights of action $i$. The agent was at $(1,2,3)$, took action 1, got $3$ and is now at $(1,2,0)$. $\gamma=1$ and $\alpha=0.1$. Do one Q-learning step.</p><div class="scroll"><table class="nums"><thead><tr><th>Action</th><th>$w_1$</th><th>$w_2$</th><th>$w_3$</th></tr></thead><tbody><tr><th>1</th><td>1</td><td>−1</td><td>2</td></tr><tr><th>2</th><td>0</td><td>2</td><td>1</td></tr><tr><th>3</th><td>2</td><td>−2</td><td>0</td></tr></tbody></table></div>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Values in $S$: $1-2+6=5$, $0+4+3=7$, $2-4+0=-2$. The agent took action 1, so $\hat q=5$.</li><li>Values in $S^\prime$: $1-2=-1$, $4$, $2-4=-2$. The largest is $4$.</li><li>Target: $3+4=7$. Error: $7-5=2$.</li><li>Row 1 changes by $0.1\times2\times(1,2,3)$ and becomes $(1.2,\,-0.6,\,2.6)$. Rows 2 and 3 stay as they are.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Only the row of the action that was taken is updated, even though the target may come from another row.</p></div>
+{{Q:p_matrix}}
+
+<h3 id="p-cubic">Is a curve linear?</h3>
+<p>$\hat v(s)=w_0+w_1s+w_2s^2+w_3s^3$ for states that are numbers. Is this a linear method? All weights are $0$. The agent goes from $s=1$ to $s=-2$ with the reward $-3$. $\alpha=0.1$ and $\gamma=0.9$. What is $\hat v(-2)$ after one TD step?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Yes. Linear means linear in the weights. The features $1,\ s,\ s^2,\ s^3$ may be curved.</li><li>All values are $0$, so $\delta=-3$.</li><li>The features of $s=1$ are $(1,1,1,1)$. Each weight becomes $0.1\times(-3)=-0.3$.</li><li>$\hat v(-2)=-0.3\,(1-2+4-8)=1.5$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>The state $-2$ was not updated, but its value changed, and in the other direction. That is generalisation, and it can be wrong.</p></div>
+{{Q:p_cubic}}
+
+<h3 id="p-circles">Coarse coding with an action</h3>
+<p>The features of a pair are $(1,\,x,\,y,\,c_1,\,c_2,\,c_3,\,a)$. $c_i$ is $1$ if the state lies in circle $i$. The actions left, up, right, down have the numbers $0,1,2,3$. The weights are $(1,2,-1,1,1,-1,3)$. State $s_1=(2,4)$ lies only in circle 1, and $s_2=(3,4)$ lies in all three. The agent goes right from $s_1$, gets $4$ and arrives in $s_2$. $\gamma=1$. Find the Q-learning target and the error.</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>$s_1$: $1+4-4+1=2$, plus $3a$. So the four values are $2,\ 5,\ 8,\ 11$, and going right has $8$.</li><li>$s_2$: $1+6-4+1+1-1=4$, plus $3a$. The largest value is $4+9=13$, for down.</li><li>Target: $4+13=17$. Error: $17-8=9$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>With this coding, “down” is best in every state, because the action enters with one common weight. A number is a poor code for an action. One weight per action and feature avoids this.</p></div>
+{{Q:p_circles}}
+
+<h3 id="p-tiles">Count the tiles</h3>
+<p>A plane is covered by three grids that are shifted against each other: $3\times2$, $6\times4$ and $11\times7$ tiles. How long is the feature vector? How many entries are $1$? Two states share the tile of the first and of the second grid. What is the product of their feature vectors?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>One entry per tile: $6+24+77=107$.</li><li>Each grid covers the plane without gaps or overlaps. So a state lies in exactly one tile of each grid, and $3$ entries are $1$.</li><li>The product counts the common ones: $1+1+0=2$.</li><li>If the agent learns in one state, the other gets two thirds of the change.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>With overlapping circles the number of ones is not fixed. A state in a corner may lie in one circle, and one in the middle in four.</p></div>
+{{Q:p_tiles}}
+
+<h3 id="p-semi">Which part is a constant?</h3>
+<p>In $\delta=R+\gamma\,\hat v(S^\prime,\mathbf w)-\hat v(S,\mathbf w)$, which parts are treated as constants when the semi-gradient step is derived? What is the update for a linear method?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>$R$ does not depend on $\mathbf w$ at all.</li><li>$\gamma\,\hat v(S^\prime,\mathbf w)$ does depend on it, but it plays the role of the label. It is kept fixed. That is the “semi”.</li><li>Only $-\hat v(S,\mathbf w)$ is differentiated. So $\nabla\delta^2=-2\,\delta\,\nabla\hat v(S,\mathbf w)$.</li><li>With $\mathbf w\leftarrow\mathbf w-\tfrac{\alpha}{2}\nabla\delta^2$ this gives $\mathbf w\leftarrow\mathbf w+\alpha\,\delta\,\mathbf x(S)$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>A full gradient would change the target as well. It is possible, but it learns more slowly and may end at other values.</p></div>
+{{Q:p_semi}}
+
+<h3 id="p-border">Where a single grid fails</h3>
+<p>You divide the plane into squares, and each square has one value. For which pairs of states does the idea “close states have similar values” break down?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Two states in the same square always get the same value. That is fine if the square is small.</li><li>Two states left and right of a border can be very close, but they lie in different squares. An update of one does nothing for the other.</li><li>So the idea fails for close states on two sides of a border.</li><li>The repair is several shifted grids. The border of one grid is then in the middle of a tile of another.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Smaller squares make this worse, not better: there are more borders, and each square sees fewer visits.</p></div>
+{{Q:p_border}}
 </section>
 
 <section id="cases">

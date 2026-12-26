@@ -105,4 +105,33 @@ mc('gpi','Policy iteration has just finished evaluating a policy that is not yet
 // real cases and interview
 mc('lesson',"Why can the table be computed on the ground, long before the flight?",[["Because every encounter is the same",0,"They are all different. That is why the table covers all states."],["Because dynamic programming needs a model, not experience",1,"It plans for every state in advance."],["Because pilots do not like to wait",0,"True, but it does not explain why it is possible."],["Because the actions are known before the flight",0,"The table knows the best action for each state, not which states will occur."]],"What does the agent have to do while the values are computed?","Nothing at all. With the model, the values of all states can be computed first. In the air only a look into the table is left.");
 mc('first',"“When would you use dynamic programming today?” Which beginning is strongest?",[["“Never, deep learning has replaced it.”",0,"Where a model exists and the state is small, it is still hard to beat."],["“When I have a trustworthy model and few enough states. Then it gives the best policy without any trial.”",1,"Two conditions and the benefit."],["“For all reinforcement learning problems.”",0,"Most lack a model or have too many states."],["“When I want to use recursion.”",0,"That is a way to program it, not a reason."]],"What must be given before it can start?","A model and a manageable number of states. Then no learning method can do better, because the answer is computed and not estimated.");
+// worked problems: the same kind with a twist
+{const N=[[0,'T',1,0],[0,2,3,1],['T',2,4,1],[1,4,3,3],[2,4,4,3]];/* up,right,down,left for cells 1..5 */
+const sweeps=n=>{let v=[0,0,0,0,0];for(let k=0;k<n;k++)v=N.map(L=>-1+L.reduce((s,x)=>s+(x==='T'?0:v[x]),0)/4);return v};
+nm('p_sweep',[[3,1],[3,2],[3,4]],(k,c)=>{const y=sweeps(k)[c-1],o=sweeps(k-1);return{
+ q:`<p>The same grid and the same random policy. What is $v_${k}$ of cell $${c}$? Give four decimals.</p>`,a:y,tol:.0006,
+ w:[[o[c-1],'That is the value one sweep earlier.'],[-k,'That would be right if the end could not be reached within these sweeps.'],[y+1,'You left out the cost of the step.']],
+ h:'After two sweeps cells 1 and 3 have −1.75 and all others have −2.',s:`<p>The four neighbours of cell ${c} are worth $${N[c-1].map(x=>x==='T'?0:o[x]).join(',\\ ')}$. So the new value is $-1+\\tfrac14(${r(N[c-1].reduce((s,x)=>s+(x==='T'?0:o[x]),0))})=${+y.toFixed(4)}$.</p>`}});}
+{const R=[[6,.9],[10,.7],[0,.5],[2,.1]];
+nm('p_rounds',[[.8,0],[.8,1],[.5,0]],(g,s)=>{const v=[10,2],q=R.map(([r,p])=>r+g*(p*v[0]+(1-p)*v[1])),y=s?Math.max(q[2],q[3]):Math.max(q[0],q[1]),b=s?q[2]>q[3]?'relax':'hike':q[0]>q[1]?'relax':'hike';return{
+ q:`<p>Akash is energetic or tired, and he can relax or hike. Both values start at $0$, each round uses the old values, and $\\gamma=${g}$. What is the value of <em>${s?'tired':'energetic'}</em> after two rounds?</p>`+tbl(['State','Action','Reward','Energetic next'],[['energetic','relax',6,.9],['energetic','hike',10,.7],['tired','relax',0,.5],['tired','hike',2,.1]]),a:y,
+ w:[[v[s],'That is the value after one round.'],[s?Math.min(q[2],q[3]):Math.min(q[0],q[1]),'That is the weaker of the two actions. Take the maximum.'],[s?2+g*(.1*(10+g*7.6)+.9*2):NaN,'Use the old value of energetic, not the new one.']],
+ h:'After round 1 the values are 10 and 2.',s:`<p>Relax gives $${r(q[s*2])}$ and hike gives $${r(q[s*2+1])}$. The maximum is $${r(y)}$, with ${b}.</p>`}});}
+mc('p_rule','Which rule is one sweep of policy evaluation for a fixed policy $\\pi$?',[
+ ['$V_{k+1}(s)=\\max_a\\sum p(s^\\prime,r\\mid s,a)[r+\\gamma V_k(s^\\prime)]$',0,'The maximum belongs to value iteration.'],['$V_{k+1}(s)=\\sum_a\\pi(a\\mid s)\\sum p(s^\\prime,r\\mid s,a)[r+\\gamma V_k(s^\\prime)]$',1,'It averages over the actions of the policy and over chance.'],['$V_{k+1}(s)=\\sum_a\\pi(a\\mid s)\\,[r+\\gamma V_k(s)]$',0,'The value behind the discount must be the one of the next state.'],['$V_{k+1}(s)=V_k(s)+\\alpha[r+\\gamma V_k(s^\\prime)-V_k(s)]$',0,'This uses one sample. It is TD, and it needs no model.']],
+ 'A fixed policy chooses with its own probabilities.','Evaluation is the Bellman equation of $\\pi$ used as an update. Replace the policy average by a maximum, and you get value iteration.');
+nm('p_work',[[5,3,6,20],[8,2,10,15],[10,4,5,25]],(n,i,e,k)=>{const a=n*i*e,b=n*k;return{
+ q:`<p>An MDP has $${n}$ states. Policy iteration makes $${i}$ improvements with $${e}$ evaluation sweeps each. Value iteration makes $${k}$ sweeps. How many more value updates does policy iteration make? Use a minus sign if it makes fewer.</p>`,a:a-b,
+ w:[[b-a,'You subtracted the wrong way round.'],[i*e-k,'Each sweep updates all states.'],[a,'That is the number for policy iteration alone.']],
+ h:'States × improvements × sweeps, against states × sweeps.',s:`<p>$${n}\\times${i}\\times${e}=${a}$ against $${n}\\times${k}=${b}$. The difference is $${a-b}$.</p>`}});
+nm('p_best',[[[2,1,3,1]],[[1,2,2,2,1]],[[3,2,1]]],(L)=>({
+ q:`<p>In the $${L.length}$ non-terminal states of an MDP, the numbers of equally good best actions are $${L.join(',\\ ')}$. How many deterministic optimal policies are there?</p>`,a:L.reduce((a,b)=>a*b),
+ w:[[L.reduce((a,b)=>a+b),'The choices in different states are independent, so multiply.'],[Math.max(...L),'The choices in the other states count as well.'],[1,'With ties there is more than one.']],
+ h:'One choice in every state.',s:`<p>$${L.join('\\times')}=${L.reduce((a,b)=>a*b)}$</p>`}));
+mc('p_ties','Policy iteration breaks ties at random. Which change makes sure that it stops?',[
+ ['Use a smaller discount.',0,'Ties can occur with every discount.'],['Do more evaluation sweeps.',0,'The values are already right. More sweeps do not remove the tie.'],['Stop when the values no longer change.',1,'The values are unique, even when the policy is not.'],['Start from a random policy.',0,'The start does not matter for the end of the loop.']],
+ 'What is unique at the end: the policy or the values?','All policies in the loop are optimal and share the same values. So compare the values, or keep the old action when it is still among the best.');
+multi('p_gpi','Which methods contain both parts of generalised policy iteration?',[
+ ['Value iteration',1,''],['Policy evaluation alone',0,'Nothing makes the policy better.'],['SARSA with an epsilon-greedy policy',1,''],['Monte Carlo control',1,''],['TD(0) for a fixed policy',0,'It only judges the policy.']],
+ 'Look for something that judges and something that improves.','A method for a fixed policy has only the first part.');
 };

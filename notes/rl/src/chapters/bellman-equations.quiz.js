@@ -109,4 +109,35 @@ mc('cliff','With no slipping the best path runs along the edge. Why does it move
 // real cases and interview
 mc('lesson',"How could Romer compare kicking and trying once more, although both pay nothing at once?",[["He asked the coaches",0,"He wanted to check the coaches."],["He looked at the value of the situation each choice leads to",1,"This is the look one step ahead."],["He counted who won in the end",0,"One game contains hundreds of decisions. That would be far too noisy."],["He assumed that kicking is always better",0,"His result says rather the opposite."]],"What comes after the immediate reward?","Reward now plus value next. Because the values already contain the rest of the game, one step is enough.");
 mc('first',"“Why do we need the Bellman equation?” Which beginning is strongest?",[["“Because it is the foundation of reinforcement learning.”",0,"That repeats the question."],["“Because a value is a sum over an endless future, and the equation reduces it to one step.”",1,"It names the problem and the solution."],["“Because Richard Bellman proved it in the 1950s.”",0,"History does not explain the use."],["“Because it is linear.”",0,"Only the one for a fixed policy is linear."]],"Which problem does it solve?","Say what is hard without it: adding up the whole future. Then say what it does: it links each value to the next ones.");
+// worked problems: the same kind with a twist
+mc('p_name','The policy is deterministic. What is $\\sum_{s^\\prime,r}p(s^\\prime,r\\mid s,a)\\,[r+\\gamma\\,q_\\pi(s^\\prime,\\pi(s^\\prime))]$?',[
+ ['$v_\\pi(s)$',0,'The action a is still free, so the result depends on it.'],['$q_\\pi(s,a)$',1,'The first action is a, and afterwards the policy decides.'],['$q_*(s,a)$',0,'There is no maximum in it.'],['$v_*(s)$',0,'It has neither a maximum nor a result that depends on the state alone.']],
+ 'Which letters are free, and who acts after the first step?','$q_\\pi(s^\\prime,\\pi(s^\\prime))$ is $v_\\pi(s^\\prime)$. So this is $\\sum p\\,[r+\\gamma v_\\pi(s^\\prime)]=q_\\pi(s,a)$.');
+nm('p_tree',[[.7,4,2,0,2],[.5,6,1,3,8],[.2,10,0,5,5]],(p,a,b,c,d)=>{const q=+(1-p).toFixed(2),L=p*a+q*b,R=p*c+q*d,y=p*L+q*R;return{
+ q:`<p>The same maze with other rewards: left fork $${a}$ and $${b}$, right fork $${c}$ and $${d}$ (left, right). The mouse now goes left with probability $${p}$ in every fork. What is the value of the start?</p>`,a:y,
+ w:[[(a+b+c+d)/4,'The four ends are not equally likely.'],[L,'That is the value of the left fork.'],[R,'That is the value of the right fork.'],[q*L+p*R,'You swapped left and right at the first fork.']],
+ h:'First the two forks, then the start.',s:`<p>Left fork: $${r(L)}$. Right fork: $${r(R)}$. Start: $${p}\\times${r(L)}+${q}\\times${r(R)}=${r(y)}$.</p>`}});
+nm('p_loop',[[.5,-2,4,1],[.4,-1,5,.5],[.75,0,8,.8]],(p,c,b,g)=>{const y=(c+(1-p)*g*b)/(1-p*g);return{
+ q:`<p>Every step from A has the reward $${c}$. With probability $${p}$ you stay in A, otherwise you go to B, and $v(B)=${b}$. The discount is $${g}$. What is $v(A)$?</p>`,a:y,
+ w:[[c+(1-p)*g*b,'Staying in A is worth something too. Put v(A) on both sides.'],...(g<1?[[(c+(1-p)*b)/(1-p),'You left out the discount.']]:[]),[c+g*b,'You do not always reach B on the first step.']],
+ h:'Write v(A) as reward plus discounted average of v(A) and v(B). Then solve.',s:`<p>$v(A)=${c}+${g}\\,(${p}\\,v(A)+${r(1-p)}\\times${b})$, so $${r(1-p*g)}\\,v(A)=${r(c+(1-p)*g*b)}$ and $v(A)=${r(y)}$.</p>`}});
+nm('p_table',[[1],[.5],[.9]],g=>{const v3=1,v2=1+g*.5,v1=g*.5/(1-g*.5),y=2+g*.5*(v1+v2);return{
+ q:`<p>Use the same table with $\\gamma=${g}$. What is $v(s_0)$? Give two decimals.</p>`,a:y,tol:.011,
+ w:[[2+g*.5*(g*.5+v2),'The state s₁ can stay where it is. Solve its equation.'],[2+.5*(v1+v2),'Discount the next values.'],[2+g*(v1+v2),'Each of the two next states has probability one half.']],
+ h:'Values from the end: s₃, s₂, s₁, then s₀.',s:`<p>$v(s_3)=1$, $v(s_2)=${r(v2)}$, $v(s_1)=${f3(v1)}$, so $v(s_0)=2+${g}\\times0.5\\,(${f3(v1)}+${r(v2)})=${f3(y)}$.</p>`.replace('2+1\\times','2+')}});
+nm('p_square',[[-2,-1,1],[-1,-1,2],[-4,-1,1]],(c1,c2,s)=>{const v2=2*c2,v1=c1+2*c2+0*s;const a1=((c1+c2)+v2),y=s===1?a1:a1+v2;return{
+ q:`<p>States 1, 2 and 3 lie in a row, and 3 is the end. In each state the agent stays or goes right, both with probability $0.5$. Staying costs $${-c1}$ in state 1 and $1$ in state 2. Going right costs $1$. There is no discount. What is ${s===1?'$v(1)$':'$v(1)+v(2)$'}?</p>`,a:y,
+ w:[[-y,'Costs are negative rewards.'],[.5*c1+.5*c2+.5*v2,'You forgot that the agent can still be in state 1 after the step.'],[v2,'That is the value of state 2.']],
+ h:'Solve state 2 first. Its equation contains its own value with weight one half.',s:`<p>$v(2)=-1+0.5v(2)$, so $v(2)=-2$. $v(1)=0.5(${c1}+v(1))+0.5(-1-2)$, so $v(1)=${a1}$.${s===2?` The sum is $${y}$.`:''}</p>`}});
+nm('p_short2',[[.9,.5],[.9,.8],[.5,.5]],(g,p)=>{const v=-1/(1-g*(1-p));return{
+ q:`<p>One state before the end. The step to the end works with probability $${p}$, otherwise you stay. Every try costs $1$, and $\\gamma=${g}$. What is the value of the state? Give two decimals.</p>`,a:v,tol:.011,
+ w:[[-1/p,'That is the value without a discount.'],[-1,'That holds if the first try always works.'],[-v,'Costs are negative rewards.']],
+ h:'v = −1 + discount × probability of staying × v.',s:`<p>$v=-1+${g}\\times${r(1-p)}\\,v$, so $${r(1-g*(1-p))}\\,v=-1$ and $v=${f3(v)}$.</p>`}});
+nm('p_battery',[[10,8,.9,2,.5,-3],[20,15,.8,1,.9,0],[6,4,.5,3,.25,1]],(vh,vl,g,x,p,z)=>{const q=+(1-p).toFixed(2),y=p*(x+g*vh)+q*(z+g*vl);return{
+ q:`<p>The optimal values are $v_*(H)=${vh}$ and $v_*(L)=${vl}$, and $\\gamma=${g}$. An action in L pays $${x}$ and leads to H with probability $${p}$. Otherwise it pays $${z}$ and leads to L. What is its $q_*$?</p>`,a:y,tol:.0051,
+ w:[[p*x+q*z,'Add the discounted values of the next states.'],[p*(x+vh)+q*(z+vl),'You left out the discount.'],[vl,'That is the value of the best action in L.']],
+ h:'For each outcome: reward plus discounted optimal value. Then average.',s:`<p>$${p}(${x}+${g}\\times${vh})+${q}(${z}+${g}\\times${vl})=${r(y)}$. It is ${y<vl?`below $${vl}$, so this is not the best action`:y>vl+1e-9?`above $${vl}$, so something is wrong with the given values`:'equal to the state value'}.</p>`}});
+multi('p_third','An MDP is finite. Which statements are true?',[
+ ['All optimal policies have the same state values.',1,''],['Every optimal policy is deterministic.',0,'With a tie, any mixture of the best actions is optimal.'],['At least one optimal policy is deterministic.',1,''],['If $q_*$ is known, a best action can be chosen without the transition probabilities.',1,''],['The optimality equations are linear.',0,'The maximum makes them nonlinear.']],
+ 'What does the maximum allow, and what does it forbid?','The optimal values are unique, the optimal policies need not be. With $q_*$ you only compare the actions in the current state.');
 };

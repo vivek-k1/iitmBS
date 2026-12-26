@@ -120,4 +120,53 @@ multi('optimal','In two states, policy A has values 5 and 1, and policy B has va
 // real cases and interview
 mc('lesson',"The score was 20 % better than that of people. Why was this still a failure?",[["The agent had learned too slowly",0,"The speed was not the problem."],["The reward measured something other than the goal",1,"Points and winning had come apart."],["The discount was too small",0,"A larger discount would have made endless circles even more attractive."],["The state was not Markov",0,"That would not explain why it preferred the lagoon."]],"What did the designers want, and what did they pay for?","They wanted a finished race and paid for hits. As long as both go together, nobody notices. A strong optimiser finds the place where they part.");
 mc('first',"“Our agent has a high score but behaves strangely. What do you do?” Which beginning is strongest?",[["“I would train it longer.”",0,"Then it would only get better at the strange behaviour."],["“I would watch what it does and work out how it earns its reward.”",1,"The behaviour shows what the reward really pays for."],["“I would take a different algorithm.”",0,"Every good algorithm would find the same gap."],["“I would lower the learning rate.”",0,"The problem is not in the learning."]],"Where does the high score come from?","A high score with bad behaviour means that the reward and the goal have come apart. First find the source of the points, then repair the reward.");
+// worked problems: the same kind with a twist
+nm('p_tail',[[[0,5],2,.5],[[2,2,2],-1,.8],[[-3,1],1,.9]],(R,c,g)=>{const k=R.length,a=R.reduce((s,x,i)=>s+x*g**i,0),y=a+g**k*c/(1-g),z=(y-R[0])/g;return{
+ q:`<p>A task pays $${R.join(',\\ ')}$ and after that $${c}$ on every step for ever, with $\\gamma=${g}$. What is $G_1$, the return after the first reward has been collected?</p>`,a:z,tol:.006,
+ w:[[y,'That is the return from the start. Leave out the first reward and undo one discount.'],[y-R[0],'Divide by the discount too, because the next reward now counts in full.'],[c/(1-g),'That is the return once the tail has begun.']],
+ h:'Start one reward later. The second reward now has no discount.',s:`<p>${k===2?`$G_1=${R[1]}+${g}\\times\\dfrac{${c}}{1-${g}}`:`$G_1=${R[1]}+${g}\\times${R[2]}+${g}^2\\times\\dfrac{${c}}{1-${g}}`}=${r(z)}$</p>`}});
+nm('p_cycle',[[[4,-2],.5],[[0,0,7],.5],[[5,1],.8]],(R,g)=>{const a=R.reduce((s,x,i)=>s+x*g**i,0),y=a/(1-g**R.length);return{
+ q:`<p>The rewards $${R.join(',\\ ')}$ repeat for ever, and $\\gamma=${g}$. What is the return?</p>`,a:y,tol:.011,
+ w:[[a,'That is one round only.'],[a/(1-g),'A round has more than one step, so the discount between rounds is a power.']],
+ h:'Value of one round, divided by one minus the discount for a whole round.',s:`<p>One round is worth $${r(a)}$, so $G=\\dfrac{${r(a)}}{1-${g}^{${R.length}}}=${r(y)}$.</p>`}});
+nm('p_grow',[[1,.5],[3,.5],[1,.9]],(c,g)=>{const y=c/(1-g)**2;return{
+ q:`<p>The reward at step $t$ is $R_t=${c===1?'':c}t$ for $t=1,2,3,\\dots$, and $\\gamma=${g}$. What is $G_0$?</p>`,a:y,tol:.011,
+ w:[[c/(1-g),'That would be right if every reward were the same.'],[g*y,'The first reward has no discount.']],
+ h:'The sum 1 + 2γ + 3γ² + … equals one over (1 − γ) squared.',s:`<p>$G_0=\\dfrac{${c}}{(1-${g})^2}=${r(y)}$</p>`}});
+nm('p_grid',[[8,.9,20,-1],[6,.5,64,0],[5,.8,10,-1]],(n,g,b,c)=>{const y=c*(1-g**(n-1))/(1-g)+g**(n-1)*b;return{
+ q:`<p>The shortest path to the goal has $${n}$ steps. The last step pays $${b}$ and each earlier step pays $${c}$. With $\\gamma=${g}$, what is the return from the start on this path? Give two decimals.</p>`,a:y,tol:.011,
+ w:[[c*(1-g**(n-1))/(1-g)+g**n*b,'One factor too many on the last reward.'],[g**(n-1)*b,'You left out the cost of the steps before.'],[c*(n-1)+b,'You did not discount.']],
+ h:`The last reward has the discount to the power ${n-1}. The ${n-1} rewards before it form a geometric sum.`,s:`<p>${c?`The first $${n-1}$ steps give $-\\dfrac{1-${g}^{${n-1}}}{1-${g}}=${r(c*(1-g**(n-1))/(1-g))}$. The goal gives $${g}^{${n-1}}\\times${b}=${r(g**(n-1)*b)}$. Together: $${r(y)}$.`:`$${g}^{${n-1}}\\times${b}=${r(y)}$`}</p>`}});
+multi('p_short','A maze has one exit, and the episode ends there. Which rewards lead to the shortest way out?',[
+ ['−1 per step and +100 at the exit, no discount',1,'The return is 100 minus the other steps.'],
+ ['+1 per step, no discount',0,'The agent would stay inside for ever.'],
+ ['0 per step and +5 at the exit, discount 0.99',1,'Every extra step costs one per cent.'],
+ ['−1 per step, discount 0.9',1,'Longer paths still collect more negative rewards.'],
+ ['0 per step and +100 at the exit, no discount',0,'All ways are worth 100.']],
+ 'Write the return as a function of the number of steps.','A reward per step or a discount below 1 makes a long path worse. A large prize at the exit alone does not.');
+nm('p_loops',[[1,10,5],[2,5,3],[3,6,4]],(a,b,c)=>{const g=a/b;return{
+ q:`<p>In state S, the left loop pays $${a}$ and then $0$. The right loop pays $0$ and then $${b}$. Both return to S. For which $\\gamma$ are they equally good?</p>`,a:g,tol:.0051,
+ w:[[b/a,'A discount cannot be larger than 1. Turn the fraction round.'],[.5,'Compare one round of each loop with these numbers.']],
+ h:'One round left is worth the first reward. One round right is worth the discount times the second.',s:`<p>$${a}=${b}\\gamma$, so $\\gamma=${r(g)}$. Above that the right loop is better.</p>`}});
+nm('p_vq',[[[2,6],1,3],[[0,10],-1,1.5],[[4,8],-3,5]],(q,ad,v)=>{const p=(q[1]-(q[0]-ad))/(q[1]-q[0]);return{
+ q:`<p>A state has two actions with $q_\\pi=(${q.join(',\\ ')})$. The advantage of the first action is $${-Math.abs(ad)}$. With which probability does the policy choose the first action?</p>`,a:(q[1]-(q[0]+Math.abs(ad)))/(q[1]-q[0]),
+ w:[[.5,'The advantage tells you the value of the state. Use it.'],[Math.abs(ad)/(q[1]-q[0]),'That is the probability of the second action.']],
+ h:'First find the state value from q and the advantage. Then write it as an average.',s:`<p>$v_\\pi=q_\\pi-a_\\pi=${q[0]}+${Math.abs(ad)}=${q[0]+Math.abs(ad)}$. From $${q[0]}p+${q[1]}(1-p)=${q[0]+Math.abs(ad)}$ follows $p=${r((q[1]-(q[0]+Math.abs(ad)))/(q[1]-q[0]))}$.</p>`}});
+mc('p_compare','Policy A has the values (2, 7, 4) in three states and policy B has (2, 7, 5). A third policy C has (9, 6, 9). What is correct?',[
+ ['B is better than A, and C cannot be compared with either.',1,'B is never lower than A. C is lower in the second state.'],
+ ['C is the best of the three.',0,'In the second state C is worse than both others.'],
+ ['No two of them can be compared.',0,'Compare A and B state by state.'],
+ ['A and B are equally good.',0,'In the third state B is higher.']],
+ 'Compare two policies in every state.','“Better” needs a value at least as high in every state. This holds for B against A. C wins twice and loses once against each of the others.');
+nm('p_count',[[4,4,2,5],[3,3,0,4],[5,4,3,3]],(a,b,w,L)=>{const y=(a*b-w-1)*2*L;return{
+ q:`<p>A robot moves on a $${a}\\times${b}$ grid with $${w}$ wall cells. It carries a parcel or not, and the battery has $${L}$ levels above empty. The episode ends when it reaches the goal cell or when the battery is empty. In how many states does it still act?</p>`,a:y,
+ w:[[(a*b-w)*2*L,'The goal cell ends the episode, so it does not count.'],[(a*b-w-1)*2*(L+1),'With an empty battery the episode is over.'],[(a*b-w-1)*L,'The parcel doubles the number.'],[a*b*2*L,'The robot cannot stand in a wall or act in the goal cell.']],
+ h:'Cells in which it can stand and act, times parcel, times battery levels.',s:`<p>$(${a*b}-${w}-1)\\times2\\times${L}=${y}$</p>`}});
+multi('p_markov','A lift controller should know a Markov state. The lift moves one floor per step, passengers wait at some floors, and the doors stay open for exactly three steps. What must be part of the state?',[
+ ['The floor of the lift',1,''],['How many steps the doors have been open',1,'Otherwise it cannot know when they close.'],['The floors where people are waiting',1,''],['The route of the lift since the morning',0,'Where it has been does not change what happens next.']],
+ 'What do you need to predict the next step?','Two situations with the same state must have the same future. The number of steps with open doors decides when they close, so it belongs to the state. The old route decides nothing.');
+nm('p_wait',[[.2,1],[.25,2],[.1,3]],(p,c)=>({
+ q:`<p>On each step you leave with probability $${p}$, and otherwise you stay. Every step costs $${c}$, also the last one. There is no discount. What is the value of the state?</p>`,a:-c/p,tol:.011,
+ w:[[c/p,'Costs are negative rewards.'],[-c,'That is one step only.'],[-c*(1-p)/p,'The step on which you leave costs too.']],
+ h:'Write the value as the cost now plus the chance to stay times the same value.',s:`<p>$v=-${c}+${r(1-p)}v$, so $${p}v=-${c}$ and $v=${r(-c/p)}$. On average it takes $${r(1/p)}$ steps.</p>`}));
 };

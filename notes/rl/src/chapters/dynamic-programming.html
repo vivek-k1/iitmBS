@@ -116,6 +116,53 @@ $$\max_s|v_k(s)-v_*(s)|\le\gamma^k\max_s|v_0(s)-v_*(s)|$$
 {{Q:gpi}}
 </section>
 
+<section id="practice">
+<h2>Worked problems</h2>
+<p>Try each problem on paper before you open the solution. The question after it is the same kind with a twist.</p>
+
+<h3 id="p-sweep">Two and three sweeps by hand</h3>
+<p>The grey cell is the end. Every step costs $1$, there is no discount, and the policy chooses the four directions with equal probability. A step out of the grid leaves the agent where it is. All values start at $0$, and each sweep uses only the values of the sweep before. What is $v_2$ of cell 2 and $v_3$ of cell 5?</p><table class="cells"><tbody><tr><td>1</td><td class="end">end</td></tr><tr><td>2</td><td>3</td></tr><tr><td>4</td><td>5</td></tr></tbody></table>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Sweep 1: every cell gets $-1$.</li><li>Sweep 2: a cell next to the end has one neighbour worth $0$ and three worth $-1$. So cells 1 and 3 get $-1-\tfrac34=-1.75$. All other cells get $-1-1=-2$. So $v_2(2)=-2$.</li><li>Sweep 3, cell 5: up leads to cell 3 ($-1.75$), left to cell 4 ($-2$), and two directions stay in cell 5 ($-2$ each).</li><li>$v_3(5)=-1+\tfrac14(-1.75-2-2-2)=-2.9375$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>With two tables you must not use a new value in the same sweep. Write the old sweep in one row and the new one below it.</p></div>
+{{Q:p_sweep}}
+
+<h3 id="p-rounds">Two rounds of value iteration</h3>
+<p>A product is hot or cold, and there is no discount. Both values start at $0$, and each round uses only the old values. What are the values after two rounds?</p><div class="scroll"><table class="nums"><thead><tr><th>State</th><th>Action</th><th>Reward</th><th>To hot</th><th>To cold</th></tr></thead><tbody><tr><th>hot</th><td>advertise</td><td>4</td><td>0.9</td><td>0.1</td></tr><tr><th>hot</th><td>do not</td><td>6</td><td>0.4</td><td>0.6</td></tr><tr><th>cold</th><td>research</td><td>−5</td><td>0.8</td><td>0.2</td></tr><tr><th>cold</th><td>do not</td><td>−3</td><td>0.3</td><td>0.7</td></tr></tbody></table></div>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Round 1: with zeros behind it, only the reward counts. Hot: $\max(4,6)=6$. Cold: $\max(-5,-3)=-3$.</li><li>Round 2, hot: advertise gives $4+0.9\times6+0.1\times(-3)=9.1$. Not advertising gives $6+0.4\times6+0.6\times(-3)=6.6$. The maximum is $9.1$.</li><li>Round 2, cold: research gives $-5+0.8\times6+0.2\times(-3)=-0.8$. Doing nothing gives $-3+0.3\times6+0.7\times(-3)=-3.3$. The maximum is $-0.8$.</li><li>Note how the best action changed in both states. After one round the agent sees only one step ahead.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>In round 2, cold needs the old value of hot, $6$, and not the new one, $9.1$. If you mix them, you do an update in place, and the numbers differ.</p></div>
+{{Q:p_rounds}}
+
+<h3 id="p-rule">Value iteration for action values</h3>
+<p>Which rule is value iteration written with $Q$? The sums run over $s^\prime$ and $r$, and $p$ is short for $p(s^\prime,r\mid s,a)$.</p><ul><li>(a) $Q_{k+1}(s,a)=\sum p\,\big[r+\gamma\max_{a^\prime}Q_k(s^\prime,a^\prime)\big]$</li><li>(b) $Q_{k+1}(s,a)=\max_{a}\sum p\,\big[r+\gamma Q_k(s^\prime,a)\big]$</li><li>(c) $Q_{k+1}(s,a)=\sum p\,\big[r+\gamma\,\tfrac14\sum_{a^\prime}Q_k(s^\prime,a^\prime)\big]$</li></ul>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Check the free letters. The left side has $s$ and $a$. In (b) the maximum removes $a$, so the right side cannot depend on it.</li><li>Check the part behind $\gamma$. It must be the value of $s^\prime$ when you act best there: $\max_{a^\prime}Q_k(s^\prime,a^\prime)$.</li><li>So (a) is right. (c) averages over four actions. That is policy evaluation for the random policy.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>With $V$, the maximum stands outside the sum. With $Q$, it stands inside, at the next state.</p></div>
+{{Q:p_rule}}
+
+<h3 id="p-work">Which one needs less work?</h3>
+<p>An MDP has $4$ states. Policy iteration stops after $3$ improvements, and each evaluation needs $4$ sweeps over all states. Value iteration needs $10$ sweeps. Which one makes fewer updates of state values?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Policy iteration: $3\times4\times4=48$ updates in the evaluations.</li><li>Value iteration: $10\times4=40$ updates.</li><li>So value iteration needs fewer here, although it needs more rounds.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>The number of iterations alone says little. Policy iteration usually needs fewer rounds, but each round contains a whole evaluation. And an update of value iteration looks at all actions, while an evaluation of a fixed policy looks at one.</p></div>
+{{Q:p_work}}
+
+<h3 id="p-best">How many best policies?</h3>
+<p>In the grid below, every step costs $1$ and there is no discount. How many deterministic optimal policies are there?</p><table class="cells"><tbody><tr><td>1</td><td class="end">end</td></tr><tr><td>2</td><td>3</td></tr><tr><td>4</td><td>5</td></tr></tbody></table>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Count the steps to the end: cells 1 and 3 need one, cells 2 and 5 need two, cell 4 needs three.</li><li>In each cell, list the moves that lead to a cell with one step less. Cell 1: right. Cell 3: up. Cell 2: up or right. Cell 5: up. Cell 4: up or right.</li><li>The choices in different cells are independent: $1\times1\times2\times1\times2=4$.</li><li>All four have the same values. That is why only the values are unique, not the policy.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>There are $4^5=1024$ deterministic policies in total. Do not mix up “all” with “optimal”. And mixtures at a tie give infinitely many more that are not deterministic.</p></div>
+{{Q:p_best}}
+
+<h3 id="p-ties">Ties that never end</h3>
+<p>Policy iteration compares the new policy with the old one and stops when they are equal. In some state two actions are equally good, and the improvement step breaks the tie at random. What can happen?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>The values are already optimal and do not change any more.</li><li>But the policy can jump between the two equally good actions. The comparison then says “changed”, and the loop goes on.</li><li>So the algorithm may stop late or never, although it has had the right answer for a long time.</li><li>Two repairs: keep the old action if it is among the best, or stop when the values no longer change.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>This is a fault of the stopping rule and not of the improvement. The policies in the loop are all optimal.</p></div>
+{{Q:p_ties}}
+
+<h3 id="p-gpi">Judge statements about the methods</h3>
+<p>Which are true?</p><ul><li>(a) Value iteration is policy iteration with an evaluation of one sweep.</li><li>(b) Policy improvement alone is a form of generalised policy iteration.</li><li>(c) The order of the states can change the limit of asynchronous value iteration.</li><li>(d) Dynamic programming samples transitions.</li></ul>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>(a) is true. One sweep of evaluation and the greedy step together give the maximum in one update.</li><li>(b) is false. It needs both parts: something that moves the values towards the policy, and something that makes the policy greedier. Monte Carlo control, SARSA and Q-learning have both.</li><li>(c) is false. As long as every state keeps being updated, the limit is the same. The order changes only the speed.</li><li>(d) is false. It uses all transitions with their probabilities, so it needs a model. It does bootstrap.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>An algorithm that updates only some states at a time is not always faster. It only gives you the freedom to spend the work where it matters.</p></div>
+{{Q:p_gpi}}
+</section>
+
 <section id="cases">
 <h2>Where it is used</h2>
 <h3 id="story">A table that keeps aircraft apart</h3>

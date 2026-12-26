@@ -120,6 +120,71 @@ $$\rho=\frac{\pi_{\text{new}}(a\mid s)}{\pi_{\text{old}}(a\mid s)}$$
 <tr><td>PPO</td><td>probabilities</td><td>any</td><td>on-policy</td><td>clipping, several passes</td></tr></tbody></table></div>
 </section>
 
+<section id="practice">
+<h2>Worked problems</h2>
+<p>Try each problem on paper before you open the solution. The question after it is the same kind with a twist.</p>
+
+<h3 id="p-acstep">One step for both parts</h3>
+<p>The critic says $\hat v(S)=4$ and $\hat v(S^\prime)=5$, in a table. The policy is softmax over three actions, and all preferences are $0$. The agent takes action 2 and gets $1$. $\gamma=0.9$, $\alpha_w=0.2$, $\alpha_\theta=0.3$. Update both parts.</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>TD error: $\delta=1+0.9\times5-4=1.5$. Better than expected.</li><li>Critic: $\hat v(S)=4+0.2\times1.5=4.3$.</li><li>Actor, action 2: $0.3\times1.5\times(1-\tfrac13)=0.3$.</li><li>Actor, actions 1 and 3: $0.3\times1.5\times(-\tfrac13)=-0.15$ each.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>The same $\delta$ is used for both, computed before anything is changed. If the episode ends in $S^\prime$, its value is $0$, whatever the critic says.</p></div>
+{{Q:p_acstep}}
+
+<h3 id="p-which2">Which update belongs to which method?</h3>
+<p>All start with $\theta\leftarrow\theta+\alpha\cdot\dots$ What are these methods?</p><ul><li>(a) $G_t\,\nabla\ln\pi(A_t\mid S_t)$</li><li>(b) $(G_t-\hat v(S_t))\,\nabla\ln\pi(A_t\mid S_t)$</li><li>(c) $\delta_t\,\nabla\ln\pi(A_t\mid S_t)$</li><li>(d) $\delta_t\,\nabla\pi(A_t\mid S_t)$</li></ul>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>(a) is REINFORCE. The signal is the whole return.</li><li>(b) is REINFORCE with a baseline. There is a learned value, but the target is still the whole return. So nothing is bootstrapped, and it is not called actor-critic.</li><li>(c) is one-step actor-critic. The value of the next state replaces the rest of the return.</li><li>(d) is wrong. Without dividing by $\pi$, actions that are chosen often would count twice: once because they are chosen often, once by the size of $\nabla\pi$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>$\nabla\pi/\pi$ and $\nabla\ln\pi$ are the same thing. Do not reject a formula because it is written in the other way.</p></div>
+{{Q:p_which2}}
+
+<h3 id="p-order2">Put the steps in order</h3>
+<p>One round of an actor-critic method consists of these steps. In which order do they run?</p><ul><li>(1) Fit $\mathbf w$ to the target $r+\gamma\hat v(s^\prime,\mathbf w)$.</li><li>(2) $\theta\leftarrow\theta+\alpha\,\hat\delta\,\nabla\ln\pi_\theta(a\mid s)$.</li><li>(3) Take $a\sim\pi_\theta(a\mid s)$ and observe $s^\prime,r$.</li><li>(4) Compute $\hat\delta=r+\gamma\hat v(s^\prime,\mathbf w)-\hat v(s,\mathbf w)$.</li></ul>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Nothing can start without data: (3).</li><li>The critic learns from the new step: (1).</li><li>The improved critic judges the action: (4).</li><li>The actor uses this judgement: (2). So the order is 3, 1, 4, 2.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Many programs compute $\hat\delta$ once and use it for both updates: 3, 4, 1, 2. Both versions are actor-critic. What cannot change: (3) comes first, and (4) comes before (2).</p></div>
+{{Q:p_order2}}
+
+<h3 id="p-adv">Advantages from a piece of an episode</h3>
+<p>A worker plays three steps with the rewards $2,\ 0,\ 1$. The critic gives the three states $3,\ 1,\ 2$ and the state after them $4$. $\gamma=0.5$. Find the signal for each step, once with as many real rewards as possible, and once with one-step TD errors.</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>From the back, starting with the critic: $1+0.5\times4=3$, then $0+0.5\times3=1.5$, then $2+0.5\times1.5=2.75$.</li><li>Signals: $3-2=1$, $1.5-1=0.5$ and $2.75-3=-0.25$ for step 3, 2 and 1.</li><li>One-step errors: step 3 is $1+2-2=1$. Step 2 is $0+0.5\times2-1=0$. Step 1 is $2+0.5\times1-3=-0.5$.</li><li>Check: the signal of step 1 is $\delta_1+0.5\,\delta_2+0.25\,\delta_3=-0.5+0+0.25=-0.25$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>All these numbers estimate the advantage $q_\pi(s,a)-v_\pi(s)$. $\ln\pi(a\mid s)$ does not. It says how likely the action was, not how good.</p></div>
+{{Q:p_adv}}
+
+<h3 id="p-trade2">Bias and variance of the signal</h3>
+<p>What happens to bias and variance of the policy gradient if you (a) subtract $v_\pi(s)$ from $q_\pi(s,a)$, (b) replace the return $G_t$ by $R+\gamma\hat v(S^\prime)$, (c) use more real rewards before the critic’s value?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>(a) The variance usually falls, and no bias appears, because $v_\pi(s)$ does not depend on the action.</li><li>(b) The variance falls, because only one random step is left. A bias appears, because $\hat v$ is only an estimate.</li><li>(c) This goes back towards the return: less bias, more variance.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>A wrong critic as a baseline does no harm to the average. A wrong critic inside the target does. The same function plays two roles.</p></div>
+{{Q:p_trade2}}
+
+<h3 id="p-workers">A3C and A2C</h3>
+<p>Statement: with small updates, A3C can be faster than A2C. Reason: in A2C all workers have to wait for the slowest one. Judge both. Why must the updates be small?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>The reason is true. A2C makes one joint update after all workers have finished.</li><li>The statement is true. In A3C each worker sends its gradient as soon as it is ready.</li><li>The reason explains the statement: no waiting means more updates in the same time.</li><li>While a worker plays, others change the shared weights. Its gradient belongs to old weights. With small updates the old and the new weights hardly differ.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Neither of them needs a replay buffer. The workers see different situations at the same time, so their steps are not alike.</p></div>
+{{Q:p_workers}}
+
+<h3 id="p-dpg">A step uphill</h3>
+<p>In a state, the actor has $\nabla_\theta\mu_\theta(s)=(1.2,\,0.8)$. The slope of the critic at the action of the actor is $\nabla_a\hat q=3$. $\theta=(0.5,\,0.3)$ and $\alpha=0.005$. Do one DPG step. How long is it?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Chain rule: $\nabla_\theta\mu\cdot\nabla_a\hat q=(3.6,\,2.4)$.</li><li>Step: $0.005\times(3.6,\,2.4)=(0.018,\,0.012)$. New weights: $(0.518,\,0.312)$.</li><li>Length: $\sqrt{0.018^2+0.012^2}=0.0216$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Take the slope at $a=\mu_\theta(s)$, even if the agent really used $\mu_\theta(s)$ plus noise. And there is no $\ln\pi$ in this formula, because there are no probabilities.</p></div>
+{{Q:p_dpg}}
+
+<h3 id="p-slow">Slow copies</h3>
+<p>A weight of the online critic is $1.2$, the same weight of the slow copy is $0.4$, and $\tau=0.005$. What is the copy after one update? How much of the gap is left after $200$ updates if the online weight does not move? What would $\tau=0.5$ do?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>One update: $0.005\times1.2+0.995\times0.4=0.404$.</li><li>Each update leaves $1-\tau$ of the gap. After $200$ updates: $0.995^{200}=0.367$, a bit more than a third.</li><li>With $\tau=0.5$, half of the gap is gone after one step, and nearly all of it after seven. The target then moves as fast as the online network, and learning can become unstable again.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>$\tau$ belongs to the online weight. With $\tau=1$ there is no slow copy at all. With $\tau=0$ it never learns.</p></div>
+{{Q:p_slow}}
+
+<h3 id="p-ddpg">Judge statements about DDPG</h3>
+<p>Which are true?</p><ul><li>(a) It has four networks.</li><li>(b) It explores by noise on the action.</li><li>(c) It can be used for four buttons without any change.</li><li>(d) Its gradient averages over states only, not over actions.</li><li>(e) The replay buffer makes it on-policy.</li></ul>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>(a) is true: actor, critic, and a slow copy of each.</li><li>(b) is true. The policy itself has no chance in it, so it would always do the same.</li><li>(c) is false. With separate buttons there is no slope $\nabla_a\hat q$.</li><li>(d) is true. This is why it often needs fewer samples than a gradient with probabilities, above all if actions have many dimensions.</li><li>(e) is false. The buffer holds steps from older policies plus noise, so learning is off-policy. What the buffer does is to break up similar steps in a row.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>For the gradient formula, $\mu_\theta(s)$ must be differentiable in $\theta$, and $q$ in $a$. The dynamics of the environment need not be known or differentiated.</p></div>
+{{Q:p_ddpg}}
+
+<h3 id="p-clip">How far may the policy go?</h3>
+<p>An action had the probability $0.4$ when the data were collected. Its advantage is $2$. The new policy gives it $0.6$. What does PPO with $\epsilon=0.2$ count for this sample? What if the advantage is $-2$? And how does TRPO keep the step small?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Ratio: $0.6/0.4=1.5$. It is outside of $[0.8,\,1.2]$.</li><li>Advantage $2$: $\min(1.5\times2,\ 1.2\times2)=2.4$. Going further brings nothing more.</li><li>Advantage $-2$: $\min(-3,\ -2.4)=-3$. Here the penalty is not cut, so there is still a push to go back.</li><li>TRPO sets a limit for the KL divergence between the old and the new policy. It computes a step with an approximation. Then it checks the true divergence and the gain, and halves the step until both are fine.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>The ratio times the advantage describes the new policy well only near the old one, because the states still come from the old policy. This is why both methods stay close.</p></div>
+{{Q:p_clip}}
+</section>
+
 <section id="cases">
 <h2>Where it is used</h2>
 <h3 id="story">Holding a plasma in the air</h3>

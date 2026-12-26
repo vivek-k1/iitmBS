@@ -65,8 +65,8 @@
 <h3 id="final">Choose the move</h3>
 <p>When the time is up, take the action at the root with the highest average, or the one with the most visits. Mostly they are the same. The number of visits is safer, because a high average may come from very few simulations.</p>
 <p>You may stop whenever you like. There is always an answer ready, and more time usually makes it better.</p>
-<h3 id="keep">Keep the subtree</h3>
-<p>After the move, the node of the new state becomes the root. Everything below it is still right, so keep it. The rest of the tree can go. Plain rollouts have nothing to keep.</p>
+<adv><h3 id="keep">Keep the subtree</h3>
+<p>After the move, the node of the new state becomes the root. Everything below it is still right, so keep it. The rest of the tree can go. Plain rollouts have nothing to keep.</p></adv>
 <h3 id="two">Two players</h3>
 <p>What is good for you is bad for your opponent. So at every node, count the result from the view of the player who chooses there. Then both sides look for their own best move. This is what the plain rollouts missed: here the opponent gets better, too.</p>
 <div class="demo" id="d-play"><h4>Play against it</h4><p class="hint">You are X. With 10 simulations it makes mistakes that you can use. How many does it need until you can no longer win? The small numbers show how often it looked at each move.</p><div class="body"></div></div>
@@ -86,6 +86,53 @@
 <tr><td>Uses estimates of other states</td><td>yes</td><td>no</td><td>no, only returns of simulations</td></tr>
 <tr><td>Gets better with more time</td><td>until it is exact</td><td>up to the limit of the simple policy</td><td>towards the best move</td></tr></tbody></table></div>
 <p>Tree search is a good choice if you have a fast simulator and some time to think before each move. It is a bad choice if you have to react at once, or if you cannot simulate the world.</p>
+</section>
+
+<section id="practice">
+<h2>Worked problems</h2>
+<p>Try each problem on paper before you open the solution. The question after it is the same kind with a twist.</p>
+
+<h3 id="p-four">The four steps</h3>
+<p>Put in order: simulation, backup, expansion, selection. What does each step use or change? Which step does UCT change?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Selection: go down the stored tree with the tree policy until a node has an untried action.</li><li>Expansion: add one new node.</li><li>Simulation: play on with a simple policy until the end. Nothing is stored on this way.</li><li>Backup: carry the result up and update $N$ and $Q$ on the stored path.</li><li>UCT is a rule for the selection. The other three steps stay as they are.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Two policies are at work: the tree policy inside the tree, the simple rollout policy below it. Do not mix them up.</p></div>
+{{Q:p_four}}
+
+<h3 id="p-uct">Which branch does UCT take?</h3>
+<p>A node was visited $20$ times. The rule is $Q(s,a)+2c\sqrt{\dfrac{2\ln N(s)}{N(s,a)}}$. Which action is selected for $c=0.25$, and which for $c=0.05$?</p><div class="scroll"><table class="nums"><thead><tr><th>Action</th><th>$Q$</th><th>$N$</th></tr></thead><tbody><tr><th>1</th><td>0.6</td><td>12</td></tr><tr><th>2</th><td>0.5</td><td>6</td></tr><tr><th>3</th><td>0.3</td><td>2</td></tr></tbody></table></div>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>$2\ln20=5.991$. The roots are $\sqrt{5.991/12}=0.707$, $\sqrt{5.991/6}=0.999$ and $\sqrt{5.991/2}=1.731$.</li><li>$c=0.25$: the factor is $0.5$. Scores: $0.6+0.353=0.953$, $0.5+0.500=1.000$, $0.3+0.865=1.165$. Action 3 is taken.</li><li>$c=0.05$: the factor is $0.1$. Scores: $0.671,\ 0.600,\ 0.473$. Action 1 is taken.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>$N(s)$ stands in the logarithm and $N(s,a)$ below the line. The other way round, the most visited action would get the largest bonus.</p></div>
+{{Q:p_uct}}
+
+<h3 id="p-back2">A backup over two levels</h3>
+<p>One round went down two stored actions with the rewards $0$ and $2$. The simulation from there returned $5$. $\gamma=1$. Before the round, the upper action had $N=9$ and $Q=4$, the lower one $N=1$ and $Q=3$. What are the new numbers?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Lower action: its return is $2+5=7$. Now $N=2$ and $Q=3+(7-3)/2=5$.</li><li>Upper action: its return is $0+7=7$. Now $N=10$ and $Q=4+(7-4)/10=4.3$.</li><li>The lower average moves a lot, the upper one only a little, because it already stands for many rounds.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>The lower average is not passed up. The upper action gets the return of this round, $7$, and not the new $Q$ of the lower one, $5$.</p></div>
+{{Q:p_back2}}
+
+<h3 id="p-roll">Plain rollouts</h3>
+<p>In the current state there are $4$ actions. For each one the agent runs $25$ simulations of at most $30$ steps with a random policy. The averages are $2.1,\ 3.4,\ 3.2,\ 1.0$. Which action does it take, how many steps does it simulate at most, and what do the averages estimate?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>It takes action 2, the one with the largest average.</li><li>Steps: $4\times25\times30=3000$ at most, for a single move.</li><li>The averages estimate $q_\pi(s,a)$ for the random policy $\pi$, and only in this state. They are neither $q_*$ nor a complete table for all states.</li><li>Acting by them is still one step of policy improvement on $\pi$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>After the move the numbers are thrown away. In the next state everything starts again. Tree search keeps the useful part near the root.</p></div>
+{{Q:p_roll}}
+
+<h3 id="p-cut">Cutting long simulations</h3>
+<p>All rewards lie between $-1$ and $1$, and $\gamma=0.9$. You stop every simulation after $k$ steps. How large can the mistake be? Which $k$ keeps it below $0.1$?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>What is missing is at most $\gamma^k(1+\gamma+\gamma^2+\dots)=\dfrac{0.9^k}{1-0.9}=10\times0.9^k$.</li><li>It must be below $0.1$: $0.9^k<0.01$.</li><li>$k>\dfrac{\ln0.01}{\ln0.9}=43.7$, so $k=44$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>The rewards after step $k$ start with the factor $\gamma^k$. A discount close to $1$ makes the needed length grow quickly: with $0.99$ it would be $688$.</p></div>
+{{Q:p_cut}}
+
+<h3 id="p-count2">What the numbers in a tree say</h3>
+<p>After $100$ rounds the root has three actions with the visits $70,\ 25,\ 5$ and the averages $0.62,\ 0.55,\ 0.70$. What is $N(s)$ at the root? Which action should the agent take? How many nodes does the tree have at most?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Every round passes through the root and takes one action there: $N(s)=70+25+5=100$.</li><li>Action 3 has the highest average, but only five visits. Action 1 has the most visits. It is the safer choice.</li><li>If there is time, run more rounds. UCT will look at action 3 again, because its bonus is large.</li><li>Every round adds at most one node. With the root that is at most $101$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>A high average from a few simulations is often luck. If you go by the average, the unlucky mistakes are the ones that win.</p></div>
+{{Q:p_count2}}
+
+<h3 id="p-treejudge">Judge statements about tree search</h3>
+<p>Which are true?</p><ul><li>(a) It needs an evaluation rule written by an expert.</li><li>(b) You can stop it at any time and still get an answer.</li><li>(c) The tree grows equally in all directions.</li><li>(d) It needs a simulator, but not the probabilities themselves.</li></ul>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>(a) is false. The rules of the game are enough. This is called aheuristic. Expert rules or networks can still help.</li><li>(b) is true. This is called anytime. More rounds usually give a better answer.</li><li>(c) is false. Good branches get more visits and grow deeper. The tree is asymmetric.</li><li>(d) is true. It only draws samples, as in all Monte Carlo methods.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Tree search plans only for the current state. It is no replacement for a table of values for all states, and it needs time before every move.</p></div>
+{{Q:p_treejudge}}
 </section>
 
 <section id="cases">

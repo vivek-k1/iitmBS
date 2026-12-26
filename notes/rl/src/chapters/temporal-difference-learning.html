@@ -91,6 +91,41 @@ $$G_t-V(S_t)=\delta_t+\gamma\,\delta_{t+1}+\gamma^2\delta_{t+2}+\cdots$$
 {{Q:grid2}}
 </section>
 
+<section id="practice">
+<h2>Worked problems</h2>
+<p>Try each problem on paper before you open the solution. The question after it is the same kind with a twist.</p>
+
+<h3 id="p-one">One update</h3>
+<p>$V(s)=5$ and $V(s^\prime)=7$. The agent goes from $s$ to $s^\prime$ and gets the reward $4$. The step size is $0.1$, and $\gamma=0.9$. What is the new value of $s$? What is the new value of $s^\prime$?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Target: $4+0.9\times7=10.3$.</li><li>TD error: $\delta=10.3-5=5.3$.</li><li>New value: $V(s)=5+0.1\times5.3=5.53$.</li><li>$V(s^\prime)$ stays $7$. A step changes only the state it starts from.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>The error is $R+\gamma V(S_{t+1})-V(S_t)$. The discount belongs to the next value only, not to the whole difference.</p></div>
+{{Q:p_one}}
+
+<h3 id="p-episodes">Follow the values through episodes</h3>
+<p>All values start at $0$, the step size is $0.1$ and $\gamma=0.9$. The step into the goal pays $10$, all others pay $0$. TD(0) updates after every step. What are the values of B and C after each of three episodes of the form A, B, C, goal?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Episode 1: A and B see a next value of $0$ and a reward of $0$, so they stay $0$. Then $V(C)=0+0.1(10-0)=1$.</li><li>Episode 2: $V(B)=0+0.1(0.9\times1-0)=0.09$. Then $V(C)=1+0.1(10-1)=1.9$.</li><li>Episode 3: B is updated before C, so it uses $1.9$: $V(B)=0.09+0.1(0.9\times1.9-0.09)=0.252$. Then $V(C)=1.9+0.1(10-1.9)=2.71$.</li><li>A becomes positive for the first time in episode 3: $V(A)=0.1\times0.9\times0.09=0.0081$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Keep the order in time. If you go through the episode backwards, B gets a value already in episode 1. That is a different algorithm.</p></div>
+{{Q:p_episodes}}
+
+<h3 id="p-batch">The same data, two answers</h3>
+<p>Eight episodes were recorded. Each shows state, reward, state, reward. $\gamma=0.9$. What do Monte Carlo and batch TD(0) say about $V(B)$ and $V(A)$?</p><ul><li>A, 1, B, 0 (three times)</li><li>A, 0, B, 1</li><li>B, 1 (three times)</li><li>B, 0</li></ul>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>$V(B)$: B is always the last state, so its return is its reward. In eight visits it got $1$ four times. Both methods say $0.5$.</li><li>Monte Carlo for A: the returns are $1+0.9\times0=1$ three times, and $0+0.9\times1=0.9$. The average is $0.975$.</li><li>Batch TD(0) for A: A always goes to B, and its average reward is $3/4$. So $V(A)=0.75+0.9\times0.5=1.2$.</li><li>TD also uses the four episodes that began in B. Monte Carlo ignores them for A.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>For batch TD, do not average the returns of A. Take its average reward and add the discounted value of the next state, which comes from all the data.</p></div>
+{{Q:p_batch}}
+
+<h3 id="p-model">The model behind batch TD</h3>
+<p>Four episodes: B, 1, A, 1. B, 0. B, 1. B, 0, A, 0. There is no discount. Draw the MDP that fits these data best, and solve it.</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Count the steps out of B: in two of four cases it goes to A, in two it ends. So both probabilities are $0.5$.</li><li>Average the rewards on each arrow. B to A: $(1+0)/2=0.5$. B to the end: $(0+1)/2=0.5$. A to the end: $(1+0)/2=0.5$.</li><li>Solve it: $V(A)=0.5$, and $V(B)=0.5(0.5+0.5)+0.5\times0.5=0.75$.</li><li>This is called the certainty-equivalence estimate, and batch TD(0) converges to it.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Monte Carlo does not use this model. It fits the returns that were seen: for B they are $2,0,1,0$, with average $0.75$. Here both agree, but in general they do not.</p></div>
+{{Q:p_model}}
+
+<h3 id="p-mctd">Judge statements about MC and TD</h3>
+<p>Which are true?</p><ul><li>(a) Monte Carlo targets are unbiased, and TD targets can be biased.</li><li>(b) TD needs the end of the episode.</li><li>(c) Batch Monte Carlo converges to the certainty-equivalence estimate.</li><li>(d) TD targets usually vary less than Monte Carlo targets.</li></ul>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>(a) is true. A return is a fair sample of the value. A TD target contains $V(S_{t+1})$, which may still be wrong.</li><li>(b) is false. TD updates after every step, so it works in tasks that never end.</li><li>(c) is false. That is batch TD(0). Batch Monte Carlo finds the values with the smallest squared error on the observed returns.</li><li>(d) is true. The TD target contains one random step, the return contains all of them.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Biased does not mean that it stays wrong. With suitable step sizes, TD(0) in a table converges to the true values.</p></div>
+{{Q:p_mctd}}
+</section>
+
 <section id="cases">
 <h2>Where it is used</h2>
 <h3 id="story">What is a place worth to a driver?</h3>

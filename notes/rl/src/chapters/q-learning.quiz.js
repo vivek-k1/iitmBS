@@ -90,4 +90,42 @@ mc('tables','Why does double Q-learning need two tables?',[
 // real cases and interview
 mc('lesson',"The cost was the squared waiting time. What does that change compared with the plain waiting time?",[["Nothing, the best policy stays the same",0,"The square changes how waits are compared."],["Very long waits count much more",1,"One wait of 60 seconds counts as much as four of 30."],["Short waits count more",0,"It is the other way round."],["The problem becomes linear",0,"That has nothing to do with it."]],"Compare one wait of 60 seconds with two of 30.","$60^2=3600$, but $2\\times30^2=1800$. The lifts are pushed to avoid a few people waiting very long, even if the average gets a little worse. The choice of the reward is a decision about fairness.");
 mc('first',"“Q-learning learned a good policy in simulation. Are we done?” Which beginning is strongest?",[["“Yes, Q-learning converges to the optimal policy.”",0,"To the best policy for the simulator, under conditions."],["“First I would compare it with the best simple rule and check how well the simulator fits reality.”",1,"These are the two questions behind the lift story."],["“No, we need a larger network.”",0,"That has not been shown."],["“Yes, if the loss is small.”",0,"A small TD error says little about the quality of the policy."]],"What do you compare with, and what did it learn in?","A learned policy has to beat a sensible rule, not chance. And it is only as good as the simulator it comes from.");
+// worked problems: the same kind with a twist
+nm('p_q',[[10,5,12,.9,10.58],[5,0,10,.5,5],[2,4,5,.8,4.4]],(q,rw,m,g,n)=>{const t=rw+g*m,k=q===5?1:0;return k?{
+ q:`<p>$Q(s,a)=5$, the reward is $0$, $\\gamma=0.5$ and the new value is again exactly $5$, although $\\alpha=0.3$. How large is the largest value in $s^\\prime$?</p>`,a:10,
+ w:[[5,'Discount it first: the target must equal the old value.'],[2.5,'You multiplied by the discount. Divide by it.']],
+ h:'No change means that the error is 0.',s:'<p>The target must be $5$: $0+0.5m=5$, so $m=10$.</p>'}:{
+ q:`<p>$Q(s,a)=${q}$, the reward is $${rw}$, the largest value in $s^\\prime$ is $${m}$, and $\\gamma=${g}$. After the update the value is $${n}$. What was $\\alpha$?</p>`,a:(n-q)/(t-q),
+ w:[[n-q,'That is how far the value moved. Divide by the error.'],[(n-q)/t,'Divide by the error, not by the target.']],
+ h:'Step size = change of the value ÷ TD error.',s:`<p>The error is $${rw}+${g}\\times${m}-${q}=${r(t-q)}$. The value moved by $${r(n-q)}$, so $\\alpha=${r((n-q)/(t-q))}$.</p>`}});
+nm('p_same',[[.25,8,20],[.1,30,10],[.6,5,15]],(a,q,t)=>({
+ q:`<p>Write the update as a mix. With $\\alpha=${a}$, the old value is $${q}$ and the target is $${t}$. What is the new value?</p>`,a:(1-a)*q+a*t,
+ w:[[a*q+(1-a)*t,'You swapped the weights. The target gets the step size.'],[(q+t)/2,'The two count equally only for a step size of one half.'],[q+a*t,'The old value keeps only the weight one minus the step size.']],
+ h:'(1 − α) × old + α × target.',s:`<p>$${r(1-a)}\\times${q}+${a}\\times${t}=${r((1-a)*q+a*t)}$</p>`}));
+mc('p_behave','An agent learns with Q-learning from the recorded games of a beginner. The beginner tried every move in every position many times. What does it learn, with suitable step sizes?',[
+ ['The values of the beginner’s play',0,'The maximum in the target replaces the beginner’s next move.'],['The values of the best play',1,'The records only have to contain every move often enough.'],['Nothing, since it never acts itself',0,'Q-learning is off-policy. The data may come from anybody.'],['The best play, but only with importance ratios',0,'The target contains no action of the beginner, so no ratio is needed.']],
+ 'Whose action stands in the target?','The behaviour only decides which entries are updated. The target always belongs to the greedy policy.');
+multi('p_onoff','Which methods are on-policy, when they are used in the usual way?',[
+ ['SARSA',1,''],['DQN',0,'It learns from old steps in a buffer and takes a maximum.'],['Expected SARSA with its own policy',1,''],['Double Q-learning',0,'Its target uses a greedy action.'],['On-policy Monte Carlo control',1,'']],
+ 'Does the target belong to the policy that acts?','On-policy methods judge the policy that chooses the actions. The other two learn about a greedy policy while they explore.');
+nm('p_expected',[[[0,4,8,0],.4,0],[[5,5,1],.3,0],[[10,0],.5,0]],(q,e)=>{const n=q.length,m=Math.max(...q),s=q.reduce((a,b)=>a+b),y=(1-e)*m+e*s/n;return{
+ q:`<p>In $s^\\prime$ the values are $${q.join(',\\ ')}$. The policy is epsilon-greedy with $\\varepsilon=${e}$ and splits ties equally. What does Expected SARSA put behind $\\gamma$?</p>`,a:y,
+ w:[[m,'That is what Q-learning uses.'],[s/n,'That would be the average under a random policy.'],[(1-e)*m,'The random part also earns something.']],
+ h:'(1 − ε) × best value + ε × plain average.',s:`<p>$${r(1-e)}\\times${m}+${e}\\times\\tfrac{${s}}{${n}}=${r(y)}$</p>`}});
+// two tables
+nm('p_lucky',[[[5,9],[5,6],.2],[[4,6,8],[4,5,5],.3],[[3,1],[1,2],.4]],(E,V,e)=>{const n=E.length,k=E.indexOf(Math.max(...E)),m=L=>L.reduce((a,b)=>a+b)/n,y=(1-e)*(E[k]-V[k])+e*(m(E)-m(V)),bv=Math.max(...V);return{
+ q:`<p>The estimates are $${E.join(',\\ ')}$ and the true values $${V.join(',\\ ')}$. The policy is epsilon-greedy with $\\varepsilon=${e}$. By how much does the agent overestimate the value of its choice?</p>`,a:y,
+ w:[[E[k]-V[k],'The random part of the policy counts as well.'],...(bv!==V[k]?[[(1-e)*(E[k]-bv)+e*(m(E)-m(V)),'The agent chooses by its estimates, not by the true values.']]:[]),[(1-e)*(E[k]-V[k]),'Add the random part.']],
+ h:'Same probabilities, two sets of values. Then subtract.',s:`<p>The agent prefers action ${k+1}. Believed: $${r(1-e)}\\times${E[k]}+${e}\\times${r(m(E),3)}=${r((1-e)*E[k]+e*m(E),3)}$. True: $${r(1-e)}\\times${V[k]}+${e}\\times${r(m(V),3)}=${r((1-e)*V[k]+e*m(V),3)}$. Difference: $${r(y,3)}$.</p>`}});
+nm('p_double',[[[3,8,5],[6,2,7],1,.5],[[9,4,1],[5,6,8],0,.9],[[2,3,7],[4,9,1],2,1]],(A,B,rw,g)=>{const i=A.indexOf(Math.max(...A)),y=rw+g*B[i];return{
+ q:`<p>In $s^\\prime$, $Q_1$ has the values $${A.join(',\\ ')}$ and $Q_2$ has $${B.join(',\\ ')}$. The reward is $${rw}$ and $\\gamma=${g}$. What is the target for $Q_1$?</p>`,a:y,
+ w:[[rw+g*Math.max(...A),'That is plain Q-learning with the first table.'],[rw+g*Math.max(...B),'The second table must not choose. It only judges.'],[rw+g*A[B.indexOf(Math.max(...B))],'That is the target for the second table.']],
+ h:'The first table chooses the action, the second one gives its value.',s:`<p>$Q_1$ chooses action ${i+1}, and $Q_2$ gives it $${B[i]}$. The target is $${rw}+${g}\\times${B[i]}=${r(y)}$.</p>`}});
+nm('p_dexp',[[[1,9],[4,2],.2],[[5,2,3],[1,4,7],.3],[[0,6],[8,3],.5]],(A,B,e)=>{const n=A.length,i=A.indexOf(Math.max(...A)),m=B.reduce((a,b)=>a+b)/n,y=(1-e)*B[i]+e*m;return{
+ q:`<p>$Q_1$ has the values $${A.join(',\\ ')}$ and $Q_2$ has $${B.join(',\\ ')}$ in $s^\\prime$. $\\varepsilon=${e}$. Which average does Double Expected SARSA put into the target for $Q_1$?</p>`,a:y,
+ w:[[B[i],'That is Double Q-learning. The other actions have a probability too.'],[(1-e)*Math.max(...B)+e*m,'The first table decides which action is the best.'],[(1-e)*A[i]+e*A.reduce((a,b)=>a+b)/n,'Take the values from the second table.']],
+ h:'Probabilities from the first table, values from the second.',s:`<p>Action ${i+1} is the best in $Q_1$. So $${r(1-e)}\\times${B[i]}+${e}\\times${r(m,3)}=${r(y,3)}$.</p>`}});
+multi('p_half','What is true for Double Q-learning?',[
+ ['Each step updates only one of the two tables.',1,''],['It needs twice as many steps in the environment for every update.',0,'One step gives one update, as before.'],['Choosing and judging the best action are done by different tables.',1,''],['It guarantees that the estimates are exactly right.',0,'They can be a little too low for a while.'],['The behaviour may use the sum of both tables.',1,'']],
+ 'What do the two tables do in one step?','One table chooses, the other judges, and a coin decides which one is updated.');
 };

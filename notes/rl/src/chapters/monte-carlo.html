@@ -100,6 +100,47 @@
 {{Q:backups}}
 </section>
 
+<section id="practice">
+<h2>Worked problems</h2>
+<p>Try each problem on paper before you open the solution. The question after it is the same kind with a twist.</p>
+
+<h3 id="p-visit">First visit and every visit</h3>
+<p>Each row is one episode: state, reward, state, reward, and so on. There is no discount. What is $V(A)$ with every visit, and with first visits only?</p><div class="scroll"><table class="nums"><thead><tr><th></th><th>State</th><th>Reward</th><th>State</th><th>Reward</th><th>State</th><th>Reward</th></tr></thead><tbody><tr><th>1</th><td>B</td><td>1</td><td>A</td><td>−1</td><td>B</td><td>0</td></tr><tr><th>2</th><td>A</td><td>1</td><td>B</td><td>2</td><td>A</td><td>2</td></tr><tr><th>3</th><td>B</td><td>1</td><td>A</td><td>−1</td><td>B</td><td>−1</td></tr><tr><th>4</th><td>B</td><td>−1</td><td>B</td><td>2</td><td>B</td><td>0</td></tr><tr><th>5</th><td>A</td><td>−1</td><td>A</td><td>1</td><td>A</td><td>3</td></tr></tbody></table></div>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>For every A, add all rewards from there to the end of the row.</li><li>Episode 1: $-1+0=-1$. Episode 2: $1+2+2=5$ and $2$. Episode 3: $-1-1=-2$. Episode 4 has no A. Episode 5: $-1+1+3=3$, then $1+3=4$, then $3$.</li><li>Every visit: $(-1+5+2-2+3+4+3)/7=14/7=2$.</li><li>First visits: $(-1+5-2+3)/4=1.25$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Divide by the number of returns that you added, not by the number of episodes. Episode 4 does not count for A at all.</p></div>
+{{Q:p_visit}}
+
+<h3 id="p-discount">With a discount</h3>
+<p>A fixed policy gives three episodes, and $\gamma=0.9$. What is $V(s_1)$ with every visit?</p><ul><li>$s_1,\ 4,\ s_2,\ 2,\ s_1,\ 6,\ s_3,\ 6$, end</li><li>$s_1,\ 3,\ s_3,\ 8$, end</li><li>$s_1,\ 7,\ s_3,\ 6$, end</li></ul>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Work from the back of each episode with $G=R+0.9\,G_{\text{next}}$.</li><li>Episode 1: $6$, then $6+5.4=11.4$ (second $s_1$), then $2+10.26=12.26$, then $4+11.034=15.034$ (first $s_1$).</li><li>Episode 2: $3+0.9\times8=10.2$. Episode 3: $7+0.9\times6=12.4$.</li><li>Average: $(15.034+11.4+10.2+12.4)/4=12.26$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>One pass from the back gives the returns of all states in the episode. Starting at the front, you compute the same tail again and again.</p></div>
+{{Q:p_discount}}
+
+<h3 id="p-ten">Ten rounds in one state</h3>
+<p>There is one state. On each step you stay in it or the episode ends, and every step pays $1$. There is no discount. You see one episode with $10$ steps. What do the two methods estimate?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>First visit: only the return from the start counts. It is $10$.</li><li>Every visit: the state is visited ten times, with returns $10,9,8,\dots,1$.</li><li>Their average is $55/10=5.5$.</li><li>If you end with probability $1-p$ on each step, the true value is $1/(1-p)$. The first estimate is right on average. The second is too low on average, and this bias disappears with many episodes.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Every visit is biased, but it is not useless. It uses more data, and its error is often smaller.</p></div>
+{{Q:p_ten}}
+
+<h3 id="p-goal">A prize at the end</h3>
+<p>A robot walks on a grid. The step into the goal pays $10$, and all other steps pay $0$. With $\gamma=0.9$, estimate the value of cell $(1,1)$ from these episodes.</p><ul><li>$(0,0)\to(0,1)\to(1,1)\to(2,1)\to$ goal</li><li>$(0,0)\to(1,0)\to(1,1)\to(1,2)\to$ goal</li><li>$(0,0)\to(1,0)\to(2,0)\to(2,1)\to$ goal</li></ul>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Find the episodes that visit $(1,1)$: the first and the second.</li><li>From $(1,1)$ the rewards are $0$ and then $10$. The return is $0+0.9\times10=9$ in both.</li><li>The estimate is $(9+9)/2=9$. The third episode says nothing about this cell.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Count the steps after the visit, with the first one undiscounted. Two steps to the goal give one factor of $\gamma$, not two.</p></div>
+{{Q:p_goal}}
+
+<h3 id="p-which">Which states learn something?</h3>
+<p>There are six states and a terminal state. One episode goes $S_1\to S_3\to S_5\to S_2\to$ end. Which values can a Monte Carlo method update? Which ones could TD(0) have updated after the first two steps?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Monte Carlo needs the return from a state. After the end it is known for every state that was visited: $S_1$, $S_3$, $S_5$ and $S_2$.</li><li>$S_4$ and $S_6$ did not occur, so nothing is learned about them.</li><li>After two steps the agent has seen $S_1\to S_3\to S_5$. TD(0) could already have updated $S_1$ and $S_3$. Monte Carlo could have updated nothing.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>A visit counts and not a neighbourhood. In a table, an update of $S_3$ changes nothing for the states next to it.</p></div>
+{{Q:p_which}}
+
+<h3 id="p-compare2">Who bootstraps, who samples?</h3>
+<p>Fill the table for dynamic programming (DP), Monte Carlo (MC) and TD: does the method use its own estimates in the target, does it use samples, and does it need a model?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>DP uses the equation $v(s)=\sum\dots[r+\gamma v(s^\prime)]$. There is an estimate in the target, all branches are averaged with their probabilities, and so a model is needed.</li><li>MC uses the return that was really observed. There is no estimate in the target and no model.</li><li>TD uses one observed step and then its own estimate. It does both, bootstrapping and sampling.</li><li>In short: DP bootstraps, MC samples, TD does both.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>A backup over all next states is called a full or expected backup. MC and TD follow a single branch, so both use sample backups.</p></div>
+{{Q:p_compare2}}
+</section>
+
 <section id="cases">
 <h2>Where it began</h2>
 <h3 id="story">A game of patience in 1946</h3>

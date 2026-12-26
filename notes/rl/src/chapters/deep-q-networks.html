@@ -111,6 +111,47 @@ $$\text{push}=\begin{cases}\delta&\text{if }|\delta|\le1\\ \pm1&\text{otherwise}
 <tr><td>Steps in a row are alike</td><td>replay buffer</td></tr><tr><td>The target moves</td><td>target network</td></tr><tr><td>The maximum is too high</td><td>Double DQN</td></tr><tr><td>Actions often hardly matter</td><td>dueling network</td></tr><tr><td>Single errors are huge</td><td>Huber loss</td></tr></tbody></table></div>
 </section>
 
+<section id="practice">
+<h2>Worked problems</h2>
+<p>Try each problem on paper before you open the solution. The question after it is the same kind with a twist.</p>
+
+<h3 id="p-forward">A small network by hand</h3>
+<p>Two inputs, three hidden units with ReLU, two actions, no constants. The state is $(1,2)$. Find the hidden values, the two action values, and the probability of action 2 with $\varepsilon=0.08$.</p><div class="scroll"><table class="nums"><thead><tr><th></th><th>from input 1</th><th>from input 2</th><th>to action 1</th><th>to action 2</th></tr></thead><tbody><tr><th>Unit 1</th><td>3</td><td>−3</td><td>−3</td><td>−4</td></tr><tr><th>Unit 2</th><td>3</td><td>3</td><td>0</td><td>5</td></tr><tr><th>Unit 3</th><td>1</td><td>2</td><td>−1</td><td>−1</td></tr></tbody></table></div>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Hidden units before ReLU: $3-6=-3$, $3+6=9$, $1+4=5$.</li><li>ReLU turns the negative one into $0$: $(0,9,5)$. These are the learned features of the state.</li><li>Action 1: $0\times9-1\times5=-5$. Action 2: $5\times9-1\times5=40$.</li><li>Action 2 is the best, so its probability is $1-0.08+0.08/2=0.96$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Apply ReLU to the hidden units only. The outputs may be negative.</p></div>
+{{Q:p_forward}}
+
+<h3 id="p-size">Inputs, outputs and features</h3>
+<p>A game has $10$ actions. The state is coded by one grid of $11\times7$ tiles and by $5\times4$ overlapping circles. How many inputs and outputs does a DQN need? In a network with three layers (0, 1, 2), where are the features of the linear view?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Inputs: one for each tile and each circle, $77+20=97$.</li><li>Outputs: one for each action, so $10$. One pass gives all action values.</li><li>The last layer computes $\phi(s)^{\top}w_a$. So the features are the outputs of the last hidden layer, here layer 1.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>The action is not an input. If it were, you would need one pass for every action to find the largest value.</p></div>
+{{Q:p_size}}
+
+<h3 id="p-output">Why is the last layer linear?</h3>
+<p>Can a DQN have a sigmoid or a ReLU at the output?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>An action value is an expected return. It can be any real number, also negative or far above $1$.</li><li>A sigmoid only gives numbers between $0$ and $1$. A ReLU gives nothing below $0$.</li><li>So both cut away values that may be right. The output has to be linear.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>It is not a question of backpropagation. Both functions can be trained at the output. They simply have the wrong range.</p></div>
+{{Q:p_output}}
+
+<h3 id="p-targets">DQN and Double DQN</h3>
+<p>The reward is $1$ and $\gamma=0.9$. In $S^\prime$ the online network says $3,\ 8,\ 5$ and the target network says $4,\ 6,\ 7$. What are the two targets?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>DQN: the target network chooses and judges. $1+0.9\times7=7.3$.</li><li>Double DQN: the online network chooses. Its largest value is $8$, action 2.</li><li>The target network judges this action: $6$. Target: $1+0.9\times6=6.4$.</li><li>The target of Double DQN is never larger than that of DQN, because it cannot be more than the maximum.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>In the formula, look at the weights: $\theta^-$ inside the arg max means DQN, $\theta$ inside the arg max and $\theta^-$ outside means Double DQN.</p></div>
+{{Q:p_targets}}
+
+<h3 id="p-duel">Put the two branches together</h3>
+<p>A dueling network says $V=0$ and $A=(1,0)$ for two actions. What are the action values if you subtract the mean, and if you subtract the maximum? What changes if the network says $V=5$ and $A=(-4,-5)$ instead?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Mean: it is $0.5$. So $Q=(0.5,\,-0.5)$. The two values add up to $2V$.</li><li>Maximum: it is $1$. So $Q=(0,\,-1)$, and the best action has exactly the value $V$.</li><li>Second network without subtracting: $5-4=1$ and $5-5=0$, the same sums as before. So the two parts would not be fixed: $5$ can move from one branch to the other.</li><li>With subtracting the mean, the second network gives $5+(-4+4.5)=5.5$ and $4.5$. Now $V$ and $A$ have a clear meaning.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Subtracting does not change which action is best. Its purpose is to make the split into $V$ and $A$ unique.</p></div>
+{{Q:p_duel}}
+
+<h3 id="p-cure">Which cure for which problem?</h3>
+<p>Match: (1) consecutive samples are alike, (2) the target moves with every step, (3) the values are too high, (4) in many states the action hardly matters.</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>(1) Replay buffer. Random old steps are much less alike, and each step can be used several times.</li><li>(2) Target network. Its weights are copied only now and then, or changed slowly, so the target stays still for a while.</li><li>(3) Double DQN. One network chooses, the other judges.</li><li>(4) Dueling DQN. It learns the value of the state from every action. A bird that flies towards a distant gap is an example: for a long time, up and down are equally good.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>The target network does not replace the replay buffer, and neither of them makes the agent explore better.</p></div>
+{{Q:p_cure}}
+</section>
+
 <section id="cases">
 <h2>Where it was used</h2>
 <h3 id="story">Balloons that ride the wind</h3>

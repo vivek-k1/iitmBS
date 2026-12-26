@@ -93,4 +93,28 @@ nm('dueling',[[5,[1,3],0],[3,[2,0,-2,4],3],[-2,[6,0,0],1]],(V,A,i)=>{const q=V+A
 // real cases and interview
 mc('lesson',"Why were random changes added to the winds in the simulator?",[["To make the training faster",0,"It makes it harder and rather slower."],["So that the network learns to act when the forecast is wrong",1,"Above the ocean the forecast is always a bit wrong."],["Because recorded weather is not allowed",0,"It was used as well."],["To fill the replay buffer",0,"The buffer fills with any steps."]],"What is different in reality?","A network trained on exact winds would trust them. Varying what you do not know exactly is a common way to get from simulation to reality.");
 mc('first',"“How do you know that your DQN has learned something?” Which beginning is strongest?",[["“The loss has become small.”",0,"The target may be wrong, and the loss small all the same."],["“I test it without exploring in new episodes, over several runs, against a simple rule.”",1,"This measures what counts."],["“The epsilon has reached its final value.”",0,"That only means that time has passed."],["“One run got a record score.”",0,"One lucky run proves little."]],"What do you want to know: whether it fits its targets, or whether it acts well?","Judge the behaviour and not the loss, over several runs, because single runs differ a lot.");
+// worked problems: the same kind with a twist
+{const W=[[3,-3],[3,3],[1,2]],O=[[-3,-4],[0,5],[-1,-1]],H=s=>W.map(w=>Math.max(0,w[0]*s[0]+w[1]*s[1]));
+nm('p_forward',[[[0,1],1],[[1,0],0],[[2,1],1]],(s,a)=>{const h=H(s),raw=W.map(w=>w[0]*s[0]+w[1]*s[1]),y=h.reduce((q,x,i)=>q+x*O[i][a],0),z=raw.reduce((q,x,i)=>q+x*O[i][a],0);return{
+ q:`<p>The same network. What is the value of action $${a+1}$ in the state $(${s.join(',')})$?</p>`,a:y,
+ w:[[z,'You forgot ReLU. Negative hidden values become 0.'],[h.reduce((q,x,i)=>q+x*O[i][1-a],0),'That is the other action.'],[Math.max(0,y),'There is no ReLU at the output.']],
+ h:'Three hidden values first, negative ones become 0.',s:`<p>Hidden: $(${raw.join(',\\ ')})$ becomes $(${h.join(',\\ ')})$. Action ${a+1}: $${h.map((x,i)=>`${par(O[i][a])}\\times${x}`).join('+')}=${y}$.</p>`}});}
+nm('p_size',[[[4,6],[3,3],5],[[84,84],[0,0],18],[[10,10],[6,5],4]],([a,b],[c,d],n)=>{const y=a*b+c*d+n;return{
+ q:`<p>${c?`The state is coded by a grid of $${a}\\times${b}$ tiles and by $${c}\\times${d}$ circles.`:`The state is one grey picture with $${a}\\times${b}$ pixels, fed in directly.`} There are $${n}$ actions. How many inputs and outputs does the network have together?</p>`,a:y,
+ w:[[a*b+c*d,'Add one output for each action.'],[(a*b+c*d)*n,'The actions are outputs of the same network. Add, do not multiply.'],[a*b+c*d+1,'There is one output for each action, not one in total.']],
+ h:'One input per number in the code, one output per action.',s:`<p>$${a*b}${c?`+${c*d}`:''}$ inputs and $${n}$ outputs, together $${y}$.</p>`}});
+mc('p_output','In a game all rewards are −1. What happens with a ReLU at the output of the DQN?',[
+ ['Nothing, ReLU does not change the order of the actions.',0,'All true values are negative, and ReLU turns all of them into 0.'],['All action values become 0 or more, so the network cannot represent the right values.',1,'Every return is negative here.'],['The network learns faster.',0,'It cannot reach its targets at all.'],['The values become probabilities.',0,'That would need a softmax, and action values are not probabilities.']],
+ 'Which sign do the returns have?','If every step costs 1, all returns are negative. An output that is never below 0 cannot fit them.');
+nm('p_targets',[[[2,9,4],[5,1,6],0,.5,1],[[7,3,1],[2,8,4],3,.9,1],[[7,3,1],[2,8,4],3,.9,0]],(A,B,rw,g,dd)=>{const i=A.indexOf(Math.max(...A)),D=rw+g*B[i],N=rw+g*Math.max(...B),y=dd?D:N;return{
+ q:`<p>In $S^\\prime$ the online network says $${A.join(',\\ ')}$ and the target network says $${B.join(',\\ ')}$. The reward is $${rw}$ and $\\gamma=${g}$. What is the target of ${dd?'Double DQN':'DQN'}?</p>`,a:y,
+ w:[[dd?N:D,dd?'That is DQN.':'That is Double DQN.'],[rw+g*Math.max(...A),'The online network must not judge its own choice.']],
+ h:dd?'Online chooses, target judges.':'The target network does both.',s:dd?`<p>The online network prefers action ${i+1}. The target network gives it $${B[i]}$. So $${rw}+${g}\\times${B[i]}=${r(y)}$.</p>`:`<p>The largest value of the target network is $${Math.max(...B)}$. So $${rw}+${g}\\times${Math.max(...B)}=${r(y)}$.</p>`}});
+nm('p_duel',[[4,[1,2,6],2,0],[4,[1,2,6],1,1],[-1,[0,3],0,0]],(V,A,k,mx)=>{const m=A.reduce((a,b)=>a+b)/A.length,M=Math.max(...A),y=V+A[k]-(mx?M:m);return{
+ q:`<p>$V=${V}$ and $A=(${A.join(',\\ ')})$. The network subtracts the ${mx?'maximum':'mean'}. What is the value of action $${k+1}$?</p>`,a:y,
+ w:[[V+A[k]-(mx?m:M),mx?'You subtracted the mean.':'You subtracted the maximum.'],[V+A[k],'Subtract first.'],[A[k]-(mx?M:m),'Add the value of the state.']],
+ h:`State value plus advantage minus the ${mx?'largest':'average'} advantage.`,s:`<p>$${V}+(${A[k]}-${r(mx?M:m)})=${r(y)}$</p>`}});
+mc('p_cure','You switch off the target network but keep the replay buffer. What do you expect?',[
+ ['Consecutive samples become alike again.',0,'The buffer still mixes them.'],['Learning can become unstable, because each update also moves the target.',1,'The network chases its own output.'],['The agent stops exploring.',0,'Exploration comes from the behaviour policy.'],['The values become too low.',0,'If anything, they tend to be too high.']],
+ 'What does the target network keep still?','The prediction and the target then come from the same weights. A step towards the target shifts the target as well.');
 };

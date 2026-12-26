@@ -114,6 +114,35 @@ $$V(S_t)\leftarrow V(S_t)+\alpha\,\frac{\pi(A_t\mid S_t)}{\mu(A_t\mid S_t)}\,\bi
 {{Q:need}}
 </section>
 
+<section id="practice">
+<h2>Worked problems</h2>
+<p>Try each problem on paper before you open the solution. The question after it is the same kind with a twist.</p>
+
+<h3 id="p-cover">What must the behaviour do?</h3>
+<p>The target policy chooses action $a$ in state $s$ with probability $0.3$. There are four actions. What can you say about the probability $\mu(a\mid s)$ of the behaviour policy?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Whatever the target can do, the behaviour must do sometimes: $\pi(a\mid s)>0$ requires $\mu(a\mid s)>0$.</li><li>It does not have to be at least $0.3$. A small probability only means a large ratio $0.3/\mu$.</li><li>The target gives the remaining $0.7$ to other actions. So the behaviour must also choose at least one of them sometimes, and $\mu(a\mid s)$ cannot be $1$.</li><li>Together: $0<\mu(a\mid s)<1$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>The rule goes one way only. The behaviour may try actions that the target never takes. Their ratio is $0$.</p></div>
+{{Q:p_cover}}
+
+<h3 id="p-product">The weight of an episode</h3>
+<p>The target chooses left with $0.9$, the behaviour with $0.5$. An episode is left, left, right, and its return is $8$. A second episode is left, right, right with return $2$. What are the ordinary and the weighted estimate of the start value?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Ratio for left: $0.9/0.5=1.8$. For right: $0.1/0.5=0.2$.</li><li>Episode 1: $1.8\times1.8\times0.2=0.648$. Episode 2: $1.8\times0.2\times0.2=0.072$.</li><li>Ordinary: divide by the number of episodes. $(0.648\times8+0.072\times2)/2=2.664$.</li><li>Weighted: divide by the sum of the weights. $(0.648\times8+0.072\times2)/0.72=7.4$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>The return of an episode is multiplied by the product of all its ratios, not by their sum or average.</p></div>
+{{Q:p_product}}
+
+<h3 id="p-average">Which average is it?</h3>
+<p>You have a single episode with the weight $3$ and the return $5$. What do the two averages say? What does this tell you about their errors?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Ordinary: $3\times5/1=15$.</li><li>Weighted: $3\times5/3=5$. With one episode the weight cancels, and the estimate is the return itself.</li><li>Ordinary is right on average, but single estimates can lie far outside the returns that were seen. Its variance can be very large, even infinite.</li><li>Weighted is biased at first, towards the behaviour. The bias goes to $0$ with more data, and its estimates always stay between the smallest and the largest return.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Unbiased does not mean better. In practice the weighted average is usually preferred.</p></div>
+{{Q:p_average}}
+
+<h3 id="p-need">Who needs the ratios?</h3>
+<p>The data come from another policy. Which of these need importance sampling: Monte Carlo prediction for $\pi$, TD(0) for $v_\pi$, Q-learning, Expected SARSA with the target policy $\pi$?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Look at the target and ask which actions in it came from the behaviour.</li><li>Monte Carlo: all actions of the episode did. It needs the product of all ratios.</li><li>TD(0) for $v_\pi$: the one action that led to $R$ and $S^\prime$ did. It needs one ratio.</li><li>Q-learning and Expected SARSA update $Q(s,a)$ for the action that was taken. The next step is a maximum or an average that you compute yourself. They need no ratio.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Off-policy does not always mean importance sampling. With one-step updates of action values you can do without it.</p></div>
+{{Q:p_need}}
+</section>
+
 <section id="cases">
 <h2>What happened in practice</h2>
 <h3 id="story">A treatment nobody had tried</h3>

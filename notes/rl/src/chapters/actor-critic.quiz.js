@@ -108,4 +108,40 @@ mc('clip','A bad action has become more likely by mistake, with a ratio of 1.5. 
 // real cases and interview
 mc('lesson',"Why may the critic be slow, but not the actor?",[["The critic has less to compute",0,"It was the much larger network."],["The critic is needed only during training, the actor in every step on the machine",1,"So only the actor has to keep the time."],["The critic learns with a smaller step size",0,"That has nothing to do with speed."],["The actor has no weights",0,"It has, but few enough to be fast."]],"What runs on the real reactor?","On the reactor only the policy runs. Everything that helps to judge it can stay in the computer centre.");
 mc('first',"“Why does an actor need a critic?” Which beginning is strongest?",[["“Because two networks are better than one.”",0,"That is no reason."],["“So that it learns after every step whether things went better than expected, instead of waiting for a noisy total.”",1,"It gives the gain in time and in noise."],["“Because otherwise the actor cannot choose an action.”",0,"It can. The critic is needed only for learning."],["“The critic makes the actor unbiased.”",0,"It is the other way round: the critic brings bias."]],"What does REINFORCE have to put up with?","Without a critic, the actor waits for the end and gets all the noise. The price of the critic is a bias as long as it is wrong.");
+// worked problems: the same kind with a twist
+nm('p_acstep',[[2,0,3,.5,.4,2,0],[1,6,-2,.5,.1,4,1],[5,3,0,1,.5,2,0]],(v,n,rw,g,a,k,own)=>{const d=rw+g*n-v,p=1/k,y=own?a*d*(1-p):-a*d*p;return{
+ q:`<p>$\\hat v(S)=${v}$, $\\hat v(S^\\prime)=${n}$, the reward is $${rw}$, $\\gamma=${g}$ and $\\alpha_\\theta=${a}$. The softmax policy has $${k}$ actions with equal preferences. By how much does the preference of ${own?'the action that was taken':'an action that was not taken'} change?</p>`,a:y,
+ w:[[own?-a*d*p:a*d*(1-p),own?'That is for an action that was not taken.':'That is for the action that was taken.'],[d,'That is the TD error.'],[a*d,'Multiply by the gradient of the logarithm.']],
+ h:'TD error, then step size × error × (1 − π) or (−π).',s:`<p>$\\delta=${rw}+${g}\\times${n}-${v}=${r(d)}$. Change: $${a}\\times${par(d)}\\times(${own?`1-${r(p)}`:`-${r(p)}`})=${r(y)}$.</p>`}});
+mc('p_which2','What makes a method with a learned value an actor-critic method, in the strict sense?',[
+ ['The value is subtracted as a baseline.',0,'REINFORCE with a baseline does this as well.'],['The value of a later state is part of the target.',1,'The critic then replaces the rest of the return.'],['It uses two step sizes.',0,'REINFORCE with a baseline also has two.'],['The policy has probabilities.',0,'All policy gradient methods here have them, except DPG.']],
+ 'Where does bootstrapping happen?','With only a baseline, the target is the full return. The critic judges only when its value for a later state enters the target.');
+multi('p_order2','Which orders are possible for one round? (1) update the critic, (2) update the actor, (3) act and observe, (4) compute the error.',[
+ ['3, 1, 4, 2',1,'The better critic judges.'],['3, 4, 1, 2',1,'One error for both.'],['1, 2, 3, 4',0,'There is nothing to learn from before the first step.'],['3, 2, 4, 1',0,'The actor needs the error first.'],['3, 4, 2, 1',1,'One error for both, the actor goes first.']],
+ 'What does each step need?','(3) gives the data, and (2) needs the error from (4). The place of (1) is free, as long as it follows (3).');
+nm('p_adv',[[[1,3],[2,2],6,.5,0],[[4,0],[5,1],2,.5,0],[[0,10],[1,4],0,.9,1]],(R,V,L,g,end)=>{const G2=R[1]+g*(end?0:L),G1=R[0]+g*G2,y=G1-V[0],o=R[0]+g*V[1]-V[0];return{
+ q:`<p>Two steps with the rewards $${R.join(',\\ ')}$. The critic gives the two states $${V.join(',\\ ')}$. ${end?'After the second step the episode ends.':`The state after them has the value $${L}$.`} $\\gamma=${g}$. What is the signal for the first step, with both real rewards?</p>`,a:y,
+ w:[[o,'That is the one-step error.'],[G1,'Subtract the critic’s value of the first state.'],...(end?[]:[[R[0]+g*R[1]-V[0],'Add the value of the last state, discounted twice.']])],
+ h:'From the back: value, reward, reward. Then subtract the value of the first state.',s:`<p>$${R[1]}${end?'':`+${g}\\times${L}`}=${r(G2)}$, then $${R[0]}+${g}\\times${r(G2)}=${r(G1)}$, minus $${V[0]}$ gives $${r(y)}$.</p>`}});
+multi('p_trade2','What is the effect of replacing the return $G_t$ by the TD target $R+\\gamma\\hat v(S^\\prime)$?',[
+ ['The variance of the gradient falls.',1,''],['The variance of the gradient rises.',0,'There is less chance in one step than in many.'],['A bias can appear.',1,'The critic is only an estimate.'],['The agent can learn after every step.',1,''],['The policy becomes deterministic.',0,'This has nothing to do with the target.']],
+ 'One random step instead of many, but with an estimate in it.','Less noise and faster updates, paid for with a possible bias.');
+mc('p_workers','Why do A3C and A2C work without a replay buffer?',[
+ ['They use a target network instead.',0,'The buffer and the target network solve different problems.'],['Several workers in different situations give a mixture of steps.',1,'So the steps of one update are not alike.'],['Their networks are small.',0,'The size does not matter here.'],['They do not use a critic.',0,'The “AC” stands for actor-critic.']],
+ 'What does the buffer do for DQN?','The buffer mixes old steps so that they are not alike. Many workers at different places give the same effect with fresh steps.');
+nm('p_dpg',[[[2,1],4,.01,[1,0],0],[[-1,3],2,.1,[0,1],1],[[.5,2],-4,.05,[2,2],1]],(m,q,a,th,i)=>{const y=th[i]+a*m[i]*q;return{
+ q:`<p>$\\nabla_\\theta\\mu_\\theta(s)=(${m.join(',\\,')})$, $\\nabla_a\\hat q=${q}$ at the action of the actor, $\\theta=(${th.join(',\\,')})$ and $\\alpha=${a}$. What is weight number $${i+1}$ after one DPG step?</p>`,a:y,
+ w:[[th[i]-a*m[i]*q,'The actor climbs. Add the step.'],[th[i]+a*m[i],'Multiply by the slope of the critic.'],[a*m[i]*q,'That is the change. Add it to the old weight.']],
+ h:'Old weight + step size × slope of the actor × slope of the critic.',s:`<p>$${th[i]}+${a}\\times${par(m[i])}\\times${par(q)}=${r(y)}$</p>`}});
+nm('p_slow',[[.01,5,3],[.1,-1,2],[.005,10,0]],(t,o,c)=>({
+ q:`<p>The online weight is $${o}$, the slow copy has $${c}$, and $\\tau=${t}$. What is the copy after one update? Give three decimals.</p>`,a:t*o+(1-t)*c,tol:.0011,
+ w:[[(1-t)*o+t*c,'You swapped the weights. τ belongs to the online weight.'],[o,'That would be a full copy.'],[c+t*o,'The old value keeps only the share 1 − τ.']],
+ h:'τ × online + (1 − τ) × copy.',s:`<p>$${t}\\times${par(o)}+${r(1-t,3)}\\times${c}=${f3(t*o+(1-t)*c)}$</p>`}));
+multi('p_ddpg','A DDPG agent learns badly. Which of these are typical reasons?',[
+ ['The step sizes or the noise are badly chosen.',1,'DDPG is sensitive to such numbers.'],['The critic’s values are too high.',1,'The actor looks for the action that the critic likes best, mistakes included.'],['Nobody added noise to the actions.',1,'Then it hardly explores.'],['The actions are continuous.',0,'This is what it was made for.'],['The dynamics of the environment cannot be differentiated.',0,'They are never differentiated.']],
+ 'Think of tuning, overestimation and exploration.','DDPG needs careful tuning and noise, and it shares the optimism of Q-learning.');
+nm('p_clip',[[.5,.55,3,.2],[.2,.1,4,.2],[.5,.8,1,.1]],(o,n,A,e)=>{const q=n/o,c=Math.min(1+e,Math.max(1-e,q)),y=Math.min(q*A,c*A);return{
+ q:`<p>The old probability of an action was $${o}$, the new one is $${n}$. The advantage is $${A}$ and $\\epsilon=${e}$. What does PPO count for this sample?</p>`,a:y,
+ w:[[c*A,'PPO takes the smaller of the two numbers.'],[q*A,'The ratio is above the limit, so it is clipped.'],[q,'That is the ratio. Multiply by the advantage.'],[A,'Multiply by the ratio.']],
+ h:'Ratio, clipped ratio, both times the advantage. Then the smaller one.',s:`<p>Ratio $${r(q)}$, clipped $${r(c)}$. $\\min(${r(q*A)},\\ ${r(c*A)})=${r(y)}$.</p>`}});
 };

@@ -76,6 +76,65 @@ $$Q\leftarrow(1-\alpha)\,Q+\alpha\,\big[\,R+\gamma\max_a Q(S',a)\,\big]$$
 {{Q:tables}}
 </section>
 
+<section id="practice">
+<h2>Worked problems</h2>
+<p>Try each problem on paper before you open the solution. The question after it is the same kind with a twist.</p>
+
+<h3 id="p-q">The update, forwards and backwards</h3>
+<p>$Q(s,a)=8$, the reward is $6$, the largest value in $s^\prime$ is $14$, and $\gamma=0.85$. What is the new value for $\alpha=0.2$? Which $\alpha$ would have given $10.97$?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Target: $6+0.85\times14=17.9$. Error: $17.9-8=9.9$.</li><li>For $\alpha=0.2$: $8+0.2\times9.9=9.98$.</li><li>Backwards: the value moved by $10.97-8=2.97$, so $\alpha=2.97/9.9=0.3$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>If $s^\prime$ is terminal, there is nothing behind the reward. Then the target is only $6$, whatever stands in the table.</p></div>
+{{Q:p_q}}
+
+<h3 id="p-same">Two ways to write it</h3>
+<p>Which of these are Q-learning? $Q$ alone is short for $Q(s,a)$.</p><ul><li>(a) $Q\leftarrow(1-\alpha)\,Q+\alpha\,[r+\gamma\max_{a^\prime}Q(s^\prime,a^\prime)]$</li><li>(b) $Q\leftarrow Q+\alpha\,[r+\gamma\max_{a^\prime}Q(s,a^\prime)-Q]$</li><li>(c) $Q\leftarrow Q+\alpha\,[r+\gamma\,Q(s^\prime,a^\prime)-Q]$</li><li>(d) $Q\leftarrow Q+\alpha\,[r+\gamma\max_{a^\prime}Q(s^\prime,a^\prime)-Q]$</li></ul>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>(d) is the usual form.</li><li>(a) is the same: multiply (d) out and collect the terms with $Q(s,a)$. The new value is a mix of old value and target.</li><li>(b) looks at the best action in the old state $s$. It must be the next state.</li><li>(c) uses the action that was chosen. That is SARSA.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Check two things: the next state under the maximum, and a weight of $1-\alpha$ on the old value.</p></div>
+{{Q:p_same}}
+
+<h3 id="p-behave">What may the behaviour be?</h3>
+<p>An agent learns with Q-learning, but it always chooses its actions at random with equal probability. Every pair of state and action occurs again and again, and the step sizes are suitable. What does $Q$ converge to? And if it follows one deterministic policy all the time?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>The maximum in the target belongs to the greedy policy. What the agent does itself decides only which pairs are updated.</li><li>With random behaviour all pairs keep being updated. So $Q$ converges to $q_*$, not to the values of the random policy.</li><li>No importance ratios are needed, since the target never uses the action that the behaviour chose next.</li><li>With one deterministic policy, only one action per state is ever tried. The other entries stay at their starting values. There is no guarantee any more.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>The behaviour does not have to be epsilon-greedy. It must only try every action in every state without end.</p></div>
+{{Q:p_behave}}
+
+<h3 id="p-onoff">On-policy or off-policy?</h3>
+<p>Sort these methods: SARSA, Q-learning, Expected SARSA with the policy that it follows, Double Q-learning, DQN.</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Ask one question: does the target belong to the policy that chooses the actions?</li><li>SARSA: yes, it uses the chosen action. Expected SARSA: yes, it averages with the probabilities of the same policy. Both are on-policy.</li><li>Q-learning, Double Q-learning and DQN use a greedy action in the target while the agent explores. All three are off-policy.</li><li>Expected SARSA can also be used off-policy, if it averages with another policy. With a greedy one it becomes Q-learning.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>If $\varepsilon=0$, behaviour and target of Q-learning are the same policy. But then the agent no longer explores.</p></div>
+{{Q:p_onoff}}
+
+<h3 id="p-expected">Expected SARSA</h3>
+<p>In $s^\prime$ there are four actions with the values $2,\ 6,\ 6,\ 1$. The policy is epsilon-greedy with $\varepsilon=0.2$ and splits ties equally. What does Expected SARSA put behind $\gamma$? When is it worth the extra work?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>Every action gets $0.2/4=0.05$. The two best share $0.8$, so they get $0.4$ more each: $0.05,\ 0.45,\ 0.45,\ 0.05$.</li><li>Average: $0.05\times2+0.45\times6+0.45\times6+0.05\times1=5.55$. This is $v_\pi(s^\prime)$ for the current estimates.</li><li>SARSA would use $2$, $6$ or $1$, depending on chance. The average removes this noise.</li><li>So it helps most when the choice of the next action varies a lot. It costs a sum over all actions in each step.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>The average is over the actions in $s^\prime$. The next state itself is still a sample. Only dynamic programming averages over the next states too.</p></div>
+{{Q:p_expected}}
+
+<h3 id="p-lucky">How much too high?</h3>
+<p>In a state the estimates are $12,\ 14,\ 17$, but the true values are $10,\ 12,\ 14$. The policy is epsilon-greedy with $\varepsilon=0.2$. By how much does the agent overestimate the value of its own next choice?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>What it believes: $0.8\times17+0.2\times\tfrac{12+14+17}{3}=13.6+2.867\approx16.467$.</li><li>What is true, for the same choices: $0.8\times14+0.2\times\tfrac{10+12+14}{3}=11.2+2.4=13.6$.</li><li>The difference is $2.867$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Use the same probabilities for both. The best action is chosen from the estimates, also when you add up the true values.</p></div>
+{{Q:p_lucky}}
+
+<h3 id="p-double">Double Q-learning with two next states</h3>
+<p>An action leads to $x$ with probability $0.6$ and reward $1$, and to $y$ with probability $0.4$ and reward $3$. $\gamma=0.9$. What is the expected target for $Q_1$?</p><div class="scroll"><table class="nums"><thead><tr><th>Action</th><th>$Q_1(x)$</th><th>$Q_2(x)$</th><th>$Q_1(y)$</th><th>$Q_2(y)$</th></tr></thead><tbody><tr><th>1</th><td>1</td><td>3</td><td>2</td><td>4</td></tr><tr><th>2</th><td>4</td><td>2</td><td>5</td><td>1</td></tr><tr><th>3</th><td>2</td><td>5</td><td>3</td><td>6</td></tr></tbody></table></div>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>$Q_1$ chooses. In $x$ its largest value is $4$, so it takes action 2. In $y$ it is $5$, action 2 again.</li><li>$Q_2$ judges these choices: $2$ in $x$ and $1$ in $y$.</li><li>Targets: $1+0.9\times2=2.8$ and $3+0.9\times1=3.9$.</li><li>Average: $0.6\times2.8+0.4\times3.9=3.24$. Plain Q-learning with $Q_1$ would have $0.6\times4.6+0.4\times7.5=5.76$.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Do not take the maximum of $Q_2$. It only looks up the action that $Q_1$ has chosen.</p></div>
+{{Q:p_double}}
+
+<h3 id="p-dexp">Double Expected SARSA</h3>
+<p>In $s^\prime$, $Q_1$ has the values $6,\ 2,\ 4$ and $Q_2$ has $3,\ 7,\ 5$. The reward was $2$, $\gamma=0.9$, $\alpha=0.1$ and $\varepsilon=0.3$. $Q_1(s,a)=4$. Update $Q_1$.</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>$Q_1$ gives the policy: action 1 is the best, so the probabilities are $0.8,\ 0.1,\ 0.1$.</li><li>$Q_2$ gives the values: $0.8\times3+0.1\times7+0.1\times5=3.6$.</li><li>Target: $2+0.9\times3.6=5.24$. New value: $4+0.1(5.24-4)=4.124$.</li><li>With $\varepsilon=0$ only action 1 counts. Then the target is $2+0.9\times3=4.7$, the one of Double Q-learning.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Two tables have two jobs. The probabilities come from one table and the values from the other.</p></div>
+{{Q:p_dexp}}
+
+<h3 id="p-half">Which table gets the update?</h3>
+<p>In one line, Double Q-learning says: with probability $0.5$ do $a^*\leftarrow\arg\max_a Q_1(s^\prime,a)$ and move $Q_1(s,a)$ towards $r+\gamma Q_2(s^\prime,a^*)$. What does the other half do, how is the next action chosen, and why does it help?</p>
+<details class="more"><summary>Solution, step by step</summary><ol class="steps"><li>The other half swaps the roles: $Q_2$ chooses, $Q_1$ judges, and $Q_2(s,a)$ is updated.</li><li>The behaviour uses both tables, for example epsilon-greedy with $Q_1+Q_2$.</li><li>The two tables learn from different steps, so their errors are nearly independent. An action that looks too good in $Q_1$ by luck does not look too good in $Q_2$ for the same reason.</li><li>So choosing and judging no longer share the same mistake. That removes the systematic error upwards.</li></ol></details>
+<div class="warn"><h4>Common mistake</h4><p>Double Q-learning does not learn twice as fast. Each step updates one table only. And its estimates can even be a little too low.</p></div>
+{{Q:p_half}}
+</section>
+
 <section id="cases">
 <h2>Where it was used</h2>
 <h3 id="story">Four lifts, ten floors</h3>
