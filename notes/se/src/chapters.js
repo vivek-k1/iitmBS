@@ -54,4 +54,8 @@ module.exports=[
  intro:'[[How does a new version reach the users safely, where does it run, and how do you notice that it hurts? ~~ Naya version users tak surakshit kaise pahunchta hai, kahan chalta hai, aur kaise pata chalta hai ki dikkat ho rahi hai?]]',
  groups:[['Releasing',['environments','strategies']],['Running it',['hosting','ci','monitoring']],review],
  demos:{'d-deploy':'The new version has a bug'}}},
-{slug:'week-11',title:'Week 11: Teams and engineers',line:'Team roles, communication and decisions.',tex:'\\text{team}'}];
+{slug:'week-11',title:'Week 11: Teams and engineers',line:'Team roles, communication and decisions.',tex:'\\text{team}',ready:{
+ desc:'Software engineering week 11 in English and Hinglish: the roles in a software company, macro and micro decisions, conceptual integrity and tools for sharing knowledge.',
+ intro:'[[Who does what, which decisions deserve long talks, and how does a team keep what it knows? ~~ Kaun kya karta hai, kin faislon par lambi baat banti hai, aur team jo jaanti hai use kaise sambhalti hai?]]',
+ groups:[['People',['roles']],['Choices',['decisions','sharing']],review],
+ demos:{'d-role':'Whose job is it?'},lib:['sorter.js']}}];
