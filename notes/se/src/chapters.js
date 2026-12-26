@@ -38,7 +38,11 @@ module.exports=[
  intro:'[[Something is wrong: how do you find it, how do you measure how tangled the code is, and how do you keep it readable? ~~ Kuch galat hai: kaise dhoondhoge, code kitna uljha hai ye kaise naapoge, aur use padhne layak kaise rakhoge?]]',
  groups:[['Debugging',['debugging']],['Code quality',['metrics','clean']],review],
  demos:{'d-debug':'Which way do you take?','d-cc':'Count the paths of a function'},lib:['sorter.js']}},
-{slug:'week-8',title:'Week 8: Architecture and patterns',line:'Architecture styles, SOLID and design patterns.',tex:'\\text{SOLID}'},
+{slug:'week-8',title:'Week 8: Architecture and patterns',line:'Architecture styles, SOLID and design patterns.',tex:'\\text{SOLID}',ready:{
+ desc:'Software engineering week 8 in English and Hinglish: architecture styles, the SOLID principles and design patterns such as factory, builder, adapter, facade, observer and strategy.',
+ intro:'[[How are the big parts arranged, how do you judge a class, and which standard answer fits a repeating problem? ~~ Bade hisse kaise sajaye jaate hain, class ko kaise jaanchte hain, aur baar-baar aane wali mushkil ka kaunsa standard jawab hai?]]',
+ groups:[['Architecture',['architecture']],['Principles',['solid']],['Patterns',['patterns','factory']],review],
+ demos:{'d-solid':'Which letter is broken?','d-pattern':'Name the pattern','d-factory':'A new way to pay'},lib:['sorter.js']}},
 {part:'End term: weeks 9 to 12'},
 {slug:'week-9',title:'Week 9: Software testing',line:'Levels, black box, white box and TDD.',tex:'\\text{test}'},
 {slug:'week-10',title:'Week 10: Deployment and monitoring',line:'Deployment strategies, hosting, continuous integration and monitoring.',tex:'\\text{CI}'},
