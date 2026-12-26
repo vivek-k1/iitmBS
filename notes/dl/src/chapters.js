@@ -1,0 +1,23 @@
+// The weeks in reading order. A week with `ready` needs chapters/<slug>.html, .js, .quiz.js and .sheet.js. The slug week-N links it to the week wise past questions.
+const review=['Review',['cheat','check']];
+module.exports=[
+{part:'Weeks 1 to 4'},
+{slug:'week-1',title:'Week 1: From neuron to perceptron',line:'The MP neuron, the perceptron, its learning rule, XOR and networks of perceptrons.',tex:'y=1\\ \\text{if}\\ \\mathbf{w}\\cdot\\mathbf{x}\\ge 0',ready:{
+ desc:'Deep learning week 1 in English and Hinglish: McCulloch-Pitts neuron, perceptron, error surface, perceptron learning algorithm, XOR and linear separability, networks of perceptrons, with demos.',
+ intro:'[[A neuron that adds up its inputs and fires above a limit. This week builds that idea, teaches it to learn, and finds what it cannot do. ~~ Ek neuron jo inputs jodta hai aur limit ke upar fire karta hai. Ye week wo idea banata hai, use seekhna sikhata hai, aur dikhata hai ki wo kya nahi kar sakta.]]',
+ groups:[['One neuron',['neuron','perceptron']],['Learning',['pla']],['Limits',['xor','network']],['Exam numbers',['numericals']],review],
+ demos:{'d-mp':'Set the threshold','d-pla':'Train a perceptron'}}},
+{slug:'week-2',title:'Week 2: Sigmoid neurons and gradient descent',line:'Smooth neurons, the loss, gradient descent and universal approximation.',tex:'w\\leftarrow w-\\eta\\,\\nabla L'},
+{slug:'week-3',title:'Week 3: Feedforward networks and backpropagation',line:'Layers, loss, and the chain rule that gives every gradient.',tex:'\\frac{\\partial L}{\\partial w}'},
+{slug:'week-4',title:'Week 4: Variants of gradient descent',line:'Momentum, Nesterov, stochastic and mini-batch descent.',tex:'v_t=\\gamma v_{t-1}+\\eta\\nabla L'},
+{part:'Weeks 5 to 8'},
+{slug:'week-5',title:'Week 5: Adaptive learning rates',line:'AdaGrad, RMSProp, Adam and learning-rate schedules.',tex:'\\text{Adam}'},
+{slug:'week-6',title:'Week 6: Regularization',line:'Overfitting, bias and variance, L2, early stopping and dropout.',tex:'L+\\tfrac{\\lambda}{2}\\|w\\|^2'},
+{slug:'week-7',title:'Week 7: Pre-training and activation functions',line:'Why non-linearity, sigmoid, tanh, ReLU and its relatives.',tex:'\\max(0,x)'},
+{slug:'week-8',title:'Week 8: CNNs',line:'Convolution, pooling, LeNet to ResNet, and what a CNN looks at.',tex:'\\text{conv}'},
+{part:'Weeks 9 to 12'},
+{slug:'week-9',title:'Week 9: Words as vectors',line:'One-hot, co-occurrence, SVD, word2vec and GloVe.',tex:'\\text{word2vec}'},
+{slug:'week-10',title:'Week 10: Remembering sequences',line:'RNN, BPTT, vanishing gradients, LSTM and GRU.',tex:'h_t=f(h_{t-1},x_t)'},
+{slug:'week-11',title:'Week 11: Encoder-decoder and attention',line:'Encoder-decoder, the bottleneck and attention.',tex:'\\alpha_{t,j}'},
+{slug:'week-12',title:'Week 12: Transformers',line:'Self-attention, query-key-value, multi-head attention and positions.',tex:'\\text{softmax}\\!\\left(\\tfrac{QK^T}{\\sqrt{d}}\\right)V'}
+];

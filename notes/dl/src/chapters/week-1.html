@@ -1,0 +1,84 @@
+
+<!-- Own text and examples. -->
+<section id="neuron">
+<h2>The MP neuron</h2>
+<p>[[A biological neuron collects signals from many others and fires when enough of them arrive together. McCulloch and Pitts turned this into the simplest model: inputs are 0 or 1, the neuron adds them, and it outputs 1 if the sum reaches a threshold. ~~ Asli neuron kai doosre neurons se signal leta hai aur jab kaafi signal ek saath aaye tab fire karta hai. McCulloch aur Pitts ne ise sabse seedha model bana diya: inputs 0 ya 1, neuron unhe jodta hai, aur sum threshold tak pahunche to output 1.]]</p>
+<div class="key">$$y=\begin{cases}1&\sum_i x_i\ge\theta\\0&\text{otherwise}\end{cases}$$</div>
+<div class="ex ana"><h4>[[Comparison: the society gate ~~ Misaal: society ka gate]]</h4><p>[[A guard opens the gate when enough residents say yes. With threshold 1, one yes is enough (OR). With threshold equal to the number of residents, everybody must agree (AND). The guard never changes his rule, you set it by hand. ~~ Guard tab gate kholta hai jab kaafi residents haan kahen. Threshold 1 ho to ek haan kaafi hai (OR). Threshold residents ki ginti ke barabar ho to sabki haan chahiye (AND). Guard apna rule khud nahi badalta, tum haath se tay karte ho.]]</p></div>
+<p>[[An input can also be inhibitory: if it is 1, the output is forced to 0, whatever the rest says. A NOT gate is one inhibitory input. ~~ Input inhibitory bhi ho sakta hai: wo 1 ho to baaki kuch bhi ho, output 0. NOT gate matlab ek inhibitory input.]]</p>
+<div class="demo" id="d-mp"><h4>[[Set the threshold ~~ Threshold tay karo]]</h4><p class="hint">[[Three inputs. Move the threshold and see which gate you get. ~~ Teen inputs. Threshold hilao aur dekho kaunsa gate banta hai.]]</p><div class="body"></div></div>
+<p>[[Limits of the MP neuron: inputs are only 0 or 1, all inputs count equally, and the threshold must be chosen by a person. It cannot learn. ~~ MP neuron ki seema: input sirf 0 ya 1, har input barabar ginta hai, aur threshold insaan ko chunna padta hai. Ye seekh nahi sakta.]]</p>
+{{M:mp}}
+</section>
+
+<section id="perceptron">
+<h2>The perceptron</h2>
+<p>[[Rosenblatt's perceptron fixes two of these limits: the inputs can be any real numbers, and every input has its own weight. The weight says how much that input matters, and its sign says for or against. ~~ Rosenblatt ka perceptron do kamiyan door karta hai: inputs koi bhi real number ho sakte hain, aur har input ka apna weight hota hai. Weight batata hai input kitna zaroori hai, aur uska sign haan ya na.]]</p>
+<div class="key">$$y=\begin{cases}1&\sum_{i=1}^{n}w_ix_i\ge\theta\\0&\text{otherwise}\end{cases}\qquad\text{or}\qquad y=1\ \text{if}\ \sum_{i=0}^{n}w_ix_i\ge0,\ x_0=1,\ w_0=-\theta$$</div>
+<p>[[The second form hides the threshold inside the weights: add a constant input 1 whose weight is minus the threshold. Now everything is one dot product, $\mathbf{w}\cdot\mathbf{x}\ge 0$. ~~ Dusre roop mein threshold weights ke andar chhup jaata hai: ek constant input 1 jodo jiska weight threshold ka minus hai. Ab sab ek dot product hai, $\mathbf{w}\cdot\mathbf{x}\ge 0$.]]</p>
+<div class="ex ana"><h4>[[Comparison: should we watch the movie? ~~ Misaal: movie dekhne chalein?]]</h4><p>[[You ask your friends. Rahul's opinion matters a lot to you (weight 3), the weather matters a little (weight 1), and the long ticket queue counts against it (weight -2). You go when the weighted total passes your own bar. Learning means changing these weights after a bad evening. ~~ Tum doston se poochte ho. Rahul ki raay tumhare liye bahut zaroori hai (weight 3), mausam thoda (weight 1), aur ticket ki lambi line khilaaf (weight -2). Weighted total tumhari apni limit paar kare to jaate ho. Seekhna matlab kharab shaam ke baad ye weights badalna.]]</p></div>
+<h3 id="line">[[What the perceptron draws ~~ Perceptron kya banata hai]]</h3>
+<p>[[The equation $w_0+w_1x_1+w_2x_2=0$ is a straight line in the plane (a plane in 3 inputs, a hyperplane in more). One side gives 1, the other gives 0. So a perceptron can only split the inputs with one straight cut. The vector $\mathbf{w}$ stands at a right angle to this line and points to the side that gives 1. ~~ Samikaran $w_0+w_1x_1+w_2x_2=0$ plane mein seedhi rekha hai (3 inputs mein plane, usse zyada mein hyperplane). Ek taraf 1, doosri taraf 0. Isliye perceptron inputs ko sirf ek seedhi kaat se baant sakta hai. Vector $\mathbf{w}$ is rekha se 90 degree par khada hai aur us taraf ishaara karta hai jahan output 1 hai.]]</p>
+<h3 id="error">[[Errors and the error surface ~~ Errors aur error surface]]</h3>
+<p>[[The error of a perceptron is the number of training points it gets wrong. Plot this number against the weights and you get the error surface. It is a staircase: it jumps by whole numbers and is flat in between, so there is no slope to follow downhill. That is why week 2 replaces the hard step by a smooth curve. ~~ Perceptron ka error wo ginti hai jitne training points wo galat karta hai. Ise weights ke saamne plot karo to error surface milti hai. Ye seedhi ki tarah hai: poore number se kudti hai aur beech mein sapaat, isliye neeche utarne ke liye koi dhalaan nahi. Isi liye week 2 mein kadak step ki jagah smooth curve aati hai.]]</p>
+{{Q:first}}
+</section>
+
+<section id="pla">
+<h2>The learning rule</h2>
+<p>[[Training data has points $P$ with label 1 and points $N$ with label 0. The perceptron learning algorithm (PLA) needs no calculus. It looks at one point at a time and corrects only a mistake. ~~ Training data mein label 1 wale points $P$ aur label 0 wale points $N$ hain. Perceptron learning algorithm (PLA) mein calculus nahi lagta. Ek-ek point dekhta hai aur sirf galti par sudhaar karta hai.]]</p>
+<ul>
+<li>[[A point from $P$ with $\mathbf{w}\cdot\mathbf{x}&lt;0$ (should fire, did not): $\mathbf{w}\leftarrow\mathbf{w}+\mathbf{x}$. ~~ $P$ ka point jiska $\mathbf{w}\cdot\mathbf{x}&lt;0$ (fire hona tha, nahi hua): $\mathbf{w}\leftarrow\mathbf{w}+\mathbf{x}$.]]</li>
+<li>[[A point from $N$ with $\mathbf{w}\cdot\mathbf{x}\ge0$ (should stay quiet, fired): $\mathbf{w}\leftarrow\mathbf{w}-\mathbf{x}$. ~~ $N$ ka point jiska $\mathbf{w}\cdot\mathbf{x}\ge0$ (chup rehna tha, fire ho gaya): $\mathbf{w}\leftarrow\mathbf{w}-\mathbf{x}$.]]</li>
+<li>[[Repeat until a full pass has no mistake. ~~ Tab tak dohrao jab tak poore ek round mein koi galti na ho.]]</li>
+</ul>
+<p>[[Why it works: adding $\mathbf{x}$ to $\mathbf{w}$ raises $\mathbf{w}\cdot\mathbf{x}$ by $\mathbf{x}\cdot\mathbf{x}=\|\mathbf{x}\|^2>0$, so the point moves toward the right side. Subtracting does the opposite. If a straight line can separate the data, PLA reaches it in a finite number of steps. If not, it never stops. ~~ Kyun chalta hai: $\mathbf{x}$ ko $\mathbf{w}$ mein jodne se $\mathbf{w}\cdot\mathbf{x}$ $\|\mathbf{x}\|^2>0$ se badhta hai, isliye point sahi taraf aata hai. Ghatane se ulta. Agar seedhi rekha data ko baant sakti hai to PLA kuch hi steps mein wahan pahunch jaata hai. Nahi to kabhi rukta nahi.]]</p>
+<div class="ex ana"><h4>[[Comparison: a teacher marking ~~ Misaal: teacher ka sudhaar]]</h4><p>[[A student answers question after question. Right answers get no comment. A wrong one gets a correction exactly in the direction of the right answer, and nothing more. PLA corrects itself the same way, point by point. ~~ Student sawaal par sawaal karta hai. Sahi jawab par kuch nahi kehte. Galat par bas sahi jawab ki disha mein sudhaar milta hai, aur kuch nahi. PLA bhi point-point par aise hi khud ko sudharta hai.]]</p></div>
+<div class="demo" id="d-pla"><h4>[[Train a perceptron ~~ Perceptron ko train karo]]</h4><p class="hint">[[Pick a gate and press Step to see one correction at a time. Try XOR. ~~ Gate chuno aur Step dabao, ek-ek sudhaar dikhega. XOR bhi try karo.]]</p><div class="body"></div></div>
+{{M:pla}}
+</section>
+
+<section id="xor">
+<h2>XOR and separability</h2>
+<p>[[A function is linearly separable when one straight line splits the inputs that give 1 from those that give 0. AND, OR, NAND and NOT are. XOR (1 when exactly one input is 1) is not. ~~ Function linearly separable hai jab ek seedhi rekha 1 wale inputs ko 0 wale inputs se alag kar de. AND, OR, NAND aur NOT hain. XOR (jab theek ek input 1 ho tab 1) nahi hai.]]</p>
+<p>[[The proof is four lines. With $x_0=1$ a perceptron must satisfy: ~~ Saboot chaar line ka hai. $x_0=1$ ke saath perceptron ko ye maanna padega:]]</p>
+<div class="scroll"><table><thead><tr><th>$x_1,x_2$</th><th>XOR</th><th>[[Condition ~~ Shart]]</th></tr></thead><tbody>
+<tr><td>0, 0</td><td>0</td><td>$w_0&lt;0$</td></tr>
+<tr><td>1, 0</td><td>1</td><td>$w_0+w_1\ge0$</td></tr>
+<tr><td>0, 1</td><td>1</td><td>$w_0+w_2\ge0$</td></tr>
+<tr><td>1, 1</td><td>0</td><td>$w_0+w_1+w_2&lt;0$</td></tr></tbody></table></div>
+<p>[[Add the middle two: $2w_0+w_1+w_2\ge0$. But the first and the last say $w_0&lt;0$ and $w_0+w_1+w_2&lt;0$, whose sum is negative. Contradiction, so no weights exist. ~~ Beech ki do jodo: $2w_0+w_1+w_2\ge0$. Par pehli aur aakhri kehti hain $w_0&lt;0$ aur $w_0+w_1+w_2&lt;0$, jinka jod negative hai. Virodh, yaani aise weights hote hi nahi.]]</p>
+<div class="ex ana"><h4>[[Comparison: chai or coffee, not both ~~ Misaal: chai ya coffee, dono nahi]]</h4><p>[[The guest wants exactly one drink. "Both" and "neither" are both wrong, and they sit at opposite corners of the square. No single straight cut can keep the two right corners on one side and the two wrong corners on the other. ~~ Mehmaan ko theek ek peena hai. "Dono" aur "koi nahi" dono galat hain, aur wo square ke saamne ke kono par hain. Koi ek seedhi kaat do sahi kono ek taraf aur do galat kono doosri taraf nahi rakh sakti.]]</p></div>
+{{M:xor}}
+</section>
+
+<section id="network">
+<h2>A network of perceptrons</h2>
+<p>[[One cut is not enough, so use several. A hidden layer of perceptrons feeds one output perceptron. For XOR two hidden perceptrons are enough: one fires only for (0,1), the other only for (1,0), and the output fires if either did. ~~ Ek kaat kaafi nahi, to kai lo. Perceptrons ki ek hidden layer ek output perceptron ko feed karti hai. XOR ke liye do hidden perceptrons kaafi: ek sirf (0,1) par fire, doosra sirf (1,0) par, aur output tab fire jab koi ek kiya ho.]]</p>
+<p>[[The general recipe works for any boolean function of $n$ inputs: build one hidden perceptron for each of the $2^n$ input patterns, each firing for exactly its pattern, and let the output perceptron fire for the patterns whose answer is 1. So a single hidden layer with $2^n$ units is enough for every boolean function. Enough, but not always necessary, and $2^n$ grows very fast. ~~ Ye nuskha $n$ inputs ke kisi bhi boolean function par chalta hai: har $2^n$ input pattern ke liye ek hidden perceptron banao jo theek usi pattern par fire kare, aur output perceptron un patterns par fire kare jinka jawab 1 hai. Yaani ek hidden layer mein $2^n$ units har boolean function ke liye kaafi hain. Kaafi, par hamesha zaroori nahi, aur $2^n$ bahut tezi se badhta hai.]]</p>
+<p>[[Weights of the XOR network: $h_1$: $(-1,\,1)$ with bias $-1$ fires only for (0,1). $h_2$: $(1,\,-1)$ with bias $-1$ fires only for (1,0). Output: $(1,\,1)$ with bias $-1$ fires if $h_1+h_2\ge1$. ~~ XOR network ke weights: $h_1$: $(-1,\,1)$, bias $-1$, sirf (0,1) par fire. $h_2$: $(1,\,-1)$, bias $-1$, sirf (1,0) par fire. Output: $(1,\,1)$, bias $-1$, $h_1+h_2\ge1$ par fire.]]</p>
+{{M:network}}
+</section>
+
+<section id="numericals">
+<h2>Exam-style numbers</h2>
+<ul>
+<li>[[PLA step: for a mistake on a point of $P$ add the point, for a mistake on $N$ subtract it. Check the sign of $\mathbf{w}\cdot\mathbf{x}$ with the constant input 1 included. ~~ PLA step: $P$ ke point par galti ho to point jodo, $N$ par ho to ghatao. $\mathbf{w}\cdot\mathbf{x}$ ka sign dekho, constant input 1 ke saath.]]</li>
+<li>[[MP neuron: a gate of $n$ inputs is AND for $\theta=n$, OR for $\theta=1$. ~~ MP neuron: $n$ inputs ka gate $\theta=n$ par AND, $\theta=1$ par OR.]]</li>
+<li>[[Count hidden units: $2^n$ for $n$ boolean inputs. ~~ Hidden units ginti: $n$ boolean inputs ke liye $2^n$.]]</li>
+</ul>
+</section>
+
+<section id="cheat">
+<h2>Cheat sheet</h2>
+{{SHEET}}
+</section>
+
+<section id="check">
+<h2>Self-check</h2>
+<div id="quiz">
+{{QUIZ}}
+<div class="qend" id="qend" role="status"></div>
+<div class="ctl"><button type="button" class="btn" id="qagain">Start again with new numbers</button></div>
+</div>
+</section>

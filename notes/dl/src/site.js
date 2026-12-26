@@ -1,0 +1,7 @@
+// Everything that belongs to this site. langs: texts are written as [[English ~~ Hinglish]] and a button switches.
+module.exports={
+ name:'Deep Learning',key:'dl',langs:true,
+ desc:'Interactive week by week notes on deep learning in English and Hinglish: perceptron, gradient descent, backpropagation, optimizers, regularization, CNNs, word vectors, RNNs, attention and transformers.',
+ intro:'[[Short notes for every week, with an everyday comparison, something to try, and questions that explain your mistake. ~~ Har week ke chhote notes: ek roz-marra ki misaal, kuch khud karke dekhne ko, aur sawaal jo galti samjhate hain.]]',
+ links:[['Demos','#problems'],['Chapters','#chapters'],['PYQs','../../practice/?code=CS3004&exam=weekwise']],
+ problems:[['Set the threshold of an MP neuron','week-1:d-mp'],['Train a perceptron step by step','week-1:d-pla']]};
