@@ -14,7 +14,10 @@ module.exports=[
  desc:'Strategies for Professional Growth week 3 in English and Hinglish: communication in a professional setting, professional presentations and writing a report.',
  intro:'[[A presentation or a report is judged by what the reader or listener can do with it afterward \u2014 not by how good it felt to make. ~~ Ek presentation ya report isse judge hoti hai ki reader ya listener uske baad kya kar sakta hai \u2014 banane mein kaisa laga usse nahi.]]',
  groups:[['Professional communication',['prof']],['Presentations',['present']],['Reports',['report']],review],demos:{}}},
-{slug:'week-4',title:'Week 4: Leadership lessons',line:'Leading yourself first, then leading others.',tex:'\\text{Lead self}'},
+{slug:'week-4',title:'Week 4: Leadership lessons',line:'Leading yourself first, then leading others.',tex:'\\text{Lead self}',ready:{
+ desc:'Strategies for Professional Growth week 4 in English and Hinglish: what leadership actually is, leading yourself first, and leading others well.',
+ intro:'[[Leadership starts before anyone reports to you, and it starts with leading yourself. ~~ Leadership tab shuru hoti hai jab koi aapko report bhi nahi karta, aur yeh khud ko lead karne se shuru hoti hai.]]',
+ groups:[['What leadership is',['intro']],['Leading yourself',['self']],['Leading others',['others']],review],demos:{}}},
 {part:'Mind and money'},
 {slug:'week-5',title:'Week 5: Emotional intelligence and conflict management',line:'The 6R framework and resolving conflict at work.',tex:'\\text{6R}'},
 {slug:'week-6',title:'Week 6: Cross-cultural understanding and personal grooming',line:'Elements and dimensions of culture, and grooming for the workplace.',tex:'\\text{Culture}'},
