@@ -126,4 +126,10 @@ mc('lesson','In an interview you mention Knight Capital. Which sentence shows be
  ['"With machine learning it would not have happened." And then you explain a model of your own.',0,'It had nothing to do with the kind of model.'],
  ['"One should never release software."',0,'Rare, large releases are even more dangerous.']],
  'Which sentence is about your own work?','Case, cause, consequence for you. Three sentences are enough.');
+mc('names','A program runs for 20 seconds each hour. Prometheus visits every 30 seconds and often finds nobody. What fits?',[
+ ['The program pushes its numbers to a station that Prometheus visits',1,'Right. The Pushgateway keeps the last numbers until Prometheus comes.'],
+ ['The program draws its own picture in Grafana',0,'Grafana draws numbers that others have stored.'],
+ ['Jaeger follows the program',0,'Jaeger shows the way of single requests, not regular numbers.'],
+ ['The program runs inside cAdvisor',0,'cAdvisor only reports what containers use.']],
+ 'Who visits whom, and who has already gone?','<p>Prometheus asks. Whoever is gone before the visit must leave the numbers somewhere.</p>');
 };

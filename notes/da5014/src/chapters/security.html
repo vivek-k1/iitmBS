@@ -94,7 +94,7 @@ Project example: own weekly pipeline, plan of the poisoning week (iris, 120 trai
 <section id="defence">
 <h2>Protecting the whole path</h2>
 <h3 id="seven">Seven areas</h3>
-<p>MLSecOps means that security is part of every step of the pipeline, not a check at the end.</p>
+<p>DevSecOps means that security is part of every step from the code to operation, and not a check at the end. MLSecOps extends this to what only machine learning has: data that can be poisoned, a model that can be stolen or fooled, and answers that give something away. A scan of the packages belongs to the first, a check of the training data to the second.</p>
 <div class="scroll"><table><thead><tr><th>Area</th><th>Protects against</th><th>Means</th></tr></thead><tbody>
 <tr><td>Data</td><td>Poisoning</td><td>Origin, versions, checks before training</td></tr>
 <tr><td>Robustness</td><td>Evasion</td><td>Adversarial training and tests</td></tr>
@@ -111,6 +111,7 @@ Project example: own weekly pipeline, plan of the poisoning week (iris, 120 trai
 <tr><td>People and apps from outside</td><td>OAuth 2.0 with short-lived tokens</td></tr>
 <tr><td>Another service in the cloud</td><td>Service account</td></tr>
 </tbody></table></div>
+<p>OAuth 2.0 settles how an app gets access without ever seeing the password. What it receives is a token, often a JWT. This is a short text with a signature, which says who it is for and until when it is valid. The service can check the signature by itself. But anybody can read the content, so nothing secret belongs in it. And because a stolen token works until it expires, it should live for minutes and not for months.</p>
 <p>A gateway in front of the service checks the identity and limits the number of requests. Examples are Kong, Traefik and the gateways of the cloud providers. Knowing who somebody is does not yet mean that he may do everything. So also define which role may call what.</p>
 <h3 id="files">Model files</h3>
 <p>Keep models in a registry with restricted access. Sign them, and check the signature before loading. Then nobody can exchange the file unnoticed. Scan files from outside, and prefer formats that hold only numbers.</p>
@@ -122,6 +123,17 @@ Project example: own weekly pipeline, plan of the poisoning week (iris, 120 trai
 <h2>Planning for the bad day</h2>
 <h3 id="threat">Threat planning</h3>
 <p>Ask in advance what could go wrong. What is valuable: the data, the weights, the service? Who could want it: a competitor, a cheat, an angry employee? Where can he touch the system: at the data source, in the pipeline, at the API? Then order the dangers by damage and probability, and begin at the top.</p>
+<h3 id="stride">Six questions so that nothing is forgotten</h3>
+<p>STRIDE is an old and useful list from software security. Each letter stands for one kind of danger.</p>
+<div class="scroll"><table><thead><tr><th>Letter</th><th>Danger</th><th>With a model</th></tr></thead><tbody>
+<tr><td>S, spoofing</td><td>Somebody pretends to be another</td><td>A request with a stolen key</td></tr>
+<tr><td>T, tampering</td><td>Something is changed in secret</td><td>False labels, an exchanged model file</td></tr>
+<tr><td>R, repudiation</td><td>Somebody denies an action, and nobody can prove it</td><td>No record of who released the model</td></tr>
+<tr><td>I, information disclosure</td><td>Secrets get out</td><td>Training data shows up in the answers</td></tr>
+<tr><td>D, denial of service</td><td>The service is blocked</td><td>A flood of very long requests</td></tr>
+<tr><td>E, elevation of privilege</td><td>Somebody gets more rights than he should</td><td>A chatbot with access to tools deletes files for a guest</td></tr>
+</tbody></table></div>
+<p>OWASP, a foundation for secure software, also keeps public lists of the most important risks, one of them for applications with language models. Go through such a list before each release. It does not replace your own thinking, because it does not know what is valuable in your house.</p>
 <h3 id="scenario">Scenario planning</h3>
 <p>Now tell one story to its end: "On Friday evening we notice that a customer has sent two million questions." Who decides? Who blocks the access? Whom must we inform? Play it through like a fire drill. The gaps show up at the table and not on Friday evening.</p>
 {{M:plan}}

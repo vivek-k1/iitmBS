@@ -21,6 +21,30 @@ Project example: own weekly pipeline, plan of the FastAPI and Docker week. -->
 {{Q:copies}}
 </section>
 
+<section id="places">
+<h2>Where the model can run</h2>
+<h3 id="inside">In a service or inside another program</h3>
+<p>A model is not always an address on the web. It can also be one step in a program that already runs.</p>
+<div class="scroll"><table><thead><tr><th>Place of the model</th><th>Suits</th><th>What to watch</th></tr></thead><tbody>
+<tr><td>Own web service</td><td>Several programs need it, each at its own moment</td><td>Network, load and login</td></tr>
+<tr><td>Inside a batch job, for example in Spark</td><td>Millions of rows at once</td><td>Each machine loads the model once, and not again for each row</td></tr>
+<tr><td>Inside a streaming job</td><td>Each event needs its prediction on the way</td><td>If the job stops, events pile up</td></tr>
+<tr><td>Inside the app on the device</td><td>Works offline, data stays with the user</td><td>Small models, slow updates</td></tr>
+</tbody></table></div>
+<p>Calling a web service once for each of ten million rows is a common mistake. The network then costs more time than the model. Bring the model to the data instead.</p>
+<h3 id="hosts">On whose machines</h3>
+<div class="scroll"><table><thead><tr><th>Machines</th><th>Strength</th><th>Price</th></tr></thead><tbody>
+<tr><td>Your own computer</td><td>Quick tries, no cost</td><td>Nobody else can rely on it</td></tr>
+<tr><td>Servers in your own house</td><td>Data never leaves, full control</td><td>Bought for the busiest hour, and somebody has to repair them</td></tr>
+<tr><td>Cloud</td><td>More machines within minutes</td><td>Running costs, and rules about where data may be stored</td></tr>
+<tr><td>Serverless, a container or function on demand</td><td>You pay for use, and it can go down to zero copies</td><td>The first request after a break waits for the start</td></tr>
+<tr><td><a href="beyond.html#edge">Edge</a>, the device itself</td><td>Fast and private</td><td>Little memory and power</td></tr>
+</tbody></table></div>
+<p>Serverless does not mean that there are no servers. It means that somebody else looks after them. For a model of several gigabytes, a cold start can take longer than a user will wait. Then keep at least one copy running.</p>
+{{M:places}}
+{{Q:placesq}}
+</section>
+
 <section id="api">
 <h2>A web service around the model</h2>
 <h3 id="why">Why not just send the file?</h3>
@@ -62,6 +86,9 @@ async def health():
 <tr><td>500</td><td>The code of the service crashed</td><td>You</td></tr>
 </tbody></table></div>
 <div class="demo" id="d-request"><h4>Send a request</h4><p class="hint">Put a request together for the service above and guess the answer code before you send it.</p><div class="body"></div></div>
+<h3 id="docs">The page that writes itself</h3>
+<p>FastAPI builds a description of the service from your types. You can read it and try it out under <code>/docs</code> (Swagger UI), or read it under <code>/redoc</code> (ReDoc). Another team can then use the service without asking you. In a service on the open internet, decide on purpose whether everybody may see these pages.</p>
+<p>FastAPI itself stands on two libraries: Starlette for the web part and Pydantic for the checks. Flask is an older and simpler framework. It also works, but you write the checks and the description yourself.</p>
 <h3 id="types">Valid is not the same as sensible</h3>
 <p>The check finds missing fields, text and forbidden ranges. It does not find a length in inches where the model expects centimetres. Set the limits as narrow as the training data allows, and log the inputs, so that you notice when they change.</p>
 {{M:valid}}
@@ -144,6 +171,16 @@ docker tag iris-api:3f2a9c1 REGISTRY/iris-api:3f2a9c1
 docker push REGISTRY/iris-api:3f2a9c1</code></pre>
 <p>The option <code>-p 80:8000</code> connects port 80 of the machine with port 8000 in the container. The machine is on the left. <code>-d</code> lets the container run in the background.</p>
 {{M:port}}
+<h3 id="compose">Several containers together</h3>
+<p>A real service often needs neighbours, such as a database or Prometheus. Docker Compose describes them all in one file, and <code>docker compose up</code> starts them together. Inside, each finds the others by name.</p>
+<pre><code>services:
+  model:
+    build: .
+    ports: ["8080:8000"]
+  prometheus:
+    image: prom/prometheus
+    ports: ["9090:9090"]</code></pre>
+<p>Compose is made for one machine, for example your laptop or a test server. For many machines, and for replacing broken copies on other machines, you need something like <a href="k8s.html#why">Kubernetes</a>.</p>
 <h3 id="tags">A name that means something</h3>
 <p>The tag here is the start of the commit hash. It leads from the running service back to the code. The tag <code>latest</code> is only a default name. It does not guarantee the newest image, and two machines with <code>latest</code> may run different versions.</p>
 <h3 id="delivery">The pipeline goes on</h3>

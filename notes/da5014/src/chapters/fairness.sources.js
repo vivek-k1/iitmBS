@@ -2,6 +2,14 @@ module.exports={
  "note": "State of the laws: December 2026. This page is not legal advice. The demos are simulations.",
  "list": [
   [
+   "Relman Colfax, Fair Lending Monitorship of Upstart Network's Lending Model, fourth and final report, 27 March 2024",
+   "https://www.relmanlaw.com/cases-406"
+  ],
+  [
+   "Student Borrower Protection Center, Educational Redlining, February 2020",
+   "https://protectborrowers.org/wp-content/uploads/2020/02/Education-Redlining-Report.pdf"
+  ],
+  [
    "Regulation (EU) 2026/1744, changes to the AI Act",
    "https://eur-lex.europa.eu/eli/reg/2026/1744/oj"
   ],

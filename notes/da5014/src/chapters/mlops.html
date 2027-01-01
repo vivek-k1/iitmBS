@@ -56,7 +56,7 @@ Cases. Knight Capital: SEC press release 2013-222 and The Register 2013-10-23 on
 <tr><td>Monitoring</td><td>Logs, uptime, application performance</td><td>Accuracy, data drift, bias, explainability</td></tr>
 </tbody></table></div>
 {{M:plus}}
-<p>MLOps does not replace DevOps. Version control, automated tests, infrastructure as code and uptime monitoring all still apply, and you will use them in every hands-on step. MLOps adds what only a learned system needs.</p>
+<p>MLOps does not replace DevOps. Version control, automated tests, infrastructure as code and uptime monitoring all still apply, and you will use them in every step. MLOps adds what only a learned system needs.</p>
 <p>An experiment is a good example of something only MLOps versions. The model that is live is the champion. A newly trained model, the challenger, gets a share of the traffic, for example 20 per cent, and the outputs of both are compared before anyone promotes the challenger.</p>
 {{Q:compare}}
 </section>
@@ -115,76 +115,6 @@ Cases. Knight Capital: SEC press release 2013-222 and The Register 2013-10-23 on
 <p>A challenger that is truly a little better can still lose a short comparison by chance. The fewer requests it sees, the more often chance decides.</p>
 {{M:champ}}
 <div class="demo" id="d-champ"><h4>Champion or challenger</h4><p class="hint">The challenger is truly 2 points more accurate. Guess how often it wins when it gets 20 per cent of 1000 requests a day for one day.</p><div class="body"></div></div>
-</section>
-
-<section id="workbench">
-<h2>A first lab: train, save, reload</h2>
-<p>Train an Iris classifier, save the fitted model in Cloud Storage and reload it for inference. It uses the public scikit-learn Iris dataset and a fixed train–test split. Google’s current documentation lists the notebook service as <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/create">Agent Platform Workbench</a>.</p>
-<h3 id="lab-setup">Set up the notebook and bucket</h3>
-<ol>
-<li>Use a project in which you are authorised to create a Workbench instance. Follow the setup guide to enable the required API and launch a CPU instance. Open JupyterLab from the Workbench console.</li>
-<li>Use an approved Cloud Storage bucket and a dedicated prefix for the run. The Workbench identity needs permission to write and read objects in the lab bucket. Keep the bucket private.</li>
-<li>Create a Python notebook. If necessary, install <code>scikit-learn</code>, <code>pandas</code> and <code>joblib</code> in its kernel. The training code can also run locally and uses no Google Cloud credentials.</li>
-</ol>
-<h3 id="lab-train">Train and record the run</h3>
-<p>Keep the test split out of training. Save the classifier with the feature order and package version needed to reload it. Pin the packages to those versions when repeating the exercise.</p>
-<pre><code>from pathlib import Path
-import json
-
-import joblib
-import pandas
-import sklearn
-from sklearn.datasets import load_iris
-from sklearn.model_selection import train_test_split
-from sklearn.tree import DecisionTreeClassifier
-
-iris = load_iris(as_frame=True)
-x_train, x_test, y_train, y_test = train_test_split(
-    iris.data, iris.target, test_size=0.2, stratify=iris.target, random_state=42
-)
-model = DecisionTreeClassifier(max_depth=3, random_state=42)
-model.fit(x_train, y_train)
-
-output = Path("iris-lab")
-output.mkdir(exist_ok=True)
-joblib.dump(model, output / "model.joblib")
-run = {
-    "dataset": "scikit-learn Iris",
-    "features": list(iris.feature_names),
-    "classes": iris.target_names.tolist(),
-    "test_rows": len(x_test),
-    "test_accuracy": model.score(x_test, y_test),
-    "test_example": x_test.iloc[0].tolist(),
-    "expected_class": int(model.predict(x_test.iloc[[0]])[0]),
-    "parameters": model.get_params(),
-    "packages": {
-        "scikit-learn": sklearn.__version__,
-        "pandas": pandas.__version__,
-        "joblib": joblib.__version__,
-    },
-}
-(output / "run.json").write_text(json.dumps(run, indent=2), encoding="utf-8")
-print(run["test_rows"], run["test_accuracy"])</code></pre>
-<h3 id="lab-infer">Upload, reload and predict</h3>
-<p>In JupyterLab’s terminal, run the commands below from the notebook directory. Replace the bucket and run placeholders with values for your lab. Use a new run prefix to keep previous artefacts available. See Google’s <a href="https://docs.cloud.google.com/storage/docs/uploading-objects">Cloud Storage upload guide</a>.</p>
-<pre><code>gcloud storage cp iris-lab/model.joblib iris-lab/run.json gs://YOUR_BUCKET/iris/YOUR_RUN/
-mkdir -p downloaded
-gcloud storage cp gs://YOUR_BUCKET/iris/YOUR_RUN/model.joblib gs://YOUR_BUCKET/iris/YOUR_RUN/run.json downloaded/</code></pre>
-<p>In a new Python kernel, run the cell below to verify that the downloaded artefact gives the same prediction. For a local-only run, use <code>Path("iris-lab")</code> in place of <code>Path("downloaded")</code>. Load model artefacts from trusted sources because <code>joblib</code> deserialises Python objects.</p>
-<pre><code>from pathlib import Path
-import json
-
-import joblib
-import pandas as pd
-
-download = Path("downloaded")
-run = json.loads((download / "run.json").read_text(encoding="utf-8"))
-model = joblib.load(download / "model.joblib")
-sample = pd.DataFrame([run["test_example"]], columns=run["features"])
-prediction = int(model.predict(sample)[0])
-assert prediction == run["expected_class"]
-print(run["classes"][prediction])</code></pre>
-<p>Record the run prefix, held-out accuracy and prediction. Stop the Workbench instance when you finish, and remove cloud resources that you no longer need.</p>
 </section>
 
 <section id="practice">

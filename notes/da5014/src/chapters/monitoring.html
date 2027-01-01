@@ -68,6 +68,16 @@ predict_seconds_bucket{le="0.5"}  5
 predict_seconds_bucket{le="1.0"}  6</code></pre>
 <p>Drawers can be added over many servers, and then you compute the percentile of all requests. The average of the percentiles of several servers, on the other hand, means nothing.</p>
 {{M:kinds}}
+<h3 id="helpers">Where the numbers come from</h3>
+<p>Your own code knows only the requests. For the rest there are ready helpers, which offer their numbers to Prometheus or send them.</p>
+<div class="scroll"><table><thead><tr><th>You want to know</th><th>Helper</th></tr></thead><tbody>
+<tr><td>Processor, memory and disk of the machine</td><td>Node Exporter</td></tr>
+<tr><td>The same for each container</td><td>cAdvisor</td></tr>
+<tr><td>Numbers from a short program that cannot wait to be visited</td><td>StatsD takes numbers that are sent to it, or the Pushgateway</td></tr>
+<tr><td>Does the service still answer from outside?</td><td>A check from elsewhere, for example UptimeRobot or Pingdom</td></tr>
+<tr><td>How much load can it take?</td><td>A <a href="optimisation.html#test">load test</a>, for example with Locust, wrk or ab</td></tr>
+</tbody></table></div>
+<p>The check from outside matters. If the whole house has no power, the monitoring inside is silent as well.</p>
 <h3 id="grafana">Pictures and questions</h3>
 <p>Grafana draws the numbers from Prometheus and other sources. The questions are written in the language PromQL.</p>
 <pre><code># share of failed requests in the last 5 minutes

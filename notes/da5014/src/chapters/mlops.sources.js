@@ -1,5 +1,4 @@
 module.exports={
- "note": "The Workbench lab uses the public Iris data.",
  "list": [
   [
    "U.S. Securities and Exchange Commission, press release 2013-222 on Knight Capital, 16 October 2013",

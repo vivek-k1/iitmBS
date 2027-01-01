@@ -1,4 +1,6 @@
 const mem={
+ names:'Ask what a tool is for, then the name follows.',
+ scenes:'Does it remove the cause, in the time there is, with what is there?',
  thread:'Fix it, compute it, try it, test it, release it, watch it, renew it.',
  patterns:'Label, small first, way back, reference, number of cases, largest part.',
  which:'Take the simplest thing that is good enough.',

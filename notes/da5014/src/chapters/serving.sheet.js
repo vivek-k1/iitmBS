@@ -1,4 +1,5 @@
 const mem={
+ places:'Few rows from many callers: a service. Many rows at once: bring the model to the data.',
  modes:'Nobody waits: batch. Somebody waits: real time. It never stops: stream.',
  load:'Load once, predict often.',
  valid:'The check knows types and limits, not the meaning.',

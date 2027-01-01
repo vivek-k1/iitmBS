@@ -5,7 +5,7 @@ module.exports=[
  desc:'What MLOps is, how it differs from DevOps, the six areas of the MLOps landscape and the life cycle of a model in production.',
  intro:'A program does the same thing every day. A model does not, because the world it learned from keeps moving. This chapter explains what has to be managed because of that, shows what it cost companies that got it wrong, and helps you talk about it in an interview.',
  colours:'Blue stands for the model that is live now, the champion. Orange stands for a new model, the challenger, or for data that has moved.',
- groups:[['The problem',['why','devops']],['The field',['workflow','landscape','loop']],['Hands-on lab',['workbench']],['Practice',['practice']],['Real cases',['cases','interview']],['Review',['map','cheat','check']]],
+ groups:[['The problem',['why','devops']],['The field',['workflow','landscape','loop']],['Practice',['practice']],['Real cases',['cases','interview']],['Review',['map','cheat','check']]],
  demos:{'d-decay':'A model ages','d-land':'Sort the tools','d-champ':'Champion or challenger','d-oncall':'You are on call'}}},
 {part:'Data'},
 {slug:'data',title:'Data sources and storage',line:'Where data comes from, how it changes, and where it is kept.',tex:'\\text{facts}\\to\\text{append},\\ \\text{dimensions}\\to\\text{CRUD}',ready:{
@@ -55,7 +55,7 @@ module.exports=[
  desc:'Serving models: batch, real time and streaming, a web service with FastAPI, blocking and async code, and Docker images.',
  intro:'A trained model is a file. It becomes useful when other programs can ask it questions, at any time and from any machine. This chapter turns the file into a web service and packs the service into a container that runs the same everywhere.',
  colours:'Blue stands for work that is done quickly or reused. Orange stands for waiting, errors or work that is repeated.',
- groups:[['How a model is used',['modes']],['The web service',['api','waiting']],['The container',['docker','image','run']],['Practice',['practice']],['Real cases',['cases','interview']],['Review',['map','cheat','check']]],
+ groups:[['How a model is used',['modes','places']],['The web service',['api','waiting']],['The container',['docker','image','run']],['Practice',['practice']],['Real cases',['cases','interview']],['Review',['map','cheat','check']]],
  demos:{'d-mode':'Batch, real time or stream?','d-request':'Send a request','d-async':'Who has to wait?','d-layers':'What is built again?'}}},
 {slug:'k8s',title:'Kubernetes and the CI/CD pipeline',line:'Many containers, scaled and replaced for you.',tex:'\\text{replicas}=\\lceil n\\cdot u/u^*\\rceil',ready:{
  desc:'Kubernetes for models: Pods, Deployments and Services, probes, autoscaling, rolling updates, canary and shadow, and the complete CI/CD pipeline.',
@@ -124,6 +124,6 @@ module.exports=[
  desc:'Revision of MLOps: the way of a model, six ideas that come back, what to take when, easily confused words, commands, system design, cases, one cheat sheet and mixed questions.',
  intro:'Everything in one place: the way of a model, the few ideas behind the many tools, tables for choosing, and mixed questions. Each row leads back to its chapter. Try to remember first, and then look.',
  colours:'Blue stands for the old model, orange for the new one.',
- groups:[['The whole',['thread','patterns']],['Choosing',['which','pairs','commands']],['Using it',['design','stories']],['Review',['course-review','map','cheat','check']]],
- demos:{'d-order':'Put the way in order','d-chance':'Better, or only lucky?','d-pairs':'Which of the two?','d-first':'What comes first?'}}},
+ groups:[['The whole',['thread','patterns']],['Choosing',['which','names','pairs','commands']],['Using it',['design','scenes','stories']],['Review',['course-review','map','cheat','check']]],
+ demos:{'d-order':'Put the way in order','d-chance':'Better, or only lucky?','d-pairs':'Which of the two?','d-first':'What comes first?','d-scenes':'Judge every proposal'}}},
 ];

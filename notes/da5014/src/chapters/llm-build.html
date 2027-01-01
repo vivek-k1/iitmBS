@@ -57,6 +57,16 @@ Project example: own week 10 results (100 training rows, 30 test rows, two forma
 <div class="key">$$T_{\text{best}}\approx\sqrt{2\,C\,M}$$</div>
 <p>Here $C$ is the time for saving and $M$ the mean time between two failures. With 3 minutes and 180 minutes this gives $\sqrt{2\times3\times180}=32.9$ minutes.</p>
 <div class="demo" id="d-ckpt"><h4>How often to save?</h4><p class="hint">After a failure, 10 minutes go by until the training is running again. Find the best interval.</p><div class="body"></div></div>
+<h3 id="idle">When the cards wait</h3>
+<p>A cluster costs the same whether it calculates or waits. So first ask why it waits.</p>
+<div class="scroll"><table><thead><tr><th>What you see</th><th>Likely cause</th><th>What helps</th></tr></thead><tbody>
+<tr><td>Cards often idle, loss is fine</td><td>Data arrives too slowly</td><td>Prepare texts beforehand, load them in parallel, use faster storage</td></tr>
+<tr><td>Much slower with every machine added</td><td>Cards spend their time exchanging numbers</td><td>A fast network such as InfiniBand, fewer and larger exchanges</td></tr>
+<tr><td>Loss suddenly jumps up or becomes NaN</td><td>Learning rate too high, or broken data</td><td>Slow start of the learning rate, limit the gradients, go back to a checkpoint</td></tr>
+<tr><td>Out of memory</td><td>Group of texts too large</td><td>Smaller groups and add up the gradients, mixed precision</td></tr>
+<tr><td>Loss falls, but the tests do not improve</td><td>Repeated or unsuitable texts</td><td>Look at the data, not at the cards</td></tr>
+</tbody></table></div>
+<p>Try the whole path on a small model first. A mistake that costs a minute there costs a day on the large one.</p>
 {{M:compute}}
 </section>
 
