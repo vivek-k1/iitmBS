@@ -3,11 +3,11 @@ import { LandingHome } from "@/components/landing-home";
 import { loadCourses, loadDates, loadLinks, summaries } from "@/lib/content";
 import { lectureRecords } from "@/lib/lectures";
 import { decodeText } from "@/lib/utils";
-import { StructuredData, homeData, paperTotal, pyqFacts } from "@/lib/seo";
+import { StructuredData, homeData, pyqFacts } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: { absolute: "IITMBS: PYQs, courses and tools for the IIT Madras BS degree" },
-  description: `Free, student-run study companion for the IIT Madras BS degree: ${paperTotal()} past papers to practise with answers, course lectures and resources, a grade calculator and a degree planner.`,
+  title: { absolute: "IITMBS — Your Entire IIT Madras BS Journey, Simplified" },
+  description: "Week-wise PYQs, notes & lectures, timed mock tests, AI doubt solver (even in Hinglish!), grade calculator, degree planner & NPTEL credits — 2,100+ past papers and 39,200+ solved questions, all in one place.",
 };
 
 export default function Page() {
