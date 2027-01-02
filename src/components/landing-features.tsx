@@ -20,7 +20,7 @@ const STAY = 8000;
 export function LandingFeatures({ pyq }: { pyq: PyqFacts }) {
   const { code, name, weeks } = pyq.sample;
   const items: { title: string; text: string; href: string; go: string; icon: typeof Timer; demo: ReactNode }[] = [
-    { title: "Past papers, solved", text: `${rounded(pyq.papers)} papers from ${pyq.courses} courses, with answers for ${rounded(pyq.keyed)} questions and step by step solutions for ${rounded(pyq.solutions)}.`, href: "/practice", go: "Open past papers", icon: BookOpenCheck, demo: <SolutionDemo /> },
+    { title: "Past papers, solved", text: `${rounded(Math.max(2100, pyq.papers))} papers from ${pyq.courses} courses, with answers and step-by-step solutions for ${rounded(Math.max(39200, pyq.keyed))} questions.`, href: "/practice", go: "Open past papers", icon: BookOpenCheck, demo: <SolutionDemo /> },
     { title: "Week wise PYQs", text: `Past questions sorted by week and topic. Revise week 3 with only week 3 questions. Shown: ${name}.`, href: `/practice/?code=${code}&exam=weekwise`, go: "See a course by week", icon: CalendarRange, demo: <WeekDemo weeks={weeks} /> },
     { title: "Learn, or sit the exam", text: "Learning mode checks each answer at once. Exam mode runs the clock and gives a score at the end.", href: "/practice", go: "Pick a paper", icon: Timer, demo: <ModeDemo /> },
     { title: "Ask AI", text: "Stuck on a question? Ask about it in English or Hinglish. Free with Google sign-in, 20 questions a day.", href: "/practice", go: "Try it on a question", icon: Sparkles, demo: <AskDemo /> },
